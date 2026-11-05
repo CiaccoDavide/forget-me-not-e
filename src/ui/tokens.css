@@ -1,0 +1,92 @@
+:root {
+  --bg: #0c0e12;
+  --bg-elevated: #12151b;
+  --panel: rgba(18, 21, 27, 0.78);
+  --panel-solid: #151922;
+  --line: rgba(180, 198, 220, 0.12);
+  --line-strong: rgba(180, 198, 220, 0.22);
+  --text: #e8edf5;
+  --text-dim: #a7b0c0;
+  --muted: #6f7a8c;
+  --accent: #8eb4d8;
+  --accent-soft: rgba(142, 180, 216, 0.14);
+  --danger: #c97a7a;
+  --danger-soft: rgba(201, 122, 122, 0.14);
+  --ok: #7faf96;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  --radius: 10px;
+  --sidebar-width: 240px;
+  /* Decorated Win/Linux: no overlay inset. macOS overlay set below. */
+  --titlebar-height: 0px;
+  --font-sans: "Geist", "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+}
+
+html[data-os="macos"] {
+  --titlebar-height: env(titlebar-area-height, 1.75rem);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.cm-editor {
+  height: 100%;
+  background: transparent !important;
+  font-family: var(--font-mono) !important;
+  font-size: 13.5px;
+}
+
+.cm-editor .cm-scroller {
+  font-family: var(--font-mono) !important;
+  line-height: 1.65;
+}
+
+.cm-editor.cm-focused {
+  outline: none !important;
+}
+
+.cm-gutters {
+  background: transparent !important;
+  border: none !important;
+  color: var(--muted) !important;
+}
+
+.cm-activeLineGutter,
+.cm-activeLine {
+  background: rgba(142, 180, 216, 0.05) !important;
+}
+
+.cm-content {
+  caret-color: var(--accent);
+}

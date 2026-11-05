@@ -1,0 +1,252 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { GraphEdge, IndexedNote } from "../meta/types";
+
+type SimNode = {
+  path: string;
+  name: string;
+  category: string | null;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+};
+
+type Props = {
+  notes: IndexedNote[];
+  edges: GraphEdge[];
+  activePath: string | null;
+  onOpenNote: (path: string) => void;
+};
+
+const MAX_NODES = 200;
+
+const PALETTE = [
+  "#8eb4d8",
+  "#7faf96",
+  "#d4b06a",
+  "#c97a7a",
+  "#9a8fd4",
+  "#6eb0c4",
+  "#c4a07e",
+];
+
+function colorForCategory(category: string | null): string {
+  if (!category) return "#6f7a8c";
+  let hash = 0;
+  for (let i = 0; i < category.length; i += 1) {
+    hash = (hash * 31 + category.charCodeAt(i)) | 0;
+  }
+  return PALETTE[Math.abs(hash) % PALETTE.length];
+}
+
+export function NoteGraph({ notes, edges, activePath, onOpenNote }: Props) {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [size, setSize] = useState({ w: 640, h: 360 });
+  const truncated = notes.length > MAX_NODES;
+  const visibleNotes = useMemo(
+    () => notes.slice(0, MAX_NODES),
+    [notes],
+  );
+  const visiblePaths = useMemo(
+    () => new Set(visibleNotes.map((n) => n.path)),
+    [visibleNotes],
+  );
+  const visibleEdges = useMemo(
+    () =>
+      edges.filter(
+        (e) => visiblePaths.has(e.from) && visiblePaths.has(e.to),
+      ),
+    [edges, visiblePaths],
+  );
+
+  const nodesRef = useRef<SimNode[]>([]);
+  const [, bump] = useState(0);
+  const dragRef = useRef<{ path: string; dx: number; dy: number } | null>(
+    null,
+  );
+  const movedRef = useRef(false);
+
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      const rect = el.getBoundingClientRect();
+      setSize({ w: Math.max(320, rect.width), h: Math.max(240, rect.height) });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const cx = size.w / 2;
+    const cy = size.h / 2;
+    nodesRef.current = visibleNotes.map((n, i) => {
+      const angle = (i / Math.max(1, visibleNotes.length)) * Math.PI * 2;
+      const r = 40 + (i % 7) * 18;
+      return {
+        path: n.path,
+        name: n.name,
+        category: n.category,
+        x: cx + Math.cos(angle) * r,
+        y: cy + Math.sin(angle) * r,
+        vx: 0,
+        vy: 0,
+      };
+    });
+    bump((n) => n + 1);
+  }, [visibleNotes, size.w, size.h]);
+
+  useEffect(() => {
+    let raf = 0;
+    let running = true;
+
+    const tick = () => {
+      if (!running) return;
+      const nodes = nodesRef.current;
+      const byPath = new Map(nodes.map((n) => [n.path, n]));
+      const cx = size.w / 2;
+      const cy = size.h / 2;
+
+      for (let i = 0; i < nodes.length; i += 1) {
+        for (let j = i + 1; j < nodes.length; j += 1) {
+          const a = nodes[i];
+          const b = nodes[j];
+          let dx = a.x - b.x;
+          let dy = a.y - b.y;
+          let dist = Math.hypot(dx, dy) || 0.01;
+          const force = 800 / (dist * dist);
+          dx = (dx / dist) * force;
+          dy = (dy / dist) * force;
+          a.vx += dx;
+          a.vy += dy;
+          b.vx -= dx;
+          b.vy -= dy;
+        }
+      }
+
+      for (const edge of visibleEdges) {
+        const a = byPath.get(edge.from);
+        const b = byPath.get(edge.to);
+        if (!a || !b) continue;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy) || 0.01;
+        const target = edge.kind === "wiki" ? 90 : 120;
+        const force = (dist - target) * 0.02;
+        const fx = (dx / dist) * force;
+        const fy = (dy / dist) * force;
+        a.vx += fx;
+        a.vy += fy;
+        b.vx -= fx;
+        b.vy -= fy;
+      }
+
+      for (const n of nodes) {
+        if (dragRef.current?.path === n.path) continue;
+        n.vx += (cx - n.x) * 0.004;
+        n.vy += (cy - n.y) * 0.004;
+        n.vx *= 0.85;
+        n.vy *= 0.85;
+        n.x += n.vx;
+        n.y += n.vy;
+        n.x = Math.min(size.w - 24, Math.max(24, n.x));
+        n.y = Math.min(size.h - 24, Math.max(24, n.y));
+      }
+
+      bump((v) => v + 1);
+      raf = requestAnimationFrame(tick);
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => {
+      running = false;
+      cancelAnimationFrame(raf);
+    };
+  }, [visibleEdges, size.w, size.h]);
+
+  const nodes = nodesRef.current;
+  const byPath = new Map(nodes.map((n) => [n.path, n]));
+
+  return (
+    <div className="insight-graph">
+      <div className="insight-chart-title">
+        Note graph
+        {truncated && (
+          <span className="muted" style={{ marginLeft: "0.5rem" }}>
+            showing first {MAX_NODES}
+          </span>
+        )}
+      </div>
+      <svg
+        ref={svgRef}
+        className="insight-graph-svg"
+        viewBox={`0 0 ${size.w} ${size.h}`}
+      >
+        {visibleEdges.map((e) => {
+          const a = byPath.get(e.from);
+          const b = byPath.get(e.to);
+          if (!a || !b) return null;
+          return (
+            <line
+              key={`${e.kind}:${e.from}:${e.to}`}
+              x1={a.x}
+              y1={a.y}
+              x2={b.x}
+              y2={b.y}
+              className={`graph-edge graph-edge-${e.kind}`}
+            />
+          );
+        })}
+        {nodes.map((n) => (
+          <g
+            key={n.path}
+            transform={`translate(${n.x}, ${n.y})`}
+            className={`graph-node ${n.path === activePath ? "active" : ""}`}
+            onPointerDown={(ev) => {
+              ev.currentTarget.setPointerCapture(ev.pointerId);
+              movedRef.current = false;
+              const rect = svgRef.current?.getBoundingClientRect();
+              const sx = rect
+                ? ((ev.clientX - rect.left) / rect.width) * size.w
+                : ev.clientX;
+              const sy = rect
+                ? ((ev.clientY - rect.top) / rect.height) * size.h
+                : ev.clientY;
+              dragRef.current = {
+                path: n.path,
+                dx: sx - n.x,
+                dy: sy - n.y,
+              };
+            }}
+            onPointerMove={(ev) => {
+              const drag = dragRef.current;
+              if (!drag || drag.path !== n.path) return;
+              movedRef.current = true;
+              const rect = svgRef.current?.getBoundingClientRect();
+              const sx = rect
+                ? ((ev.clientX - rect.left) / rect.width) * size.w
+                : ev.clientX;
+              const sy = rect
+                ? ((ev.clientY - rect.top) / rect.height) * size.h
+                : ev.clientY;
+              n.x = sx - drag.dx;
+              n.y = sy - drag.dy;
+              n.vx = 0;
+              n.vy = 0;
+            }}
+            onPointerUp={() => {
+              const wasDrag = movedRef.current;
+              dragRef.current = null;
+              if (!wasDrag) onOpenNote(n.path);
+            }}
+          >
+            <circle r={8} fill={colorForCategory(n.category)} />
+            <text y={20} textAnchor="middle" className="graph-label">
+              {n.name.length > 18 ? `${n.name.slice(0, 16)}…` : n.name}
+            </text>
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+}

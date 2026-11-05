@@ -1,0 +1,201 @@
+use chrono::Local;
+use std::fs;
+use std::path::Path;
+use std::process::Command;
+
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GitInfo {
+    pub is_repo: bool,
+    pub remote: Option<String>,
+    pub branch: Option<String>,
+    pub dirty: bool,
+}
+
+pub fn run_git(
+    vault: &Path,
+    args: &[&str],
+    token: Option<&str>,
+) -> Result<String, String> {
+    let mut cmd = Command::new("git");
+    cmd.args(args).current_dir(vault);
+    // Avoid interactive prompts
+    cmd.env("GIT_TERMINAL_PROMPT", "0");
+    if let Some(token) = token {
+        // Authenticate HTTPS without storing token in remote URL
+        let header = format!("Authorization: Bearer {token}");
+        cmd.env("GIT_CONFIG_COUNT", "1");
+        cmd.env("GIT_CONFIG_KEY_0", "http.extraHeader");
+        cmd.env("GIT_CONFIG_VALUE_0", header);
+    }
+
+    let output = cmd.output().map_err(|e| {
+        if e.kind() == std::io::ErrorKind::NotFound {
+            "git not found on PATH. Install Git and retry.".to_string()
+        } else {
+            e.to_string()
+        }
+    })?;
+
+    let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
+    if output.status.success() {
+        Ok(stdout)
+    } else {
+        let msg = if stderr.is_empty() { stdout } else { stderr };
+        Err(msg)
+    }
+}
+
+pub fn is_repo(vault: &Path) -> bool {
+    vault.join(".git").exists()
+}
+
+pub fn ensure_gitignore(vault: &Path) -> Result<(), String> {
+    let path = vault.join(".gitignore");
+    let entry = ".takemenote/";
+    if path.exists() {
+        let raw = fs::read_to_string(&path).map_err(|e| e.to_string())?;
+        if raw.lines().any(|l| l.trim() == entry) {
+            return Ok(());
+        }
+        let mut next = raw;
+        if !next.ends_with('\n') && !next.is_empty() {
+            next.push('\n');
+        }
+        next.push_str(entry);
+        next.push('\n');
+        fs::write(path, next).map_err(|e| e.to_string())
+    } else {
+        fs::write(path, format!("{entry}\n")).map_err(|e| e.to_string())
+    }
+}
+
+pub fn ensure_repo(vault: &Path) -> Result<(), String> {
+    ensure_gitignore(vault)?;
+    if !is_repo(vault) {
+        run_git(vault, &["init", "-b", "main"], None)?;
+        // Identity fallback for commit if user has none (local to this repo)
+        let _ = run_git(
+            vault,
+            &["config", "user.email", "take-me-note@local"],
+            None,
+        );
+        let _ = run_git(vault, &["config", "user.name", "Take me note"], None);
+    }
+    Ok(())
+}
+
+pub fn get_remote(vault: &Path) -> Option<String> {
+    run_git(vault, &["remote", "get-url", "origin"], None).ok()
+}
+
+pub fn set_remote(vault: &Path, url: &str) -> Result<(), String> {
+    ensure_repo(vault)?;
+    match get_remote(vault) {
+        Some(_) => {
+            run_git(vault, &["remote", "set-url", "origin", url], None)?;
+        }
+        None => {
+            run_git(vault, &["remote", "add", "origin", url], None)?;
+        }
+    }
+    Ok(())
+}
+
+pub fn current_branch(vault: &Path) -> Option<String> {
+    run_git(vault, &["rev-parse", "--abbrev-ref", "HEAD"], None).ok()
+}
+
+pub fn is_dirty(vault: &Path) -> bool {
+    run_git(vault, &["status", "--porcelain"], None)
+        .map(|s| !s.is_empty())
+        .unwrap_or(false)
+}
+
+pub fn git_info(vault: &Path) -> GitInfo {
+    if !is_repo(vault) {
+        return GitInfo {
+            is_repo: false,
+            remote: None,
+            branch: None,
+            dirty: false,
+        };
+    }
+    GitInfo {
+        is_repo: true,
+        remote: get_remote(vault),
+        branch: current_branch(vault),
+        dirty: is_dirty(vault),
+    }
+}
+
+pub fn sync_vault<F>(vault: &Path, token: &str, mut progress: F) -> Result<String, String>
+where
+    F: FnMut(&str),
+{
+    ensure_repo(vault)?;
+    let remote = get_remote(vault).ok_or_else(|| {
+        "No origin remote. Set a GitHub repo URL or create a repo first.".to_string()
+    })?;
+    let _ = remote;
+
+    let branch = current_branch(vault).unwrap_or_else(|| "main".into());
+    progress("Pulling…");
+
+    // Pull may fail if remote empty — that's OK for first push
+    match run_git(
+        vault,
+        &["pull", "--rebase", "--autostash", "origin", &branch],
+        Some(token),
+    ) {
+        Ok(_) => progress("Pull complete"),
+        Err(err) => {
+            let lower = err.to_lowercase();
+            if lower.contains("couldn't find remote ref")
+                || lower.contains("no tracking information")
+                || lower.contains("origin does not appear")
+                || lower.contains("ref does not exist")
+                || lower.contains("few commits")
+                || lower.contains("couldn't find remote")
+            {
+                progress("Remote empty or new — skipping pull");
+            } else if lower.contains("conflict") || lower.contains("unmerged") {
+                return Err(format!(
+                    "Pull conflict. Resolve manually in the vault folder, then sync again.\n{err}"
+                ));
+            } else {
+                // Still try to continue for first-push cases
+                progress(&format!("Pull note: {err}"));
+            }
+        }
+    }
+
+    progress("Staging…");
+    run_git(vault, &["add", "-A"], None)?;
+
+    if is_dirty(vault) {
+        let msg = format!("take-me-note: sync {}", Local::now().format("%Y-%m-%d %H:%M"));
+        progress("Committing…");
+        run_git(vault, &["commit", "-m", &msg], None)?;
+    } else {
+        progress("Nothing to commit");
+    }
+
+    progress("Pushing…");
+    match run_git(
+        vault,
+        &["push", "-u", "origin", &branch],
+        Some(token),
+    ) {
+        Ok(out) => {
+            progress("Push complete");
+            Ok(if out.is_empty() {
+                "Synced".into()
+            } else {
+                out
+            })
+        }
+        Err(err) => Err(format!("Push failed: {err}")),
+    }
+}

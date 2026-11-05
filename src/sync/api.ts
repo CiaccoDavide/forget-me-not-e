@@ -1,0 +1,82 @@
+import { invoke } from "@tauri-apps/api/core";
+
+export type GitHubStatus = {
+  loggedIn: boolean;
+  login?: string | null;
+  clientIdSet: boolean;
+  clientId?: string | null;
+  remote?: string | null;
+  branch?: string | null;
+  dirty: boolean;
+  isRepo: boolean;
+  vaultName?: string | null;
+};
+
+export type DeviceLoginStart = {
+  deviceCode: string;
+  userCode: string;
+  verificationUri: string;
+  expiresIn: number;
+  interval: number;
+};
+
+export type GitHubAuth = {
+  accessToken: string;
+  login?: string | null;
+};
+
+export type CreatedRepo = {
+  htmlUrl: string;
+  cloneUrl: string;
+  fullName: string;
+  private: boolean;
+};
+
+export function githubGetStatus(): Promise<GitHubStatus> {
+  return invoke("github_get_status");
+}
+
+export function githubSetClientId(clientId: string): Promise<void> {
+  return invoke("github_set_client_id", { clientId });
+}
+
+export function githubStartDeviceLogin(): Promise<DeviceLoginStart> {
+  return invoke("github_start_device_login");
+}
+
+export function githubPollDeviceLogin(
+  deviceCode: string,
+): Promise<GitHubAuth | null> {
+  return invoke("github_poll_device_login", { deviceCode });
+}
+
+export function githubWaitDeviceLogin(
+  deviceCode: string,
+  interval: number,
+  expiresIn: number,
+): Promise<GitHubAuth> {
+  return invoke("github_wait_device_login", {
+    deviceCode,
+    interval,
+    expiresIn,
+  });
+}
+
+export function githubLogout(): Promise<void> {
+  return invoke("github_logout");
+}
+
+export function githubSetRemote(url: string): Promise<void> {
+  return invoke("github_set_remote", { url });
+}
+
+export function githubCreateRepo(
+  name: string,
+  privateRepo: boolean,
+): Promise<CreatedRepo> {
+  return invoke("github_create_repo", { name, private: privateRepo });
+}
+
+export function githubSync(): Promise<{ message: string }> {
+  return invoke("github_sync");
+}

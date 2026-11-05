@@ -1,0 +1,135 @@
+use crate::github::{self, CreatedRepo, DeviceCodeResponse, GitHubAuth, GitInfo};
+use crate::state::AppState;
+use serde::Serialize;
+use std::path::PathBuf;
+use tauri::{Emitter, State};
+
+fn require_vault(state: &AppState) -> Result<PathBuf, String> {
+    state
+        .vault_path
+        .lock()
+        .clone()
+        .ok_or_else(|| "No vault open".into())
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GitHubStatus {
+    pub logged_in: bool,
+    pub login: Option<String>,
+    pub client_id_set: bool,
+    pub client_id: Option<String>,
+    pub remote: Option<String>,
+    pub branch: Option<String>,
+    pub dirty: bool,
+    pub is_repo: bool,
+    pub vault_name: Option<String>,
+}
+
+#[tauri::command]
+pub fn github_get_status(state: State<'_, AppState>) -> Result<GitHubStatus, String> {
+    let config = github::load_config()?;
+    let auth = github::load_auth()?;
+    let vault = state.vault_path.lock().clone();
+    let git = vault
+        .as_ref()
+        .map(|v| github::git_info(v))
+        .unwrap_or(GitInfo {
+            is_repo: false,
+            remote: None,
+            branch: None,
+            dirty: false,
+        });
+    let vault_name = vault.as_ref().and_then(|v| {
+        v.file_name()
+            .map(|n| n.to_string_lossy().to_string())
+    });
+
+    Ok(GitHubStatus {
+        logged_in: auth.is_some(),
+        login: auth.and_then(|a| a.login),
+        client_id_set: config
+            .client_id
+            .as_ref()
+            .map(|s| !s.trim().is_empty())
+            .unwrap_or(false),
+        client_id: config.client_id,
+        remote: git.remote,
+        branch: git.branch,
+        dirty: git.dirty,
+        is_repo: git.is_repo,
+        vault_name,
+    })
+}
+
+#[tauri::command]
+pub fn github_set_client_id(client_id: String) -> Result<(), String> {
+    github::set_client_id(client_id)
+}
+
+#[tauri::command]
+pub fn github_start_device_login() -> Result<DeviceCodeResponse, String> {
+    github::start_device_flow()
+}
+
+#[tauri::command]
+pub fn github_poll_device_login(device_code: String) -> Result<Option<GitHubAuth>, String> {
+    github::poll_device_flow(&device_code)
+}
+
+#[tauri::command]
+pub fn github_wait_device_login(
+    device_code: String,
+    interval: u64,
+    expires_in: u64,
+) -> Result<GitHubAuth, String> {
+    github::wait_device_flow(&device_code, interval, expires_in)
+}
+
+#[tauri::command]
+pub fn github_logout() -> Result<(), String> {
+    github::clear_auth()
+}
+
+#[tauri::command]
+pub fn github_set_remote(url: String, state: State<'_, AppState>) -> Result<(), String> {
+    let vault = require_vault(&state)?;
+    let trimmed = url.trim();
+    if trimmed.is_empty() {
+        return Err("Remote URL is empty".into());
+    }
+    github::set_remote(&vault, trimmed)
+}
+
+#[tauri::command]
+pub fn github_create_repo(
+    name: String,
+    private: bool,
+    state: State<'_, AppState>,
+) -> Result<CreatedRepo, String> {
+    let vault = require_vault(&state)?;
+    let token = github::require_token()?;
+    let repo_name = name.trim();
+    if repo_name.is_empty() {
+        return Err("Repo name is empty".into());
+    }
+    let created = github::create_repo(&token, repo_name, private)?;
+    github::set_remote(&vault, &created.clone_url)?;
+    Ok(created)
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SyncResult {
+    pub message: String,
+}
+
+#[tauri::command]
+pub fn github_sync(app: tauri::AppHandle, state: State<'_, AppState>) -> Result<SyncResult, String> {
+    let vault = require_vault(&state)?;
+    let token = github::require_token()?;
+    let message = github::sync_vault(&vault, &token, |msg| {
+        let _ = app.emit("github-sync-progress", msg);
+    })?;
+    Ok(SyncResult { message })
+}

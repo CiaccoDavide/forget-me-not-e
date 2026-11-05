@@ -1,0 +1,59 @@
+mod commands;
+mod config_commands;
+mod github;
+mod state;
+mod tray;
+mod vault;
+
+use state::AppState;
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
+        .manage(AppState::new())
+        .setup(|app| {
+            tray::setup_tray(app.handle())?;
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            tray::handle_window_event(window, event);
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::get_platform,
+            commands::get_vault_path,
+            commands::open_vault,
+            commands::create_vault,
+            commands::close_vault,
+            commands::list_notes,
+            commands::read_note,
+            commands::write_note,
+            commands::create_note,
+            commands::delete_note,
+            commands::rename_note,
+            commands::import_media,
+            commands::list_media,
+            commands::import_media_path,
+            commands::delete_media,
+            commands::resolve_media_path,
+            commands::read_settings,
+            commands::write_settings,
+            commands::get_last_vault,
+            commands::set_last_vault,
+            config_commands::get_app_config,
+            config_commands::set_run_in_background,
+            github::commands::github_get_status,
+            github::commands::github_set_client_id,
+            github::commands::github_start_device_login,
+            github::commands::github_poll_device_login,
+            github::commands::github_wait_device_login,
+            github::commands::github_logout,
+            github::commands::github_set_remote,
+            github::commands::github_create_repo,
+            github::commands::github_sync,
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}
