@@ -4,5 +4,5 @@ export {
   transcribeDictation,
   whisperStatus,
   type WhisperStatus,
-} from "./api";
-export { useDictation, type DictationPhase, type DictationState } from "./useDictation";
+} from "../audio/api";
+export { useDictation, type DictationPhase } from "./useDictation";

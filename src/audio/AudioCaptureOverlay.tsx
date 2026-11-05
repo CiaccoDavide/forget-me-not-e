@@ -106,13 +106,20 @@ export function AudioCaptureOverlay({
         />
 
         <div className="audio-capture-transcript">
-          <div className="audio-meter-label">Transcript</div>
+          <div className="audio-meter-label">
+            Transcript
+            {note.isRecording && note.liveEnabled ? " · LIVE · 3s" : ""}
+          </div>
           <div className="audio-transcript-body">
             {note.phase === "error"
               ? note.error
-              : note.liveTranscript ||
-                note.statusMessage ||
-                "Start recording. Optional live STT runs on-device in ~10s windows."}
+              : note.liveTranscript
+                ? `${note.liveTranscript}${note.livePending ? " …" : ""}`
+                : note.statusMessage ||
+                  "Start recording. Live STT runs on-device in ~3s windows."}
+            {!note.liveTranscript && note.livePending && (
+              <span className="audio-transcript-pending"> …</span>
+            )}
           </div>
         </div>
 

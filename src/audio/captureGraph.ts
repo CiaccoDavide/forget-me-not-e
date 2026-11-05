@@ -25,9 +25,10 @@ export type CaptureGraph = {
   fftSize: number;
   /**
    * Take PCM accumulated since the last take (or start) and encode as 16 kHz WAV.
-   * Does not stop capture. Returns null if too little audio.
+   * Keeps `overlapSeconds` of audio for the next window. Does not stop capture.
+   * Returns null if too little audio.
    */
-  takeChunkWav: (minSeconds?: number) => Blob | null;
+  takeChunkWav: (minSeconds?: number, overlapSeconds?: number) => Blob | null;
   /** Full recording as 16 kHz mono WAV. Stops the graph. */
   stop: () => Promise<Blob>;
   cancel: () => void;
@@ -129,14 +130,22 @@ export async function startCaptureGraph(): Promise<CaptureGraph> {
       out.set(tmp.subarray(0, n));
     },
 
-    takeChunkWav(minSeconds = 2) {
+    takeChunkWav(minSeconds = 2, overlapSeconds = 0.5) {
       const pcm = mergeFloat32(sinceChunk);
-      sinceChunk = [];
       const secs = pcm.length / ctx.sampleRate;
       if (secs < minSeconds) {
-        // Keep short leftover for next window
         if (pcm.length > 0) sinceChunk = [pcm];
+        else sinceChunk = [];
         return null;
+      }
+      const overlapSamples = Math.max(
+        0,
+        Math.floor(overlapSeconds * ctx.sampleRate),
+      );
+      if (overlapSamples > 0 && pcm.length > overlapSamples) {
+        sinceChunk = [pcm.slice(pcm.length - overlapSamples)];
+      } else {
+        sinceChunk = [];
       }
       return pcmToWavBlob(pcm, ctx.sampleRate);
     },

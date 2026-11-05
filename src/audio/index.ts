@@ -6,6 +6,10 @@ export {
   type AudioNoteResult,
 } from "./useAudioNote";
 export {
+  LIVE_STT_CHUNK_MS,
+  useLiveStt,
+} from "./useLiveStt";
+export {
   ensureWhisperModel,
   isTranscribableAudioPath,
   transcribeMediaPath,

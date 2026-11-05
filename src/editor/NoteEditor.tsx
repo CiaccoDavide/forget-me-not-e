@@ -130,6 +130,8 @@ export function NoteEditor({
     error: dictateError,
     isBusy: dictateBusy,
     isRecording: dictateRecording,
+    liveTranscript: dictateLive,
+    livePending: dictateLivePending,
     startRecording: startLocalRecording,
     stopAndTranscribe,
     cancel: cancelDictation,
@@ -814,9 +816,14 @@ export function NoteEditor({
           <span className="dictate-hint-text">
             {dictatePhase === "error"
               ? dictateError
-              : dictateStatus
-                ? dictateStatus
-                : dictateHint}
+              : dictateRecording && dictateLive
+                ? `${dictateLive}${dictateLivePending ? " …" : ""}`
+                : dictateRecording
+                  ? dictateStatus ||
+                    `LIVE · 3s windows · on-device${dictateLivePending ? " …" : ""}`
+                  : dictateStatus
+                    ? dictateStatus
+                    : dictateHint}
           </span>
           {dictateRecording && (
             <button
@@ -828,7 +835,8 @@ export function NoteEditor({
             </button>
           )}
           {(dictatePhase === "downloading" ||
-            dictatePhase === "transcribing") && (
+            dictatePhase === "transcribing" ||
+            (dictateRecording && dictateLivePending && !dictateLive)) && (
             <span className="dictate-hint-busy" aria-hidden>
               …
             </span>

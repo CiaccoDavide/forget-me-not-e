@@ -1,17 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ensureWhisperModel,
   onWhisperModelProgress,
-  transcribeDictation,
   whisperStatus,
   type WhisperStatus,
-} from "./api";
-import { micErrorMessage } from "../audio/micAccess";
+} from "../audio/api";
 import {
-  blobToBase64,
-  startDictationRecorder,
-  type DictationRecorder,
-} from "./recorder";
+  startCaptureGraph,
+  type CaptureGraph,
+} from "../audio/captureGraph";
+import { micErrorMessage } from "../audio/micAccess";
+import { useLiveStt } from "../audio/useLiveStt";
 
 export type DictationPhase =
   | "idle"
@@ -20,167 +18,154 @@ export type DictationPhase =
   | "transcribing"
   | "error";
 
-export type DictationState = {
-  phase: DictationPhase;
-  statusMessage: string | null;
-  error: string | null;
-  whisper: WhisperStatus | null;
-};
-
-const IDLE: DictationState = {
-  phase: "idle",
-  statusMessage: null,
-  error: null,
-  whisper: null,
-};
-
 export function useDictation() {
-  const [state, setState] = useState<DictationState>(IDLE);
-  const recorderRef = useRef<DictationRecorder | null>(null);
+  const {
+    liveTranscript,
+    pending: livePending,
+    attach: attachLive,
+    detach: detachLive,
+    finalize: finalizeLive,
+    reset: resetLive,
+    getPartial,
+  } = useLiveStt();
+
+  const [phase, setPhase] = useState<DictationPhase>("idle");
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [whisper, setWhisper] = useState<WhisperStatus | null>(null);
+
+  const graphRef = useRef<CaptureGraph | null>(null);
   const progressUnlisten = useRef<(() => void) | null>(null);
 
-  useEffect(() => {
-    return () => {
-      recorderRef.current?.cancel();
-      recorderRef.current = null;
-      progressUnlisten.current?.();
-      progressUnlisten.current = null;
-    };
+  const cleanupProgress = useCallback(() => {
+    progressUnlisten.current?.();
+    progressUnlisten.current = null;
   }, []);
+
+  const cancel = useCallback(() => {
+    graphRef.current?.cancel();
+    graphRef.current = null;
+    cleanupProgress();
+    resetLive();
+    setPhase("idle");
+    setStatusMessage(null);
+    setError(null);
+  }, [cleanupProgress, resetLive]);
+
+  useEffect(() => () => cancel(), [cancel]);
 
   const refreshStatus = useCallback(async () => {
     try {
-      const whisper = await whisperStatus();
-      setState((s) => ({ ...s, whisper }));
-      return whisper;
+      const status = await whisperStatus();
+      setWhisper(status);
+      return status;
     } catch {
       return null;
     }
   }, []);
 
-  const cancel = useCallback(() => {
-    recorderRef.current?.cancel();
-    recorderRef.current = null;
-    progressUnlisten.current?.();
-    progressUnlisten.current = null;
-    setState((s) => ({
-      ...IDLE,
-      whisper: s.whisper,
-    }));
-  }, []);
-
   const startRecording = useCallback(async () => {
-    setState((s) => ({
-      ...s,
-      phase: "recording",
-      statusMessage: "Listening… click Stop when done.",
-      error: null,
-    }));
+    setPhase("recording");
+    setStatusMessage("Arming microphone…");
+    setError(null);
+    resetLive();
     try {
       const status = await whisperStatus();
+      setWhisper(status);
       if (!status.sidecarPresent) {
-        setState((s) => ({
-          ...s,
-          phase: "error",
-          statusMessage: null,
-          error:
-            "whisper-cli sidecar missing — use System dictation, or run scripts/fetch-whisper-sidecar.sh",
-          whisper: status,
-        }));
+        setPhase("error");
+        setStatusMessage(null);
+        setError(
+          "whisper-cli sidecar missing — use System dictation, or run scripts/fetch-whisper-sidecar.sh",
+        );
         return;
       }
-      const recorder = await startDictationRecorder();
-      recorderRef.current = recorder;
-      setState((s) => ({
-        ...s,
-        phase: "recording",
-        statusMessage: "Listening… click Stop when done.",
-        error: null,
-        whisper: status,
-      }));
+
+      const graph = await startCaptureGraph();
+      graphRef.current = graph;
+      await attachLive(graph, { enabled: true });
+
+      cleanupProgress();
+      progressUnlisten.current = await onWhisperModelProgress((message) => {
+        setStatusMessage(message);
+      });
+
+      setPhase("recording");
+      setStatusMessage("LIVE · 3s windows · on-device — Stop when done.");
     } catch (e) {
-      setState((s) => ({
-        ...s,
-        phase: "error",
-        statusMessage: null,
-        error: micErrorMessage(e),
-      }));
+      graphRef.current?.cancel();
+      graphRef.current = null;
+      setPhase("error");
+      setStatusMessage(null);
+      setError(micErrorMessage(e));
     }
-  }, []);
+  }, [attachLive, cleanupProgress, resetLive]);
 
   const stopAndTranscribe = useCallback(async (): Promise<string | null> => {
-    const recorder = recorderRef.current;
-    recorderRef.current = null;
-    if (!recorder) {
-      setState((s) => ({ ...s, phase: "idle", statusMessage: null }));
+    const graph = graphRef.current;
+    graphRef.current = null;
+    if (!graph) {
+      setPhase("idle");
+      setStatusMessage(null);
       return null;
     }
 
     try {
-      const wav = await recorder.stop();
+      setPhase("downloading");
+      setStatusMessage("Finishing live windows…");
+      await detachLive();
+
+      const wav = await graph.stop();
       if (wav.size < 1000) {
-        setState((s) => ({
-          ...s,
-          phase: "error",
-          statusMessage: null,
-          error: "Recording too short.",
-        }));
+        setPhase("error");
+        setStatusMessage(null);
+        setError("Recording too short.");
         return null;
       }
 
-      progressUnlisten.current?.();
-      progressUnlisten.current = await onWhisperModelProgress((message) => {
-        setState((s) => ({
-          ...s,
-          phase: "downloading",
-          statusMessage: message,
-        }));
-      });
+      setPhase("transcribing");
+      setStatusMessage("Final on-device transcription…");
+      const text = await finalizeLive(wav);
+      const fallback = getPartial();
+      const out = (text || fallback || "").trim();
 
-      setState((s) => ({
-        ...s,
-        phase: "downloading",
-        statusMessage: "Preparing on-device model…",
-        error: null,
-      }));
-      await ensureWhisperModel();
+      cleanupProgress();
+      if (!out) {
+        setPhase("error");
+        setStatusMessage(null);
+        setError("No speech detected");
+        return null;
+      }
 
-      setState((s) => ({
-        ...s,
-        phase: "transcribing",
-        statusMessage: "Transcribing on-device…",
-      }));
-      const b64 = await blobToBase64(wav);
-      const text = await transcribeDictation(b64);
-
-      progressUnlisten.current?.();
-      progressUnlisten.current = null;
-      setState((s) => ({
-        ...IDLE,
-        whisper: s.whisper ? { ...s.whisper, ready: true, modelPresent: true } : s.whisper,
-      }));
-      return text;
+      setPhase("idle");
+      setStatusMessage(null);
+      setError(null);
+      setWhisper((w) =>
+        w ? { ...w, ready: true, modelPresent: true } : w,
+      );
+      return out;
     } catch (e) {
-      progressUnlisten.current?.();
-      progressUnlisten.current = null;
+      cleanupProgress();
       const msg = e instanceof Error ? e.message : String(e);
-      setState((s) => ({
-        ...s,
-        phase: "error",
-        statusMessage: null,
-        error: msg,
-      }));
+      setPhase("error");
+      setStatusMessage(null);
+      setError(msg);
       return null;
     }
-  }, []);
+  }, [cleanupProgress, detachLive, finalizeLive, getPartial]);
 
   return {
-    ...state,
+    phase,
+    statusMessage,
+    error,
+    whisper,
+    liveTranscript,
+    livePending,
     isBusy:
-      state.phase === "recording" ||
-      state.phase === "downloading" ||
-      state.phase === "transcribing",
-    isRecording: state.phase === "recording",
+      phase === "recording" ||
+      phase === "downloading" ||
+      phase === "transcribing",
+    isRecording: phase === "recording",
     startRecording,
     stopAndTranscribe,
     cancel,
