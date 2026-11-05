@@ -23,10 +23,10 @@ export function filterOpenTasks(
       if (due === "dated" && !t.dueIso) return false;
       if (due === "undated" && t.dueIso) return false;
       if (due === "overdue") {
-        return dueUrgency(t.due) === "overdue";
+        return dueUrgency(t.due, undefined, t.dueIso) === "overdue";
       }
       if (due === "soon") {
-        return dueUrgency(t.due) === "soon";
+        return dueUrgency(t.due, undefined, t.dueIso) === "soon";
       }
       if (q) {
         const hay = `${t.label} ${t.notePath ?? ""} ${t.dueIso ?? ""}`.toLowerCase();

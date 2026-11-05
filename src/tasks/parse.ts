@@ -1,20 +1,48 @@
 import type { DueUrgency, TaskItem } from "./types";
 
 export const TASK_LINE_RE = /^(\s*[-*+]\s+)\[([ xX])\](\s+)(.*)$/;
-export const DUE_RE = /@due\((\d{4}-\d{2}-\d{2})\)/i;
+/** Captures `YYYY-MM-DD` or `YYYY-MM-DD HH:MM` inside `@due(...)`. */
+export const DUE_RE =
+  /@due\((\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?)\)/i;
 
 export function parseDueIso(text: string): string | null {
   const match = text.match(DUE_RE);
-  return match ? match[1] : null;
+  if (!match) return null;
+  // Normalize `T` separator to space for consistent storage/display.
+  return match[1].replace("T", " ");
+}
+
+/** True when `dueIso` includes a time component. */
+export function dueHasTime(dueIso: string): boolean {
+  return /\d{2}:\d{2}$/.test(dueIso.trim());
 }
 
 export function parseDueDate(text: string): Date | null {
   const iso = parseDueIso(text);
   if (!iso) return null;
-  // Local midnight for the calendar day
-  const [y, m, d] = iso.split("-").map(Number);
-  const date = new Date(y, m - 1, d);
+  return dueIsoToDate(iso);
+}
+
+export function dueIsoToDate(iso: string): Date | null {
+  const trimmed = iso.trim().replace("T", " ");
+  const m = trimmed.match(
+    /^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}):(\d{2}))?$/,
+  );
+  if (!m) return null;
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  const hh = m[4] != null ? Number(m[4]) : 0;
+  const mm = m[5] != null ? Number(m[5]) : 0;
+  if (m[4] != null && (hh > 23 || mm > 59)) return null;
+  const date = new Date(y, mo - 1, d, hh, mm, 0, 0);
   return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/** Deadline used for overdue/soon: end of day if date-only, else exact time. */
+export function dueDeadline(due: Date, dueIso?: string | null): Date {
+  if (dueIso && dueHasTime(dueIso)) return due;
+  return endOfDueDay(due);
 }
 
 export function stripDueMarker(text: string): string {
@@ -22,30 +50,69 @@ export function stripDueMarker(text: string): string {
 }
 
 export function endOfDueDay(due: Date): Date {
-  return new Date(due.getFullYear(), due.getMonth(), due.getDate(), 23, 59, 59, 999);
+  return new Date(
+    due.getFullYear(),
+    due.getMonth(),
+    due.getDate(),
+    23,
+    59,
+    59,
+    999,
+  );
 }
 
-export function isOverdue(due: Date, now = new Date()): boolean {
-  return endOfDueDay(due).getTime() < now.getTime();
+export function isOverdue(
+  due: Date,
+  now = new Date(),
+  dueIso?: string | null,
+): boolean {
+  return dueDeadline(due, dueIso).getTime() < now.getTime();
 }
 
-export function isDueSoon(due: Date, hours = 24, now = new Date()): boolean {
-  if (isOverdue(due, now)) return false;
-  const remaining = endOfDueDay(due).getTime() - now.getTime();
+export function isDueSoon(
+  due: Date,
+  hours = 24,
+  now = new Date(),
+  dueIso?: string | null,
+): boolean {
+  if (isOverdue(due, now, dueIso)) return false;
+  const remaining = dueDeadline(due, dueIso).getTime() - now.getTime();
   return remaining <= hours * 60 * 60 * 1000;
 }
 
-export function dueUrgency(due: Date | null, now = new Date()): DueUrgency | null {
+export function dueUrgency(
+  due: Date | null,
+  now = new Date(),
+  dueIso?: string | null,
+): DueUrgency | null {
   if (!due) return null;
-  if (isOverdue(due, now)) return "overdue";
-  if (isDueSoon(due, 24, now)) return "soon";
+  if (isOverdue(due, now, dueIso)) return "overdue";
+  if (isDueSoon(due, 24, now, dueIso)) return "soon";
   return "later";
 }
 
-export function formatDueLabel(iso: string, urgency: DueUrgency | null): string {
+export function formatDueLabel(
+  iso: string,
+  urgency: DueUrgency | null,
+): string {
   if (urgency === "overdue") return `Overdue ${iso}`;
   if (urgency === "soon") return `Due ${iso}`;
   return iso;
+}
+
+/** Build `@due` payload from date (`YYYY-MM-DD`) and optional `HH:MM`. */
+export function composeDueIso(
+  datePart: string,
+  timePart?: string | null,
+): string | null {
+  const d = datePart.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
+  const t = timePart?.trim() ?? "";
+  if (!t) return d;
+  if (!/^\d{2}:\d{2}$/.test(t)) return null;
+  const [hh, mm] = t.split(":").map(Number);
+  if (hh > 23 || mm > 59) return null;
+  return `${d} ${t}`;
 }
 
 export function parseTasks(markdown: string, notePath?: string): TaskItem[] {
@@ -98,7 +165,10 @@ export function toggleTaskAt(markdown: string, taskIndex: number): string {
   return markdown;
 }
 
-export function toggleTaskAtCursorLine(markdown: string, lineIndex: number): string {
+export function toggleTaskAtCursorLine(
+  markdown: string,
+  lineIndex: number,
+): string {
   const lines = markdown.split("\n");
   if (lineIndex < 0 || lineIndex >= lines.length) return markdown;
   const match = lines[lineIndex].match(TASK_LINE_RE);
@@ -108,7 +178,10 @@ export function toggleTaskAtCursorLine(markdown: string, lineIndex: number): str
   return lines.join("\n");
 }
 
-export function taskIndexAtLine(markdown: string, lineIndex: number): number | null {
+export function taskIndexAtLine(
+  markdown: string,
+  lineIndex: number,
+): number | null {
   const lines = markdown.split("\n");
   let seen = 0;
   for (let i = 0; i < lines.length; i += 1) {
@@ -119,7 +192,7 @@ export function taskIndexAtLine(markdown: string, lineIndex: number): number | n
   return null;
 }
 
-/** Insert, replace, or remove `@due(YYYY-MM-DD)` on a GFM task line. */
+/** Insert, replace, or remove `@due(...)` on a GFM task line. */
 export function setDueOnLine(
   markdown: string,
   lineIndex: number,

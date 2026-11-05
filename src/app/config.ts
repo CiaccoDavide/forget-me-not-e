@@ -11,11 +11,39 @@ export type AppConfig = {
   quietHoursEnd: string | null;
   recentVaults: string[];
   theme: AppTheme;
+  focusWorkMinutes: number;
+  focusBreakMinutes: number;
+  focusCountdownMinutes: number;
 };
 
 export async function getAppConfig(): Promise<AppConfig> {
-  const raw = await invoke<AppConfig & { theme?: string }>("get_app_config");
-  return { ...raw, theme: normalizeTheme(raw.theme) };
+  const raw = await invoke<
+    AppConfig & {
+      theme?: string;
+      focusWorkMinutes?: number;
+      focusBreakMinutes?: number;
+      focusCountdownMinutes?: number;
+    }
+  >("get_app_config");
+  return {
+    ...raw,
+    theme: normalizeTheme(raw.theme),
+    focusWorkMinutes: raw.focusWorkMinutes ?? 25,
+    focusBreakMinutes: raw.focusBreakMinutes ?? 5,
+    focusCountdownMinutes: raw.focusCountdownMinutes ?? 10,
+  };
+}
+
+export async function setFocusPrefs(opts: {
+  workMinutes: number;
+  breakMinutes: number;
+  countdownMinutes: number;
+}): Promise<void> {
+  await invoke("set_focus_prefs", {
+    workMinutes: opts.workMinutes,
+    breakMinutes: opts.breakMinutes,
+    countdownMinutes: opts.countdownMinutes,
+  });
 }
 
 export async function setTheme(theme: AppTheme): Promise<void> {

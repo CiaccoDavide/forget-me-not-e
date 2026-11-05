@@ -105,7 +105,7 @@ export function TaskInbox({ tasks, onSelect, onClose }: Props) {
         </div>
         <div className="palette-list">
           {hits.map((task, i) => {
-            const urgency = dueUrgency(task.due);
+            const urgency = dueUrgency(task.due, undefined, task.dueIso);
             const path = task.notePath ?? "";
             return (
               <button

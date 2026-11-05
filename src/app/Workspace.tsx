@@ -1,6 +1,8 @@
 import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NoteEditor } from "../editor/NoteEditor";
+import { CalendarView } from "../calendar/CalendarView";
+import { FocusPanel } from "../focus/FocusPanel";
 import { InsightView } from "../insight/InsightView";
 import { MediaLibrary } from "../media/MediaLibrary";
 import {
@@ -95,7 +97,15 @@ type Props = {
   onSwitchVault: (path: string) => void;
 };
 
-type MainMode = "note" | "insight" | "library" | "sync" | "settings" | "trash";
+type MainMode =
+  | "note"
+  | "insight"
+  | "library"
+  | "calendar"
+  | "focus"
+  | "sync"
+  | "settings"
+  | "trash";
 
 export function Workspace({
   vaultPath,
@@ -942,6 +952,20 @@ export function Workspace({
             </button>
             <button
               type="button"
+              className={mainMode === "calendar" ? "active" : ""}
+              onClick={() => setMainMode("calendar")}
+            >
+              Calendar
+            </button>
+            <button
+              type="button"
+              className={mainMode === "focus" ? "active" : ""}
+              onClick={() => setMainMode("focus")}
+            >
+              Focus
+            </button>
+            <button
+              type="button"
               className={mainMode === "sync" ? "active" : ""}
               onClick={() => setMainMode("sync")}
             >
@@ -1141,6 +1165,21 @@ export function Workspace({
             setMainMode("note");
           }}
         />
+      ) : mainMode === "calendar" ? (
+        <CalendarView
+          tasks={allTasks}
+          onClose={() => setMainMode("note")}
+          onOpenTask={(task) => {
+            void (async () => {
+              if (!task.notePath) return;
+              await persist();
+              await openNote(task.notePath, { line: task.lineIndex });
+              setMainMode("note");
+            })();
+          }}
+        />
+      ) : mainMode === "focus" ? (
+        <FocusPanel onClose={() => setMainMode("note")} />
       ) : mainMode === "sync" ? (
         <SyncPanel
           onClose={() => setMainMode("note")}

@@ -64,6 +64,7 @@ pub fn run() {
             config_commands::set_launch_agent_reminders,
             config_commands::set_notification_prefs,
             config_commands::set_theme,
+            config_commands::set_focus_prefs,
             github::commands::github_get_status,
             github::commands::github_set_client_id,
             github::commands::github_start_device_login,

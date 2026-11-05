@@ -2,7 +2,9 @@
 
 Living backlog of features beyond the local-vault MVP. Keep this list updated as ideas land or ship.
 
-Suggested tackle order (high leverage first): search/quick-open → folders → wiki links → shortcuts → recent vaults → then polish slices below.
+**Local-first principles:** the vault (markdown / frontmatter / files) is the source of truth; remotes (GitHub, later S3/FTP/WebDAV) are content transport only — no required cloud AI, calendar SaaS, or speech SaaS for core flows. New “works after Quit” features should be multiplatform (macOS / Windows / Linux), not macOS-only.
+
+Suggested tackle order going forward: **Calendar + time-of-day due + Focus panel** → capture/voice → cross-platform headless reminders → remaining sync/signing/scale items.
 
 ## Sync & storage
 
@@ -63,6 +65,45 @@ Suggested tackle order (high leverage first): search/quick-open → folders → 
 - [x] **Export note (HTML / PDF)** — print-friendly or file export from preview
 - [x] **Portable vault zip** — export vault minus `.git` / meta for backup or handoff
 
+## Time & calendar
+
+Vault-derived calendar; no cloud calendar as system of record.
+
+- [x] **Vault calendar view** — month/week/day UI over dated checklist items (and later events); click opens note/task line
+- [x] **Due date + time** — extend `@due(YYYY-MM-DD)` with optional time (`@due(YYYY-MM-DD HH:MM)` or ISO); Upcoming / Inbox / notifications honor time-of-day
+- [ ] **Inline events** — light `@event(...)` / frontmatter `events:` for meetings/blocks that are not tasks
+- [ ] **Recurrence (local)** — simple RRULE-ish or shorthand (`@due(... every:week)`); expand in-app, store compactly in markdown
+- [ ] **ICS import/export** — optional `.ics` in vault or one-shot export; no Google/Outlook OAuth in v1
+- [ ] **Daily / periodic notes** — `Daily/YYYY-MM-DD.md` (or template-driven) with calendar jump
+
+## Focus & timers
+
+Local UI + OS notifications / tray; prefs in app config.
+
+- [x] **Focus panel** — pomodoro (work/break cycles), stopwatch, countdown; tray/menu badge while running; OS notification on complete
+- [ ] **Session log** — optional append of completed focus blocks to a vault note or `.takemenote/sessions.jsonl`
+- [ ] **Alarms / one-shot reminders** — fire via existing notification stack + quiet hours; survive tray; after-Quit via cross-platform headless agent (not Apple-only)
+- [ ] **Link timers to notes** — “start 25m on this note” / `@focus(25m)` helper that opens Focus panel
+
+## Capture & voice
+
+OS-first; never require cloud STT.
+
+- [ ] **Dictation into editor** — prefer OS dictation / IME; optional local STT sidecar (e.g. Whisper) later
+- [ ] **Quick capture** — tray / hotkey “new note from clipboard/snippet” → timestamped note
+- [ ] **Audio notes** — record to `media/` (local mic), embed link in note; playback in library/preview
+- [ ] **Screenshot / paste image polish** — tighten paste-to-`media/` + insert path
+
+## Vault-native extras
+
+Still local; remotes only if the user uploads exported bytes.
+
+- [ ] **Canvas / whiteboard note type** — `tmn-canvas` (or similar) fence stored in the vault
+- [ ] **Backlinks panel** — invert `[[wiki]]` graph into a per-note backlinks list
+- [ ] **Publish static site (local)** — export vault or folder to static HTML; upload remains user’s S3/FTP
+- [ ] **Encrypted note blocks** — optional passphrase-encrypted fenced sections; keys never leave device
+- [ ] **Read-later / web clipper** — deferred; browser extension → local vault only if accepted as a local companion
+
 ## Platform & polish
 
 - [x] **Multi-platform packaging** — decorated Win/Linux windows; macOS overlay via `tauri.macos.conf.json`; unsigned GitHub Actions release matrix (signing / notarization / stores deferred)
@@ -73,5 +114,16 @@ Suggested tackle order (high leverage first): search/quick-open → folders → 
 - [x] **Light theme** — user preference beyond the single dark token set
 - [x] **Reduced motion** — respect `prefers-reduced-motion` for AmbientShader
 - [x] **Accessibility pass** — labels, focus management, accessible dialogs
-- [ ] **Virtualized note list** — scale to thousands of notes
+- [ ] **Virtualized note list** — scale to thousands of notes (needed before large daily-note vaults)
 - [x] **Preview debounce** — avoid re-running the full markdown pipeline every keystroke
+- [ ] **Cross-platform headless reminders** — Win scheduled task / Linux systemd user unit (or single agent binary) so timers, alarms, and due-with-time work after Quit everywhere (today LaunchAgent is macOS-only)
+
+## Out of core (unless optional later)
+
+- Cloud calendars as system of record (Google/Outlook sync)
+- Cloud LLM chat / cloud transcription as required features
+- Always-on SaaS collaboration (CRDT rooms, shared live cursors)
+
+## Recommended next epic
+
+**Calendar + time-of-day due + Focus panel** — first slice shipped (month calendar, `@due` + time, Focus panel). Next: week/day calendar views, `@event`, alarms, session log, note-linked timers, then capture/voice and cross-platform headless reminders.

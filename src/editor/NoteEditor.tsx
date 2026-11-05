@@ -11,6 +11,7 @@ import CodeMirror from "@uiw/react-codemirror";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { scriptStub, type ScriptKind } from "../scripts";
 import {
+  composeDueIso,
   setDueOnLine,
   TASK_LINE_RE,
   toggleTaskAt,
@@ -77,6 +78,7 @@ export function NoteEditor({
   const viewRef = useRef<EditorView | null>(null);
   const previewPaneRef = useRef<HTMLDivElement | null>(null);
   const dueInputRef = useRef<HTMLInputElement | null>(null);
+  const dueTimeRef = useRef<HTMLInputElement | null>(null);
   const [editorEpoch, setEditorEpoch] = useState(0);
   const [outlineOpen, setOutlineOpen] = useState(false);
   const [exportBusy, setExportBusy] = useState(false);
@@ -199,6 +201,15 @@ export function NoteEditor({
     onContentChangeRef.current(next);
     view.focus();
   }, []);
+
+  const applyDueFromPicker = useCallback(
+    (datePart: string) => {
+      const timePart = dueTimeRef.current?.value?.trim() || null;
+      const iso = composeDueIso(datePart, timePart);
+      if (iso) applyDueDate(iso);
+    },
+    [applyDueDate],
+  );
 
   const applyFormat = useCallback((kind: FormatKind) => {
     const view = viewRef.current;
@@ -446,10 +457,21 @@ export function NoteEditor({
               className="btn btn-ghost btn-format"
               title="Set @due on current checklist line"
               disabled={formatDisabled}
-              onClick={() => dueInputRef.current?.showPicker?.() ?? dueInputRef.current?.click()}
+              onClick={() =>
+                dueInputRef.current?.showPicker?.() ??
+                dueInputRef.current?.click()
+              }
             >
               Due
             </button>
+            <input
+              ref={dueTimeRef}
+              type="time"
+              className="due-time-input"
+              title="Optional due time (with Due)"
+              disabled={formatDisabled}
+              aria-label="Optional due time"
+            />
             <input
               ref={dueInputRef}
               type="date"
@@ -458,7 +480,7 @@ export function NoteEditor({
               aria-hidden
               onChange={(e) => {
                 const v = e.target.value;
-                if (v) applyDueDate(v);
+                if (v) applyDueFromPicker(v);
                 e.target.value = "";
               }}
             />

@@ -138,7 +138,8 @@ export function searchUnified(
 
       if (parsed.due === "none" && task.dueIso) continue;
       if (parsed.due && parsed.due !== "none") {
-        if (dueUrgency(task.due) !== parsed.due) continue;
+        if (dueUrgency(task.due, undefined, task.dueIso) !== parsed.due)
+          continue;
       }
 
       if (parsed.text) {

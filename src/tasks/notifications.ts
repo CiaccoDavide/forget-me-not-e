@@ -67,7 +67,7 @@ export async function checkAndNotifyTasks(): Promise<void> {
 
   const upcoming = upcomingIncomplete(await scanVaultTasks());
   for (const task of upcoming) {
-    const urgency = dueUrgency(task.due);
+    const urgency = dueUrgency(task.due, undefined, task.dueIso);
     if (urgency !== "overdue" && urgency !== "soon") continue;
 
     const key = notifyKey(task);

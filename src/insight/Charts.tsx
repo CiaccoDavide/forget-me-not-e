@@ -66,7 +66,7 @@ export function InsightCharts({
   const openDated = tasks.filter((t) => !t.checked && t.due);
   const urgencyCounts = { overdue: 0, soon: 0, later: 0 };
   for (const task of openDated) {
-    const u = dueUrgency(task.due);
+    const u = dueUrgency(task.due, undefined, task.dueIso);
     if (u) urgencyCounts[u] += 1;
   }
 

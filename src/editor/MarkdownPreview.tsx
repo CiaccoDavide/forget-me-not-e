@@ -43,10 +43,10 @@ function decorateDueMarkers(html: string): string {
       }
       const iso = match[1];
       const due = parseDueDate(`@due(${iso})`);
-      const urgency = dueUrgency(due);
+      const urgency = dueUrgency(due, undefined, iso);
       const badge = doc.createElement("span");
       badge.className = `due-badge${urgency ? ` due-${urgency}` : ""}`;
-      badge.textContent = formatDueLabel(iso, urgency);
+      badge.textContent = formatDueLabel(iso.replace("T", " "), urgency);
       badge.title = `@due(${iso})`;
       frag.appendChild(badge);
       last = match.index + match[0].length;

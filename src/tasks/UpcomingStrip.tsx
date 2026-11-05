@@ -32,7 +32,7 @@ export function UpcomingStrip({
       ) : (
         <div className="upcoming-list">
           {tasks.slice(0, 12).map((task) => {
-            const urgency = dueUrgency(task.due);
+            const urgency = dueUrgency(task.due, undefined, task.dueIso);
             const path = task.notePath ?? "";
             const key = `${path}:${task.lineIndex}:${task.dueIso}`;
             return (

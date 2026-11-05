@@ -34,3 +34,12 @@ pub fn set_notification_prefs(
 pub fn set_theme(theme: String) -> Result<(), String> {
     github::set_theme(theme)
 }
+
+#[tauri::command]
+pub fn set_focus_prefs(
+    work_minutes: u32,
+    break_minutes: u32,
+    countdown_minutes: u32,
+) -> Result<(), String> {
+    github::set_focus_prefs(work_minutes, break_minutes, countdown_minutes)
+}

@@ -23,6 +23,12 @@ pub struct AppConfig {
     pub recent_vaults: Option<Vec<String>>,
     /// UI theme: "dark" (default) or "light".
     pub theme: Option<String>,
+    /// Focus / pomodoro work length in minutes (default 25).
+    pub focus_work_minutes: Option<u32>,
+    /// Focus / pomodoro break length in minutes (default 5).
+    pub focus_break_minutes: Option<u32>,
+    /// Default countdown length in minutes (default 10).
+    pub focus_countdown_minutes: Option<u32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -139,6 +145,9 @@ pub struct AppConfigView {
     pub quiet_hours_end: Option<String>,
     pub recent_vaults: Vec<String>,
     pub theme: String,
+    pub focus_work_minutes: u32,
+    pub focus_break_minutes: u32,
+    pub focus_countdown_minutes: u32,
 }
 
 pub fn normalize_theme(value: Option<&str>) -> String {
@@ -161,12 +170,30 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
         quiet_hours_end: config.quiet_hours_end.clone(),
         recent_vaults,
         theme: normalize_theme(config.theme.as_deref()),
+        focus_work_minutes: config.focus_work_minutes.unwrap_or(25).clamp(1, 180),
+        focus_break_minutes: config.focus_break_minutes.unwrap_or(5).clamp(1, 60),
+        focus_countdown_minutes: config
+            .focus_countdown_minutes
+            .unwrap_or(10)
+            .clamp(1, 180),
     })
 }
 
 pub fn set_theme(theme: String) -> Result<(), String> {
     let mut config = load_config()?;
     config.theme = Some(normalize_theme(Some(&theme)));
+    save_config(&config)
+}
+
+pub fn set_focus_prefs(
+    work_minutes: u32,
+    break_minutes: u32,
+    countdown_minutes: u32,
+) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.focus_work_minutes = Some(work_minutes.clamp(1, 180));
+    config.focus_break_minutes = Some(break_minutes.clamp(1, 60));
+    config.focus_countdown_minutes = Some(countdown_minutes.clamp(1, 180));
     save_config(&config)
 }
 
