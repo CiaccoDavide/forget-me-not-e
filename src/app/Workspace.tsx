@@ -29,6 +29,7 @@ import {
 } from "../sync/conflict";
 import { SyncPanel } from "../sync/SyncPanel";
 import { getAppConfig } from "./config";
+import { SettingsPanel } from "./SettingsPanel";
 import {
   checkAndNotifyTasks,
   resetNotificationDedupe,
@@ -94,7 +95,7 @@ type Props = {
   onSwitchVault: (path: string) => void;
 };
 
-type MainMode = "note" | "insight" | "library" | "sync" | "trash";
+type MainMode = "note" | "insight" | "library" | "sync" | "settings" | "trash";
 
 export function Workspace({
   vaultPath,
@@ -948,6 +949,13 @@ export function Workspace({
             </button>
             <button
               type="button"
+              className={mainMode === "settings" ? "active" : ""}
+              onClick={() => setMainMode("settings")}
+            >
+              Settings
+            </button>
+            <button
+              type="button"
               className={mainMode === "trash" ? "active" : ""}
               onClick={() => setMainMode("trash")}
             >
@@ -1139,6 +1147,10 @@ export function Workspace({
           autoSyncOnSave={autoSyncOnSave}
           onAutoSyncChange={(enabled) => void handleAutoSyncChange(enabled)}
           autoSyncStatus={autoSyncStatus}
+        />
+      ) : mainMode === "settings" ? (
+        <SettingsPanel
+          onClose={() => setMainMode("note")}
           noteTemplate={noteTemplate}
           onNoteTemplateChange={(template) =>
             void handleNoteTemplateChange(template)

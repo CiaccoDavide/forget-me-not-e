@@ -129,3 +129,18 @@ pub fn github_sync(
         let _ = app.emit("github-sync-progress", msg);
     })
 }
+
+#[tauri::command]
+pub fn get_sync_ignore_extras(state: State<'_, AppState>) -> Result<String, String> {
+    let vault = require_vault(&state)?;
+    github::get_sync_ignore_extras(&vault)
+}
+
+#[tauri::command]
+pub fn set_sync_ignore_extras(
+    extras: String,
+    state: State<'_, AppState>,
+) -> Result<String, String> {
+    let vault = require_vault(&state)?;
+    github::set_sync_ignore_extras(&vault, &extras)
+}

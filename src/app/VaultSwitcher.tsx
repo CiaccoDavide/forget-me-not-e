@@ -1,5 +1,6 @@
 import { open } from "@tauri-apps/plugin-dialog";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useFocusTrap } from "../ui/useFocusTrap";
 import { getRecentVaults, removeRecentVault } from "../vault/api";
 
 type Props = {
@@ -17,6 +18,9 @@ export function VaultSwitcher({ currentPath, onSwitch, onClose }: Props) {
   const [recent, setRecent] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  useFocusTrap(panelRef);
 
   const refresh = async () => {
     const list = await getRecentVaults();
@@ -27,6 +31,7 @@ export function VaultSwitcher({ currentPath, onSwitch, onClose }: Props) {
     void refresh().catch((e) =>
       setError(e instanceof Error ? e.message : String(e)),
     );
+    closeBtnRef.current?.focus();
   }, []);
 
   useEffect(() => {
@@ -61,16 +66,29 @@ export function VaultSwitcher({ currentPath, onSwitch, onClose }: Props) {
   return (
     <div
       className="palette-overlay"
-      role="dialog"
-      aria-label="Switch vault"
+      role="presentation"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="palette-panel shortcuts-panel">
+      <div
+        ref={panelRef}
+        className="palette-panel shortcuts-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="vault-switcher-title"
+        tabIndex={-1}
+      >
         <div className="shortcuts-header">
-          <div className="insight-chart-title">Switch vault</div>
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
+          <div className="insight-chart-title" id="vault-switcher-title">
+            Switch vault
+          </div>
+          <button
+            ref={closeBtnRef}
+            type="button"
+            className="btn btn-ghost"
+            onClick={onClose}
+          >
             Close
           </button>
         </div>

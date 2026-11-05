@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useFocusTrap } from "../ui/useFocusTrap";
 import { dueUrgency, formatDueLabel } from "./parse";
 import { filterOpenTasks, type TaskDueFilter } from "./filters";
 import type { TaskItem } from "./types";
@@ -21,7 +22,9 @@ export function TaskInbox({ tasks, onSelect, onClose }: Props) {
   const [query, setQuery] = useState("");
   const [due, setDue] = useState<TaskDueFilter>("all");
   const [active, setActive] = useState(0);
+  const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  useFocusTrap(panelRef);
 
   const hits = useMemo(
     () => filterOpenTasks(tasks, { due, q: query }),
@@ -66,18 +69,25 @@ export function TaskInbox({ tasks, onSelect, onClose }: Props) {
   return (
     <div
       className="palette-overlay"
-      role="dialog"
-      aria-label="Task inbox"
+      role="presentation"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="palette-panel palette-panel-wide">
+      <div
+        ref={panelRef}
+        className="palette-panel palette-panel-wide"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Task inbox"
+        tabIndex={-1}
+      >
         <input
           ref={inputRef}
           className="field palette-input"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          aria-label="Filter open tasks"
           placeholder="Filter open tasks…"
           spellCheck={false}
         />

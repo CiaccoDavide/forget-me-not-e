@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { VaultIndex } from "../meta/types";
 import type { TaskItem } from "../tasks/types";
+import { useFocusTrap } from "../ui/useFocusTrap";
 import { searchUnified } from "./corpus";
 import type { SearchCorpus } from "./types";
 
@@ -21,7 +22,9 @@ export function SearchPanel({
 }: Props) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  useFocusTrap(panelRef);
 
   const hits = useMemo(
     () => searchUnified(corpus, index, tasks, query),
@@ -66,18 +69,25 @@ export function SearchPanel({
   return (
     <div
       className="palette-overlay"
-      role="dialog"
-      aria-label="Search vault"
+      role="presentation"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="palette-panel palette-panel-wide">
+      <div
+        ref={panelRef}
+        className="palette-panel palette-panel-wide"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search vault"
+        tabIndex={-1}
+      >
         <input
           ref={inputRef}
           className="field palette-input"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          aria-label="Search notes and tasks"
           placeholder="#tag is:task due:soon keyword…"
           spellCheck={false}
         />

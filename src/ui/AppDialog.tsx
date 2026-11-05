@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useFocusTrap } from "./useFocusTrap";
 
 export type AppDialogState =
   | {
@@ -25,8 +26,10 @@ type Props = {
 
 export function AppDialog({ state }: Props) {
   const [value, setValue] = useState("");
+  const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const confirmBtnRef = useRef<HTMLButtonElement>(null);
+  useFocusTrap(panelRef, !!state);
 
   useEffect(() => {
     if (!state) return;
@@ -76,18 +79,27 @@ export function AppDialog({ state }: Props) {
     }
   };
 
+  const titleId = "app-dialog-title";
+
   return (
     <div
       className="palette-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-label={state.title}
+      role="presentation"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) cancel();
       }}
     >
-      <div className="palette-panel app-dialog-panel">
-        <div className="insight-chart-title">{state.title}</div>
+      <div
+        ref={panelRef}
+        className="palette-panel app-dialog-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+      >
+        <div className="insight-chart-title" id={titleId}>
+          {state.title}
+        </div>
         {state.message && (
           <p className="app-dialog-message muted">{state.message}</p>
         )}

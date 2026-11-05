@@ -73,6 +73,8 @@ pub fn run() {
             github::commands::github_set_remote,
             github::commands::github_create_repo,
             github::commands::github_sync,
+            github::commands::get_sync_ignore_extras,
+            github::commands::set_sync_ignore_extras,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

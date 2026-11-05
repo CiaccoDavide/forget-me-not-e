@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useFocusTrap } from "../ui/useFocusTrap";
 import type { NoteEntry } from "../vault/types";
 import { fuzzyQuickOpen } from "./corpus";
 
@@ -11,7 +12,9 @@ type Props = {
 export function QuickOpen({ notes, onSelect, onClose }: Props) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  useFocusTrap(panelRef);
 
   const hits = useMemo(() => fuzzyQuickOpen(notes, query), [notes, query]);
 
@@ -53,13 +56,19 @@ export function QuickOpen({ notes, onSelect, onClose }: Props) {
   return (
     <div
       className="palette-overlay"
-      role="dialog"
-      aria-label="Quick open"
+      role="presentation"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="palette-panel">
+      <div
+        ref={panelRef}
+        className="palette-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Quick open"
+        tabIndex={-1}
+      >
         <input
           ref={inputRef}
           className="field palette-input"
@@ -68,6 +77,7 @@ export function QuickOpen({ notes, onSelect, onClose }: Props) {
           placeholder="Jump to note…"
           spellCheck={false}
           aria-autocomplete="list"
+          aria-label="Jump to note"
         />
         <div className="palette-list">
           {hits.map((hit, i) => (

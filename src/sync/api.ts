@@ -92,3 +92,11 @@ export function githubSync(): Promise<SyncOutcome> {
 export function exportVaultZip(dest: string): Promise<string> {
   return invoke("export_vault_zip", { dest });
 }
+
+export function getSyncIgnoreExtras(): Promise<string> {
+  return invoke("get_sync_ignore_extras");
+}
+
+export function setSyncIgnoreExtras(extras: string): Promise<string> {
+  return invoke("set_sync_ignore_extras", { extras });
+}

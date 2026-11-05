@@ -51,24 +51,61 @@ pub fn is_repo(vault: &Path) -> bool {
     vault.join(".git").exists()
 }
 
+const MANAGED_IGNORE: &str = ".takemenote/";
+
 pub fn ensure_gitignore(vault: &Path) -> Result<(), String> {
     let path = vault.join(".gitignore");
-    let entry = ".takemenote/";
     if path.exists() {
         let raw = fs::read_to_string(&path).map_err(|e| e.to_string())?;
-        if raw.lines().any(|l| l.trim() == entry) {
+        if raw.lines().any(|l| l.trim() == MANAGED_IGNORE) {
             return Ok(());
         }
         let mut next = raw;
         if !next.ends_with('\n') && !next.is_empty() {
             next.push('\n');
         }
-        next.push_str(entry);
+        next.push_str(MANAGED_IGNORE);
         next.push('\n');
         fs::write(path, next).map_err(|e| e.to_string())
     } else {
-        fs::write(path, format!("{entry}\n")).map_err(|e| e.to_string())
+        fs::write(path, format!("{MANAGED_IGNORE}\n")).map_err(|e| e.to_string())
     }
+}
+
+/// Extra `.gitignore` lines (everything except the managed `.takemenote/` entry).
+pub fn get_sync_ignore_extras(vault: &Path) -> Result<String, String> {
+    ensure_gitignore(vault)?;
+    let path = vault.join(".gitignore");
+    let raw = fs::read_to_string(&path).map_err(|e| e.to_string())?;
+    let extras: Vec<&str> = raw
+        .lines()
+        .filter(|l| l.trim() != MANAGED_IGNORE)
+        .collect();
+    let mut out = extras.join("\n");
+    if !out.is_empty() && !out.ends_with('\n') {
+        out.push('\n');
+    }
+    Ok(out)
+}
+
+/// Rewrite `.gitignore` as managed entry + user extras (one pattern per line).
+pub fn set_sync_ignore_extras(vault: &Path, extras: &str) -> Result<String, String> {
+    let path = vault.join(".gitignore");
+    let mut lines: Vec<String> = vec![MANAGED_IGNORE.to_string()];
+    for line in extras.lines() {
+        let trimmed = line.trim_end();
+        if trimmed.is_empty() {
+            continue;
+        }
+        if trimmed.trim() == MANAGED_IGNORE {
+            continue;
+        }
+        lines.push(trimmed.to_string());
+    }
+    let mut body = lines.join("\n");
+    body.push('\n');
+    fs::write(&path, &body).map_err(|e| e.to_string())?;
+    get_sync_ignore_extras(vault)
 }
 
 pub fn ensure_repo(vault: &Path) -> Result<(), String> {
@@ -212,7 +249,8 @@ where
     }
 
     progress("Staging…");
-    run_git(vault, &["add", "-A"], None)?;
+    // Respect `.gitignore` (including user extras); do not force-add ignored paths.
+    run_git(vault, &["add", "--all", "--", "."], None)?;
 
     let mut committed = false;
     if is_dirty(vault) {

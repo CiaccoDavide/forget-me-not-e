@@ -11,7 +11,7 @@ Suggested tackle order (high leverage first): search/quick-open → folders → 
 - [ ] **Remote media backends** — upload media via FTP or AWS CLI / S3; keep vault links usable (relative paths and/or URL map) and surface files in a media library
 - [x] **Clearer sync outcome** — post-sync summary (pulled / pushed / conflicts) beyond the progress log
 - [x] **Gentler conflict UX** — guide users when pull-rebase fails instead of only “resolve manually in the vault folder”
-- [ ] **Selective sync / ignore patterns** — UI or config for what `git add` stages beyond `.takemenote/`
+- [x] **Selective sync / ignore patterns** — UI or config for what `git add` stages beyond `.takemenote/`
 - [ ] **Non-git sync backends** — optional folder sync / WebDAV / cloud folder for users who don’t want GitHub
 
 ## Notes & editing
@@ -68,10 +68,10 @@ Suggested tackle order (high leverage first): search/quick-open → folders → 
 - [x] **Multi-platform packaging** — decorated Win/Linux windows; macOS overlay via `tauri.macos.conf.json`; unsigned GitHub Actions release matrix (signing / notarization / stores deferred)
 - [x] **Claude-like chrome** — macOS overlay titlebar + drag region; denser sidebar/toolbars; segmented Insight/Library/Sync nav
 - [ ] **Code signing / notarization** — signed macOS/Windows installers for real distribution
-- [ ] **Dedicated Settings view** — editor prefs, git identity, notifications, sync/tray (today scattered under Sync)
+- [x] **Dedicated Settings view** — editor prefs, git identity, notifications, sync/tray (today scattered under Sync)
 - [x] **Editor prefs** — font size, tab width, save debounce, default view mode
 - [x] **Light theme** — user preference beyond the single dark token set
 - [x] **Reduced motion** — respect `prefers-reduced-motion` for AmbientShader
-- [ ] **Accessibility pass** — labels, focus management, accessible dialogs
+- [x] **Accessibility pass** — labels, focus management, accessible dialogs
 - [ ] **Virtualized note list** — scale to thousands of notes
 - [x] **Preview debounce** — avoid re-running the full markdown pipeline every keystroke
