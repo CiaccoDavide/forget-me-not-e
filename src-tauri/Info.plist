@@ -3,6 +3,8 @@
 <plist version="1.0">
 <dict>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Forget me not(e) records audio for on-device dictation. Audio stays on your Mac.</string>
+	<string>Forget me not(e) records audio for on-device dictation and audio notes. Audio stays on your Mac.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Forget me not(e) may open System Settings so you can grant microphone access.</string>
 </dict>
 </plist>

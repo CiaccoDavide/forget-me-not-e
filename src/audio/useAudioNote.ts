@@ -11,6 +11,7 @@ import {
   type CaptureGraph,
   type LevelSnapshot,
 } from "./captureGraph";
+import { micErrorMessage } from "./micAccess";
 import { blobToBase64 } from "./wav";
 
 export type AudioNotePhase =
@@ -166,16 +167,8 @@ export function useAudioNote() {
         });
       }
     } catch (e) {
-      const msg =
-        e instanceof Error
-          ? e.message
-          : "Microphone unavailable — check OS privacy settings.";
       setPhase("error");
-      setError(
-        msg.includes("NotAllowed") || msg.includes("Permission")
-          ? "Microphone permission denied."
-          : msg,
-      );
+      setError(micErrorMessage(e));
       setStatusMessage(null);
     }
   }, [flushLiveChunk, reset]);

@@ -9,6 +9,7 @@ mod tray;
 mod vault;
 
 use state::AppState;
+use tauri::webview::{PermissionKind, PermissionResponse};
 
 /// Headless due-task / alarm scan used by OS schedulers (`--reminders-agent`).
 pub fn run_reminders_agent() {
@@ -23,6 +24,11 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_shell::init())
         .manage(AppState::new())
+        // Grant WebView media capture so getUserMedia is not auto-denied.
+        .on_permission_request(|_webview, kind| match kind {
+            PermissionKind::Microphone | PermissionKind::Camera => PermissionResponse::Allow,
+            _ => PermissionResponse::Default,
+        })
         .setup(|app| {
             tray::setup_tray(app.handle())?;
             Ok(())
@@ -33,6 +39,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::get_platform,
             commands::start_os_dictation,
+            commands::open_microphone_settings,
             dictation::whisper_status,
             dictation::ensure_whisper_model,
             dictation::transcribe_dictation,

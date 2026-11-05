@@ -63,6 +63,8 @@ Before `tauri dev` / `tauri build`, fetch the host whisper sidecar once:
 npm run fetch-whisper
 ```
 
+**Microphone:** allow **Forget me not(e)** under System Settings → Privacy & Security → Microphone. If you run `tauri dev` from Cursor or Terminal, also enable mic for that host app, then restart. After a denied prompt: `tccutil reset Microphone com.davidecondense.forgetmenote`.
+
 ## Build installers
 
 ```bash

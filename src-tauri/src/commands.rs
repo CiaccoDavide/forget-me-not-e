@@ -25,6 +25,42 @@ pub fn get_platform() -> String {
     }
 }
 
+/// Open the OS microphone privacy settings so the user can grant access.
+#[tauri::command]
+pub fn open_microphone_settings() -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")
+            .spawn()
+            .map_err(|e| format!("Could not open Microphone settings: {e}"))?;
+        return Ok(());
+    }
+
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("cmd")
+            .args(["/C", "start", "ms-settings:privacy-microphone"])
+            .spawn()
+            .map_err(|e| format!("Could not open Microphone settings: {e}"))?;
+        return Ok(());
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        // Best-effort; distros vary.
+        let _ = std::process::Command::new("xdg-open")
+            .arg("settings://privacy/microphone")
+            .spawn();
+        Ok(())
+    }
+
+    #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+    {
+        Err("Microphone settings are not available on this platform".into())
+    }
+}
+
 /// Best-effort start of OS voice typing. Windows: Win+H. Other platforms: no-op.
 #[tauri::command]
 pub fn start_os_dictation() -> Result<(), String> {

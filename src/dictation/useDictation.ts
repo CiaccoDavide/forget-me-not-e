@@ -6,6 +6,7 @@ import {
   whisperStatus,
   type WhisperStatus,
 } from "./api";
+import { micErrorMessage } from "../audio/micAccess";
 import {
   blobToBase64,
   startDictationRecorder,
@@ -98,17 +99,11 @@ export function useDictation() {
         whisper: status,
       }));
     } catch (e) {
-      const msg =
-        e instanceof Error
-          ? e.message
-          : "Microphone unavailable — check OS privacy settings.";
       setState((s) => ({
         ...s,
         phase: "error",
         statusMessage: null,
-        error: msg.includes("Permission") || msg.includes("NotAllowed")
-          ? "Microphone permission denied."
-          : msg,
+        error: micErrorMessage(e),
       }));
     }
   }, []);

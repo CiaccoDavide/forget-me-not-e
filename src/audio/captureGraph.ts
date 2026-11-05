@@ -1,3 +1,4 @@
+import { getMicrophoneStream } from "./micAccess";
 import { mergeFloat32, pcmToWavBlob, TARGET_RATE } from "./wav";
 
 export type LevelSnapshot = {
@@ -38,14 +39,7 @@ function toDb(amp: number): number {
 }
 
 export async function startCaptureGraph(): Promise<CaptureGraph> {
-  const stream = await navigator.mediaDevices.getUserMedia({
-    audio: {
-      channelCount: 1,
-      echoCancellation: true,
-      noiseSuppression: true,
-    },
-    video: false,
-  });
+  const stream = await getMicrophoneStream();
 
   const AudioCtx =
     window.AudioContext ||
