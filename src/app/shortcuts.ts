@@ -7,6 +7,7 @@ export type ShortcutEntry = {
 export const APP_SHORTCUTS: ShortcutEntry[] = [
   { keys: "⌘N", action: "New note" },
   { keys: "⌘⇧N", action: "Quick capture (clipboard → Capture/ note; tray menu too)" },
+  { keys: "⌘⇧D", action: "Open today’s daily note (Daily/YYYY-MM-DD.md)" },
   { keys: "⌘S", action: "Save note" },
   { keys: "⌘F", action: "Find/replace in note (in editor) / sidebar filter (elsewhere)" },
   { keys: "⌘G", action: "Find next (in editor)" },

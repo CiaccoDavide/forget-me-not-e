@@ -55,7 +55,7 @@ npm install
 npm run tauri dev
 ```
 
-**Shortcuts** (Ctrl instead of ⌘ on Windows/Linux): **⌘N** new note, **⌘S** save, **⌘F** focus filter, **⌘P** quick open, **⌘⇧F** search (`#tag`, `is:task`, `due:soon`, …), **⌘⇧T** task inbox, **⌘K** cheatsheet (outside editor) / link (in editor), **⌘B**/**⌘I**/**⌘⇧8** format, **Due** toolbar sets `@due` on the current checklist line, **⌘↵** toggle checklist.
+**Shortcuts** (Ctrl instead of ⌘ on Windows/Linux): **⌘N** new note, **⌘⇧N** quick capture, **⌘⇧D** today’s daily note (`Daily/YYYY-MM-DD.md`), **⌘S** save, **⌘F** focus filter, **⌘P** quick open, **⌘⇧F** search (`#tag`, `is:task`, `due:soon`, …), **⌘⇧T** task inbox, **⌘K** cheatsheet (outside editor) / link (in editor), **⌘B**/**⌘I**/**⌘⇧8** format, **Due** toolbar sets `@due` on the current checklist line, **⌘↵** toggle checklist. Calendar day headers also open/create that day’s daily note.
 
 ## Build installers
 

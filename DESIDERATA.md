@@ -75,7 +75,7 @@ Vault-derived calendar; no cloud calendar as system of record.
 - [x] **Week / day calendar views** — Month | Week | Day over dated tasks and `@event` items
 - [ ] **Recurrence (local)** — simple RRULE-ish or shorthand (`@due(... every:week)`); expand in-app, store compactly in markdown
 - [ ] **ICS import/export** — optional `.ics` in vault or one-shot export; no Google/Outlook OAuth in v1
-- [ ] **Daily / periodic notes** — `Daily/YYYY-MM-DD.md` (or template-driven) with calendar jump
+- [x] **Daily notes** — `Daily/YYYY-MM-DD.md` open-or-create from calendar + ⌘⇧D (today); uses vault note template (weekly/periodic deferred)
 
 ## Focus & timers
 
@@ -131,4 +131,4 @@ Still local; remotes only if the user uploads exported bytes.
 
 ## Recommended next epic
 
-**Backlinks panel** shipped. Next: daily notes, dictation / audio notes, or recurrence.
+**Daily notes** shipped. Next: recurrence, dictation / audio notes, or ICS import/export.

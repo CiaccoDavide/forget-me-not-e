@@ -6,6 +6,7 @@ import {
   CalendarRange,
   ChevronLeft,
   ChevronRight,
+  NotebookPen,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { IconBtn } from "../ui/IconBtn";
@@ -41,6 +42,7 @@ type Props = {
   events: EventItem[];
   onOpenTask: (task: TaskItem) => void;
   onOpenEvent: (event: EventItem) => void;
+  onOpenDailyNote: (dayKey: string) => void;
   onClose: () => void;
 };
 
@@ -138,6 +140,7 @@ export function CalendarView({
   events,
   onOpenTask,
   onOpenEvent,
+  onOpenDailyNote,
   onClose,
 }: Props) {
   const [view, setView] = useState<CalendarViewMode>("month");
@@ -377,6 +380,11 @@ export function CalendarView({
               <div className="insight-chart-title calendar-day-detail-head">
                 <span>{selectedKey}</span>
                 <IconBtn
+                  icon={NotebookPen}
+                  title="Open daily note"
+                  onClick={() => onOpenDailyNote(selectedKey)}
+                />
+                <IconBtn
                   icon={CalendarIcon}
                   title="Open day view"
                   onClick={() => persistView("day")}
@@ -485,6 +493,14 @@ export function CalendarView({
 
         {view === "day" && (
           <div className="calendar-day-agenda">
+            <div className="insight-chart-title calendar-day-detail-head">
+              <span>{selectedKey}</span>
+              <IconBtn
+                icon={NotebookPen}
+                title="Open daily note"
+                onClick={() => onOpenDailyNote(selectedKey)}
+              />
+            </div>
             <div className="calendar-allday">
               <div className="insight-chart-title">All day</div>
               {dayAllDay.length === 0 ? (

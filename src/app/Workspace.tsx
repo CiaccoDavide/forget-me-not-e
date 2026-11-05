@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NoteEditor } from "../editor/NoteEditor";
+import { dailyNotePath } from "../calendar/dailyNote";
+import { dayKey } from "../calendar/dates";
 import { CalendarView } from "../calendar/CalendarView";
 import type { EventItem } from "../events/types";
 import { FocusPanel, type FocusLaunch } from "../focus/FocusPanel";
@@ -539,6 +541,7 @@ export function Workspace({
   persistRef.current = persist;
   const handleNewNoteRef = useRef<() => void>(() => {});
   const handleQuickCaptureRef = useRef<(fromTray?: boolean) => void>(() => {});
+  const handleDailyNoteRef = useRef<(day?: string) => void>(() => {});
 
   const onContentChange = (value: string) => {
     setContent(value);
@@ -656,6 +659,31 @@ export function Workspace({
     void handleNewNote();
   };
 
+  const openOrCreateDailyNote = async (key: string) => {
+    const path = dailyNotePath(key);
+    try {
+      await persist();
+      const exists = notesRef.current.some((n) => n.path === path);
+      if (!exists) {
+        try {
+          await localVault.createNote(path);
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          if (!/already exists/i.test(msg)) throw err;
+        }
+      }
+      setExpandedFolders((prev) => new Set(prev).add("Daily"));
+      await refreshNotes(path);
+      await openNote(path);
+      setMainMode("note");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  };
+  handleDailyNoteRef.current = (day) => {
+    void openOrCreateDailyNote(day ?? dayKey(new Date()));
+  };
+
   const handleQuickCapture = async (fromTray = false) => {
     await focusMainWindow();
     setQuickOpenOpen(false);
@@ -727,6 +755,15 @@ export function Workspace({
       if (key === "n" && e.shiftKey) {
         e.preventDefault();
         handleQuickCaptureRef.current(false);
+        return;
+      }
+      if (key === "d" && e.shiftKey) {
+        e.preventDefault();
+        setQuickOpenOpen(false);
+        setSearchOpen(false);
+        setShortcutsOpen(false);
+        setInboxOpen(false);
+        handleDailyNoteRef.current();
         return;
       }
       if (key === "n" && !e.shiftKey) {
@@ -1359,6 +1396,9 @@ export function Workspace({
           tasks={allTasks}
           events={allEvents}
           onClose={() => setMainMode("note")}
+          onOpenDailyNote={(key) => {
+            void openOrCreateDailyNote(key);
+          }}
           onOpenTask={(task) => {
             void (async () => {
               if (!task.notePath) return;
