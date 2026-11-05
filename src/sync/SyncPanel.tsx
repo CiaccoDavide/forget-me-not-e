@@ -1,5 +1,4 @@
 import { listen } from "@tauri-apps/api/event";
-import { save } from "@tauri-apps/plugin-dialog";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { useCallback, useEffect, useState } from "react";
 import { revealLabel, revealPath } from "../app/reveal";
@@ -7,7 +6,6 @@ import { useDialog } from "../ui/useDialog";
 import { getVaultPath } from "../vault/api";
 import type { AutoSyncStatus } from "./autoSync";
 import {
-  exportVaultZip,
   getSyncIgnoreExtras,
   githubCreateRepo,
   githubGetStatus,
@@ -200,27 +198,6 @@ export function SyncPanel({
     }
   };
 
-  const exportZip = async () => {
-    setError(null);
-    setOkMsg(null);
-    const vaultHint = status?.vaultName || "vault";
-    const dest = await save({
-      title: "Export vault zip",
-      defaultPath: `${vaultHint}.zip`,
-      filters: [{ name: "Zip archive", extensions: ["zip"] }],
-    });
-    if (!dest) return;
-    setBusy(true);
-    try {
-      const path = await exportVaultZip(dest);
-      setOkMsg(`Exported vault to ${path}`);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const saveIgnores = async () => {
     setError(null);
     try {
@@ -252,120 +229,13 @@ export function SyncPanel({
 
       <div className="sync-body">
         <section className="sync-card">
-          <div className="insight-chart-title">OAuth Client ID</div>
-          <p className="sync-help muted">
-            Create a GitHub OAuth App with Device Flow enabled, then paste the
-            Client ID here. Git must be installed on your PATH.
-          </p>
-          <div className="sync-row">
-            <input
-              className="field"
-              value={clientIdDraft}
-              onChange={(e) => setClientIdDraft(e.target.value)}
-              placeholder="Ov23…"
-              spellCheck={false}
-              aria-label="GitHub OAuth Client ID"
-            />
-            <button
-              type="button"
-              className="btn"
-              onClick={() => void saveClientId()}
-            >
-              Save
-            </button>
-          </div>
-        </section>
-
-        <section className="sync-card">
-          <div className="insight-chart-title">Account</div>
-          {status?.loggedIn ? (
-            <div className="sync-row">
-              <span>{status.login}</span>
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={() => void logout()}
-              >
-                Sign out
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={busy || !status?.clientIdSet}
-              onClick={() => void startLogin()}
-            >
-              Sign in with GitHub
-            </button>
-          )}
-          {userCode && (
-            <div className="sync-device">
-              <div>
-                Enter code <span className="mono">{userCode}</span>
-              </div>
-              {verifyUri && (
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  onClick={() => void openUrl(verifyUri)}
-                >
-                  Open verification page
-                </button>
-              )}
-              <div className="muted">Waiting for authorization…</div>
-            </div>
-          )}
-        </section>
-
-        <section className="sync-card">
-          <div className="insight-chart-title">Remote</div>
-          <div className="sync-meta muted mono">
-            {status?.isRepo ? "git repo ready" : "will init on first sync/link"}
+          <div className="insight-chart-title">Sync</div>
+          <div className="sync-meta muted mono" style={{ marginBottom: "0.55rem" }}>
+            {status?.loggedIn ? status.login ?? "signed in" : "not signed in"}
+            {status?.remote ? ` · ${status.remote}` : ""}
             {status?.branch ? ` · ${status.branch}` : ""}
             {status?.dirty ? " · dirty" : ""}
           </div>
-          <div className="sync-row">
-            <input
-              className="field"
-              value={remoteDraft}
-              onChange={(e) => setRemoteDraft(e.target.value)}
-              placeholder="https://github.com/you/vault.git"
-              spellCheck={false}
-              disabled={!status?.loggedIn}
-              aria-label="Git remote URL"
-            />
-            <button
-              type="button"
-              className="btn"
-              disabled={!status?.loggedIn}
-              onClick={() => void setRemote()}
-            >
-              Set remote
-            </button>
-          </div>
-          <div className="sync-row" style={{ marginTop: "0.55rem" }}>
-            <input
-              className="field"
-              value={repoName}
-              onChange={(e) => setRepoName(e.target.value)}
-              placeholder="new-repo-name"
-              disabled={!status?.loggedIn}
-              aria-label="New repository name"
-            />
-            <button
-              type="button"
-              className="btn"
-              disabled={busy || !status?.loggedIn}
-              onClick={() => void createRepo()}
-            >
-              Create private repo
-            </button>
-          </div>
-        </section>
-
-        <section className="sync-card">
-          <div className="insight-chart-title">Sync</div>
           <button
             type="button"
             className="btn btn-primary"
@@ -389,17 +259,13 @@ export function SyncPanel({
               ))}
             </div>
           )}
-          <p className="sync-help muted" style={{ marginTop: "0.75rem" }}>
-            After each note save, wait ~3s of idle typing then pull / commit /
-            push. Requires sign-in and a remote.
-          </p>
-          <label className="sync-check">
+          <label className="sync-check" style={{ marginTop: "0.75rem" }}>
             <input
               type="checkbox"
               checked={autoSyncOnSave}
               onChange={(e) => onAutoSyncChange(e.target.checked)}
             />
-            Auto-sync after saves
+            Auto-sync after saves (~3s idle)
           </label>
           {autoSyncStatus.kind === "syncing" && (
             <div className="muted" style={{ marginTop: "0.45rem", fontSize: "0.8rem" }}>
@@ -418,48 +284,151 @@ export function SyncPanel({
           )}
         </section>
 
-        <section className="sync-card">
-          <div className="insight-chart-title">Ignore patterns</div>
-          <p className="sync-help muted">
-            Extra <span className="mono">.gitignore</span> lines beyond the
-            managed <span className="mono">.forgetmenote/</span> entry. One
-            pattern per line. Sync will not stage matching untracked paths.
-          </p>
-          <textarea
-            className="field mono"
-            rows={5}
-            value={ignoreDraft}
-            onChange={(e) => setIgnoreDraft(e.target.value)}
-            spellCheck={false}
-            placeholder={"*.tmp\nprivate/\n"}
-            style={{ width: "100%", resize: "vertical" }}
-            aria-label="Extra gitignore patterns"
-          />
-          <button
-            type="button"
-            className="btn"
-            style={{ marginTop: "0.55rem" }}
-            onClick={() => void saveIgnores()}
-          >
-            Save ignore patterns
-          </button>
-        </section>
+        <details
+          className="details-block"
+          open={!(status?.loggedIn && status?.remote)}
+        >
+          <summary>Connection setup</summary>
+          <div className="details-block-body">
+            <section>
+              <div className="insight-chart-title">OAuth Client ID</div>
+              <p className="sync-help muted">
+                GitHub OAuth App with Device Flow. Git on PATH required.
+              </p>
+              <div className="sync-row">
+                <input
+                  className="field"
+                  value={clientIdDraft}
+                  onChange={(e) => setClientIdDraft(e.target.value)}
+                  placeholder="Ov23…"
+                  spellCheck={false}
+                  aria-label="GitHub OAuth Client ID"
+                />
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => void saveClientId()}
+                >
+                  Save
+                </button>
+              </div>
+            </section>
 
-        <section className="sync-card">
-          <div className="insight-chart-title">Export</div>
-          <p className="sync-help muted">
-            Portable zip of notes and media. Skips `.git`, `.forgetmenote`, and
-            common junk folders.
-          </p>
-          <button
-            type="button"
-            className="btn"
-            disabled={busy}
-            onClick={() => void exportZip()}
-          >
-            Export vault zip…
-          </button>
-        </section>
+            <section>
+              <div className="insight-chart-title">Account</div>
+              {status?.loggedIn ? (
+                <div className="sync-row">
+                  <span>{status.login}</span>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() => void logout()}
+                  >
+                    Sign out
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={busy || !status?.clientIdSet}
+                  onClick={() => void startLogin()}
+                >
+                  Sign in with GitHub
+                </button>
+              )}
+              {userCode && (
+                <div className="sync-device">
+                  <div>
+                    Enter code <span className="mono">{userCode}</span>
+                  </div>
+                  {verifyUri && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      onClick={() => void openUrl(verifyUri)}
+                    >
+                      Open verification page
+                    </button>
+                  )}
+                  <div className="muted">Waiting for authorization…</div>
+                </div>
+              )}
+            </section>
+
+            <section>
+              <div className="insight-chart-title">Remote</div>
+              <div className="sync-meta muted mono">
+                {status?.isRepo
+                  ? "git repo ready"
+                  : "will init on first sync/link"}
+              </div>
+              <div className="sync-row">
+                <input
+                  className="field"
+                  value={remoteDraft}
+                  onChange={(e) => setRemoteDraft(e.target.value)}
+                  placeholder="https://github.com/you/vault.git"
+                  spellCheck={false}
+                  disabled={!status?.loggedIn}
+                  aria-label="Git remote URL"
+                />
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={!status?.loggedIn}
+                  onClick={() => void setRemote()}
+                >
+                  Set remote
+                </button>
+              </div>
+              <div className="sync-row" style={{ marginTop: "0.55rem" }}>
+                <input
+                  className="field"
+                  value={repoName}
+                  onChange={(e) => setRepoName(e.target.value)}
+                  placeholder="new-repo-name"
+                  disabled={!status?.loggedIn}
+                  aria-label="New repository name"
+                />
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={busy || !status?.loggedIn}
+                  onClick={() => void createRepo()}
+                >
+                  Create private repo
+                </button>
+              </div>
+            </section>
+
+            <section>
+              <div className="insight-chart-title">Ignore patterns</div>
+              <p className="sync-help muted">
+                Extra <span className="mono">.gitignore</span> lines beyond{" "}
+                <span className="mono">.forgetmenote/</span>.
+              </p>
+              <textarea
+                className="field mono"
+                rows={4}
+                value={ignoreDraft}
+                onChange={(e) => setIgnoreDraft(e.target.value)}
+                spellCheck={false}
+                placeholder={"*.tmp\nprivate/\n"}
+                style={{ width: "100%", resize: "vertical" }}
+                aria-label="Extra gitignore patterns"
+              />
+              <button
+                type="button"
+                className="btn"
+                style={{ marginTop: "0.55rem" }}
+                onClick={() => void saveIgnores()}
+              >
+                Save ignore patterns
+              </button>
+            </section>
+          </div>
+        </details>
 
         {okMsg && <div className="sync-ok">{okMsg}</div>}
         {error && <div className="sync-error">{error}</div>}

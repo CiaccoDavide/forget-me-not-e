@@ -45,6 +45,7 @@ import { upcomingIncomplete } from "../tasks/scan";
 import { TaskInbox } from "../tasks/TaskInbox";
 import type { TaskItem } from "../tasks/types";
 import { UpcomingStrip } from "../tasks/UpcomingStrip";
+import { ToolbarMenu } from "../ui/ToolbarMenu";
 import { useDialog } from "../ui/useDialog";
 import { NoteTree } from "./NoteTree";
 import { absVaultPath, revealLabel, revealPath } from "./reveal";
@@ -918,130 +919,177 @@ export function Workspace({
             >
               +/
             </button>
+            <ToolbarMenu
+              label={`Sort`}
+              title={`Sort: ${noteSort === "name" ? "Name" : "Modified"}`}
+              active={false}
+              align="right"
+              items={[
+                {
+                  id: "name",
+                  label: noteSort === "name" ? "✓ Name" : "Name",
+                  onSelect: () => handleNoteSortChange("name"),
+                },
+                {
+                  id: "modified",
+                  label: noteSort === "modified" ? "✓ Modified" : "Modified",
+                  onSelect: () => handleNoteSortChange("modified"),
+                },
+              ]}
+            />
+            {(index.tags.length > 0 || index.categories.length > 0) && (
+              <ToolbarMenu
+                label="Filters"
+                active={Boolean(tagFilter || categoryFilter)}
+                align="right"
+                panel={
+                  <div className="menu-popover-panel">
+                    <div className="filter-chips">
+                      {index.categories.map((cat) => (
+                        <button
+                          key={`c-${cat.label}`}
+                          type="button"
+                          className={`pill ${
+                            categoryFilter?.toLowerCase() ===
+                            cat.label.toLowerCase()
+                              ? "active"
+                              : ""
+                          }`}
+                          onClick={() =>
+                            setCategoryFilter((cur) =>
+                              cur?.toLowerCase() === cat.label.toLowerCase()
+                                ? null
+                                : cat.label,
+                            )
+                          }
+                        >
+                          {cat.label}
+                        </button>
+                      ))}
+                      {index.tags.map((tag) => (
+                        <button
+                          key={`t-${tag.key}`}
+                          type="button"
+                          className={`pill ${
+                            tagFilter && tagKey(tagFilter) === tag.key
+                              ? "active"
+                              : ""
+                          }`}
+                          onClick={() =>
+                            setTagFilter((cur) =>
+                              cur && tagKey(cur) === tag.key
+                                ? null
+                                : tag.label,
+                            )
+                          }
+                        >
+                          #{tag.label}
+                        </button>
+                      ))}
+                    </div>
+                    {(tagFilter || categoryFilter) && (
+                      <div className="menu-popover-actions">
+                        <button
+                          type="button"
+                          className="btn btn-ghost"
+                          onClick={() => {
+                            setTagFilter(null);
+                            setCategoryFilter(null);
+                          }}
+                        >
+                          Clear filters
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                }
+              />
+            )}
           </div>
-          <div
-            className="segmented note-sort-segmented"
-            title="Sort notes in the tree"
-          >
-            <button
-              type="button"
-              className={noteSort === "name" ? "active" : ""}
-              onClick={() => handleNoteSortChange("name")}
-            >
-              Name
-            </button>
-            <button
-              type="button"
-              className={noteSort === "modified" ? "active" : ""}
-              onClick={() => handleNoteSortChange("modified")}
-            >
-              Modified
-            </button>
-          </div>
-          <div className="mode-segmented">
-            <button
-              type="button"
-              className={mainMode === "insight" ? "active" : ""}
-              onClick={() => setMainMode("insight")}
-            >
-              Insight
-            </button>
-            <button
-              type="button"
-              className={mainMode === "library" ? "active" : ""}
-              onClick={() => setMainMode("library")}
-            >
-              Library
-            </button>
-            <button
-              type="button"
-              className={mainMode === "calendar" ? "active" : ""}
-              onClick={() => setMainMode("calendar")}
-            >
-              Calendar
-            </button>
-            <button
-              type="button"
-              className={mainMode === "focus" ? "active" : ""}
-              onClick={() => {
-                setFocusLaunch(null);
-                setMainMode("focus");
-              }}
-            >
-              Focus
-            </button>
-            <button
-              type="button"
-              className={mainMode === "sync" ? "active" : ""}
-              onClick={() => setMainMode("sync")}
-            >
-              Sync
-            </button>
-            <button
-              type="button"
-              className={mainMode === "settings" ? "active" : ""}
-              onClick={() => setMainMode("settings")}
-            >
-              Settings
-            </button>
-            <button
-              type="button"
-              className={mainMode === "trash" ? "active" : ""}
-              onClick={() => setMainMode("trash")}
-            >
-              Trash
-            </button>
+          <div className="mode-nav-row">
+            <div className="mode-segmented" role="group" aria-label="Primary views">
+              <button
+                type="button"
+                className={mainMode === "note" ? "active" : ""}
+                onClick={() => setMainMode("note")}
+              >
+                Notes
+              </button>
+              <button
+                type="button"
+                className={mainMode === "calendar" ? "active" : ""}
+                onClick={() => setMainMode("calendar")}
+              >
+                Calendar
+              </button>
+              <button
+                type="button"
+                className={mainMode === "focus" ? "active" : ""}
+                onClick={() => {
+                  setFocusLaunch(null);
+                  setMainMode("focus");
+                }}
+              >
+                Focus
+              </button>
+              <button
+                type="button"
+                className={mainMode === "library" ? "active" : ""}
+                onClick={() => setMainMode("library")}
+              >
+                Library
+              </button>
+            </div>
+            <ToolbarMenu
+              label="More"
+              active={
+                mainMode === "insight" ||
+                mainMode === "sync" ||
+                mainMode === "settings"
+              }
+              items={[
+                {
+                  id: "insight",
+                  label: "Insight",
+                  onSelect: () => setMainMode("insight"),
+                },
+                {
+                  id: "sync",
+                  label: "Sync",
+                  onSelect: () => setMainMode("sync"),
+                },
+                {
+                  id: "settings",
+                  label: "Settings",
+                  onSelect: () => setMainMode("settings"),
+                },
+              ]}
+            />
           </div>
           {(tagFilter || categoryFilter) && (
-            <button
-              type="button"
-              className="clear-filters"
-              onClick={() => {
-                setTagFilter(null);
-                setCategoryFilter(null);
-              }}
-            >
-              Clear filters
-            </button>
-          )}
-          {(index.tags.length > 0 || index.categories.length > 0) && (
-            <div className="filter-chips">
-              {index.categories.slice(0, 8).map((cat) => (
+            <div className="filter-chips filter-chips-active">
+              {categoryFilter && (
                 <button
-                  key={`c-${cat.label}`}
                   type="button"
-                  className={`pill ${
-                    categoryFilter?.toLowerCase() === cat.label.toLowerCase()
-                      ? "active"
-                      : ""
-                  }`}
-                  onClick={() =>
-                    setCategoryFilter((cur) =>
-                      cur?.toLowerCase() === cat.label.toLowerCase()
-                        ? null
-                        : cat.label,
-                    )
-                  }
+                  className="pill active"
+                  title="Clear category filter"
+                  onClick={() => setCategoryFilter(null)}
                 >
-                  {cat.label}
+                  {categoryFilter}
+                  <span aria-hidden> ×</span>
                 </button>
-              ))}
-              {index.tags.slice(0, 12).map((tag) => (
+              )}
+              {tagFilter && (
                 <button
-                  key={`t-${tag.key}`}
                   type="button"
-                  className={`pill ${
-                    tagFilter && tagKey(tagFilter) === tag.key ? "active" : ""
-                  }`}
-                  onClick={() =>
-                    setTagFilter((cur) =>
-                      cur && tagKey(cur) === tag.key ? null : tag.label,
-                    )
-                  }
+                  className="pill active"
+                  title="Clear tag filter"
+                  onClick={() => setTagFilter(null)}
                 >
-                  #{tag.label}
+                  #{tagFilter}
+                  <span aria-hidden> ×</span>
                 </button>
-              ))}
+              )}
             </div>
           )}
         </div>
@@ -1070,6 +1118,7 @@ export function Workspace({
               void (async () => {
                 await persist();
                 await openNote(path);
+                setMainMode("note");
               })();
             }}
             onMoveNote={(from, folder) => void handleMoveNote(from, folder)}
@@ -1126,6 +1175,13 @@ export function Workspace({
             onClick={() => void handleRevealVault()}
           >
             {showInFolderLabel}
+          </button>
+          <button
+            type="button"
+            className={`btn btn-ghost${mainMode === "trash" ? " active" : ""}`}
+            onClick={() => setMainMode("trash")}
+          >
+            Trash
           </button>
           <button
             type="button"

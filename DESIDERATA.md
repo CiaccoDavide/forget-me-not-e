@@ -109,8 +109,10 @@ Still local; remotes only if the user uploads exported bytes.
 
 - [x] **Multi-platform packaging** — decorated Win/Linux windows; macOS overlay via `tauri.macos.conf.json`; unsigned GitHub Actions release matrix (signing / notarization / stores deferred)
 - [x] **Claude-like chrome** — macOS overlay titlebar + drag region; denser sidebar/toolbars; segmented Insight/Library/Sync nav
+- [x] **UX declutter Round 1** — Notes-first primary nav + More menu; editor Insert/Note overflow; Settings as single home for session log + vault zip; Trash in footer
+- [x] **UX declutter Round 2** — denser sidebar (Sort/Filters menus, slim Upcoming); Format menu + collapsed MetaBar; Focus mode-specific prefs + collapsed alarms; Sync/Settings progressive disclosure
 - [ ] **Code signing / notarization** — signed macOS/Windows installers for real distribution
-- [x] **Dedicated Settings view** — editor prefs, git identity, notifications, sync/tray (today scattered under Sync)
+- [x] **Dedicated Settings view** — editor prefs, notifications, tray/LaunchAgent, focus session log, vault export (git identity UI still deferred)
 - [x] **Editor prefs** — font size, tab width, save debounce, default view mode
 - [x] **Light theme** — user preference beyond the single dark token set
 - [x] **Reduced motion** — respect `prefers-reduced-motion` for AmbientShader
@@ -127,4 +129,4 @@ Still local; remotes only if the user uploads exported bytes.
 
 ## Recommended next epic
 
-**Calendar + Focus epic** — month/week/day, `@due` + time, `@event`, Focus session log / `@focus`, one-shot alarms shipped. Next: capture/voice and cross-platform headless reminders.
+**UX declutter Round 2** shipped. Next: virtualized note list, or capture/voice and cross-platform headless reminders.

@@ -1,4 +1,12 @@
 import { useEffect, useState } from "react";
+import { save } from "@tauri-apps/plugin-dialog";
+import { isPermissionGranted } from "@tauri-apps/plugin-notification";
+import { ensureNotificationPermission } from "../tasks/notifications";
+import { exportVaultZip } from "../sync/api";
+import {
+  DEFAULT_NOTE_TEMPLATE,
+  type AppTheme,
+} from "../vault/types";
 import {
   applyTheme,
   getAppConfig,
@@ -8,12 +16,6 @@ import {
   setRunInBackground,
   setTheme,
 } from "./config";
-import { isPermissionGranted } from "@tauri-apps/plugin-notification";
-import { ensureNotificationPermission } from "../tasks/notifications";
-import {
-  DEFAULT_NOTE_TEMPLATE,
-  type AppTheme,
-} from "../vault/types";
 
 type Props = {
   onClose: () => void;
@@ -50,6 +52,7 @@ export function SettingsPanel({
   const [notifGranted, setNotifGranted] = useState<boolean | null>(null);
   const [theme, setThemeState] = useState<AppTheme>("dark");
   const [focusSessionLog, setFocusSessionLogState] = useState(true);
+  const [exportBusy, setExportBusy] = useState(false);
   const [fontDraft, setFontDraft] = useState(String(fontSize));
   const [tabDraft, setTabDraft] = useState(String(tabWidth));
   const [debounceDraft, setDebounceDraft] = useState(String(saveDebounceMs));
@@ -195,42 +198,10 @@ export function SettingsPanel({
         </section>
 
         <section className="sync-card">
-          <div className="insight-chart-title">New note template</div>
-          <p className="sync-help muted">
-            Starter content for new notes. Use{" "}
-            <span className="mono">{"{{title}}"}</span> for the note name.
-            Clearing and saving restores the default.
-          </p>
-          <textarea
-            className="field mono"
-            rows={6}
-            value={templateDraft}
-            onChange={(e) => setTemplateDraft(e.target.value)}
-            spellCheck={false}
-            placeholder={DEFAULT_NOTE_TEMPLATE}
-            style={{ width: "100%", resize: "vertical" }}
-            aria-label="Note template"
-          />
-          <div className="sync-row" style={{ marginTop: "0.55rem" }}>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                onNoteTemplateChange(templateDraft);
-                setOkMsg("Note template saved");
-              }}
-            >
-              Save template
-            </button>
-          </div>
-        </section>
-
-        <section className="sync-card">
           <div className="insight-chart-title">Background</div>
           <p className="sync-help muted">
-            When enabled, closing the window keeps the app in the menu bar so
-            due-task reminders can still fire. Quit from the tray icon to fully
-            exit.
+            Tray mode keeps reminders alive when the window is closed. Quit from
+            the tray to exit fully.
           </p>
           <label className="sync-check">
             <input
@@ -367,12 +338,7 @@ export function SettingsPanel({
             </button>
           </div>
 
-          <p className="sync-help muted" style={{ marginTop: "0.85rem" }}>
-            Completed pomodoro work blocks and countdowns can append to{" "}
-            <span className="mono">.forgetmenote/sessions.jsonl</span> in the
-            open vault.
-          </p>
-          <label className="sync-check">
+          <label className="sync-check" style={{ marginTop: "0.85rem" }}>
             <input
               type="checkbox"
               checked={focusSessionLog}
@@ -395,9 +361,82 @@ export function SettingsPanel({
                   });
               }}
             />
-            Log focus sessions to vault
+            Log focus sessions to{" "}
+            <span className="mono">.forgetmenote/sessions.jsonl</span>
           </label>
         </section>
+
+        <details className="details-block">
+          <summary>Vault &amp; template</summary>
+          <div className="details-block-body">
+            <section>
+              <div className="insight-chart-title">New note template</div>
+              <p className="sync-help muted">
+                Use <span className="mono">{"{{title}}"}</span> for the note
+                name. Clearing and saving restores the default.
+              </p>
+              <textarea
+                className="field mono"
+                rows={5}
+                value={templateDraft}
+                onChange={(e) => setTemplateDraft(e.target.value)}
+                spellCheck={false}
+                placeholder={DEFAULT_NOTE_TEMPLATE}
+                style={{ width: "100%", resize: "vertical" }}
+                aria-label="Note template"
+              />
+              <button
+                type="button"
+                className="btn"
+                style={{ marginTop: "0.55rem" }}
+                onClick={() => {
+                  onNoteTemplateChange(templateDraft);
+                  setOkMsg("Note template saved");
+                }}
+              >
+                Save template
+              </button>
+            </section>
+            <section>
+              <div className="insight-chart-title">Export</div>
+              <p className="sync-help muted">
+                Zip of notes and media (skips{" "}
+                <span className="mono">.git</span> /{" "}
+                <span className="mono">.forgetmenote</span>).
+              </p>
+              <button
+                type="button"
+                className="btn"
+                disabled={exportBusy}
+                onClick={() => {
+                  void (async () => {
+                    setError(null);
+                    setOkMsg(null);
+                    const dest = await save({
+                      title: "Export vault zip",
+                      defaultPath: "vault.zip",
+                      filters: [{ name: "Zip archive", extensions: ["zip"] }],
+                    });
+                    if (!dest) return;
+                    setExportBusy(true);
+                    try {
+                      const path = await exportVaultZip(dest);
+                      setOkMsg(`Exported vault to ${path}`);
+                    } catch (err) {
+                      setError(
+                        err instanceof Error ? err.message : String(err),
+                      );
+                    } finally {
+                      setExportBusy(false);
+                    }
+                  })();
+                }}
+              >
+                Export vault zip…
+              </button>
+            </section>
+          </div>
+        </details>
 
         {okMsg && <div className="sync-ok">{okMsg}</div>}
         {error && <div className="sync-error">{error}</div>}

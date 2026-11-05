@@ -10,7 +10,6 @@ import {
   appendFocusSession,
   getAppConfig,
   setFocusPrefs,
-  setFocusSessionLog,
 } from "../app/config";
 import {
   ensureNotificationPermission,
@@ -54,7 +53,6 @@ export function FocusPanel({
   const [workMin, setWorkMin] = useState(25);
   const [breakMin, setBreakMin] = useState(5);
   const [countdownMin, setCountdownMin] = useState(initialMinutes ?? 10);
-  const [sessionLog, setSessionLog] = useState(true);
   const [status, setStatus] = useState<string | null>(null);
   const [alarms, setAlarms] = useState<Alarm[]>([]);
   const [alarmDate, setAlarmDate] = useState("");
@@ -77,7 +75,6 @@ export function FocusPanel({
   countdownMinRef.current = countdownMin;
   phaseRef.current = phase;
   modeRef.current = mode;
-  sessionLogRef.current = sessionLog;
 
   const autoStartedRef = useRef(false);
 
@@ -92,7 +89,6 @@ export function FocusPanel({
       .then((c) => {
         setWorkMin(c.focusWorkMinutes);
         setBreakMin(c.focusBreakMinutes);
-        setSessionLog(c.focusSessionLog);
         sessionLogRef.current = c.focusSessionLog;
         if (initialMinutes == null) {
           setCountdownMin(c.focusCountdownMinutes);
@@ -298,7 +294,6 @@ export function FocusPanel({
         breakMinutes: breakMin,
         countdownMinutes: countdownMin,
       });
-      await setFocusSessionLog(sessionLog);
       setStatus("Focus prefs saved");
       if (!running && phase === "idle") {
         if (mode === "pomodoro") setDisplayMs(workMin * 60 * 1000);
@@ -407,63 +402,63 @@ export function FocusPanel({
           </button>
         </div>
 
-        <div className="focus-prefs">
-          <label className="meta-field">
-            <span className="meta-label">Work (min)</span>
-            <input
-              className="field"
-              type="number"
-              min={1}
-              max={180}
-              value={workMin}
-              disabled={running}
-              onChange={(e) => setWorkMin(Number(e.target.value) || 1)}
-            />
-          </label>
-          <label className="meta-field">
-            <span className="meta-label">Break (min)</span>
-            <input
-              className="field"
-              type="number"
-              min={1}
-              max={60}
-              value={breakMin}
-              disabled={running}
-              onChange={(e) => setBreakMin(Number(e.target.value) || 1)}
-            />
-          </label>
-          <label className="meta-field">
-            <span className="meta-label">Countdown (min)</span>
-            <input
-              className="field"
-              type="number"
-              min={1}
-              max={180}
-              value={countdownMin}
-              disabled={running}
-              onChange={(e) => setCountdownMin(Number(e.target.value) || 1)}
-            />
-          </label>
-        </div>
-        <label className="sync-check" style={{ marginTop: "0.65rem" }}>
-          <input
-            type="checkbox"
-            checked={sessionLog}
+        {mode !== "stopwatch" && (
+          <div className="focus-prefs">
+            {mode === "pomodoro" && (
+              <>
+                <label className="meta-field">
+                  <span className="meta-label">Work (min)</span>
+                  <input
+                    className="field"
+                    type="number"
+                    min={1}
+                    max={180}
+                    value={workMin}
+                    disabled={running}
+                    onChange={(e) => setWorkMin(Number(e.target.value) || 1)}
+                  />
+                </label>
+                <label className="meta-field">
+                  <span className="meta-label">Break (min)</span>
+                  <input
+                    className="field"
+                    type="number"
+                    min={1}
+                    max={60}
+                    value={breakMin}
+                    disabled={running}
+                    onChange={(e) => setBreakMin(Number(e.target.value) || 1)}
+                  />
+                </label>
+              </>
+            )}
+            {mode === "countdown" && (
+              <label className="meta-field">
+                <span className="meta-label">Countdown (min)</span>
+                <input
+                  className="field"
+                  type="number"
+                  min={1}
+                  max={180}
+                  value={countdownMin}
+                  disabled={running}
+                  onChange={(e) => setCountdownMin(Number(e.target.value) || 1)}
+                />
+              </label>
+            )}
+          </div>
+        )}
+        {mode !== "stopwatch" && (
+          <button
+            type="button"
+            className="btn"
+            style={{ marginTop: "0.65rem" }}
             disabled={running}
-            onChange={(e) => setSessionLog(e.target.checked)}
-          />
-          Log completed focus blocks to{" "}
-          <span className="mono">.forgetmenote/sessions.jsonl</span>
-        </label>
-        <button
-          type="button"
-          className="btn"
-          style={{ marginTop: "0.65rem" }}
-          disabled={running}
-          onClick={() => void savePrefs()}
-        >
-          Save defaults
-        </button>
+            onClick={() => void savePrefs()}
+          >
+            Save defaults
+          </button>
+        )}
 
         {status && (
           <div className="sync-ok" style={{ marginTop: "0.75rem" }}>
@@ -471,94 +466,97 @@ export function FocusPanel({
           </div>
         )}
 
-        <section className="focus-alarms" style={{ marginTop: "1.5rem" }}>
-          <div className="insight-chart-title">Alarms</div>
-          <p className="sync-help muted">
-            One-shot reminders stored in{" "}
-            <span className="mono">~/.forgetmenote-app/alarms.json</span>. Fires
-            while the app/tray is running (and via LaunchAgent after Quit on
-            macOS). Quiet hours apply.
-          </p>
-          <div className="sync-row" style={{ marginTop: "0.45rem", gap: "0.45rem" }}>
-            <input
-              className="field"
-              type="date"
-              value={alarmDate}
-              onChange={(e) => setAlarmDate(e.target.value)}
-              aria-label="Alarm date"
-            />
-            <input
-              className="field"
-              type="time"
-              value={alarmTime}
-              onChange={(e) => setAlarmTime(e.target.value)}
-              aria-label="Alarm time"
-            />
-            <input
-              className="field"
-              placeholder="Label"
-              value={alarmLabel}
-              onChange={(e) => setAlarmLabel(e.target.value)}
-              style={{ flex: 1 }}
-            />
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => {
-                if (!alarmDate || !alarmTime || !alarmLabel.trim()) {
-                  setStatus("Alarm needs date, time, and label");
-                  return;
-                }
-                const at = `${alarmDate} ${alarmTime}`;
-                void upsertAlarm({ at, label: alarmLabel.trim() })
-                  .then(() => {
-                    setAlarmLabel("");
-                    setStatus("Alarm scheduled");
-                    refreshAlarms();
-                  })
-                  .catch((e) =>
-                    setStatus(e instanceof Error ? e.message : String(e)),
-                  );
-              }}
-            >
-              Add
-            </button>
-          </div>
-          <ul className="calendar-task-list" style={{ marginTop: "0.65rem" }}>
-            {alarms.filter((a) => !a.fired).length === 0 ? (
-              <li className="muted">No upcoming alarms.</li>
-            ) : (
-              alarms
-                .filter((a) => !a.fired)
-                .map((a) => (
-                  <li key={a.id} className="sync-row" style={{ gap: "0.55rem" }}>
-                    <span className="mono muted">{a.at}</span>
-                    <span style={{ flex: 1 }}>{a.label}</span>
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-danger"
-                      onClick={() => {
-                        void deleteAlarm(a.id)
-                          .then(() => refreshAlarms())
-                          .catch((e) =>
-                            setStatus(
-                              e instanceof Error ? e.message : String(e),
-                            ),
-                          );
-                      }}
+        <details className="details-block" style={{ marginTop: "1.25rem" }}>
+          <summary>Alarms</summary>
+          <div className="details-block-body">
+            <p className="sync-help muted" style={{ margin: 0 }}>
+              Quiet hours / after-Quit: Settings → Background. Session log:
+              Settings → Background.
+            </p>
+            <div className="sync-row" style={{ gap: "0.45rem" }}>
+              <input
+                className="field"
+                type="date"
+                value={alarmDate}
+                onChange={(e) => setAlarmDate(e.target.value)}
+                aria-label="Alarm date"
+              />
+              <input
+                className="field"
+                type="time"
+                value={alarmTime}
+                onChange={(e) => setAlarmTime(e.target.value)}
+                aria-label="Alarm time"
+              />
+              <input
+                className="field"
+                placeholder="Label"
+                value={alarmLabel}
+                onChange={(e) => setAlarmLabel(e.target.value)}
+                style={{ flex: 1 }}
+              />
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  if (!alarmDate || !alarmTime || !alarmLabel.trim()) {
+                    setStatus("Alarm needs date, time, and label");
+                    return;
+                  }
+                  const at = `${alarmDate} ${alarmTime}`;
+                  void upsertAlarm({ at, label: alarmLabel.trim() })
+                    .then(() => {
+                      setAlarmLabel("");
+                      setStatus("Alarm scheduled");
+                      refreshAlarms();
+                    })
+                    .catch((e) =>
+                      setStatus(e instanceof Error ? e.message : String(e)),
+                    );
+                }}
+              >
+                Add
+              </button>
+            </div>
+            <ul className="calendar-task-list">
+              {alarms.filter((a) => !a.fired).length === 0 ? (
+                <li className="muted">No upcoming alarms.</li>
+              ) : (
+                alarms
+                  .filter((a) => !a.fired)
+                  .map((a) => (
+                    <li
+                      key={a.id}
+                      className="sync-row"
+                      style={{ gap: "0.55rem" }}
                     >
-                      Delete
-                    </button>
-                  </li>
-                ))
-            )}
-          </ul>
-        </section>
+                      <span className="mono muted">{a.at}</span>
+                      <span style={{ flex: 1 }}>{a.label}</span>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-danger"
+                        onClick={() => {
+                          void deleteAlarm(a.id)
+                            .then(() => refreshAlarms())
+                            .catch((e) =>
+                              setStatus(
+                                e instanceof Error ? e.message : String(e),
+                              ),
+                            );
+                        }}
+                      >
+                        Delete
+                      </button>
+                    </li>
+                  ))
+              )}
+            </ul>
+          </div>
+        </details>
 
-        <p className="sync-help muted" style={{ marginTop: "1rem" }}>
-          Timers run while the app is open or in the tray. They do not survive a
-          full Quit yet. Use <span className="mono">@focus(25m)</span> in a note
-          to start a linked countdown from preview.
+        <p className="sync-help muted" style={{ marginTop: "0.85rem" }}>
+          Tray keeps timers alive; full Quit does not. Use Insert → Start 25m or{" "}
+          <span className="mono">@focus(25m)</span>.
         </p>
       </div>
     </div>

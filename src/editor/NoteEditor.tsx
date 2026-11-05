@@ -19,6 +19,7 @@ import {
   toggleTaskAt,
   toggleTaskAtCursorLine,
 } from "../tasks/parse";
+import { ToolbarMenu } from "../ui/ToolbarMenu";
 import { useDialog } from "../ui/useDialog";
 import { localVault } from "../vault/api";
 import type { EditorViewMode } from "../vault/types";
@@ -87,7 +88,6 @@ export function NoteEditor({
   const dueInputRef = useRef<HTMLInputElement | null>(null);
   const dueTimeRef = useRef<HTMLInputElement | null>(null);
   const eventInputRef = useRef<HTMLInputElement | null>(null);
-  const eventTimeRef = useRef<HTMLInputElement | null>(null);
   const [editorEpoch, setEditorEpoch] = useState(0);
   const [outlineOpen, setOutlineOpen] = useState(false);
   const [exportBusy, setExportBusy] = useState(false);
@@ -224,8 +224,9 @@ export function NoteEditor({
     async (datePart: string) => {
       const view = viewRef.current;
       if (!view) return;
-      const timePart = eventTimeRef.current?.value?.trim() || null;
-      const iso = composeDueIso(datePart, timePart);
+      const timePart = await prompt("Event time (HH:MM, optional)", "");
+      if (timePart === null) return;
+      const iso = composeDueIso(datePart, timePart.trim() || null);
       if (!iso) return;
       const title = await prompt("Event title (optional)", "");
       if (title === null) return;
@@ -246,6 +247,22 @@ export function NoteEditor({
     },
     [prompt],
   );
+
+  const insertFocusMarker = useCallback(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    const line = view.state.doc.lineAt(view.state.selection.main.head);
+    const next = setFocusOnLine(
+      view.state.doc.toString(),
+      line.number - 1,
+      25,
+    );
+    view.dispatch({
+      changes: { from: 0, to: view.state.doc.length, insert: next },
+    });
+    onContentChangeRef.current(next);
+    view.focus();
+  }, []);
 
   const applyFormat = useCallback((kind: FormatKind) => {
     const view = viewRef.current;
@@ -451,141 +468,98 @@ export function NoteEditor({
               Preview
             </button>
           </div>
-          <div className="format-toolbar">
-            <button
-              type="button"
-              className="btn btn-ghost btn-format"
-              title="Bold (⌘B)"
-              disabled={formatDisabled}
-              onClick={() => applyFormat("bold")}
-            >
-              <strong>B</strong>
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-format"
-              title="Italic (⌘I)"
-              disabled={formatDisabled}
-              onClick={() => applyFormat("italic")}
-            >
-              <em>I</em>
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-format"
-              title="Link (⌘K in editor)"
-              disabled={formatDisabled}
-              onClick={() => applyFormat("link")}
-            >
-              Link
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-format"
-              title="Bullet list (⌘⇧8)"
-              disabled={formatDisabled}
-              onClick={() => applyFormat("list")}
-            >
-              List
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-format"
-              title="Set @due on current checklist line"
-              disabled={formatDisabled}
-              onClick={() =>
-                dueInputRef.current?.showPicker?.() ??
-                dueInputRef.current?.click()
-              }
-            >
-              Due
-            </button>
-            <input
-              ref={dueTimeRef}
-              type="time"
-              className="due-time-input"
-              title="Optional due time (with Due)"
-              disabled={formatDisabled}
-              aria-label="Optional due time"
-            />
-            <input
-              ref={dueInputRef}
-              type="date"
-              className="due-date-input"
-              tabIndex={-1}
-              aria-hidden
-              onChange={(e) => {
-                const v = e.target.value;
-                if (v) applyDueFromPicker(v);
-                e.target.value = "";
-              }}
-            />
-            <button
-              type="button"
-              className="btn btn-ghost btn-format"
-              title="Insert @event on current line"
-              disabled={formatDisabled}
-              onClick={() =>
-                eventInputRef.current?.showPicker?.() ??
-                eventInputRef.current?.click()
-              }
-            >
-              Event
-            </button>
-            <input
-              ref={eventTimeRef}
-              type="time"
-              className="due-time-input"
-              title="Optional event time (with Event)"
-              disabled={formatDisabled}
-              aria-label="Optional event time"
-            />
-            <input
-              ref={eventInputRef}
-              type="date"
-              className="due-date-input"
-              tabIndex={-1}
-              aria-hidden
-              onChange={(e) => {
-                const v = e.target.value;
-                if (v) void applyEventFromPicker(v);
-                e.target.value = "";
-              }}
-            />
-            <button
-              type="button"
-              className="btn btn-ghost btn-format"
-              title="Insert @focus(25m) on current line"
-              disabled={formatDisabled}
-              onClick={() => {
-                const view = viewRef.current;
-                if (!view) return;
-                const line = view.state.doc.lineAt(view.state.selection.main.head);
-                const next = setFocusOnLine(
-                  view.state.doc.toString(),
-                  line.number - 1,
-                  25,
-                );
-                view.dispatch({
-                  changes: { from: 0, to: view.state.doc.length, insert: next },
-                });
-                onContentChangeRef.current(next);
-                view.focus();
-              }}
-            >
-              @focus
-            </button>
-            {onStartFocus && (
-              <button
-                type="button"
-                className="btn btn-ghost btn-format"
-                title="Start 25m focus on this note"
-                onClick={() => onStartFocus(25)}
-              >
-                Start 25m
-              </button>
-            )}
-          </div>
+          <input
+            ref={dueInputRef}
+            type="date"
+            className="due-date-input"
+            tabIndex={-1}
+            aria-hidden
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v) applyDueFromPicker(v);
+              e.target.value = "";
+            }}
+          />
+          <input
+            ref={eventInputRef}
+            type="date"
+            className="due-date-input"
+            tabIndex={-1}
+            aria-hidden
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v) void applyEventFromPicker(v);
+              e.target.value = "";
+            }}
+          />
+          <ToolbarMenu
+            label="Format"
+            title="Format & due date"
+            panel={
+              <div className="format-menu-panel">
+                <div className="format-menu-row">
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-format"
+                    title="Bold (⌘B)"
+                    disabled={formatDisabled}
+                    onClick={() => applyFormat("bold")}
+                  >
+                    <strong>B</strong>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-format"
+                    title="Italic (⌘I)"
+                    disabled={formatDisabled}
+                    onClick={() => applyFormat("italic")}
+                  >
+                    <em>I</em>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-format"
+                    title="Link (⌘K in editor)"
+                    disabled={formatDisabled}
+                    onClick={() => applyFormat("link")}
+                  >
+                    Link
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-format"
+                    title="Bullet list (⌘⇧8)"
+                    disabled={formatDisabled}
+                    onClick={() => applyFormat("list")}
+                  >
+                    List
+                  </button>
+                </div>
+                <div className="format-menu-row">
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-format"
+                    title="Set @due on current checklist line"
+                    disabled={formatDisabled}
+                    onClick={() =>
+                      dueInputRef.current?.showPicker?.() ??
+                      dueInputRef.current?.click()
+                    }
+                  >
+                    Due
+                  </button>
+                  <input
+                    ref={dueTimeRef}
+                    type="time"
+                    className="due-time-input"
+                    title="Optional due time (with Due)"
+                    disabled={formatDisabled}
+                    aria-label="Optional due time"
+                  />
+                </div>
+              </div>
+            }
+          />
           <button
             type="button"
             className="btn btn-ghost"
@@ -595,59 +569,70 @@ export function NoteEditor({
           >
             Outline
           </button>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            title="Insert canvas script block"
-            onClick={() => insertScript("tmn-script")}
-          >
-            Script
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            title="Insert Three.js script block"
-            onClick={() => insertScript("tmn-three")}
-          >
-            Three
-          </button>
-          <button type="button" className="btn btn-ghost" onClick={onRename}>
-            Rename
-          </button>
-          <button type="button" className="btn btn-ghost" onClick={onDuplicate}>
-            Duplicate
-          </button>
-          <button type="button" className="btn btn-ghost" onClick={onReveal}>
-            {revealLabel}
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            disabled={exportBusy}
-            title="Export note as HTML"
-            onClick={() => void runExportHtml()}
-          >
-            HTML
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            disabled={exportBusy}
-            title="Print / save as PDF"
-            onClick={() => void runPrintPdf()}
-          >
-            PDF
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost btn-danger"
-            onClick={onDelete}
-          >
-            Delete
-          </button>
-          <span className="muted mono" style={{ fontSize: "0.7rem" }}>
-            {notePath}
-          </span>
+          <ToolbarMenu
+            label="Insert"
+            items={[
+              {
+                id: "event",
+                label: "Event…",
+                disabled: formatDisabled,
+                onSelect: () =>
+                  eventInputRef.current?.showPicker?.() ??
+                  eventInputRef.current?.click(),
+              },
+              {
+                id: "focus-marker",
+                label: "@focus(25m)",
+                disabled: formatDisabled,
+                onSelect: insertFocusMarker,
+              },
+              ...(onStartFocus
+                ? [
+                    {
+                      id: "start-focus",
+                      label: "Start 25m focus",
+                      onSelect: () => onStartFocus(25),
+                    },
+                  ]
+                : []),
+              {
+                id: "script",
+                label: "Script block",
+                onSelect: () => insertScript("tmn-script"),
+              },
+              {
+                id: "three",
+                label: "Three.js block",
+                onSelect: () => insertScript("tmn-three"),
+              },
+            ]}
+          />
+          <ToolbarMenu
+            label="Note"
+            items={[
+              { id: "rename", label: "Rename", onSelect: onRename },
+              { id: "duplicate", label: "Duplicate", onSelect: onDuplicate },
+              { id: "reveal", label: revealLabel, onSelect: onReveal },
+              {
+                id: "html",
+                label: "Export HTML",
+                disabled: exportBusy,
+                onSelect: () => void runExportHtml(),
+              },
+              {
+                id: "pdf",
+                label: "Export PDF",
+                disabled: exportBusy,
+                onSelect: () => void runPrintPdf(),
+              },
+              {
+                id: "delete",
+                label: "Delete",
+                danger: true,
+                onSelect: onDelete,
+              },
+            ]}
+          />
         </div>
       </div>
 
