@@ -29,6 +29,8 @@ pub struct AppConfig {
     pub focus_break_minutes: Option<u32>,
     /// Default countdown length in minutes (default 10).
     pub focus_countdown_minutes: Option<u32>,
+    /// When true (default), append completed focus blocks to `.forgetmenote/sessions.jsonl`.
+    pub focus_session_log: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -153,6 +155,7 @@ pub struct AppConfigView {
     pub focus_work_minutes: u32,
     pub focus_break_minutes: u32,
     pub focus_countdown_minutes: u32,
+    pub focus_session_log: bool,
 }
 
 pub fn normalize_theme(value: Option<&str>) -> String {
@@ -181,6 +184,7 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
             .focus_countdown_minutes
             .unwrap_or(10)
             .clamp(1, 180),
+        focus_session_log: config.focus_session_log.unwrap_or(true),
     })
 }
 
@@ -199,6 +203,12 @@ pub fn set_focus_prefs(
     config.focus_work_minutes = Some(work_minutes.clamp(1, 180));
     config.focus_break_minutes = Some(break_minutes.clamp(1, 60));
     config.focus_countdown_minutes = Some(countdown_minutes.clamp(1, 180));
+    save_config(&config)
+}
+
+pub fn set_focus_session_log(enabled: bool) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.focus_session_log = Some(enabled);
     save_config(&config)
 }
 

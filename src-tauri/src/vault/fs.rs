@@ -10,6 +10,7 @@ pub const META_DIR: &str = ".forgetmenote";
 pub const LEGACY_META_DIR: &str = ".takemenote";
 pub const TRASH_DIR: &str = "trash";
 pub const SETTINGS_FILE: &str = "settings.json";
+pub const SESSIONS_FILE: &str = "sessions.jsonl";
 pub const WELCOME_NOTE: &str = "Welcome.md";
 
 /// One-time rename `.takemenote` → `.forgetmenote` when opening an older vault.
@@ -165,6 +166,8 @@ pub struct VaultSettings {
     pub tab_width: Option<u32>,
     /// Debounce before auto-saving the open note, in ms (default 500).
     pub save_debounce_ms: Option<u32>,
+    /// Calendar chrome: "month" | "week" | "day".
+    pub calendar_view: Option<String>,
 }
 
 fn ensure_inside_vault(vault: &Path, relative: &str) -> Result<PathBuf, VaultError> {
@@ -239,6 +242,32 @@ pub fn write_settings(vault: &Path, settings: &VaultSettings) -> Result<(), Vaul
     fs::create_dir_all(vault.join(META_DIR))?;
     let raw = serde_json::to_string_pretty(settings)?;
     fs::write(settings_path(vault), raw)?;
+    Ok(())
+}
+
+/// Append one JSON line to `.forgetmenote/sessions.jsonl`.
+pub fn append_focus_session(
+    vault: &Path,
+    mode: &str,
+    minutes: u32,
+    note_path: Option<&str>,
+) -> Result<(), VaultError> {
+    migrate_vault_meta(vault)?;
+    fs::create_dir_all(vault.join(META_DIR))?;
+    let path = vault.join(META_DIR).join(SESSIONS_FILE);
+    let record = serde_json::json!({
+        "ts": Local::now().to_rfc3339(),
+        "mode": mode,
+        "minutes": minutes,
+        "notePath": note_path,
+    });
+    let line = format!("{}\n", serde_json::to_string(&record)?);
+    use std::io::Write;
+    let mut file = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)?;
+    file.write_all(line.as_bytes())?;
     Ok(())
 }
 

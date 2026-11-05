@@ -2,7 +2,8 @@ import { listen } from "@tauri-apps/api/event";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NoteEditor } from "../editor/NoteEditor";
 import { CalendarView } from "../calendar/CalendarView";
-import { FocusPanel } from "../focus/FocusPanel";
+import type { EventItem } from "../events/types";
+import { FocusPanel, type FocusLaunch } from "../focus/FocusPanel";
 import { InsightView } from "../insight/InsightView";
 import { MediaLibrary } from "../media/MediaLibrary";
 import { BrandMark } from "../ui/BrandMark";
@@ -134,7 +135,9 @@ export function Workspace({
   const [error, setError] = useState<string | null>(null);
   const [upcoming, setUpcoming] = useState<TaskItem[]>([]);
   const [allTasks, setAllTasks] = useState<TaskItem[]>([]);
+  const [allEvents, setAllEvents] = useState<EventItem[]>([]);
   const [mainMode, setMainMode] = useState<MainMode>("note");
+  const [focusLaunch, setFocusLaunch] = useState<FocusLaunch | null>(null);
   const [mediaRefreshToken, setMediaRefreshToken] = useState(0);
   const [autoSyncOnSave, setAutoSyncOnSave] = useState(false);
   const [noteTemplate, setNoteTemplate] = useState(DEFAULT_NOTE_TEMPLATE);
@@ -198,6 +201,7 @@ export function Workspace({
         setIndex(data.index);
         setCorpus(data.corpus);
         setAllTasks(data.tasks);
+        setAllEvents(data.events);
         setUpcoming(upcomingIncomplete(data.tasks));
       } catch {
         // keep previous index
@@ -959,7 +963,10 @@ export function Workspace({
             <button
               type="button"
               className={mainMode === "focus" ? "active" : ""}
-              onClick={() => setMainMode("focus")}
+              onClick={() => {
+                setFocusLaunch(null);
+                setMainMode("focus");
+              }}
             >
               Focus
             </button>
@@ -1167,6 +1174,7 @@ export function Workspace({
       ) : mainMode === "calendar" ? (
         <CalendarView
           tasks={allTasks}
+          events={allEvents}
           onClose={() => setMainMode("note")}
           onOpenTask={(task) => {
             void (async () => {
@@ -1176,9 +1184,26 @@ export function Workspace({
               setMainMode("note");
             })();
           }}
+          onOpenEvent={(event) => {
+            void (async () => {
+              if (!event.notePath) return;
+              await persist();
+              await openNote(event.notePath, { line: event.lineIndex });
+              setMainMode("note");
+            })();
+          }}
         />
       ) : mainMode === "focus" ? (
-        <FocusPanel onClose={() => setMainMode("note")} />
+        <FocusPanel
+          key={`${focusLaunch?.linkedNotePath ?? ""}:${focusLaunch?.initialMinutes ?? ""}:${focusLaunch?.autoStartCountdown ? "1" : "0"}`}
+          onClose={() => {
+            setFocusLaunch(null);
+            setMainMode("note");
+          }}
+          initialMinutes={focusLaunch?.initialMinutes}
+          linkedNotePath={focusLaunch?.linkedNotePath}
+          autoStartCountdown={focusLaunch?.autoStartCountdown}
+        />
       ) : mainMode === "sync" ? (
         <SyncPanel
           onClose={() => setMainMode("note")}
@@ -1244,6 +1269,14 @@ export function Workspace({
           tabWidth={tabWidth}
           revealLine={revealLine}
           onRevealLineDone={() => setRevealLine(null)}
+          onStartFocus={(minutes) => {
+            setFocusLaunch({
+              initialMinutes: minutes,
+              linkedNotePath: activeNote.path,
+              autoStartCountdown: true,
+            });
+            setMainMode("focus");
+          }}
         />
       ) : (
         <div className="editor-pane">

@@ -1,3 +1,4 @@
+mod alarms;
 mod commands;
 mod config_commands;
 mod github;
@@ -65,6 +66,13 @@ pub fn run() {
             config_commands::set_notification_prefs,
             config_commands::set_theme,
             config_commands::set_focus_prefs,
+            config_commands::set_focus_session_log,
+            commands::append_focus_session,
+            commands::list_alarms,
+            commands::upsert_alarm,
+            commands::delete_alarm,
+            commands::mark_alarm_fired,
+            commands::due_alarms,
             github::commands::github_get_status,
             github::commands::github_set_client_id,
             github::commands::github_start_device_login,

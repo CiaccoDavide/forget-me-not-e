@@ -20,6 +20,8 @@ export type MediaEntry = {
 
 export type EditorViewMode = "edit" | "split" | "preview";
 
+export type CalendarViewMode = "month" | "week" | "day";
+
 export type VaultSettings = {
   lastNote?: string | null;
   /** Default false — schedule GitHub sync after debounced note saves. */
@@ -36,6 +38,8 @@ export type VaultSettings = {
   tabWidth?: number | null;
   /** Auto-save debounce in ms. Default 500. */
   saveDebounceMs?: number | null;
+  /** Default "month". */
+  calendarView?: CalendarViewMode | null;
 };
 
 export type AppTheme = "dark" | "light";

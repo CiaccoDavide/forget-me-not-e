@@ -4,6 +4,8 @@ import {
   searchDocFromMarkdown,
 } from "../search/corpus";
 import type { SearchCorpus, SearchDoc } from "../search/types";
+import { parseEvents } from "../events/parse";
+import type { EventItem } from "../events/types";
 import { parseTasks } from "../tasks/parse";
 import type { TaskItem } from "../tasks/types";
 import { localVault } from "../vault/api";
@@ -23,6 +25,7 @@ export type CachedNote = {
   indexed: IndexedNote;
   doc: SearchDoc;
   tasks: TaskItem[];
+  events: EventItem[];
 };
 
 export type VaultCache = Map<string, CachedNote>;
@@ -31,6 +34,7 @@ export type VaultData = {
   index: VaultIndex;
   corpus: SearchCorpus;
   tasks: TaskItem[];
+  events: EventItem[];
 };
 
 export function emptyVaultIndex(): VaultIndex {
@@ -147,6 +151,7 @@ function emptyCached(entry: NoteEntry): CachedNote {
     },
     doc: { path: entry.path, name: entry.name, lines: [] },
     tasks: [],
+    events: [],
   };
 }
 
@@ -192,6 +197,7 @@ export async function patchVaultData(
         indexed: indexNote(entry, markdown, list),
         doc: searchDocFromMarkdown(entry, markdown),
         tasks: parseTasks(markdown, entry.path),
+        events: parseEvents(markdown, entry.path),
       });
     } catch {
       cache.set(entry.path, emptyCached(entry));
@@ -203,6 +209,7 @@ export async function patchVaultData(
   const indexed: IndexedNote[] = [];
   const docs: SearchDoc[] = [];
   const tasks: TaskItem[] = [];
+  const events: EventItem[] = [];
   for (const entry of list) {
     const c = cache.get(entry.path) ?? emptyCached(entry);
     // Refresh wiki path resolution against current note list
@@ -212,12 +219,14 @@ export async function patchVaultData(
     indexed.push(refreshed);
     docs.push(c.doc);
     tasks.push(...c.tasks);
+    events.push(...(c.events ?? []));
   }
 
   return {
     index: assembleIndex(indexed),
     corpus: assembleCorpus(docs),
     tasks,
+    events,
   };
 }
 

@@ -1,5 +1,6 @@
 use super::parse::{notify_key, parse_due_tasks, DueUrgency};
-use crate::github::{app_data_dir, get_recent_vaults};
+use crate::alarms::{due_alarms_now, is_quiet_hours_now, mark_alarm_fired};
+use crate::github::{app_data_dir, get_recent_vaults, load_config};
 use crate::vault;
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
@@ -59,8 +60,27 @@ fn send_notification(title: &str, body: &str) {
 
 /// Headless scan of recent vaults; send OS notifications for overdue / due-soon tasks.
 pub fn run() {
+    let config = load_config().unwrap_or_default();
+    let quiet = is_quiet_hours_now(
+        config.quiet_hours_start.as_deref(),
+        config.quiet_hours_end.as_deref(),
+    );
+
+    // One-shot alarms (app-global), even when no recent vaults.
+    if !quiet {
+        if let Ok(due) = due_alarms_now() {
+            for alarm in due {
+                send_notification("Alarm", &format!("{} · {}", alarm.label, alarm.at));
+                let _ = mark_alarm_fired(&alarm.id);
+            }
+        }
+    }
+
     let vaults = get_recent_vaults().unwrap_or_default();
     if vaults.is_empty() {
+        return;
+    }
+    if quiet {
         return;
     }
 

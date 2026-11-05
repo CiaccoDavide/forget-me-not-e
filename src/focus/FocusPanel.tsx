@@ -1,6 +1,17 @@
 import { sendNotification } from "@tauri-apps/plugin-notification";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getAppConfig, setFocusPrefs } from "../app/config";
+import {
+  deleteAlarm,
+  listAlarms,
+  upsertAlarm,
+  type Alarm,
+} from "../alarms/api";
+import {
+  appendFocusSession,
+  getAppConfig,
+  setFocusPrefs,
+  setFocusSessionLog,
+} from "../app/config";
 import {
   ensureNotificationPermission,
   isQuietHours,
@@ -9,9 +20,15 @@ import {
 type Mode = "pomodoro" | "countdown" | "stopwatch";
 type Phase = "work" | "break" | "idle";
 
+export type FocusLaunch = {
+  initialMinutes?: number;
+  linkedNotePath?: string | null;
+  autoStartCountdown?: boolean;
+};
+
 type Props = {
   onClose: () => void;
-};
+} & FocusLaunch;
 
 function formatMs(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000));
@@ -20,34 +37,74 @@ function formatMs(ms: number): string {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-export function FocusPanel({ onClose }: Props) {
-  const [mode, setMode] = useState<Mode>("pomodoro");
+export function FocusPanel({
+  onClose,
+  initialMinutes,
+  linkedNotePath = null,
+  autoStartCountdown = false,
+}: Props) {
+  const [mode, setMode] = useState<Mode>(
+    initialMinutes != null ? "countdown" : "pomodoro",
+  );
   const [phase, setPhase] = useState<Phase>("idle");
   const [running, setRunning] = useState(false);
-  const [displayMs, setDisplayMs] = useState(25 * 60 * 1000);
+  const [displayMs, setDisplayMs] = useState(
+    (initialMinutes ?? 25) * 60 * 1000,
+  );
   const [workMin, setWorkMin] = useState(25);
   const [breakMin, setBreakMin] = useState(5);
-  const [countdownMin, setCountdownMin] = useState(10);
+  const [countdownMin, setCountdownMin] = useState(initialMinutes ?? 10);
+  const [sessionLog, setSessionLog] = useState(true);
   const [status, setStatus] = useState<string | null>(null);
+  const [alarms, setAlarms] = useState<Alarm[]>([]);
+  const [alarmDate, setAlarmDate] = useState("");
+  const [alarmTime, setAlarmTime] = useState("09:00");
+  const [alarmLabel, setAlarmLabel] = useState("");
 
   const endAtRef = useRef<number | null>(null);
   const elapsedRef = useRef(0);
   const tickRef = useRef<number | null>(null);
   const phaseRef = useRef<Phase>("idle");
-  const modeRef = useRef<Mode>("pomodoro");
+  const modeRef = useRef<Mode>(initialMinutes != null ? "countdown" : "pomodoro");
+  const linkedRef = useRef(linkedNotePath);
+  linkedRef.current = linkedNotePath;
+  const sessionLogRef = useRef(true);
+  const workMinRef = useRef(workMin);
+  const breakMinRef = useRef(breakMin);
+  const countdownMinRef = useRef(countdownMin);
+  workMinRef.current = workMin;
+  breakMinRef.current = breakMin;
+  countdownMinRef.current = countdownMin;
   phaseRef.current = phase;
   modeRef.current = mode;
+  sessionLogRef.current = sessionLog;
+
+  const autoStartedRef = useRef(false);
+
+  const refreshAlarms = useCallback(() => {
+    void listAlarms()
+      .then(setAlarms)
+      .catch(() => setAlarms([]));
+  }, []);
 
   useEffect(() => {
     void getAppConfig()
       .then((c) => {
         setWorkMin(c.focusWorkMinutes);
         setBreakMin(c.focusBreakMinutes);
-        setCountdownMin(c.focusCountdownMinutes);
-        setDisplayMs(c.focusWorkMinutes * 60 * 1000);
+        setSessionLog(c.focusSessionLog);
+        sessionLogRef.current = c.focusSessionLog;
+        if (initialMinutes == null) {
+          setCountdownMin(c.focusCountdownMinutes);
+          setDisplayMs(c.focusWorkMinutes * 60 * 1000);
+        } else {
+          setCountdownMin(initialMinutes);
+          setDisplayMs(initialMinutes * 60 * 1000);
+        }
       })
       .catch(() => {});
-  }, []);
+    refreshAlarms();
+  }, [initialMinutes, refreshAlarms]);
 
   const clearTick = () => {
     if (tickRef.current != null) {
@@ -55,6 +112,19 @@ export function FocusPanel({ onClose }: Props) {
       tickRef.current = null;
     }
   };
+
+  const logSession = useCallback(async (modeName: string, minutes: number) => {
+    if (!sessionLogRef.current) return;
+    try {
+      await appendFocusSession({
+        mode: modeName,
+        minutes,
+        notePath: linkedRef.current,
+      });
+    } catch {
+      /* vault may be closed */
+    }
+  }, []);
 
   const notifyComplete = useCallback(async (title: string, body: string) => {
     if (isQuietHours()) {
@@ -92,27 +162,38 @@ export function FocusPanel({ onClose }: Props) {
           const p = phaseRef.current;
           if (m === "pomodoro") {
             if (p === "work") {
+              void logSession("pomodoro", workMinRef.current);
               void notifyComplete("Pomodoro complete", "Time for a break.");
-              startPhase("break", breakMin);
+              startPhase("break", breakMinRef.current);
             } else if (p === "break") {
               void notifyComplete("Break over", "Ready for another focus block?");
               setPhase("idle");
               phaseRef.current = "idle";
-              setDisplayMs(workMin * 60 * 1000);
+              setDisplayMs(workMinRef.current * 60 * 1000);
             }
           } else if (m === "countdown") {
+            void logSession("countdown", countdownMinRef.current);
             void notifyComplete("Countdown finished", "Timer reached zero.");
             setPhase("idle");
             phaseRef.current = "idle";
-            setDisplayMs(countdownMin * 60 * 1000);
+            setDisplayMs(countdownMinRef.current * 60 * 1000);
           }
         } else {
           setDisplayMs(left);
         }
       }, 200);
     },
-    [breakMin, countdownMin, notifyComplete, workMin],
+    [logSession, notifyComplete],
   );
+
+  useEffect(() => {
+    if (!autoStartCountdown || autoStartedRef.current) return;
+    if (initialMinutes == null) return;
+    autoStartedRef.current = true;
+    setMode("countdown");
+    modeRef.current = "countdown";
+    startPhase("work", initialMinutes);
+  }, [autoStartCountdown, initialMinutes, startPhase]);
 
   // stopwatch tick
   useEffect(() => {
@@ -186,16 +267,21 @@ export function FocusPanel({ onClose }: Props) {
         setRunning(false);
         endAtRef.current = null;
         if (modeRef.current === "pomodoro" && phaseRef.current === "work") {
+          void logSession("pomodoro", workMinRef.current);
           void notifyComplete("Pomodoro complete", "Time for a break.");
-          startPhase("break", breakMin);
-        } else if (modeRef.current === "pomodoro" && phaseRef.current === "break") {
+          startPhase("break", breakMinRef.current);
+        } else if (
+          modeRef.current === "pomodoro" &&
+          phaseRef.current === "break"
+        ) {
           void notifyComplete("Break over", "Ready for another focus block?");
           setPhase("idle");
-          setDisplayMs(workMin * 60 * 1000);
+          setDisplayMs(workMinRef.current * 60 * 1000);
         } else {
+          void logSession("countdown", countdownMinRef.current);
           void notifyComplete("Countdown finished", "Timer reached zero.");
           setPhase("idle");
-          setDisplayMs(countdownMin * 60 * 1000);
+          setDisplayMs(countdownMinRef.current * 60 * 1000);
         }
       } else {
         setDisplayMs(rem);
@@ -212,6 +298,7 @@ export function FocusPanel({ onClose }: Props) {
         breakMinutes: breakMin,
         countdownMinutes: countdownMin,
       });
+      await setFocusSessionLog(sessionLog);
       setStatus("Focus prefs saved");
       if (!running && phase === "idle") {
         if (mode === "pomodoro") setDisplayMs(workMin * 60 * 1000);
@@ -240,6 +327,11 @@ export function FocusPanel({ onClose }: Props) {
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
           <div className="editor-title">Focus</div>
+          {linkedNotePath && (
+            <span className="muted mono" style={{ fontSize: "0.75rem" }}>
+              {linkedNotePath}
+            </span>
+          )}
         </div>
         <div className="editor-toolbar-right">
           <button type="button" className="btn btn-ghost" onClick={onClose}>
@@ -353,6 +445,16 @@ export function FocusPanel({ onClose }: Props) {
             />
           </label>
         </div>
+        <label className="sync-check" style={{ marginTop: "0.65rem" }}>
+          <input
+            type="checkbox"
+            checked={sessionLog}
+            disabled={running}
+            onChange={(e) => setSessionLog(e.target.checked)}
+          />
+          Log completed focus blocks to{" "}
+          <span className="mono">.forgetmenote/sessions.jsonl</span>
+        </label>
         <button
           type="button"
           className="btn"
@@ -368,9 +470,95 @@ export function FocusPanel({ onClose }: Props) {
             {status}
           </div>
         )}
+
+        <section className="focus-alarms" style={{ marginTop: "1.5rem" }}>
+          <div className="insight-chart-title">Alarms</div>
+          <p className="sync-help muted">
+            One-shot reminders stored in{" "}
+            <span className="mono">~/.forgetmenote-app/alarms.json</span>. Fires
+            while the app/tray is running (and via LaunchAgent after Quit on
+            macOS). Quiet hours apply.
+          </p>
+          <div className="sync-row" style={{ marginTop: "0.45rem", gap: "0.45rem" }}>
+            <input
+              className="field"
+              type="date"
+              value={alarmDate}
+              onChange={(e) => setAlarmDate(e.target.value)}
+              aria-label="Alarm date"
+            />
+            <input
+              className="field"
+              type="time"
+              value={alarmTime}
+              onChange={(e) => setAlarmTime(e.target.value)}
+              aria-label="Alarm time"
+            />
+            <input
+              className="field"
+              placeholder="Label"
+              value={alarmLabel}
+              onChange={(e) => setAlarmLabel(e.target.value)}
+              style={{ flex: 1 }}
+            />
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                if (!alarmDate || !alarmTime || !alarmLabel.trim()) {
+                  setStatus("Alarm needs date, time, and label");
+                  return;
+                }
+                const at = `${alarmDate} ${alarmTime}`;
+                void upsertAlarm({ at, label: alarmLabel.trim() })
+                  .then(() => {
+                    setAlarmLabel("");
+                    setStatus("Alarm scheduled");
+                    refreshAlarms();
+                  })
+                  .catch((e) =>
+                    setStatus(e instanceof Error ? e.message : String(e)),
+                  );
+              }}
+            >
+              Add
+            </button>
+          </div>
+          <ul className="calendar-task-list" style={{ marginTop: "0.65rem" }}>
+            {alarms.filter((a) => !a.fired).length === 0 ? (
+              <li className="muted">No upcoming alarms.</li>
+            ) : (
+              alarms
+                .filter((a) => !a.fired)
+                .map((a) => (
+                  <li key={a.id} className="sync-row" style={{ gap: "0.55rem" }}>
+                    <span className="mono muted">{a.at}</span>
+                    <span style={{ flex: 1 }}>{a.label}</span>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-danger"
+                      onClick={() => {
+                        void deleteAlarm(a.id)
+                          .then(() => refreshAlarms())
+                          .catch((e) =>
+                            setStatus(
+                              e instanceof Error ? e.message : String(e),
+                            ),
+                          );
+                      }}
+                    >
+                      Delete
+                    </button>
+                  </li>
+                ))
+            )}
+          </ul>
+        </section>
+
         <p className="sync-help muted" style={{ marginTop: "1rem" }}>
           Timers run while the app is open or in the tray. They do not survive a
-          full Quit yet.
+          full Quit yet. Use <span className="mono">@focus(25m)</span> in a note
+          to start a linked countdown from preview.
         </p>
       </div>
     </div>

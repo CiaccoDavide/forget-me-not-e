@@ -14,6 +14,7 @@ export type AppConfig = {
   focusWorkMinutes: number;
   focusBreakMinutes: number;
   focusCountdownMinutes: number;
+  focusSessionLog: boolean;
 };
 
 export async function getAppConfig(): Promise<AppConfig> {
@@ -23,6 +24,7 @@ export async function getAppConfig(): Promise<AppConfig> {
       focusWorkMinutes?: number;
       focusBreakMinutes?: number;
       focusCountdownMinutes?: number;
+      focusSessionLog?: boolean;
     }
   >("get_app_config");
   return {
@@ -31,6 +33,7 @@ export async function getAppConfig(): Promise<AppConfig> {
     focusWorkMinutes: raw.focusWorkMinutes ?? 25,
     focusBreakMinutes: raw.focusBreakMinutes ?? 5,
     focusCountdownMinutes: raw.focusCountdownMinutes ?? 10,
+    focusSessionLog: raw.focusSessionLog !== false,
   };
 }
 
@@ -43,6 +46,22 @@ export async function setFocusPrefs(opts: {
     workMinutes: opts.workMinutes,
     breakMinutes: opts.breakMinutes,
     countdownMinutes: opts.countdownMinutes,
+  });
+}
+
+export async function setFocusSessionLog(enabled: boolean): Promise<void> {
+  await invoke("set_focus_session_log", { enabled });
+}
+
+export async function appendFocusSession(opts: {
+  mode: string;
+  minutes: number;
+  notePath?: string | null;
+}): Promise<void> {
+  await invoke("append_focus_session", {
+    mode: opts.mode,
+    minutes: opts.minutes,
+    notePath: opts.notePath ?? null,
   });
 }
 

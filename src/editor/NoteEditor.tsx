@@ -10,6 +10,8 @@ import { EditorView, keymap } from "@codemirror/view";
 import CodeMirror from "@uiw/react-codemirror";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { scriptStub, type ScriptKind } from "../scripts";
+import { setEventOnLine } from "../events/parse";
+import { setFocusOnLine } from "../focus/parse";
 import {
   composeDueIso,
   setDueOnLine,
@@ -17,6 +19,7 @@ import {
   toggleTaskAt,
   toggleTaskAtCursorLine,
 } from "../tasks/parse";
+import { useDialog } from "../ui/useDialog";
 import { localVault } from "../vault/api";
 import type { EditorViewMode } from "../vault/types";
 import { exportNoteAsHtml, printNoteAsPdf } from "./exportNote";
@@ -49,6 +52,8 @@ type Props = {
   /** 0-based line to reveal once after open from search. */
   revealLine?: number | null;
   onRevealLineDone?: () => void;
+  /** Open Focus panel with a countdown linked to this note. */
+  onStartFocus?: (minutes: number) => void;
 };
 
 export function NoteEditor({
@@ -73,12 +78,16 @@ export function NoteEditor({
   tabWidth = 2,
   revealLine = null,
   onRevealLineDone,
+  onStartFocus,
 }: Props) {
   const mode = viewMode;
+  const { prompt, dialog } = useDialog();
   const viewRef = useRef<EditorView | null>(null);
   const previewPaneRef = useRef<HTMLDivElement | null>(null);
   const dueInputRef = useRef<HTMLInputElement | null>(null);
   const dueTimeRef = useRef<HTMLInputElement | null>(null);
+  const eventInputRef = useRef<HTMLInputElement | null>(null);
+  const eventTimeRef = useRef<HTMLInputElement | null>(null);
   const [editorEpoch, setEditorEpoch] = useState(0);
   const [outlineOpen, setOutlineOpen] = useState(false);
   const [exportBusy, setExportBusy] = useState(false);
@@ -209,6 +218,33 @@ export function NoteEditor({
       if (iso) applyDueDate(iso);
     },
     [applyDueDate],
+  );
+
+  const applyEventFromPicker = useCallback(
+    async (datePart: string) => {
+      const view = viewRef.current;
+      if (!view) return;
+      const timePart = eventTimeRef.current?.value?.trim() || null;
+      const iso = composeDueIso(datePart, timePart);
+      if (!iso) return;
+      const title = await prompt("Event title (optional)", "");
+      if (title === null) return;
+      const line = view.state.doc.lineAt(view.state.selection.main.head);
+      const lineIndex = line.number - 1;
+      const next = setEventOnLine(
+        view.state.doc.toString(),
+        lineIndex,
+        iso,
+        title.trim() || null,
+      );
+      if (next === view.state.doc.toString()) return;
+      view.dispatch({
+        changes: { from: 0, to: view.state.doc.length, insert: next },
+      });
+      onContentChangeRef.current(next);
+      view.focus();
+    },
+    [prompt],
   );
 
   const applyFormat = useCallback((kind: FormatKind) => {
@@ -484,6 +520,71 @@ export function NoteEditor({
                 e.target.value = "";
               }}
             />
+            <button
+              type="button"
+              className="btn btn-ghost btn-format"
+              title="Insert @event on current line"
+              disabled={formatDisabled}
+              onClick={() =>
+                eventInputRef.current?.showPicker?.() ??
+                eventInputRef.current?.click()
+              }
+            >
+              Event
+            </button>
+            <input
+              ref={eventTimeRef}
+              type="time"
+              className="due-time-input"
+              title="Optional event time (with Event)"
+              disabled={formatDisabled}
+              aria-label="Optional event time"
+            />
+            <input
+              ref={eventInputRef}
+              type="date"
+              className="due-date-input"
+              tabIndex={-1}
+              aria-hidden
+              onChange={(e) => {
+                const v = e.target.value;
+                if (v) void applyEventFromPicker(v);
+                e.target.value = "";
+              }}
+            />
+            <button
+              type="button"
+              className="btn btn-ghost btn-format"
+              title="Insert @focus(25m) on current line"
+              disabled={formatDisabled}
+              onClick={() => {
+                const view = viewRef.current;
+                if (!view) return;
+                const line = view.state.doc.lineAt(view.state.selection.main.head);
+                const next = setFocusOnLine(
+                  view.state.doc.toString(),
+                  line.number - 1,
+                  25,
+                );
+                view.dispatch({
+                  changes: { from: 0, to: view.state.doc.length, insert: next },
+                });
+                onContentChangeRef.current(next);
+                view.focus();
+              }}
+            >
+              @focus
+            </button>
+            {onStartFocus && (
+              <button
+                type="button"
+                className="btn btn-ghost btn-format"
+                title="Start 25m focus on this note"
+                onClick={() => onStartFocus(25)}
+              >
+                Start 25m
+              </button>
+            )}
           </div>
           <button
             type="button"
@@ -581,6 +682,7 @@ export function NoteEditor({
                 notes={notes}
                 onToggleTask={onToggleTask}
                 onOpenNote={onOpenNote}
+                onStartFocus={onStartFocus}
               />
             </div>
           )}
@@ -589,6 +691,7 @@ export function NoteEditor({
           <HeadingOutline headings={headings} onJump={jumpToHeading} />
         )}
       </div>
+      {dialog}
     </div>
   );
 }

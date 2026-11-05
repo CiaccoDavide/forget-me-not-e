@@ -43,3 +43,8 @@ pub fn set_focus_prefs(
 ) -> Result<(), String> {
     github::set_focus_prefs(work_minutes, break_minutes, countdown_minutes)
 }
+
+#[tauri::command]
+pub fn set_focus_session_log(enabled: bool) -> Result<(), String> {
+    github::set_focus_session_log(enabled)
+}

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   applyTheme,
   getAppConfig,
+  setFocusSessionLog,
   setLaunchAgentReminders,
   setNotificationPrefs,
   setRunInBackground,
@@ -48,6 +49,7 @@ export function SettingsPanel({
   const [quietEnd, setQuietEnd] = useState("");
   const [notifGranted, setNotifGranted] = useState<boolean | null>(null);
   const [theme, setThemeState] = useState<AppTheme>("dark");
+  const [focusSessionLog, setFocusSessionLogState] = useState(true);
   const [fontDraft, setFontDraft] = useState(String(fontSize));
   const [tabDraft, setTabDraft] = useState(String(tabWidth));
   const [debounceDraft, setDebounceDraft] = useState(String(saveDebounceMs));
@@ -62,6 +64,7 @@ export function SettingsPanel({
         setQuietStart(c.quietHoursStart ?? "");
         setQuietEnd(c.quietHoursEnd ?? "");
         setThemeState(c.theme);
+        setFocusSessionLogState(c.focusSessionLog !== false);
         applyTheme(c.theme);
       })
       .catch(() => {});
@@ -363,6 +366,37 @@ export function SettingsPanel({
               Save notification prefs
             </button>
           </div>
+
+          <p className="sync-help muted" style={{ marginTop: "0.85rem" }}>
+            Completed pomodoro work blocks and countdowns can append to{" "}
+            <span className="mono">.forgetmenote/sessions.jsonl</span> in the
+            open vault.
+          </p>
+          <label className="sync-check">
+            <input
+              type="checkbox"
+              checked={focusSessionLog}
+              onChange={(e) => {
+                const enabled = e.target.checked;
+                setFocusSessionLogState(enabled);
+                void setFocusSessionLog(enabled)
+                  .then(() =>
+                    setOkMsg(
+                      enabled
+                        ? "Focus session log on"
+                        : "Focus session log off",
+                    ),
+                  )
+                  .catch((err) => {
+                    setFocusSessionLogState(!enabled);
+                    setError(
+                      err instanceof Error ? err.message : String(err),
+                    );
+                  });
+              }}
+            />
+            Log focus sessions to vault
+          </label>
         </section>
 
         {okMsg && <div className="sync-ok">{okMsg}</div>}

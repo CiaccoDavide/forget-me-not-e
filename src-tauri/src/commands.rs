@@ -277,3 +277,43 @@ pub fn get_recent_vaults() -> Result<Vec<String>, VaultError> {
 pub fn remove_recent_vault(path: String) -> Result<(), VaultError> {
     crate::github::remove_recent_vault(&path).map_err(VaultError::Message)
 }
+
+#[tauri::command]
+pub fn append_focus_session(
+    mode: String,
+    minutes: u32,
+    note_path: Option<String>,
+    state: State<'_, AppState>,
+) -> Result<(), VaultError> {
+    let vault = require_vault(&state)?;
+    vault::append_focus_session(&vault, &mode, minutes, note_path.as_deref())
+}
+
+#[tauri::command]
+pub fn list_alarms() -> Result<Vec<crate::alarms::Alarm>, String> {
+    crate::alarms::list_alarms()
+}
+
+#[tauri::command]
+pub fn upsert_alarm(
+    at: String,
+    label: String,
+    id: Option<String>,
+) -> Result<crate::alarms::Alarm, String> {
+    crate::alarms::upsert_alarm(at, label, id)
+}
+
+#[tauri::command]
+pub fn delete_alarm(id: String) -> Result<(), String> {
+    crate::alarms::delete_alarm(&id)
+}
+
+#[tauri::command]
+pub fn mark_alarm_fired(id: String) -> Result<(), String> {
+    crate::alarms::mark_alarm_fired(&id)
+}
+
+#[tauri::command]
+pub fn due_alarms() -> Result<Vec<crate::alarms::Alarm>, String> {
+    crate::alarms::due_alarms_now()
+}

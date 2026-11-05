@@ -3,11 +3,13 @@ import {
   requestPermission,
   sendNotification,
 } from "@tauri-apps/plugin-notification";
+import { dueAlarms, markAlarmFired } from "../alarms/api";
 import { dueUrgency } from "./parse";
 import { scanVaultTasks, upcomingIncomplete } from "./scan";
 import type { TaskItem } from "./types";
 
 const notified = new Set<string>();
+const alarmNotified = new Set<string>();
 
 let quietHoursStart: string | null = null;
 let quietHoursEnd: string | null = null;
@@ -59,11 +61,40 @@ export async function ensureNotificationPermission(): Promise<boolean> {
   return granted;
 }
 
+export async function checkAndNotifyAlarms(): Promise<void> {
+  if (isQuietHours()) return;
+
+  const granted = await ensureNotificationPermission();
+  if (!granted) return;
+
+  let due;
+  try {
+    due = await dueAlarms();
+  } catch {
+    return;
+  }
+  for (const alarm of due) {
+    if (alarmNotified.has(alarm.id)) continue;
+    alarmNotified.add(alarm.id);
+    sendNotification({
+      title: "Alarm",
+      body: `${alarm.label} · ${alarm.at}`,
+    });
+    try {
+      await markAlarmFired(alarm.id);
+    } catch {
+      /* keep trying next tick */
+    }
+  }
+}
+
 export async function checkAndNotifyTasks(): Promise<void> {
   if (isQuietHours()) return;
 
   const granted = await ensureNotificationPermission();
   if (!granted) return;
+
+  await checkAndNotifyAlarms();
 
   const upcoming = upcomingIncomplete(await scanVaultTasks());
   for (const task of upcoming) {
@@ -102,4 +133,5 @@ export function startTaskNotificationLoop(
 
 export function resetNotificationDedupe(): void {
   notified.clear();
+  alarmNotified.clear();
 }

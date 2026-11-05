@@ -71,7 +71,8 @@ Vault-derived calendar; no cloud calendar as system of record.
 
 - [x] **Vault calendar view** — month/week/day UI over dated checklist items (and later events); click opens note/task line
 - [x] **Due date + time** — extend `@due(YYYY-MM-DD)` with optional time (`@due(YYYY-MM-DD HH:MM)` or ISO); Upcoming / Inbox / notifications honor time-of-day
-- [ ] **Inline events** — light `@event(...)` / frontmatter `events:` for meetings/blocks that are not tasks
+- [x] **Inline events** — light `@event(...)` for meetings/blocks that are not tasks (frontmatter `events:` deferred)
+- [x] **Week / day calendar views** — Month | Week | Day over dated tasks and `@event` items
 - [ ] **Recurrence (local)** — simple RRULE-ish or shorthand (`@due(... every:week)`); expand in-app, store compactly in markdown
 - [ ] **ICS import/export** — optional `.ics` in vault or one-shot export; no Google/Outlook OAuth in v1
 - [ ] **Daily / periodic notes** — `Daily/YYYY-MM-DD.md` (or template-driven) with calendar jump
@@ -81,9 +82,9 @@ Vault-derived calendar; no cloud calendar as system of record.
 Local UI + OS notifications / tray; prefs in app config.
 
 - [x] **Focus panel** — pomodoro (work/break cycles), stopwatch, countdown; tray/menu badge while running; OS notification on complete
-- [ ] **Session log** — optional append of completed focus blocks to a vault note or `.forgetmenote/sessions.jsonl`
-- [ ] **Alarms / one-shot reminders** — fire via existing notification stack + quiet hours; survive tray; after-Quit via cross-platform headless agent (not Apple-only)
-- [ ] **Link timers to notes** — “start 25m on this note” / `@focus(25m)` helper that opens Focus panel
+- [x] **Session log** — optional append of completed focus blocks to `.forgetmenote/sessions.jsonl`
+- [x] **Alarms / one-shot reminders** — app-global `alarms.json`; in-app + quiet hours; after-Quit via macOS LaunchAgent (Win/Linux headless still deferred)
+- [x] **Link timers to notes** — “start 25m on this note” / `@focus(25m)` helper that opens Focus panel
 
 ## Capture & voice
 
@@ -126,4 +127,4 @@ Still local; remotes only if the user uploads exported bytes.
 
 ## Recommended next epic
 
-**Calendar + time-of-day due + Focus panel** — first slice shipped (month calendar, `@due` + time, Focus panel). Next: week/day calendar views, `@event`, alarms, session log, note-linked timers, then capture/voice and cross-platform headless reminders.
+**Calendar + Focus epic** — month/week/day, `@due` + time, `@event`, Focus session log / `@focus`, one-shot alarms shipped. Next: capture/voice and cross-platform headless reminders.
