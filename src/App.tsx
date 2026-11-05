@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { applyTheme, getAppConfig } from "./app/config";
 import { applyPlatformDataset } from "./app/platform";
 import { VaultGate } from "./app/VaultGate";
 import { Workspace } from "./app/Workspace";
 import { AmbientShader } from "./ui/AmbientShader";
+import { closeVault, openVault } from "./vault/api";
 import "./ui/fonts.css";
 import "./ui/tokens.css";
 import "./ui/shell.css";
@@ -10,18 +12,42 @@ import "./ui/shell.css";
 export default function App() {
   const [vaultPath, setVaultPath] = useState<string | null>(null);
   const [osReady, setOsReady] = useState(false);
+  const [switchError, setSwitchError] = useState<string | null>(null);
 
   useEffect(() => {
-    void applyPlatformDataset()
-      .catch(() => {
+    void (async () => {
+      try {
+        await applyPlatformDataset();
+      } catch {
         document.documentElement.dataset.os = "unknown";
-      })
-      .finally(() => setOsReady(true));
+      }
+      try {
+        const cfg = await getAppConfig();
+        applyTheme(cfg.theme);
+      } catch {
+        applyTheme("dark");
+      } finally {
+        setOsReady(true);
+      }
+    })();
   }, []);
 
   if (!osReady) {
     return null;
   }
+
+  const switchVault = async (nextPath: string) => {
+    if (nextPath === vaultPath) return;
+    setSwitchError(null);
+    try {
+      await closeVault();
+      const opened = await openVault(nextPath);
+      setVaultPath(opened);
+    } catch (e) {
+      setSwitchError(e instanceof Error ? e.message : String(e));
+      setVaultPath(null);
+    }
+  };
 
   return (
     <div className="app-shell">
@@ -32,9 +58,15 @@ export default function App() {
           <Workspace
             vaultPath={vaultPath}
             onCloseVault={() => setVaultPath(null)}
+            onSwitchVault={(path) => void switchVault(path)}
           />
         ) : (
           <VaultGate onOpened={setVaultPath} />
+        )}
+        {switchError && (
+          <div className="vault-gate-error" style={{ position: "fixed", bottom: "1rem", left: "50%", transform: "translateX(-50%)", zIndex: 50 }}>
+            {switchError}
+          </div>
         )}
       </div>
     </div>

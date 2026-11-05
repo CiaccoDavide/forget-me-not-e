@@ -1,11 +1,17 @@
 mod commands;
 mod config_commands;
 mod github;
+mod reminders;
 mod state;
 mod tray;
 mod vault;
 
 use state::AppState;
+
+/// Headless due-task scan used by the macOS LaunchAgent (`--reminders-agent`).
+pub fn run_reminders_agent() {
+    reminders::agent::run();
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -28,22 +34,36 @@ pub fn run() {
             commands::create_vault,
             commands::close_vault,
             commands::list_notes,
+            commands::list_folders,
             commands::read_note,
             commands::write_note,
             commands::create_note,
+            commands::create_folder,
             commands::delete_note,
+            commands::list_trash,
+            commands::restore_note,
+            commands::purge_trash_note,
+            commands::empty_trash,
             commands::rename_note,
+            commands::duplicate_note,
             commands::import_media,
             commands::list_media,
             commands::import_media_path,
             commands::delete_media,
+            commands::export_vault_zip,
+            commands::write_text_file,
             commands::resolve_media_path,
             commands::read_settings,
             commands::write_settings,
             commands::get_last_vault,
             commands::set_last_vault,
+            commands::get_recent_vaults,
+            commands::remove_recent_vault,
             config_commands::get_app_config,
             config_commands::set_run_in_background,
+            config_commands::set_launch_agent_reminders,
+            config_commands::set_notification_prefs,
+            config_commands::set_theme,
             github::commands::github_get_status,
             github::commands::github_set_client_id,
             github::commands::github_start_device_login,

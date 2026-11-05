@@ -1,0 +1,137 @@
+import { open } from "@tauri-apps/plugin-dialog";
+import { useEffect, useState } from "react";
+import { getRecentVaults, removeRecentVault } from "../vault/api";
+
+type Props = {
+  currentPath: string;
+  onSwitch: (path: string) => void;
+  onClose: () => void;
+};
+
+function shortLabel(path: string): string {
+  const parts = path.replace(/\\/g, "/").split("/").filter(Boolean);
+  return parts[parts.length - 1] || path;
+}
+
+export function VaultSwitcher({ currentPath, onSwitch, onClose }: Props) {
+  const [recent, setRecent] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const refresh = async () => {
+    const list = await getRecentVaults();
+    setRecent(list);
+  };
+
+  useEffect(() => {
+    void refresh().catch((e) =>
+      setError(e instanceof Error ? e.message : String(e)),
+    );
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [onClose]);
+
+  const pickOther = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const selected = await open({
+        directory: true,
+        multiple: false,
+        title: "Open vault folder",
+      });
+      if (!selected || Array.isArray(selected)) return;
+      onSwitch(selected);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div
+      className="palette-overlay"
+      role="dialog"
+      aria-label="Switch vault"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="palette-panel shortcuts-panel">
+        <div className="shortcuts-header">
+          <div className="insight-chart-title">Switch vault</div>
+          <button type="button" className="btn btn-ghost" onClick={onClose}>
+            Close
+          </button>
+        </div>
+        <p className="muted shortcuts-hint">
+          Open a recent vault without returning to the welcome screen.
+        </p>
+        <div className="recent-vault-list">
+          {recent.map((path) => {
+            const active = path === currentPath;
+            return (
+              <div
+                key={path}
+                className={`recent-vault-row${active ? " active" : ""}`}
+              >
+                <button
+                  type="button"
+                  className="recent-vault-open"
+                  disabled={busy || active}
+                  onClick={() => onSwitch(path)}
+                  title={path}
+                >
+                  <span className="recent-vault-name">{shortLabel(path)}</span>
+                  <span className="recent-vault-path muted mono">{path}</span>
+                </button>
+                {!active && (
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    title="Remove from recent"
+                    disabled={busy}
+                    onClick={() => {
+                      void removeRecentVault(path)
+                        .then(refresh)
+                        .catch((e) =>
+                          setError(e instanceof Error ? e.message : String(e)),
+                        );
+                    }}
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+            );
+          })}
+          {recent.length === 0 && (
+            <div className="muted" style={{ fontSize: "0.85rem" }}>
+              No recent vaults yet.
+            </div>
+          )}
+        </div>
+        <button
+          type="button"
+          className="btn"
+          style={{ marginTop: "0.75rem" }}
+          disabled={busy}
+          onClick={() => void pickOther()}
+        >
+          Browse…
+        </button>
+        {error && <div className="sync-error" style={{ marginTop: "0.55rem" }}>{error}</div>}
+      </div>
+    </div>
+  );
+}

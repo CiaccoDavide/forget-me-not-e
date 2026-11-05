@@ -1,4 +1,9 @@
+import { tagKey } from "../meta/frontmatter";
+import type { VaultIndex } from "../meta/types";
+import { dueUrgency } from "../tasks/parse";
+import type { TaskItem } from "../tasks/types";
 import type { NoteEntry } from "../vault/types";
+import { parseSearchQuery } from "./query";
 import type { QuickOpenHit, SearchCorpus, SearchDoc, SearchHit } from "./types";
 
 export function emptySearchCorpus(): SearchCorpus {
@@ -74,6 +79,95 @@ export function searchCorpus(
   }
 
   hits.sort((a, b) => b.score - a.score || a.path.localeCompare(b.path) || a.lineIndex - b.lineIndex);
+  return hits.slice(0, limit);
+}
+
+/** Unified note-body + task search with `#tag` / `is:task` / `due:` scopes. */
+export function searchUnified(
+  corpus: SearchCorpus,
+  index: VaultIndex,
+  tasks: TaskItem[],
+  rawQuery: string,
+  limit = 80,
+): SearchHit[] {
+  const parsed = parseSearchQuery(rawQuery);
+  if (!parsed.text && !parsed.tag && !parsed.isTask && !parsed.due) {
+    return [];
+  }
+
+  const hits: SearchHit[] = [];
+  const wantTag = parsed.tag ? tagKey(parsed.tag) : null;
+
+  const noteMatchesTag = (path: string) => {
+    if (!wantTag) return true;
+    const note = index.byPath.get(path);
+    return Boolean(note?.tagKeys.includes(wantTag));
+  };
+
+  if (!parsed.isTask && parsed.due !== "none") {
+    if (parsed.text) {
+      for (const hit of searchCorpus(corpus, parsed.text, limit * 2)) {
+        if (!noteMatchesTag(hit.path)) continue;
+        hits.push(hit);
+      }
+    } else if (wantTag) {
+      for (const note of index.notes) {
+        if (!note.tagKeys.includes(wantTag)) continue;
+        hits.push({
+          path: note.path,
+          name: note.name,
+          lineIndex: 0,
+          snippet: note.tags.join(", ") || note.path,
+          score: 120,
+        });
+      }
+    }
+  }
+
+  const includeTasks =
+    parsed.isTask ||
+    parsed.due != null ||
+    (!parsed.text && wantTag != null) ||
+    Boolean(parsed.text);
+
+  if (includeTasks) {
+    for (const task of tasks) {
+      if (task.checked) continue;
+      const path = task.notePath ?? "";
+      if (!path || !noteMatchesTag(path)) continue;
+
+      if (parsed.due === "none" && task.dueIso) continue;
+      if (parsed.due && parsed.due !== "none") {
+        if (dueUrgency(task.due) !== parsed.due) continue;
+      }
+
+      if (parsed.text) {
+        const hay = `${task.label} ${path}`.toLowerCase();
+        if (!hay.includes(parsed.text.toLowerCase())) continue;
+      }
+
+      if (!parsed.isTask && !parsed.due && parsed.text && !wantTag) {
+        // Text-only search already covers body lines; still add task label hits.
+      }
+
+      hits.push({
+        path,
+        name: task.label || "Untitled task",
+        lineIndex: task.lineIndex,
+        snippet: task.dueIso
+          ? `${task.label} · ${task.dueIso}`
+          : task.label || path,
+        score: parsed.isTask || parsed.due ? 180 : 90,
+      });
+    }
+  }
+
+  hits.sort(
+    (a, b) =>
+      b.score - a.score ||
+      a.path.localeCompare(b.path) ||
+      a.lineIndex - b.lineIndex,
+  );
   return hits.slice(0, limit);
 }
 

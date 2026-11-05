@@ -1,4 +1,5 @@
 use crate::github::{self, AppConfigView};
+use crate::reminders;
 
 #[tauri::command]
 pub fn get_app_config() -> Result<AppConfigView, String> {
@@ -8,4 +9,28 @@ pub fn get_app_config() -> Result<AppConfigView, String> {
 #[tauri::command]
 pub fn set_run_in_background(enabled: bool) -> Result<(), String> {
     github::set_run_in_background(enabled)
+}
+
+#[tauri::command]
+pub fn set_launch_agent_reminders(enabled: bool) -> Result<(), String> {
+    if enabled {
+        reminders::launchagent::install()?;
+    } else {
+        reminders::launchagent::uninstall()?;
+    }
+    github::set_launch_agent_reminders_flag(enabled)
+}
+
+#[tauri::command]
+pub fn set_notification_prefs(
+    poll_minutes: u32,
+    quiet_hours_start: Option<String>,
+    quiet_hours_end: Option<String>,
+) -> Result<(), String> {
+    github::set_notification_prefs(poll_minutes, quiet_hours_start, quiet_hours_end)
+}
+
+#[tauri::command]
+pub fn set_theme(theme: String) -> Result<(), String> {
+    github::set_theme(theme)
 }

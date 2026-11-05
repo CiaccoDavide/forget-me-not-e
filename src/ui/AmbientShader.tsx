@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const VERT = `
 attribute vec2 a_pos;
@@ -68,10 +68,48 @@ function compile(gl: WebGLRenderingContext, type: number, src: string) {
 
 export function AmbientShader() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [theme, setTheme] = useState(
+    () => document.documentElement.dataset.theme || "dark",
+  );
+
+  useEffect(() => {
+    const mo = new MutationObserver(() => {
+      setTheme(document.documentElement.dataset.theme || "dark");
+    });
+    mo.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => mo.disconnect();
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const lightTheme = theme === "light";
+    if (reduceMotion || lightTheme) {
+      const paintStatic = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        const fill =
+          getComputedStyle(document.documentElement)
+            .getPropertyValue("--ambient-fill")
+            .trim() || (lightTheme ? "#e8ecf2" : "#0c0e12");
+        ctx.fillStyle = fill;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      };
+      paintStatic();
+      window.addEventListener("resize", paintStatic);
+      return () => window.removeEventListener("resize", paintStatic);
+    }
 
     const gl = canvas.getContext("webgl", {
       alpha: false,
@@ -152,7 +190,14 @@ export function AmbientShader() {
       gl.deleteShader(fs);
       gl.deleteBuffer(buf);
     };
-  }, []);
+  }, [theme]);
 
-  return <canvas className="ambient-shader" ref={canvasRef} aria-hidden />;
+  return (
+    <canvas
+      key={theme}
+      className="ambient-shader"
+      ref={canvasRef}
+      aria-hidden
+    />
+  );
 }

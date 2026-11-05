@@ -3,13 +3,30 @@ import type { TaskItem } from "./types";
 
 type Props = {
   tasks: TaskItem[];
-  onOpenNote: (path: string) => void;
+  openCount: number;
+  onOpenTask: (task: TaskItem) => void;
+  onOpenInbox: () => void;
 };
 
-export function UpcomingStrip({ tasks, onOpenNote }: Props) {
+export function UpcomingStrip({
+  tasks,
+  openCount,
+  onOpenTask,
+  onOpenInbox,
+}: Props) {
   return (
     <div className="upcoming-strip">
-      <div className="upcoming-label">Upcoming</div>
+      <div className="upcoming-header">
+        <div className="upcoming-label">Upcoming</div>
+        <button
+          type="button"
+          className="upcoming-all"
+          onClick={onOpenInbox}
+          title="Task inbox (⌘⇧T)"
+        >
+          All open…{openCount > 0 ? ` (${openCount})` : ""}
+        </button>
+      </div>
       {tasks.length === 0 ? (
         <div className="upcoming-empty muted">No dated open tasks</div>
       ) : (
@@ -23,7 +40,7 @@ export function UpcomingStrip({ tasks, onOpenNote }: Props) {
                 key={key}
                 type="button"
                 className="upcoming-item"
-                onClick={() => path && onOpenNote(path)}
+                onClick={() => path && onOpenTask(task)}
                 title={path}
               >
                 <span

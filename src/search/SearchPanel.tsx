@@ -1,19 +1,32 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { searchCorpus } from "./corpus";
+import type { VaultIndex } from "../meta/types";
+import type { TaskItem } from "../tasks/types";
+import { searchUnified } from "./corpus";
 import type { SearchCorpus } from "./types";
 
 type Props = {
   corpus: SearchCorpus;
+  index: VaultIndex;
+  tasks: TaskItem[];
   onSelect: (path: string, lineIndex: number) => void;
   onClose: () => void;
 };
 
-export function SearchPanel({ corpus, onSelect, onClose }: Props) {
+export function SearchPanel({
+  corpus,
+  index,
+  tasks,
+  onSelect,
+  onClose,
+}: Props) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const hits = useMemo(() => searchCorpus(corpus, query), [corpus, query]);
+  const hits = useMemo(
+    () => searchUnified(corpus, index, tasks, query),
+    [corpus, index, tasks, query],
+  );
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -65,9 +78,14 @@ export function SearchPanel({ corpus, onSelect, onClose }: Props) {
           className="field palette-input"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search in notes…"
+          placeholder="#tag is:task due:soon keyword…"
           spellCheck={false}
         />
+        <p className="muted" style={{ margin: "0 0.85rem 0.35rem", fontSize: "0.72rem" }}>
+          Scopes: <span className="mono">#tag</span>,{" "}
+          <span className="mono">is:task</span>,{" "}
+          <span className="mono">due:overdue|soon|later|none</span>
+        </p>
         <div className="palette-list">
           {hits.map((hit, i) => (
             <button
@@ -91,7 +109,9 @@ export function SearchPanel({ corpus, onSelect, onClose }: Props) {
             <div className="palette-empty muted">No matches</div>
           )}
           {!query.trim() && (
-            <div className="palette-empty muted">Type to search note bodies</div>
+            <div className="palette-empty muted">
+              Search notes and tasks with optional scopes
+            </div>
           )}
         </div>
       </div>

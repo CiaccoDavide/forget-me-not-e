@@ -1,0 +1,135 @@
+import { useEffect, useRef, useState } from "react";
+
+export type AppDialogState =
+  | {
+      mode: "prompt";
+      title: string;
+      message?: string;
+      defaultValue: string;
+      confirmLabel?: string;
+      resolve: (value: string | null) => void;
+    }
+  | {
+      mode: "confirm";
+      title: string;
+      message: string;
+      confirmLabel?: string;
+      cancelLabel?: string;
+      danger?: boolean;
+      resolve: (value: boolean) => void;
+    };
+
+type Props = {
+  state: AppDialogState | null;
+};
+
+export function AppDialog({ state }: Props) {
+  const [value, setValue] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const confirmBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!state) return;
+    if (state.mode === "prompt") {
+      setValue(state.defaultValue);
+      requestAnimationFrame(() => {
+        inputRef.current?.focus();
+        inputRef.current?.select();
+      });
+    } else {
+      requestAnimationFrame(() => confirmBtnRef.current?.focus());
+    }
+  }, [state]);
+
+  useEffect(() => {
+    if (!state) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        if (state.mode === "prompt") state.resolve(null);
+        else state.resolve(false);
+      }
+      if (state.mode === "confirm" && e.key === "Enter") {
+        e.preventDefault();
+        e.stopPropagation();
+        state.resolve(true);
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [state]);
+
+  if (!state) return null;
+
+  const cancel = () => {
+    if (state.mode === "prompt") state.resolve(null);
+    else state.resolve(false);
+  };
+
+  const submit = () => {
+    if (state.mode === "prompt") {
+      const trimmed = value.trim();
+      state.resolve(trimmed ? value : null);
+    } else {
+      state.resolve(true);
+    }
+  };
+
+  return (
+    <div
+      className="palette-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label={state.title}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) cancel();
+      }}
+    >
+      <div className="palette-panel app-dialog-panel">
+        <div className="insight-chart-title">{state.title}</div>
+        {state.message && (
+          <p className="app-dialog-message muted">{state.message}</p>
+        )}
+        {state.mode === "prompt" ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              submit();
+            }}
+          >
+            <input
+              ref={inputRef}
+              className="field palette-input"
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              spellCheck={false}
+            />
+            <div className="app-dialog-actions">
+              <button type="button" className="btn btn-ghost" onClick={cancel}>
+                Cancel
+              </button>
+              <button type="submit" className="btn btn-primary">
+                {state.confirmLabel ?? "OK"}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <div className="app-dialog-actions">
+            <button type="button" className="btn btn-ghost" onClick={cancel}>
+              {state.cancelLabel ?? "Cancel"}
+            </button>
+            <button
+              type="button"
+              ref={confirmBtnRef}
+              className={`btn ${state.danger ? "btn-danger" : "btn-primary"}`}
+              onClick={submit}
+            >
+              {state.confirmLabel ?? (state.danger ? "Delete" : "Confirm")}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

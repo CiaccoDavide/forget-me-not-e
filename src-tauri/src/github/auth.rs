@@ -3,12 +3,26 @@ use std::fs;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
+const MAX_RECENT_VAULTS: usize = 8;
+
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct AppConfig {
     pub client_id: Option<String>,
     /// When true (default), closing the main window hides to tray instead of quitting.
     pub run_in_background: Option<bool>,
+    /// macOS LaunchAgent for due-task reminders after full Quit.
+    pub launch_agent_reminders: Option<bool>,
+    /// In-app notification poll interval in minutes (default 3).
+    pub notification_poll_minutes: Option<u32>,
+    /// Quiet hours start `HH:MM` local (inclusive); null = disabled.
+    pub quiet_hours_start: Option<String>,
+    /// Quiet hours end `HH:MM` local (exclusive wrap across midnight).
+    pub quiet_hours_end: Option<String>,
+    /// Most-recently-used vault paths (absolute).
+    pub recent_vaults: Option<Vec<String>>,
+    /// UI theme: "dark" (default) or "light".
+    pub theme: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -108,19 +122,126 @@ pub fn set_run_in_background(enabled: bool) -> Result<(), String> {
     save_config(&config)
 }
 
+pub fn set_launch_agent_reminders_flag(enabled: bool) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.launch_agent_reminders = Some(enabled);
+    save_config(&config)
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AppConfigView {
     pub client_id: Option<String>,
     pub run_in_background: bool,
+    pub launch_agent_reminders: bool,
+    pub notification_poll_minutes: u32,
+    pub quiet_hours_start: Option<String>,
+    pub quiet_hours_end: Option<String>,
+    pub recent_vaults: Vec<String>,
+    pub theme: String,
+}
+
+pub fn normalize_theme(value: Option<&str>) -> String {
+    match value.map(|s| s.trim().to_ascii_lowercase()).as_deref() {
+        Some("light") => "light".into(),
+        _ => "dark".into(),
+    }
 }
 
 pub fn get_app_config_view() -> Result<AppConfigView, String> {
     let config = load_config()?;
+    let recent_vaults = existing_recent_vaults(&config);
     Ok(AppConfigView {
         client_id: config.client_id,
         run_in_background: config.run_in_background.unwrap_or(true),
+        launch_agent_reminders: config.launch_agent_reminders.unwrap_or(false)
+            && crate::reminders::launchagent::is_installed(),
+        notification_poll_minutes: config.notification_poll_minutes.unwrap_or(3).max(1),
+        quiet_hours_start: config.quiet_hours_start.clone(),
+        quiet_hours_end: config.quiet_hours_end.clone(),
+        recent_vaults,
+        theme: normalize_theme(config.theme.as_deref()),
     })
+}
+
+pub fn set_theme(theme: String) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.theme = Some(normalize_theme(Some(&theme)));
+    save_config(&config)
+}
+
+pub fn set_notification_prefs(
+    poll_minutes: u32,
+    quiet_start: Option<String>,
+    quiet_end: Option<String>,
+) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.notification_poll_minutes = Some(poll_minutes.max(1));
+    config.quiet_hours_start = quiet_start
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
+    config.quiet_hours_end = quiet_end
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
+    save_config(&config)
+}
+
+fn existing_recent_vaults(config: &AppConfig) -> Vec<String> {
+    config
+        .recent_vaults
+        .clone()
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|p| PathBuf::from(p).is_dir())
+        .collect()
+}
+
+pub fn get_recent_vaults() -> Result<Vec<String>, String> {
+    let config = load_config()?;
+    let mut list = existing_recent_vaults(&config);
+    // Migrate legacy last-vault.txt if recent list empty
+    if list.is_empty() {
+        if let Some(last) = read_legacy_last_vault() {
+            list.push(last);
+        }
+    }
+    Ok(list)
+}
+
+fn read_legacy_last_vault() -> Option<String> {
+    let path = app_data_dir().ok()?.join("last-vault.txt");
+    let raw = fs::read_to_string(path).ok()?;
+    let trimmed = raw.trim().to_string();
+    if trimmed.is_empty() || !PathBuf::from(&trimmed).is_dir() {
+        return None;
+    }
+    Some(trimmed)
+}
+
+pub fn touch_recent_vault(path: &str) -> Result<(), String> {
+    let trimmed = path.trim();
+    if trimmed.is_empty() {
+        return Err("Vault path is empty".into());
+    }
+    let mut config = load_config()?;
+    let mut list = config.recent_vaults.take().unwrap_or_default();
+    list.retain(|p| p != trimmed);
+    list.insert(0, trimmed.to_string());
+    list.truncate(MAX_RECENT_VAULTS);
+    config.recent_vaults = Some(list);
+    save_config(&config)?;
+    // Keep legacy file for older builds / get_last_vault fallback
+    let legacy = app_data_dir()?.join("last-vault.txt");
+    fs::write(legacy, trimmed).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+pub fn remove_recent_vault(path: &str) -> Result<(), String> {
+    let mut config = load_config()?;
+    let mut list = config.recent_vaults.take().unwrap_or_default();
+    list.retain(|p| p != path);
+    config.recent_vaults = Some(list);
+    save_config(&config)
 }
 
 pub fn require_client_id() -> Result<String, String> {

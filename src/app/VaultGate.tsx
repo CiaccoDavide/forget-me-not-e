@@ -1,14 +1,42 @@
 import { open } from "@tauri-apps/plugin-dialog";
-import { useState } from "react";
-import { createVault, getLastVault, openVault } from "../vault/api";
+import { useEffect, useState } from "react";
+import {
+  createVault,
+  getLastVault,
+  getRecentVaults,
+  openVault,
+  removeRecentVault,
+} from "../vault/api";
 
 type Props = {
   onOpened: (path: string) => void;
 };
 
+function shortLabel(path: string): string {
+  const parts = path.replace(/\\/g, "/").split("/").filter(Boolean);
+  return parts[parts.length - 1] || path;
+}
+
 export function VaultGate({ onOpened }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [recent, setRecent] = useState<string[]>([]);
+  const [hasLast, setHasLast] = useState(false);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const [list, last] = await Promise.all([
+          getRecentVaults(),
+          getLastVault(),
+        ]);
+        setRecent(list);
+        setHasLast(Boolean(last));
+      } catch {
+        // ignore
+      }
+    })();
+  }, []);
 
   const run = async (fn: () => Promise<string>) => {
     setBusy(true);
@@ -71,6 +99,45 @@ export function VaultGate({ onOpened }: Props) {
           </p>
         </div>
 
+        {recent.length > 0 && (
+          <div className="recent-vault-list gate-recent">
+            <div className="insight-chart-title">Recent vaults</div>
+            {recent.map((path) => (
+              <div key={path} className="recent-vault-row">
+                <button
+                  type="button"
+                  className="recent-vault-open"
+                  disabled={busy}
+                  title={path}
+                  onClick={() => run(() => openVault(path))}
+                >
+                  <span className="recent-vault-name">{shortLabel(path)}</span>
+                  <span className="recent-vault-path muted mono">{path}</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  title="Remove from recent"
+                  disabled={busy}
+                  onClick={() => {
+                    void removeRecentVault(path)
+                      .then(async () => {
+                        const list = await getRecentVaults();
+                        setRecent(list);
+                        setHasLast(list.length > 0);
+                      })
+                      .catch((e) =>
+                        setError(e instanceof Error ? e.message : String(e)),
+                      );
+                  }}
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
         <div className="vault-gate-actions">
           <button
             type="button"
@@ -88,14 +155,16 @@ export function VaultGate({ onOpened }: Props) {
           >
             Create vault
           </button>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            disabled={busy}
-            onClick={handleResume}
-          >
-            Resume last vault
-          </button>
+          {hasLast && recent.length === 0 && (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              disabled={busy}
+              onClick={handleResume}
+            >
+              Resume last vault
+            </button>
+          )}
         </div>
 
         {error && <div className="vault-gate-error">{error}</div>}

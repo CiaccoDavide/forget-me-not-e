@@ -7,14 +7,16 @@ Local-first markdown note app built with Tauri 2 + React.
 ```text
 vault/
   Welcome.md
+  Projects/
+    Idea.md
   media/
   .takemenote/
     settings.json
 ```
 
-Notes are plain `.md` files. Images paste/drop into `media/` and embed with relative paths. The folder is ready to become a git remote later.
+Notes are plain `.md` files in a folder tree (sidebar expand/collapse; drag a note onto a folder or **Vault root** to move it; **+** / **+/** for note/folder under the selected folder). Images paste/drop into `media/` and embed with relative paths.
 
-Preview can run sandboxed `tmn-script` (canvas) and `tmn-three` (Three.js via CDN) fenced blocks — see the **Script** / **Three** toolbar actions.
+Preview can run sandboxed `tmn-script` (canvas) and `tmn-three` (Three.js via CDN) fenced blocks — see the **Script** / **Three** toolbar actions. `[[Wiki links]]` in preview open the matching note when it exists.
 
 Future ideas and deferred work live in [DESIDERATA.md](./DESIDERATA.md).
 
@@ -30,13 +32,15 @@ Requires **Git** on your PATH.
 6. Click **Sync now** (pull → commit if dirty → push). `.takemenote/` is gitignored.
 7. Optional: enable **Auto-sync after saves** — after a note is written, idle ~3s then runs the same pull/commit/push (coalesced while typing). Stored per vault in `.takemenote/settings.json`.
 
-Tokens are stored only under `~/.takemenote-app/`, never inside the vault.
+Tokens and recent vault paths are stored only under `~/.takemenote-app/`, never inside the vault. The welcome screen lists recent vaults; use **Switch** in the sidebar to change vaults without going back through welcome.
 
 ## Background reminders
 
 Closing the main window **hides to the menu bar / system tray** by default so overdue and due-soon task notifications keep working. Use the tray menu (**Show**, **Check reminders now**, **Quit**) to restore the window or fully exit.
 
-Toggle this under **Sync → Background → Keep running in menu bar when closed** (`runInBackground` in `~/.takemenote-app/config.json`). When off, closing the window quits the app as usual. Fully quitting stops reminders; there is no separate background agent yet.
+Toggle this under **Sync → Background → Keep running in menu bar when closed** (`runInBackground` in `~/.takemenote-app/config.json`). When off, closing the window quits the app as usual.
+
+On **macOS**, enable **Reminders after Quit (LaunchAgent)** in the same Background section to install a LaunchAgent (`com.takemenote.reminders`) that runs the app binary with `--reminders-agent` every 15 minutes. It scans recent vaults for overdue / due-soon `@due` tasks and shows system notifications even after a full Quit. Disable the toggle to unload and remove the agent.
 
 ## Develop
 
@@ -45,7 +49,7 @@ npm install
 npm run tauri dev
 ```
 
-**Shortcuts** (Ctrl instead of ⌘ on Windows/Linux): **⌘P** quick open note, **⌘⇧F** search note bodies.
+**Shortcuts** (Ctrl instead of ⌘ on Windows/Linux): **⌘N** new note, **⌘S** save, **⌘F** focus filter, **⌘P** quick open, **⌘⇧F** search (`#tag`, `is:task`, `due:soon`, …), **⌘⇧T** task inbox, **⌘K** cheatsheet (outside editor) / link (in editor), **⌘B**/**⌘I**/**⌘⇧8** format, **Due** toolbar sets `@due` on the current checklist line, **⌘↵** toggle checklist.
 
 ## Build installers
 

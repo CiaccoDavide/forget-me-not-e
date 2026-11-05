@@ -77,6 +77,18 @@ export function githubCreateRepo(
   return invoke("github_create_repo", { name, private: privateRepo });
 }
 
-export function githubSync(): Promise<{ message: string }> {
+export type SyncOutcome = {
+  message: string;
+  pulled: boolean;
+  pullSkipped: boolean;
+  committed: boolean;
+  pushed: boolean;
+};
+
+export function githubSync(): Promise<SyncOutcome> {
   return invoke("github_sync");
+}
+
+export function exportVaultZip(dest: string): Promise<string> {
+  return invoke("export_vault_zip", { dest });
 }

@@ -1,11 +1,5 @@
-import { defaultSchema, type Schema } from "hast-util-sanitize";
 import { useEffect, useMemo, useRef, useState } from "react";
-import rehypeSanitize from "rehype-sanitize";
-import rehypeStringify from "rehype-stringify";
-import remarkGfm from "remark-gfm";
-import remarkParse from "remark-parse";
-import remarkRehype from "remark-rehype";
-import { unified } from "unified";
+import { decorateWikiLinks } from "../meta/wiki";
 import { ScriptFrame, splitScriptBlocks } from "../scripts";
 import type { PreviewSegment } from "../scripts";
 import {
@@ -14,53 +8,16 @@ import {
   formatDueLabel,
   parseDueDate,
 } from "../tasks/parse";
-import { mediaSrc } from "../vault/api";
+import { markdownToHtml, rewriteLocalImageSrcs } from "./markdownHtml";
+
+type NoteRef = { path: string; name: string };
 
 type Props = {
   markdown: string;
+  notes?: NoteRef[];
   onToggleTask?: (taskIndex: number) => void;
+  onOpenNote?: (path: string) => void;
 };
-
-const sanitizeSchema: Schema = {
-  ...defaultSchema,
-  tagNames: [...(defaultSchema.tagNames ?? []), "input", "span"],
-  attributes: {
-    ...defaultSchema.attributes,
-    input: ["type", "checked", "disabled", "className", "class"],
-    span: ["className", "class", "title"],
-    li: [...(defaultSchema.attributes?.li ?? []), "className", "class"],
-    ul: [...(defaultSchema.attributes?.ul ?? []), "className", "class"],
-  },
-};
-
-async function renderMarkdown(markdown: string): Promise<string> {
-  if (!markdown.trim()) return "";
-  const file = await unified()
-    .use(remarkParse)
-    .use(remarkGfm)
-    .use(remarkRehype)
-    .use(rehypeSanitize, sanitizeSchema)
-    .use(rehypeStringify)
-    .process(markdown);
-  return String(file);
-}
-
-async function rewriteImageSrcs(html: string): Promise<string> {
-  const doc = new DOMParser().parseFromString(html, "text/html");
-  const images = Array.from(doc.querySelectorAll("img"));
-  await Promise.all(
-    images.map(async (img) => {
-      const src = img.getAttribute("src");
-      if (!src || /^(https?:|data:|asset:|blob:)/i.test(src)) return;
-      try {
-        img.setAttribute("src", await mediaSrc(src));
-      } catch {
-        // leave broken path visible
-      }
-    }),
-  );
-  return doc.body.innerHTML;
-}
 
 function decorateDueMarkers(html: string): string {
   const doc = new DOMParser().parseFromString(html, "text/html");
@@ -111,9 +68,11 @@ function decorateDueMarkers(html: string): string {
 
 function MarkdownChunk({
   text,
+  notes,
   onReady,
 }: {
   text: string;
+  notes: NoteRef[];
   onReady?: () => void;
 }) {
   const [html, setHtml] = useState("");
@@ -121,9 +80,10 @@ function MarkdownChunk({
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const raw = await renderMarkdown(text);
-      const withMedia = await rewriteImageSrcs(raw);
-      const decorated = decorateDueMarkers(withMedia);
+      const raw = await markdownToHtml(text);
+      const withMedia = await rewriteLocalImageSrcs(raw);
+      const withDue = decorateDueMarkers(withMedia);
+      const decorated = decorateWikiLinks(withDue, notes);
       if (!cancelled) {
         setHtml(decorated);
         onReady?.();
@@ -132,7 +92,7 @@ function MarkdownChunk({
     return () => {
       cancelled = true;
     };
-  }, [text, onReady]);
+  }, [text, notes, onReady]);
 
   if (!html) return null;
   return (
@@ -143,19 +103,44 @@ function MarkdownChunk({
   );
 }
 
-export function MarkdownPreview({ markdown, onToggleTask }: Props) {
+export function MarkdownPreview({
+  markdown,
+  notes = [],
+  onToggleTask,
+  onOpenNote,
+}: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const segments = useMemo(() => splitScriptBlocks(markdown), [markdown]);
+  const [deferredMarkdown, setDeferredMarkdown] = useState(markdown);
+  useEffect(() => {
+    const id = window.setTimeout(() => setDeferredMarkdown(markdown), 200);
+    return () => window.clearTimeout(id);
+  }, [markdown]);
+  const segments = useMemo(
+    () => splitScriptBlocks(deferredMarkdown),
+    [deferredMarkdown],
+  );
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || !onToggleTask) return;
+    if (!root) return;
 
     const onClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
       if (!target) return;
 
+      const wiki = target.closest(".wiki-link") as HTMLElement | null;
+      if (wiki && root.contains(wiki) && onOpenNote) {
+        const path = wiki.getAttribute("data-wiki-path");
+        if (path) {
+          event.preventDefault();
+          event.stopPropagation();
+          onOpenNote(path);
+          return;
+        }
+      }
+
+      if (!onToggleTask) return;
       const checkbox = target.closest(
         'input[type="checkbox"]',
       ) as HTMLInputElement | null;
@@ -171,9 +156,23 @@ export function MarkdownPreview({ markdown, onToggleTask }: Props) {
       if (index >= 0) onToggleTask(index);
     };
 
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const target = event.target as HTMLElement | null;
+      if (!target?.classList.contains("wiki-link") || !onOpenNote) return;
+      const path = target.getAttribute("data-wiki-path");
+      if (!path || !root.contains(target)) return;
+      event.preventDefault();
+      onOpenNote(path);
+    };
+
     root.addEventListener("click", onClick);
-    return () => root.removeEventListener("click", onClick);
-  }, [onToggleTask, tick, segments]);
+    root.addEventListener("keydown", onKey);
+    return () => {
+      root.removeEventListener("click", onClick);
+      root.removeEventListener("keydown", onKey);
+    };
+  }, [onToggleTask, onOpenNote, tick, segments]);
 
   return (
     <div ref={rootRef} className="markdown-preview">
@@ -192,6 +191,7 @@ export function MarkdownPreview({ markdown, onToggleTask }: Props) {
           <MarkdownChunk
             key={`md-${i}-${seg.text.length}`}
             text={seg.text}
+            notes={notes}
             onReady={() => setTick((n) => n + 1)}
           />
         );

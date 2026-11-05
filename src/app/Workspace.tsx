@@ -4,12 +4,13 @@ import { NoteEditor } from "../editor/NoteEditor";
 import { InsightView } from "../insight/InsightView";
 import { MediaLibrary } from "../media/MediaLibrary";
 import {
-  buildVaultData,
   emptySearchCorpus,
   emptyVaultIndex,
   mergeTagAcrossVault,
+  patchVaultData,
   renameTagAcrossVault,
   tagKey,
+  type VaultCache,
 } from "../meta";
 import type { VaultIndex } from "../meta/types";
 import { QuickOpen } from "../search/QuickOpen";
@@ -22,37 +23,98 @@ import {
   setAutoSyncListener,
   type AutoSyncStatus,
 } from "../sync/autoSync";
+import {
+  isSyncConflictError,
+  syncConflictGuidance,
+} from "../sync/conflict";
 import { SyncPanel } from "../sync/SyncPanel";
+import { getAppConfig } from "./config";
 import {
   checkAndNotifyTasks,
   resetNotificationDedupe,
+  setQuietHours,
   startTaskNotificationLoop,
 } from "../tasks/notifications";
-import { scanVaultTasks, upcomingIncomplete } from "../tasks/scan";
+import { openTasks } from "../tasks/filters";
+import { upcomingIncomplete } from "../tasks/scan";
+import { TaskInbox } from "../tasks/TaskInbox";
 import type { TaskItem } from "../tasks/types";
 import { UpcomingStrip } from "../tasks/UpcomingStrip";
+import { useDialog } from "../ui/useDialog";
+import { NoteTree } from "./NoteTree";
+import { absVaultPath, revealLabel, revealPath } from "./reveal";
+import { ShortcutsHelp } from "./ShortcutsHelp";
+import { TrashPanel } from "./TrashPanel";
+import { VaultSwitcher } from "./VaultSwitcher";
+import { modKey } from "./shortcuts";
 import {
   closeVault,
   localVault,
   readSettings,
   writeSettings,
 } from "../vault/api";
-import type { NoteEntry } from "../vault/types";
+import {
+  buildNoteTree,
+  collectFolderPaths,
+  filterTree,
+  joinFolder,
+} from "../vault/tree";
+import {
+  DEFAULT_NOTE_TEMPLATE,
+  normalizeEditorViewMode,
+  normalizeFontSize,
+  normalizeNoteSort,
+  normalizeSaveDebounceMs,
+  normalizeTabWidth,
+  type EditorViewMode,
+  type NoteEntry,
+  type NoteSort,
+} from "../vault/types";
+
+function normPath(p: string): string {
+  return p.replace(/\\/g, "/");
+}
+
+function eventTouchesNote(
+  paths: string[],
+  vaultPath: string,
+  notePath: string,
+): boolean {
+  const noteAbs = normPath(`${vaultPath.replace(/[/\\]+$/, "")}/${notePath}`);
+  const noteSuffix = `/${normPath(notePath)}`;
+  return paths.some((raw) => {
+    const p = normPath(raw);
+    return p === noteAbs || p.endsWith(noteSuffix);
+  });
+}
 
 type Props = {
   vaultPath: string;
   onCloseVault: () => void;
+  onSwitchVault: (path: string) => void;
 };
 
-type MainMode = "note" | "insight" | "library" | "sync";
+type MainMode = "note" | "insight" | "library" | "sync" | "trash";
 
-export function Workspace({ vaultPath, onCloseVault }: Props) {
+export function Workspace({
+  vaultPath,
+  onCloseVault,
+  onSwitchVault,
+}: Props) {
+  const { prompt, confirm, dialog } = useDialog();
   const [notes, setNotes] = useState<NoteEntry[]>([]);
+  const [folders, setFolders] = useState<string[]>([]);
   const [index, setIndex] = useState<VaultIndex>(emptyVaultIndex);
   const [corpus, setCorpus] = useState<SearchCorpus>(emptySearchCorpus);
   const [filter, setFilter] = useState("");
   const [tagFilter, setTagFilter] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
+  const [selectedFolderPath, setSelectedFolderPath] = useState<string | null>(
+    null,
+  );
+  const [expandedFolders, setExpandedFolders] = useState<Set<string>>(
+    () => new Set(),
+  );
   const [activePath, setActivePath] = useState<string | null>(null);
   const [content, setContent] = useState("");
   const [dirty, setDirty] = useState(false);
@@ -63,48 +125,91 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
   const [mainMode, setMainMode] = useState<MainMode>("note");
   const [mediaRefreshToken, setMediaRefreshToken] = useState(0);
   const [autoSyncOnSave, setAutoSyncOnSave] = useState(false);
+  const [noteTemplate, setNoteTemplate] = useState(DEFAULT_NOTE_TEMPLATE);
+  const [noteSort, setNoteSort] = useState<NoteSort>("modified");
+  const [editorViewMode, setEditorViewMode] =
+    useState<EditorViewMode>("split");
+  const [fontSize, setFontSize] = useState(13.5);
+  const [tabWidth, setTabWidth] = useState(2);
+  const [saveDebounceMs, setSaveDebounceMs] = useState(500);
   const [autoSyncStatus, setAutoSyncStatus] = useState<AutoSyncStatus>({
     kind: "idle",
   });
   const [quickOpenOpen, setQuickOpenOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [inboxOpen, setInboxOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
   const [revealLine, setRevealLine] = useState<number | null>(null);
   const saveTimer = useRef<number | null>(null);
+  const filterInputRef = useRef<HTMLInputElement | null>(null);
   const contentRef = useRef(content);
   const activePathRef = useRef(activePath);
   const dirtyRef = useRef(dirty);
   const autoSyncOnSaveRef = useRef(autoSyncOnSave);
+  const saveDebounceMsRef = useRef(saveDebounceMs);
+  const ignoreDiskUntilRef = useRef(0);
+  const diskConflictOpenRef = useRef(false);
+  const suppressDiskConflictForRef = useRef<string | null>(null);
+  const vaultPathRef = useRef(vaultPath);
+  const confirmRef = useRef(confirm);
+  const vaultCacheRef = useRef<VaultCache>(new Map());
+  const notesRef = useRef(notes);
+  notesRef.current = notes;
 
   contentRef.current = content;
   activePathRef.current = activePath;
   dirtyRef.current = dirty;
   autoSyncOnSaveRef.current = autoSyncOnSave;
+  saveDebounceMsRef.current = saveDebounceMs;
+  vaultPathRef.current = vaultPath;
+  confirmRef.current = confirm;
+
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      "--editor-font-size",
+      `${fontSize}px`,
+    );
+  }, [fontSize]);
+
+  const refreshIndex = useCallback(
+    async (
+      entries?: NoteEntry[],
+      opts?: {
+        forcePaths?: Set<string>;
+        contentOverrides?: Map<string, string>;
+      },
+    ) => {
+      try {
+        const list = entries ?? notesRef.current;
+        const data = await patchVaultData(list, vaultCacheRef.current, opts);
+        setIndex(data.index);
+        setCorpus(data.corpus);
+        setAllTasks(data.tasks);
+        setUpcoming(upcomingIncomplete(data.tasks));
+      } catch {
+        // keep previous index
+      }
+    },
+    [],
+  );
 
   const refreshUpcoming = useCallback(async () => {
-    try {
-      const tasks = await scanVaultTasks();
-      setAllTasks(tasks);
-      setUpcoming(upcomingIncomplete(tasks));
-    } catch {
-      // ignore scan errors in the strip
-    }
-  }, []);
-
-  const refreshIndex = useCallback(async (entries?: NoteEntry[]) => {
-    try {
-      const data = await buildVaultData(entries);
-      setIndex(data.index);
-      setCorpus(data.corpus);
-    } catch {
-      // keep previous index
-    }
-  }, []);
+    await refreshIndex();
+  }, [refreshIndex]);
 
   const refreshNotes = useCallback(
-    async (preferPath?: string | null) => {
-      const list = await localVault.listNotes();
+    async (
+      preferPath?: string | null,
+      opts?: { forcePaths?: Set<string> },
+    ) => {
+      const [list, folderList] = await Promise.all([
+        localVault.listNotes(),
+        localVault.listFolders(),
+      ]);
       setNotes(list);
-      await refreshIndex(list);
+      setFolders(folderList);
+      await refreshIndex(list, opts);
       const preferred =
         preferPath && list.some((n) => n.path === preferPath)
           ? preferPath
@@ -122,6 +227,7 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
       setDirty(false);
       setMainMode("note");
       setRevealLine(opts?.line ?? null);
+      suppressDiskConflictForRef.current = null;
       const settings = await readSettings();
       await writeSettings({
         ...settings,
@@ -141,6 +247,69 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
     });
   }, []);
 
+  const handleNoteTemplateChange = useCallback(async (template: string) => {
+    const next = template.trim() ? template : DEFAULT_NOTE_TEMPLATE;
+    setNoteTemplate(next);
+    const settings = await readSettings();
+    await writeSettings({
+      ...settings,
+      noteTemplate: next,
+    });
+  }, []);
+
+  const handleNoteSortChange = useCallback((sort: NoteSort) => {
+    setNoteSort(sort);
+    void (async () => {
+      try {
+        const settings = await readSettings();
+        await writeSettings({
+          ...settings,
+          noteSort: sort,
+        });
+      } catch {
+        /* keep UI sort even if persist fails */
+      }
+    })();
+  }, []);
+
+  const handleViewModeChange = useCallback((mode: EditorViewMode) => {
+    setEditorViewMode(mode);
+    void (async () => {
+      try {
+        const settings = await readSettings();
+        await writeSettings({
+          ...settings,
+          editorViewMode: mode,
+        });
+      } catch {
+        /* keep UI mode even if persist fails */
+      }
+    })();
+  }, []);
+
+  const handleEditorPrefsChange = useCallback(
+    async (prefs: {
+      fontSize: number;
+      tabWidth: number;
+      saveDebounceMs: number;
+    }) => {
+      const nextFont = normalizeFontSize(prefs.fontSize);
+      const nextTab = normalizeTabWidth(prefs.tabWidth);
+      const nextDebounce = normalizeSaveDebounceMs(prefs.saveDebounceMs);
+      setFontSize(nextFont);
+      setTabWidth(nextTab);
+      setSaveDebounceMs(nextDebounce);
+      const settings = await readSettings();
+      await writeSettings({
+        ...settings,
+        fontSize: nextFont,
+        tabWidth: nextTab,
+        saveDebounceMs: nextDebounce,
+      });
+    },
+    [],
+  );
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -150,6 +319,13 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
           const enabled = settings.autoSyncOnSave === true;
           setAutoSyncOnSave(enabled);
           setAutoSyncEnabled(enabled);
+          setEditorViewMode(normalizeEditorViewMode(settings.editorViewMode));
+          setNoteSort(normalizeNoteSort(settings.noteSort));
+          setFontSize(normalizeFontSize(settings.fontSize));
+          setTabWidth(normalizeTabWidth(settings.tabWidth));
+          setSaveDebounceMs(normalizeSaveDebounceMs(settings.saveDebounceMs));
+          const tmpl = settings.noteTemplate?.trim();
+          setNoteTemplate(tmpl ? settings.noteTemplate! : DEFAULT_NOTE_TEMPLATE);
         }
         const preferred = await refreshNotes(settings.lastNote ?? null);
         if (!cancelled && preferred) {
@@ -170,25 +346,105 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
 
   useEffect(() => {
     let debounce: number | null = null;
-    const unlisten = listen("vault-changed", () => {
-      if (debounce) window.clearTimeout(debounce);
-      debounce = window.setTimeout(() => {
-        void refreshNotes(activePathRef.current);
-        void refreshUpcoming();
-        setMediaRefreshToken((n) => n + 1);
-      }, 250);
-    });
+    const unlisten = listen<{ kind: string; paths: string[] }>(
+      "vault-changed",
+      (event) => {
+        if (debounce) window.clearTimeout(debounce);
+        debounce = window.setTimeout(() => {
+          const forcePaths = new Set<string>();
+          const vault = normPath(vaultPathRef.current).replace(/\/$/, "");
+          for (const raw of event.payload?.paths ?? []) {
+            const p = normPath(raw);
+            if (p.startsWith(`${vault}/`)) {
+              forcePaths.add(p.slice(vault.length + 1));
+            }
+          }
+          void refreshNotes(activePathRef.current, {
+            forcePaths: forcePaths.size ? forcePaths : undefined,
+          });
+          setMediaRefreshToken((n) => n + 1);
+
+          const notePath = activePathRef.current;
+          if (!notePath) return;
+          if (Date.now() < ignoreDiskUntilRef.current) return;
+          if (diskConflictOpenRef.current) return;
+          const paths = event.payload?.paths ?? [];
+          if (
+            !eventTouchesNote(paths, vaultPathRef.current, notePath)
+          ) {
+            return;
+          }
+
+          void (async () => {
+            if (!dirtyRef.current) {
+              try {
+                const text = await localVault.readNote(notePath);
+                if (activePathRef.current !== notePath) return;
+                if (Date.now() < ignoreDiskUntilRef.current) return;
+                setContent(text);
+                setDirty(false);
+              } catch (err) {
+                setError(err instanceof Error ? err.message : String(err));
+              }
+              return;
+            }
+
+            if (suppressDiskConflictForRef.current === notePath) return;
+
+            diskConflictOpenRef.current = true;
+            try {
+              const reload = await confirmRef.current(
+                "This note was changed outside the app. Reload from disk and discard your unsaved edits, or keep editing.",
+                {
+                  title: "Note changed on disk",
+                  confirmLabel: "Reload",
+                  cancelLabel: "Keep editing",
+                },
+              );
+              if (activePathRef.current !== notePath) return;
+              if (reload) {
+                suppressDiskConflictForRef.current = null;
+                ignoreDiskUntilRef.current = Date.now() + 1000;
+                const text = await localVault.readNote(notePath);
+                setContent(text);
+                setDirty(false);
+              } else {
+                suppressDiskConflictForRef.current = notePath;
+              }
+            } catch (err) {
+              setError(err instanceof Error ? err.message : String(err));
+            } finally {
+              diskConflictOpenRef.current = false;
+            }
+          })();
+        }, 250);
+      },
+    );
     return () => {
       void unlisten.then((fn) => fn());
       if (debounce) window.clearTimeout(debounce);
     };
-  }, [refreshNotes, refreshUpcoming]);
+  }, [refreshNotes]);
 
   useEffect(() => {
+    vaultCacheRef.current = new Map();
+    let stop: (() => void) | null = null;
+    let cancelled = false;
     resetNotificationDedupe();
-    const stop = startTaskNotificationLoop();
+    void getAppConfig()
+      .then((c) => {
+        if (cancelled) return;
+        setQuietHours(c.quietHoursStart, c.quietHoursEnd);
+        const ms = Math.max(1, c.notificationPollMinutes || 3) * 60 * 1000;
+        stop = startTaskNotificationLoop(ms);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        stop = startTaskNotificationLoop();
+      });
     return () => {
-      stop();
+      cancelled = true;
+      stop?.();
       resetNotificationDedupe();
     };
   }, [vaultPath]);
@@ -202,36 +458,23 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
     };
   }, []);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const mod = e.metaKey || e.ctrlKey;
-      if (!mod) return;
-
-      if (e.key.toLowerCase() === "p" && !e.shiftKey) {
-        e.preventDefault();
-        setSearchOpen(false);
-        setQuickOpenOpen((open) => !open);
-        return;
-      }
-      if (e.key.toLowerCase() === "f" && e.shiftKey) {
-        e.preventDefault();
-        setQuickOpenOpen(false);
-        setSearchOpen((open) => !open);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
   const persist = useCallback(async () => {
     const path = activePathRef.current;
     if (!path || !dirtyRef.current) return;
     setSaving(true);
     try {
+      ignoreDiskUntilRef.current = Date.now() + 1000;
       await localVault.writeNote(path, contentRef.current);
       setDirty(false);
-      void refreshUpcoming();
-      void refreshIndex();
+      suppressDiskConflictForRef.current = null;
+      void (async () => {
+        const list = await localVault.listNotes();
+        setNotes(list);
+        await refreshIndex(list, {
+          forcePaths: new Set([path]),
+          contentOverrides: new Map([[path, contentRef.current]]),
+        });
+      })();
       if (autoSyncOnSaveRef.current) {
         scheduleAutoSync();
       }
@@ -240,7 +483,11 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
     } finally {
       setSaving(false);
     }
-  }, [refreshIndex, refreshUpcoming]);
+  }, [refreshIndex]);
+
+  const persistRef = useRef(persist);
+  persistRef.current = persist;
+  const handleNewNoteRef = useRef<() => void>(() => {});
 
   const onContentChange = (value: string) => {
     setContent(value);
@@ -248,7 +495,7 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
     if (saveTimer.current) window.clearTimeout(saveTimer.current);
     saveTimer.current = window.setTimeout(() => {
       void persist();
-    }, 500);
+    }, saveDebounceMsRef.current);
   };
 
   useEffect(() => {
@@ -265,9 +512,31 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
     setAutoSyncEnabled(autoSyncOnSave);
   }, [autoSyncOnSave]);
 
-  const filtered = useMemo(() => {
-    const q = filter.trim().toLowerCase();
-    return notes.filter((n) => {
+  const syncConflictShownRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (autoSyncStatus.kind !== "error") return;
+    const raw = autoSyncStatus.message;
+    if (!isSyncConflictError(raw)) return;
+    if (syncConflictShownRef.current === raw) return;
+    syncConflictShownRef.current = raw;
+    const guidance = syncConflictGuidance(raw);
+    void (async () => {
+      const openFolder = await confirm(guidance, {
+        title: "Sync conflict",
+        confirmLabel: revealLabel(),
+        cancelLabel: "Dismiss",
+      });
+      if (!openFolder) return;
+      try {
+        await revealPath(vaultPath);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      }
+    })();
+  }, [autoSyncStatus, confirm, vaultPath]);
+
+  const noteMatchesFilter = useCallback(
+    (n: NoteEntry) => {
       const indexed = index.byPath.get(n.path);
       if (tagFilter) {
         const key = tagKey(tagFilter);
@@ -281,24 +550,159 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
           return false;
         }
       }
+      const q = filter.trim().toLowerCase();
       if (!q) return true;
       const hay = `${n.name} ${n.path} ${(indexed?.tags ?? []).join(" ")} ${
         indexed?.category ?? ""
       }`.toLowerCase();
       return hay.includes(q);
-    });
-  }, [filter, notes, index, tagFilter, categoryFilter]);
+    },
+    [filter, index, tagFilter, categoryFilter],
+  );
+
+  const tree = useMemo(() => {
+    const full = buildNoteTree(notes, folders, noteSort);
+    const filtering =
+      Boolean(filter.trim()) || Boolean(tagFilter) || Boolean(categoryFilter);
+    return filtering ? filterTree(full, noteMatchesFilter) : full;
+  }, [
+    notes,
+    folders,
+    noteSort,
+    filter,
+    tagFilter,
+    categoryFilter,
+    noteMatchesFilter,
+  ]);
+
+  const displayExpanded = useMemo(() => {
+    const filtering =
+      Boolean(filter.trim()) || Boolean(tagFilter) || Boolean(categoryFilter);
+    if (!filtering) return expandedFolders;
+    return new Set([...expandedFolders, ...collectFolderPaths(tree)]);
+  }, [expandedFolders, tree, filter, tagFilter, categoryFilter]);
 
   const activeNote = notes.find((n) => n.path === activePath) ?? null;
 
   const handleNewNote = async () => {
-    const name = window.prompt("New note name", "Untitled");
+    const name = await prompt("New note name", "Untitled");
     if (!name) return;
     try {
       await persist();
-      const created = await localVault.createNote(name);
+      const path = joinFolder(selectedFolderPath, name);
+      const created = await localVault.createNote(path);
+      if (selectedFolderPath) {
+        setExpandedFolders((prev) => new Set(prev).add(selectedFolderPath));
+      }
       await refreshNotes(created.path);
       await openNote(created.path);
+      await refreshUpcoming();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  };
+  handleNewNoteRef.current = () => {
+    void handleNewNote();
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!modKey(e)) return;
+      const key = e.key.toLowerCase();
+
+      if (key === "s" && !e.shiftKey) {
+        e.preventDefault();
+        void persistRef.current();
+        return;
+      }
+      if (key === "n" && !e.shiftKey) {
+        e.preventDefault();
+        setQuickOpenOpen(false);
+        setSearchOpen(false);
+        setShortcutsOpen(false);
+        handleNewNoteRef.current();
+        return;
+      }
+      if (key === "p" && !e.shiftKey) {
+        e.preventDefault();
+        setSearchOpen(false);
+        setShortcutsOpen(false);
+        setQuickOpenOpen((open) => !open);
+        return;
+      }
+      if (key === "f" && e.shiftKey) {
+        e.preventDefault();
+        setQuickOpenOpen(false);
+        setShortcutsOpen(false);
+        setInboxOpen(false);
+        setSearchOpen((open) => !open);
+        return;
+      }
+      if (key === "t" && e.shiftKey) {
+        e.preventDefault();
+        setQuickOpenOpen(false);
+        setShortcutsOpen(false);
+        setSearchOpen(false);
+        setInboxOpen((open) => !open);
+        return;
+      }
+      if (key === "f" && !e.shiftKey) {
+        // Let CodeMirror open find/replace when the editor is focused.
+        const t = e.target as HTMLElement | null;
+        if (t?.closest?.(".cm-editor")) return;
+        e.preventDefault();
+        setQuickOpenOpen(false);
+        setSearchOpen(false);
+        setShortcutsOpen(false);
+        filterInputRef.current?.focus();
+        filterInputRef.current?.select();
+        return;
+      }
+      if (key === "k" && !e.shiftKey) {
+        // Let CodeMirror handle ⌘K as insert-link when the editor is focused.
+        const t = e.target as HTMLElement | null;
+        if (t?.closest?.(".cm-editor")) return;
+        e.preventDefault();
+        setQuickOpenOpen(false);
+        setSearchOpen(false);
+        setShortcutsOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const handleNewFolder = async () => {
+    const name = await prompt("New folder name", "folder");
+    if (!name) return;
+    try {
+      const path = joinFolder(selectedFolderPath, name);
+      const created = await localVault.createFolder(path);
+      setSelectedFolderPath(created);
+      if (selectedFolderPath) {
+        setExpandedFolders((prev) => new Set(prev).add(selectedFolderPath));
+      }
+      setExpandedFolders((prev) => new Set(prev).add(created));
+      await refreshNotes(activePath);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const handleMoveNote = async (from: string, folderPath: string | null) => {
+    const base = from.includes("/")
+      ? from.slice(from.lastIndexOf("/") + 1)
+      : from;
+    const to = folderPath ? `${folderPath}/${base}` : base;
+    if (to === from) return;
+    try {
+      await persist();
+      const moved = await localVault.renameNote(from, to);
+      if (folderPath) {
+        setExpandedFolders((prev) => new Set(prev).add(folderPath));
+      }
+      await refreshNotes(moved.path);
+      if (activePath === from) await openNote(moved.path);
       await refreshUpcoming();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -307,7 +711,7 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
 
   const handleRename = async () => {
     if (!activePath) return;
-    const nextName = window.prompt("Rename note to", activePath);
+    const nextName = await prompt("Rename note to", activePath);
     if (!nextName || nextName === activePath) return;
     try {
       await persist();
@@ -320,9 +724,39 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
     }
   };
 
+  const handleDuplicate = async () => {
+    if (!activePath) return;
+    const slash = activePath.lastIndexOf("/");
+    const folder = slash >= 0 ? activePath.slice(0, slash) : null;
+    const stem =
+      slash >= 0
+        ? activePath.slice(slash + 1).replace(/\.md$/i, "")
+        : activePath.replace(/\.md$/i, "");
+    const defaultName = joinFolder(folder, `${stem} copy`);
+    const nextName = await prompt("Duplicate note as", defaultName);
+    if (!nextName || !nextName.trim()) return;
+    try {
+      await persist();
+      const duplicated = await localVault.duplicateNote(
+        activePath,
+        nextName.trim(),
+      );
+      await refreshNotes(duplicated.path);
+      await openNote(duplicated.path);
+      await refreshUpcoming();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  };
+
   const handleDelete = async () => {
     if (!activePath) return;
-    if (!window.confirm(`Delete ${activePath}?`)) return;
+    const ok = await confirm(`Move ${activePath} to trash?`, {
+      title: "Move to trash",
+      danger: true,
+      confirmLabel: "Move to trash",
+    });
+    if (!ok) return;
     try {
       await localVault.deleteNote(activePath);
       const next = await refreshNotes(null);
@@ -346,6 +780,15 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
     onCloseVault();
   };
 
+  const handleSwitchVault = async (path: string) => {
+    setSwitcherOpen(false);
+    if (path === vaultPath) return;
+    await persist();
+    cancelAutoSync();
+    setAutoSyncEnabled(false);
+    onSwitchVault(path);
+  };
+
   const autoSyncHint = useMemo(() => {
     switch (autoSyncStatus.kind) {
       case "scheduled":
@@ -362,7 +805,7 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
   }, [autoSyncStatus]);
 
   const handleRenameTag = async (from: string) => {
-    const to = window.prompt(`Rename tag “${from}” to`, from);
+    const to = await prompt(`Rename tag “${from}” to`, from);
     if (!to || to.trim() === from) return;
     try {
       await persist();
@@ -382,7 +825,7 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
   };
 
   const handleMergeTag = async (from: string) => {
-    const into = window.prompt(`Merge tag “${from}” into`);
+    const into = await prompt(`Merge tag “${from}” into`, "");
     if (!into || !into.trim()) return;
     try {
       await persist();
@@ -403,6 +846,24 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
 
   const shortPath =
     vaultPath.length > 42 ? `…${vaultPath.slice(-40)}` : vaultPath;
+  const showInFolderLabel = revealLabel();
+
+  const handleRevealVault = async () => {
+    try {
+      await revealPath(vaultPath);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const handleRevealNote = async () => {
+    if (!activePath) return;
+    try {
+      await revealPath(absVaultPath(vaultPath, activePath));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  };
 
   return (
     <div className="app-shell-main">
@@ -413,6 +874,7 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
           </div>
           <div className="sidebar-toolbar">
             <input
+              ref={filterInputRef}
               className="field"
               placeholder="Filter notes"
               value={filter}
@@ -421,10 +883,45 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
             <button
               type="button"
               className="btn btn-icon"
-              title="New note"
-              onClick={handleNewNote}
+              title={
+                selectedFolderPath
+                  ? `New note in ${selectedFolderPath}`
+                  : "New note"
+              }
+              onClick={() => void handleNewNote()}
             >
               +
+            </button>
+            <button
+              type="button"
+              className="btn btn-icon"
+              title={
+                selectedFolderPath
+                  ? `New folder in ${selectedFolderPath}`
+                  : "New folder"
+              }
+              onClick={() => void handleNewFolder()}
+            >
+              +/
+            </button>
+          </div>
+          <div
+            className="segmented note-sort-segmented"
+            title="Sort notes in the tree"
+          >
+            <button
+              type="button"
+              className={noteSort === "name" ? "active" : ""}
+              onClick={() => handleNoteSortChange("name")}
+            >
+              Name
+            </button>
+            <button
+              type="button"
+              className={noteSort === "modified" ? "active" : ""}
+              onClick={() => handleNoteSortChange("modified")}
+            >
+              Modified
             </button>
           </div>
           <div className="mode-segmented">
@@ -448,6 +945,13 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
               onClick={() => setMainMode("sync")}
             >
               Sync
+            </button>
+            <button
+              type="button"
+              className={mainMode === "trash" ? "active" : ""}
+              onClick={() => setMainMode("trash")}
+            >
+              Trash
             </button>
           </div>
           {(tagFilter || categoryFilter) && (
@@ -505,38 +1009,35 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
         </div>
 
         <div className="note-list">
-          {filtered.map((note) => {
-            const meta = index.byPath.get(note.path);
-            return (
-              <button
-                key={note.path}
-                type="button"
-                className={`note-item ${
-                  note.path === activePath && mainMode === "note" ? "active" : ""
-                }`}
-                onClick={async () => {
-                  await persist();
-                  await openNote(note.path);
-                }}
-              >
-                <span className="note-item-title">{note.name}</span>
-                <span className="note-item-path">{note.path}</span>
-                {(meta?.category || (meta?.tags.length ?? 0) > 0) && (
-                  <span className="note-item-meta">
-                    {meta?.category && (
-                      <span className="pill tiny">{meta.category}</span>
-                    )}
-                    {meta?.tags.slice(0, 3).map((t) => (
-                      <span key={t} className="pill tiny">
-                        #{t}
-                      </span>
-                    ))}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-          {filtered.length === 0 && (
+          {selectedFolderPath && (
+            <div className="tree-context muted">
+              In <span className="mono">{selectedFolderPath}</span>
+            </div>
+          )}
+          <NoteTree
+            nodes={tree}
+            activePath={mainMode === "note" ? activePath : null}
+            selectedFolderPath={selectedFolderPath}
+            expanded={displayExpanded}
+            onToggleExpand={(folderPath) => {
+              setExpandedFolders((prev) => {
+                const next = new Set(prev);
+                if (next.has(folderPath)) next.delete(folderPath);
+                else next.add(folderPath);
+                return next;
+              });
+            }}
+            onSelectFolder={setSelectedFolderPath}
+            onOpenNote={(path) => {
+              void (async () => {
+                await persist();
+                await openNote(path);
+              })();
+            }}
+            onMoveNote={(from, folder) => void handleMoveNote(from, folder)}
+            noteMeta={(path) => index.byPath.get(path)}
+          />
+          {tree.length === 0 && (
             <div
               className="muted"
               style={{ padding: "0.75rem", fontSize: "0.85rem" }}
@@ -548,9 +1049,18 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
 
         <UpcomingStrip
           tasks={upcoming}
-          onOpenNote={async (path) => {
-            await persist();
-            await openNote(path);
+          openCount={openTasks(allTasks).length}
+          onOpenTask={(task) => {
+            void (async () => {
+              if (!task.notePath) return;
+              await persist();
+              await openNote(task.notePath, { line: task.lineIndex });
+            })();
+          }}
+          onOpenInbox={() => {
+            setSearchOpen(false);
+            setQuickOpenOpen(false);
+            setInboxOpen(true);
           }}
         />
 
@@ -571,6 +1081,21 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
               {autoSyncHint}
             </span>
           )}
+          <button
+            type="button"
+            className="btn btn-ghost"
+            title={showInFolderLabel}
+            onClick={() => void handleRevealVault()}
+          >
+            {showInFolderLabel}
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => setSwitcherOpen(true)}
+          >
+            Switch
+          </button>
           <button type="button" className="btn btn-ghost" onClick={handleClose}>
             Close
           </button>
@@ -614,12 +1139,35 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
           autoSyncOnSave={autoSyncOnSave}
           onAutoSyncChange={(enabled) => void handleAutoSyncChange(enabled)}
           autoSyncStatus={autoSyncStatus}
+          noteTemplate={noteTemplate}
+          onNoteTemplateChange={(template) =>
+            void handleNoteTemplateChange(template)
+          }
+          fontSize={fontSize}
+          tabWidth={tabWidth}
+          saveDebounceMs={saveDebounceMs}
+          onEditorPrefsChange={handleEditorPrefsChange}
+        />
+      ) : mainMode === "trash" ? (
+        <TrashPanel
+          onClose={() => setMainMode("note")}
+          onRestored={(path) => {
+            void (async () => {
+              await refreshNotes(path);
+              await openNote(path);
+              await refreshUpcoming();
+              setMainMode("note");
+            })();
+          }}
         />
       ) : activeNote ? (
         <NoteEditor
           notePath={activeNote.path}
           noteName={activeNote.name}
           content={content}
+          notes={notes}
+          viewMode={editorViewMode}
+          onViewModeChange={handleViewModeChange}
           onContentChange={onContentChange}
           onSaved={() => {
             setDirty(true);
@@ -629,9 +1177,21 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
             }, 200);
           }}
           onRename={handleRename}
+          onDuplicate={() => void handleDuplicate()}
+          onReveal={() => void handleRevealNote()}
+          revealLabel={showInFolderLabel}
           onDelete={handleDelete}
+          onOpenNote={(path) => {
+            void (async () => {
+              await persist();
+              await openNote(path);
+            })();
+          }}
+          onError={setError}
           dirty={dirty}
           saving={saving}
+          fontSize={fontSize}
+          tabWidth={tabWidth}
           revealLine={revealLine}
           onRevealLineDone={() => setRevealLine(null)}
         />
@@ -673,6 +1233,8 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
       {searchOpen && (
         <SearchPanel
           corpus={corpus}
+          index={index}
+          tasks={allTasks}
           onClose={() => setSearchOpen(false)}
           onSelect={(path, lineIndex) => {
             setSearchOpen(false);
@@ -683,6 +1245,35 @@ export function Workspace({ vaultPath, onCloseVault }: Props) {
           }}
         />
       )}
+
+      {inboxOpen && (
+        <TaskInbox
+          tasks={allTasks}
+          onClose={() => setInboxOpen(false)}
+          onSelect={(task) => {
+            setInboxOpen(false);
+            void (async () => {
+              if (!task.notePath) return;
+              await persist();
+              await openNote(task.notePath, { line: task.lineIndex });
+            })();
+          }}
+        />
+      )}
+
+      {shortcutsOpen && (
+        <ShortcutsHelp onClose={() => setShortcutsOpen(false)} />
+      )}
+
+      {switcherOpen && (
+        <VaultSwitcher
+          currentPath={vaultPath}
+          onClose={() => setSwitcherOpen(false)}
+          onSwitch={(path) => void handleSwitchVault(path)}
+        />
+      )}
+
+      {dialog}
 
       {error && (
         <div

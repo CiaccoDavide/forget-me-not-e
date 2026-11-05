@@ -2,6 +2,7 @@ import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import type {
   MediaEntry,
   NoteEntry,
+  TrashItem,
   VaultBackend,
   VaultSettings,
 } from "./types";
@@ -17,11 +18,15 @@ function toBase64(bytes: Uint8Array): string {
 
 export const localVault: VaultBackend = {
   listNotes: () => invoke<NoteEntry[]>("list_notes"),
+  listFolders: () => invoke<string[]>("list_folders"),
   readNote: (path) => invoke<string>("read_note", { path }),
   writeNote: (path, content) => invoke("write_note", { path, content }),
   createNote: (path) => invoke<NoteEntry>("create_note", { path }),
+  createFolder: (path) => invoke<string>("create_folder", { path }),
   deleteNote: (path) => invoke("delete_note", { path }),
   renameNote: (from, to) => invoke<NoteEntry>("rename_note", { from, to }),
+  duplicateNote: (from, to) =>
+    invoke<NoteEntry>("duplicate_note", { from, to }),
   importMedia: async (bytes, suggestedName) =>
     invoke<string>("import_media", {
       dataBase64: toBase64(bytes),
@@ -33,6 +38,22 @@ export const localVault: VaultBackend = {
 
 export function listMedia(): Promise<MediaEntry[]> {
   return localVault.listMedia();
+}
+
+export function listTrash(): Promise<TrashItem[]> {
+  return invoke<TrashItem[]>("list_trash");
+}
+
+export function restoreNote(id: string): Promise<NoteEntry> {
+  return invoke<NoteEntry>("restore_note", { id });
+}
+
+export function purgeTrashNote(id: string): Promise<void> {
+  return invoke("purge_trash_note", { id });
+}
+
+export function emptyTrash(): Promise<void> {
+  return invoke("empty_trash");
 }
 
 export function deleteMedia(path: string): Promise<void> {
@@ -61,6 +82,14 @@ export function getVaultPath(): Promise<string | null> {
 
 export function getLastVault(): Promise<string | null> {
   return invoke<string | null>("get_last_vault");
+}
+
+export function getRecentVaults(): Promise<string[]> {
+  return invoke<string[]>("get_recent_vaults");
+}
+
+export function removeRecentVault(path: string): Promise<void> {
+  return invoke("remove_recent_vault", { path });
 }
 
 export function readSettings(): Promise<VaultSettings> {

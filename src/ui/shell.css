@@ -93,6 +93,11 @@ html[data-os="macos"] .titlebar-drag {
   border-color: transparent;
 }
 
+.btn-danger {
+  border-color: rgba(201, 122, 122, 0.45);
+  color: var(--danger);
+}
+
 .btn-danger:hover {
   border-color: var(--danger);
   color: var(--danger);
@@ -218,9 +223,67 @@ html[data-os="macos"] .titlebar-drag {
   font-size: 0.78rem;
 }
 
+.note-sort-segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+}
+
+.note-sort-segmented button {
+  padding: 0.28rem 0.35rem;
+  font-size: 0.65rem;
+}
+
+.note-sort-segmented button + button {
+  border-left: 1px solid var(--line);
+}
+
+.trash-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.75rem 1rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.trash-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.trash-row-main {
+  min-width: 0;
+}
+
+.trash-name {
+  font-size: 0.9rem;
+  font-weight: 520;
+}
+
+.trash-path {
+  font-size: 0.72rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trash-row-actions {
+  display: flex;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
 .mode-segmented {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   border: 1px solid var(--line);
   border-radius: 7px;
   overflow: hidden;
@@ -266,6 +329,92 @@ html[data-os="macos"] .titlebar-drag {
   display: flex;
   flex-direction: column;
   gap: 0.1rem;
+}
+
+.tree-context {
+  font-size: 0.68rem;
+  padding: 0.25rem 0.45rem 0.45rem;
+}
+
+.note-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-height: 4rem;
+}
+
+.tree-branch {
+  display: flex;
+  flex-direction: column;
+}
+
+.tree-row {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-dim);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+  width: 100%;
+  text-align: left;
+  border-radius: 7px;
+  padding: 0.32rem 0.4rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tree-row:hover {
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+}
+
+.tree-row.active,
+.tree-row.selected {
+  background: var(--accent-soft);
+  border-color: rgba(142, 180, 216, 0.22);
+  color: var(--text);
+}
+
+.tree-row.drop-target {
+  background: rgba(142, 180, 216, 0.18);
+  border-color: rgba(142, 180, 216, 0.4);
+}
+
+.tree-row.root-drop {
+  font-size: 0.72rem;
+  margin-bottom: 0.15rem;
+}
+
+.tree-chevron {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  width: 1rem;
+  flex-shrink: 0;
+  padding: 0;
+  font-size: 0.7rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.tree-chevron.spacer {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.tree-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.tree-note-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  flex: 1;
 }
 
 .note-item {
@@ -332,6 +481,80 @@ html[data-os="macos"] .titlebar-drag {
   position: relative;
 }
 
+.editor-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+}
+
+.editor-main > .editor-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.btn-ghost[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.heading-outline {
+  width: 11.5rem;
+  flex-shrink: 0;
+  min-height: 0;
+  overflow: auto;
+  border-left: 1px solid var(--line);
+  background: var(--panel);
+  padding: 0.55rem 0.35rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.heading-outline-title {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  padding: 0 0.4rem;
+}
+
+.heading-outline-empty {
+  margin: 0.35rem 0.4rem;
+  font-size: 0.78rem;
+}
+
+.heading-outline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+}
+
+.heading-outline-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  padding: 0.28rem 0.4rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.heading-outline-item:hover {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+
 .editor-toolbar {
   height: 2.5rem;
   display: flex;
@@ -344,6 +567,31 @@ html[data-os="macos"] .titlebar-drag {
 }
 
 .editor-toolbar-left,
+.format-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  position: relative;
+}
+
+.btn-format {
+  min-width: 1.65rem;
+  padding: 0.25rem 0.4rem;
+  font-size: 0.78rem;
+}
+
+.due-date-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.btn-format em {
+  font-style: italic;
+}
+
 .editor-toolbar-right {
   display: flex;
   align-items: center;
@@ -514,6 +762,26 @@ html[data-os="macos"] .titlebar-drag {
   flex-shrink: 0;
 }
 
+.markdown-preview .wiki-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: rgba(142, 180, 216, 0.45);
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+.markdown-preview .wiki-link:hover {
+  text-decoration-color: var(--accent);
+}
+
+.markdown-preview .wiki-missing {
+  color: var(--muted);
+  text-decoration: underline dashed;
+  text-decoration-color: rgba(111, 122, 140, 0.55);
+  text-underline-offset: 0.15em;
+  cursor: default;
+}
+
 .due-badge {
   display: inline-flex;
   align-items: center;
@@ -556,6 +824,28 @@ html[data-os="macos"] .titlebar-drag {
   flex-direction: column;
   gap: 0.3rem;
   overflow: hidden;
+}
+
+.upcoming-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin-bottom: 0.15rem;
+}
+
+.upcoming-all {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.68rem;
+  padding: 0;
+  cursor: pointer;
+}
+
+.upcoming-all:hover {
+  text-decoration: underline;
 }
 
 .upcoming-label {
@@ -1073,6 +1363,28 @@ html[data-os="macos"] .titlebar-drag {
   font-size: 0.85rem;
 }
 
+.sync-outcome {
+  margin-top: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent);
+  background: color-mix(in srgb, var(--ok) 10%, transparent);
+}
+
+.sync-outcome-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.sync-outcome-summary {
+  font-size: 0.85rem;
+  color: var(--ok);
+}
+
 .sync-error {
   color: var(--danger);
   font-size: 0.85rem;
@@ -1176,4 +1488,132 @@ html[data-os="macos"] .titlebar-drag {
 .palette-empty {
   padding: 1rem 0.75rem;
   font-size: 0.85rem;
+}
+
+.shortcuts-panel {
+  width: min(28rem, 100%);
+  padding: 0.85rem 1rem 1rem;
+}
+
+.shortcuts-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.shortcuts-hint {
+  font-size: 0.78rem;
+  margin: 0.35rem 0 0.75rem;
+}
+
+.shortcuts-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.shortcuts-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.88rem;
+}
+
+.shortcut-keys {
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--accent);
+}
+
+.recent-vault-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+
+.gate-recent {
+  margin: 0.25rem 0 0.35rem;
+}
+
+.recent-vault-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+}
+
+.recent-vault-row.active .recent-vault-open {
+  border-color: rgba(142, 180, 216, 0.35);
+  background: var(--accent-soft);
+}
+
+.recent-vault-open {
+  flex: 1;
+  appearance: none;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.recent-vault-open:hover:not(:disabled) {
+  border-color: rgba(142, 180, 216, 0.35);
+}
+
+.recent-vault-open:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.recent-vault-name {
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.recent-vault-path {
+  font-size: 0.68rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-dialog-panel {
+  width: min(26rem, 100%);
+  padding: 0.9rem 1rem 1rem;
+}
+
+.app-dialog-panel .palette-input {
+  margin: 0.65rem 0 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.app-dialog-message {
+  margin: 0.45rem 0 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.app-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  margin-top: 0.85rem;
 }

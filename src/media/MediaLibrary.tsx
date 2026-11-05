@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useDialog } from "../ui/useDialog";
 import {
   deleteMedia,
   listMedia,
@@ -8,7 +9,12 @@ import {
   mediaSrc,
 } from "../vault/api";
 import type { MediaEntry } from "../vault/types";
-import { appendImageMarkdown, formatBytes, mediaUsageCounts } from "./usage";
+import {
+  appendImageMarkdown,
+  formatBytes,
+  isImageMediaPath,
+  mediaUsageCounts,
+} from "./usage";
 
 type Props = {
   activeNotePath: string | null;
@@ -19,7 +25,54 @@ type Props = {
   refreshToken: number;
 };
 
-type ThumbMap = Record<string, string>;
+function MediaThumb({
+  item,
+  thumb,
+  onVisible,
+}: {
+  item: MediaEntry;
+  thumb?: string;
+  onVisible: (path: string) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const asked = useRef(false);
+
+  useEffect(() => {
+    asked.current = false;
+  }, [item.path]);
+
+  useEffect(() => {
+    if (!isImageMediaPath(item.path) || thumb || asked.current) return;
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        if (asked.current) return;
+        asked.current = true;
+        onVisible(item.path);
+        obs.disconnect();
+      },
+      { rootMargin: "120px" },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [item.path, thumb, onVisible]);
+
+  return (
+    <div className="media-thumb" ref={ref}>
+      {thumb ? (
+        <img src={thumb} alt={item.name} loading="lazy" />
+      ) : (
+        <div className="media-thumb-fallback muted">
+          {isImageMediaPath(item.path)
+            ? "…"
+            : item.name.split(".").pop()?.toUpperCase() || "FILE"}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function MediaLibrary({
   activeNotePath,
@@ -29,8 +82,9 @@ export function MediaLibrary({
   onError,
   refreshToken,
 }: Props) {
+  const { confirm, dialog } = useDialog();
   const [items, setItems] = useState<MediaEntry[]>([]);
-  const [thumbs, setThumbs] = useState<ThumbMap>({});
+  const [thumbs, setThumbs] = useState<Record<string, string>>({});
   const [usage, setUsage] = useState<Map<string, number>>(new Map());
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
@@ -39,17 +93,7 @@ export function MediaLibrary({
     try {
       const list = await listMedia();
       setItems(list);
-      const nextThumbs: ThumbMap = {};
-      await Promise.all(
-        list.map(async (item) => {
-          try {
-            nextThumbs[item.path] = await mediaSrc(item.path);
-          } catch {
-            // leave missing
-          }
-        }),
-      );
-      setThumbs(nextThumbs);
+      setThumbs({});
       setUsage(await mediaUsageCounts(list));
     } catch (err) {
       onError(err instanceof Error ? err.message : String(err));
@@ -59,6 +103,16 @@ export function MediaLibrary({
   useEffect(() => {
     void refresh();
   }, [refresh, refreshToken]);
+
+  const loadThumb = useCallback(async (path: string) => {
+    if (!isImageMediaPath(path)) return;
+    try {
+      const src = await mediaSrc(path);
+      setThumbs((prev) => (prev[path] ? prev : { ...prev, [path]: src }));
+    } catch {
+      // leave missing
+    }
+  }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -71,11 +125,18 @@ export function MediaLibrary({
   }, [items, query]);
 
   const importFiles = async (files: File[]) => {
-    const images = files.filter((f) => f.type.startsWith("image/"));
-    if (images.length === 0) return;
+    const allowed = files.filter(
+      (f) =>
+        f.type.startsWith("image/") ||
+        f.type === "application/pdf" ||
+        /\.(pdf|txt|md|markdown|rtf|csv|json|zip|mp3|wav|mp4|mov|docx?|xlsx?|pptx?|epub)$/i.test(
+          f.name,
+        ),
+    );
+    if (allowed.length === 0) return;
     setBusy(true);
     try {
-      for (const file of images) {
+      for (const file of allowed) {
         const buffer = new Uint8Array(await file.arrayBuffer());
         await localVault.importMedia(buffer, file.name);
       }
@@ -90,11 +151,36 @@ export function MediaLibrary({
   const handleImport = async () => {
     const selected = await open({
       multiple: true,
-      title: "Import images",
+      title: "Import media",
       filters: [
         {
-          name: "Images",
-          extensions: ["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp"],
+          name: "Media",
+          extensions: [
+            "png",
+            "jpg",
+            "jpeg",
+            "gif",
+            "webp",
+            "svg",
+            "bmp",
+            "pdf",
+            "txt",
+            "md",
+            "csv",
+            "json",
+            "zip",
+            "mp3",
+            "wav",
+            "mp4",
+            "mov",
+            "doc",
+            "docx",
+            "xls",
+            "xlsx",
+            "ppt",
+            "pptx",
+            "epub",
+          ],
         },
       ],
     });
@@ -127,7 +213,12 @@ export function MediaLibrary({
       refs > 0
         ? `Delete ${item.name}? Referenced in ${refs} note(s).`
         : `Delete ${item.name}?`;
-    if (!window.confirm(msg)) return;
+    const ok = await confirm(msg, {
+      title: "Delete media",
+      danger: true,
+      confirmLabel: "Delete",
+    });
+    if (!ok) return;
     try {
       await deleteMedia(item.path);
       await refresh();
@@ -177,7 +268,7 @@ export function MediaLibrary({
         <div className="editor-empty">
           <div className="muted">
             {items.length === 0
-              ? "No media yet. Import or drop images here."
+              ? "No media yet. Import or drop files here."
               : "No media matches your search."}
           </div>
         </div>
@@ -187,13 +278,11 @@ export function MediaLibrary({
             const refs = usage.get(item.path) ?? 0;
             return (
               <article key={item.path} className="media-card">
-                <div className="media-thumb">
-                  {thumbs[item.path] ? (
-                    <img src={thumbs[item.path]} alt={item.name} />
-                  ) : (
-                    <div className="media-thumb-fallback muted">No preview</div>
-                  )}
-                </div>
+                <MediaThumb
+                  item={item}
+                  thumb={thumbs[item.path]}
+                  onVisible={(path) => void loadThumb(path)}
+                />
                 <div className="media-card-body">
                   <div className="media-card-name" title={item.path}>
                     {item.name}
@@ -225,6 +314,7 @@ export function MediaLibrary({
           })}
         </div>
       )}
+      {dialog}
     </div>
   );
 }

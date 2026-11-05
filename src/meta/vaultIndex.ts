@@ -4,6 +4,8 @@ import {
   searchDocFromMarkdown,
 } from "../search/corpus";
 import type { SearchCorpus, SearchDoc } from "../search/types";
+import { parseTasks } from "../tasks/parse";
+import type { TaskItem } from "../tasks/types";
 import { localVault } from "../vault/api";
 import type { NoteEntry } from "../vault/types";
 import { parseFrontmatter, tagKey } from "./frontmatter";
@@ -16,9 +18,19 @@ import type {
 } from "./types";
 import { parseWikiLinks, resolveWikiTarget } from "./wiki";
 
+export type CachedNote = {
+  modifiedMs: number;
+  indexed: IndexedNote;
+  doc: SearchDoc;
+  tasks: TaskItem[];
+};
+
+export type VaultCache = Map<string, CachedNote>;
+
 export type VaultData = {
   index: VaultIndex;
   corpus: SearchCorpus;
+  tasks: TaskItem[];
 };
 
 export function emptyVaultIndex(): VaultIndex {
@@ -121,34 +133,101 @@ export function assembleIndex(indexed: IndexedNote[]): VaultIndex {
   return { notes: indexed, byPath, tags, categories, edges };
 }
 
-export async function buildVaultData(
-  entries?: NoteEntry[],
+function emptyCached(entry: NoteEntry): CachedNote {
+  return {
+    modifiedMs: entry.modifiedMs ?? 0,
+    indexed: {
+      path: entry.path,
+      name: entry.name,
+      tags: [],
+      tagKeys: [],
+      category: null,
+      wikiTargets: [],
+      wikiPaths: [],
+    },
+    doc: { path: entry.path, name: entry.name, lines: [] },
+    tasks: [],
+  };
+}
+
+export async function patchVaultData(
+  list: NoteEntry[],
+  cache: VaultCache,
+  opts?: {
+    forcePaths?: Set<string>;
+    contentOverrides?: Map<string, string>;
+  },
 ): Promise<VaultData> {
-  const list = entries ?? (await localVault.listNotes());
-  const indexed: IndexedNote[] = [];
-  const docs: SearchDoc[] = [];
+  const force = opts?.forcePaths;
+  const overrides = opts?.contentOverrides;
+  const live = new Set(list.map((e) => e.path));
+
+  for (const path of [...cache.keys()]) {
+    if (!live.has(path)) cache.delete(path);
+  }
+
   for (const entry of list) {
+    const mtime = entry.modifiedMs ?? 0;
+    const prev = cache.get(entry.path);
+    const must =
+      Boolean(force?.has(entry.path)) ||
+      Boolean(overrides?.has(entry.path)) ||
+      !prev ||
+      prev.modifiedMs !== mtime;
+
+    if (!must && prev) {
+      // Keep cached; still refresh name if renamed in place.
+      if (prev.indexed.name !== entry.name) {
+        prev.indexed = { ...prev.indexed, name: entry.name };
+        prev.doc = { ...prev.doc, name: entry.name };
+      }
+      continue;
+    }
+
     try {
-      const markdown = await localVault.readNote(entry.path);
-      indexed.push(indexNote(entry, markdown, list));
-      docs.push(searchDocFromMarkdown(entry, markdown));
-    } catch {
-      indexed.push({
-        path: entry.path,
-        name: entry.name,
-        tags: [],
-        tagKeys: [],
-        category: null,
-        wikiTargets: [],
-        wikiPaths: [],
+      const markdown =
+        overrides?.get(entry.path) ?? (await localVault.readNote(entry.path));
+      cache.set(entry.path, {
+        modifiedMs: mtime,
+        indexed: indexNote(entry, markdown, list),
+        doc: searchDocFromMarkdown(entry, markdown),
+        tasks: parseTasks(markdown, entry.path),
       });
-      docs.push({ path: entry.path, name: entry.name, lines: [] });
+    } catch {
+      cache.set(entry.path, emptyCached(entry));
     }
   }
+
+  // Wiki resolution depends on full entry list — re-index wiki paths cheaply from body?
+  // Re-run indexNote wiki resolution using cached markdown lines joined.
+  const indexed: IndexedNote[] = [];
+  const docs: SearchDoc[] = [];
+  const tasks: TaskItem[] = [];
+  for (const entry of list) {
+    const c = cache.get(entry.path) ?? emptyCached(entry);
+    // Refresh wiki path resolution against current note list
+    const markdown = c.doc.lines.join("\n");
+    const refreshed = indexNote(entry, markdown, list);
+    c.indexed = refreshed;
+    indexed.push(refreshed);
+    docs.push(c.doc);
+    tasks.push(...c.tasks);
+  }
+
   return {
     index: assembleIndex(indexed),
     corpus: assembleCorpus(docs),
+    tasks,
   };
+}
+
+export async function buildVaultData(
+  entries?: NoteEntry[],
+  cache?: VaultCache,
+): Promise<VaultData> {
+  const list = entries ?? (await localVault.listNotes());
+  const map = cache ?? new Map();
+  return patchVaultData(list, map);
 }
 
 export async function buildVaultIndex(

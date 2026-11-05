@@ -118,18 +118,14 @@ pub fn github_create_repo(
     Ok(created)
 }
 
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SyncResult {
-    pub message: String,
-}
-
 #[tauri::command]
-pub fn github_sync(app: tauri::AppHandle, state: State<'_, AppState>) -> Result<SyncResult, String> {
+pub fn github_sync(
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+) -> Result<github::SyncOutcome, String> {
     let vault = require_vault(&state)?;
     let token = github::require_token()?;
-    let message = github::sync_vault(&vault, &token, |msg| {
+    github::sync_vault(&vault, &token, |msg| {
         let _ = app.emit("github-sync-progress", msg);
-    })?;
-    Ok(SyncResult { message })
+    })
 }

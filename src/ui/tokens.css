@@ -1,4 +1,5 @@
-:root {
+:root,
+html[data-theme="dark"] {
   --bg: #0c0e12;
   --bg-elevated: #12151b;
   --panel: rgba(18, 21, 27, 0.78);
@@ -20,6 +21,27 @@
   --titlebar-height: 0px;
   --font-sans: "Geist", "Segoe UI", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
+  --editor-font-size: 13.5px;
+  --ambient-fill: #0c0e12;
+}
+
+html[data-theme="light"] {
+  --bg: #eef1f6;
+  --bg-elevated: #f7f9fc;
+  --panel: rgba(255, 255, 255, 0.82);
+  --panel-solid: #ffffff;
+  --line: rgba(40, 55, 75, 0.12);
+  --line-strong: rgba(40, 55, 75, 0.22);
+  --text: #1a2230;
+  --text-dim: #4a5568;
+  --muted: #7a8699;
+  --accent: #3a6ea5;
+  --accent-soft: rgba(58, 110, 165, 0.12);
+  --danger: #b54a4a;
+  --danger-soft: rgba(181, 74, 74, 0.12);
+  --ok: #2f7a58;
+  --shadow: 0 18px 50px rgba(30, 40, 60, 0.12);
+  --ambient-fill: #e8ecf2;
 }
 
 html[data-os="macos"] {
@@ -64,7 +86,7 @@ button {
   height: 100%;
   background: transparent !important;
   font-family: var(--font-mono) !important;
-  font-size: 13.5px;
+  font-size: var(--editor-font-size);
 }
 
 .cm-editor .cm-scroller {
@@ -89,4 +111,66 @@ button {
 
 .cm-content {
   caret-color: var(--accent);
+}
+
+.cm-panel.cm-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  padding: 0.45rem 0.65rem;
+  background: var(--panel-solid) !important;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+}
+
+.cm-panel.cm-search input[type="text"],
+.cm-panel.cm-search input:not([type]) {
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 0.25rem 0.45rem;
+  min-width: 10rem;
+}
+
+.cm-panel.cm-search input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.cm-panel.cm-search button {
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 0.2rem 0.5rem;
+}
+
+.cm-panel.cm-search button:hover {
+  border-color: var(--line-strong);
+}
+
+.cm-panel.cm-search button[name="close"] {
+  background: transparent;
+  color: var(--muted);
+}
+
+.cm-panel.cm-search label {
+  color: var(--text-dim);
+  gap: 0.25rem;
+}
+
+.cm-searchMatch {
+  background: rgba(142, 180, 216, 0.28);
+}
+
+.cm-searchMatch-selected {
+  background: rgba(142, 180, 216, 0.5);
+}
+
+.cm-selectionMatch {
+  background: rgba(142, 180, 216, 0.16);
 }

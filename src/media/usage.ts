@@ -30,12 +30,20 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+const IMAGE_EXT_RE = /\.(png|jpe?g|gif|webp|svg|bmp)$/i;
+
+export function isImageMediaPath(path: string): boolean {
+  return IMAGE_EXT_RE.test(path);
+}
+
 export function appendImageMarkdown(
   content: string,
   relativePath: string,
   alt: string,
 ): string {
-  const snippet = `![${alt}](${relativePath})`;
+  const snippet = isImageMediaPath(relativePath)
+    ? `![${alt}](${relativePath})`
+    : `[${alt}](${relativePath})`;
   if (!content.trim()) return `${snippet}\n`;
   const needsGap = !content.endsWith("\n\n");
   const prefix = content.endsWith("\n") ? (needsGap ? "\n" : "") : "\n\n";

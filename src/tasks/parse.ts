@@ -118,3 +118,27 @@ export function taskIndexAtLine(markdown: string, lineIndex: number): number | n
   }
   return null;
 }
+
+/** Insert, replace, or remove `@due(YYYY-MM-DD)` on a GFM task line. */
+export function setDueOnLine(
+  markdown: string,
+  lineIndex: number,
+  iso: string | null,
+): string {
+  const lines = markdown.split("\n");
+  if (lineIndex < 0 || lineIndex >= lines.length) return markdown;
+  const match = lines[lineIndex].match(TASK_LINE_RE);
+  if (!match) return markdown;
+  const body = match[4] ?? "";
+  let nextBody: string;
+  if (iso == null || !iso.trim()) {
+    nextBody = stripDueMarker(body);
+  } else if (DUE_RE.test(body)) {
+    nextBody = body.replace(DUE_RE, `@due(${iso})`);
+  } else {
+    const trimmed = body.trimEnd();
+    nextBody = trimmed ? `${trimmed} @due(${iso})` : `@due(${iso})`;
+  }
+  lines[lineIndex] = `${match[1]}[${match[2]}]${match[3]}${nextBody}`;
+  return lines.join("\n");
+}

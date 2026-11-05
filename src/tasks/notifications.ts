@@ -9,8 +9,45 @@ import type { TaskItem } from "./types";
 
 const notified = new Set<string>();
 
+let quietHoursStart: string | null = null;
+let quietHoursEnd: string | null = null;
+
 function notifyKey(task: TaskItem): string {
   return `${task.notePath ?? ""}|${task.lineIndex}|${task.dueIso ?? ""}`;
+}
+
+export function setQuietHours(
+  start: string | null | undefined,
+  end: string | null | undefined,
+): void {
+  quietHoursStart = start?.trim() || null;
+  quietHoursEnd = end?.trim() || null;
+}
+
+/** Parse `HH:MM` to minutes since midnight; null if invalid. */
+function parseHm(value: string): number | null {
+  const m = value.trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  if (h > 23 || min > 59) return null;
+  return h * 60 + min;
+}
+
+export function isQuietHours(
+  now = new Date(),
+  start = quietHoursStart,
+  end = quietHoursEnd,
+): boolean {
+  if (!start || !end) return false;
+  const s = parseHm(start);
+  const e = parseHm(end);
+  if (s == null || e == null) return false;
+  const cur = now.getHours() * 60 + now.getMinutes();
+  if (s === e) return true;
+  if (s < e) return cur >= s && cur < e;
+  // wraps midnight
+  return cur >= s || cur < e;
 }
 
 export async function ensureNotificationPermission(): Promise<boolean> {
@@ -23,6 +60,8 @@ export async function ensureNotificationPermission(): Promise<boolean> {
 }
 
 export async function checkAndNotifyTasks(): Promise<void> {
+  if (isQuietHours()) return;
+
   const granted = await ensureNotificationPermission();
   if (!granted) return;
 

@@ -1,0 +1,28 @@
+export type ShortcutEntry = {
+  keys: string;
+  action: string;
+};
+
+/** Display strings use ⌘; Windows/Linux users map Meta→Ctrl in the help copy. */
+export const APP_SHORTCUTS: ShortcutEntry[] = [
+  { keys: "⌘N", action: "New note" },
+  { keys: "⌘S", action: "Save note" },
+  { keys: "⌘F", action: "Find/replace in note (in editor) / sidebar filter (elsewhere)" },
+  { keys: "⌘G", action: "Find next (in editor)" },
+  { keys: "⌘⇧G", action: "Find previous (in editor)" },
+  { keys: "⌘⌥G", action: "Go to line (in editor)" },
+  { keys: "⌘P", action: "Quick open note" },
+  { keys: "⌘⇧F", action: "Search notes/tasks (#tag is:task due:…)" },
+  { keys: "⌘⇧T", action: "Task inbox (all open tasks)" },
+  { keys: "⌘K", action: "Shortcuts help (outside editor)" },
+  { keys: "⌘B", action: "Bold (in editor)" },
+  { keys: "⌘I", action: "Italic (in editor)" },
+  { keys: "⌘K", action: "Insert link (in editor)" },
+  { keys: "⌘⇧8", action: "Bullet list (in editor)" },
+  { keys: "⌘↵", action: "Toggle checklist on current line" },
+  { keys: "Esc", action: "Close palette / help / find panel" },
+];
+
+export function modKey(e: KeyboardEvent): boolean {
+  return e.metaKey || e.ctrlKey;
+}

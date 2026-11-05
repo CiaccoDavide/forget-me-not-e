@@ -7,6 +7,7 @@ use uuid::Uuid;
 
 pub const MEDIA_DIR: &str = "media";
 pub const META_DIR: &str = ".takemenote";
+pub const TRASH_DIR: &str = "trash";
 pub const SETTINGS_FILE: &str = "settings.json";
 pub const WELCOME_NOTE: &str = "Welcome.md";
 
@@ -46,15 +47,92 @@ pub struct MediaEntry {
     pub modified_ms: Option<u64>,
 }
 
-fn is_image_ext(path: &Path) -> bool {
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TrashItem {
+    pub id: String,
+    pub original_path: String,
+    pub name: String,
+    pub deleted_at_ms: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct TrashMeta {
+    original_path: String,
+    deleted_at_ms: u64,
+    name: String,
+}
+
+fn trash_dir(vault: &Path) -> PathBuf {
+    vault.join(META_DIR).join(TRASH_DIR)
+}
+
+fn ensure_trash_dir(vault: &Path) -> Result<PathBuf, VaultError> {
+    let dir = trash_dir(vault);
+    fs::create_dir_all(&dir)?;
+    Ok(dir)
+}
+
+fn now_ms() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0)
+}
+
+fn is_image_ext_str(ext: &str) -> bool {
+    matches!(
+        ext,
+        "png" | "jpg" | "jpeg" | "gif" | "webp" | "svg" | "bmp"
+    )
+}
+
+fn is_media_ext_str(ext: &str) -> bool {
+    is_image_ext_str(ext)
+        || matches!(
+            ext,
+            "pdf"
+                | "txt"
+                | "md"
+                | "markdown"
+                | "rtf"
+                | "csv"
+                | "tsv"
+                | "json"
+                | "xml"
+                | "html"
+                | "htm"
+                | "css"
+                | "js"
+                | "ts"
+                | "py"
+                | "rs"
+                | "zip"
+                | "mp3"
+                | "wav"
+                | "m4a"
+                | "ogg"
+                | "mp4"
+                | "mov"
+                | "webm"
+                | "doc"
+                | "docx"
+                | "xls"
+                | "xlsx"
+                | "ppt"
+                | "pptx"
+                | "odt"
+                | "ods"
+                | "odp"
+                | "epub"
+        )
+}
+
+fn is_media_ext(path: &Path) -> bool {
     path.extension()
         .and_then(|e| e.to_str())
-        .map(|e| {
-            matches!(
-                e.to_ascii_lowercase().as_str(),
-                "png" | "jpg" | "jpeg" | "gif" | "webp" | "svg" | "bmp"
-            )
-        })
+        .map(|e| is_media_ext_str(&e.to_ascii_lowercase()))
         .unwrap_or(false)
 }
 
@@ -64,6 +142,18 @@ pub struct VaultSettings {
     pub last_note: Option<String>,
     /// When true, successful note saves schedule a GitHub sync after a short debounce.
     pub auto_sync_on_save: Option<bool>,
+    /// Preferred note editor chrome: "edit" | "split" | "preview".
+    pub editor_view_mode: Option<String>,
+    /// Starter body for new notes; `{{title}}` is replaced with the note stem.
+    pub note_template: Option<String>,
+    /// Sidebar note order: "name" | "modified".
+    pub note_sort: Option<String>,
+    /// Editor font size in px (default 13.5).
+    pub font_size: Option<f64>,
+    /// Editor tab width in spaces (default 2).
+    pub tab_width: Option<u32>,
+    /// Debounce before auto-saving the open note, in ms (default 500).
+    pub save_debounce_ms: Option<u32>,
 }
 
 fn ensure_inside_vault(vault: &Path, relative: &str) -> Result<PathBuf, VaultError> {
@@ -145,6 +235,71 @@ pub fn list_notes(vault: &Path) -> Result<Vec<NoteEntry>, VaultError> {
     Ok(notes)
 }
 
+pub fn list_folders(vault: &Path) -> Result<Vec<String>, VaultError> {
+    let mut folders = Vec::new();
+    collect_folders(vault, vault, &mut folders)?;
+    folders.sort_by(|a, b| a.to_lowercase().cmp(&b.to_lowercase()));
+    Ok(folders)
+}
+
+fn collect_folders(vault: &Path, dir: &Path, out: &mut Vec<String>) -> Result<(), VaultError> {
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        let path = entry.path();
+        let name = entry.file_name().to_string_lossy().to_string();
+        if name.starts_with('.') || !path.is_dir() {
+            continue;
+        }
+        if name == MEDIA_DIR {
+            continue;
+        }
+        let rel = path
+            .strip_prefix(vault)
+            .map_err(|_| VaultError::Message("Failed to relativize folder path".into()))?
+            .to_string_lossy()
+            .replace('\\', "/");
+        out.push(rel);
+        collect_folders(vault, &path, out)?;
+    }
+    Ok(())
+}
+
+pub fn create_folder(vault: &Path, relative: &str) -> Result<String, VaultError> {
+    let rel = relative.trim().trim_matches('/').replace('\\', "/");
+    if rel.is_empty() {
+        return Err(VaultError::Message("Folder path is empty".into()));
+    }
+    if rel.to_lowercase().ends_with(".md") {
+        return Err(VaultError::Message(
+            "Folder path must not end with .md".into(),
+        ));
+    }
+    let first = rel.split('/').next().unwrap_or("");
+    if first.eq_ignore_ascii_case(MEDIA_DIR) || first.starts_with('.') {
+        return Err(VaultError::Message(format!(
+            "Cannot create folder under reserved path: {first}"
+        )));
+    }
+    for segment in rel.split('/') {
+        if segment.is_empty() || segment == "." || segment == ".." || segment.starts_with('.') {
+            return Err(VaultError::Message(
+                "Invalid folder path segment".into(),
+            ));
+        }
+    }
+    let path = ensure_inside_vault(vault, &rel)?;
+    if path.exists() {
+        if path.is_dir() {
+            return Ok(rel);
+        }
+        return Err(VaultError::Message(format!(
+            "A file already exists at: {rel}"
+        )));
+    }
+    fs::create_dir_all(&path)?;
+    Ok(rel)
+}
+
 fn collect_notes(vault: &Path, dir: &Path, out: &mut Vec<NoteEntry>) -> Result<(), VaultError> {
     for entry in fs::read_dir(dir)? {
         let entry = entry?;
@@ -224,7 +379,15 @@ pub fn create_note(vault: &Path, relative: &str) -> Result<NoteEntry, VaultError
         .file_stem()
         .map(|s| s.to_string_lossy().to_string())
         .unwrap_or_else(|| "Untitled".into());
-    fs::write(&path, format!("# {title}\n\n"))?;
+    let settings = read_settings(vault).unwrap_or_default();
+    let template = settings
+        .note_template
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("# {{title}}\n\n");
+    let body = template.replace("{{title}}", &title);
+    fs::write(&path, body)?;
     Ok(NoteEntry {
         path: rel.replace('\\', "/"),
         name: title,
@@ -242,7 +405,120 @@ pub fn delete_note(vault: &Path, relative: &str) -> Result<(), VaultError> {
     if !path.exists() {
         return Err(VaultError::Message(format!("Note not found: {relative}")));
     }
-    fs::remove_file(path)?;
+    let dir = ensure_trash_dir(vault)?;
+    let id = Uuid::new_v4().to_string();
+    let name = path
+        .file_stem()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_else(|| "Untitled".into());
+    let original_path = relative.replace('\\', "/");
+    let meta = TrashMeta {
+        original_path: original_path.clone(),
+        deleted_at_ms: now_ms(),
+        name,
+    };
+    let md_path = dir.join(format!("{id}.md"));
+    let meta_path = dir.join(format!("{id}.json"));
+    fs::rename(&path, &md_path)?;
+    fs::write(
+        &meta_path,
+        serde_json::to_string_pretty(&meta)?,
+    )?;
+    Ok(())
+}
+
+pub fn list_trash(vault: &Path) -> Result<Vec<TrashItem>, VaultError> {
+    let dir = trash_dir(vault);
+    if !dir.exists() {
+        return Ok(vec![]);
+    }
+    let mut items = Vec::new();
+    for entry in fs::read_dir(&dir)? {
+        let entry = entry?;
+        let path = entry.path();
+        if path.extension().and_then(|e| e.to_str()) != Some("json") {
+            continue;
+        }
+        let id = path
+            .file_stem()
+            .map(|s| s.to_string_lossy().to_string())
+            .unwrap_or_default();
+        if id.is_empty() {
+            continue;
+        }
+        let raw = fs::read_to_string(&path)?;
+        let meta: TrashMeta = match serde_json::from_str(&raw) {
+            Ok(m) => m,
+            Err(_) => continue,
+        };
+        items.push(TrashItem {
+            id,
+            original_path: meta.original_path,
+            name: meta.name,
+            deleted_at_ms: meta.deleted_at_ms,
+        });
+    }
+    items.sort_by(|a, b| b.deleted_at_ms.cmp(&a.deleted_at_ms));
+    Ok(items)
+}
+
+pub fn restore_note(vault: &Path, id: &str) -> Result<NoteEntry, VaultError> {
+    let dir = trash_dir(vault);
+    let md_path = dir.join(format!("{id}.md"));
+    let meta_path = dir.join(format!("{id}.json"));
+    if !md_path.exists() || !meta_path.exists() {
+        return Err(VaultError::Message(format!("Trash item not found: {id}")));
+    }
+    let meta: TrashMeta = serde_json::from_str(&fs::read_to_string(&meta_path)?)?;
+    let content = fs::read_to_string(&md_path)?;
+    let to_path = ensure_inside_vault(vault, &meta.original_path)?;
+    if to_path.exists() {
+        return Err(VaultError::Message(format!(
+            "A note already exists at: {}",
+            meta.original_path
+        )));
+    }
+    if let Some(parent) = to_path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    fs::write(&to_path, content)?;
+    fs::remove_file(&md_path)?;
+    fs::remove_file(&meta_path)?;
+    Ok(NoteEntry {
+        path: meta.original_path.replace('\\', "/"),
+        name: meta.name,
+        modified_ms: Some(now_ms()),
+    })
+}
+
+pub fn purge_trash_note(vault: &Path, id: &str) -> Result<(), VaultError> {
+    let dir = trash_dir(vault);
+    let md_path = dir.join(format!("{id}.md"));
+    let meta_path = dir.join(format!("{id}.json"));
+    if !md_path.exists() && !meta_path.exists() {
+        return Err(VaultError::Message(format!("Trash item not found: {id}")));
+    }
+    if md_path.exists() {
+        fs::remove_file(&md_path)?;
+    }
+    if meta_path.exists() {
+        fs::remove_file(&meta_path)?;
+    }
+    Ok(())
+}
+
+pub fn empty_trash(vault: &Path) -> Result<(), VaultError> {
+    let dir = trash_dir(vault);
+    if !dir.exists() {
+        return Ok(());
+    }
+    for entry in fs::read_dir(&dir)? {
+        let entry = entry?;
+        let path = entry.path();
+        if path.is_file() {
+            fs::remove_file(path)?;
+        }
+    }
     Ok(())
 }
 
@@ -279,6 +555,43 @@ pub fn rename_note(vault: &Path, from: &str, to: &str) -> Result<NoteEntry, Vaul
     })
 }
 
+pub fn duplicate_note(vault: &Path, from: &str, to: &str) -> Result<NoteEntry, VaultError> {
+    let mut to_rel = to.trim().to_string();
+    if to_rel.is_empty() {
+        return Err(VaultError::Message("Note path is empty".into()));
+    }
+    if !to_rel.to_lowercase().ends_with(".md") {
+        to_rel.push_str(".md");
+    }
+    let from_path = ensure_inside_vault(vault, from)?;
+    let to_path = ensure_inside_vault(vault, &to_rel)?;
+    if !from_path.exists() {
+        return Err(VaultError::Message(format!("Note not found: {from}")));
+    }
+    if to_path.exists() {
+        return Err(VaultError::Message(format!("Note already exists: {to_rel}")));
+    }
+    if let Some(parent) = to_path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    let content = fs::read_to_string(&from_path)?;
+    fs::write(&to_path, content)?;
+    let name = to_path
+        .file_stem()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_else(|| "Untitled".into());
+    Ok(NoteEntry {
+        path: to_rel.replace('\\', "/"),
+        name,
+        modified_ms: Some(
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_millis() as u64)
+                .unwrap_or(0),
+        ),
+    })
+}
+
 pub fn import_media(
     vault: &Path,
     bytes: &[u8],
@@ -289,8 +602,8 @@ pub fn import_media(
         .and_then(|n| Path::new(n).extension())
         .and_then(|e| e.to_str())
         .map(|e| e.to_ascii_lowercase())
-        .filter(|e| matches!(e.as_str(), "png" | "jpg" | "jpeg" | "gif" | "webp" | "svg" | "bmp"))
-        .unwrap_or_else(|| "png".into());
+        .filter(|e| is_media_ext_str(e))
+        .unwrap_or_else(|| "bin".into());
 
     let stamp = Local::now().format("%Y-%m-%d");
     let id = Uuid::new_v4().simple().to_string();
@@ -325,7 +638,7 @@ fn collect_media(vault: &Path, dir: &Path, out: &mut Vec<MediaEntry>) -> Result<
             collect_media(vault, &path, out)?;
             continue;
         }
-        if !is_image_ext(&path) {
+        if !is_media_ext(&path) {
             continue;
         }
         let meta = entry.metadata()?;
@@ -384,4 +697,60 @@ pub fn delete_media(vault: &Path, relative: &str) -> Result<(), VaultError> {
 
 pub fn resolve_vault_file(vault: &Path, relative: &str) -> Result<PathBuf, VaultError> {
     ensure_inside_vault(vault, relative)
+}
+
+fn zip_skip_name(name: &str) -> bool {
+    matches!(
+        name,
+        ".git" | ".takemenote" | "node_modules" | ".DS_Store" | "Thumbs.db"
+    )
+}
+
+fn add_dir_to_zip(
+    zip: &mut zip::ZipWriter<fs::File>,
+    vault: &Path,
+    dir: &Path,
+    options: zip::write::SimpleFileOptions,
+) -> Result<(), VaultError> {
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        let path = entry.path();
+        let name = entry.file_name().to_string_lossy().to_string();
+        if zip_skip_name(&name) {
+            continue;
+        }
+        if path.is_dir() {
+            add_dir_to_zip(zip, vault, &path, options)?;
+            continue;
+        }
+        let rel = path
+            .strip_prefix(vault)
+            .map_err(|_| VaultError::Message("Failed to relativize zip path".into()))?
+            .to_string_lossy()
+            .replace('\\', "/");
+        zip.start_file(rel, options)
+            .map_err(|e| VaultError::Message(format!("Zip write failed: {e}")))?;
+        let mut file = fs::File::open(&path)?;
+        std::io::copy(&mut file, zip)?;
+    }
+    Ok(())
+}
+
+/// Export vault contents to a zip, excluding `.git`, `.takemenote`, and common junk.
+pub fn export_vault_zip(vault: &Path, dest: &Path) -> Result<String, VaultError> {
+    if let Some(parent) = dest.parent() {
+        if !parent.as_os_str().is_empty() {
+            fs::create_dir_all(parent)?;
+        }
+    }
+    let file = fs::File::create(dest).map_err(|e| {
+        VaultError::Message(format!("Cannot create zip {}: {e}", dest.display()))
+    })?;
+    let mut zip = zip::ZipWriter::new(file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+    add_dir_to_zip(&mut zip, vault, vault, options)?;
+    zip.finish()
+        .map_err(|e| VaultError::Message(format!("Zip finish failed: {e}")))?;
+    Ok(dest.display().to_string())
 }

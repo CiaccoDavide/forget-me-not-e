@@ -1,6 +1,7 @@
 use crate::state::AppState;
 use crate::vault::{
-    self, MediaEntry, NoteEntry, VaultError, VaultSettings, MEDIA_DIR, META_DIR,
+    self, MediaEntry, NoteEntry, TrashItem, VaultError, VaultSettings, MEDIA_DIR,
+    META_DIR,
 };
 use base64::Engine;
 use std::path::PathBuf;
@@ -107,9 +108,45 @@ pub fn create_note(path: String, state: State<'_, AppState>) -> Result<NoteEntry
 }
 
 #[tauri::command]
+pub fn list_folders(state: State<'_, AppState>) -> Result<Vec<String>, VaultError> {
+    let vault = require_vault(&state)?;
+    vault::list_folders(&vault)
+}
+
+#[tauri::command]
+pub fn create_folder(path: String, state: State<'_, AppState>) -> Result<String, VaultError> {
+    let vault = require_vault(&state)?;
+    vault::create_folder(&vault, &path)
+}
+
+#[tauri::command]
 pub fn delete_note(path: String, state: State<'_, AppState>) -> Result<(), VaultError> {
     let vault = require_vault(&state)?;
     vault::delete_note(&vault, &path)
+}
+
+#[tauri::command]
+pub fn list_trash(state: State<'_, AppState>) -> Result<Vec<TrashItem>, VaultError> {
+    let vault = require_vault(&state)?;
+    vault::list_trash(&vault)
+}
+
+#[tauri::command]
+pub fn restore_note(id: String, state: State<'_, AppState>) -> Result<NoteEntry, VaultError> {
+    let vault = require_vault(&state)?;
+    vault::restore_note(&vault, &id)
+}
+
+#[tauri::command]
+pub fn purge_trash_note(id: String, state: State<'_, AppState>) -> Result<(), VaultError> {
+    let vault = require_vault(&state)?;
+    vault::purge_trash_note(&vault, &id)
+}
+
+#[tauri::command]
+pub fn empty_trash(state: State<'_, AppState>) -> Result<(), VaultError> {
+    let vault = require_vault(&state)?;
+    vault::empty_trash(&vault)
 }
 
 #[tauri::command]
@@ -120,6 +157,16 @@ pub fn rename_note(
 ) -> Result<NoteEntry, VaultError> {
     let vault = require_vault(&state)?;
     vault::rename_note(&vault, &from, &to)
+}
+
+#[tauri::command]
+pub fn duplicate_note(
+    from: String,
+    to: String,
+    state: State<'_, AppState>,
+) -> Result<NoteEntry, VaultError> {
+    let vault = require_vault(&state)?;
+    vault::duplicate_note(&vault, &from, &to)
 }
 
 #[tauri::command]
@@ -154,6 +201,24 @@ pub fn import_media_path(
 pub fn delete_media(path: String, state: State<'_, AppState>) -> Result<(), VaultError> {
     let vault = require_vault(&state)?;
     vault::delete_media(&vault, &path)
+}
+
+#[tauri::command]
+pub fn export_vault_zip(dest: String, state: State<'_, AppState>) -> Result<String, VaultError> {
+    let vault = require_vault(&state)?;
+    vault::export_vault_zip(&vault, PathBuf::from(dest).as_path())
+}
+
+#[tauri::command]
+pub fn write_text_file(path: String, contents: String) -> Result<(), VaultError> {
+    let dest = PathBuf::from(&path);
+    if let Some(parent) = dest.parent() {
+        if !parent.as_os_str().is_empty() {
+            std::fs::create_dir_all(parent)?;
+        }
+    }
+    std::fs::write(dest, contents)?;
+    Ok(())
 }
 
 #[tauri::command]
@@ -193,31 +258,22 @@ pub fn write_settings(
 
 #[tauri::command]
 pub fn get_last_vault() -> Option<String> {
-    last_vault_store_path()
-        .and_then(|p| std::fs::read_to_string(p).ok())
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty() && PathBuf::from(s).is_dir())
+    crate::github::get_recent_vaults()
+        .ok()
+        .and_then(|list| list.into_iter().next())
 }
 
 #[tauri::command]
 pub fn set_last_vault(path: String) -> Result<(), VaultError> {
-    let store = last_vault_store_path()
-        .ok_or_else(|| VaultError::Message("Cannot resolve app data dir".into()))?;
-    if let Some(parent) = store.parent() {
-        std::fs::create_dir_all(parent)?;
-    }
-    std::fs::write(store, path)?;
-    Ok(())
+    crate::github::touch_recent_vault(&path).map_err(VaultError::Message)
 }
 
-fn last_vault_store_path() -> Option<PathBuf> {
-    dirs_next_path().map(|d| d.join("last-vault.txt"))
+#[tauri::command]
+pub fn get_recent_vaults() -> Result<Vec<String>, VaultError> {
+    crate::github::get_recent_vaults().map_err(VaultError::Message)
 }
 
-fn dirs_next_path() -> Option<PathBuf> {
-    // Prefer platform app data without adding another crate: use home/.takemenote-app
-    std::env::var_os("HOME")
-        .or_else(|| std::env::var_os("USERPROFILE"))
-        .map(PathBuf::from)
-        .map(|h| h.join(".takemenote-app"))
+#[tauri::command]
+pub fn remove_recent_vault(path: String) -> Result<(), VaultError> {
+    crate::github::remove_recent_vault(&path).map_err(VaultError::Message)
 }

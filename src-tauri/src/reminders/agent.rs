@@ -1,0 +1,110 @@
+use super::parse::{notify_key, parse_due_tasks, DueUrgency};
+use crate::github::{app_data_dir, get_recent_vaults};
+use crate::vault;
+use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
+use std::fs;
+use std::path::Path;
+use std::process::Command;
+
+#[derive(Debug, Default, Serialize, Deserialize)]
+struct DedupeState {
+    keys: Vec<String>,
+}
+
+fn dedupe_path() -> Result<std::path::PathBuf, String> {
+    Ok(app_data_dir()?.join("reminder-dedupe.json"))
+}
+
+fn load_dedupe() -> HashSet<String> {
+    let Ok(path) = dedupe_path() else {
+        return HashSet::new();
+    };
+    let Ok(raw) = fs::read_to_string(path) else {
+        return HashSet::new();
+    };
+    serde_json::from_str::<DedupeState>(&raw)
+        .map(|s| s.keys.into_iter().collect())
+        .unwrap_or_default()
+}
+
+fn save_dedupe(keys: &HashSet<String>) {
+    let Ok(path) = dedupe_path() else {
+        return;
+    };
+    let mut list: Vec<String> = keys.iter().cloned().collect();
+    list.sort();
+    if list.len() > 500 {
+        let skip = list.len() - 500;
+        list = list.into_iter().skip(skip).collect();
+    }
+    let state = DedupeState { keys: list };
+    if let Ok(raw) = serde_json::to_string_pretty(&state) {
+        let _ = fs::write(path, raw);
+    }
+}
+
+fn escape_applescript(s: &str) -> String {
+    s.replace('\\', "\\\\").replace('"', "\\\"")
+}
+
+fn send_notification(title: &str, body: &str) {
+    let script = format!(
+        "display notification \"{}\" with title \"{}\"",
+        escape_applescript(body),
+        escape_applescript(title)
+    );
+    let _ = Command::new("osascript").arg("-e").arg(script).status();
+}
+
+/// Headless scan of recent vaults; send OS notifications for overdue / due-soon tasks.
+pub fn run() {
+    let vaults = get_recent_vaults().unwrap_or_default();
+    if vaults.is_empty() {
+        return;
+    }
+
+    let mut dedupe = load_dedupe();
+    let mut changed = false;
+
+    for vault_path in vaults {
+        let vault = Path::new(&vault_path);
+        if !vault.is_dir() {
+            continue;
+        }
+        let notes = match vault::list_notes(vault) {
+            Ok(n) => n,
+            Err(_) => continue,
+        };
+        for note in notes {
+            let markdown = match vault::read_note(vault, &note.path) {
+                Ok(t) => t,
+                Err(_) => continue,
+            };
+            for task in parse_due_tasks(&markdown, &note.path) {
+                let key = notify_key(&task);
+                if dedupe.contains(&key) {
+                    continue;
+                }
+                let title = match task.urgency {
+                    DueUrgency::Overdue => "Overdue task",
+                    DueUrgency::Soon => "Task due soon",
+                    DueUrgency::Later => continue,
+                };
+                let label = if task.label.is_empty() {
+                    "Untitled task"
+                } else {
+                    task.label.as_str()
+                };
+                let body = format!("{label} · {} ({})", task.due_iso, task.note_path);
+                send_notification(title, &body);
+                dedupe.insert(key);
+                changed = true;
+            }
+        }
+    }
+
+    if changed {
+        save_dedupe(&dedupe);
+    }
+}

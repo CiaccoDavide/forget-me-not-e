@@ -130,7 +130,40 @@ pub fn git_info(vault: &Path) -> GitInfo {
     }
 }
 
-pub fn sync_vault<F>(vault: &Path, token: &str, mut progress: F) -> Result<String, String>
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SyncOutcome {
+    pub message: String,
+    pub pulled: bool,
+    pub pull_skipped: bool,
+    pub committed: bool,
+    pub pushed: bool,
+}
+
+fn format_sync_summary(pulled: bool, pull_skipped: bool, committed: bool, pushed: bool) -> String {
+    let pull = if pulled {
+        "pulled"
+    } else if pull_skipped {
+        "pull skipped"
+    } else {
+        "pull noted"
+    };
+    let commit = if committed {
+        "committed"
+    } else {
+        "nothing to commit"
+    };
+    let push = if pushed { "pushed" } else { "not pushed" };
+    if !committed && pulled && pushed {
+        format!("Clean — {pull} · {commit} · {push}")
+    } else if !committed && !pulled && pull_skipped && pushed {
+        format!("Clean — {pull} · {commit} · {push}")
+    } else {
+        format!("{pull} · {commit} · {push}")
+    }
+}
+
+pub fn sync_vault<F>(vault: &Path, token: &str, mut progress: F) -> Result<SyncOutcome, String>
 where
     F: FnMut(&str),
 {
@@ -143,13 +176,19 @@ where
     let branch = current_branch(vault).unwrap_or_else(|| "main".into());
     progress("Pulling…");
 
+    let mut pulled = false;
+    let mut pull_skipped = false;
+
     // Pull may fail if remote empty — that's OK for first push
     match run_git(
         vault,
         &["pull", "--rebase", "--autostash", "origin", &branch],
         Some(token),
     ) {
-        Ok(_) => progress("Pull complete"),
+        Ok(_) => {
+            pulled = true;
+            progress("Pull complete");
+        }
         Err(err) => {
             let lower = err.to_lowercase();
             if lower.contains("couldn't find remote ref")
@@ -159,10 +198,11 @@ where
                 || lower.contains("few commits")
                 || lower.contains("couldn't find remote")
             {
+                pull_skipped = true;
                 progress("Remote empty or new — skipping pull");
             } else if lower.contains("conflict") || lower.contains("unmerged") {
                 return Err(format!(
-                    "Pull conflict. Resolve manually in the vault folder, then sync again.\n{err}"
+                    "SYNC_CONFLICT: Pull could not rebase onto origin/{branch}.\n{err}"
                 ));
             } else {
                 // Still try to continue for first-push cases
@@ -174,10 +214,12 @@ where
     progress("Staging…");
     run_git(vault, &["add", "-A"], None)?;
 
+    let mut committed = false;
     if is_dirty(vault) {
         let msg = format!("take-me-note: sync {}", Local::now().format("%Y-%m-%d %H:%M"));
         progress("Committing…");
         run_git(vault, &["commit", "-m", &msg], None)?;
+        committed = true;
     } else {
         progress("Nothing to commit");
     }
@@ -188,12 +230,15 @@ where
         &["push", "-u", "origin", &branch],
         Some(token),
     ) {
-        Ok(out) => {
+        Ok(_) => {
             progress("Push complete");
-            Ok(if out.is_empty() {
-                "Synced".into()
-            } else {
-                out
+            let message = format_sync_summary(pulled, pull_skipped, committed, true);
+            Ok(SyncOutcome {
+                message,
+                pulled,
+                pull_skipped,
+                committed,
+                pushed: true,
             })
         }
         Err(err) => Err(format!("Push failed: {err}")),

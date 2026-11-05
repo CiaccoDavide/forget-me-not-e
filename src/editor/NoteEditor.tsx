@@ -1,47 +1,167 @@
+import { indentUnit } from "@codemirror/language";
 import { markdown } from "@codemirror/lang-markdown";
+import {
+  highlightSelectionMatches,
+  search,
+  searchKeymap,
+} from "@codemirror/search";
+import { EditorState } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import CodeMirror from "@uiw/react-codemirror";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { scriptStub, type ScriptKind } from "../scripts";
-import { toggleTaskAt, toggleTaskAtCursorLine } from "../tasks/parse";
+import {
+  setDueOnLine,
+  TASK_LINE_RE,
+  toggleTaskAt,
+  toggleTaskAtCursorLine,
+} from "../tasks/parse";
 import { localVault } from "../vault/api";
+import type { EditorViewMode } from "../vault/types";
+import { exportNoteAsHtml, printNoteAsPdf } from "./exportNote";
+import { applyMarkdownFormat, type FormatKind } from "./formatMarkdown";
+import { HeadingOutline } from "./HeadingOutline";
 import { MarkdownPreview } from "./MarkdownPreview";
 import { MetaBar } from "./MetaBar";
+import { parseHeadings } from "./parseHeadings";
 
 type Props = {
   notePath: string;
   noteName: string;
   content: string;
+  notes: { path: string; name: string }[];
+  viewMode: EditorViewMode;
+  onViewModeChange: (mode: EditorViewMode) => void;
   onContentChange: (value: string) => void;
   onSaved: () => void;
   onRename: () => void;
+  onDuplicate: () => void;
+  onReveal: () => void;
+  revealLabel: string;
   onDelete: () => void;
+  onOpenNote: (path: string) => void;
+  onError?: (message: string) => void;
   dirty: boolean;
   saving: boolean;
+  fontSize?: number;
+  tabWidth?: number;
   /** 0-based line to reveal once after open from search. */
   revealLine?: number | null;
   onRevealLineDone?: () => void;
 };
 
-type ViewMode = "edit" | "split" | "preview";
-
 export function NoteEditor({
   notePath,
   noteName,
   content,
+  notes,
+  viewMode,
+  onViewModeChange,
   onContentChange,
   onSaved,
   onRename,
+  onDuplicate,
+  onReveal,
+  revealLabel,
   onDelete,
+  onOpenNote,
+  onError,
   dirty,
   saving,
+  fontSize = 13.5,
+  tabWidth = 2,
   revealLine = null,
   onRevealLineDone,
 }: Props) {
-  const [mode, setMode] = useState<ViewMode>("split");
+  const mode = viewMode;
   const viewRef = useRef<EditorView | null>(null);
+  const previewPaneRef = useRef<HTMLDivElement | null>(null);
+  const dueInputRef = useRef<HTMLInputElement | null>(null);
+  const [editorEpoch, setEditorEpoch] = useState(0);
+  const [outlineOpen, setOutlineOpen] = useState(false);
+  const [exportBusy, setExportBusy] = useState(false);
   const contentRef = useRef(content);
   contentRef.current = content;
+  const onContentChangeRef = useRef(onContentChange);
+  onContentChangeRef.current = onContentChange;
+
+  const headings = useMemo(() => parseHeadings(content), [content]);
+
+  const jumpToHeading = useCallback((line: number) => {
+    const totalLines = Math.max(1, contentRef.current.split("\n").length);
+    const ratio = Math.min(1, Math.max(0, line / Math.max(1, totalLines - 1)));
+
+    const view = viewRef.current;
+    if (view) {
+      const doc = view.state.doc;
+      const lineNo = Math.min(line + 1, doc.lines);
+      const docLine = doc.line(lineNo);
+      view.dispatch({
+        selection: { anchor: docLine.from },
+        effects: EditorView.scrollIntoView(docLine.from, { y: "center" }),
+      });
+      view.focus();
+    }
+
+    const preview = previewPaneRef.current;
+    if (preview) {
+      const max = preview.scrollHeight - preview.clientHeight;
+      preview.scrollTop = Math.max(0, max) * ratio;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (mode !== "split") return;
+
+    const preview = previewPaneRef.current;
+    const view = viewRef.current;
+    if (!preview || !view) return;
+
+    const editorScroll = view.scrollDOM;
+    let syncingFrom: "editor" | "preview" | null = null;
+    let raf = 0;
+
+    const ratioOf = (el: HTMLElement) => {
+      const max = el.scrollHeight - el.clientHeight;
+      if (max <= 0) return 0;
+      return el.scrollTop / max;
+    };
+
+    const applyRatio = (el: HTMLElement, ratio: number) => {
+      const max = el.scrollHeight - el.clientHeight;
+      el.scrollTop = Math.max(0, max) * ratio;
+    };
+
+    const clearSync = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        syncingFrom = null;
+        raf = 0;
+      });
+    };
+
+    const onEditorScroll = () => {
+      if (syncingFrom === "preview") return;
+      syncingFrom = "editor";
+      applyRatio(preview, ratioOf(editorScroll));
+      clearSync();
+    };
+
+    const onPreviewScroll = () => {
+      if (syncingFrom === "editor") return;
+      syncingFrom = "preview";
+      applyRatio(editorScroll, ratioOf(preview));
+      clearSync();
+    };
+
+    editorScroll.addEventListener("scroll", onEditorScroll, { passive: true });
+    preview.addEventListener("scroll", onPreviewScroll, { passive: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      editorScroll.removeEventListener("scroll", onEditorScroll);
+      preview.removeEventListener("scroll", onPreviewScroll);
+    };
+  }, [mode, editorEpoch]);
 
   useEffect(() => {
     if (revealLine == null || revealLine < 0) return;
@@ -65,11 +185,55 @@ export function NoteEditor({
     [onContentChange],
   );
 
+  const applyDueDate = useCallback((iso: string | null) => {
+    const view = viewRef.current;
+    if (!view) return;
+    const line = view.state.doc.lineAt(view.state.selection.main.head);
+    const lineIndex = line.number - 1;
+    if (!TASK_LINE_RE.test(line.text)) return;
+    const next = setDueOnLine(view.state.doc.toString(), lineIndex, iso);
+    if (next === view.state.doc.toString()) return;
+    view.dispatch({
+      changes: { from: 0, to: view.state.doc.length, insert: next },
+    });
+    onContentChangeRef.current(next);
+    view.focus();
+  }, []);
+
+  const applyFormat = useCallback((kind: FormatKind) => {
+    const view = viewRef.current;
+    if (!view) return false;
+    const { from, to } = view.state.selection.main;
+    const result = applyMarkdownFormat(kind, {
+      text: view.state.doc.toString(),
+      from,
+      to,
+    });
+    view.dispatch({
+      changes: { from: 0, to: view.state.doc.length, insert: result.text },
+      selection: {
+        anchor: result.selection.from,
+        head: result.selection.to,
+      },
+    });
+    onContentChangeRef.current(result.text);
+    view.focus();
+    return true;
+  }, []);
+
+  const applyFormatRef = useRef(applyFormat);
+  applyFormatRef.current = applyFormat;
+
   const extensions = useMemo(
     () => [
       markdown(),
       EditorView.lineWrapping,
+      EditorState.tabSize.of(tabWidth),
+      indentUnit.of(" ".repeat(Math.max(1, tabWidth))),
+      search(),
+      highlightSelectionMatches(),
       keymap.of([
+        ...searchKeymap,
         {
           key: "Mod-Enter",
           run: (view) => {
@@ -79,22 +243,63 @@ export function NoteEditor({
               line.number - 1,
             );
             if (next === view.state.doc.toString()) return false;
-            onContentChange(next);
+            onContentChangeRef.current(next);
             return true;
           },
         },
+        {
+          key: "Mod-b",
+          run: () => applyFormatRef.current("bold"),
+        },
+        {
+          key: "Mod-i",
+          run: () => applyFormatRef.current("italic"),
+        },
+        {
+          key: "Mod-k",
+          run: () => applyFormatRef.current("link"),
+        },
+        {
+          key: "Mod-Shift-8",
+          run: () => applyFormatRef.current("list"),
+        },
       ]),
       EditorView.theme({
-        "&": { backgroundColor: "transparent" },
+        "&": {
+          backgroundColor: "transparent",
+          fontSize: `${fontSize}px`,
+        },
         ".cm-content": { padding: "1.1rem 1.25rem" },
-        "&.cm-focused .cm-cursor": { borderLeftColor: "#8eb4d8" },
+        "&.cm-focused .cm-cursor": { borderLeftColor: "var(--accent)" },
         ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": {
-          background: "rgba(142, 180, 216, 0.22) !important",
+          background: "var(--accent-soft) !important",
         },
       }),
     ],
-    [onContentChange],
+    [fontSize, tabWidth],
   );
+
+  const runExportHtml = async () => {
+    setExportBusy(true);
+    try {
+      await exportNoteAsHtml(noteName, contentRef.current);
+    } catch (err) {
+      onError?.(err instanceof Error ? err.message : String(err));
+    } finally {
+      setExportBusy(false);
+    }
+  };
+
+  const runPrintPdf = async () => {
+    setExportBusy(true);
+    try {
+      await printNoteAsPdf(noteName, contentRef.current);
+    } catch (err) {
+      onError?.(err instanceof Error ? err.message : String(err));
+    } finally {
+      setExportBusy(false);
+    }
+  };
 
   const insertSnippet = useCallback(
     (snippet: string) => {
@@ -162,6 +367,7 @@ export function NoteEditor({
 
   const status = saving ? "Saving…" : dirty ? "Unsaved" : "Saved";
   const statusClass = saving || dirty ? "dirty" : "saved";
+  const formatDisabled = mode === "preview";
 
   return (
     <div
@@ -179,25 +385,93 @@ export function NoteEditor({
             <button
               type="button"
               className={mode === "edit" ? "active" : ""}
-              onClick={() => setMode("edit")}
+              onClick={() => onViewModeChange("edit")}
             >
               Edit
             </button>
             <button
               type="button"
               className={mode === "split" ? "active" : ""}
-              onClick={() => setMode("split")}
+              onClick={() => onViewModeChange("split")}
             >
               Split
             </button>
             <button
               type="button"
               className={mode === "preview" ? "active" : ""}
-              onClick={() => setMode("preview")}
+              onClick={() => onViewModeChange("preview")}
             >
               Preview
             </button>
           </div>
+          <div className="format-toolbar">
+            <button
+              type="button"
+              className="btn btn-ghost btn-format"
+              title="Bold (⌘B)"
+              disabled={formatDisabled}
+              onClick={() => applyFormat("bold")}
+            >
+              <strong>B</strong>
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-format"
+              title="Italic (⌘I)"
+              disabled={formatDisabled}
+              onClick={() => applyFormat("italic")}
+            >
+              <em>I</em>
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-format"
+              title="Link (⌘K in editor)"
+              disabled={formatDisabled}
+              onClick={() => applyFormat("link")}
+            >
+              Link
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-format"
+              title="Bullet list (⌘⇧8)"
+              disabled={formatDisabled}
+              onClick={() => applyFormat("list")}
+            >
+              List
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-format"
+              title="Set @due on current checklist line"
+              disabled={formatDisabled}
+              onClick={() => dueInputRef.current?.showPicker?.() ?? dueInputRef.current?.click()}
+            >
+              Due
+            </button>
+            <input
+              ref={dueInputRef}
+              type="date"
+              className="due-date-input"
+              tabIndex={-1}
+              aria-hidden
+              onChange={(e) => {
+                const v = e.target.value;
+                if (v) applyDueDate(v);
+                e.target.value = "";
+              }}
+            />
+          </div>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            title="Toggle heading outline"
+            aria-pressed={outlineOpen}
+            onClick={() => setOutlineOpen((open) => !open)}
+          >
+            Outline
+          </button>
           <button
             type="button"
             className="btn btn-ghost"
@@ -217,6 +491,30 @@ export function NoteEditor({
           <button type="button" className="btn btn-ghost" onClick={onRename}>
             Rename
           </button>
+          <button type="button" className="btn btn-ghost" onClick={onDuplicate}>
+            Duplicate
+          </button>
+          <button type="button" className="btn btn-ghost" onClick={onReveal}>
+            {revealLabel}
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            disabled={exportBusy}
+            title="Export note as HTML"
+            onClick={() => void runExportHtml()}
+          >
+            HTML
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            disabled={exportBusy}
+            title="Print / save as PDF"
+            onClick={() => void runPrintPdf()}
+          >
+            PDF
+          </button>
           <button
             type="button"
             className="btn btn-ghost btn-danger"
@@ -232,30 +530,41 @@ export function NoteEditor({
 
       <MetaBar content={content} onContentChange={onContentChange} />
 
-      <div className={`editor-body ${mode === "split" ? "split" : ""}`}>
-        {mode !== "preview" && (
-          <div className="editor-source">
-            <CodeMirror
-              value={content}
-              height="100%"
-              theme="none"
-              basicSetup={{
-                lineNumbers: true,
-                foldGutter: false,
-                highlightActiveLine: true,
-              }}
-              extensions={extensions}
-              onChange={onContentChange}
-              onCreateEditor={(view) => {
-                viewRef.current = view;
-              }}
-            />
-          </div>
-        )}
-        {mode !== "edit" && (
-          <div className="editor-preview">
-            <MarkdownPreview markdown={content} onToggleTask={onToggleTask} />
-          </div>
+      <div className="editor-main">
+        <div className={`editor-body ${mode === "split" ? "split" : ""}`}>
+          {mode !== "preview" && (
+            <div className="editor-source">
+              <CodeMirror
+                value={content}
+                height="100%"
+                theme="none"
+                basicSetup={{
+                  lineNumbers: true,
+                  foldGutter: false,
+                  highlightActiveLine: true,
+                }}
+                extensions={extensions}
+                onChange={onContentChange}
+                onCreateEditor={(view) => {
+                  viewRef.current = view;
+                  setEditorEpoch((n) => n + 1);
+                }}
+              />
+            </div>
+          )}
+          {mode !== "edit" && (
+            <div className="editor-preview" ref={previewPaneRef}>
+              <MarkdownPreview
+                markdown={content}
+                notes={notes}
+                onToggleTask={onToggleTask}
+                onOpenNote={onOpenNote}
+              />
+            </div>
+          )}
+        </div>
+        {outlineOpen && (
+          <HeadingOutline headings={headings} onJump={jumpToHeading} />
         )}
       </div>
     </div>
