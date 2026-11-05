@@ -1,0 +1,272 @@
+.audio-capture-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+}
+
+.audio-capture-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 8, 12, 0.72);
+  backdrop-filter: blur(6px);
+}
+
+.audio-capture-panel {
+  position: relative;
+  z-index: 1;
+  width: min(920px, 100%);
+  max-height: min(92vh, 820px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem 0.9rem;
+  background: var(--panel-solid);
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  box-shadow: var(--shadow);
+}
+
+.audio-capture-panel.hud-frame {
+  position: relative;
+}
+
+.audio-capture-panel.hud-frame::before,
+.audio-capture-panel.hud-frame::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--accent);
+  border-style: solid;
+  pointer-events: none;
+}
+
+.audio-capture-panel.hud-frame::before {
+  top: -1px;
+  left: -1px;
+  border-width: 1px 0 0 1px;
+}
+
+.audio-capture-panel.hud-frame::after {
+  right: -1px;
+  bottom: -1px;
+  border-width: 0 1px 1px 0;
+}
+
+.audio-capture-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.audio-capture-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.audio-capture-title {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.audio-capture-phase {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 0.12rem 0.4rem;
+}
+
+.audio-capture-phase.live {
+  color: var(--danger);
+  border-color: var(--danger);
+  animation: audio-rec-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes audio-rec-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.audio-capture-meta {
+  display: flex;
+  gap: 0.85rem;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.audio-meters {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr auto;
+  gap: 0.65rem;
+  min-height: 180px;
+}
+
+.audio-meter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.22);
+  padding: 0.4rem;
+}
+
+.audio-meter-label {
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.audio-canvas {
+  width: 100%;
+  height: 120px;
+  display: block;
+  background: rgba(8, 10, 14, 0.9);
+}
+
+.audio-spec {
+  height: 140px;
+}
+
+.audio-level-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 72px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.22);
+  padding: 0.4rem;
+}
+
+.audio-level-bars {
+  display: flex;
+  gap: 0.35rem;
+  flex: 1;
+  min-height: 120px;
+  align-items: stretch;
+}
+
+.audio-level-track {
+  flex: 1;
+  position: relative;
+  background: rgba(142, 180, 216, 0.08);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: flex-end;
+}
+
+.audio-level-fill {
+  width: 100%;
+  transition: height 40ms linear;
+}
+
+.audio-level-fill.peak {
+  background: var(--danger);
+  opacity: 0.85;
+}
+
+.audio-level-fill.rms {
+  background: var(--accent);
+  opacity: 0.9;
+}
+
+.audio-level-readouts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.65rem;
+  color: var(--text-dim);
+}
+
+.audio-level-readouts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+}
+
+.audio-capture-transcript {
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.18);
+  padding: 0.45rem 0.55rem;
+  min-height: 4.5rem;
+  max-height: 9rem;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.audio-transcript-body {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+
+.audio-capture-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.audio-live-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  cursor: pointer;
+  user-select: none;
+}
+
+.audio-capture-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.audio-stop-btn {
+  min-width: 5.5rem;
+}
+
+@media (max-width: 720px) {
+  .audio-meters {
+    grid-template-columns: 1fr;
+  }
+
+  .audio-level-rail {
+    width: 100%;
+  }
+
+  .audio-level-bars {
+    min-height: 64px;
+    flex-direction: row;
+  }
+
+  .audio-level-track {
+    min-height: 48px;
+  }
+}

@@ -1,7 +1,13 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
-import { ArrowLeft, Plus, Trash2, Upload } from "lucide-react";
+import { ArrowLeft, Mic, Plus, Trash2, Type, Upload } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  AudioCaptureOverlay,
+  ensureWhisperModel,
+  isTranscribableAudioPath,
+  transcribeMediaPath,
+} from "../audio";
 import { IconBtn } from "../ui/IconBtn";
 import { useDialog } from "../ui/useDialog";
 import {
@@ -14,6 +20,7 @@ import type { MediaEntry } from "../vault/types";
 import {
   appendImageMarkdown,
   formatBytes,
+  isAudioMediaPath,
   isImageMediaPath,
   mediaUsageCounts,
 } from "./usage";
@@ -30,10 +37,12 @@ type Props = {
 function MediaThumb({
   item,
   thumb,
+  audioSrc,
   onVisible,
 }: {
   item: MediaEntry;
   thumb?: string;
+  audioSrc?: string;
   onVisible: (path: string) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -44,7 +53,10 @@ function MediaThumb({
   }, [item.path]);
 
   useEffect(() => {
-    if (!isImageMediaPath(item.path) || thumb || asked.current) return;
+    const needsSrc =
+      (isImageMediaPath(item.path) && !thumb) ||
+      (isAudioMediaPath(item.path) && !audioSrc);
+    if (!needsSrc || asked.current) return;
     const el = ref.current;
     if (!el) return;
     const obs = new IntersectionObserver(
@@ -59,12 +71,14 @@ function MediaThumb({
     );
     obs.observe(el);
     return () => obs.disconnect();
-  }, [item.path, thumb, onVisible]);
+  }, [item.path, thumb, audioSrc, onVisible]);
 
   return (
     <div className="media-thumb" ref={ref}>
       {thumb ? (
         <img src={thumb} alt={item.name} loading="lazy" />
+      ) : audioSrc ? (
+        <audio className="media-audio-preview" controls preload="metadata" src={audioSrc} />
       ) : (
         <div className="media-thumb-fallback muted">
           {isImageMediaPath(item.path)
@@ -87,15 +101,19 @@ export function MediaLibrary({
   const { confirm, dialog } = useDialog();
   const [items, setItems] = useState<MediaEntry[]>([]);
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const [audioSrcs, setAudioSrcs] = useState<Record<string, string>>({});
   const [usage, setUsage] = useState<Map<string, number>>(new Map());
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
+  const [txBusyPath, setTxBusyPath] = useState<string | null>(null);
+  const [recordOpen, setRecordOpen] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
       const list = await listMedia();
       setItems(list);
       setThumbs({});
+      setAudioSrcs({});
       setUsage(await mediaUsageCounts(list));
     } catch (err) {
       onError(err instanceof Error ? err.message : String(err));
@@ -107,10 +125,13 @@ export function MediaLibrary({
   }, [refresh, refreshToken]);
 
   const loadThumb = useCallback(async (path: string) => {
-    if (!isImageMediaPath(path)) return;
     try {
       const src = await mediaSrc(path);
-      setThumbs((prev) => (prev[path] ? prev : { ...prev, [path]: src }));
+      if (isImageMediaPath(path)) {
+        setThumbs((prev) => (prev[path] ? prev : { ...prev, [path]: src }));
+      } else if (isAudioMediaPath(path)) {
+        setAudioSrcs((prev) => (prev[path] ? prev : { ...prev, [path]: src }));
+      }
     } catch {
       // leave missing
     }
@@ -130,8 +151,9 @@ export function MediaLibrary({
     const allowed = files.filter(
       (f) =>
         f.type.startsWith("image/") ||
+        f.type.startsWith("audio/") ||
         f.type === "application/pdf" ||
-        /\.(pdf|txt|md|markdown|rtf|csv|json|zip|mp3|wav|mp4|mov|docx?|xlsx?|pptx?|epub)$/i.test(
+        /\.(pdf|txt|md|markdown|rtf|csv|json|zip|mp3|wav|ogg|flac|m4a|mp4|mov|docx?|xlsx?|pptx?|epub)$/i.test(
           f.name,
         ),
     );
@@ -173,6 +195,9 @@ export function MediaLibrary({
             "zip",
             "mp3",
             "wav",
+            "ogg",
+            "flac",
+            "m4a",
             "mp4",
             "mov",
             "doc",
@@ -207,6 +232,30 @@ export function MediaLibrary({
       return;
     }
     onInsertIntoNote(appendImageMarkdown(noteContent, item.path, item.name));
+  };
+
+  const handleTranscribe = async (item: MediaEntry) => {
+    if (!isTranscribableAudioPath(item.path)) {
+      onError("Use wav, mp3, ogg, or flac for local transcription.");
+      return;
+    }
+    if (!activeNotePath) {
+      onError("Open a note before inserting a transcript.");
+      return;
+    }
+    setTxBusyPath(item.path);
+    try {
+      await ensureWhisperModel();
+      const text = await transcribeMediaPath(item.path);
+      const block = `\n\n[${item.name}](${item.path})\n\n> ${text}\n`;
+      onInsertIntoNote(
+        noteContent.endsWith("\n") ? `${noteContent}${block.trimStart()}` : `${noteContent}${block}`,
+      );
+    } catch (err) {
+      onError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setTxBusyPath(null);
+    }
   };
 
   const handleDelete = async (item: MediaEntry) => {
@@ -254,6 +303,15 @@ export function MediaLibrary({
           />
           <button
             type="button"
+            className="btn btn-ghost"
+            disabled={busy}
+            onClick={() => setRecordOpen(true)}
+          >
+            <Mic size={14} strokeWidth={1.75} aria-hidden />
+            Record
+          </button>
+          <button
+            type="button"
             className="btn btn-primary"
             disabled={busy}
             onClick={() => void handleImport()}
@@ -280,16 +338,26 @@ export function MediaLibrary({
             {items.length === 0 && (
               <>
                 <div className="editor-empty-hint">
-                  Import files or drop them onto the library.
+                  Record an audio note, import files, or drop them here.
                 </div>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={busy}
-                  onClick={() => void handleImport()}
-                >
-                  Import
-                </button>
+                <div className="media-empty-actions">
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    disabled={busy}
+                    onClick={() => setRecordOpen(true)}
+                  >
+                    Record
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={busy}
+                    onClick={() => void handleImport()}
+                  >
+                    Import
+                  </button>
+                </div>
               </>
             )}
           </div>
@@ -298,11 +366,13 @@ export function MediaLibrary({
         <div className="media-grid">
           {filtered.map((item) => {
             const refs = usage.get(item.path) ?? 0;
+            const canTx = isTranscribableAudioPath(item.path);
             return (
               <article key={item.path} className="media-card">
                 <MediaThumb
                   item={item}
                   thumb={thumbs[item.path]}
+                  audioSrc={audioSrcs[item.path]}
                   onVisible={(path) => void loadThumb(path)}
                 />
                 <div className="media-card-body">
@@ -320,6 +390,14 @@ export function MediaLibrary({
                       title="Insert into note"
                       onClick={() => handleInsert(item)}
                     />
+                    {canTx && (
+                      <IconBtn
+                        icon={Type}
+                        title="Transcribe locally into note"
+                        disabled={txBusyPath === item.path}
+                        onClick={() => void handleTranscribe(item)}
+                      />
+                    )}
                     <IconBtn
                       icon={Trash2}
                       title="Delete media"
@@ -333,6 +411,25 @@ export function MediaLibrary({
           })}
         </div>
       )}
+
+      <AudioCaptureOverlay
+        open={recordOpen}
+        onClose={() => setRecordOpen(false)}
+        onInsert={(md) => {
+          if (!activeNotePath) {
+            onError("Open a note before inserting an audio note.");
+            setRecordOpen(false);
+            return;
+          }
+          const next = noteContent.endsWith("\n")
+            ? `${noteContent}${md}`
+            : `${noteContent}\n\n${md}`;
+          onInsertIntoNote(next);
+          setRecordOpen(false);
+        }}
+        onError={onError}
+        onSavedMedia={() => void refresh()}
+      />
       {dialog}
     </div>
   );

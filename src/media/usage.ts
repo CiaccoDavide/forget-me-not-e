@@ -31,9 +31,14 @@ export function formatBytes(bytes: number): string {
 }
 
 const IMAGE_EXT_RE = /\.(png|jpe?g|gif|webp|svg|bmp)$/i;
+const AUDIO_EXT_RE = /\.(wav|mp3|ogg|flac|m4a)$/i;
 
 export function isImageMediaPath(path: string): boolean {
   return IMAGE_EXT_RE.test(path);
+}
+
+export function isAudioMediaPath(path: string): boolean {
+  return AUDIO_EXT_RE.test(path);
 }
 
 export function appendImageMarkdown(

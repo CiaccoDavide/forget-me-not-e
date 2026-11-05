@@ -299,16 +299,33 @@ fn clean_transcript(raw: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+fn prepare_model(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+    let _ = resolve_sidecar(app)?;
+    let model = model_path()?;
+    if !model_ready(&model) {
+        return Err("Whisper model not installed — call ensure_whisper_model first".into());
+    }
+    Ok(model)
+}
+
+fn is_whisper_audio_ext(path: &Path) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .map(|e| {
+            matches!(
+                e.to_ascii_lowercase().as_str(),
+                "wav" | "mp3" | "ogg" | "flac"
+            )
+        })
+        .unwrap_or(false)
+}
+
 #[tauri::command]
 pub fn transcribe_dictation(
     app: tauri::AppHandle,
     wav_base64: String,
 ) -> Result<String, String> {
-    let _ = resolve_sidecar(&app)?;
-    let model = model_path()?;
-    if !model_ready(&model) {
-        return Err("Whisper model not installed — call ensure_whisper_model first".into());
-    }
+    let model = prepare_model(&app)?;
 
     use base64::Engine;
     let bytes = base64::engine::general_purpose::STANDARD
@@ -326,6 +343,44 @@ pub fn transcribe_dictation(
     let _ = fs::remove_file(&wav_path);
 
     let raw = result?;
+    let text = clean_transcript(&raw);
+    if text.is_empty() {
+        return Err("No speech detected".into());
+    }
+    Ok(text)
+}
+
+/// Transcribe an existing vault media file (wav/mp3/ogg/flac only). Local sidecar only.
+#[tauri::command]
+pub fn transcribe_media_path(
+    app: tauri::AppHandle,
+    relative: String,
+    state: tauri::State<'_, crate::state::AppState>,
+) -> Result<String, String> {
+    let model = prepare_model(&app)?;
+    let vault = state
+        .vault_path
+        .lock()
+        .clone()
+        .ok_or_else(|| "No vault open".to_string())?;
+
+    let cleaned = relative.trim_start_matches("./").replace('\\', "/");
+    if !cleaned.starts_with("media/") {
+        return Err("Can only transcribe files under media/".into());
+    }
+
+    let full = crate::vault::resolve_vault_file(&vault, &cleaned)
+        .map_err(|e| e.to_string())?;
+    if !full.is_file() {
+        return Err(format!("Media not found: {cleaned}"));
+    }
+    if !is_whisper_audio_ext(&full) {
+        return Err(
+            "Unsupported audio type — use wav, mp3, ogg, or flac for local transcription".into(),
+        );
+    }
+
+    let raw = run_whisper(&app, &model, &full)?;
     let text = clean_transcript(&raw);
     if text.is_empty() {
         return Err("No speech detected".into());

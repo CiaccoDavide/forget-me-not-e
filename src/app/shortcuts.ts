@@ -11,6 +11,11 @@ export const APP_SHORTCUTS: ShortcutEntry[] = [
   {
     keys: "Mic",
     action:
+      "Audio note (Insert → Audio note… / Library → Record): local capture + optional live Whisper",
+  },
+  {
+    keys: "Mic",
+    action:
       "Dictate (on-device): Insert → Dictate (on-device)… — local Whisper; first use downloads ~142 MB model",
   },
   {

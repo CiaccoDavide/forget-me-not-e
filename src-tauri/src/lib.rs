@@ -36,6 +36,7 @@ pub fn run() {
             dictation::whisper_status,
             dictation::ensure_whisper_model,
             dictation::transcribe_dictation,
+            dictation::transcribe_media_path,
             commands::get_vault_path,
             commands::open_vault,
             commands::create_vault,

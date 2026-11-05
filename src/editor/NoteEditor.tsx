@@ -26,8 +26,10 @@ import {
   osDictationHint,
   startOsDictation,
 } from "../app/platform";
+import { AudioCaptureOverlay } from "../audio";
 import { useDictation } from "../dictation";
 import { backlinksFor } from "../meta/backlinks";
+import { isImageMediaPath } from "../media/usage";
 import type { IndexedNote } from "../meta/types";
 import { scriptStub, type ScriptKind } from "../scripts";
 import { setEventOnLine } from "../events/parse";
@@ -78,6 +80,8 @@ type Props = {
   onRevealLineDone?: () => void;
   /** Open Focus panel with a countdown linked to this note. */
   onStartFocus?: (minutes: number) => void;
+  /** Bump media library after an audio note is saved. */
+  onMediaSaved?: () => void;
 };
 
 export function NoteEditor({
@@ -104,10 +108,12 @@ export function NoteEditor({
   revealLine = null,
   onRevealLineDone,
   onStartFocus,
+  onMediaSaved,
 }: Props) {
   const mode = viewMode;
   const { prompt, dialog } = useDialog();
   const viewRef = useRef<EditorView | null>(null);
+  const [audioCaptureOpen, setAudioCaptureOpen] = useState(false);
   const previewPaneRef = useRef<HTMLDivElement | null>(null);
   const dueInputRef = useRef<HTMLInputElement | null>(null);
   const dueTimeRef = useRef<HTMLInputElement | null>(null);
@@ -494,15 +500,18 @@ export function NoteEditor({
     [insertSnippet],
   );
 
-  const insertImageMarkdown = useCallback(
+  const insertMediaFile = useCallback(
     async (file: File) => {
       const buffer = new Uint8Array(await file.arrayBuffer());
       const relative = await localVault.importMedia(buffer, file.name);
-      const snippet = `![${file.name}](${relative})`;
+      const snippet = isImageMediaPath(relative)
+        ? `![${file.name}](${relative})`
+        : `[${file.name}](${relative})`;
       insertSnippet(snippet.endsWith("\n") ? snippet : `${snippet}\n`);
       onSaved();
+      onMediaSaved?.();
     },
-    [insertSnippet, onSaved],
+    [insertSnippet, onMediaSaved, onSaved],
   );
 
   useEffect(() => {
@@ -515,22 +524,25 @@ export function NoteEditor({
           const file = item.getAsFile();
           if (!file) continue;
           event.preventDefault();
-          void insertImageMarkdown(file);
+          void insertMediaFile(file);
           break;
         }
       }
     };
     window.addEventListener("paste", onPaste);
     return () => window.removeEventListener("paste", onPaste);
-  }, [insertImageMarkdown]);
+  }, [insertMediaFile]);
 
   const onDrop = async (event: React.DragEvent) => {
     event.preventDefault();
-    const files = Array.from(event.dataTransfer.files).filter((f) =>
-      f.type.startsWith("image/"),
+    const files = Array.from(event.dataTransfer.files).filter(
+      (f) =>
+        f.type.startsWith("image/") ||
+        f.type.startsWith("audio/") ||
+        /\.(wav|mp3|ogg|flac|m4a)$/i.test(f.name),
     );
     for (const file of files) {
-      await insertImageMarkdown(file);
+      await insertMediaFile(file);
     }
   };
 
@@ -735,6 +747,11 @@ export function NoteEditor({
                 onSelect: () => insertScript("tmn-three"),
               },
               {
+                id: "audio-note",
+                label: "Audio note…",
+                onSelect: () => setAudioCaptureOpen(true),
+              },
+              {
                 id: "dictate-local",
                 label: dictateRecording
                   ? "Stop on-device dictate…"
@@ -875,6 +892,16 @@ export function NoteEditor({
           </div>
         )}
       </div>
+      <AudioCaptureOverlay
+        open={audioCaptureOpen}
+        onClose={() => setAudioCaptureOpen(false)}
+        onInsert={(md) => {
+          insertSnippet(md.endsWith("\n") ? md : `${md}\n`);
+          onSaved();
+        }}
+        onError={onError}
+        onSavedMedia={onMediaSaved}
+      />
       {dialog}
     </div>
   );

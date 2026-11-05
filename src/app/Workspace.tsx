@@ -1501,6 +1501,7 @@ export function Workspace({
             });
             setMainMode("focus");
           }}
+          onMediaSaved={() => setMediaRefreshToken((n) => n + 1)}
         />
       ) : (
         <div className="editor-pane">

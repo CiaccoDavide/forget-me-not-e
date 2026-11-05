@@ -8,6 +8,7 @@ import { closeVault, openVault } from "./vault/api";
 import "./ui/fonts.css";
 import "./ui/tokens.css";
 import "./ui/shell.css";
+import "./audio/audioCapture.css";
 
 export default function App() {
   const [vaultPath, setVaultPath] = useState<string | null>(null);
