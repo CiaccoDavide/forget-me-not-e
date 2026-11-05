@@ -23,6 +23,7 @@
     "@uiw/react-codemirror": "^4.23.13",
     "geist": "^1.4.2",
     "hast-util-sanitize": "^5.0.2",
+    "lucide-react": "^1.69.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "rehype-sanitize": "^6.0.0",

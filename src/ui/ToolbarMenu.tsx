@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -26,6 +27,8 @@ type Props = {
   title?: string;
   /** Align popover to the left edge of the trigger. */
   align?: "left" | "right";
+  /** When set, trigger is icon-only (label used for a11y/title). */
+  icon?: LucideIcon;
 };
 
 export function ToolbarMenu({
@@ -36,6 +39,7 @@ export function ToolbarMenu({
   className = "",
   title,
   align = "right",
+  icon: Icon,
 }: Props) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -63,21 +67,30 @@ export function ToolbarMenu({
     };
   }, [open, close]);
 
+  const triggerTitle = title ?? label;
+
   return (
     <div className={`toolbar-menu ${className}`.trim()} ref={rootRef}>
       <button
         type="button"
-        className={`btn btn-ghost toolbar-menu-trigger${active ? " active" : ""}`}
+        className={`btn btn-ghost toolbar-menu-trigger${Icon ? " btn-icon" : ""}${active ? " active" : ""}`}
         aria-haspopup={panel ? "dialog" : "menu"}
         aria-expanded={open}
         aria-controls={menuId}
-        title={title ?? label}
+        aria-label={label}
+        title={triggerTitle}
         onClick={() => setOpen((v) => !v)}
       >
-        {label}
-        <span className="toolbar-menu-caret" aria-hidden>
-          ▾
-        </span>
+        {Icon ? (
+          <Icon size={16} strokeWidth={1.75} aria-hidden />
+        ) : (
+          <>
+            {label}
+            <span className="toolbar-menu-caret" aria-hidden>
+              ▾
+            </span>
+          </>
+        )}
       </button>
       {open && (
         <div

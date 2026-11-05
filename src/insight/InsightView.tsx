@@ -1,5 +1,7 @@
+import { ArrowLeft } from "lucide-react";
 import type { TaskItem } from "../tasks/types";
 import type { VaultIndex } from "../meta/types";
+import { IconBtn } from "../ui/IconBtn";
 import { InsightCharts } from "./Charts";
 import { NoteGraph } from "./NoteGraph";
 import { TagManager } from "./TagManager";
@@ -38,9 +40,11 @@ export function InsightView({
           </span>
         </div>
         <div className="editor-toolbar-right">
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Back to notes
-          </button>
+          <IconBtn
+            icon={ArrowLeft}
+            title="Back to notes"
+            onClick={onClose}
+          />
         </div>
       </div>
 

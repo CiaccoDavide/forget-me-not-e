@@ -1,6 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
+import { ArrowLeft } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { IconBtn } from "../ui/IconBtn";
 import { useDialog } from "../ui/useDialog";
 import {
   deleteMedia,
@@ -258,9 +260,11 @@ export function MediaLibrary({
           >
             Import
           </button>
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Back to notes
-          </button>
+          <IconBtn
+            icon={ArrowLeft}
+            title="Back to notes"
+            onClick={onClose}
+          />
         </div>
       </div>
 

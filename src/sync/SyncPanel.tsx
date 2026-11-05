@@ -1,7 +1,9 @@
 import { listen } from "@tauri-apps/api/event";
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { ArrowLeft } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { revealLabel, revealPath } from "../app/reveal";
+import { IconBtn } from "../ui/IconBtn";
 import { useDialog } from "../ui/useDialog";
 import { getVaultPath } from "../vault/api";
 import type { AutoSyncStatus } from "./autoSync";
@@ -221,9 +223,11 @@ export function SyncPanel({
           </span>
         </div>
         <div className="editor-toolbar-right">
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Back to notes
-          </button>
+          <IconBtn
+            icon={ArrowLeft}
+            title="Back to notes"
+            onClick={onClose}
+          />
         </div>
       </div>
 

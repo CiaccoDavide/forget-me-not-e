@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { EVENT_RE, parseEventMatch } from "../events/parse";
+import { FOCUS_RE, parseFocusMinutes } from "../focus/parse";
 import { decorateWikiLinks } from "../meta/wiki";
 import { ScriptFrame, splitScriptBlocks } from "../scripts";
 import type { PreviewSegment } from "../scripts";
-import { EVENT_RE, parseEventMatch } from "../events/parse";
-import { FOCUS_RE, parseFocusMinutes } from "../focus/parse";
 import {
   DUE_RE,
   dueUrgency,
@@ -160,16 +160,21 @@ function decorateFocusMarkers(html: string): string {
   return doc.body.innerHTML;
 }
 
+function notesKey(notes: NoteRef[]): string {
+  return notes.map((n) => n.path).join("\0");
+}
+
 function MarkdownChunk({
   text,
   notes,
-  onReady,
 }: {
   text: string;
   notes: NoteRef[];
-  onReady?: () => void;
 }) {
   const [html, setHtml] = useState("");
+  const notesRef = useRef(notes);
+  notesRef.current = notes;
+  const notePaths = notesKey(notes);
 
   useEffect(() => {
     let cancelled = false;
@@ -179,16 +184,15 @@ function MarkdownChunk({
       const withDue = decorateDueMarkers(withMedia);
       const withEvents = decorateEventMarkers(withDue);
       const withFocus = decorateFocusMarkers(withEvents);
-      const decorated = decorateWikiLinks(withFocus, notes);
+      const decorated = decorateWikiLinks(withFocus, notesRef.current);
       if (!cancelled) {
         setHtml(decorated);
-        onReady?.();
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [text, notes, onReady]);
+  }, [text, notePaths]);
 
   if (!html) return null;
   return (
@@ -216,7 +220,13 @@ export function MarkdownPreview({
     () => splitScriptBlocks(deferredMarkdown),
     [deferredMarkdown],
   );
-  const [tick, setTick] = useState(0);
+
+  const onToggleTaskRef = useRef(onToggleTask);
+  const onOpenNoteRef = useRef(onOpenNote);
+  const onStartFocusRef = useRef(onStartFocus);
+  onToggleTaskRef.current = onToggleTask;
+  onOpenNoteRef.current = onOpenNote;
+  onStartFocusRef.current = onStartFocus;
 
   useEffect(() => {
     const root = rootRef.current;
@@ -227,29 +237,32 @@ export function MarkdownPreview({
       if (!target) return;
 
       const wiki = target.closest(".wiki-link") as HTMLElement | null;
-      if (wiki && root.contains(wiki) && onOpenNote) {
+      const openNote = onOpenNoteRef.current;
+      if (wiki && root.contains(wiki) && openNote) {
         const path = wiki.getAttribute("data-wiki-path");
         if (path) {
           event.preventDefault();
           event.stopPropagation();
-          onOpenNote(path);
+          openNote(path);
           return;
         }
       }
 
       const focusBadge = target.closest(".focus-badge") as HTMLElement | null;
-      if (focusBadge && root.contains(focusBadge) && onStartFocus) {
+      const startFocus = onStartFocusRef.current;
+      if (focusBadge && root.contains(focusBadge) && startFocus) {
         const raw = focusBadge.getAttribute("data-focus-minutes");
         const minutes = raw ? Number(raw) : NaN;
         if (Number.isFinite(minutes) && minutes > 0) {
           event.preventDefault();
           event.stopPropagation();
-          onStartFocus(minutes);
+          startFocus(minutes);
           return;
         }
       }
 
-      if (!onToggleTask) return;
+      const toggleTask = onToggleTaskRef.current;
+      if (!toggleTask) return;
       const checkbox = target.closest(
         'input[type="checkbox"]',
       ) as HTMLInputElement | null;
@@ -262,17 +275,18 @@ export function MarkdownPreview({
         root.querySelectorAll('input[type="checkbox"]'),
       );
       const index = boxes.indexOf(checkbox);
-      if (index >= 0) onToggleTask(index);
+      if (index >= 0) toggleTask(index);
     };
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Enter" && event.key !== " ") return;
       const target = event.target as HTMLElement | null;
-      if (!target?.classList.contains("wiki-link") || !onOpenNote) return;
+      const openNote = onOpenNoteRef.current;
+      if (!target?.classList.contains("wiki-link") || !openNote) return;
       const path = target.getAttribute("data-wiki-path");
       if (!path || !root.contains(target)) return;
       event.preventDefault();
-      onOpenNote(path);
+      openNote(path);
     };
 
     root.addEventListener("click", onClick);
@@ -281,7 +295,7 @@ export function MarkdownPreview({
       root.removeEventListener("click", onClick);
       root.removeEventListener("keydown", onKey);
     };
-  }, [onToggleTask, onOpenNote, onStartFocus, tick, segments]);
+  }, [segments]);
 
   return (
     <div ref={rootRef} className="markdown-preview">
@@ -301,7 +315,6 @@ export function MarkdownPreview({
             key={`md-${i}-${seg.text.length}`}
             text={seg.text}
             notes={notes}
-            onReady={() => setTick((n) => n + 1)}
           />
         );
       })}

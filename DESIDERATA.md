@@ -111,6 +111,7 @@ Still local; remotes only if the user uploads exported bytes.
 - [x] **Claude-like chrome** — macOS overlay titlebar + drag region; denser sidebar/toolbars; segmented Insight/Library/Sync nav
 - [x] **UX declutter Round 1** — Notes-first primary nav + More menu; editor Insert/Note overflow; Settings as single home for session log + vault zip; Trash in footer
 - [x] **UX declutter Round 2** — denser sidebar (Sort/Filters menus, slim Upcoming); Format menu + collapsed MetaBar; Focus mode-specific prefs + collapsed alarms; Sync/Settings progressive disclosure
+- [x] **UX declutter Round 3** — lucide icons for chrome; two-row vault footer; collapsible Upcoming + inbox badge; icon mode nav + editor view modes
 - [ ] **Code signing / notarization** — signed macOS/Windows installers for real distribution
 - [x] **Dedicated Settings view** — editor prefs, notifications, tray/LaunchAgent, focus session log, vault export (git identity UI still deferred)
 - [x] **Editor prefs** — font size, tab width, save debounce, default view mode
@@ -129,4 +130,4 @@ Still local; remotes only if the user uploads exported bytes.
 
 ## Recommended next epic
 
-**UX declutter Round 2** shipped. Next: virtualized note list, or capture/voice and cross-platform headless reminders.
+**UX declutter Round 3** shipped. Next: virtualized note list, or capture/voice and cross-platform headless reminders.

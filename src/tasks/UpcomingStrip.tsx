@@ -1,3 +1,6 @@
+import { ChevronDown, ChevronRight, Inbox } from "lucide-react";
+import { useState } from "react";
+import { IconBtn } from "../ui/IconBtn";
 import { dueUrgency, formatDueLabel } from "./parse";
 import type { TaskItem } from "./types";
 
@@ -16,66 +19,91 @@ export function UpcomingStrip({
   onOpenTask,
   onOpenInbox,
 }: Props) {
+  const [expanded, setExpanded] = useState(false);
   const visible = tasks.slice(0, VISIBLE);
   const more = tasks.length - visible.length;
+  const countLabel = tasks.length > 0 ? String(tasks.length) : "0";
 
   return (
-    <div className="upcoming-strip">
+    <div className={`upcoming-strip${expanded ? " expanded" : ""}`}>
       <div className="upcoming-header">
-        <div className="upcoming-label">Upcoming</div>
         <button
           type="button"
-          className="upcoming-all"
-          onClick={onOpenInbox}
-          title="Task inbox (⌘⇧T)"
+          className="upcoming-toggle"
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          title={expanded ? "Collapse upcoming" : "Expand upcoming"}
         >
-          Inbox{openCount > 0 ? ` (${openCount})` : ""}
+          {expanded ? (
+            <ChevronDown aria-hidden />
+          ) : (
+            <ChevronRight aria-hidden />
+          )}
+          <span className="upcoming-label">Upcoming</span>
+          <span className="upcoming-count">{countLabel}</span>
         </button>
-      </div>
-      {tasks.length === 0 ? (
-        <div className="upcoming-empty muted">No dated open tasks</div>
-      ) : (
-        <div className="upcoming-list">
-          {visible.map((task) => {
-            const urgency = dueUrgency(task.due, undefined, task.dueIso);
-            const path = task.notePath ?? "";
-            const key = `${path}:${task.lineIndex}:${task.dueIso}`;
-            return (
-              <button
-                key={key}
-                type="button"
-                className="upcoming-item"
-                onClick={() => path && onOpenTask(task)}
-                title={
-                  path
-                    ? `${task.label || "Untitled"} — ${path}`
-                    : task.label || "Untitled"
-                }
-              >
-                <span
-                  className={`due-badge${urgency ? ` due-${urgency}` : ""}`}
-                >
-                  {task.dueIso
-                    ? formatDueLabel(task.dueIso, urgency)
-                    : "—"}
-                </span>
-                <span className="upcoming-text">
-                  {task.label || "Untitled task"}
-                </span>
-              </button>
-            );
-          })}
-          {more > 0 && (
-            <button
-              type="button"
-              className="upcoming-more muted"
-              onClick={onOpenInbox}
-            >
-              +{more} more in inbox
-            </button>
+        <div className="upcoming-inbox-wrap">
+          <IconBtn
+            icon={Inbox}
+            title={
+              openCount > 0
+                ? `Task inbox (${openCount}) · ⌘⇧T`
+                : "Task inbox (⌘⇧T)"
+            }
+            onClick={onOpenInbox}
+          />
+          {openCount > 0 && (
+            <span className="upcoming-inbox-badge" aria-hidden>
+              {openCount > 99 ? "99+" : openCount}
+            </span>
           )}
         </div>
-      )}
+      </div>
+      {expanded &&
+        (tasks.length === 0 ? (
+          <div className="upcoming-empty muted">No dated open tasks</div>
+        ) : (
+          <div className="upcoming-list">
+            {visible.map((task) => {
+              const urgency = dueUrgency(task.due, undefined, task.dueIso);
+              const path = task.notePath ?? "";
+              const key = `${path}:${task.lineIndex}:${task.dueIso}`;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className="upcoming-item"
+                  onClick={() => path && onOpenTask(task)}
+                  title={
+                    path
+                      ? `${task.label || "Untitled"} — ${path}`
+                      : task.label || "Untitled"
+                  }
+                >
+                  <span
+                    className={`due-badge${urgency ? ` due-${urgency}` : ""}`}
+                  >
+                    {task.dueIso
+                      ? formatDueLabel(task.dueIso, urgency)
+                      : "—"}
+                  </span>
+                  <span className="upcoming-text">
+                    {task.label || "Untitled task"}
+                  </span>
+                </button>
+              );
+            })}
+            {more > 0 && (
+              <button
+                type="button"
+                className="upcoming-more muted"
+                onClick={onOpenInbox}
+              >
+                +{more} more in inbox
+              </button>
+            )}
+          </div>
+        ))}
     </div>
   );
 }

@@ -1,4 +1,13 @@
+import {
+  ArrowLeft,
+  Calendar as CalendarIcon,
+  CalendarDays,
+  CalendarRange,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { IconBtn } from "../ui/IconBtn";
 import {
   eventDayKey,
   eventHasTime,
@@ -274,42 +283,47 @@ export function CalendarView({
             role="group"
             aria-label="Calendar view"
           >
-            {(["month", "week", "day"] as const).map((mode) => (
+            {(
+              [
+                ["month", "Month", CalendarDays],
+                ["week", "Week", CalendarRange],
+                ["day", "Day", CalendarIcon],
+              ] as const
+            ).map(([mode, label, Icon]) => (
               <button
                 key={mode}
                 type="button"
-                className={view === mode ? "active" : ""}
+                className={`segmented-icon${view === mode ? " active" : ""}`}
+                title={label}
+                aria-label={label}
+                aria-pressed={view === mode}
                 onClick={() => persistView(mode)}
                 disabled={!settingsReady && mode !== view}
               >
-                {mode[0]!.toUpperCase() + mode.slice(1)}
+                <Icon aria-hidden />
               </button>
             ))}
           </div>
         </div>
         <div className="editor-toolbar-right">
-          <button
-            type="button"
-            className="btn btn-ghost"
+          <IconBtn
+            icon={ChevronLeft}
+            title="Previous"
             onClick={goPrev}
-            aria-label="Previous"
-          >
-            ‹
-          </button>
+          />
           <button type="button" className="btn btn-ghost" onClick={goToday}>
             Today
           </button>
-          <button
-            type="button"
-            className="btn btn-ghost"
+          <IconBtn
+            icon={ChevronRight}
+            title="Next"
             onClick={goNext}
-            aria-label="Next"
-          >
-            ›
-          </button>
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Back to notes
-          </button>
+          />
+          <IconBtn
+            icon={ArrowLeft}
+            title="Back to notes"
+            onClick={onClose}
+          />
         </div>
       </div>
 

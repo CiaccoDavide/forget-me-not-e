@@ -8,6 +8,15 @@ import {
 import { EditorState } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import CodeMirror from "@uiw/react-codemirror";
+import {
+  Columns2,
+  Eye,
+  FilePen,
+  ListTree,
+  Plus,
+  SquarePen,
+  Type,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { scriptStub, type ScriptKind } from "../scripts";
 import { setEventOnLine } from "../events/parse";
@@ -19,6 +28,7 @@ import {
   toggleTaskAt,
   toggleTaskAtCursorLine,
 } from "../tasks/parse";
+import { IconBtn } from "../ui/IconBtn";
 import { ToolbarMenu } from "../ui/ToolbarMenu";
 import { useDialog } from "../ui/useDialog";
 import { localVault } from "../vault/api";
@@ -174,6 +184,9 @@ export function NoteEditor({
     };
   }, [mode, editorEpoch]);
 
+  const onRevealLineDoneRef = useRef(onRevealLineDone);
+  onRevealLineDoneRef.current = onRevealLineDone;
+
   useEffect(() => {
     if (revealLine == null || revealLine < 0) return;
     const view = viewRef.current;
@@ -186,8 +199,8 @@ export function NoteEditor({
       effects: EditorView.scrollIntoView(line.from, { y: "center" }),
     });
     view.focus();
-    onRevealLineDone?.();
-  }, [revealLine, notePath, content, onRevealLineDone]);
+    onRevealLineDoneRef.current?.();
+  }, [revealLine, notePath]);
 
   const onToggleTask = useCallback(
     (taskIndex: number) => {
@@ -445,27 +458,36 @@ export function NoteEditor({
           <span className={`save-status ${statusClass}`}>{status}</span>
         </div>
         <div className="editor-toolbar-right">
-          <div className="segmented">
+          <div className="segmented" role="group" aria-label="Editor view">
             <button
               type="button"
-              className={mode === "edit" ? "active" : ""}
+              className={`segmented-icon${mode === "edit" ? " active" : ""}`}
+              title="Edit"
+              aria-label="Edit"
+              aria-pressed={mode === "edit"}
               onClick={() => onViewModeChange("edit")}
             >
-              Edit
+              <SquarePen aria-hidden />
             </button>
             <button
               type="button"
-              className={mode === "split" ? "active" : ""}
+              className={`segmented-icon${mode === "split" ? " active" : ""}`}
+              title="Split"
+              aria-label="Split"
+              aria-pressed={mode === "split"}
               onClick={() => onViewModeChange("split")}
             >
-              Split
+              <Columns2 aria-hidden />
             </button>
             <button
               type="button"
-              className={mode === "preview" ? "active" : ""}
+              className={`segmented-icon${mode === "preview" ? " active" : ""}`}
+              title="Preview"
+              aria-label="Preview"
+              aria-pressed={mode === "preview"}
               onClick={() => onViewModeChange("preview")}
             >
-              Preview
+              <Eye aria-hidden />
             </button>
           </div>
           <input
@@ -494,6 +516,7 @@ export function NoteEditor({
           />
           <ToolbarMenu
             label="Format"
+            icon={Type}
             title="Format & due date"
             panel={
               <div className="format-menu-panel">
@@ -560,17 +583,17 @@ export function NoteEditor({
               </div>
             }
           />
-          <button
-            type="button"
-            className="btn btn-ghost"
+          <IconBtn
+            icon={ListTree}
             title="Toggle heading outline"
+            active={outlineOpen}
             aria-pressed={outlineOpen}
             onClick={() => setOutlineOpen((open) => !open)}
-          >
-            Outline
-          </button>
+          />
           <ToolbarMenu
             label="Insert"
+            icon={Plus}
+            title="Insert"
             items={[
               {
                 id: "event",
@@ -609,6 +632,8 @@ export function NoteEditor({
           />
           <ToolbarMenu
             label="Note"
+            icon={FilePen}
+            title="Note actions"
             items={[
               { id: "rename", label: "Rename", onSelect: onRename },
               { id: "duplicate", label: "Duplicate", onSelect: onDuplicate },

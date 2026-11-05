@@ -1,4 +1,19 @@
 import { listen } from "@tauri-apps/api/event";
+import {
+  ArrowLeftRight,
+  ArrowUpDown,
+  Calendar,
+  FilePlus,
+  FileText,
+  FolderOpen,
+  FolderPlus,
+  Images,
+  ListFilter,
+  LogOut,
+  MoreHorizontal,
+  Timer,
+  Trash2,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NoteEditor } from "../editor/NoteEditor";
 import { CalendarView } from "../calendar/CalendarView";
@@ -7,6 +22,7 @@ import { FocusPanel, type FocusLaunch } from "../focus/FocusPanel";
 import { InsightView } from "../insight/InsightView";
 import { MediaLibrary } from "../media/MediaLibrary";
 import { BrandMark } from "../ui/BrandMark";
+import { IconBtn } from "../ui/IconBtn";
 import {
   emptySearchCorpus,
   emptyVaultIndex,
@@ -807,19 +823,27 @@ export function Workspace({
   };
 
   const autoSyncHint = useMemo(() => {
+    if (!autoSyncOnSave) return null;
     switch (autoSyncStatus.kind) {
       case "scheduled":
-        return "Sync soon…";
+        return { label: "Soon", pip: "sync-busy" as const, title: "Sync soon…" };
       case "syncing":
-        return "Syncing…";
+        return { label: "Sync", pip: "sync-busy" as const, title: "Syncing…" };
       case "ok":
-        return "Synced";
+        return { label: "Ok", pip: "sync-ok" as const, title: "Synced" };
       case "error":
-        return autoSyncStatus.message;
+        return {
+          label: "Err",
+          pip: "sync-error" as const,
+          title: autoSyncStatus.message,
+        };
+      case "idle":
+      case "skipped":
+        return { label: "Idle", pip: "" as const, title: "Auto-sync on" };
       default:
         return null;
     }
-  }, [autoSyncStatus]);
+  }, [autoSyncOnSave, autoSyncStatus]);
 
   const handleRenameTag = async (from: string) => {
     const to = await prompt(`Rename tag “${from}” to`, from);
@@ -895,32 +919,27 @@ export function Workspace({
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
             />
-            <button
-              type="button"
-              className="btn btn-icon"
+            <IconBtn
+              icon={FilePlus}
               title={
                 selectedFolderPath
                   ? `New note in ${selectedFolderPath}`
                   : "New note"
               }
               onClick={() => void handleNewNote()}
-            >
-              +
-            </button>
-            <button
-              type="button"
-              className="btn btn-icon"
+            />
+            <IconBtn
+              icon={FolderPlus}
               title={
                 selectedFolderPath
                   ? `New folder in ${selectedFolderPath}`
                   : "New folder"
               }
               onClick={() => void handleNewFolder()}
-            >
-              +/
-            </button>
+            />
             <ToolbarMenu
-              label={`Sort`}
+              label="Sort"
+              icon={ArrowUpDown}
               title={`Sort: ${noteSort === "name" ? "Name" : "Modified"}`}
               active={false}
               align="right"
@@ -940,6 +959,12 @@ export function Workspace({
             {(index.tags.length > 0 || index.categories.length > 0) && (
               <ToolbarMenu
                 label="Filters"
+                icon={ListFilter}
+                title={
+                  tagFilter || categoryFilter
+                    ? "Filters (active)"
+                    : "Filters"
+                }
                 active={Boolean(tagFilter || categoryFilter)}
                 align="right"
                 panel={
@@ -1011,37 +1036,51 @@ export function Workspace({
               <button
                 type="button"
                 className={mainMode === "note" ? "active" : ""}
+                title="Notes"
+                aria-label="Notes"
+                aria-pressed={mainMode === "note"}
                 onClick={() => setMainMode("note")}
               >
-                Notes
+                <FileText aria-hidden />
               </button>
               <button
                 type="button"
                 className={mainMode === "calendar" ? "active" : ""}
+                title="Calendar"
+                aria-label="Calendar"
+                aria-pressed={mainMode === "calendar"}
                 onClick={() => setMainMode("calendar")}
               >
-                Calendar
+                <Calendar aria-hidden />
               </button>
               <button
                 type="button"
                 className={mainMode === "focus" ? "active" : ""}
+                title="Focus"
+                aria-label="Focus"
+                aria-pressed={mainMode === "focus"}
                 onClick={() => {
                   setFocusLaunch(null);
                   setMainMode("focus");
                 }}
               >
-                Focus
+                <Timer aria-hidden />
               </button>
               <button
                 type="button"
                 className={mainMode === "library" ? "active" : ""}
+                title="Library"
+                aria-label="Library"
+                aria-pressed={mainMode === "library"}
                 onClick={() => setMainMode("library")}
               >
-                Library
+                <Images aria-hidden />
               </button>
             </div>
             <ToolbarMenu
               label="More"
+              icon={MoreHorizontal}
+              title="More views"
               active={
                 mainMode === "insight" ||
                 mainMode === "sync" ||
@@ -1152,47 +1191,44 @@ export function Workspace({
         />
 
         <div className="sidebar-footer">
-          <span className="path" title={vaultPath}>
-            {shortPath}
-          </span>
-          {autoSyncHint && (
-            <span
-              className="muted"
-              style={{ fontSize: "0.72rem" }}
-              title={
-                autoSyncStatus.kind === "error"
-                  ? autoSyncStatus.message
-                  : undefined
-              }
-            >
-              {autoSyncHint}
+          <div className="sidebar-footer-status">
+            <span className="path" title={vaultPath}>
+              {shortPath}
             </span>
-          )}
-          <button
-            type="button"
-            className="btn btn-ghost"
-            title={showInFolderLabel}
-            onClick={() => void handleRevealVault()}
-          >
-            {showInFolderLabel}
-          </button>
-          <button
-            type="button"
-            className={`btn btn-ghost${mainMode === "trash" ? " active" : ""}`}
-            onClick={() => setMainMode("trash")}
-          >
-            Trash
-          </button>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={() => setSwitcherOpen(true)}
-          >
-            Switch
-          </button>
-          <button type="button" className="btn btn-ghost" onClick={handleClose}>
-            Close
-          </button>
+            {autoSyncHint && (
+              <span className="sidebar-sync" title={autoSyncHint.title}>
+                <span
+                  className={`sidebar-sync-pip${autoSyncHint.pip ? ` ${autoSyncHint.pip}` : ""}`}
+                  aria-hidden
+                />
+                {autoSyncHint.label}
+              </span>
+            )}
+          </div>
+          <div className="sidebar-footer-tools">
+            <IconBtn
+              icon={FolderOpen}
+              title={showInFolderLabel}
+              onClick={() => void handleRevealVault()}
+            />
+            <IconBtn
+              icon={Trash2}
+              title="Trash"
+              active={mainMode === "trash"}
+              aria-pressed={mainMode === "trash"}
+              onClick={() => setMainMode("trash")}
+            />
+            <IconBtn
+              icon={ArrowLeftRight}
+              title="Switch vault"
+              onClick={() => setSwitcherOpen(true)}
+            />
+            <IconBtn
+              icon={LogOut}
+              title="Close vault"
+              onClick={handleClose}
+            />
+          </div>
         </div>
       </aside>
 

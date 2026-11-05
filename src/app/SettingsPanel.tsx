@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
 import { save } from "@tauri-apps/plugin-dialog";
 import { isPermissionGranted } from "@tauri-apps/plugin-notification";
-import { ensureNotificationPermission } from "../tasks/notifications";
+import { ArrowLeft } from "lucide-react";
+import { useEffect, useState } from "react";
 import { exportVaultZip } from "../sync/api";
+import { ensureNotificationPermission } from "../tasks/notifications";
+import { IconBtn } from "../ui/IconBtn";
 import {
   DEFAULT_NOTE_TEMPLATE,
   type AppTheme,
@@ -118,9 +120,11 @@ export function SettingsPanel({
           <div className="editor-title">Settings</div>
         </div>
         <div className="editor-toolbar-right">
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Back to notes
-          </button>
+          <IconBtn
+            icon={ArrowLeft}
+            title="Back to notes"
+            onClick={onClose}
+          />
         </div>
       </div>
 

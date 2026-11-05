@@ -1,4 +1,6 @@
+import { ArrowLeft } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { IconBtn } from "../ui/IconBtn";
 import { useDialog } from "../ui/useDialog";
 import {
   emptyTrash,
@@ -108,9 +110,11 @@ export function TrashPanel({ onClose, onRestored }: Props) {
           >
             Empty trash
           </button>
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Back to notes
-          </button>
+          <IconBtn
+            icon={ArrowLeft}
+            title="Back to notes"
+            onClick={onClose}
+          />
         </div>
       </div>
 

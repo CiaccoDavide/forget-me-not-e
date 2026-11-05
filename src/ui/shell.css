@@ -104,14 +104,29 @@ html[data-os="macos"] .titlebar-drag {
   background: var(--danger-soft);
 }
 
+.btn.btn-icon,
 .btn-icon {
   width: 1.75rem;
   height: 1.75rem;
-  padding: 0;
+  min-width: 1.75rem;
+  padding: 0 !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 7px;
+  flex-shrink: 0;
+  line-height: 1;
+  overflow: hidden;
+  gap: 0;
+}
+
+.btn.btn-icon svg,
+.btn-icon svg {
+  width: 1rem;
+  height: 1rem;
+  stroke: currentColor;
+  flex-shrink: 0;
+  display: block;
 }
 
 .field {
@@ -231,8 +246,9 @@ html[data-os="macos"] .titlebar-drag {
 
 .sidebar-toolbar {
   display: flex;
-  gap: 0.3rem;
+  gap: 0.25rem;
   align-items: center;
+  min-width: 0;
 }
 
 .sidebar-toolbar .field {
@@ -323,10 +339,21 @@ html[data-os="macos"] .titlebar-drag {
   border: none;
   background: transparent;
   color: var(--muted);
-  padding: 0.32rem 0.2rem;
-  font-size: 0.65rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  padding: 0.4rem 0.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1;
+}
+
+.mode-segmented button svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  stroke: currentColor;
+  flex-shrink: 0;
+  display: block;
 }
 
 .mode-segmented button + button {
@@ -338,6 +365,11 @@ html[data-os="macos"] .titlebar-drag {
   color: var(--text);
 }
 
+.mode-nav-row .toolbar-menu-trigger.btn-icon {
+  height: 100%;
+  min-height: 1.75rem;
+}
+
 .toolbar-menu {
   position: relative;
   display: inline-flex;
@@ -347,6 +379,11 @@ html[data-os="macos"] .titlebar-drag {
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
+  white-space: nowrap;
+}
+
+.toolbar-menu-trigger.btn-icon {
+  gap: 0;
 }
 
 .toolbar-menu-trigger.active {
@@ -589,11 +626,18 @@ html[data-os="macos"] .titlebar-drag {
 
 .sidebar-footer {
   border-top: 1px solid rgba(180, 198, 220, 0.08);
-  padding: 0.45rem 0.6rem;
+  padding: 0.4rem 0.55rem 0.45rem;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.sidebar-footer-status {
+  display: flex;
   align-items: center;
-  gap: 0.4rem;
+  justify-content: space-between;
+  gap: 0.45rem;
+  min-width: 0;
 }
 
 .sidebar-footer .path {
@@ -603,6 +647,68 @@ html[data-os="macos"] .titlebar-drag {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  min-width: 0;
+  flex: 1;
+}
+
+.sidebar-sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  max-width: 42%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-sync-pip {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 1px;
+  background: var(--muted);
+  flex-shrink: 0;
+}
+
+.sidebar-sync-pip.sync-ok {
+  background: var(--accent);
+}
+
+.sidebar-sync-pip.sync-busy {
+  background: var(--accent);
+  animation: sync-pip-pulse 1.1s ease-in-out infinite;
+}
+
+.sidebar-sync-pip.sync-error {
+  background: var(--danger);
+}
+
+@keyframes sync-pip-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-sync-pip.sync-busy {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+.sidebar-footer-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.2rem;
 }
 
 .editor-pane {
@@ -1004,54 +1110,98 @@ html[data-os="macos"] .titlebar-drag {
 
 .upcoming-strip {
   border-top: 1px solid rgba(180, 198, 220, 0.08);
-  padding: 0.35rem 0.55rem 0.3rem;
-  max-height: 22%;
-  min-height: 3.5rem;
+  padding: 0.25rem 0.45rem 0.3rem;
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.15rem;
   overflow: hidden;
+  flex-shrink: 0;
+}
+
+.upcoming-strip.expanded {
+  max-height: 22%;
+  min-height: 0;
 }
 
 .upcoming-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.35rem;
-  margin-bottom: 0.15rem;
+  gap: 0.25rem;
+  min-height: 1.75rem;
 }
 
-.upcoming-all {
+.upcoming-toggle {
   appearance: none;
   border: none;
   background: transparent;
-  color: var(--accent);
-  font-size: 0.68rem;
-  padding: 0;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.2rem;
+  min-width: 0;
+  flex: 1;
   cursor: pointer;
+  text-align: left;
 }
 
-.upcoming-all:hover {
-  text-decoration: underline;
+.upcoming-toggle:hover {
+  color: var(--text);
+}
+
+.upcoming-toggle svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  stroke: currentColor;
+  flex-shrink: 0;
 }
 
 .upcoming-label {
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  color: inherit;
+}
+
+.upcoming-count {
+  font-size: 0.64rem;
+  font-family: var(--font-mono);
   color: var(--muted);
 }
 
+.upcoming-inbox-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.upcoming-inbox-badge {
+  position: absolute;
+  top: -0.15rem;
+  right: -0.2rem;
+  min-width: 0.9rem;
+  height: 0.9rem;
+  padding: 0 0.2rem;
+  border-radius: 2px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(142, 180, 216, 0.45);
+  color: var(--accent);
+  font-size: 0.55rem;
+  font-family: var(--font-mono);
+  line-height: 0.9rem;
+  text-align: center;
+  pointer-events: none;
+}
+
 .upcoming-empty {
-  font-size: 0.78rem;
-  padding: 0.2rem 0;
+  font-size: 0.72rem;
+  padding: 0.15rem 0.25rem;
 }
 
 .upcoming-list {
   overflow: auto;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.15rem;
   min-height: 0;
 }
 
@@ -1061,11 +1211,11 @@ html[data-os="macos"] .titlebar-drag {
   background: transparent;
   text-align: left;
   border-radius: 6px;
-  padding: 0.28rem 0.4rem;
+  padding: 0.18rem 0.3rem;
   color: var(--text-dim);
   display: grid;
   grid-template-columns: auto 1fr;
-  column-gap: 0.45rem;
+  column-gap: 0.4rem;
   align-items: center;
 }
 
@@ -1075,7 +1225,7 @@ html[data-os="macos"] .titlebar-drag {
 }
 
 .upcoming-text {
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1086,8 +1236,8 @@ html[data-os="macos"] .titlebar-drag {
   border: none;
   background: transparent;
   text-align: left;
-  font-size: 0.7rem;
-  padding: 0.15rem 0.4rem;
+  font-size: 0.68rem;
+  padding: 0.1rem 0.3rem;
   cursor: pointer;
   color: var(--muted);
 }
@@ -1116,6 +1266,20 @@ html[data-os="macos"] .titlebar-drag {
   font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.segmented button.segmented-icon {
+  width: 2rem;
+  padding: 0.35rem 0;
+}
+
+.segmented button svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  stroke: currentColor;
 }
 
 .segmented button.active {

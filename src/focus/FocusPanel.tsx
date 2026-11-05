@@ -1,4 +1,5 @@
 import { sendNotification } from "@tauri-apps/plugin-notification";
+import { ArrowLeft } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   deleteAlarm,
@@ -15,6 +16,7 @@ import {
   ensureNotificationPermission,
   isQuietHours,
 } from "../tasks/notifications";
+import { IconBtn } from "../ui/IconBtn";
 
 type Mode = "pomodoro" | "countdown" | "stopwatch";
 type Phase = "work" | "break" | "idle";
@@ -329,9 +331,11 @@ export function FocusPanel({
           )}
         </div>
         <div className="editor-toolbar-right">
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Back to notes
-          </button>
+          <IconBtn
+            icon={ArrowLeft}
+            title="Back to notes"
+            onClick={onClose}
+          />
         </div>
       </div>
 
