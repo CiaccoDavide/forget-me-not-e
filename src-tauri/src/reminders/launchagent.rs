@@ -2,7 +2,8 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
-pub const LABEL: &str = "com.takemenote.reminders";
+pub const LABEL: &str = "com.forgetmenote.reminders";
+const LEGACY_LABEL: &str = "com.takemenote.reminders";
 
 pub fn plist_path() -> Result<PathBuf, String> {
     let home = std::env::var_os("HOME").ok_or_else(|| "HOME not set".to_string())?;
@@ -10,6 +11,14 @@ pub fn plist_path() -> Result<PathBuf, String> {
         .join("Library")
         .join("LaunchAgents")
         .join(format!("{LABEL}.plist")))
+}
+
+fn legacy_plist_path() -> Result<PathBuf, String> {
+    let home = std::env::var_os("HOME").ok_or_else(|| "HOME not set".to_string())?;
+    Ok(PathBuf::from(home)
+        .join("Library")
+        .join("LaunchAgents")
+        .join(format!("{LEGACY_LABEL}.plist")))
 }
 
 fn exe_path() -> Result<String, String> {
@@ -50,9 +59,9 @@ fn plist_contents(exe: &str) -> String {
   <key>RunAtLoad</key>
   <true/>
   <key>StandardOutPath</key>
-  <string>/tmp/takemenote-reminders.log</string>
+  <string>/tmp/forgetmenote-reminders.log</string>
   <key>StandardErrorPath</key>
-  <string>/tmp/takemenote-reminders.err</string>
+  <string>/tmp/forgetmenote-reminders.err</string>
 </dict>
 </plist>
 "#
@@ -76,8 +85,9 @@ pub fn install() -> Result<(), String> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
-    // Unload previous if any
+    // Unload previous (new + legacy) if any
     let _ = uninstall_launchctl();
+    let _ = uninstall_legacy_launchctl();
     fs::write(&path, plist_contents(&exe)).map_err(|e| e.to_string())?;
     bootstrap_launchctl(&path)?;
     Ok(())
@@ -85,6 +95,7 @@ pub fn install() -> Result<(), String> {
 
 pub fn uninstall() -> Result<(), String> {
     uninstall_launchctl()?;
+    uninstall_legacy_launchctl()?;
     if let Ok(path) = plist_path() {
         if path.exists() {
             fs::remove_file(&path).map_err(|e| e.to_string())?;
@@ -124,6 +135,21 @@ fn uninstall_launchctl() -> Result<(), String> {
         .status();
     if let Ok(path) = plist_path() {
         let _ = Command::new("launchctl").arg("unload").arg(&path).status();
+    }
+    Ok(())
+}
+
+fn uninstall_legacy_launchctl() -> Result<(), String> {
+    let domain = domain_target();
+    let service = format!("{domain}/{LEGACY_LABEL}");
+    let _ = Command::new("launchctl")
+        .args(["bootout", &service])
+        .status();
+    if let Ok(path) = legacy_plist_path() {
+        let _ = Command::new("launchctl").arg("unload").arg(&path).status();
+        if path.exists() {
+            let _ = fs::remove_file(&path);
+        }
     }
     Ok(())
 }

@@ -15,7 +15,7 @@ type Props = {
   ) => { category?: string | null; tags?: string[] } | undefined;
 };
 
-const NOTE_DRAG = "application/x-takemenote-path";
+const NOTE_DRAG = "application/x-forgetmenote-path";
 
 export function NoteTree({
   nodes,

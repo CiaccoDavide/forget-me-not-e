@@ -51,35 +51,45 @@ pub fn is_repo(vault: &Path) -> bool {
     vault.join(".git").exists()
 }
 
-const MANAGED_IGNORE: &str = ".takemenote/";
+const MANAGED_IGNORE: &str = ".forgetmenote/";
+const LEGACY_MANAGED_IGNORE: &str = ".takemenote/";
+
+fn is_managed_ignore_line(line: &str) -> bool {
+    let t = line.trim();
+    t == MANAGED_IGNORE || t == LEGACY_MANAGED_IGNORE
+}
 
 pub fn ensure_gitignore(vault: &Path) -> Result<(), String> {
     let path = vault.join(".gitignore");
     if path.exists() {
         let raw = fs::read_to_string(&path).map_err(|e| e.to_string())?;
-        if raw.lines().any(|l| l.trim() == MANAGED_IGNORE) {
+        let has_new = raw.lines().any(|l| l.trim() == MANAGED_IGNORE);
+        let has_legacy = raw.lines().any(|l| l.trim() == LEGACY_MANAGED_IGNORE);
+        if has_new && !has_legacy {
             return Ok(());
         }
-        let mut next = raw;
-        if !next.ends_with('\n') && !next.is_empty() {
-            next.push('\n');
-        }
-        next.push_str(MANAGED_IGNORE);
-        next.push('\n');
-        fs::write(path, next).map_err(|e| e.to_string())
+        let mut lines: Vec<String> = raw
+            .lines()
+            .filter(|l| !is_managed_ignore_line(l))
+            .map(|l| l.to_string())
+            .collect();
+        lines.insert(0, MANAGED_IGNORE.to_string());
+        let mut body = lines.join("\n");
+        body.push('\n');
+        fs::write(path, body).map_err(|e| e.to_string())
     } else {
         fs::write(path, format!("{MANAGED_IGNORE}\n")).map_err(|e| e.to_string())
     }
 }
 
-/// Extra `.gitignore` lines (everything except the managed `.takemenote/` entry).
+/// Extra `.gitignore` lines (everything except the managed `.forgetmenote/` entry).
 pub fn get_sync_ignore_extras(vault: &Path) -> Result<String, String> {
     ensure_gitignore(vault)?;
     let path = vault.join(".gitignore");
     let raw = fs::read_to_string(&path).map_err(|e| e.to_string())?;
     let extras: Vec<&str> = raw
         .lines()
-        .filter(|l| l.trim() != MANAGED_IGNORE)
+        .filter(|l| !is_managed_ignore_line(l))
         .collect();
     let mut out = extras.join("\n");
     if !out.is_empty() && !out.ends_with('\n') {
@@ -97,7 +107,7 @@ pub fn set_sync_ignore_extras(vault: &Path, extras: &str) -> Result<String, Stri
         if trimmed.is_empty() {
             continue;
         }
-        if trimmed.trim() == MANAGED_IGNORE {
+        if is_managed_ignore_line(trimmed) {
             continue;
         }
         lines.push(trimmed.to_string());
@@ -115,10 +125,10 @@ pub fn ensure_repo(vault: &Path) -> Result<(), String> {
         // Identity fallback for commit if user has none (local to this repo)
         let _ = run_git(
             vault,
-            &["config", "user.email", "take-me-note@local"],
+            &["config", "user.email", "forget-me-note@local"],
             None,
         );
-        let _ = run_git(vault, &["config", "user.name", "Take me note"], None);
+        let _ = run_git(vault, &["config", "user.name", "Forget me not(e)"], None);
     }
     Ok(())
 }
@@ -254,7 +264,7 @@ where
 
     let mut committed = false;
     if is_dirty(vault) {
-        let msg = format!("take-me-note: sync {}", Local::now().format("%Y-%m-%d %H:%M"));
+        let msg = format!("forget-me-note: sync {}", Local::now().format("%Y-%m-%d %H:%M"));
         progress("Committing…");
         run_git(vault, &["commit", "-m", &msg], None)?;
         committed = true;

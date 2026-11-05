@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Take me note",
+  "productName": "Forget me not(e)",
   "version": "0.1.0",
-  "identifier": "com.davidecondense.takemenote",
+  "identifier": "com.davidecondense.forgetmenote",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Take me note",
+        "title": "Forget me not(e)",
         "width": 1280,
         "height": 840,
         "minWidth": 900,

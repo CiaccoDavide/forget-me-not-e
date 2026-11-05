@@ -147,7 +147,7 @@ export function SyncPanel({
     setBusy(true);
     try {
       const created = await githubCreateRepo(
-        repoName.trim() || "take-me-note",
+        repoName.trim() || "forget-me-note",
         true,
       );
       setRemoteDraft(created.cloneUrl);
@@ -422,7 +422,7 @@ export function SyncPanel({
           <div className="insight-chart-title">Ignore patterns</div>
           <p className="sync-help muted">
             Extra <span className="mono">.gitignore</span> lines beyond the
-            managed <span className="mono">.takemenote/</span> entry. One
+            managed <span className="mono">.forgetmenote/</span> entry. One
             pattern per line. Sync will not stage matching untracked paths.
           </p>
           <textarea
@@ -448,7 +448,7 @@ export function SyncPanel({
         <section className="sync-card">
           <div className="insight-chart-title">Export</div>
           <p className="sync-help muted">
-            Portable zip of notes and media. Skips `.git`, `.takemenote`, and
+            Portable zip of notes and media. Skips `.git`, `.forgetmenote`, and
             common junk folders.
           </p>
           <button

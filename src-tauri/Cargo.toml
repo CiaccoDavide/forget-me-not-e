@@ -1,12 +1,12 @@
 [package]
-name = "take-me-note"
+name = "forget-me-note"
 version = "0.1.0"
-description = "Take me note — local markdown vault"
+description = "Forget me not(e) — local markdown vault"
 authors = ["you"]
 edition = "2021"
 
 [lib]
-name = "take_me_note_lib"
+name = "forget_me_note_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

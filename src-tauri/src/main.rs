@@ -3,8 +3,8 @@
 
 fn main() {
     if std::env::args().any(|a| a == "--reminders-agent") {
-        take_me_note_lib::run_reminders_agent();
+        forget_me_note_lib::run_reminders_agent();
         return;
     }
-    take_me_note_lib::run()
+    forget_me_note_lib::run()
 }

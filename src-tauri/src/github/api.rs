@@ -25,7 +25,7 @@ struct RepoApi {
 
 fn client() -> Result<reqwest::blocking::Client, String> {
     reqwest::blocking::Client::builder()
-        .user_agent("take-me-note")
+        .user_agent("forget-me-note")
         .build()
         .map_err(|e| e.to_string())
 }
@@ -56,7 +56,7 @@ pub fn create_repo(token: &str, name: &str, private: bool) -> Result<CreatedRepo
             "name": name,
             "private": private,
             "auto_init": false,
-            "description": "Take me note vault"
+            "description": "Forget me not(e) vault"
         }))
         .send()
         .map_err(|e| e.to_string())?;

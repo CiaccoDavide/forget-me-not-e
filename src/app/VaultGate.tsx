@@ -1,5 +1,6 @@
 import { open } from "@tauri-apps/plugin-dialog";
 import { useEffect, useState } from "react";
+import { BrandMark } from "../ui/BrandMark";
 import {
   createVault,
   getLastVault,
@@ -88,9 +89,7 @@ export function VaultGate({ onOpened }: Props) {
     <div className="vault-gate">
       <div className="panel vault-gate-card">
         <div>
-          <div className="brand-mark">
-            Take me <span>note</span>
-          </div>
+          <BrandMark size="lg" />
           <h1>Your local vault</h1>
           <p>
             Notes are Markdown files on disk. Images live in{" "}

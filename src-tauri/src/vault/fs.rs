@@ -6,10 +6,21 @@ use thiserror::Error;
 use uuid::Uuid;
 
 pub const MEDIA_DIR: &str = "media";
-pub const META_DIR: &str = ".takemenote";
+pub const META_DIR: &str = ".forgetmenote";
+pub const LEGACY_META_DIR: &str = ".takemenote";
 pub const TRASH_DIR: &str = "trash";
 pub const SETTINGS_FILE: &str = "settings.json";
 pub const WELCOME_NOTE: &str = "Welcome.md";
+
+/// One-time rename `.takemenote` → `.forgetmenote` when opening an older vault.
+pub fn migrate_vault_meta(vault: &Path) -> Result<(), VaultError> {
+    let neu = vault.join(META_DIR);
+    let old = vault.join(LEGACY_META_DIR);
+    if !neu.exists() && old.exists() {
+        fs::rename(&old, &neu)?;
+    }
+    Ok(())
+}
 
 #[derive(Debug, Error)]
 pub enum VaultError {
@@ -189,6 +200,7 @@ fn ensure_inside_vault(vault: &Path, relative: &str) -> Result<PathBuf, VaultErr
 }
 
 pub fn init_vault_structure(vault: &Path) -> Result<(), VaultError> {
+    migrate_vault_meta(vault)?;
     fs::create_dir_all(vault.join(MEDIA_DIR))?;
     fs::create_dir_all(vault.join(META_DIR))?;
 
@@ -196,7 +208,7 @@ pub fn init_vault_structure(vault: &Path) -> Result<(), VaultError> {
     if !welcome.exists() {
         fs::write(
             &welcome,
-            "# Welcome\n\nThis is your **Take me note** vault.\n\n- Notes are plain Markdown files\n- Drop or paste images — they land in `media/`\n- Checklists toggle in preview; due dates use `@due(YYYY-MM-DD)`\n\n## Example tasks\n\n- [ ] Try toggling this in preview\n- [ ] Add a due date @due(2099-01-15)\n\nThis folder is ready to become a git repo later.\n",
+            "# Welcome\n\nThis is your **Forget me not(e)** vault.\n\n- Notes are plain Markdown files\n- Drop or paste images — they land in `media/`\n- Checklists toggle in preview; due dates use `@due(YYYY-MM-DD)`\n\n## Example tasks\n\n- [ ] Try toggling this in preview\n- [ ] Add a due date @due(2099-01-15)\n\nThis folder is ready to become a git repo later.\n",
         )?;
     }
 
@@ -213,6 +225,7 @@ pub fn settings_path(vault: &Path) -> PathBuf {
 }
 
 pub fn read_settings(vault: &Path) -> Result<VaultSettings, VaultError> {
+    migrate_vault_meta(vault)?;
     let path = settings_path(vault);
     if !path.exists() {
         return Ok(VaultSettings::default());
@@ -222,6 +235,7 @@ pub fn read_settings(vault: &Path) -> Result<VaultSettings, VaultError> {
 }
 
 pub fn write_settings(vault: &Path, settings: &VaultSettings) -> Result<(), VaultError> {
+    migrate_vault_meta(vault)?;
     fs::create_dir_all(vault.join(META_DIR))?;
     let raw = serde_json::to_string_pretty(settings)?;
     fs::write(settings_path(vault), raw)?;
@@ -702,7 +716,7 @@ pub fn resolve_vault_file(vault: &Path, relative: &str) -> Result<PathBuf, Vault
 fn zip_skip_name(name: &str) -> bool {
     matches!(
         name,
-        ".git" | ".takemenote" | "node_modules" | ".DS_Store" | "Thumbs.db"
+        ".git" | ".forgetmenote" | ".takemenote" | "node_modules" | ".DS_Store" | "Thumbs.db"
     )
 }
 
@@ -736,7 +750,7 @@ fn add_dir_to_zip(
     Ok(())
 }
 
-/// Export vault contents to a zip, excluding `.git`, `.takemenote`, and common junk.
+/// Export vault contents to a zip, excluding `.git`, `.forgetmenote`, and common junk.
 pub fn export_vault_zip(vault: &Path, dest: &Path) -> Result<String, VaultError> {
     if let Some(parent) = dest.parent() {
         if !parent.as_os_str().is_empty() {

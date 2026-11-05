@@ -15,7 +15,7 @@ pub fn setup_tray<R: Runtime>(app: &AppHandle<R>) -> Result<(), Box<dyn std::err
 
     let mut builder = TrayIconBuilder::with_id(TRAY_ID)
         .menu(&menu)
-        .tooltip("Take me note")
+        .tooltip("Forget me not(e)")
         .on_menu_event(|app, event| match event.id.as_ref() {
             "show" => show_main_window(app),
             "check" => {

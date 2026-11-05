@@ -5,6 +5,7 @@ import { CalendarView } from "../calendar/CalendarView";
 import { FocusPanel } from "../focus/FocusPanel";
 import { InsightView } from "../insight/InsightView";
 import { MediaLibrary } from "../media/MediaLibrary";
+import { BrandMark } from "../ui/BrandMark";
 import {
   emptySearchCorpus,
   emptyVaultIndex,
@@ -880,9 +881,7 @@ export function Workspace({
     <div className="app-shell-main">
       <aside className="sidebar">
         <div className="sidebar-header">
-          <div className="brand-mark">
-            Take me <span>note</span>
-          </div>
+          <BrandMark />
           <div className="sidebar-toolbar">
             <input
               ref={filterInputRef}
@@ -1250,8 +1249,8 @@ export function Workspace({
         <div className="editor-pane">
           <div className="editor-empty">
             <div>
-              <div className="brand-mark" style={{ marginBottom: "0.5rem" }}>
-                Take me <span>note</span>
+              <div style={{ marginBottom: "0.5rem" }}>
+                <BrandMark />
               </div>
               <div className="muted">Create a note to start writing.</div>
               <button

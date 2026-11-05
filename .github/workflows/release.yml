@@ -53,7 +53,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: v__VERSION__
-          releaseName: Take me note v__VERSION__
+          releaseName: Forget me not(e) v__VERSION__
           releaseBody: |
             Unsigned installers for macOS, Windows, and Linux.
             Code signing / notarization is not included in this release pipeline.

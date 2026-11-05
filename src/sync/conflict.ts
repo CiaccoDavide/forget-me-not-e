@@ -23,7 +23,7 @@ export function syncConflictGuidance(raw: string): string {
     "",
     "  git rebase --abort",
     "",
-    "When the rebase finishes, sync again from Take me note.",
+    "When the rebase finishes, sync again from Forget me not(e).",
     detail ? `\nGit said:\n${detail}` : "",
   ]
     .join("\n")

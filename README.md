@@ -1,4 +1,4 @@
-# Take me note
+# Forget me not(e)
 
 Local-first markdown note app built with Tauri 2 + React.
 
@@ -10,7 +10,7 @@ vault/
   Projects/
     Idea.md
   media/
-  .takemenote/
+  .forgetmenote/
     settings.json
 ```
 
@@ -29,18 +29,18 @@ Requires **Git** on your PATH.
 3. Enable **Device Flow**
 4. Copy the **Client ID** into the app (**Sync** → OAuth Client ID → Save)
 5. **Sign in with GitHub**, then set a remote URL or **Create private repo**
-6. Click **Sync now** (pull → commit if dirty → push). `.takemenote/` is gitignored.
-7. Optional: enable **Auto-sync after saves** — after a note is written, idle ~3s then runs the same pull/commit/push (coalesced while typing). Stored per vault in `.takemenote/settings.json`.
+6. Click **Sync now** (pull → commit if dirty → push). `.forgetmenote/` is gitignored.
+7. Optional: enable **Auto-sync after saves** — after a note is written, idle ~3s then runs the same pull/commit/push (coalesced while typing). Stored per vault in `.forgetmenote/settings.json`.
 
-Tokens and recent vault paths are stored only under `~/.takemenote-app/`, never inside the vault. The welcome screen lists recent vaults; use **Switch** in the sidebar to change vaults without going back through welcome.
+Tokens and recent vault paths are stored only under `~/.forgetmenote-app/`, never inside the vault. The welcome screen lists recent vaults; use **Switch** in the sidebar to change vaults without going back through welcome.
 
 ## Background reminders
 
 Closing the main window **hides to the menu bar / system tray** by default so overdue and due-soon task notifications keep working. Use the tray menu (**Show**, **Check reminders now**, **Quit**) to restore the window or fully exit.
 
-Toggle this under **Sync → Background → Keep running in menu bar when closed** (`runInBackground` in `~/.takemenote-app/config.json`). When off, closing the window quits the app as usual.
+Toggle this under **Sync → Background → Keep running in menu bar when closed** (`runInBackground` in `~/.forgetmenote-app/config.json`). When off, closing the window quits the app as usual.
 
-On **macOS**, enable **Reminders after Quit (LaunchAgent)** in the same Background section to install a LaunchAgent (`com.takemenote.reminders`) that runs the app binary with `--reminders-agent` every 15 minutes. It scans recent vaults for overdue / due-soon `@due` tasks and shows system notifications even after a full Quit. Disable the toggle to unload and remove the agent.
+On **macOS**, enable **Reminders after Quit (LaunchAgent)** in the same Background section to install a LaunchAgent (`com.forgetmenote.reminders`) that runs the app binary with `--reminders-agent` every 15 minutes. It scans recent vaults for overdue / due-soon `@due` tasks and shows system notifications even after a full Quit. Disable the toggle to unload and remove the agent.
 
 ## Develop
 

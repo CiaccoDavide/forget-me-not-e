@@ -76,7 +76,12 @@ pub fn app_data_dir() -> Result<PathBuf, String> {
     let home = std::env::var_os("HOME")
         .or_else(|| std::env::var_os("USERPROFILE"))
         .ok_or_else(|| "Cannot resolve home directory".to_string())?;
-    let dir = PathBuf::from(home).join(".takemenote-app");
+    let home = PathBuf::from(home);
+    let dir = home.join(".forgetmenote-app");
+    let legacy = home.join(".takemenote-app");
+    if !dir.exists() && legacy.exists() {
+        fs::rename(&legacy, &dir).map_err(|e| e.to_string())?;
+    }
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     Ok(dir)
 }

@@ -8,12 +8,12 @@ Suggested tackle order going forward: **Calendar + time-of-day due + Focus panel
 
 ## Sync & storage
 
-- [x] **GitHub vault sync** — Device Flow OAuth, vault-as-git-repo, manual Sync (pull/commit/push); `.takemenote/` gitignored
+- [x] **GitHub vault sync** — Device Flow OAuth, vault-as-git-repo, manual Sync (pull/commit/push); `.forgetmenote/` gitignored
 - [x] **Auto-sync on save** — optional per-vault toggle; after note `persist`, coalesce ~3s then full GitHub sync (non-blocking)
 - [ ] **Remote media backends** — upload media via FTP or AWS CLI / S3; keep vault links usable (relative paths and/or URL map) and surface files in a media library
 - [x] **Clearer sync outcome** — post-sync summary (pulled / pushed / conflicts) beyond the progress log
 - [x] **Gentler conflict UX** — guide users when pull-rebase fails instead of only “resolve manually in the vault folder”
-- [x] **Selective sync / ignore patterns** — UI or config for what `git add` stages beyond `.takemenote/`
+- [x] **Selective sync / ignore patterns** — UI or config for what `git add` stages beyond `.forgetmenote/`
 - [ ] **Non-git sync backends** — optional folder sync / WebDAV / cloud folder for users who don’t want GitHub
 
 ## Notes & editing
@@ -81,7 +81,7 @@ Vault-derived calendar; no cloud calendar as system of record.
 Local UI + OS notifications / tray; prefs in app config.
 
 - [x] **Focus panel** — pomodoro (work/break cycles), stopwatch, countdown; tray/menu badge while running; OS notification on complete
-- [ ] **Session log** — optional append of completed focus blocks to a vault note or `.takemenote/sessions.jsonl`
+- [ ] **Session log** — optional append of completed focus blocks to a vault note or `.forgetmenote/sessions.jsonl`
 - [ ] **Alarms / one-shot reminders** — fire via existing notification stack + quiet hours; survive tray; after-Quit via cross-platform headless agent (not Apple-only)
 - [ ] **Link timers to notes** — “start 25m on this note” / `@focus(25m)` helper that opens Focus panel
 
