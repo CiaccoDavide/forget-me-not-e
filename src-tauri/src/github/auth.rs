@@ -11,7 +11,8 @@ pub struct AppConfig {
     pub client_id: Option<String>,
     /// When true (default), closing the main window hides to tray instead of quitting.
     pub run_in_background: Option<bool>,
-    /// macOS LaunchAgent for due-task reminders after full Quit.
+    /// OS scheduler for due-task / alarm reminders after full Quit
+    /// (macOS LaunchAgent, Windows Task Scheduler, or Linux systemd user timer).
     pub launch_agent_reminders: Option<bool>,
     /// In-app notification poll interval in minutes (default 3).
     pub notification_poll_minutes: Option<u32>,
@@ -172,7 +173,7 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
         client_id: config.client_id,
         run_in_background: config.run_in_background.unwrap_or(true),
         launch_agent_reminders: config.launch_agent_reminders.unwrap_or(false)
-            && crate::reminders::launchagent::is_installed(),
+            && crate::reminders::is_installed(),
         notification_poll_minutes: config.notification_poll_minutes.unwrap_or(3).max(1),
         quiet_hours_start: config.quiet_hours_start.clone(),
         quiet_hours_end: config.quiet_hours_end.clone(),

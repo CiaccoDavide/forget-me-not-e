@@ -11,12 +11,14 @@ pub fn set_run_in_background(enabled: bool) -> Result<(), String> {
     github::set_run_in_background(enabled)
 }
 
+/// Enable/disable OS-scheduled headless `--reminders-agent` (LaunchAgent /
+/// Task Scheduler / systemd user timer). Invoke name kept for compatibility.
 #[tauri::command]
 pub fn set_launch_agent_reminders(enabled: bool) -> Result<(), String> {
     if enabled {
-        reminders::launchagent::install()?;
+        reminders::install()?;
     } else {
-        reminders::launchagent::uninstall()?;
+        reminders::uninstall()?;
     }
     github::set_launch_agent_reminders_flag(enabled)
 }

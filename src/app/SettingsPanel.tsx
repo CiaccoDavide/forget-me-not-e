@@ -47,7 +47,6 @@ export function SettingsPanel({
   const [templateDraft, setTemplateDraft] = useState(noteTemplate);
   const [runInBackground, setRunInBackgroundState] = useState(true);
   const [launchAgentReminders, setLaunchAgentRemindersState] = useState(false);
-  const [isMacos, setIsMacos] = useState(false);
   const [pollMinutes, setPollMinutes] = useState(3);
   const [quietStart, setQuietStart] = useState("");
   const [quietEnd, setQuietEnd] = useState("");
@@ -60,7 +59,6 @@ export function SettingsPanel({
   const [debounceDraft, setDebounceDraft] = useState(String(saveDebounceMs));
 
   useEffect(() => {
-    setIsMacos(document.documentElement.dataset.os === "macos");
     void getAppConfig()
       .then((c) => {
         setRunInBackgroundState(c.runInBackground);
@@ -225,41 +223,38 @@ export function SettingsPanel({
             />
             Keep running in menu bar when closed
           </label>
-          {isMacos && (
-            <>
-              <p className="sync-help muted" style={{ marginTop: "0.85rem" }}>
-                Installs a macOS LaunchAgent that checks recent vaults every 15
-                minutes for overdue / due-soon tasks after you fully Quit. Uses
-                the same due markers as in-app reminders (
-                <span className="mono">@due(YYYY-MM-DD)</span>).
-              </p>
-              <label className="sync-check">
-                <input
-                  type="checkbox"
-                  checked={launchAgentReminders}
-                  onChange={(e) => {
-                    const enabled = e.target.checked;
-                    setLaunchAgentRemindersState(enabled);
-                    void setLaunchAgentReminders(enabled)
-                      .then(() =>
-                        setOkMsg(
-                          enabled
-                            ? "LaunchAgent reminders on"
-                            : "LaunchAgent reminders off",
-                        ),
-                      )
-                      .catch((err) => {
-                        setLaunchAgentRemindersState(!enabled);
-                        setError(
-                          err instanceof Error ? err.message : String(err),
-                        );
-                      });
-                  }}
-                />
-                Reminders after Quit (LaunchAgent)
-              </label>
-            </>
-          )}
+          <p className="sync-help muted" style={{ marginTop: "0.85rem" }}>
+            After a full Quit, an OS scheduler runs the app every 15 minutes
+            (LaunchAgent / Task Scheduler / systemd user timer) to notify on
+            alarms and overdue / due-soon tasks in recent vaults (
+            <span className="mono">@due(…)</span>). Focus timers are not
+            included.
+          </p>
+          <label className="sync-check">
+            <input
+              type="checkbox"
+              checked={launchAgentReminders}
+              onChange={(e) => {
+                const enabled = e.target.checked;
+                setLaunchAgentRemindersState(enabled);
+                void setLaunchAgentReminders(enabled)
+                  .then(() =>
+                    setOkMsg(
+                      enabled
+                        ? "Reminders after Quit on"
+                        : "Reminders after Quit off",
+                    ),
+                  )
+                  .catch((err) => {
+                    setLaunchAgentRemindersState(!enabled);
+                    setError(
+                      err instanceof Error ? err.message : String(err),
+                    );
+                  });
+              }}
+            />
+            Reminders after Quit
+          </label>
 
           <p className="sync-help muted" style={{ marginTop: "0.85rem" }}>
             In-app reminder polling while the window or tray is running. Quiet

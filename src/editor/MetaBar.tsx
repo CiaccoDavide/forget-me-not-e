@@ -1,3 +1,4 @@
+import { ChevronDown, ChevronUp, Tags } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { parseFrontmatter, setFrontmatter, tagKey } from "../meta/frontmatter";
 
@@ -46,8 +47,10 @@ export function MetaBar({ content, onContentChange }: Props) {
         type="button"
         className="meta-bar-toggle"
         aria-expanded={open}
+        title="Metadata"
         onClick={() => setOpen((v) => !v)}
       >
+        <Tags size={14} strokeWidth={1.75} aria-hidden />
         <span>Metadata</span>
         {hasMeta && !open && (
           <span className="muted meta-bar-summary">
@@ -56,8 +59,12 @@ export function MetaBar({ content, onContentChange }: Props) {
               .join(" · ")}
           </span>
         )}
-        <span className="toolbar-menu-caret" aria-hidden>
-          {open ? "▴" : "▾"}
+        <span className="meta-bar-caret" aria-hidden>
+          {open ? (
+            <ChevronUp size={14} strokeWidth={1.75} />
+          ) : (
+            <ChevronDown size={14} strokeWidth={1.75} />
+          )}
         </span>
       </button>
       {open && (

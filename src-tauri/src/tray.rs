@@ -9,15 +9,21 @@ const TRAY_ID: &str = "main-tray";
 
 pub fn setup_tray<R: Runtime>(app: &AppHandle<R>) -> Result<(), Box<dyn std::error::Error>> {
     let show = MenuItem::with_id(app, "show", "Show", true, None::<&str>)?;
+    let capture =
+        MenuItem::with_id(app, "capture", "Quick capture", true, None::<&str>)?;
     let check = MenuItem::with_id(app, "check", "Check reminders now", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&show, &check, &quit])?;
+    let menu = Menu::with_items(app, &[&show, &capture, &check, &quit])?;
 
     let mut builder = TrayIconBuilder::with_id(TRAY_ID)
         .menu(&menu)
         .tooltip("Forget me not(e)")
         .on_menu_event(|app, event| match event.id.as_ref() {
             "show" => show_main_window(app),
+            "capture" => {
+                show_main_window(app);
+                let _ = app.emit("quick-capture", ());
+            }
             "check" => {
                 let _ = app.emit("reminders-check", ());
             }

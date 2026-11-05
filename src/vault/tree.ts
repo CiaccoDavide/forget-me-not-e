@@ -140,6 +140,40 @@ export function collectFolderPaths(nodes: TreeNode[]): string[] {
   return paths;
 }
 
+/** Visible rows for an expand-respecting virtualized tree (no vault-root row). */
+export type FlatTreeRow =
+  | { kind: "folder"; path: string; name: string; depth: number }
+  | { kind: "note"; path: string; name: string; depth: number };
+
+export function flattenVisibleTree(
+  nodes: TreeNode[],
+  expanded: Set<string>,
+  depth = 0,
+): FlatTreeRow[] {
+  const out: FlatTreeRow[] = [];
+  for (const node of nodes) {
+    if (node.kind === "folder") {
+      out.push({
+        kind: "folder",
+        path: node.path,
+        name: node.name,
+        depth,
+      });
+      if (expanded.has(node.path)) {
+        out.push(...flattenVisibleTree(node.children, expanded, depth + 1));
+      }
+      continue;
+    }
+    out.push({
+      kind: "note",
+      path: node.path,
+      name: node.name,
+      depth,
+    });
+  }
+  return out;
+}
+
 export function joinFolder(folder: string | null, name: string): string {
   const cleanName = name.replace(/^\/+|\/+$/g, "");
   if (!folder) return cleanName;

@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   Calendar as CalendarIcon,
+  CalendarCheck,
   CalendarDays,
   CalendarRange,
   ChevronLeft,
@@ -311,9 +312,11 @@ export function CalendarView({
             title="Previous"
             onClick={goPrev}
           />
-          <button type="button" className="btn btn-ghost" onClick={goToday}>
-            Today
-          </button>
+          <IconBtn
+            icon={CalendarCheck}
+            title="Today"
+            onClick={goToday}
+          />
           <IconBtn
             icon={ChevronRight}
             title="Next"
@@ -373,13 +376,11 @@ export function CalendarView({
             <div className="calendar-day-detail">
               <div className="insight-chart-title calendar-day-detail-head">
                 <span>{selectedKey}</span>
-                <button
-                  type="button"
-                  className="btn btn-ghost"
+                <IconBtn
+                  icon={CalendarIcon}
+                  title="Open day view"
                   onClick={() => persistView("day")}
-                >
-                  Open day
-                </button>
+                />
               </div>
               {selectedEntries.length === 0 ? (
                 <div className="muted" style={{ marginTop: "0.5rem" }}>

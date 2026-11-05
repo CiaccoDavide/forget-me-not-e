@@ -107,6 +107,64 @@ pub fn create_note(path: String, state: State<'_, AppState>) -> Result<NoteEntry
     vault::create_note(&vault, &path)
 }
 
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct QuickCaptureResult {
+    pub path: String,
+}
+
+#[tauri::command]
+pub fn quick_capture(
+    snippet: Option<String>,
+    state: State<'_, AppState>,
+) -> Result<QuickCaptureResult, VaultError> {
+    let vault = require_vault(&state)?;
+
+    let text = match snippet {
+        Some(s) => {
+            let t = s.trim().to_string();
+            if t.is_empty() {
+                return Err(VaultError::Message("Clipboard is empty".into()));
+            }
+            t
+        }
+        None => {
+            let mut clipboard = arboard::Clipboard::new().map_err(|e| {
+                VaultError::Message(format!("Clipboard unavailable: {e}"))
+            })?;
+            let t = clipboard
+                .get_text()
+                .unwrap_or_default()
+                .trim()
+                .to_string();
+            if t.is_empty() {
+                return Err(VaultError::Message("Clipboard is empty".into()));
+            }
+            t
+        }
+    };
+
+    let now = chrono::Local::now();
+    let stamp = now.format("%Y-%m-%d-%H%M%S").to_string();
+    let title_time = now.format("%Y-%m-%d %H:%M").to_string();
+
+    let mut rel = format!("Capture/{stamp}.md");
+    let mut n = 2u32;
+    while vault.join(&rel).exists() {
+        rel = format!("Capture/{stamp}-{n}.md");
+        n += 1;
+        if n > 100 {
+            return Err(VaultError::Message(
+                "Could not allocate a unique capture filename".into(),
+            ));
+        }
+    }
+
+    let body = format!("# Capture {title_time}\n\n{text}\n");
+    vault::write_note(&vault, &rel, &body)?;
+    Ok(QuickCaptureResult { path: rel })
+}
+
 #[tauri::command]
 pub fn list_folders(state: State<'_, AppState>) -> Result<Vec<String>, VaultError> {
     let vault = require_vault(&state)?;

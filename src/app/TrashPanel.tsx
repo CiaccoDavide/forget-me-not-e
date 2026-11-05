@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, RotateCcw, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { IconBtn } from "../ui/IconBtn";
 import { useDialog } from "../ui/useDialog";
@@ -102,14 +102,13 @@ export function TrashPanel({ onClose, onRestored }: Props) {
           </span>
         </div>
         <div className="editor-toolbar-right">
-          <button
-            type="button"
-            className="btn btn-ghost btn-danger"
+          <IconBtn
+            icon={Trash2}
+            title="Empty trash"
+            danger
             disabled={busy || items.length === 0}
             onClick={() => void handleEmpty()}
-          >
-            Empty trash
-          </button>
+          />
           <IconBtn
             icon={ArrowLeft}
             title="Back to notes"
@@ -122,7 +121,12 @@ export function TrashPanel({ onClose, onRestored }: Props) {
 
       {items.length === 0 ? (
         <div className="editor-empty">
-          <div className="muted">Trash is empty.</div>
+          <div className="editor-empty-inner">
+            <div className="muted">Trash is empty.</div>
+            <div className="editor-empty-hint">
+              Deleted notes land here until you restore or purge them.
+            </div>
+          </div>
         </div>
       ) : (
         <div className="trash-list">
@@ -133,22 +137,19 @@ export function TrashPanel({ onClose, onRestored }: Props) {
                 <div className="muted mono trash-path">{item.originalPath}</div>
               </div>
               <div className="trash-row-actions">
-                <button
-                  type="button"
-                  className="btn btn-ghost"
+                <IconBtn
+                  icon={RotateCcw}
+                  title="Restore"
                   disabled={busy}
                   onClick={() => void handleRestore(item)}
-                >
-                  Restore
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-danger"
+                />
+                <IconBtn
+                  icon={Trash2}
+                  title="Delete forever"
+                  danger
                   disabled={busy}
                   onClick={() => void handlePurge(item)}
-                >
-                  Delete forever
-                </button>
+                />
               </div>
             </div>
           ))}

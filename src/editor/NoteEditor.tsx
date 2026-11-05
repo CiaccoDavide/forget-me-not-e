@@ -9,15 +9,20 @@ import { EditorState } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import CodeMirror from "@uiw/react-codemirror";
 import {
+  CalendarClock,
   Columns2,
   Eye,
   FilePen,
+  Link2,
+  List,
   ListTree,
   Plus,
   SquarePen,
   Type,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { backlinksFor } from "../meta/backlinks";
+import type { IndexedNote } from "../meta/types";
 import { scriptStub, type ScriptKind } from "../scripts";
 import { setEventOnLine } from "../events/parse";
 import { setFocusOnLine } from "../focus/parse";
@@ -33,6 +38,7 @@ import { ToolbarMenu } from "../ui/ToolbarMenu";
 import { useDialog } from "../ui/useDialog";
 import { localVault } from "../vault/api";
 import type { EditorViewMode } from "../vault/types";
+import { BacklinksPanel } from "./BacklinksPanel";
 import { exportNoteAsHtml, printNoteAsPdf } from "./exportNote";
 import { applyMarkdownFormat, type FormatKind } from "./formatMarkdown";
 import { HeadingOutline } from "./HeadingOutline";
@@ -45,6 +51,7 @@ type Props = {
   noteName: string;
   content: string;
   notes: { path: string; name: string }[];
+  indexedNotes?: IndexedNote[];
   viewMode: EditorViewMode;
   onViewModeChange: (mode: EditorViewMode) => void;
   onContentChange: (value: string) => void;
@@ -72,6 +79,7 @@ export function NoteEditor({
   noteName,
   content,
   notes,
+  indexedNotes = [],
   viewMode,
   onViewModeChange,
   onContentChange,
@@ -100,6 +108,7 @@ export function NoteEditor({
   const eventInputRef = useRef<HTMLInputElement | null>(null);
   const [editorEpoch, setEditorEpoch] = useState(0);
   const [outlineOpen, setOutlineOpen] = useState(false);
+  const [backlinksOpen, setBacklinksOpen] = useState(false);
   const [exportBusy, setExportBusy] = useState(false);
   const contentRef = useRef(content);
   contentRef.current = content;
@@ -107,6 +116,10 @@ export function NoteEditor({
   onContentChangeRef.current = onContentChange;
 
   const headings = useMemo(() => parseHeadings(content), [content]);
+  const backlinks = useMemo(
+    () => backlinksFor(notePath, indexedNotes),
+    [notePath, indexedNotes],
+  );
 
   const jumpToHeading = useCallback((line: number) => {
     const totalLines = Math.max(1, contentRef.current.split("\n").length);
@@ -543,19 +556,21 @@ export function NoteEditor({
                     type="button"
                     className="btn btn-ghost btn-format"
                     title="Link (⌘K in editor)"
+                    aria-label="Link"
                     disabled={formatDisabled}
                     onClick={() => applyFormat("link")}
                   >
-                    Link
+                    <Link2 size={14} strokeWidth={1.75} aria-hidden />
                   </button>
                   <button
                     type="button"
                     className="btn btn-ghost btn-format"
                     title="Bullet list (⌘⇧8)"
+                    aria-label="Bullet list"
                     disabled={formatDisabled}
                     onClick={() => applyFormat("list")}
                   >
-                    List
+                    <List size={14} strokeWidth={1.75} aria-hidden />
                   </button>
                 </div>
                 <div className="format-menu-row">
@@ -563,13 +578,14 @@ export function NoteEditor({
                     type="button"
                     className="btn btn-ghost btn-format"
                     title="Set @due on current checklist line"
+                    aria-label="Set due date"
                     disabled={formatDisabled}
                     onClick={() =>
                       dueInputRef.current?.showPicker?.() ??
                       dueInputRef.current?.click()
                     }
                   >
-                    Due
+                    <CalendarClock size={14} strokeWidth={1.75} aria-hidden />
                   </button>
                   <input
                     ref={dueTimeRef}
@@ -589,6 +605,17 @@ export function NoteEditor({
             active={outlineOpen}
             aria-pressed={outlineOpen}
             onClick={() => setOutlineOpen((open) => !open)}
+          />
+          <IconBtn
+            icon={Link2}
+            title={
+              backlinks.length > 0
+                ? `Backlinks (${backlinks.length})`
+                : "Backlinks"
+            }
+            active={backlinksOpen}
+            aria-pressed={backlinksOpen}
+            onClick={() => setBacklinksOpen((open) => !open)}
           />
           <ToolbarMenu
             label="Insert"
@@ -697,8 +724,15 @@ export function NoteEditor({
             </div>
           )}
         </div>
-        {outlineOpen && (
-          <HeadingOutline headings={headings} onJump={jumpToHeading} />
+        {(outlineOpen || backlinksOpen) && (
+          <div className="editor-side-rail">
+            {outlineOpen && (
+              <HeadingOutline headings={headings} onJump={jumpToHeading} />
+            )}
+            {backlinksOpen && (
+              <BacklinksPanel links={backlinks} onOpen={onOpenNote} />
+            )}
+          </div>
         )}
       </div>
       {dialog}

@@ -1,6 +1,8 @@
 import { open } from "@tauri-apps/plugin-dialog";
+import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { BrandMark } from "../ui/BrandMark";
+import { IconBtn } from "../ui/IconBtn";
 import {
   createVault,
   getLastVault,
@@ -90,8 +92,7 @@ export function VaultGate({ onOpened }: Props) {
       <div className="panel vault-gate-card">
         <div>
           <BrandMark size="lg" />
-          <h1>Your local vault</h1>
-          <p>
+          <p className="vault-gate-lead">
             Notes are Markdown files on disk. Images live in{" "}
             <span className="mono">media/</span>. Open a folder or create a new
             vault to begin.
@@ -113,9 +114,8 @@ export function VaultGate({ onOpened }: Props) {
                   <span className="recent-vault-name">{shortLabel(path)}</span>
                   <span className="recent-vault-path muted mono">{path}</span>
                 </button>
-                <button
-                  type="button"
-                  className="btn btn-ghost"
+                <IconBtn
+                  icon={X}
                   title="Remove from recent"
                   disabled={busy}
                   onClick={() => {
@@ -129,9 +129,7 @@ export function VaultGate({ onOpened }: Props) {
                         setError(e instanceof Error ? e.message : String(e)),
                       );
                   }}
-                >
-                  ×
-                </button>
+                />
               </div>
             ))}
           </div>

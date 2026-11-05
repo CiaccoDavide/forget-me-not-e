@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Plus, Trash2, Upload } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IconBtn } from "../ui/IconBtn";
 import { useDialog } from "../ui/useDialog";
@@ -258,6 +258,7 @@ export function MediaLibrary({
             disabled={busy}
             onClick={() => void handleImport()}
           >
+            <Upload size={14} strokeWidth={1.75} aria-hidden />
             Import
           </button>
           <IconBtn
@@ -270,10 +271,27 @@ export function MediaLibrary({
 
       {filtered.length === 0 ? (
         <div className="editor-empty">
-          <div className="muted">
-            {items.length === 0
-              ? "No media yet. Import or drop files here."
-              : "No media matches your search."}
+          <div className="editor-empty-inner">
+            <div className="muted">
+              {items.length === 0
+                ? "No media yet."
+                : "No media matches your search."}
+            </div>
+            {items.length === 0 && (
+              <>
+                <div className="editor-empty-hint">
+                  Import files or drop them onto the library.
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={busy}
+                  onClick={() => void handleImport()}
+                >
+                  Import
+                </button>
+              </>
+            )}
           </div>
         </div>
       ) : (
@@ -297,20 +315,17 @@ export function MediaLibrary({
                       ` · ${refs} note${refs === 1 ? "" : "s"}`}
                   </div>
                   <div className="media-card-actions">
-                    <button
-                      type="button"
-                      className="btn btn-ghost"
+                    <IconBtn
+                      icon={Plus}
+                      title="Insert into note"
                       onClick={() => handleInsert(item)}
-                    >
-                      Insert
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-ghost btn-danger"
+                    />
+                    <IconBtn
+                      icon={Trash2}
+                      title="Delete media"
+                      danger
                       onClick={() => void handleDelete(item)}
-                    >
-                      Delete
-                    </button>
+                    />
                   </div>
                 </div>
               </article>

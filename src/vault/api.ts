@@ -106,3 +106,13 @@ export async function mediaSrc(relativePath: string): Promise<string> {
   });
   return convertFileSrc(absolute);
 }
+
+export type QuickCaptureResult = { path: string };
+
+export function quickCapture(
+  snippet?: string,
+): Promise<QuickCaptureResult> {
+  return invoke<QuickCaptureResult>("quick_capture", {
+    snippet: snippet ?? null,
+  });
+}

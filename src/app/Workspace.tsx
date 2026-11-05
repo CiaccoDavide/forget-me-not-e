@@ -1,4 +1,6 @@
 import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { sendNotification } from "@tauri-apps/plugin-notification";
 import {
   ArrowLeftRight,
   ArrowUpDown,
@@ -72,6 +74,7 @@ import { modKey } from "./shortcuts";
 import {
   closeVault,
   localVault,
+  quickCapture,
   readSettings,
   writeSettings,
 } from "../vault/api";
@@ -491,6 +494,20 @@ export function Workspace({
     };
   }, []);
 
+  const errMessage = (err: unknown) =>
+    err instanceof Error ? err.message : String(err);
+
+  const focusMainWindow = useCallback(async () => {
+    try {
+      const win = getCurrentWindow();
+      await win.show();
+      await win.unminimize();
+      await win.setFocus();
+    } catch {
+      /* ignore in non-Tauri contexts */
+    }
+  }, []);
+
   const persist = useCallback(async () => {
     const path = activePathRef.current;
     if (!path || !dirtyRef.current) return;
@@ -521,6 +538,7 @@ export function Workspace({
   const persistRef = useRef(persist);
   persistRef.current = persist;
   const handleNewNoteRef = useRef<() => void>(() => {});
+  const handleQuickCaptureRef = useRef<(fromTray?: boolean) => void>(() => {});
 
   const onContentChange = (value: string) => {
     setContent(value);
@@ -638,6 +656,64 @@ export function Workspace({
     void handleNewNote();
   };
 
+  const handleQuickCapture = async (fromTray = false) => {
+    await focusMainWindow();
+    setQuickOpenOpen(false);
+    setSearchOpen(false);
+    setShortcutsOpen(false);
+    setInboxOpen(false);
+    try {
+      await persist();
+      let result;
+      try {
+        result = await quickCapture();
+      } catch (err) {
+        const msg = errMessage(err);
+        if (!msg.includes("Clipboard is empty")) throw err;
+        const snippet = await prompt("Quick capture", "");
+        if (!snippet?.trim()) return;
+        result = await quickCapture(snippet.trim());
+      }
+      setExpandedFolders((prev) => new Set(prev).add("Capture"));
+      setMainMode("note");
+      await refreshNotes(result.path);
+      await openNote(result.path);
+      await refreshUpcoming();
+      if (fromTray) {
+        try {
+          sendNotification({
+            title: "Quick capture",
+            body: result.path,
+          });
+        } catch {
+          /* permission optional */
+        }
+      }
+    } catch (err) {
+      const msg = errMessage(err);
+      setError(msg);
+      if (fromTray) {
+        try {
+          sendNotification({ title: "Quick capture failed", body: msg });
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+  };
+  handleQuickCaptureRef.current = (fromTray) => {
+    void handleQuickCapture(Boolean(fromTray));
+  };
+
+  useEffect(() => {
+    const unlisten = listen("quick-capture", () => {
+      handleQuickCaptureRef.current(true);
+    });
+    return () => {
+      void unlisten.then((fn) => fn());
+    };
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!modKey(e)) return;
@@ -646,6 +722,11 @@ export function Workspace({
       if (key === "s" && !e.shiftKey) {
         e.preventDefault();
         void persistRef.current();
+        return;
+      }
+      if (key === "n" && e.shiftKey) {
+        e.preventDefault();
+        handleQuickCaptureRef.current(false);
         return;
       }
       if (key === "n" && !e.shiftKey) {
@@ -1164,11 +1245,21 @@ export function Workspace({
             noteMeta={(path) => index.byPath.get(path)}
           />
           {tree.length === 0 && (
-            <div
-              className="muted"
-              style={{ padding: "0.75rem", fontSize: "0.85rem" }}
-            >
-              No notes match.
+            <div className="sidebar-empty">
+              <span>No notes match.</span>
+              {(tagFilter || categoryFilter || filter.trim()) && (
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => {
+                    setTagFilter(null);
+                    setCategoryFilter(null);
+                    setFilter("");
+                  }}
+                >
+                  Clear filters
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -1333,6 +1424,7 @@ export function Workspace({
           noteName={activeNote.name}
           content={content}
           notes={notes}
+          indexedNotes={index.notes}
           viewMode={editorViewMode}
           onViewModeChange={handleViewModeChange}
           onContentChange={onContentChange}
@@ -1373,15 +1465,15 @@ export function Workspace({
       ) : (
         <div className="editor-pane">
           <div className="editor-empty">
-            <div>
-              <div style={{ marginBottom: "0.5rem" }}>
-                <BrandMark />
-              </div>
+            <div className="editor-empty-inner">
+              <BrandMark />
               <div className="muted">Create a note to start writing.</div>
+              <div className="editor-empty-hint">
+                ⌘N new note · ⌘P quick open
+              </div>
               <button
                 type="button"
                 className="btn btn-primary"
-                style={{ marginTop: "1rem" }}
                 onClick={handleNewNote}
               >
                 New note

@@ -76,6 +76,17 @@ html[data-os="macos"] .titlebar-drag {
   color: var(--text);
 }
 
+.btn svg {
+  stroke: currentColor;
+  flex-shrink: 0;
+}
+
+.btn:has(svg) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
 .btn-primary:hover {
   background: rgba(142, 180, 216, 0.22);
   color: var(--text);
@@ -200,15 +211,12 @@ html[data-os="macos"] .titlebar-drag {
   gap: 1rem;
 }
 
-.vault-gate-card h1 {
-  margin: 0;
-  font-size: 1.4rem;
-  font-weight: 560;
-  letter-spacing: -0.02em;
+.vault-gate-card .brand-mark {
+  margin-bottom: 0.45rem;
 }
 
-.vault-gate-card p {
-  margin: 0.3rem 0 0;
+.vault-gate-lead {
+  margin: 0;
   color: var(--text-dim);
   font-size: 0.88rem;
   line-height: 1.45;
@@ -496,7 +504,8 @@ html[data-os="macos"] .titlebar-drag {
 
 .note-list {
   flex: 1;
-  overflow: auto;
+  min-height: 0;
+  overflow: hidden;
   padding: 0.35rem;
   display: flex;
   flex-direction: column;
@@ -506,18 +515,38 @@ html[data-os="macos"] .titlebar-drag {
 .tree-context {
   font-size: 0.68rem;
   padding: 0.25rem 0.45rem 0.45rem;
+  flex-shrink: 0;
 }
 
 .note-tree {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 0.05rem;
-  min-height: 4rem;
 }
 
-.tree-branch {
-  display: flex;
-  flex-direction: column;
+.note-tree > .root-drop {
+  flex-shrink: 0;
+}
+
+.note-tree-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+}
+
+.note-tree-virt {
+  position: relative;
+  width: 100%;
+}
+
+.note-tree-virt-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
 }
 
 .tree-row {
@@ -564,11 +593,19 @@ html[data-os="macos"] .titlebar-drag {
   background: transparent;
   color: var(--muted);
   width: 1rem;
+  height: 1rem;
   flex-shrink: 0;
   padding: 0;
-  font-size: 0.7rem;
-  line-height: 1.3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
   cursor: pointer;
+}
+
+.tree-chevron svg {
+  display: block;
+  stroke: currentColor;
 }
 
 .tree-chevron.spacer {
@@ -576,9 +613,35 @@ html[data-os="macos"] .titlebar-drag {
   pointer-events: none;
 }
 
+.tree-kind-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex-shrink: 0;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.05rem;
+}
+
+.tree-kind-icon svg {
+  display: block;
+  stroke: currentColor;
+}
+
+.tree-row.active .tree-kind-icon,
+.tree-row.selected .tree-kind-icon,
+.tree-row:hover .tree-kind-icon {
+  color: var(--accent);
+}
+
 .tree-label {
   font-size: 0.8rem;
   font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tree-note-body {
@@ -740,6 +803,27 @@ html[data-os="macos"] .titlebar-drag {
   background: var(--accent-soft);
 }
 
+.editor-side-rail {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  min-height: 0;
+  width: 11.5rem;
+  border-left: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.editor-side-rail .heading-outline {
+  width: 100%;
+  border-left: none;
+  flex: 1;
+  min-height: 0;
+}
+
+.editor-side-rail .heading-outline + .heading-outline {
+  border-top: 1px solid var(--line);
+}
+
 .heading-outline {
   width: 11.5rem;
   flex-shrink: 0;
@@ -820,6 +904,14 @@ html[data-os="macos"] .titlebar-drag {
   min-width: 1.65rem;
   padding: 0.25rem 0.4rem;
   font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-format svg {
+  stroke: currentColor;
+  display: block;
 }
 
 .due-date-input {
@@ -915,6 +1007,29 @@ html[data-os="macos"] .titlebar-drag {
   color: var(--muted);
   text-align: center;
   padding: 2rem;
+}
+
+.editor-empty-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  max-width: 18rem;
+}
+
+.editor-empty-hint {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.sidebar-empty {
+  padding: 0.75rem 0.65rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  align-items: flex-start;
 }
 
 .markdown-preview {
@@ -1350,7 +1465,7 @@ html[data-os="macos"] .titlebar-drag {
   color: var(--muted);
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
   padding: 0.2rem 0;
   font-size: 0.72rem;
   letter-spacing: 0.08em;
@@ -1358,6 +1473,11 @@ html[data-os="macos"] .titlebar-drag {
   cursor: pointer;
   width: 100%;
   text-align: left;
+}
+
+.meta-bar-toggle svg {
+  flex-shrink: 0;
+  stroke: currentColor;
 }
 
 .meta-bar-toggle:hover {
@@ -1372,6 +1492,12 @@ html[data-os="macos"] .titlebar-drag {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.meta-bar-caret {
+  margin-left: auto;
+  display: inline-flex;
+  color: var(--muted);
 }
 
 .meta-bar-body {
@@ -2288,10 +2414,22 @@ html[data-os="macos"] .titlebar-drag {
 }
 
 .focus-modes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
+  display: inline-flex;
+  flex-wrap: nowrap;
   margin-bottom: 0.85rem;
+}
+
+.focus-modes button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.7rem;
+}
+
+.focus-modes button svg {
+  stroke: currentColor;
+  flex-shrink: 0;
 }
 
 .focus-controls {

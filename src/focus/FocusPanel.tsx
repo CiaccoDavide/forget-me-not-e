@@ -1,5 +1,11 @@
 import { sendNotification } from "@tauri-apps/plugin-notification";
-import { ArrowLeft } from "lucide-react";
+import {
+  ArrowLeft,
+  Hourglass,
+  Timer,
+  Trash2,
+  Watch,
+} from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   deleteAlarm,
@@ -340,20 +346,26 @@ export function FocusPanel({
       </div>
 
       <div className="focus-body">
-        <div className="focus-modes" role="tablist" aria-label="Timer mode">
+        <div
+          className="segmented focus-modes"
+          role="tablist"
+          aria-label="Timer mode"
+        >
           {(
             [
-              ["pomodoro", "Pomodoro"],
-              ["countdown", "Countdown"],
-              ["stopwatch", "Stopwatch"],
+              ["pomodoro", "Pomodoro", Timer],
+              ["countdown", "Countdown", Hourglass],
+              ["stopwatch", "Stopwatch", Watch],
             ] as const
-          ).map(([id, label]) => (
+          ).map(([id, label, Icon]) => (
             <button
               key={id}
               type="button"
               role="tab"
               aria-selected={mode === id}
-              className={`btn ${mode === id ? "btn-primary" : ""}`}
+              className={mode === id ? "active" : ""}
+              title={label}
+              aria-label={label}
               disabled={running}
               onClick={() => {
                 setMode(id);
@@ -361,7 +373,8 @@ export function FocusPanel({
                 resetDisplayForMode(id);
               }}
             >
-              {label}
+              <Icon size={14} strokeWidth={1.75} aria-hidden />
+              <span>{label}</span>
             </button>
           ))}
         </div>
@@ -536,9 +549,10 @@ export function FocusPanel({
                     >
                       <span className="mono muted">{a.at}</span>
                       <span style={{ flex: 1 }}>{a.label}</span>
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-danger"
+                      <IconBtn
+                        icon={Trash2}
+                        title="Delete alarm"
+                        danger
                         onClick={() => {
                           void deleteAlarm(a.id)
                             .then(() => refreshAlarms())
@@ -548,9 +562,7 @@ export function FocusPanel({
                               ),
                             );
                         }}
-                      >
-                        Delete
-                      </button>
+                      />
                     </li>
                   ))
               )}

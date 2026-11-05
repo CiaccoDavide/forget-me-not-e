@@ -45,17 +45,98 @@ fn save_dedupe(keys: &HashSet<String>) {
     }
 }
 
+#[cfg(target_os = "macos")]
 fn escape_applescript(s: &str) -> String {
     s.replace('\\', "\\\\").replace('"', "\\\"")
 }
 
+#[cfg(target_os = "windows")]
+fn escape_xml(s: &str) -> String {
+    s.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&apos;")
+}
+
 fn send_notification(title: &str, body: &str) {
-    let script = format!(
-        "display notification \"{}\" with title \"{}\"",
-        escape_applescript(body),
-        escape_applescript(title)
-    );
-    let _ = Command::new("osascript").arg("-e").arg(script).status();
+    #[cfg(target_os = "macos")]
+    {
+        let script = format!(
+            "display notification \"{}\" with title \"{}\"",
+            escape_applescript(body),
+            escape_applescript(title)
+        );
+        let status = Command::new("osascript").arg("-e").arg(script).status();
+        if status.map(|s| !s.success()).unwrap_or(true) {
+            eprintln!("reminders-agent: osascript notification failed");
+        }
+        return;
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        let status = Command::new("notify-send")
+            .arg("--app-name=Forget me not(e)")
+            .arg(title)
+            .arg(body)
+            .status();
+        match status {
+            Ok(s) if s.success() => {}
+            Ok(_) | Err(_) => {
+                eprintln!(
+                    "reminders-agent: notify-send unavailable or failed (title={title})"
+                );
+            }
+        }
+        return;
+    }
+
+    #[cfg(target_os = "windows")]
+    {
+        use base64::Engine;
+        // WinRT toast via PowerShell (user session).
+        let xml = format!(
+            "<toast><visual><binding template=\"ToastGeneric\"><text>{}</text><text>{}</text></binding></visual></toast>",
+            escape_xml(title),
+            escape_xml(body)
+        );
+        let script = format!(
+            "$ErrorActionPreference='Stop'; \
+             [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType=WindowsRuntime]|Out-Null; \
+             [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom, ContentType=WindowsRuntime]|Out-Null; \
+             $xml=New-Object Windows.Data.Xml.Dom.XmlDocument; \
+             $xml.LoadXml('{xml}'); \
+             $toast=[Windows.UI.Notifications.ToastNotification]::new($xml); \
+             [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('Forget.me.not.e').Show($toast)",
+            xml = xml.replace('\'', "''")
+        );
+        let utf16: Vec<u8> = script
+            .encode_utf16()
+            .flat_map(|u| u.to_le_bytes())
+            .collect();
+        let encoded = base64::engine::general_purpose::STANDARD.encode(utf16);
+        let status = Command::new("powershell")
+            .args([
+                "-NoProfile",
+                "-NonInteractive",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-EncodedCommand",
+                &encoded,
+            ])
+            .status();
+        if status.map(|s| !s.success()).unwrap_or(true) {
+            eprintln!("reminders-agent: PowerShell toast notification failed");
+        }
+        return;
+    }
+
+    #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+    {
+        let _ = (title, body);
+        eprintln!("reminders-agent: notifications unsupported on this platform");
+    }
 }
 
 /// Headless scan of recent vaults; send OS notifications for overdue / due-soon tasks.

@@ -40,7 +40,13 @@ Closing the main window **hides to the menu bar / system tray** by default so ov
 
 Toggle this under **Sync → Background → Keep running in menu bar when closed** (`runInBackground` in `~/.forgetmenote-app/config.json`). When off, closing the window quits the app as usual.
 
-On **macOS**, enable **Reminders after Quit (LaunchAgent)** in the same Background section to install a LaunchAgent (`com.forgetmenote.reminders`) that runs the app binary with `--reminders-agent` every 15 minutes. It scans recent vaults for overdue / due-soon `@due` tasks and shows system notifications even after a full Quit. Disable the toggle to unload and remove the agent.
+Enable **Reminders after Quit** in the same Background section to install an OS scheduler that runs the app binary with `--reminders-agent` every 15 minutes:
+
+- **macOS** — LaunchAgent `com.forgetmenote.reminders`
+- **Windows** — Task Scheduler task `ForgetMeNoteReminders`
+- **Linux** — systemd user timer `forgetmenote-reminders.timer`
+
+It scans recent vaults for overdue / due-soon `@due` tasks and app alarms, then shows system notifications even after a full Quit. Focus timers are not covered. Disable the toggle to unload and remove the scheduler.
 
 ## Develop
 

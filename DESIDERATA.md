@@ -21,7 +21,7 @@ Suggested tackle order going forward: **Calendar + time-of-day due + Focus panel
 - [x] **Interactive checklists** — task lists in notes that toggle on click (GFM `- [ ]` / `- [x]`), persist back to the markdown file
 - [x] **Time-sensitive tasks** — due dates via `@due(YYYY-MM-DD)` on checklist items; upcoming strip in the sidebar
 - [x] **Expiration notifications (in-session)** — OS notifications for overdue / due-within-24h while the app is open
-- [x] **Background notifications (tray)** — close-to-tray keeps the process alive so due-task scans continue; Quit from tray exits fully. macOS LaunchAgent covers alerts after full Quit
+- [x] **Background notifications (tray)** — close-to-tray keeps the process alive so due-task scans continue; Quit from tray exits fully; headless OS scheduler covers alerts after full Quit
 - [x] **Full-text search** — ⌘⇧F vault-wide body search with snippets; jump to match line in the note
 - [x] **Quick open (⌘P)** — fuzzy note switcher by title/path
 - [x] **Clickable `[[wiki]]` in preview** — resolve with graph helper; open note on click; missing links styled, no auto-create
@@ -83,7 +83,7 @@ Local UI + OS notifications / tray; prefs in app config.
 
 - [x] **Focus panel** — pomodoro (work/break cycles), stopwatch, countdown; tray/menu badge while running; OS notification on complete
 - [x] **Session log** — optional append of completed focus blocks to `.forgetmenote/sessions.jsonl`
-- [x] **Alarms / one-shot reminders** — app-global `alarms.json`; in-app + quiet hours; after-Quit via macOS LaunchAgent (Win/Linux headless still deferred)
+- [x] **Alarms / one-shot reminders** — app-global `alarms.json`; in-app + quiet hours; after-Quit via OS scheduler (LaunchAgent / Task Scheduler / systemd)
 - [x] **Link timers to notes** — “start 25m on this note” / `@focus(25m)` helper that opens Focus panel
 
 ## Capture & voice
@@ -91,7 +91,7 @@ Local UI + OS notifications / tray; prefs in app config.
 OS-first; never require cloud STT.
 
 - [ ] **Dictation into editor** — prefer OS dictation / IME; optional local STT sidecar (e.g. Whisper) later
-- [ ] **Quick capture** — tray / hotkey “new note from clipboard/snippet” → timestamped note
+- [x] **Quick capture** — tray menu + ⌘⇧N; clipboard (or snippet prompt) → `Capture/YYYY-MM-DD-HHmmss.md`
 - [ ] **Audio notes** — record to `media/` (local mic), embed link in note; playback in library/preview
 - [ ] **Screenshot / paste image polish** — tighten paste-to-`media/` + insert path
 
@@ -100,7 +100,7 @@ OS-first; never require cloud STT.
 Still local; remotes only if the user uploads exported bytes.
 
 - [ ] **Canvas / whiteboard note type** — `tmn-canvas` (or similar) fence stored in the vault
-- [ ] **Backlinks panel** — invert `[[wiki]]` graph into a per-note backlinks list
+- [x] **Backlinks panel** — invert indexed `wikiPaths` into a per-note side rail (toolbar toggle next to outline)
 - [ ] **Publish static site (local)** — export vault or folder to static HTML; upload remains user’s S3/FTP
 - [ ] **Encrypted note blocks** — optional passphrase-encrypted fenced sections; keys never leave device
 - [ ] **Read-later / web clipper** — deferred; browser extension → local vault only if accepted as a local companion
@@ -112,15 +112,16 @@ Still local; remotes only if the user uploads exported bytes.
 - [x] **UX declutter Round 1** — Notes-first primary nav + More menu; editor Insert/Note overflow; Settings as single home for session log + vault zip; Trash in footer
 - [x] **UX declutter Round 2** — denser sidebar (Sort/Filters menus, slim Upcoming); Format menu + collapsed MetaBar; Focus mode-specific prefs + collapsed alarms; Sync/Settings progressive disclosure
 - [x] **UX declutter Round 3** — lucide icons for chrome; two-row vault footer; collapsible Upcoming + inbox badge; icon mode nav + editor view modes
+- [x] **UX declutter Round 4** — NoteTree/MetaBar icons; Focus mode segmented; Calendar Today; format Link/List/Due icons; Trash/Media/VaultGate icon actions; empty-state polish
 - [ ] **Code signing / notarization** — signed macOS/Windows installers for real distribution
 - [x] **Dedicated Settings view** — editor prefs, notifications, tray/LaunchAgent, focus session log, vault export (git identity UI still deferred)
 - [x] **Editor prefs** — font size, tab width, save debounce, default view mode
 - [x] **Light theme** — user preference beyond the single dark token set
 - [x] **Reduced motion** — respect `prefers-reduced-motion` for AmbientShader
 - [x] **Accessibility pass** — labels, focus management, accessible dialogs
-- [ ] **Virtualized note list** — scale to thousands of notes (needed before large daily-note vaults)
+- [x] **Virtualized note list** — flatten expanded tree + `@tanstack/react-virtual` windowing in sidebar NoteTree
 - [x] **Preview debounce** — avoid re-running the full markdown pipeline every keystroke
-- [ ] **Cross-platform headless reminders** — Win scheduled task / Linux systemd user unit (or single agent binary) so timers, alarms, and due-with-time work after Quit everywhere (today LaunchAgent is macOS-only)
+- [x] **Cross-platform headless reminders** — same `--reminders-agent` binary; macOS LaunchAgent + Windows Task Scheduler + Linux systemd user timer; alarms + `@due` (Focus timers after Quit still deferred)
 
 ## Out of core (unless optional later)
 
@@ -130,4 +131,4 @@ Still local; remotes only if the user uploads exported bytes.
 
 ## Recommended next epic
 
-**UX declutter Round 3** shipped. Next: virtualized note list, or capture/voice and cross-platform headless reminders.
+**Backlinks panel** shipped. Next: daily notes, dictation / audio notes, or recurrence.

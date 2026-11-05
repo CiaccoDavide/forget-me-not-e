@@ -9,7 +9,7 @@ mod vault;
 
 use state::AppState;
 
-/// Headless due-task scan used by the macOS LaunchAgent (`--reminders-agent`).
+/// Headless due-task / alarm scan used by OS schedulers (`--reminders-agent`).
 pub fn run_reminders_agent() {
     reminders::agent::run();
 }
@@ -39,6 +39,7 @@ pub fn run() {
             commands::read_note,
             commands::write_note,
             commands::create_note,
+            commands::quick_capture,
             commands::create_folder,
             commands::delete_note,
             commands::list_trash,

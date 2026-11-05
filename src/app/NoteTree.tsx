@@ -1,5 +1,25 @@
-import { useState } from "react";
-import type { TreeNode } from "../vault/tree";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import {
+  ChevronDown,
+  ChevronRight,
+  FileText,
+  Folder,
+  FolderOpen,
+  House,
+} from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type DragEvent,
+} from "react";
+import {
+  flattenVisibleTree,
+  type FlatTreeRow,
+  type TreeNode,
+} from "../vault/tree";
 
 type Props = {
   nodes: TreeNode[];
@@ -16,6 +36,12 @@ type Props = {
 };
 
 const NOTE_DRAG = "application/x-forgetmenote-path";
+const EDGE_PX = 36;
+const SCROLL_STEP = 18;
+
+function rowPad(depth: number): string {
+  return `${0.45 + depth * 0.75}rem`;
+}
 
 export function NoteTree({
   nodes,
@@ -29,78 +55,170 @@ export function NoteTree({
   noteMeta,
 }: Props) {
   const [dropTarget, setDropTarget] = useState<string | null>(null);
+  const parentRef = useRef<HTMLDivElement | null>(null);
+  const dragScrollRaf = useRef<number | null>(null);
+  const dragScrollDir = useRef(0);
 
-  const renderNode = (node: TreeNode, depth: number) => {
-    if (node.kind === "folder") {
-      const isOpen = expanded.has(node.path);
-      const selected = selectedFolderPath === node.path;
-      const isDrop = dropTarget === node.path;
+  const rows = useMemo(
+    () => flattenVisibleTree(nodes, expanded),
+    [nodes, expanded],
+  );
+
+  const estimateSize = useCallback(
+    (index: number) => {
+      const row = rows[index];
+      if (!row || row.kind === "folder") return 30;
+      const meta = noteMeta?.(row.path);
+      const hasMeta =
+        Boolean(meta?.category) || (meta?.tags?.length ?? 0) > 0;
+      return hasMeta ? 48 : 30;
+    },
+    [rows, noteMeta],
+  );
+
+  const virtualizer = useVirtualizer({
+    count: rows.length,
+    getScrollElement: () => parentRef.current,
+    estimateSize,
+    overscan: 12,
+    measureElement:
+      typeof window !== "undefined" &&
+      typeof window.ResizeObserver !== "undefined"
+        ? (el) => el.getBoundingClientRect().height
+        : undefined,
+  });
+
+  const stopDragScroll = useCallback(() => {
+    dragScrollDir.current = 0;
+    if (dragScrollRaf.current != null) {
+      cancelAnimationFrame(dragScrollRaf.current);
+      dragScrollRaf.current = null;
+    }
+  }, []);
+
+  const tickDragScroll = useCallback(() => {
+    const el = parentRef.current;
+    const dir = dragScrollDir.current;
+    if (!el || dir === 0) {
+      dragScrollRaf.current = null;
+      return;
+    }
+    el.scrollTop += dir * SCROLL_STEP;
+    dragScrollRaf.current = requestAnimationFrame(tickDragScroll);
+  }, []);
+
+  const updateDragScroll = useCallback(
+    (clientY: number) => {
+      const el = parentRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      let dir = 0;
+      if (clientY < rect.top + EDGE_PX) dir = -1;
+      else if (clientY > rect.bottom - EDGE_PX) dir = 1;
+      dragScrollDir.current = dir;
+      if (dir !== 0 && dragScrollRaf.current == null) {
+        dragScrollRaf.current = requestAnimationFrame(tickDragScroll);
+      }
+      if (dir === 0 && dragScrollRaf.current != null) {
+        cancelAnimationFrame(dragScrollRaf.current);
+        dragScrollRaf.current = null;
+      }
+    },
+    [tickDragScroll],
+  );
+
+  useEffect(() => () => stopDragScroll(), [stopDragScroll]);
+
+  const onFolderDragOver = (e: DragEvent, path: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    e.dataTransfer.dropEffect = "move";
+    setDropTarget(path);
+    updateDragScroll(e.clientY);
+  };
+
+  const renderRow = (row: FlatTreeRow) => {
+    if (row.kind === "folder") {
+      const isOpen = expanded.has(row.path);
+      const selected = selectedFolderPath === row.path;
+      const isDrop = dropTarget === row.path;
       return (
-        <div key={`f:${node.path}`} className="tree-branch">
-          <div
-            className={`tree-row folder${selected ? " selected" : ""}${
-              isDrop ? " drop-target" : ""
-            }`}
-            style={{ paddingLeft: `${0.45 + depth * 0.75}rem` }}
-            onClick={() => onSelectFolder(node.path)}
-            onDragOver={(e) => {
-              e.preventDefault();
-              e.dataTransfer.dropEffect = "move";
-              setDropTarget(node.path);
-            }}
-            onDragLeave={() =>
-              setDropTarget((cur) => (cur === node.path ? null : cur))
-            }
-            onDrop={(e) => {
-              e.preventDefault();
-              setDropTarget(null);
-              const from = e.dataTransfer.getData(NOTE_DRAG);
-              if (from) onMoveNote(from, node.path);
+        <div
+          className={`tree-row folder${selected ? " selected" : ""}${
+            isDrop ? " drop-target" : ""
+          }`}
+          style={{ paddingLeft: rowPad(row.depth) }}
+          onClick={() => onSelectFolder(row.path)}
+          onDragOver={(e) => onFolderDragOver(e, row.path)}
+          onDragLeave={() =>
+            setDropTarget((cur) => (cur === row.path ? null : cur))
+          }
+          onDrop={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            stopDragScroll();
+            setDropTarget(null);
+            const from = e.dataTransfer.getData(NOTE_DRAG);
+            if (from) onMoveNote(from, row.path);
+          }}
+        >
+          <button
+            type="button"
+            className="tree-chevron"
+            aria-label={isOpen ? "Collapse" : "Expand"}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleExpand(row.path);
             }}
           >
-            <button
-              type="button"
-              className="tree-chevron"
-              aria-label={isOpen ? "Collapse" : "Expand"}
-              onClick={(e) => {
-                e.stopPropagation();
-                onToggleExpand(node.path);
-              }}
-            >
-              {isOpen ? "▾" : "▸"}
-            </button>
-            <span className="tree-label">{node.name}</span>
-          </div>
-          {isOpen &&
-            node.children.map((child) => renderNode(child, depth + 1))}
+            {isOpen ? (
+              <ChevronDown size={14} strokeWidth={1.75} aria-hidden />
+            ) : (
+              <ChevronRight size={14} strokeWidth={1.75} aria-hidden />
+            )}
+          </button>
+          <span className="tree-kind-icon" aria-hidden>
+            {isOpen ? (
+              <FolderOpen size={14} strokeWidth={1.75} />
+            ) : (
+              <Folder size={14} strokeWidth={1.75} />
+            )}
+          </span>
+          <span className="tree-label">{row.name}</span>
         </div>
       );
     }
 
-    const meta = noteMeta?.(node.path);
+    const meta = noteMeta?.(row.path);
     return (
       <button
-        key={`n:${node.path}`}
         type="button"
-        className={`tree-row note${node.path === activePath ? " active" : ""}`}
-        style={{ paddingLeft: `${0.45 + depth * 0.75}rem` }}
+        className={`tree-row note${row.path === activePath ? " active" : ""}`}
+        style={{ paddingLeft: rowPad(row.depth) }}
         draggable
         onDragStart={(e) => {
-          e.dataTransfer.setData(NOTE_DRAG, node.path);
+          e.dataTransfer.setData(NOTE_DRAG, row.path);
           e.dataTransfer.effectAllowed = "move";
+        }}
+        onDragEnd={() => {
+          stopDragScroll();
+          setDropTarget(null);
         }}
         onClick={() => {
           onSelectFolder(
-            node.path.includes("/")
-              ? node.path.slice(0, node.path.lastIndexOf("/"))
+            row.path.includes("/")
+              ? row.path.slice(0, row.path.lastIndexOf("/"))
               : null,
           );
-          onOpenNote(node.path);
+          onOpenNote(row.path);
         }}
       >
-        <span className="tree-chevron spacer" />
+        <span className="tree-chevron spacer" aria-hidden />
+        <span className="tree-kind-icon" aria-hidden>
+          <FileText size={14} strokeWidth={1.75} />
+        </span>
         <span className="tree-note-body">
-          <span className="note-item-title">{node.name}</span>
+          <span className="note-item-title">{row.name}</span>
           {(meta?.category || (meta?.tags?.length ?? 0) > 0) && (
             <span className="note-item-meta">
               {meta?.category && (
@@ -118,30 +236,81 @@ export function NoteTree({
     );
   };
 
+  const virtualItems = virtualizer.getVirtualItems();
+
   return (
-    <div
-      className="note-tree"
-      onDragOver={(e) => {
-        e.preventDefault();
-        setDropTarget("");
-      }}
-      onDragLeave={() => setDropTarget((cur) => (cur === "" ? null : cur))}
-      onDrop={(e) => {
-        e.preventDefault();
-        setDropTarget(null);
-        const from = e.dataTransfer.getData(NOTE_DRAG);
-        if (from) onMoveNote(from, null);
-      }}
-    >
+    <div className="note-tree">
       <div
         className={`tree-row root-drop${dropTarget === "" ? " drop-target" : ""}${
           selectedFolderPath === null ? " selected" : ""
         }`}
         onClick={() => onSelectFolder(null)}
+        onDragOver={(e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "move";
+          setDropTarget("");
+        }}
+        onDragLeave={() =>
+          setDropTarget((cur) => (cur === "" ? null : cur))
+        }
+        onDrop={(e) => {
+          e.preventDefault();
+          stopDragScroll();
+          setDropTarget(null);
+          const from = e.dataTransfer.getData(NOTE_DRAG);
+          if (from) onMoveNote(from, null);
+        }}
       >
+        <span className="tree-kind-icon" aria-hidden>
+          <House size={14} strokeWidth={1.75} />
+        </span>
         <span className="tree-label muted">Vault root</span>
       </div>
-      {nodes.map((n) => renderNode(n, 0))}
+
+      <div
+        ref={parentRef}
+        className="note-tree-scroll"
+        onDragOver={(e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "move";
+          updateDragScroll(e.clientY);
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          stopDragScroll();
+          setDropTarget(null);
+          const from = e.dataTransfer.getData(NOTE_DRAG);
+          if (from) onMoveNote(from, null);
+        }}
+        onDragLeave={(e) => {
+          if (e.currentTarget === e.target) {
+            setDropTarget(null);
+          }
+        }}
+      >
+        <div
+          className="note-tree-virt"
+          style={{ height: Math.max(virtualizer.getTotalSize(), 0) }}
+        >
+          {virtualItems.map((item) => {
+            const row = rows[item.index];
+            if (!row) return null;
+            return (
+              <div
+                key={row.kind === "folder" ? `f:${row.path}` : `n:${row.path}`}
+                data-index={item.index}
+                ref={virtualizer.measureElement}
+                className="note-tree-virt-row"
+                style={{
+                  transform: `translateY(${item.start}px)`,
+                }}
+              >
+                {renderRow(row)}
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }
