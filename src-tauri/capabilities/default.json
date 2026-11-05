@@ -19,6 +19,16 @@
     "core:window:allow-close",
     {
       "identifier": "core:path:default"
+    },
+    {
+      "identifier": "shell:allow-execute",
+      "allow": [
+        {
+          "name": "binaries/whisper-cli",
+          "sidecar": true,
+          "args": true
+        }
+      ]
     }
   ]
 }

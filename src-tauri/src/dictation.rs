@@ -1,0 +1,334 @@
+//! On-device dictation via whisper.cpp sidecar (no cloud STT).
+
+use crate::github::app_data_dir;
+use serde::Serialize;
+use std::fs;
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::{SystemTime, UNIX_EPOCH};
+use tauri::{Emitter, Manager};
+
+const MODEL_NAME: &str = "ggml-base.en.bin";
+/// Hugging Face mirror of the ggml base.en weights (~148 MB).
+const MODEL_URL: &str =
+    "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin";
+/// Accept downloads in this approximate range (bytes).
+const MODEL_MIN_BYTES: u64 = 100_000_000;
+const MODEL_MAX_BYTES: u64 = 200_000_000;
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WhisperStatus {
+    pub ready: bool,
+    pub model_path: Option<String>,
+    pub sidecar_present: bool,
+    pub model_present: bool,
+}
+
+fn models_dir() -> Result<PathBuf, String> {
+    let dir = app_data_dir()?.join("models");
+    fs::create_dir_all(&dir).map_err(|e| format!("Could not create models dir: {e}"))?;
+    Ok(dir)
+}
+
+fn tmp_dir() -> Result<PathBuf, String> {
+    let dir = app_data_dir()?.join("tmp");
+    fs::create_dir_all(&dir).map_err(|e| format!("Could not create tmp dir: {e}"))?;
+    Ok(dir)
+}
+
+fn model_path() -> Result<PathBuf, String> {
+    Ok(models_dir()?.join(MODEL_NAME))
+}
+
+fn model_ready(path: &Path) -> bool {
+    match fs::metadata(path) {
+        Ok(meta) => {
+            let len = meta.len();
+            len >= MODEL_MIN_BYTES && len <= MODEL_MAX_BYTES
+        }
+        Err(_) => false,
+    }
+}
+
+fn sidecar_candidates(app: &tauri::AppHandle) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    let exe_name = if cfg!(windows) {
+        "whisper-cli.exe"
+    } else {
+        "whisper-cli"
+    };
+
+    if let Ok(res) = app.path().resource_dir() {
+        out.push(res.join(exe_name));
+        // Some bundles nest external bins under binaries/
+        out.push(res.join("binaries").join(exe_name));
+    }
+
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(parent) = exe.parent() {
+            out.push(parent.join(exe_name));
+            // macOS .app: Contents/MacOS → look next to Frameworks/resources
+            if let Some(contents) = parent.parent() {
+                out.push(contents.join("Resources").join(exe_name));
+                out.push(
+                    contents
+                        .join("Resources")
+                        .join("binaries")
+                        .join(exe_name),
+                );
+            }
+        }
+    }
+
+    // Dev: src-tauri/binaries/whisper-cli-<triple>
+    let triple = current_target_triple();
+    let dev = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("binaries");
+    let mut named = format!("whisper-cli-{triple}");
+    if cfg!(windows) {
+        named.push_str(".exe");
+    }
+    out.push(dev.join(&named));
+    out.push(dev.join(exe_name));
+
+    out
+}
+
+fn current_target_triple() -> String {
+    if let Some(t) = option_env!("TARGET") {
+        return t.to_string();
+    }
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+    {
+        return "aarch64-apple-darwin".into();
+    }
+    #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
+    {
+        return "x86_64-apple-darwin".into();
+    }
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    {
+        return "x86_64-unknown-linux-gnu".into();
+    }
+    #[cfg(all(target_os = "linux", target_arch = "aarch64"))]
+    {
+        return "aarch64-unknown-linux-gnu".into();
+    }
+    #[cfg(all(target_os = "windows", target_arch = "x86_64"))]
+    {
+        return "x86_64-pc-windows-msvc".into();
+    }
+    #[allow(unreachable_code)]
+    "unknown".into()
+}
+
+fn find_sidecar(app: &tauri::AppHandle) -> Option<PathBuf> {
+    sidecar_candidates(app)
+        .into_iter()
+        .find(|p| p.is_file())
+}
+
+fn resolve_sidecar(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+    find_sidecar(app).ok_or_else(|| {
+        "whisper-cli sidecar missing — run scripts/fetch-whisper-sidecar.sh or use System dictation"
+            .into()
+    })
+}
+
+#[tauri::command]
+pub fn whisper_status(app: tauri::AppHandle) -> Result<WhisperStatus, String> {
+    let path = model_path()?;
+    let model_present = model_ready(&path);
+    let sidecar_present = find_sidecar(&app).is_some();
+    Ok(WhisperStatus {
+        ready: model_present && sidecar_present,
+        model_path: model_present.then(|| path.to_string_lossy().to_string()),
+        sidecar_present,
+        model_present,
+    })
+}
+
+#[tauri::command]
+pub fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, String> {
+    let _ = resolve_sidecar(&app)?;
+    let path = model_path()?;
+    if model_ready(&path) {
+        return whisper_status(app);
+    }
+
+    let _ = app.emit(
+        "whisper-model-progress",
+        format!("Downloading {MODEL_NAME} (~142 MB)…"),
+    );
+
+    let client = reqwest::blocking::Client::builder()
+        .timeout(std::time::Duration::from_secs(600))
+        .build()
+        .map_err(|e| format!("HTTP client error: {e}"))?;
+
+    let mut response = client
+        .get(MODEL_URL)
+        .header("User-Agent", "forget-me-note/0.1")
+        .send()
+        .map_err(|e| format!("Model download failed: {e}"))?;
+
+    if !response.status().is_success() {
+        return Err(format!(
+            "Model download failed: HTTP {}",
+            response.status()
+        ));
+    }
+
+    let partial = path.with_extension("bin.partial");
+    if partial.exists() {
+        let _ = fs::remove_file(&partial);
+    }
+
+    let mut file = fs::File::create(&partial)
+        .map_err(|e| format!("Could not create model file: {e}"))?;
+
+    let mut downloaded: u64 = 0;
+    let mut last_emit = 0u64;
+    let mut buf = [0u8; 64 * 1024];
+    loop {
+        let n = response
+            .read(&mut buf)
+            .map_err(|e| format!("Download read error: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        file.write_all(&buf[..n])
+            .map_err(|e| format!("Download write error: {e}"))?;
+        downloaded += n as u64;
+        // Emit every ~8 MB
+        if downloaded.saturating_sub(last_emit) >= 8 * 1024 * 1024 {
+            last_emit = downloaded;
+            let mb = downloaded as f64 / (1024.0 * 1024.0);
+            let _ = app.emit(
+                "whisper-model-progress",
+                format!("Downloading model… {mb:.0} MB"),
+            );
+        }
+    }
+    file.flush().map_err(|e| format!("Flush failed: {e}"))?;
+    drop(file);
+
+    let len = fs::metadata(&partial)
+        .map_err(|e| format!("Could not stat download: {e}"))?
+        .len();
+    if len < MODEL_MIN_BYTES || len > MODEL_MAX_BYTES {
+        let _ = fs::remove_file(&partial);
+        return Err(format!(
+            "Downloaded model has unexpected size ({len} bytes)"
+        ));
+    }
+
+    if path.exists() {
+        let _ = fs::remove_file(&path);
+    }
+    fs::rename(&partial, &path).map_err(|e| format!("Could not finalize model: {e}"))?;
+
+    let _ = app.emit("whisper-model-progress", "Model ready.");
+    whisper_status(app)
+}
+
+fn unique_tmp_wav() -> Result<PathBuf, String> {
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    Ok(tmp_dir()?.join(format!("dictate-{nanos}.wav")))
+}
+
+fn run_whisper(
+    app: &tauri::AppHandle,
+    model: &Path,
+    wav: &Path,
+) -> Result<String, String> {
+    let bin = resolve_sidecar(app)?;
+    let output = Command::new(&bin)
+        .args([
+            "-m",
+            &model.to_string_lossy(),
+            "-f",
+            &wav.to_string_lossy(),
+            "-nt",
+            "-np",
+            "-l",
+            "en",
+        ])
+        .output()
+        .map_err(|e| format!("Failed to spawn whisper-cli: {e}"))?;
+
+    if !output.status.success() {
+        let err = String::from_utf8_lossy(&output.stderr);
+        return Err(format!(
+            "whisper-cli exited {}: {err}",
+            output.status.code().unwrap_or(-1)
+        ));
+    }
+    Ok(String::from_utf8_lossy(&output.stdout).to_string())
+}
+
+fn clean_transcript(raw: &str) -> String {
+    let mut lines: Vec<&str> = raw
+        .lines()
+        .map(str::trim)
+        .filter(|l| {
+            !l.is_empty()
+                && !l.starts_with("whisper_")
+                && !l.starts_with("system_info")
+                && !l.starts_with("main:")
+                && !l.starts_with("ggml_")
+                && !l.contains("processing")
+                && !l.contains("load time")
+                && !l.contains("total time")
+        })
+        .collect();
+
+    // whisper -np still sometimes prints a leading timestamp-less block;
+    // join remaining text lines.
+    if lines.len() > 1 {
+        // Drop lines that look like "[00:00:00.000 --> ...]" if -nt failed
+        lines.retain(|l| !(l.starts_with('[') && l.contains("-->")));
+    }
+
+    let text = lines.join(" ").trim().to_string();
+    // Collapse whitespace
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+#[tauri::command]
+pub fn transcribe_dictation(
+    app: tauri::AppHandle,
+    wav_base64: String,
+) -> Result<String, String> {
+    let _ = resolve_sidecar(&app)?;
+    let model = model_path()?;
+    if !model_ready(&model) {
+        return Err("Whisper model not installed — call ensure_whisper_model first".into());
+    }
+
+    use base64::Engine;
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(wav_base64.trim())
+        .map_err(|e| format!("Invalid WAV payload: {e}"))?;
+
+    if bytes.len() < 44 {
+        return Err("Audio too short".into());
+    }
+
+    let wav_path = unique_tmp_wav()?;
+    fs::write(&wav_path, &bytes).map_err(|e| format!("Could not write temp WAV: {e}"))?;
+
+    let result = run_whisper(&app, &model, &wav_path);
+    let _ = fs::remove_file(&wav_path);
+
+    let raw = result?;
+    let text = clean_transcript(&raw);
+    if text.is_empty() {
+        return Err("No speech detected".into());
+    }
+    Ok(text)
+}

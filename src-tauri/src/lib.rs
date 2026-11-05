@@ -1,6 +1,7 @@
 mod alarms;
 mod commands;
 mod config_commands;
+mod dictation;
 mod github;
 mod reminders;
 mod state;
@@ -20,6 +21,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_shell::init())
         .manage(AppState::new())
         .setup(|app| {
             tray::setup_tray(app.handle())?;
@@ -30,6 +32,10 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::get_platform,
+            commands::start_os_dictation,
+            dictation::whisper_status,
+            dictation::ensure_whisper_model,
+            dictation::transcribe_dictation,
             commands::get_vault_path,
             commands::open_vault,
             commands::create_vault,

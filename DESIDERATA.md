@@ -90,7 +90,7 @@ Local UI + OS notifications / tray; prefs in app config.
 
 OS-first; never require cloud STT.
 
-- [ ] **Dictation into editor** — prefer OS dictation / IME; optional local STT sidecar (e.g. Whisper) later
+- [x] **Dictation into editor** — Insert → Dictate (on-device)… (whisper.cpp sidecar + local `ggml-base.en`, record-then-transcribe) and System dictation… (OS voice typing; Win+H best-effort); no cloud STT
 - [x] **Quick capture** — tray menu + ⌘⇧N; clipboard (or snippet prompt) → `Capture/YYYY-MM-DD-HHmmss.md`
 - [ ] **Audio notes** — record to `media/` (local mic), embed link in note; playback in library/preview
 - [ ] **Screenshot / paste image polish** — tighten paste-to-`media/` + insert path
@@ -131,4 +131,4 @@ Still local; remotes only if the user uploads exported bytes.
 
 ## Recommended next epic
 
-**Daily notes** shipped. Next: recurrence, dictation / audio notes, or ICS import/export.
+**Dictation (OS-first)** shipped. Next: audio notes, recurrence, or ICS import/export.

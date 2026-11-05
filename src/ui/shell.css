@@ -967,6 +967,42 @@ html[data-os="macos"] .titlebar-drag {
   color: var(--ok);
 }
 
+.dictate-hint {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.75rem;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-bottom: 1px solid rgba(142, 180, 216, 0.22);
+}
+
+.dictate-hint.recording {
+  color: var(--danger);
+}
+
+.dictate-hint.error {
+  color: var(--danger);
+}
+
+.dictate-hint-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.dictate-stop {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  padding: 0.15rem 0.55rem;
+}
+
+.dictate-hint-busy {
+  opacity: 0.7;
+  letter-spacing: 0.08em;
+}
+
 .editor-body {
   flex: 1;
   min-height: 0;

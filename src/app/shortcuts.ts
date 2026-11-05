@@ -8,6 +8,17 @@ export const APP_SHORTCUTS: ShortcutEntry[] = [
   { keys: "⌘N", action: "New note" },
   { keys: "⌘⇧N", action: "Quick capture (clipboard → Capture/ note; tray menu too)" },
   { keys: "⌘⇧D", action: "Open today’s daily note (Daily/YYYY-MM-DD.md)" },
+  {
+    keys: "Mic",
+    action:
+      "Dictate (on-device): Insert → Dictate (on-device)… — local Whisper; first use downloads ~142 MB model",
+  },
+  {
+    keys: "OS",
+    action:
+      "System dictation (Insert → System dictation…): macOS Fn×2 / Windows Win+H / Linux desktop IME",
+  },
+
   { keys: "⌘S", action: "Save note" },
   { keys: "⌘F", action: "Find/replace in note (in editor) / sidebar filter (elsewhere)" },
   { keys: "⌘G", action: "Find next (in editor)" },

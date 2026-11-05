@@ -55,7 +55,13 @@ npm install
 npm run tauri dev
 ```
 
-**Shortcuts** (Ctrl instead of ⌘ on Windows/Linux): **⌘N** new note, **⌘⇧N** quick capture, **⌘⇧D** today’s daily note (`Daily/YYYY-MM-DD.md`), **⌘S** save, **⌘F** focus filter, **⌘P** quick open, **⌘⇧F** search (`#tag`, `is:task`, `due:soon`, …), **⌘⇧T** task inbox, **⌘K** cheatsheet (outside editor) / link (in editor), **⌘B**/**⌘I**/**⌘⇧8** format, **Due** toolbar sets `@due` on the current checklist line, **⌘↵** toggle checklist. Calendar day headers also open/create that day’s daily note.
+**Shortcuts** (Ctrl instead of ⌘ on Windows/Linux): **⌘N** new note, **⌘⇧N** quick capture, **⌘⇧D** today’s daily note (`Daily/YYYY-MM-DD.md`), **⌘S** save, **⌘F** focus filter, **⌘P** quick open, **⌘⇧F** search (`#tag`, `is:task`, `due:soon`, …), **⌘⇧T** task inbox, **⌘K** cheatsheet (outside editor) / link (in editor), **⌘B**/**⌘I**/**⌘⇧8** format, **Due** toolbar sets `@due` on the current checklist line, **⌘↵** toggle checklist. Calendar day headers also open/create that day’s daily note. **Insert → Dictate (on-device)…** records locally and transcribes with a bundled whisper.cpp sidecar (first use downloads `ggml-base.en` ~142 MB into `~/.forgetmenote-app/models/`; audio never leaves the machine). **Insert → System dictation…** uses OS voice typing (macOS Fn×2, Windows Win+H, Linux desktop IME).
+
+Before `tauri dev` / `tauri build`, fetch the host whisper sidecar once:
+
+```bash
+npm run fetch-whisper
+```
 
 ## Build installers
 

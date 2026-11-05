@@ -25,6 +25,35 @@ pub fn get_platform() -> String {
     }
 }
 
+/// Best-effort start of OS voice typing. Windows: Win+H. Other platforms: no-op.
+#[tauri::command]
+pub fn start_os_dictation() -> Result<(), String> {
+    #[cfg(windows)]
+    {
+        const VK_LWIN: u8 = 0x5B;
+        const VK_H: u8 = 0x48;
+        const KEYEVENTF_KEYUP: u32 = 0x0002;
+
+        #[link(name = "user32")]
+        extern "system" {
+            fn keybd_event(b_vk: u8, b_scan: u8, dw_flags: u32, dw_extra_info: usize);
+        }
+
+        unsafe {
+            keybd_event(VK_LWIN, 0, 0, 0);
+            keybd_event(VK_H, 0, 0, 0);
+            keybd_event(VK_H, 0, KEYEVENTF_KEYUP, 0);
+            keybd_event(VK_LWIN, 0, KEYEVENTF_KEYUP, 0);
+        }
+        return Ok(());
+    }
+
+    #[cfg(not(windows))]
+    {
+        Ok(())
+    }
+}
+
 #[tauri::command]
 pub fn get_vault_path(state: State<'_, AppState>) -> Option<String> {
     state

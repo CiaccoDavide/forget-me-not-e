@@ -47,6 +47,25 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
+      - name: Fetch whisper-cli sidecar
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x scripts/fetch-whisper-sidecar.sh
+          case "${{ matrix.args }}" in
+            *aarch64-apple-darwin*) ./scripts/fetch-whisper-sidecar.sh aarch64-apple-darwin ;;
+            *x86_64-apple-darwin*) ./scripts/fetch-whisper-sidecar.sh x86_64-apple-darwin ;;
+            *)
+              if [[ "${{ matrix.platform }}" == "windows-latest" ]]; then
+                ./scripts/fetch-whisper-sidecar.sh x86_64-pc-windows-msvc
+              elif [[ "${{ matrix.platform }}" == "ubuntu-22.04" ]]; then
+                ./scripts/fetch-whisper-sidecar.sh x86_64-unknown-linux-gnu
+              else
+                ./scripts/fetch-whisper-sidecar.sh
+              fi
+              ;;
+          esac
+
       - name: Build and upload (unsigned)
         uses: tauri-apps/tauri-action@v0
         env:
@@ -57,6 +76,7 @@ jobs:
           releaseBody: |
             Unsigned installers for macOS, Windows, and Linux.
             Code signing / notarization is not included in this release pipeline.
+            On-device dictation uses a bundled whisper.cpp sidecar; the English model (~142 MB) downloads once into app data.
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}

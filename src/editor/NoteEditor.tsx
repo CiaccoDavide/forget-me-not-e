@@ -21,6 +21,12 @@ import {
   Type,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  currentPlatform,
+  osDictationHint,
+  startOsDictation,
+} from "../app/platform";
+import { useDictation } from "../dictation";
 import { backlinksFor } from "../meta/backlinks";
 import type { IndexedNote } from "../meta/types";
 import { scriptStub, type ScriptKind } from "../scripts";
@@ -109,7 +115,19 @@ export function NoteEditor({
   const [editorEpoch, setEditorEpoch] = useState(0);
   const [outlineOpen, setOutlineOpen] = useState(false);
   const [backlinksOpen, setBacklinksOpen] = useState(false);
+  const [dictateHint, setDictateHint] = useState<string | null>(null);
   const [exportBusy, setExportBusy] = useState(false);
+  const dictateHintTimer = useRef<number | null>(null);
+  const {
+    phase: dictatePhase,
+    statusMessage: dictateStatus,
+    error: dictateError,
+    isBusy: dictateBusy,
+    isRecording: dictateRecording,
+    startRecording: startLocalRecording,
+    stopAndTranscribe,
+    cancel: cancelDictation,
+  } = useDictation();
   const contentRef = useRef(content);
   contentRef.current = content;
   const onContentChangeRef = useRef(onContentChange);
@@ -408,6 +426,67 @@ export function NoteEditor({
     [onContentChange],
   );
 
+  const focusEditorSoon = useCallback(() => {
+    const focusEditor = () => {
+      viewRef.current?.focus();
+    };
+    requestAnimationFrame(() => {
+      focusEditor();
+      window.setTimeout(focusEditor, 50);
+    });
+  }, []);
+
+  const startOsDictate = useCallback(() => {
+    if (mode === "preview") {
+      onViewModeChange("edit");
+    }
+    const hint = osDictationHint();
+    setDictateHint(hint);
+    if (dictateHintTimer.current != null) {
+      window.clearTimeout(dictateHintTimer.current);
+    }
+    dictateHintTimer.current = window.setTimeout(() => {
+      setDictateHint(null);
+      dictateHintTimer.current = null;
+    }, 6000);
+
+    focusEditorSoon();
+
+    if (currentPlatform() === "windows") {
+      void startOsDictation();
+    }
+  }, [focusEditorSoon, mode, onViewModeChange]);
+
+  const startOnDeviceDictate = useCallback(() => {
+    if (mode === "preview") {
+      onViewModeChange("edit");
+    }
+    if (dictateHintTimer.current != null) {
+      window.clearTimeout(dictateHintTimer.current);
+      dictateHintTimer.current = null;
+    }
+    setDictateHint(null);
+    focusEditorSoon();
+    void startLocalRecording();
+  }, [focusEditorSoon, mode, onViewModeChange, startLocalRecording]);
+
+  const stopOnDeviceDictate = useCallback(async () => {
+    const text = await stopAndTranscribe();
+    if (text) {
+      const insert = text.endsWith(" ") || text.endsWith("\n") ? text : `${text} `;
+      insertSnippet(insert);
+      focusEditorSoon();
+    }
+  }, [focusEditorSoon, insertSnippet, stopAndTranscribe]);
+
+  useEffect(() => {
+    return () => {
+      if (dictateHintTimer.current != null) {
+        window.clearTimeout(dictateHintTimer.current);
+      }
+    };
+  }, []);
+
   const insertScript = useCallback(
     (kind: ScriptKind) => {
       insertSnippet(scriptStub(kind));
@@ -655,6 +734,28 @@ export function NoteEditor({
                 label: "Three.js block",
                 onSelect: () => insertScript("tmn-three"),
               },
+              {
+                id: "dictate-local",
+                label: dictateRecording
+                  ? "Stop on-device dictate…"
+                  : "Dictate (on-device)…",
+                disabled:
+                  dictatePhase === "downloading" ||
+                  dictatePhase === "transcribing",
+                onSelect: () => {
+                  if (dictateRecording) {
+                    void stopOnDeviceDictate();
+                  } else {
+                    startOnDeviceDictate();
+                  }
+                },
+              },
+              {
+                id: "dictate-os",
+                label: "System dictation…",
+                disabled: dictateBusy,
+                onSelect: startOsDictate,
+              },
             ]}
           />
           <ToolbarMenu
@@ -687,6 +788,45 @@ export function NoteEditor({
           />
         </div>
       </div>
+
+      {(dictatePhase !== "idle" || dictateHint) && (
+        <div
+          className={`dictate-hint${dictatePhase === "error" ? " error" : ""}${dictateRecording ? " recording" : ""}`}
+          role="status"
+        >
+          <span className="dictate-hint-text">
+            {dictatePhase === "error"
+              ? dictateError
+              : dictateStatus
+                ? dictateStatus
+                : dictateHint}
+          </span>
+          {dictateRecording && (
+            <button
+              type="button"
+              className="btn btn-ghost dictate-stop"
+              onClick={() => void stopOnDeviceDictate()}
+            >
+              Stop
+            </button>
+          )}
+          {(dictatePhase === "downloading" ||
+            dictatePhase === "transcribing") && (
+            <span className="dictate-hint-busy" aria-hidden>
+              …
+            </span>
+          )}
+          {dictatePhase === "error" && (
+            <button
+              type="button"
+              className="btn btn-ghost dictate-stop"
+              onClick={() => cancelDictation()}
+            >
+              Dismiss
+            </button>
+          )}
+        </div>
+      )}
 
       <MetaBar content={content} onContentChange={onContentChange} />
 
