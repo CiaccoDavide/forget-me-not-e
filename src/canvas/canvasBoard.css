@@ -1,0 +1,129 @@
+.canvas-board {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg);
+}
+
+.canvas-board-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.65rem;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--panel);
+}
+
+.canvas-board-toolbar .btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.canvas-board-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.canvas-board-stage .react-flow {
+  width: 100%;
+  height: 100%;
+}
+
+.canvas-stroke-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.canvas-stroke-layer.interactive {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+.canvas-stroke-layer.eraser {
+  cursor: cell;
+}
+
+.canvas-sticky {
+  width: 180px;
+  min-height: 120px;
+  padding: 0.45rem 0.5rem 0.35rem;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.canvas-sticky.selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.canvas-sticky-text {
+  flex: 1;
+  width: 100%;
+  min-height: 4.5rem;
+  resize: none;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: #1a1f2a;
+  outline: none;
+}
+
+.canvas-sticky-colors {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.canvas-color-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  padding: 0;
+  cursor: pointer;
+}
+
+.canvas-color-dot.active {
+  outline: 2px solid #1a1f2a;
+  outline-offset: 1px;
+}
+
+.canvas-handle {
+  width: 8px !important;
+  height: 8px !important;
+  background: var(--accent) !important;
+  border: none !important;
+  opacity: 0;
+}
+
+.canvas-handle.visible {
+  opacity: 1;
+}
+
+.canvas-preview-card {
+  margin: 0.75rem 0;
+  padding: 0.85rem 1rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+  background: var(--panel);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.canvas-preview-card .muted {
+  font-size: 0.85rem;
+}

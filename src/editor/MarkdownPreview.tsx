@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { splitCanvasBlocks } from "../canvas";
 import { EVENT_RE, parseEventMatch } from "../events/parse";
 import { FOCUS_RE, parseFocusMinutes } from "../focus/parse";
 import { decorateWikiLinks } from "../meta/wiki";
 import { ScriptFrame, splitScriptBlocks } from "../scripts";
 import type { PreviewSegment } from "../scripts";
+import "../canvas/canvasBoard.css";
 import {
   DUE_RE,
   dueUrgency,
@@ -22,6 +25,7 @@ type Props = {
   /** Create & open a missing `[[wiki]]` target (no silent auto-create). */
   onCreateWiki?: (target: string) => void;
   onStartFocus?: (minutes: number) => void;
+  onOpenBoard?: () => void;
 };
 
 function decorateDueMarkers(html: string): string {
@@ -221,15 +225,17 @@ export function MarkdownPreview({
   onOpenNote,
   onCreateWiki,
   onStartFocus,
+  onOpenBoard,
 }: Props) {
+  const { t } = useTranslation();
   const rootRef = useRef<HTMLDivElement>(null);
   const [deferredMarkdown, setDeferredMarkdown] = useState(markdown);
   useEffect(() => {
     const id = window.setTimeout(() => setDeferredMarkdown(markdown), 200);
     return () => window.clearTimeout(id);
   }, [markdown]);
-  const segments = useMemo(
-    () => splitScriptBlocks(deferredMarkdown),
+  const topSegments = useMemo(
+    () => splitCanvasBlocks(deferredMarkdown),
     [deferredMarkdown],
   );
 
@@ -331,28 +337,52 @@ export function MarkdownPreview({
       root.removeEventListener("click", onClick);
       root.removeEventListener("keydown", onKey);
     };
-  }, [segments]);
+  }, [topSegments]);
 
   return (
     <div ref={rootRef} className="markdown-preview">
-      {segments.map((seg: PreviewSegment, i) => {
-        if (seg.type === "script") {
+      {topSegments.map((top, ti) => {
+        if (top.type === "canvas") {
           return (
-            <ScriptFrame
-              key={seg.id}
-              kind={seg.kind}
-              code={seg.code}
-              height={seg.height}
-            />
+            <div key={`canvas-${ti}`} className="canvas-preview-card">
+              <div>
+                <div className="insight-chart-title">{t("canvas.title")}</div>
+                <p className="muted" style={{ margin: "0.25rem 0 0" }}>
+                  {t("canvas.previewHint")}
+                </p>
+              </div>
+              {onOpenBoard && (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={onOpenBoard}
+                >
+                  {t("canvas.openBoard")}
+                </button>
+              )}
+            </div>
           );
         }
-        return (
-          <MarkdownChunk
-            key={`md-${i}-${seg.text.length}`}
-            text={seg.text}
-            notes={notes}
-          />
-        );
+        const segments = splitScriptBlocks(top.text);
+        return segments.map((seg: PreviewSegment, i) => {
+          if (seg.type === "script") {
+            return (
+              <ScriptFrame
+                key={seg.id}
+                kind={seg.kind}
+                code={seg.code}
+                height={seg.height}
+              />
+            );
+          }
+          return (
+            <MarkdownChunk
+              key={`md-${ti}-${i}-${seg.text.length}`}
+              text={seg.text}
+              notes={notes}
+            />
+          );
+        });
       })}
     </div>
   );

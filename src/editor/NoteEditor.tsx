@@ -37,6 +37,7 @@ import {
   isEditorDropFile,
 } from "../media/embed";
 import type { IndexedNote } from "../meta/types";
+import { canvasFenceStub, hasCanvasFence } from "../canvas";
 import { scriptStub, type ScriptKind } from "../scripts";
 import { setEventOnLine } from "../events/parse";
 import { setFocusOnLine } from "../focus/parse";
@@ -96,6 +97,8 @@ type Props = {
   onStartFocus?: (minutes: number) => void;
   /** Bump media library after an audio note is saved. */
   onMediaSaved?: () => void;
+  /** Open the full-pane tmn-canvas board editor. */
+  onOpenBoard?: () => void;
 };
 
 export function NoteEditor({
@@ -124,6 +127,7 @@ export function NoteEditor({
   onRevealLineDone,
   onStartFocus,
   onMediaSaved,
+  onOpenBoard,
 }: Props) {
   const { t } = useTranslation();
   const mode = viewMode;
@@ -547,6 +551,13 @@ export function NoteEditor({
     };
   }, []);
 
+  const insertCanvas = useCallback(() => {
+    if (!hasCanvasFence(contentRef.current)) {
+      insertSnippet(canvasFenceStub());
+    }
+    onOpenBoard?.();
+  }, [insertSnippet, onOpenBoard]);
+
   const insertScript = useCallback(
     (kind: ScriptKind) => {
       insertSnippet(scriptStub(kind));
@@ -854,6 +865,11 @@ export function NoteEditor({
                   ]
                 : []),
               {
+                id: "canvas",
+                label: t("canvas.insertBoard"),
+                onSelect: insertCanvas,
+              },
+              {
                 id: "script",
                 label: t("editor.scriptBlock"),
                 onSelect: () => insertScript("tmn-script"),
@@ -900,6 +916,15 @@ export function NoteEditor({
               { id: "rename", label: t("common.rename"), onSelect: onRename },
               { id: "duplicate", label: t("common.duplicate"), onSelect: onDuplicate },
               { id: "reveal", label: revealLabel, onSelect: onReveal },
+              ...(onOpenBoard && hasCanvasFence(content)
+                ? [
+                    {
+                      id: "open-board",
+                      label: t("canvas.openBoard"),
+                      onSelect: onOpenBoard,
+                    },
+                  ]
+                : []),
               {
                 id: "html",
                 label: t("editor.exportHtml"),
@@ -1007,6 +1032,7 @@ export function NoteEditor({
                 onOpenNote={onOpenNote}
                 onCreateWiki={onCreateWiki}
                 onStartFocus={onStartFocus}
+                onOpenBoard={onOpenBoard}
               />
             </div>
           )}

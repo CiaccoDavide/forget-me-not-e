@@ -511,5 +511,25 @@
     "closePalette": "关闭面板 / 帮助 / 查找面板",
     "helpTitle": "键盘快捷键",
     "ctrlHint": "在 Windows 和 Linux 上请用 Ctrl 代替 ⌘。"
+  },
+  "canvas": {
+    "title": "画布",
+    "openBoard": "打开画板",
+    "insertBoard": "画布…",
+    "backToNote": "返回笔记",
+    "previewHint": "在此笔记中自由绘制并用便利贴头脑风暴。",
+    "stickyPlaceholder": "便利贴…",
+    "toolSelect": "选择",
+    "toolPan": "平移",
+    "toolPen": "画笔",
+    "toolEraser": "橡皮擦",
+    "toolSticky": "便利贴",
+    "toolConnect": "连接",
+    "toggleGrid": "网格",
+    "snap": "对齐",
+    "templates": "模板",
+    "templateBlank": "空白画板",
+    "templateCluster": "便利贴组",
+    "templateMatrix": "2×2 矩阵"
   }
 }

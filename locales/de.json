@@ -511,5 +511,25 @@
     "closePalette": "Palette / Hilfe / Suchen-Panel schließen",
     "helpTitle": "Tastenkürzel",
     "ctrlHint": "Unter Windows und Linux Ctrl statt ⌘ verwenden."
+  },
+  "canvas": {
+    "title": "Whiteboard",
+    "openBoard": "Board öffnen",
+    "insertBoard": "Whiteboard…",
+    "backToNote": "Zurück zur Notiz",
+    "previewHint": "Freihändig zeichnen und Haftnotizen für Brainstorming in dieser Notiz.",
+    "stickyPlaceholder": "Haftnotiz…",
+    "toolSelect": "Auswählen",
+    "toolPan": "Verschieben",
+    "toolPen": "Stift",
+    "toolEraser": "Radierer",
+    "toolSticky": "Notiz",
+    "toolConnect": "Verbinden",
+    "toggleGrid": "Raster",
+    "snap": "Einrasten",
+    "templates": "Vorlagen",
+    "templateBlank": "Leeres Board",
+    "templateCluster": "Notiz-Cluster",
+    "templateMatrix": "2×2-Matrix"
   }
 }

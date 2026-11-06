@@ -511,5 +511,25 @@
     "closePalette": "إغلاق اللوحة / المساعدة / لوحة البحث",
     "helpTitle": "اختصارات لوحة المفاتيح",
     "ctrlHint": "في Windows وLinux، استخدم Ctrl بدل ⌘."
+  },
+  "canvas": {
+    "title": "لوحة",
+    "openBoard": "فتح اللوحة",
+    "insertBoard": "لوحة…",
+    "backToNote": "العودة إلى الملاحظة",
+    "previewHint": "رسم حر وملاحظات لاصقة للعصف الذهني في هذه الملاحظة.",
+    "stickyPlaceholder": "ملاحظة لاصقة…",
+    "toolSelect": "تحديد",
+    "toolPan": "تحريك",
+    "toolPen": "قلم",
+    "toolEraser": "ممحاة",
+    "toolSticky": "لاصقة",
+    "toolConnect": "ربط",
+    "toggleGrid": "شبكة",
+    "snap": "محاذاة",
+    "templates": "قوالب",
+    "templateBlank": "لوحة فارغة",
+    "templateCluster": "مجموعة لاصقات",
+    "templateMatrix": "مصفوفة 2×2"
   }
 }

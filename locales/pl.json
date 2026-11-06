@@ -511,5 +511,25 @@
     "closePalette": "Zamknij paletę / pomoc / panel wyszukiwania",
     "helpTitle": "Skróty klawiaturowe",
     "ctrlHint": "W Windows i Linux użyj Ctrl zamiast ⌘."
+  },
+  "canvas": {
+    "title": "Tablica",
+    "openBoard": "Otwórz tablicę",
+    "insertBoard": "Tablica…",
+    "backToNote": "Wróć do notatki",
+    "previewHint": "Rysowanie odręczne i karteczki burzy mózgów w tej notatce.",
+    "stickyPlaceholder": "Karteczka…",
+    "toolSelect": "Zaznacz",
+    "toolPan": "Przesuń",
+    "toolPen": "Pióro",
+    "toolEraser": "Gumka",
+    "toolSticky": "Karteczka",
+    "toolConnect": "Połącz",
+    "toggleGrid": "Siatka",
+    "snap": "Przyciągaj",
+    "templates": "Szablony",
+    "templateBlank": "Pusta tablica",
+    "templateCluster": "Klaster karteczek",
+    "templateMatrix": "Macierz 2×2"
   }
 }

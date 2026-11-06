@@ -18,6 +18,12 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  CanvasBoard,
+  emptyCanvasDoc,
+  hasCanvasFence,
+  replaceCanvasFence,
+} from "../canvas";
 import { NoteEditor } from "../editor/NoteEditor";
 import { dailyNotePath } from "../calendar/dailyNote";
 import { dayKey } from "../calendar/dates";
@@ -176,6 +182,7 @@ export function Workspace({
   const [noteSort, setNoteSort] = useState<NoteSort>("modified");
   const [editorViewMode, setEditorViewMode] =
     useState<EditorViewMode>("split");
+  const [boardOpen, setBoardOpen] = useState(false);
   const [fontSize, setFontSize] = useState(13.5);
   const [tabWidth, setTabWidth] = useState(2);
   const [saveDebounceMs, setSaveDebounceMs] = useState(500);
@@ -274,6 +281,7 @@ export function Workspace({
       setContent(text);
       setDirty(false);
       setMainMode("note");
+      setBoardOpen(false);
       setRevealLine(opts?.line ?? null);
       suppressDiskConflictForRef.current = null;
       const settings = await readSettings();
@@ -1614,6 +1622,20 @@ export function Workspace({
             })();
           }}
         />
+      ) : activeNote && boardOpen ? (
+        <CanvasBoard
+          markdown={content}
+          saveDebounceMs={saveDebounceMs}
+          onMarkdownChange={(next) => {
+            onContentChange(next);
+            setDirty(true);
+            if (saveTimer.current) window.clearTimeout(saveTimer.current);
+            saveTimer.current = window.setTimeout(() => {
+              void persist();
+            }, saveDebounceMs);
+          }}
+          onClose={() => setBoardOpen(false)}
+        />
       ) : activeNote ? (
         <NoteEditor
           notePath={activeNote.path}
@@ -1661,6 +1683,14 @@ export function Workspace({
             setMainMode("focus");
           }}
           onMediaSaved={() => setMediaRefreshToken((n) => n + 1)}
+          onOpenBoard={() => {
+            if (!hasCanvasFence(content)) {
+              const next = replaceCanvasFence(content, emptyCanvasDoc());
+              onContentChange(next);
+              setDirty(true);
+            }
+            setBoardOpen(true);
+          }}
         />
       ) : (
         <div className="editor-pane">

@@ -511,5 +511,25 @@
     "closePalette": "팔레트 / 도움말 / 찾기 패널 닫기",
     "helpTitle": "키보드 단축키",
     "ctrlHint": "Windows 및 Linux에서는 ⌘ 대신 Ctrl을 사용하세요."
+  },
+  "canvas": {
+    "title": "캔버스",
+    "openBoard": "보드 열기",
+    "insertBoard": "캔버스…",
+    "backToNote": "노트로 돌아가기",
+    "previewHint": "이 노트에서 자유 그리기와 스티키 브레인스토밍을 할 수 있습니다.",
+    "stickyPlaceholder": "스티키 노트…",
+    "toolSelect": "선택",
+    "toolPan": "이동",
+    "toolPen": "펜",
+    "toolEraser": "지우개",
+    "toolSticky": "스티키",
+    "toolConnect": "연결",
+    "toggleGrid": "격자",
+    "snap": "맞춤",
+    "templates": "템플릿",
+    "templateBlank": "빈 보드",
+    "templateCluster": "스티키 묶음",
+    "templateMatrix": "2×2 매트릭스"
   }
 }

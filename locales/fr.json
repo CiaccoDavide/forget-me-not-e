@@ -511,5 +511,25 @@
     "closePalette": "Fermer palette / aide / panneau recherche",
     "helpTitle": "Raccourcis clavier",
     "ctrlHint": "Sur Windows et Linux, utilisez Ctrl au lieu de ⌘."
+  },
+  "canvas": {
+    "title": "Tableau",
+    "openBoard": "Ouvrir le tableau",
+    "insertBoard": "Tableau…",
+    "backToNote": "Retour à la note",
+    "previewHint": "Dessin libre et mémos pour le brainstorming dans cette note.",
+    "stickyPlaceholder": "Mémo…",
+    "toolSelect": "Sélection",
+    "toolPan": "Déplacer",
+    "toolPen": "Stylo",
+    "toolEraser": "Gomme",
+    "toolSticky": "Mémo",
+    "toolConnect": "Relier",
+    "toggleGrid": "Grille",
+    "snap": "Magnétisme",
+    "templates": "Modèles",
+    "templateBlank": "Tableau vide",
+    "templateCluster": "Groupe de mémos",
+    "templateMatrix": "Matrice 2×2"
   }
 }

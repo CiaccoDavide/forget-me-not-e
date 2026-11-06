@@ -102,7 +102,7 @@ OS-first; never require cloud STT.
 
 Still local; remotes only if the user uploads exported bytes.
 
-- [ ] **Canvas / whiteboard note type** — `tmn-canvas` (or similar) fence stored in the vault
+- [x] **Canvas / whiteboard note type** — `tmn-canvas` fence (JSON); full-pane board with freehand, snap grid, sticky nodes/edges (React Flow)
 - [x] **Backlinks panel** — invert indexed `wikiPaths` into a per-note side rail (toolbar toggle next to outline)
 - [ ] **Publish static site (local)** — export vault or folder to static HTML; upload remains user’s S3/FTP
 - [ ] **Encrypted note blocks** — optional passphrase-encrypted fenced sections; keys never leave device

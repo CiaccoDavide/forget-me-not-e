@@ -511,5 +511,25 @@
     "closePalette": "Palet / hulp / zoekpaneel sluiten",
     "helpTitle": "Toetsenbordsneltoetsen",
     "ctrlHint": "Gebruik op Windows en Linux Ctrl in plaats van ⌘."
+  },
+  "canvas": {
+    "title": "Whiteboard",
+    "openBoard": "Bord openen",
+    "insertBoard": "Whiteboard…",
+    "backToNote": "Terug naar notitie",
+    "previewHint": "Vrij tekenen en sticky notes voor brainstormen in deze notitie.",
+    "stickyPlaceholder": "Sticky note…",
+    "toolSelect": "Selecteren",
+    "toolPan": "Verschuiven",
+    "toolPen": "Pen",
+    "toolEraser": "Gum",
+    "toolSticky": "Sticky",
+    "toolConnect": "Verbinden",
+    "toggleGrid": "Raster",
+    "snap": "Magnetisch",
+    "templates": "Sjablonen",
+    "templateBlank": "Leeg bord",
+    "templateCluster": "Sticky-cluster",
+    "templateMatrix": "2×2-matrix"
   }
 }

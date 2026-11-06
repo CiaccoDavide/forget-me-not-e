@@ -511,5 +511,25 @@
     "closePalette": "パレット / ヘルプ / 検索パネルを閉じる",
     "helpTitle": "キーボードショートカット",
     "ctrlHint": "Windows と Linux では ⌘ の代わりに Ctrl を使用。"
+  },
+  "canvas": {
+    "title": "キャンバス",
+    "openBoard": "ボードを開く",
+    "insertBoard": "キャンバス…",
+    "backToNote": "ノートに戻る",
+    "previewHint": "このノート内でフリーハンド描画と付箋ブレインストーミングができます。",
+    "stickyPlaceholder": "付箋…",
+    "toolSelect": "選択",
+    "toolPan": "パン",
+    "toolPen": "ペン",
+    "toolEraser": "消しゴム",
+    "toolSticky": "付箋",
+    "toolConnect": "接続",
+    "toggleGrid": "グリッド",
+    "snap": "スナップ",
+    "templates": "テンプレート",
+    "templateBlank": "空白ボード",
+    "templateCluster": "付箋クラスター",
+    "templateMatrix": "2×2 マトリクス"
   }
 }

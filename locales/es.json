@@ -511,5 +511,25 @@
     "closePalette": "Cerrar paleta / ayuda / panel buscar",
     "helpTitle": "Atajos de teclado",
     "ctrlHint": "En Windows y Linux, usa Ctrl en lugar de ⌘."
+  },
+  "canvas": {
+    "title": "Pizarra",
+    "openBoard": "Abrir pizarra",
+    "insertBoard": "Pizarra…",
+    "backToNote": "Volver a la nota",
+    "previewHint": "Dibujo libre y notas adhesivas de lluvia de ideas en esta nota.",
+    "stickyPlaceholder": "Nota adhesiva…",
+    "toolSelect": "Seleccionar",
+    "toolPan": "Desplazar",
+    "toolPen": "Lápiz",
+    "toolEraser": "Borrador",
+    "toolSticky": "Nota",
+    "toolConnect": "Conectar",
+    "toggleGrid": "Cuadrícula",
+    "snap": "Ajustar",
+    "templates": "Plantillas",
+    "templateBlank": "Pizarra vacía",
+    "templateCluster": "Grupo de notas",
+    "templateMatrix": "Matriz 2×2"
   }
 }

@@ -511,5 +511,25 @@
     "closePalette": "Chiudi palette / aiuto / pannello trova",
     "helpTitle": "Scorciatoie da tastiera",
     "ctrlHint": "Su Windows e Linux, usa Ctrl al posto di ⌘."
+  },
+  "canvas": {
+    "title": "Lavagna",
+    "openBoard": "Apri lavagna",
+    "insertBoard": "Lavagna…",
+    "backToNote": "Torna alla nota",
+    "previewHint": "Disegno libero e sticky per brainstorming in questa nota.",
+    "stickyPlaceholder": "Nota adesiva…",
+    "toolSelect": "Seleziona",
+    "toolPan": "Sposta",
+    "toolPen": "Penna",
+    "toolEraser": "Gomma",
+    "toolSticky": "Sticky",
+    "toolConnect": "Collega",
+    "toggleGrid": "Griglia",
+    "snap": "Aggancia",
+    "templates": "Modelli",
+    "templateBlank": "Lavagna vuota",
+    "templateCluster": "Gruppo sticky",
+    "templateMatrix": "Matrice 2×2"
   }
 }

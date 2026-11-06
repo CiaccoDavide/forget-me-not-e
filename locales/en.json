@@ -511,5 +511,25 @@
     "closePalette": "Close palette / help / find panel",
     "helpTitle": "Keyboard shortcuts",
     "ctrlHint": "On Windows and Linux, use Ctrl instead of ⌘."
+  },
+  "canvas": {
+    "title": "Canvas board",
+    "openBoard": "Open board",
+    "insertBoard": "Canvas board…",
+    "backToNote": "Back to note",
+    "previewHint": "Freehand drawing and sticky brainstorming live in this note.",
+    "stickyPlaceholder": "Sticky note…",
+    "toolSelect": "Select",
+    "toolPan": "Pan",
+    "toolPen": "Pen",
+    "toolEraser": "Eraser",
+    "toolSticky": "Sticky",
+    "toolConnect": "Connect",
+    "toggleGrid": "Toggle grid",
+    "snap": "Snap",
+    "templates": "Templates",
+    "templateBlank": "Blank board",
+    "templateCluster": "Sticky cluster",
+    "templateMatrix": "2×2 matrix"
   }
 }
