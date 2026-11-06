@@ -391,7 +391,11 @@
     "focusMarkTaskNever": "Jamais",
     "focusMarkTaskHelp": "Si un compte à rebours ou pomodoro a démarré sur une checklist, proposer de cocher et d’ajouter @focus.",
     "focusMarkTaskSaved": "Préférence tâche Focus enregistrée",
-    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note."
+    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note.",
+    "fontsHelp": "Police UI pour le chrome ; police éditeur pour la source ; police d’aperçu pour le markdown (split et lisible). Les piles système utilisent les polices de l’appareil.",
+    "previewFont": "Police d’aperçu",
+    "fontPreviewDefault": "Par défaut (police UI)",
+    "fontOpenDyslexic": "OpenDyslexic"
   },
   "vault": {
     "openFolder": "Ouvrir le dossier vault",

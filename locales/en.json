@@ -247,7 +247,7 @@
     "accentHex": "Accent hex",
     "accentReset": "Reset to palette",
     "fonts": "Fonts",
-    "fontsHelp": "UI font for chrome; editor font for the note source. System stacks use fonts already on your device.",
+    "fontsHelp": "UI font for chrome; editor font for the note source; preview font for markdown preview (split and readable). System stacks use fonts already on your device.",
     "uiFont": "UI font",
     "editorFont": "Editor font",
     "fontGeist": "Geist",
@@ -442,7 +442,10 @@
     "captureSaved": "Capture settings saved",
     "briefShowOnOpen": "Show Morning brief when opening a vault",
     "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day.",
-    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note."
+    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note.",
+    "previewFont": "Preview font",
+    "fontPreviewDefault": "Default (UI font)",
+    "fontOpenDyslexic": "OpenDyslexic"
   },
   "pdf": {
     "toggle": "Toggle PDF pane",

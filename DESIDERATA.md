@@ -257,10 +257,10 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 ### Platform feel
 
-**Shipped:** Zen / typewriter (1.14); Space-switcher (1.24)
+**Shipped:** Zen / typewriter (1.14); Space-switcher (1.24); OpenDyslexic preview (1.25)
 
 - [x] **Space-switcher** — **M** (P2) — accent/icon/⌘⌃1..9 per Perspective; restore folders/filters/mode ([tasks/space-switcher.md](./tasks/space-switcher.md)) — **1.24.0**
-- [ ] **OpenDyslexic preview font** — **S** (P3) — Settings choice for markdown preview (local OFL font); editor chrome unchanged ([tasks/open-dyslexic-preview.md](./tasks/open-dyslexic-preview.md))
+- [x] **OpenDyslexic preview font** — **S** (P3) — Settings choice for markdown preview (local OFL font); editor chrome unchanged ([tasks/open-dyslexic-preview.md](./tasks/open-dyslexic-preview.md)) — **1.25.0**
 - [ ] **Import from Obsidian / Logseq** — **M–L** (P3) — dry-run wizard; non-destructive copy ([tasks/import-obsidian-logseq.md](./tasks/import-obsidian-logseq.md))
 - [ ] **Widget / Lock Screen glance** — **L** (P4) — macOS WidgetKit + local snapshot; packaging spike first ([tasks/widget-glance.md](./tasks/widget-glance.md))
 
@@ -274,6 +274,6 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 ## Recommended next
 
-**Space-switcher shipped (1.24.0).** Product P2 queue clear — next is P3 (OpenDyslexic preview is a quick S; then time blocking / task board / Assist actions / tmn-query, …).  
+**OpenDyslexic preview shipped (1.25.0).** Next P3: time blocking / task board / Assist actions / tmn-query, ….  
 **Platform leftover (parallel track):** signing / notarization → non-git sync / offline queue → clipper if accepted.  
 **Parked:** encryption, hooks, widgets until a deliberate security/distribution pass.

@@ -391,7 +391,11 @@
     "focusMarkTaskNever": "Nooit",
     "focusMarkTaskHelp": "Als een countdown/pomodoro op een checklistregel startte, aanbieden af te vinken en @focus toe te voegen.",
     "focusMarkTaskSaved": "Focus-taakvoorkeur opgeslagen",
-    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note."
+    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note.",
+    "fontsHelp": "UI-lettertype voor chrome; editorlettertype voor de bron; previewlettertype voor markdown (gesplitst en leesbaar). Systeemstacks gebruiken apparaatfonts.",
+    "previewFont": "Previewlettertype",
+    "fontPreviewDefault": "Standaard (UI-lettertype)",
+    "fontOpenDyslexic": "OpenDyslexic"
   },
   "vault": {
     "openFolder": "Vault-map openen",

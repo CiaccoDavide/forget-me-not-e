@@ -391,7 +391,11 @@
     "focusMarkTaskNever": "Nigdy",
     "focusMarkTaskHelp": "Gdy odliczanie/pomodoro wystartowało z checklisty, zaproponuj odhaczenie i @focus.",
     "focusMarkTaskSaved": "Zapisano preferencję zadania Focus",
-    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note."
+    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note.",
+    "fontsHelp": "Czcionka UI dla chrome; edytora dla źródła; podglądu dla markdown (split i readable). Stosy systemowe używają czcionek urządzenia.",
+    "previewFont": "Czcionka podglądu",
+    "fontPreviewDefault": "Domyślna (czcionka UI)",
+    "fontOpenDyslexic": "OpenDyslexic"
   },
   "vault": {
     "openFolder": "Otwórz folder vault",

@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.25.0] — 2026-11-06
+
+### Added
+
+- **OpenDyslexic preview font** — Settings → Fonts choice for markdown preview (split + readable); local OFL face; editor and chrome fonts unchanged
+
+---
+
 ## [1.24.0] — 2026-11-06
 
 ### Added

@@ -391,7 +391,11 @@
     "vaultHealthTrashExtras": "Cestina duplicati…",
     "vaultHealthTrashExtrasConfirm": "Tenere {{keep}} e spostare {{count}} duplicato/i nel Cestino?\n\n{{list}}",
     "vaultHealthExtrasTrashed": "Spostati {{count}} duplicato/i nel Cestino; tenuto {{keep}}",
-    "assistMemoryHelp": "La memoria nota sta in .forgetmenote/assist-memory/ su questo dispositivo. Non va a un AI cloud e si cancella quando cesti la nota."
+    "assistMemoryHelp": "La memoria nota sta in .forgetmenote/assist-memory/ su questo dispositivo. Non va a un AI cloud e si cancella quando cesti la nota.",
+    "fontsHelp": "Font UI per il chrome; font editor per il sorgente; font anteprima per il markdown (split e readable). Gli stack di sistema usano i font del dispositivo.",
+    "previewFont": "Font anteprima",
+    "fontPreviewDefault": "Predefinito (font UI)",
+    "fontOpenDyslexic": "OpenDyslexic"
   },
   "vault": {
     "openFolder": "Apri cartella vault",

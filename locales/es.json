@@ -391,7 +391,11 @@
     "focusMarkTaskNever": "Nunca",
     "focusMarkTaskHelp": "Si un temporizador empezó en una checklist, ofrecer marcarla y añadir @focus.",
     "focusMarkTaskSaved": "Preferencia de tarea Focus guardada",
-    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note."
+    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note.",
+    "fontsHelp": "Fuente de UI para el chrome; fuente del editor para el origen; fuente de vista previa para markdown (dividida y legible). Las pilas del sistema usan fuentes del dispositivo.",
+    "previewFont": "Fuente de vista previa",
+    "fontPreviewDefault": "Predeterminada (fuente UI)",
+    "fontOpenDyslexic": "OpenDyslexic"
   },
   "vault": {
     "openFolder": "Abrir carpeta del vault",

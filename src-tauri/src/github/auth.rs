@@ -28,6 +28,8 @@ pub struct AppConfig {
     pub ui_font: Option<String>,
     /// Editor font stack id (geist-mono | system-mono | serif | sans).
     pub editor_font: Option<String>,
+    /// Markdown preview font id (default | opendyslexic).
+    pub preview_font: Option<String>,
     /// Optional accent hex override (e.g. #8eb4d8); null = palette default.
     pub accent_color: Option<String>,
     /// Focus / pomodoro work length in minutes (default 25).
@@ -213,6 +215,7 @@ pub struct AppConfigView {
     pub theme: String,
     pub ui_font: String,
     pub editor_font: String,
+    pub preview_font: String,
     pub accent_color: Option<String>,
     pub focus_work_minutes: u32,
     pub focus_break_minutes: u32,
@@ -271,6 +274,13 @@ pub fn normalize_editor_font(value: Option<&str>) -> String {
         Some("serif") => "serif".into(),
         Some("sans") => "sans".into(),
         _ => "geist-mono".into(),
+    }
+}
+
+pub fn normalize_preview_font(value: Option<&str>) -> String {
+    match value.map(|s| s.trim().to_ascii_lowercase()).as_deref() {
+        Some("opendyslexic") => "opendyslexic".into(),
+        _ => "default".into(),
     }
 }
 
@@ -373,6 +383,7 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
         theme: normalize_theme(config.theme.as_deref()),
         ui_font: normalize_ui_font(config.ui_font.as_deref()),
         editor_font: normalize_editor_font(config.editor_font.as_deref()),
+        preview_font: normalize_preview_font(config.preview_font.as_deref()),
         accent_color: normalize_accent_color(config.accent_color.as_deref()),
         focus_work_minutes: config.focus_work_minutes.unwrap_or(25).clamp(1, 180),
         focus_break_minutes: config.focus_break_minutes.unwrap_or(5).clamp(1, 60),
@@ -496,12 +507,14 @@ pub fn set_appearance(
     theme: String,
     ui_font: String,
     editor_font: String,
+    preview_font: String,
     accent_color: Option<String>,
 ) -> Result<(), String> {
     let mut config = load_config()?;
     config.theme = Some(normalize_theme(Some(&theme)));
     config.ui_font = Some(normalize_ui_font(Some(&ui_font)));
     config.editor_font = Some(normalize_editor_font(Some(&editor_font)));
+    config.preview_font = Some(normalize_preview_font(Some(&preview_font)));
     config.accent_color = normalize_accent_color(accent_color.as_deref());
     save_config(&config)
 }

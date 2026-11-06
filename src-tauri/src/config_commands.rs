@@ -44,9 +44,10 @@ pub fn set_appearance(
     theme: String,
     ui_font: String,
     editor_font: String,
+    preview_font: String,
     accent_color: Option<String>,
 ) -> Result<(), String> {
-    github::set_appearance(theme, ui_font, editor_font, accent_color)
+    github::set_appearance(theme, ui_font, editor_font, preview_font, accent_color)
 }
 
 #[tauri::command]

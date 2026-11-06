@@ -24,7 +24,6 @@ Also outside this folder (see DESIDERATA top sections): **code signing / notariz
 
 | Plan | Size | Notes |
 | --- | ---: | --- |
-| [OpenDyslexic preview font](./open-dyslexic-preview.md) | S | Settings preview font; local OFL face |
 | [Time blocking](./time-blocking.md) | M–L | Calendar day/week DnD → `@event`; ship day before week |
 | [Task board](./task-board.md) | L | Local Trello-like board ↔ notes/tasks/calendar; remotes later |
 | [Embed live query blocks](./tmn-query.md) | L | Living queries epic (rollup already shipped) |
@@ -91,6 +90,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | [Diff-aware rewrite](./diff-aware-rewrite.md) | 1.22.0 | Assist recipes |
 | [Note-scoped Assist memory](./assist-note-memory.md) | 1.23.0 | Assist recipes |
 | [Space-switcher](./space-switcher.md) | 1.24.0 | Desks |
+| [OpenDyslexic preview font](./open-dyslexic-preview.md) | 1.25.0 | — |
 | [Inbox note](./inbox-note.md) | 1.8.0 | Daily start |
 | [Morning brief](./morning-brief.md) | 1.8.0 | Daily start |
 | [Context capture](./context-capture.md) | 1.8.0 | Daily start |
@@ -119,7 +119,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | [Morning brief](./morning-brief.md) | shipped 1.8 | — | M |
 | [Note-scoped Assist memory](./assist-note-memory.md) | shipped 1.23 | — | M |
 | [Offline second-brain recipes](./assist-recipes.md) | shipped 1.12 | — | S–M |
-| [OpenDyslexic preview font](./open-dyslexic-preview.md) | planned | P3 | S |
+| [OpenDyslexic preview font](./open-dyslexic-preview.md) | shipped 1.25 | — | S |
 | [Plugin-lite hooks](./plugin-lite-hooks.md) | planned | P4 | L |
 | [Project rollup](./project-rollup.md) | shipped 1.16 | — | M |
 | [Readable mode](./readable-mode.md) | shipped 1.11 | — | S |

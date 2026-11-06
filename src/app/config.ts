@@ -12,19 +12,29 @@ import {
   applyTheme,
   normalizeAccentColor,
   normalizeEditorFont,
+  normalizePreviewFont,
   normalizeTheme,
   normalizeUiFont,
   type AppTheme,
   type EditorFontId,
+  type PreviewFontId,
   type UiFontId,
 } from "./appearance";
 
-export type { UiLocale, AppTheme, EditorFontId, UiFontId, InsightMapMode };
+export type {
+  UiLocale,
+  AppTheme,
+  EditorFontId,
+  PreviewFontId,
+  UiFontId,
+  InsightMapMode,
+};
 export { normalizeUiLocale, applyTheme, applyAppearance, normalizeInsightMapMode };
 export {
   normalizeTheme,
   normalizeUiFont,
   normalizeEditorFont,
+  normalizePreviewFont,
   normalizeAccentColor,
 } from "./appearance";
 
@@ -106,6 +116,7 @@ export type AppConfig = {
   theme: AppTheme;
   uiFont: UiFontId;
   editorFont: EditorFontId;
+  previewFont: PreviewFontId;
   accentColor: string | null;
   focusWorkMinutes: number;
   focusBreakMinutes: number;
@@ -153,6 +164,7 @@ export async function getAppConfig(): Promise<AppConfig> {
     theme?: string;
     uiFont?: string | null;
     editorFont?: string | null;
+    previewFont?: string | null;
     accentColor?: string | null;
     focusWorkMinutes?: number;
     focusBreakMinutes?: number;
@@ -197,6 +209,7 @@ export async function getAppConfig(): Promise<AppConfig> {
     theme: normalizeTheme(raw.theme),
     uiFont: normalizeUiFont(raw.uiFont),
     editorFont: normalizeEditorFont(raw.editorFont),
+    previewFont: normalizePreviewFont(raw.previewFont),
     accentColor: normalizeAccentColor(raw.accentColor),
     focusWorkMinutes: raw.focusWorkMinutes ?? 25,
     focusBreakMinutes: raw.focusBreakMinutes ?? 5,
@@ -367,12 +380,14 @@ export async function setAppearance(opts: {
   theme: AppTheme;
   uiFont: UiFontId;
   editorFont: EditorFontId;
+  previewFont: PreviewFontId;
   accentColor: string | null;
 }): Promise<void> {
   await invoke("set_appearance", {
     theme: opts.theme,
     uiFont: opts.uiFont,
     editorFont: opts.editorFont,
+    previewFont: opts.previewFont,
     accentColor: opts.accentColor,
   });
 }

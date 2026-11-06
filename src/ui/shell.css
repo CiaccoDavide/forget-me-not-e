@@ -1876,6 +1876,11 @@ html[data-os="macos"] .titlebar-drag {
   line-height: var(--preview-line-height);
   color: var(--text);
   font-size: 0.95rem;
+  font-family: var(--font-preview, var(--font-sans));
+}
+
+html[data-preview-font="opendyslexic"] .markdown-preview {
+  --preview-line-height: 1.85;
 }
 
 .markdown-preview > *:first-child {

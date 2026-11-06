@@ -31,6 +31,7 @@ export default function App() {
           theme: cfg.theme,
           uiFont: cfg.uiFont,
           editorFont: cfg.editorFont,
+          previewFont: cfg.previewFont,
           accentColor: cfg.accentColor,
           density: cfg.uiDensity,
         });

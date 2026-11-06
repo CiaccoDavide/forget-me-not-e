@@ -138,8 +138,24 @@ export const EDITOR_FONTS = [
   },
 ] as const;
 
+/** Markdown preview body font (not chrome / CodeMirror). */
+export const PREVIEW_FONTS = [
+  {
+    id: "default",
+    /** Inherit UI sans via CSS `var(--font-sans)`. */
+    stack: "var(--font-sans)",
+    labelKey: "settings.fontPreviewDefault",
+  },
+  {
+    id: "opendyslexic",
+    stack: '"OpenDyslexic", var(--font-sans)',
+    labelKey: "settings.fontOpenDyslexic",
+  },
+] as const;
+
 export type UiFontId = (typeof UI_FONTS)[number]["id"];
 export type EditorFontId = (typeof EDITOR_FONTS)[number]["id"];
+export type PreviewFontId = (typeof PREVIEW_FONTS)[number]["id"];
 
 export function normalizeUiFont(value: string | null | undefined): UiFontId {
   const v = value?.trim().toLowerCase();
@@ -153,6 +169,14 @@ export function normalizeEditorFont(
   const v = value?.trim().toLowerCase();
   if (EDITOR_FONTS.some((f) => f.id === v)) return v as EditorFontId;
   return "geist-mono";
+}
+
+export function normalizePreviewFont(
+  value: string | null | undefined,
+): PreviewFontId {
+  const v = value?.trim().toLowerCase();
+  if (PREVIEW_FONTS.some((f) => f.id === v)) return v as PreviewFontId;
+  return "default";
 }
 
 const HEX_RE = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
@@ -232,6 +256,7 @@ export type AppearanceOpts = {
   theme: AppTheme;
   uiFont?: UiFontId | string | null;
   editorFont?: EditorFontId | string | null;
+  previewFont?: PreviewFontId | string | null;
   accentColor?: string | null;
   density?: UiDensity | string | null;
 };
@@ -247,6 +272,7 @@ export function applyAppearance(opts: AppearanceOpts) {
   const theme = normalizeTheme(opts.theme);
   const uiFont = normalizeUiFont(opts.uiFont);
   const editorFont = normalizeEditorFont(opts.editorFont);
+  const previewFont = normalizePreviewFont(opts.previewFont);
   const accent = normalizeAccentColor(opts.accentColor ?? null);
   const density = normalizeDensity(opts.density);
 
@@ -255,6 +281,7 @@ export function applyAppearance(opts: AppearanceOpts) {
   el.dataset.themeMode = themeMode(theme);
   el.dataset.uiFont = uiFont;
   el.dataset.editorFont = editorFont;
+  el.dataset.previewFont = previewFont;
   el.dataset.density = density;
   if (accent) el.dataset.accentColor = accent;
   else delete el.dataset.accentColor;
@@ -264,9 +291,13 @@ export function applyAppearance(opts: AppearanceOpts) {
   const editorStack =
     EDITOR_FONTS.find((f) => f.id === editorFont)?.stack ??
     EDITOR_FONTS[0].stack;
+  const previewStack =
+    PREVIEW_FONTS.find((f) => f.id === previewFont)?.stack ??
+    PREVIEW_FONTS[0].stack;
 
   el.style.setProperty("--font-sans", uiStack);
   el.style.setProperty("--font-editor", editorStack);
+  el.style.setProperty("--font-preview", previewStack);
   // Chrome mono labels stay Geist Mono unless editor is mono-ish.
   if (editorFont === "geist-mono" || editorFont === "system-mono") {
     el.style.setProperty("--font-mono", editorStack);
@@ -295,6 +326,7 @@ export function applyTheme(theme: AppTheme) {
     theme,
     uiFont: el.dataset.uiFont,
     editorFont: el.dataset.editorFont,
+    previewFont: el.dataset.previewFont,
     accentColor: el.dataset.accentColor ?? null,
   });
 }

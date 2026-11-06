@@ -391,7 +391,11 @@
     "focusMarkTaskNever": "Nunca",
     "focusMarkTaskHelp": "Se um countdown/pomodoro começou numa checklist, oferecer marcar e acrescentar @focus.",
     "focusMarkTaskSaved": "Preferência de tarefa Focus guardada",
-    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note."
+    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note.",
+    "fontsHelp": "Fonte da UI para o chrome; fonte do editor para a origem; fonte de pré-visualização para markdown (dividida e legível). Pilhas do sistema usam fontes do dispositivo.",
+    "previewFont": "Fonte de pré-visualização",
+    "fontPreviewDefault": "Padrão (fonte da UI)",
+    "fontOpenDyslexic": "OpenDyslexic"
   },
   "vault": {
     "openFolder": "Abrir pasta do vault",

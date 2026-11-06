@@ -391,7 +391,11 @@
     "focusMarkTaskNever": "Nie",
     "focusMarkTaskHelp": "Wenn Countdown/Pomodoro auf einer Checkliste gestartet wurde, Abhaken und @focus anbieten.",
     "focusMarkTaskSaved": "Focus-Aufgaben-Einstellung gespeichert",
-    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note."
+    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note.",
+    "fontsHelp": "UI-Schrift für die Oberfläche; Editor-Schrift für den Quelltext; Vorschau-Schrift für die Markdown-Vorschau (geteilt und Readable). System-Stacks nutzen Geräteschriften.",
+    "previewFont": "Vorschau-Schrift",
+    "fontPreviewDefault": "Standard (UI-Schrift)",
+    "fontOpenDyslexic": "OpenDyslexic"
   },
   "vault": {
     "openFolder": "Vault-Ordner öffnen",

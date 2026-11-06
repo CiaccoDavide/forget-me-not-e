@@ -24,6 +24,7 @@ html[data-theme="dark"] {
   --font-sans: "Geist", "Segoe UI", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
   --font-editor: "Geist Mono", ui-monospace, monospace;
+  --font-preview: var(--font-sans);
   --editor-font-size: 13.5px;
   --preview-line-height: 1.7;
   --chrome-pad: 0.55rem;

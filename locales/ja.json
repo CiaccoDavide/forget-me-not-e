@@ -391,7 +391,11 @@
     "focusMarkTaskNever": "しない",
     "focusMarkTaskHelp": "チェックリスト行から開始したタイマー終了時、完了と @focus 追加を提案します。",
     "focusMarkTaskSaved": "Focus タスク設定を保存しました",
-    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note."
+    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note.",
+    "fontsHelp": "UIフォントはクロム、エディタフォントはソース、プレビューフォントはMarkdownプレビュー（分割／Readable）用。システムスタックは端末フォントを使います。",
+    "previewFont": "プレビューフォント",
+    "fontPreviewDefault": "デフォルト（UIフォント）",
+    "fontOpenDyslexic": "OpenDyslexic"
   },
   "vault": {
     "openFolder": "vault フォルダを開く",

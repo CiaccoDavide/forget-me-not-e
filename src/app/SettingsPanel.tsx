@@ -71,10 +71,12 @@ import {
 } from "../vault/vaultHealth";
 import {
   EDITOR_FONTS,
+  PREVIEW_FONTS,
   THEME_PRESETS,
   UI_FONTS,
   type AppTheme,
   type EditorFontId,
+  type PreviewFontId,
   type UiFontId,
 } from "./appearance";
 import {
@@ -224,6 +226,8 @@ export function SettingsPanel({
   const [theme, setThemeState] = useState<AppTheme>("dark");
   const [uiFont, setUiFontState] = useState<UiFontId>("geist");
   const [editorFont, setEditorFontState] = useState<EditorFontId>("geist-mono");
+  const [previewFont, setPreviewFontState] =
+    useState<PreviewFontId>("default");
   const [accentColor, setAccentColorState] = useState<string | null>(null);
   const [accentDraft, setAccentDraft] = useState("#8eb4d8");
   const [uiLocale, setUiLocaleState] = useState<UiLocale>("en");
@@ -306,6 +310,7 @@ export function SettingsPanel({
         setThemeState(c.theme);
         setUiFontState(c.uiFont);
         setEditorFontState(c.editorFont);
+        setPreviewFontState(c.previewFont);
         setAccentColorState(c.accentColor);
         setAccentDraft(c.accentColor ?? "#8eb4d8");
         setUiLocaleState(c.uiLocale);
@@ -328,6 +333,7 @@ export function SettingsPanel({
           theme: c.theme,
           uiFont: c.uiFont,
           editorFont: c.editorFont,
+          previewFont: c.previewFont,
           accentColor: c.accentColor,
           density: c.uiDensity,
         });
@@ -448,11 +454,13 @@ export function SettingsPanel({
     theme: AppTheme;
     uiFont: UiFontId;
     editorFont: EditorFontId;
+    previewFont: PreviewFontId;
     accentColor: string | null;
   }) => {
     setThemeState(next.theme);
     setUiFontState(next.uiFont);
     setEditorFontState(next.editorFont);
+    setPreviewFontState(next.previewFont);
     setAccentColorState(next.accentColor);
     if (next.accentColor) setAccentDraft(next.accentColor);
     applyAppearance(next);
@@ -553,6 +561,7 @@ export function SettingsPanel({
             t("settings.accentColor"),
             t("settings.uiFont"),
             t("settings.editorFont"),
+            t("settings.previewFont"),
             t("settings.density"),
             t("settings.customCss"),
             "theme",
@@ -1059,6 +1068,7 @@ export function SettingsPanel({
                     theme: preset.id,
                     uiFont,
                     editorFont,
+                    previewFont,
                     accentColor,
                   })
                 }
@@ -1092,6 +1102,7 @@ export function SettingsPanel({
                   theme,
                   uiFont,
                   editorFont,
+                  previewFont,
                   accentColor: hex,
                 });
               }}
@@ -1109,6 +1120,7 @@ export function SettingsPanel({
                   theme,
                   uiFont,
                   editorFont,
+                  previewFont,
                   accentColor: next.startsWith("#") ? next : `#${next}`,
                 });
               }}
@@ -1123,6 +1135,7 @@ export function SettingsPanel({
                   theme,
                   uiFont,
                   editorFont,
+                  previewFont,
                   accentColor: null,
                 })
               }
@@ -1146,6 +1159,7 @@ export function SettingsPanel({
                     theme,
                     uiFont: e.target.value as UiFontId,
                     editorFont,
+                    previewFont,
                     accentColor,
                   })
                 }
@@ -1168,12 +1182,36 @@ export function SettingsPanel({
                     theme,
                     uiFont,
                     editorFont: e.target.value as EditorFontId,
+                    previewFont,
                     accentColor,
                   })
                 }
                 aria-label={t("settings.editorFont")}
               >
                 {EDITOR_FONTS.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {t(f.labelKey)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="meta-field" style={{ flex: 1 }}>
+              <span className="meta-label">{t("settings.previewFont")}</span>
+              <select
+                className="field"
+                value={previewFont}
+                onChange={(e) =>
+                  void persistAppearance({
+                    theme,
+                    uiFont,
+                    editorFont,
+                    previewFont: e.target.value as PreviewFontId,
+                    accentColor,
+                  })
+                }
+                aria-label={t("settings.previewFont")}
+              >
+                {PREVIEW_FONTS.map((f) => (
                   <option key={f.id} value={f.id}>
                     {t(f.labelKey)}
                   </option>
@@ -1204,6 +1242,7 @@ export function SettingsPanel({
                     theme,
                     uiFont,
                     editorFont,
+                    previewFont,
                     accentColor,
                     density: id,
                   });

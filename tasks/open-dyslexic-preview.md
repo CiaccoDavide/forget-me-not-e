@@ -1,7 +1,7 @@
 # OpenDyslexic preview font
 
-**Status:** planned  
-**Priority:** P3  
+**Status:** shipped 1.25.0  
+**Priority:** —  
 **Size:** S  
 **Category:** Platform feel  
 **Bundle:** —  
@@ -36,14 +36,14 @@ Settings → Fonts (or Appearance): choose **Preview font** = Default | OpenDysl
 
 ## Acceptance criteria
 
-- [ ] Preview switches immediately after Settings save; survives reload.
-- [ ] Editor / chrome fonts unchanged.
-- [ ] Font files local (no network fetch).
+- [x] Preview switches immediately after Settings save; survives reload.
+- [x] Editor / chrome fonts unchanged.
+- [x] Font files local (no network fetch).
 
 ## Test plan
 
-- [ ] Manual: Default ↔ OpenDyslexic in split + readable mode.
-- [ ] Confirm license file / attribution present next to the font.
+- [x] Manual: Default ↔ OpenDyslexic in split + readable mode.
+- [x] Confirm license file / attribution present next to the font.
 
 ## Depends / unlocks
 
@@ -51,7 +51,7 @@ Settings → Fonts (or Appearance): choose **Preview font** = Default | OpenDysl
 
 ## Ship checklist
 
-- [ ] Implement behind existing Settings / UI patterns
-- [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry + version bump
-- [ ] Check off DESIDERATA
+- [x] Implement behind existing Settings / UI patterns
+- [x] i18n keys (en + it minimum; mirror other locales)
+- [x] CHANGELOG entry + version bump
+- [x] Check off DESIDERATA

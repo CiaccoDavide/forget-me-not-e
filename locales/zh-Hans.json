@@ -391,7 +391,11 @@
     "focusMarkTaskNever": "从不",
     "focusMarkTaskHelp": "若倒计时/番茄从清单行启动，结束后询问勾选并追加 @focus。",
     "focusMarkTaskSaved": "已保存 Focus 任务偏好",
-    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note."
+    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note.",
+    "fontsHelp": "界面字体用于外壳；编辑器字体用于源码；预览字体用于 Markdown 预览（分栏与阅读模式）。系统字体栈使用本机字体。",
+    "previewFont": "预览字体",
+    "fontPreviewDefault": "默认（界面字体）",
+    "fontOpenDyslexic": "OpenDyslexic"
   },
   "vault": {
     "openFolder": "打开 vault 文件夹",

@@ -391,7 +391,11 @@
     "focusMarkTaskNever": "안 함",
     "focusMarkTaskHelp": "체크리스트에서 시작한 타이머가 끝나면 완료 표시와 @focus 추가를 제안합니다.",
     "focusMarkTaskSaved": "Focus 할 일 설정 저장됨",
-    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note."
+    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note.",
+    "fontsHelp": "UI 글꼴은 크롬용, 편집기 글꼴은 소스용, 미리보기 글꼴은 마크다운 미리보기(분할·가독)용입니다. 시스템 스택은 기기 글꼴을 씁니다.",
+    "previewFont": "미리보기 글꼴",
+    "fontPreviewDefault": "기본 (UI 글꼴)",
+    "fontOpenDyslexic": "OpenDyslexic"
   },
   "vault": {
     "openFolder": "vault 폴더 열기",
