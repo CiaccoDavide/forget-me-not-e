@@ -95,7 +95,8 @@ type Props = {
   revealLine?: number | null;
   onRevealLineDone?: () => void;
   /** Open Focus panel with a countdown linked to this note. */
-  onStartFocus?: (minutes: number) => void;
+  /** Start focus countdown; duration in milliseconds. */
+  onStartFocus?: (ms: number) => void;
   /** Bump media library after an audio note is saved. */
   onMediaSaved?: () => void;
   /** Open the full-pane tmn-canvas board editor. */
@@ -872,7 +873,7 @@ export function NoteEditor({
                     {
                       id: "start-focus",
                       label: t("focus.start25"),
-                      onSelect: () => onStartFocus(25),
+                      onSelect: () => onStartFocus(25 * 60_000),
                     },
                   ]
                 : []),

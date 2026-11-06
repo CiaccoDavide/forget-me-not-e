@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { splitCanvasBlocks } from "../canvas";
 import { EVENT_RE, parseEventMatch } from "../events/parse";
-import { FOCUS_RE, parseFocusMinutes } from "../focus/parse";
+import { FOCUS_RE, parseFocusMs } from "../focus/parse";
 import { decorateWikiLinks } from "../meta/wiki";
 import { ScriptFrame, splitScriptBlocks } from "../scripts";
 import type { PreviewSegment } from "../scripts";
@@ -24,7 +24,8 @@ type Props = {
   onOpenNote?: (path: string) => void;
   /** Create & open a missing `[[wiki]]` target (no silent auto-create). */
   onCreateWiki?: (target: string) => void;
-  onStartFocus?: (minutes: number) => void;
+  /** Duration in milliseconds. */
+  onStartFocus?: (ms: number) => void;
   onOpenBoard?: () => void;
 };
 
@@ -132,7 +133,7 @@ function decorateEventMarkers(html: string): string {
   return doc.body.innerHTML;
 }
 
-function decorateFocusMarkers(html: string): string {
+function decorateFocusMarkers(html: string, startTitle: string): string {
   const doc = new DOMParser().parseFromString(html, "text/html");
   const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
   const textNodes: Text[] = [];
@@ -154,14 +155,14 @@ function decorateFocusMarkers(html: string): string {
       if (match.index > last) {
         frag.appendChild(doc.createTextNode(value.slice(last, match.index)));
       }
-      const minutes = parseFocusMinutes(match[0]);
+      const ms = parseFocusMs(match[0]);
       const badge = doc.createElement("button");
       badge.type = "button";
       badge.className = "focus-badge";
-      badge.textContent = minutes != null ? `Focus ${minutes}m` : match[0];
-      badge.title = "Start focus timer";
-      if (minutes != null) {
-        badge.setAttribute("data-focus-minutes", String(minutes));
+      badge.textContent = match[0].replace(/^@/i, "");
+      badge.title = startTitle;
+      if (ms != null) {
+        badge.setAttribute("data-focus-ms", String(ms));
       }
       frag.appendChild(badge);
       last = match.index + match[0].length;
@@ -186,10 +187,12 @@ function MarkdownChunk({
   text: string;
   notes: NoteRef[];
 }) {
+  const { t } = useTranslation();
   const [html, setHtml] = useState("");
   const notesRef = useRef(notes);
   notesRef.current = notes;
   const notePaths = notesKey(notes);
+  const focusTitle = t("focus.startFocus");
 
   useEffect(() => {
     let cancelled = false;
@@ -198,7 +201,7 @@ function MarkdownChunk({
       const withMedia = await rewriteLocalImageSrcs(raw);
       const withDue = decorateDueMarkers(withMedia);
       const withEvents = decorateEventMarkers(withDue);
-      const withFocus = decorateFocusMarkers(withEvents);
+      const withFocus = decorateFocusMarkers(withEvents, focusTitle);
       const decorated = decorateWikiLinks(withFocus, notesRef.current);
       if (!cancelled) {
         setHtml(decorated);
@@ -207,7 +210,7 @@ function MarkdownChunk({
     return () => {
       cancelled = true;
     };
-  }, [text, notePaths]);
+  }, [text, notePaths, focusTitle]);
 
   if (!html) return null;
   return (
@@ -283,12 +286,12 @@ export function MarkdownPreview({
       const focusBadge = target.closest(".focus-badge") as HTMLElement | null;
       const startFocus = onStartFocusRef.current;
       if (focusBadge && root.contains(focusBadge) && startFocus) {
-        const raw = focusBadge.getAttribute("data-focus-minutes");
-        const minutes = raw ? Number(raw) : NaN;
-        if (Number.isFinite(minutes) && minutes > 0) {
+        const raw = focusBadge.getAttribute("data-focus-ms");
+        const ms = raw ? Number(raw) : NaN;
+        if (Number.isFinite(ms) && ms > 0) {
           event.preventDefault();
           event.stopPropagation();
-          startFocus(minutes);
+          startFocus(ms);
           return;
         }
       }

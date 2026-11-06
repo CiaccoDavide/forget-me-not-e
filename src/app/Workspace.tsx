@@ -1601,12 +1601,13 @@ export function Workspace({
         />
       ) : mainMode === "focus" ? (
         <FocusPanel
-          key={`${focusLaunch?.linkedNotePath ?? ""}:${focusLaunch?.initialMinutes ?? ""}:${focusLaunch?.autoStartCountdown ? "1" : "0"}`}
+          key={`${focusLaunch?.linkedNotePath ?? ""}:${focusLaunch?.initialMs ?? focusLaunch?.initialMinutes ?? ""}:${focusLaunch?.autoStartCountdown ? "1" : "0"}`}
           onClose={() => {
             setFocusLaunch(null);
             setMainMode("note");
           }}
           initialMinutes={focusLaunch?.initialMinutes}
+          initialMs={focusLaunch?.initialMs}
           linkedNotePath={focusLaunch?.linkedNotePath}
           autoStartCountdown={focusLaunch?.autoStartCountdown}
         />
@@ -1705,9 +1706,9 @@ export function Workspace({
           tabWidth={tabWidth}
           revealLine={revealLine}
           onRevealLineDone={() => setRevealLine(null)}
-          onStartFocus={(minutes) => {
+          onStartFocus={(ms) => {
             setFocusLaunch({
-              initialMinutes: minutes,
+              initialMs: ms,
               linkedNotePath: activeNote.path,
               autoStartCountdown: true,
             });
@@ -1854,7 +1855,7 @@ export function Workspace({
             openSync: () => setMainMode("sync"),
             startFocus: (minutes) => {
               setFocusLaunch({
-                initialMinutes: minutes ?? 25,
+                initialMs: (minutes ?? 25) * 60_000,
                 linkedNotePath: activePathRef.current,
                 autoStartCountdown: true,
               });

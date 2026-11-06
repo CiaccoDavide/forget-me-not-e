@@ -88,6 +88,8 @@ Local UI + OS notifications / tray; prefs in app config.
 - [x] **Notification → open note** — in-app task notification click opens note/line (desktop best-effort)
 - [x] **Alarms / one-shot reminders** — app-global `alarms.json`; in-app + quiet hours; after-Quit via OS scheduler (LaunchAgent / Task Scheduler / systemd)
 - [x] **Link timers to notes** — “start 25m on this note” / `@focus(25m)` helper that opens Focus panel
+- [x] **Multi-timer Focus** — several named instances (pomodoro / countdown / stopwatch); one primary owns tray + `focus-end` after-Quit
+- [x] **Custom H:M:S + presets** — per-timer durations, ±1m nudges, quick presets; stopwatch laps/splits; pomodoro skip phase / cycle count
 
 ## Capture & voice
 

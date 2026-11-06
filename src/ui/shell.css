@@ -2752,27 +2752,215 @@ html[data-os="macos"] .titlebar-drag {
   padding: 0.85rem 1rem 1.25rem;
   overflow: auto;
   flex: 1;
-  max-width: 28rem;
+  max-width: none;
+  width: 100%;
+}
+
+.focus-layout {
+  display: grid;
+  grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .focus-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.focus-timer-list {
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--surface-inset);
+  padding: 0.45rem;
+  min-width: 0;
+}
+
+.focus-timer-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin-bottom: 0.35rem;
+  padding: 0 0.15rem;
+}
+
+.focus-timer-list-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-height: min(28rem, 55vh);
+  overflow: auto;
+}
+
+.focus-timer-list-items > li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.focus-timer-item {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  padding: 0.4rem 0.45rem;
+  cursor: pointer;
+}
+
+.focus-timer-item:hover {
+  background: var(--hover-fill);
+}
+
+.focus-timer-item.active {
+  border-color: var(--accent-border-soft);
+  background: var(--accent-soft);
+}
+
+.focus-timer-item.running .focus-timer-item-meta .mono {
+  color: var(--accent);
+}
+
+.focus-timer-item-top {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.focus-timer-item-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  font-weight: 520;
+}
+
+.focus-timer-item-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.68rem;
+  margin-top: 0.15rem;
+}
+
+.focus-timer-item-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.1rem;
+  padding: 0 0.1rem;
+}
+
+.focus-badge-pill {
+  flex-shrink: 0;
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+  background: var(--surface-chip);
+  color: var(--text-dim);
+}
+
+.focus-badge-pill.running {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.focus-stage {
+  min-width: 0;
+  max-width: 36rem;
+}
+
+.focus-stage-top {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.65rem;
+}
+
+.focus-timer-label {
+  max-width: 18rem;
+}
+
+.focus-linked-note {
+  font-size: 0.72rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.focus-ring-wrap {
+  position: relative;
+  width: min(14rem, 100%);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  margin: 0.35rem 0 0.25rem;
+}
+
+.focus-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.focus-ring-track {
+  stroke: var(--hairline);
+  stroke-width: 6;
+}
+
+.focus-ring-progress {
+  stroke: var(--accent);
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 200ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focus-ring-progress {
+    transition: none;
+  }
+}
+
+.focus-ring-wrap.is-running .focus-display {
+  color: var(--text);
 }
 
 .focus-display {
+  position: relative;
+  z-index: 1;
   font-family: var(--font-mono);
-  font-size: 2.75rem;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
   font-weight: 520;
   letter-spacing: 0.04em;
-  margin: 0.75rem 0 0.35rem;
+  margin: 0;
 }
 
 .focus-phase {
   font-size: 0.85rem;
   color: var(--text-dim);
   margin-bottom: 0.85rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2rem;
 }
 
 .focus-modes {
   display: inline-flex;
   flex-wrap: nowrap;
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.65rem;
 }
 
 .focus-modes button {
@@ -2792,14 +2980,110 @@ html[data-os="macos"] .titlebar-drag {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+
+.focus-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
   margin-top: 0.85rem;
+}
+
+.focus-preset-btn {
+  font-size: 0.72rem;
+  padding: 0.25rem 0.5rem;
 }
 
 .focus-prefs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   gap: 0.55rem;
-  margin-top: 1rem;
+  margin-top: 0.85rem;
+}
+
+.focus-duration {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.focus-hms {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.focus-hms-input {
+  width: 3.1rem;
+  text-align: center;
+  padding-left: 0.25rem;
+  padding-right: 0.25rem;
+}
+
+.focus-hms-sep {
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+
+.focus-nudge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+  align-items: center;
+}
+
+.focus-laps {
+  margin-top: 0.9rem;
+}
+
+.focus-laps-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.focus-laps-empty {
+  margin: 0.75rem 0 0;
+  font-size: 0.78rem;
+}
+
+.focus-laps-table-wrap {
+  max-height: 10rem;
+  overflow: auto;
+  border-radius: 6px;
+}
+
+.focus-laps-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.focus-laps-table th,
+.focus-laps-table td {
+  border: none;
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+}
+
+.focus-laps-table thead th {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.68rem;
+}
+
+.focus-laps-table tbody tr:nth-child(odd) {
+  background: var(--hover-fill);
+}
+
+.focus-alarms {
+  margin-top: 1.25rem;
+  max-width: 40rem;
 }
 
 .app-dialog-panel {

@@ -1,19 +1,7 @@
 import { sendNotification } from "@tauri-apps/plugin-notification";
-import {
-  ArrowLeft,
-  Hourglass,
-  Timer,
-  Trash2,
-  Watch,
-} from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowLeft } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  deleteAlarm,
-  listAlarms,
-  upsertAlarm,
-  type Alarm,
-} from "../alarms/api";
 import {
   appendFocusSession,
   clearFocusEnd,
@@ -27,371 +15,483 @@ import {
   isQuietHours,
 } from "../tasks/notifications";
 import { IconBtn } from "../ui/IconBtn";
+import { AlarmsSection } from "./AlarmsSection";
+import { formatTrayLeft, msToMinutesRounded } from "./format";
+import { TimerList } from "./TimerList";
+import { TimerStage } from "./TimerStage";
+import {
+  adjustTargetMs,
+  applyDuration,
+  clearLaps,
+  createTimer,
+  ensurePrimary,
+  pauseTimer,
+  pushLap,
+  resetTimer,
+  resumeTimer,
+  setPrimary,
+  startStopwatch,
+  startTimedPhase,
+  tickStopwatch,
+  tickTimed,
+  withKind,
+} from "./timerEngine";
+import {
+  DEFAULT_FOCUS,
+  FOCUS_PRESETS,
+  type FocusDefaults,
+  type FocusLaunch,
+  type FocusTimer,
+  type FocusTimerKind,
+} from "./types";
 
-type Mode = "pomodoro" | "countdown" | "stopwatch";
-type Phase = "work" | "break" | "idle";
-
-export type FocusLaunch = {
-  initialMinutes?: number;
-  linkedNotePath?: string | null;
-  autoStartCountdown?: boolean;
-};
+export type { FocusLaunch } from "./types";
 
 type Props = {
   onClose: () => void;
 } & FocusLaunch;
 
-function formatMs(ms: number): string {
-  const total = Math.max(0, Math.ceil(ms / 1000));
-  const m = Math.floor(total / 60);
-  const s = total % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+function launchMs(opts: FocusLaunch): number | null {
+  if (opts.initialMs != null && Number.isFinite(opts.initialMs)) {
+    return Math.max(1000, opts.initialMs);
+  }
+  if (opts.initialMinutes != null && Number.isFinite(opts.initialMinutes)) {
+    return Math.max(1000, opts.initialMinutes * 60_000);
+  }
+  return null;
 }
 
 export function FocusPanel({
   onClose,
   initialMinutes,
+  initialMs,
   linkedNotePath = null,
   autoStartCountdown = false,
 }: Props) {
   const { t } = useTranslation();
-  const [mode, setMode] = useState<Mode>(
-    initialMinutes != null ? "countdown" : "pomodoro",
-  );
-  const [phase, setPhase] = useState<Phase>("idle");
-  const [running, setRunning] = useState(false);
-  const [displayMs, setDisplayMs] = useState(
-    (initialMinutes ?? 25) * 60 * 1000,
-  );
-  const [workMin, setWorkMin] = useState(25);
-  const [breakMin, setBreakMin] = useState(5);
-  const [countdownMin, setCountdownMin] = useState(initialMinutes ?? 10);
+  const defaultsRef = useRef<FocusDefaults>({ ...DEFAULT_FOCUS });
+  const [timers, setTimers] = useState<FocusTimer[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
-  const [alarms, setAlarms] = useState<Alarm[]>([]);
-  const [alarmDate, setAlarmDate] = useState("");
-  const [alarmTime, setAlarmTime] = useState("09:00");
-  const [alarmLabel, setAlarmLabel] = useState("");
-
-  const endAtRef = useRef<number | null>(null);
-  const elapsedRef = useRef(0);
-  const tickRef = useRef<number | null>(null);
-  const phaseRef = useRef<Phase>("idle");
-  const modeRef = useRef<Mode>(initialMinutes != null ? "countdown" : "pomodoro");
-  const linkedRef = useRef(linkedNotePath);
-  linkedRef.current = linkedNotePath;
+  const [ready, setReady] = useState(false);
   const sessionLogRef = useRef(true);
-  const workMinRef = useRef(workMin);
-  const breakMinRef = useRef(breakMin);
-  const countdownMinRef = useRef(countdownMin);
-  workMinRef.current = workMin;
-  breakMinRef.current = breakMin;
-  countdownMinRef.current = countdownMin;
-  phaseRef.current = phase;
-  modeRef.current = mode;
-
+  const timersRef = useRef(timers);
+  timersRef.current = timers;
   const autoStartedRef = useRef(false);
+  const brand = t("common.brand");
 
-  const refreshAlarms = useCallback(() => {
-    void listAlarms()
-      .then(setAlarms)
-      .catch(() => setAlarms([]));
-  }, []);
+  const selected =
+    timers.find((x) => x.id === selectedId) ?? timers[0] ?? null;
+
+  const syncPrimaryOs = useCallback(
+    async (list: FocusTimer[]) => {
+      const primary = list.find((x) => x.isPrimary);
+      if (
+        !primary ||
+        !primary.running ||
+        primary.kind === "stopwatch" ||
+        primary.endAtMs == null
+      ) {
+        await clearFocusEnd();
+        await setTrayTooltip(brand);
+        return;
+      }
+      const label =
+        primary.phase === "break"
+          ? t("focus.focusBreak")
+          : primary.kind === "countdown"
+            ? primary.label.trim() || t("focus.countdown")
+            : primary.label.trim() || t("focus.focusPhase");
+      const left = Math.max(0, primary.endAtMs - Date.now());
+      await setFocusEnd({
+        endAtMs: primary.endAtMs,
+        label,
+        notePath: primary.notePath,
+      });
+      await setTrayTooltip(`${label} ${formatTrayLeft(left)}`);
+    },
+    [brand, t],
+  );
+
+  const updateTimers = useCallback(
+    (updater: (prev: FocusTimer[]) => FocusTimer[], syncOs = true) => {
+      setTimers((prev) => {
+        const next = ensurePrimary(updater(prev));
+        if (syncOs) {
+          void syncPrimaryOs(next);
+        }
+        return next;
+      });
+    },
+    [syncPrimaryOs],
+  );
+
+  const patchTimer = useCallback(
+    (id: string, patch: Partial<FocusTimer>) => {
+      updateTimers((prev) =>
+        prev.map((tm) => {
+          if (tm.id !== id) return tm;
+          if (tm.running && (patch.workMs || patch.breakMs || patch.targetMs)) {
+            return { ...tm, label: patch.label ?? tm.label };
+          }
+          let next = { ...tm, ...patch };
+          if (
+            patch.workMs != null ||
+            patch.breakMs != null ||
+            patch.targetMs != null
+          ) {
+            next = applyDuration(tm, {
+              workMs: patch.workMs,
+              breakMs: patch.breakMs,
+              targetMs: patch.targetMs,
+            });
+            if (patch.label != null) next.label = patch.label;
+          }
+          return next;
+        }),
+      );
+    },
+    [updateTimers],
+  );
 
   useEffect(() => {
+    let cancelled = false;
     void getAppConfig()
       .then((c) => {
-        setWorkMin(c.focusWorkMinutes);
-        setBreakMin(c.focusBreakMinutes);
+        if (cancelled) return;
         sessionLogRef.current = c.focusSessionLog;
-        if (initialMinutes == null) {
-          setCountdownMin(c.focusCountdownMinutes);
-          setDisplayMs(c.focusWorkMinutes * 60 * 1000);
-        } else {
-          setCountdownMin(initialMinutes);
-          setDisplayMs(initialMinutes * 60 * 1000);
-        }
+        const defaults: FocusDefaults = {
+          workMs: c.focusWorkMinutes * 60_000,
+          breakMs: c.focusBreakMinutes * 60_000,
+          countdownMs: c.focusCountdownMinutes * 60_000,
+        };
+        defaultsRef.current = defaults;
+        const ms = launchMs({ initialMinutes, initialMs });
+        const first =
+          ms != null
+            ? createTimer(
+                {
+                  kind: "countdown",
+                  targetMs: ms,
+                  notePath: linkedNotePath,
+                  isPrimary: true,
+                  label: linkedNotePath
+                    ? linkedNotePath.split(/[/\\]/).pop() ?? ""
+                    : t("focus.countdown"),
+                },
+                defaults,
+              )
+            : createTimer(
+                {
+                  kind: "pomodoro",
+                  isPrimary: true,
+                  label: t("focus.pomodoro"),
+                },
+                defaults,
+              );
+        setTimers([first]);
+        setSelectedId(first.id);
+        setReady(true);
       })
-      .catch(() => {});
-    refreshAlarms();
-  }, [initialMinutes, refreshAlarms]);
+      .catch(() => {
+        if (cancelled) return;
+        const first = createTimer({ isPrimary: true, label: t("focus.pomodoro") });
+        setTimers([first]);
+        setSelectedId(first.id);
+        setReady(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [initialMinutes, initialMs, linkedNotePath, t]);
 
-  const clearTick = () => {
-    if (tickRef.current != null) {
-      window.clearInterval(tickRef.current);
-      tickRef.current = null;
-    }
-  };
-
-  const logSession = useCallback(async (modeName: string, minutes: number) => {
+  const logSession = useCallback(async (modeName: string, minutes: number, notePath: string | null) => {
     if (!sessionLogRef.current) return;
     try {
-      await appendFocusSession({
-        mode: modeName,
-        minutes,
-        notePath: linkedRef.current,
-      });
+      await appendFocusSession({ mode: modeName, minutes, notePath });
     } catch {
       /* vault may be closed */
     }
   }, []);
 
-  const notifyComplete = useCallback(async (title: string, body: string) => {
-    if (isQuietHours()) {
-      setStatus(t("notifications.phaseCompleteQuiet"));
-      return;
-    }
-    const ok = await ensureNotificationPermission();
-    if (!ok) {
-      setStatus(t("notifications.phaseCompleteBlocked"));
-      return;
-    }
-    sendNotification({ title, body });
-    setStatus(title);
-  }, [t]);
-
-  const formatTrayLeft = (leftMs: number) => {
-    const total = Math.max(0, Math.ceil(leftMs / 1000));
-    const m = Math.floor(total / 60);
-    const s = total % 60;
-    return `${m}:${String(s).padStart(2, "0")}`;
-  };
-
-  const startPhase = useCallback(
-    (next: Phase, minutes: number) => {
-      clearTick();
-      setPhase(next);
-      phaseRef.current = next;
-      const ms = minutes * 60 * 1000;
-      setDisplayMs(ms);
-      const endAt = Date.now() + ms;
-      endAtRef.current = endAt;
-      setRunning(true);
-      const label =
-        next === "break"
-          ? t("focus.focusBreak")
-          : modeRef.current === "countdown"
-            ? t("focus.countdown")
-            : t("focus.focusPhase");
-      void setFocusEnd({
-        endAtMs: endAt,
-        label,
-        notePath: linkedRef.current,
-      });
-      void setTrayTooltip(`${label} ${formatTrayLeft(ms)}`);
-      tickRef.current = window.setInterval(() => {
-        const end = endAtRef.current;
-        if (end == null) return;
-        const left = end - Date.now();
-        if (left <= 0) {
-          clearTick();
-          setDisplayMs(0);
-          setRunning(false);
-          endAtRef.current = null;
-          void clearFocusEnd();
-          void setTrayTooltip(t("common.brand"));
-          const m = modeRef.current;
-          const p = phaseRef.current;
-          if (m === "pomodoro") {
-            if (p === "work") {
-              void logSession("pomodoro", workMinRef.current);
-              void notifyComplete(
-                t("notifications.pomodoroComplete"),
-                t("notifications.timeForBreak"),
-              );
-              startPhase("break", breakMinRef.current);
-            } else if (p === "break") {
-              void notifyComplete(
-                t("notifications.breakOver"),
-                t("notifications.readyForFocus"),
-              );
-              setPhase("idle");
-              phaseRef.current = "idle";
-              setDisplayMs(workMinRef.current * 60 * 1000);
-            }
-          } else if (m === "countdown") {
-            void logSession("countdown", countdownMinRef.current);
-            void notifyComplete(
-              t("notifications.countdownFinished"),
-              t("notifications.timerReachedZero"),
-            );
-            setPhase("idle");
-            phaseRef.current = "idle";
-            setDisplayMs(countdownMinRef.current * 60 * 1000);
-          }
-        } else {
-          setDisplayMs(left);
-          if (Math.floor(left / 1000) % 5 === 0) {
-            void setTrayTooltip(
-              `${label} ${formatTrayLeft(left)}`,
-            );
-          }
-        }
-      }, 200);
-    },
-    [logSession, notifyComplete, t],
-  );
-
-  useEffect(() => {
-    if (!autoStartCountdown || autoStartedRef.current) return;
-    if (initialMinutes == null) return;
-    autoStartedRef.current = true;
-    setMode("countdown");
-    modeRef.current = "countdown";
-    startPhase("work", initialMinutes);
-  }, [autoStartCountdown, initialMinutes, startPhase]);
-
-  // stopwatch tick
-  useEffect(() => {
-    if (mode !== "stopwatch" || !running) return;
-    const started = Date.now() - elapsedRef.current;
-    tickRef.current = window.setInterval(() => {
-      elapsedRef.current = Date.now() - started;
-      setDisplayMs(elapsedRef.current);
-    }, 200);
-    return () => clearTick();
-  }, [mode, running]);
-
-  useEffect(
-    () => () => {
-      clearTick();
-      // Keep focus-end marker so the headless agent can notify after Quit.
-      void setTrayTooltip(t("common.brand"));
+  const notifyComplete = useCallback(
+    async (title: string, body: string) => {
+      if (isQuietHours()) {
+        setStatus(t("notifications.phaseCompleteQuiet"));
+        return;
+      }
+      const ok = await ensureNotificationPermission();
+      if (!ok) {
+        setStatus(t("notifications.phaseCompleteBlocked"));
+        return;
+      }
+      sendNotification({ title, body });
+      setStatus(title);
     },
     [t],
   );
 
-  const resetDisplayForMode = (next: Mode) => {
-    clearTick();
-    setRunning(false);
-    setPhase("idle");
-    phaseRef.current = "idle";
-    endAtRef.current = null;
-    elapsedRef.current = 0;
-    void clearFocusEnd();
-    void setTrayTooltip(t("common.brand"));
-    if (next === "pomodoro") setDisplayMs(workMin * 60 * 1000);
-    else if (next === "countdown") setDisplayMs(countdownMin * 60 * 1000);
-    else setDisplayMs(0);
-  };
-
-  const onStart = () => {
-    setStatus(null);
-    if (mode === "stopwatch") {
-      setRunning(true);
-      setPhase("work");
-      return;
-    }
-    if (mode === "pomodoro") {
-      startPhase("work", workMin);
-      return;
-    }
-    startPhase("work", countdownMin);
-  };
-
-  const onPause = () => {
-    if (mode === "stopwatch") {
-      clearTick();
-      setRunning(false);
-      return;
-    }
-    if (endAtRef.current != null) {
-      const left = Math.max(0, endAtRef.current - Date.now());
-      setDisplayMs(left);
-      endAtRef.current = null;
-    }
-    clearTick();
-    setRunning(false);
-  };
-
-  const onResume = () => {
-    if (mode === "stopwatch") {
-      setRunning(true);
-      return;
-    }
-    const left = displayMs;
-    endAtRef.current = Date.now() + left;
-    setRunning(true);
-    tickRef.current = window.setInterval(() => {
-      const end = endAtRef.current;
-      if (end == null) return;
-      const rem = end - Date.now();
-      if (rem <= 0) {
-        clearTick();
-        setDisplayMs(0);
-        setRunning(false);
-        endAtRef.current = null;
-        if (modeRef.current === "pomodoro" && phaseRef.current === "work") {
-          void logSession("pomodoro", workMinRef.current);
+  const handlePhaseComplete = useCallback(
+    (timer: FocusTimer): FocusTimer => {
+      if (timer.kind === "pomodoro") {
+        if (timer.phase === "work") {
+          void logSession(
+            "pomodoro",
+            msToMinutesRounded(timer.workMs),
+            timer.notePath,
+          );
           void notifyComplete(
             t("notifications.pomodoroComplete"),
             t("notifications.timeForBreak"),
           );
-          startPhase("break", breakMinRef.current);
-        } else if (
-          modeRef.current === "pomodoro" &&
-          phaseRef.current === "break"
-        ) {
-          void notifyComplete(
-            t("notifications.breakOver"),
-            t("notifications.readyForFocus"),
+          const next = startTimedPhase(
+            { ...timer, cycleCount: timer.cycleCount + 1 },
+            "break",
+            Date.now(),
           );
-          setPhase("idle");
-          setDisplayMs(workMinRef.current * 60 * 1000);
-        } else {
-          void logSession("countdown", countdownMinRef.current);
-          void notifyComplete(
-            t("notifications.countdownFinished"),
-            t("notifications.timerReachedZero"),
-          );
-          setPhase("idle");
-          setDisplayMs(countdownMinRef.current * 60 * 1000);
+          return next;
         }
-      } else {
-        setDisplayMs(rem);
+        void notifyComplete(
+          t("notifications.breakOver"),
+          t("notifications.readyForFocus"),
+        );
+        return {
+          ...resetTimer(timer),
+          cycleCount: timer.cycleCount,
+          displayMs: timer.workMs,
+        };
+      }
+      if (timer.kind === "countdown") {
+        void logSession(
+          "countdown",
+          msToMinutesRounded(timer.targetMs),
+          timer.notePath,
+        );
+        void notifyComplete(
+          t("notifications.countdownFinished"),
+          t("notifications.timerReachedZero"),
+        );
+        return resetTimer(timer);
+      }
+      return timer;
+    },
+    [logSession, notifyComplete, t],
+  );
+
+  // Global tick for all running timers
+  useEffect(() => {
+    if (!ready) return;
+    const id = window.setInterval(() => {
+      const now = Date.now();
+      let changed = false;
+      let needOs = false;
+      const next = timersRef.current.map((tm) => {
+        if (!tm.running) return tm;
+        if (tm.kind === "stopwatch") {
+          changed = true;
+          return tickStopwatch(tm, now);
+        }
+        const { timer, completed } = tickTimed(tm, now);
+        if (completed) {
+          changed = true;
+          needOs = true;
+          return handlePhaseComplete(timer);
+        }
+        if (timer.displayMs !== tm.displayMs) {
+          changed = true;
+          if (tm.isPrimary && Math.floor(timer.displayMs / 1000) % 5 === 0) {
+            needOs = true;
+          }
+          return timer;
+        }
+        return tm;
+      });
+      if (changed) {
+        const ensured = ensurePrimary(next);
+        timersRef.current = ensured;
+        setTimers(ensured);
+        if (needOs) void syncPrimaryOs(ensured);
+        else {
+          const primary = ensured.find((x) => x.isPrimary);
+          if (
+            primary?.running &&
+            primary.kind !== "stopwatch" &&
+            primary.endAtMs != null &&
+            Math.floor(primary.displayMs / 1000) % 5 === 0
+          ) {
+            const label =
+              primary.phase === "break"
+                ? t("focus.focusBreak")
+                : primary.label.trim() ||
+                  (primary.kind === "countdown"
+                    ? t("focus.countdown")
+                    : t("focus.focusPhase"));
+            void setTrayTooltip(
+              `${label} ${formatTrayLeft(primary.displayMs)}`,
+            );
+          }
+        }
       }
     }, 200);
+    return () => window.clearInterval(id);
+  }, [ready, handlePhaseComplete, syncPrimaryOs, t]);
+
+  useEffect(() => {
+    if (!ready || !autoStartCountdown || autoStartedRef.current) return;
+    const ms = launchMs({ initialMinutes, initialMs });
+    if (ms == null) return;
+    autoStartedRef.current = true;
+    updateTimers((prev) =>
+      prev.map((tm) =>
+        tm.isPrimary
+          ? startTimedPhase(
+              { ...tm, kind: "countdown", targetMs: ms, notePath: linkedNotePath },
+              "work",
+              Date.now(),
+            )
+          : tm,
+      ),
+    );
+  }, [
+    ready,
+    autoStartCountdown,
+    initialMinutes,
+    initialMs,
+    linkedNotePath,
+    updateTimers,
+  ]);
+
+  useEffect(
+    () => () => {
+      void setTrayTooltip(brand);
+      // Keep focus-end so headless agent can notify after Quit.
+    },
+    [brand],
+  );
+
+  const mapSelected = (fn: (tm: FocusTimer) => FocusTimer, syncOs = true) => {
+    if (!selected) return;
+    updateTimers(
+      (prev) => prev.map((tm) => (tm.id === selected.id ? fn(tm) : tm)),
+      syncOs,
+    );
   };
 
-  const onReset = () => resetDisplayForMode(mode);
+  const onStart = () => {
+    if (!selected) return;
+    setStatus(null);
+    const now = Date.now();
+    mapSelected((tm) => {
+      if (tm.kind === "stopwatch") return startStopwatch(tm, now);
+      return startTimedPhase(tm, "work", now);
+    });
+  };
 
-  const savePrefs = async () => {
-    try {
-      await setFocusPrefs({
-        workMinutes: workMin,
-        breakMinutes: breakMin,
-        countdownMinutes: countdownMin,
-      });
-      setStatus(t("focus.prefsSaved"));
-      if (!running && phase === "idle") {
-        if (mode === "pomodoro") setDisplayMs(workMin * 60 * 1000);
-        if (mode === "countdown") setDisplayMs(countdownMin * 60 * 1000);
+  const onPause = () => {
+    mapSelected((tm) => pauseTimer(tm, Date.now()));
+  };
+
+  const onResume = () => {
+    setStatus(null);
+    mapSelected((tm) => resumeTimer(tm, Date.now()));
+  };
+
+  const onReset = () => {
+    mapSelected((tm) => resetTimer(tm));
+  };
+
+  const onSkip = () => {
+    if (!selected || selected.kind !== "pomodoro" || !selected.running) return;
+    mapSelected((tm) => {
+      const paused = pauseTimer(tm, Date.now());
+      if (paused.phase === "work") {
+        void logSession(
+          "pomodoro",
+          msToMinutesRounded(paused.workMs),
+          paused.notePath,
+        );
+        return startTimedPhase(
+          { ...paused, cycleCount: paused.cycleCount + 1 },
+          "break",
+          Date.now(),
+        );
       }
+      return {
+        ...resetTimer(paused),
+        cycleCount: paused.cycleCount,
+        displayMs: paused.workMs,
+      };
+    });
+  };
+
+  const onSaveDefaults = async () => {
+    if (!selected || selected.kind === "stopwatch") return;
+    try {
+      const workMinutes = msToMinutesRounded(selected.workMs);
+      const breakMinutes = msToMinutesRounded(selected.breakMs);
+      const countdownMinutes = msToMinutesRounded(selected.targetMs);
+      await setFocusPrefs({ workMinutes, breakMinutes, countdownMinutes });
+      defaultsRef.current = {
+        workMs: workMinutes * 60_000,
+        breakMs: breakMinutes * 60_000,
+        countdownMs: countdownMinutes * 60_000,
+      };
+      setStatus(t("focus.prefsSaved"));
     } catch (e) {
       setStatus(e instanceof Error ? e.message : String(e));
     }
   };
 
-  const phaseLabel =
-    mode === "stopwatch"
-      ? running
-        ? t("focus.stopwatchRunning")
-        : t("focus.stopwatch")
-      : phase === "work"
-        ? mode === "pomodoro"
-          ? t("focus.focusPhase")
-          : t("focus.countingDown")
-        : phase === "break"
-          ? t("focus.break")
-          : t("focus.readyPhase");
+  const onApplyPreset = (presetId: string) => {
+    const preset = FOCUS_PRESETS.find((p) => p.id === presetId);
+    if (!preset || !selected) return;
+    if ("workMs" in preset && preset.workMs) {
+      mapSelected((tm) =>
+        applyDuration(
+          { ...tm, kind: "pomodoro" },
+          { workMs: preset.workMs, breakMs: preset.breakMs },
+        ),
+      );
+      return;
+    }
+    if ("targetMs" in preset) {
+      mapSelected((tm) => {
+        if (tm.kind === "pomodoro") {
+          return applyDuration(tm, { workMs: preset.targetMs });
+        }
+        return applyDuration(
+          { ...tm, kind: "countdown" },
+          { targetMs: preset.targetMs },
+        );
+      });
+    }
+  };
+
+  const headerNote = useMemo(() => {
+    const notes = timers.map((x) => x.notePath).filter(Boolean);
+    return linkedNotePath || notes[0] || null;
+  }, [timers, linkedNotePath]);
+
+  if (!ready || !selected) {
+    return (
+      <div className="editor-pane sync-pane focus-pane">
+        <div className="editor-toolbar">
+          <div className="editor-toolbar-left">
+            <div className="editor-title">{t("common.focus")}</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="editor-pane sync-pane focus-pane">
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
           <div className="editor-title">{t("common.focus")}</div>
-          {linkedNotePath && (
+          {headerNote && (
             <span className="muted mono" style={{ fontSize: "0.75rem" }}>
-              {linkedNotePath}
+              {headerNote}
             </span>
           )}
         </div>
@@ -405,138 +505,80 @@ export function FocusPanel({
       </div>
 
       <div className="focus-body">
-        <div
-          className="segmented focus-modes"
-          role="tablist"
-          aria-label={t("focus.timerMode")}
-        >
-          {(
-            [
-              ["pomodoro", t("focus.pomodoro"), Timer],
-              ["countdown", t("focus.countdown"), Hourglass],
-              ["stopwatch", t("focus.stopwatch"), Watch],
-            ] as const
-          ).map(([id, label, Icon]) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={mode === id}
-              className={mode === id ? "active" : ""}
-              title={label}
-              aria-label={label}
-              disabled={running}
-              onClick={() => {
-                setMode(id);
-                modeRef.current = id;
-                resetDisplayForMode(id);
-              }}
-            >
-              <Icon size={14} strokeWidth={1.75} aria-hidden />
-              <span>{label}</span>
-            </button>
-          ))}
-        </div>
+        <div className="focus-layout">
+          <TimerList
+            timers={timers}
+            selectedId={selected.id}
+            onSelect={setSelectedId}
+            onAdd={() => {
+              updateTimers((prev) => {
+                const tm = createTimer(
+                  {
+                    kind: "countdown",
+                    label: t("focus.timerN", { n: prev.length + 1 }),
+                    isPrimary: false,
+                  },
+                  defaultsRef.current,
+                );
+                setSelectedId(tm.id);
+                return [...prev, tm];
+              }, false);
+            }}
+            onDuplicate={(id) => {
+              updateTimers((prev) => {
+                const src = prev.find((x) => x.id === id);
+                if (!src) return prev;
+                const copy = createTimer(
+                  {
+                    label: src.label
+                      ? `${src.label} ${t("focus.copySuffix")}`
+                      : t("focus.timerN", { n: prev.length + 1 }),
+                    isPrimary: false,
+                    notePath: src.notePath,
+                    kind: src.kind,
+                    workMs: src.workMs,
+                    breakMs: src.breakMs,
+                    targetMs: src.targetMs,
+                  },
+                  defaultsRef.current,
+                );
+                setSelectedId(copy.id);
+                return [...prev, copy];
+              }, false);
+            }}
+            onDelete={(id) => {
+              updateTimers((prev) => {
+                if (prev.length <= 1) return prev;
+                const next = prev.filter((x) => x.id !== id);
+                if (selectedId === id) setSelectedId(next[0]?.id ?? null);
+                return next;
+              });
+            }}
+            onSetPrimary={(id) => {
+              updateTimers((prev) => setPrimary(prev, id));
+            }}
+          />
 
-        <div className="focus-display mono" aria-live="polite">
-          {formatMs(displayMs)}
+          <TimerStage
+            timer={selected}
+            onPatch={(patch) => patchTimer(selected.id, patch)}
+            onKind={(kind: FocusTimerKind) => {
+              mapSelected((tm) => withKind(tm, kind));
+            }}
+            onStart={onStart}
+            onPause={onPause}
+            onResume={onResume}
+            onReset={onReset}
+            onLap={() => mapSelected((tm) => pushLap(tm, Date.now()), false)}
+            onClearLaps={() => mapSelected((tm) => clearLaps(tm), false)}
+            onSkip={onSkip}
+            onAdjust={(delta) =>
+              mapSelected((tm) => adjustTargetMs(tm, delta), false)
+            }
+            onApplyPreset={onApplyPreset}
+            onSaveDefaults={() => void onSaveDefaults()}
+          />
         </div>
-        <div className="focus-phase">{phaseLabel}</div>
-
-        <div className="focus-controls">
-          {!running ? (
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => {
-                if (
-                  mode !== "stopwatch" &&
-                  phase !== "idle" &&
-                  displayMs > 0 &&
-                  displayMs <
-                    (mode === "pomodoro"
-                      ? (phase === "break" ? breakMin : workMin)
-                      : countdownMin) *
-                      60 *
-                      1000
-                ) {
-                  onResume();
-                } else {
-                  onStart();
-                }
-              }}
-            >
-              {phase !== "idle" && displayMs > 0
-                ? t("common.resume")
-                : t("common.start")}
-            </button>
-          ) : (
-            <button type="button" className="btn" onClick={onPause}>
-              {t("common.pause")}
-            </button>
-          )}
-          <button type="button" className="btn btn-ghost" onClick={onReset}>
-            {t("common.reset")}
-          </button>
-        </div>
-
-        {mode !== "stopwatch" && (
-          <div className="focus-prefs">
-            {mode === "pomodoro" && (
-              <>
-                <label className="meta-field">
-                  <span className="meta-label">{t("focus.workMinutes")}</span>
-                  <input
-                    className="field"
-                    type="number"
-                    min={1}
-                    max={180}
-                    value={workMin}
-                    disabled={running}
-                    onChange={(e) => setWorkMin(Number(e.target.value) || 1)}
-                  />
-                </label>
-                <label className="meta-field">
-                  <span className="meta-label">{t("focus.breakMinutes")}</span>
-                  <input
-                    className="field"
-                    type="number"
-                    min={1}
-                    max={60}
-                    value={breakMin}
-                    disabled={running}
-                    onChange={(e) => setBreakMin(Number(e.target.value) || 1)}
-                  />
-                </label>
-              </>
-            )}
-            {mode === "countdown" && (
-              <label className="meta-field">
-                <span className="meta-label">{t("focus.countdownMinutes")}</span>
-                <input
-                  className="field"
-                  type="number"
-                  min={1}
-                  max={180}
-                  value={countdownMin}
-                  disabled={running}
-                  onChange={(e) => setCountdownMin(Number(e.target.value) || 1)}
-                />
-              </label>
-            )}
-          </div>
-        )}
-        {mode !== "stopwatch" && (
-          <button
-            type="button"
-            className="btn"
-            style={{ marginTop: "0.65rem" }}
-            disabled={running}
-            onClick={() => void savePrefs()}
-          >
-            {t("focus.saveDefaults")}
-          </button>
-        )}
 
         {status && (
           <div className="sync-ok" style={{ marginTop: "0.75rem" }}>
@@ -544,91 +586,7 @@ export function FocusPanel({
           </div>
         )}
 
-        <details className="details-block" style={{ marginTop: "1.25rem" }}>
-          <summary>{t("focus.alarms")}</summary>
-          <div className="details-block-body">
-            <p className="sync-help muted" style={{ margin: 0 }}>
-              {t("focus.alarmsHelp")}
-            </p>
-            <div className="sync-row" style={{ gap: "0.45rem" }}>
-              <input
-                className="field"
-                type="date"
-                value={alarmDate}
-                onChange={(e) => setAlarmDate(e.target.value)}
-                aria-label={t("focus.alarmDate")}
-              />
-              <input
-                className="field"
-                type="time"
-                value={alarmTime}
-                onChange={(e) => setAlarmTime(e.target.value)}
-                aria-label={t("focus.alarmTime")}
-              />
-              <input
-                className="field"
-                placeholder={t("common.label")}
-                value={alarmLabel}
-                onChange={(e) => setAlarmLabel(e.target.value)}
-                style={{ flex: 1 }}
-              />
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => {
-                  if (!alarmDate || !alarmTime || !alarmLabel.trim()) {
-                    setStatus(t("focus.alarmNeedsFields"));
-                    return;
-                  }
-                  const at = `${alarmDate} ${alarmTime}`;
-                  void upsertAlarm({ at, label: alarmLabel.trim() })
-                    .then(() => {
-                      setAlarmLabel("");
-                      setStatus(t("focus.alarmScheduled"));
-                      refreshAlarms();
-                    })
-                    .catch((e) =>
-                      setStatus(e instanceof Error ? e.message : String(e)),
-                    );
-                }}
-              >
-                {t("common.add")}
-              </button>
-            </div>
-            <ul className="calendar-task-list">
-              {alarms.filter((a) => !a.fired).length === 0 ? (
-                <li className="muted">{t("focus.noUpcomingAlarms")}</li>
-              ) : (
-                alarms
-                  .filter((a) => !a.fired)
-                  .map((a) => (
-                    <li
-                      key={a.id}
-                      className="sync-row"
-                      style={{ gap: "0.55rem" }}
-                    >
-                      <span className="mono muted">{a.at}</span>
-                      <span style={{ flex: 1 }}>{a.label}</span>
-                      <IconBtn
-                        icon={Trash2}
-                        title={t("focus.deleteAlarm")}
-                        danger
-                        onClick={() => {
-                          void deleteAlarm(a.id)
-                            .then(() => refreshAlarms())
-                            .catch((e) =>
-                              setStatus(
-                                e instanceof Error ? e.message : String(e),
-                              ),
-                            );
-                        }}
-                      />
-                    </li>
-                  ))
-              )}
-            </ul>
-          </div>
-        </details>
+        <AlarmsSection onStatus={setStatus} />
 
         <p className="sync-help muted" style={{ marginTop: "0.85rem" }}>
           {t("focus.trayTimersHint", { marker: t("editor.focusMarker") })}
