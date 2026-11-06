@@ -1,6 +1,7 @@
 import { listen } from "@tauri-apps/api/event";
 import { useEffect, useState } from "react";
 import { applyAppearance, getAppConfig } from "./app/config";
+import { applyCustomCss } from "./app/customCss";
 import { applyPlatformDataset } from "./app/platform";
 import { VaultGate } from "./app/VaultGate";
 import { Workspace } from "./app/Workspace";
@@ -31,7 +32,9 @@ export default function App() {
           uiFont: cfg.uiFont,
           editorFont: cfg.editorFont,
           accentColor: cfg.accentColor,
+          density: cfg.uiDensity,
         });
+        await applyCustomCss(cfg.customCssPath);
         await changeUiLocale(cfg.uiLocale);
       } catch {
         applyAppearance({ theme: "dark" });

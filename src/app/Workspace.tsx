@@ -86,9 +86,18 @@ import {
   syncConflictGuidance,
 } from "../sync/conflict";
 import { SyncPanel } from "../sync/SyncPanel";
-import { getAppConfig } from "./config";
+import { getVersion } from "@tauri-apps/api/app";
+import changelogMd from "../../CHANGELOG.md?raw";
+import {
+  getAppConfig,
+  setLastSeenVersion,
+  setTrayTooltip,
+} from "./config";
+import { parseChangelog, sectionsSince } from "./changelog";
 import { SettingsPanel } from "./SettingsPanel";
 import { useVaultBackupScheduler } from "./useVaultBackupScheduler";
+import { WhatsNewModal } from "./WhatsNewModal";
+import type { ChangelogSection } from "./changelog";
 import {
   checkAndNotifyTasks,
   resetNotificationDedupe,
@@ -97,6 +106,7 @@ import {
   startTaskNotificationLoop,
 } from "../tasks/notifications";
 import { openTasks } from "../tasks/filters";
+import { dueUrgency } from "../tasks/parse";
 import { upcomingIncomplete } from "../tasks/scan";
 import { TaskInbox } from "../tasks/TaskInbox";
 import type { TaskItem } from "../tasks/types";
@@ -226,6 +236,11 @@ export function Workspace({
   const [fontSize, setFontSize] = useState(13.5);
   const [tabWidth, setTabWidth] = useState(2);
   const [saveDebounceMs, setSaveDebounceMs] = useState(500);
+  const [editorSpellcheck, setEditorSpellcheck] = useState(true);
+  const [whatsNewSections, setWhatsNewSections] = useState<
+    ChangelogSection[] | null
+  >(null);
+  const [whatsNewVersion, setWhatsNewVersion] = useState("1.0.0");
   const [autoSyncStatus, setAutoSyncStatus] = useState<AutoSyncStatus>({
     kind: "idle",
   });
@@ -275,6 +290,41 @@ export function Workspace({
       `${fontSize}px`,
     );
   }, [fontSize]);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const [cfg, version] = await Promise.all([
+          getAppConfig(),
+          getVersion().catch(() => "1.0.0"),
+        ]);
+        setEditorSpellcheck(cfg.editorSpellcheck !== false);
+        setWhatsNewVersion(version);
+        const sections = parseChangelog(changelogMd);
+        if (!cfg.lastSeenVersion || cfg.lastSeenVersion !== version) {
+          setWhatsNewSections(sectionsSince(sections, cfg.lastSeenVersion, version));
+        }
+      } catch {
+        /* ignore */
+      }
+    })();
+  }, []);
+
+  // Tray tooltip parity: overdue count when Focus is not owning the tray.
+  useEffect(() => {
+    if (mainMode === "focus") return;
+    const brand = t("common.brand");
+    const overdue = allTasks.filter(
+      (task) =>
+        !task.checked &&
+        dueUrgency(task.due, undefined, task.dueIso) === "overdue",
+    ).length;
+    const tip =
+      overdue > 0
+        ? t("tray.overdueTooltip", { brand, count: overdue })
+        : brand;
+    void setTrayTooltip(tip);
+  }, [allTasks, mainMode, t]);
 
   const refreshIndex = useCallback(
     async (
@@ -2102,6 +2152,7 @@ export function Workspace({
           tabWidth={tabWidth}
           saveDebounceMs={saveDebounceMs}
           onEditorPrefsChange={handleEditorPrefsChange}
+          onSpellcheckChange={setEditorSpellcheck}
           onOpenNote={(path) => {
             void (async () => {
               await persist();
@@ -2175,6 +2226,7 @@ export function Workspace({
           saving={saving}
           fontSize={fontSize}
           tabWidth={tabWidth}
+          spellcheck={editorSpellcheck}
           revealLine={revealLine}
           onRevealLineDone={() => setRevealLine(null)}
           onStartFocus={(ms) => {
@@ -2720,6 +2772,17 @@ export function Workspace({
         >
           {okMsg}
         </div>
+      )}
+
+      {whatsNewSections && whatsNewSections.length > 0 && (
+        <WhatsNewModal
+          version={whatsNewVersion}
+          sections={whatsNewSections}
+          onDismiss={() => {
+            setWhatsNewSections(null);
+            void setLastSeenVersion(whatsNewVersion);
+          }}
+        />
       )}
 
       {error && (

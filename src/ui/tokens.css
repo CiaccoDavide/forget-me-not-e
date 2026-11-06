@@ -25,6 +25,12 @@ html[data-theme="dark"] {
   --font-mono: "Geist Mono", ui-monospace, monospace;
   --font-editor: "Geist Mono", ui-monospace, monospace;
   --editor-font-size: 13.5px;
+  --preview-line-height: 1.7;
+  --chrome-pad: 0.55rem;
+  --chrome-gap: 0.45rem;
+  --btn-pad-y: 0.35rem;
+  --btn-pad-x: 0.7rem;
+  --hit-min: 2rem;
   --ambient-fill: #0c0e12;
 
   --surface-sidebar: rgba(10, 12, 16, 0.55);

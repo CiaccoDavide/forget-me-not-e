@@ -4,7 +4,7 @@ Living backlog of features beyond the local-vault MVP. Keep this list updated as
 
 **Local-first principles:** the vault (markdown / frontmatter / files) is the source of truth; remotes (GitHub, later S3/FTP/WebDAV) are content transport only — no required cloud AI, calendar SaaS, or speech SaaS for core flows. New “works after Quit” features should be multiplatform (macOS / Windows / Linux), not macOS-only.
 
-Suggested tackle order going forward: ~~Assist polish / more tiny models~~ → ~~remote media + publish~~ → **signing/notarization** → density / custom CSS.
+Suggested tackle order going forward: **signing/notarization** → non-git sync / offline queue → clipper (if accepted).
 
 ## Sync & storage
 
@@ -16,7 +16,7 @@ Suggested tackle order going forward: ~~Assist polish / more tiny models~~ → ~
 - [x] **Selective sync / ignore patterns** — UI or config for what `git add` stages beyond `.forgetmenote/`
 - [ ] **Non-git sync backends** — optional folder sync / WebDAV / cloud folder for users who don’t want GitHub
 - [ ] **Offline sync queue** — when GitHub is unreachable, queue commits/pushes and retry with clear status
-- [ ] **Vault health check** — detect broken wiki targets, orphan media, duplicate daily notes; one-click report
+- [x] **Vault health check** — Settings → Vault: broken wiki targets, orphan media, duplicate daily notes
 
 ## Notes & editing
 
@@ -141,9 +141,9 @@ Settings-selectable look; keep semantic CSS variables so chrome stays coherent.
 - [x] **Theme + palette presets** — curated sets beyond light/dark (midnight, forest, chalk, high-contrast); each maps accent / bg / panel / muted / line
 - [x] **Editor / UI font picker** — Settings choose UI font + editor mono/serif/sans stacks (Geist + system fonts)
 - [x] **Accent color override** — user accent while keeping the selected palette’s neutrals
-- [ ] **Custom CSS / theme import** — advanced: load a small CSS variables file from the vault or app data
+- [x] **Custom CSS / theme import** — Settings → Appearance: absolute path to a CSS variables file layered on the active theme
 - [x] **CodeMirror theme sync** — editor syntax colors follow the active app theme/palette
-- [ ] **Density / typography scale** — comfortable vs compact chrome; preview line-height
+- [x] **Density / typography scale** — comfortable vs compact chrome; preview line-height (`data-density`)
 
 ## Vault-native extras
 
@@ -176,11 +176,11 @@ Still local; remotes only if the user uploads exported bytes.
 - [x] **Preview debounce** — avoid re-running the full markdown pipeline every keystroke
 - [x] **Cross-platform headless reminders** — same `--reminders-agent` binary; macOS LaunchAgent + Windows Task Scheduler + Linux systemd user timer; alarms + `@due` + focus-end
 - [x] **App version + changelog** — semver **1.0.0** in package/Tauri; detailed [CHANGELOG.md](./CHANGELOG.md); version visible in Settings
-- [ ] **In-app What’s New** — first launch after upgrade shows changelog highlights
-- [ ] **Update checker** — optional check of GitHub Releases (user-triggered; no forced telemetry)
-- [ ] **Spellcheck** — OS / editor spellcheck with locale matching UI language
-- [ ] **Tablet / touch layout** — larger hit targets when pointer is coarse
-- [ ] **Windows / Linux tray parity polish** — icon states for focus running / overdue count
+- [x] **In-app What’s New** — first launch after upgrade shows changelog highlights (`lastSeenVersion`)
+- [x] **Update checker** — optional Settings check of GitHub Releases (`owner/repo`; no background telemetry)
+- [x] **Spellcheck** — editor CodeMirror spellcheck toggle in Settings (OS dictionary)
+- [x] **Tablet / touch layout** — larger hit targets when `pointer: coarse`
+- [x] **Windows / Linux tray parity polish** — tray tooltip shows overdue count (Focus still owns countdown tooltip while running)
 
 ## Out of core (unless optional later)
 
@@ -190,4 +190,4 @@ Still local; remotes only if the user uploads exported bytes.
 
 ## Recommended next epic
 
-**Code signing / notarization** for real distribution. Alternates: density / custom CSS under Appearance leftovers, or Platform polish (What’s New / update checker).
+**Code signing / notarization** for real distribution. Alternates: non-git sync / WebDAV, offline sync queue, or the deferred web clipper.

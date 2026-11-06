@@ -88,6 +88,31 @@ pub fn set_focus_sound_prefs(sounds_enabled: bool, ambient_enabled: bool) -> Res
 }
 
 #[tauri::command]
+pub fn set_ui_density(density: String) -> Result<(), String> {
+    github::set_ui_density(density)
+}
+
+#[tauri::command]
+pub fn set_custom_css_path(path: Option<String>) -> Result<(), String> {
+    github::set_custom_css_path(path)
+}
+
+#[tauri::command]
+pub fn set_last_seen_version(version: String) -> Result<(), String> {
+    github::set_last_seen_version(version)
+}
+
+#[tauri::command]
+pub fn set_editor_spellcheck(enabled: bool) -> Result<(), String> {
+    github::set_editor_spellcheck(enabled)
+}
+
+#[tauri::command]
+pub fn set_github_releases_repo(repo: Option<String>) -> Result<(), String> {
+    github::set_github_releases_repo(repo)
+}
+
+#[tauri::command]
 pub fn set_backup_prefs(
     enabled: bool,
     folder: Option<String>,

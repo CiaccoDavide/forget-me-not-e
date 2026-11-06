@@ -62,25 +62,34 @@ import {
 } from "./appearance";
 import {
   applyAppearance,
+  checkGithubRelease,
   getAppConfig,
   listFocusSessions,
   runVaultBackup,
   setAppearance,
   setBackupPrefs,
+  setCustomCssPath,
+  setEditorSpellcheck,
   setFocusSessionLog,
   setFocusSoundPrefs,
+  setGithubReleasesRepo,
   setLaunchAgentReminders,
   setNotificationPrefs,
   setRunInBackground,
   setSttLanguage,
   setSttWhisperSize,
+  setUiDensity,
   setUiLocale,
   STT_LANGUAGES,
   STT_WHISPER_SIZES,
   type FocusSessionEntry,
+  type GithubReleaseInfo,
   type SttLanguage,
   type SttWhisperSize,
 } from "./config";
+import { applyCustomCss } from "./customCss";
+import { compareSemver } from "./changelog";
+import { runVaultHealthCheck, type VaultHealthReport } from "../vault/vaultHealth";
 
 type SettingsTabId = "general" | "ai" | "system" | "vault";
 
@@ -102,7 +111,9 @@ type SettingsSectionId =
   | "git"
   | "export"
   | "remoteMedia"
-  | "backups";
+  | "backups"
+  | "vaultHealth"
+  | "updates";
 
 type Props = {
   onClose: () => void;
@@ -126,6 +137,7 @@ type Props = {
     saveDebounceMs: number;
   }) => void | Promise<void>;
   onOpenNote?: (path: string) => void;
+  onSpellcheckChange?: (enabled: boolean) => void;
   notes?: NoteEntry[];
   folders?: string[];
   vaultIndex?: VaultIndex;
@@ -153,6 +165,7 @@ export function SettingsPanel({
   saveDebounceMs,
   onEditorPrefsChange,
   onOpenNote,
+  onSpellcheckChange,
   notes = [],
   folders = [],
   vaultIndex,
@@ -222,6 +235,18 @@ export function SettingsPanel({
   const [backupRetain, setBackupRetain] = useState(7);
   const [backupLastAtMs, setBackupLastAtMs] = useState<number | null>(null);
   const [backupBusy, setBackupBusy] = useState(false);
+  const [uiDensity, setUiDensityState] = useState<"comfortable" | "compact">(
+    "comfortable",
+  );
+  const [customCssPath, setCustomCssPathState] = useState("");
+  const [editorSpellcheck, setEditorSpellcheckState] = useState(true);
+  const [releasesRepo, setReleasesRepo] = useState("");
+  const [updateBusy, setUpdateBusy] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState<GithubReleaseInfo | null>(null);
+  const [healthBusy, setHealthBusy] = useState(false);
+  const [healthReport, setHealthReport] = useState<VaultHealthReport | null>(
+    null,
+  );
   const [fontDraft, setFontDraft] = useState(String(fontSize));
   const [tabDraft, setTabDraft] = useState(String(tabWidth));
   const [debounceDraft, setDebounceDraft] = useState(String(saveDebounceMs));
@@ -249,15 +274,21 @@ export function SettingsPanel({
         setBackupIntervalHours(c.backupIntervalHours);
         setBackupRetain(c.backupRetain);
         setBackupLastAtMs(c.backupLastAtMs);
+        setUiDensityState(c.uiDensity);
+        setCustomCssPathState(c.customCssPath ?? "");
+        setEditorSpellcheckState(c.editorSpellcheck !== false);
+        setReleasesRepo(c.githubReleasesRepo ?? "");
         setFocusSessionLogState(c.focusSessionLog !== false);
-        setFocusSoundsEnabled(c.focusSoundsEnabled !== false);
-        setFocusAmbientEnabled(c.focusAmbientEnabled === true);
         applyAppearance({
           theme: c.theme,
           uiFont: c.uiFont,
           editorFont: c.editorFont,
           accentColor: c.accentColor,
+          density: c.uiDensity,
         });
+        void applyCustomCss(c.customCssPath);
+        setFocusSoundsEnabled(c.focusSoundsEnabled !== false);
+        setFocusAmbientEnabled(c.focusAmbientEnabled === true);
       })
       .catch(() => {});
     void isPermissionGranted()
@@ -460,6 +491,8 @@ export function SettingsPanel({
             t("settings.accentColor"),
             t("settings.uiFont"),
             t("settings.editorFont"),
+            t("settings.density"),
+            t("settings.customCss"),
             "theme",
             "font",
             "palette",
@@ -487,6 +520,7 @@ export function SettingsPanel({
             t("settings.fontSize"),
             t("settings.tabWidth"),
             t("settings.saveDebounce"),
+            t("settings.spellcheck"),
           ],
         },
         {
@@ -621,6 +655,31 @@ export function SettingsPanel({
             "backup",
             "zip",
             "schedule",
+          ],
+        },
+        {
+          id: "vaultHealth" as const,
+          tab: "vault" as const,
+          title: t("settings.vaultHealth"),
+          terms: [
+            t("settings.vaultHealth"),
+            t("settings.vaultHealthHelp"),
+            "wiki",
+            "orphan",
+            "daily",
+            "health",
+          ],
+        },
+        {
+          id: "updates" as const,
+          tab: "system" as const,
+          title: t("settings.updates"),
+          terms: [
+            t("settings.updates"),
+            t("settings.updatesHelp"),
+            "github",
+            "release",
+            "version",
           ],
         },
       ] satisfies {
@@ -881,6 +940,104 @@ export function SettingsPanel({
                 ))}
               </select>
             </label>
+          </div>
+
+          <div className="insight-chart-title" style={{ marginTop: "0.85rem" }}>
+            {t("settings.density")}
+          </div>
+          <p className="sync-help muted">{t("settings.densityHelp")}</p>
+          <div className="sync-row" style={{ gap: "0.4rem", flexWrap: "wrap" }}>
+            {(
+              [
+                ["comfortable", "settings.densityComfortable"],
+                ["compact", "settings.densityCompact"],
+              ] as const
+            ).map(([id, labelKey]) => (
+              <button
+                key={id}
+                type="button"
+                className={`btn ${uiDensity === id ? "btn-primary" : ""}`}
+                aria-pressed={uiDensity === id}
+                onClick={() => {
+                  setUiDensityState(id);
+                  applyAppearance({
+                    theme,
+                    uiFont,
+                    editorFont,
+                    accentColor,
+                    density: id,
+                  });
+                  void setUiDensity(id)
+                    .then(() => setOkMsg(t("settings.densitySaved")))
+                    .catch((err) =>
+                      setError(err instanceof Error ? err.message : String(err)),
+                    );
+                }}
+              >
+                {t(labelKey)}
+              </button>
+            ))}
+          </div>
+
+          <div className="insight-chart-title" style={{ marginTop: "0.85rem" }}>
+            {t("settings.customCss")}
+          </div>
+          <p className="sync-help muted">{t("settings.customCssHelp")}</p>
+          <div className="sync-row" style={{ gap: "0.4rem", flexWrap: "wrap" }}>
+            <input
+              className="field mono"
+              style={{ flex: 1, minWidth: "12rem" }}
+              value={customCssPath}
+              onChange={(e) => setCustomCssPathState(e.target.value)}
+              placeholder="/path/to/theme.css"
+              spellCheck={false}
+            />
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                void (async () => {
+                  const picked = await open({
+                    multiple: false,
+                    filters: [{ name: "CSS", extensions: ["css"] }],
+                  });
+                  if (!picked || Array.isArray(picked)) return;
+                  setCustomCssPathState(picked);
+                })();
+              }}
+            >
+              {t("settings.customCssPick")}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                const path = customCssPath.trim() || null;
+                void setCustomCssPath(path)
+                  .then(() => applyCustomCss(path))
+                  .then(() => setOkMsg(t("settings.customCssSaved")))
+                  .catch((err) =>
+                    setError(err instanceof Error ? err.message : String(err)),
+                  );
+              }}
+            >
+              {t("common.save")}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => {
+                setCustomCssPathState("");
+                void setCustomCssPath(null)
+                  .then(() => applyCustomCss(null))
+                  .then(() => setOkMsg(t("settings.customCssCleared")))
+                  .catch((err) =>
+                    setError(err instanceof Error ? err.message : String(err)),
+                  );
+              }}
+            >
+              {t("settings.customCssClear")}
+            </button>
           </div>
         </section>
         )}
@@ -1386,6 +1543,32 @@ export function SettingsPanel({
           >
             {t("settings.saveEditorPrefs")}
           </button>
+          <label className="sync-check" style={{ marginTop: "0.75rem" }}>
+            <input
+              type="checkbox"
+              checked={editorSpellcheck}
+              onChange={(e) => {
+                const enabled = e.target.checked;
+                setEditorSpellcheckState(enabled);
+                void setEditorSpellcheck(enabled)
+                  .then(() => {
+                    onSpellcheckChange?.(enabled);
+                    setOkMsg(
+                      enabled
+                        ? t("settings.spellcheckOn")
+                        : t("settings.spellcheckOff"),
+                    );
+                  })
+                  .catch((err) => {
+                    setEditorSpellcheckState(!enabled);
+                    setError(
+                      err instanceof Error ? err.message : String(err),
+                    );
+                  });
+              }}
+            />
+            {t("settings.spellcheck")}
+          </label>
         </section>
         )}
 
@@ -2303,6 +2486,172 @@ export function SettingsPanel({
               {backupBusy ? t("settings.backupsBusy") : t("settings.backupsNow")}
             </button>
           </div>
+        </section>
+        )}
+
+        {show("vaultHealth") && (
+        <section className="sync-card" data-settings-section="vaultHealth">
+          {searching && (
+            <div className="settings-section-tab">
+              {sectionTabLabel("vaultHealth")}
+            </div>
+          )}
+          <div className="insight-chart-title">{t("settings.vaultHealth")}</div>
+          <p className="sync-help muted">{t("settings.vaultHealthHelp")}</p>
+          <button
+            type="button"
+            className="btn"
+            style={{ marginTop: "0.55rem" }}
+            disabled={healthBusy}
+            onClick={() => {
+              setHealthBusy(true);
+              setError(null);
+              void runVaultHealthCheck(notes)
+                .then((report) => {
+                  setHealthReport(report);
+                  const n =
+                    report.brokenWiki.length +
+                    report.orphanMedia.length +
+                    report.duplicateDaily.length;
+                  setOkMsg(
+                    n === 0
+                      ? t("settings.vaultHealthClean")
+                      : t("settings.vaultHealthIssues", { count: n }),
+                  );
+                })
+                .catch((err) =>
+                  setError(err instanceof Error ? err.message : String(err)),
+                )
+                .finally(() => setHealthBusy(false));
+            }}
+          >
+            {healthBusy
+              ? t("settings.vaultHealthBusy")
+              : t("settings.vaultHealthRun")}
+          </button>
+          {healthReport && (
+            <div style={{ marginTop: "0.75rem" }}>
+              {(
+                [
+                  ["brokenWiki", "settings.vaultHealthBrokenWiki"],
+                  ["orphanMedia", "settings.vaultHealthOrphanMedia"],
+                  ["duplicateDaily", "settings.vaultHealthDuplicateDaily"],
+                ] as const
+              ).map(([key, titleKey]) => {
+                const items = healthReport[key];
+                return (
+                  <div key={key} style={{ marginBottom: "0.65rem" }}>
+                    <div className="insight-chart-title">
+                      {t(titleKey)} ({items.length})
+                    </div>
+                    {items.length === 0 ? (
+                      <p className="muted" style={{ fontSize: "0.8rem" }}>
+                        —
+                      </p>
+                    ) : (
+                      <ul className="session-log-list">
+                        {items.slice(0, 40).map((issue, i) => (
+                          <li key={`${key}:${i}`} className="session-log-item">
+                            {issue.notePath && onOpenNote ? (
+                              <button
+                                type="button"
+                                className="btn btn-ghost"
+                                style={{
+                                  padding: "0.1rem 0.35rem",
+                                  fontSize: "0.75rem",
+                                }}
+                                onClick={() => onOpenNote(issue.notePath!)}
+                              >
+                                {issue.notePath}
+                              </button>
+                            ) : null}
+                            <span className="mono muted">{issue.detail}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+        )}
+
+        {show("updates") && (
+        <section className="sync-card" data-settings-section="updates">
+          {searching && (
+            <div className="settings-section-tab">
+              {sectionTabLabel("updates")}
+            </div>
+          )}
+          <div className="insight-chart-title">{t("settings.updates")}</div>
+          <p className="sync-help muted">{t("settings.updatesHelp")}</p>
+          <label className="meta-field" style={{ display: "block", marginTop: "0.55rem" }}>
+            <span className="meta-label">{t("settings.updatesRepo")}</span>
+            <input
+              className="field mono"
+              value={releasesRepo}
+              onChange={(e) => setReleasesRepo(e.target.value)}
+              placeholder="owner/repo"
+              spellCheck={false}
+            />
+          </label>
+          <div className="sync-row" style={{ marginTop: "0.55rem", gap: "0.4rem" }}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                void setGithubReleasesRepo(releasesRepo.trim() || null)
+                  .then(() => setOkMsg(t("settings.updatesRepoSaved")))
+                  .catch((err) =>
+                    setError(err instanceof Error ? err.message : String(err)),
+                  );
+              }}
+            >
+              {t("common.save")}
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={updateBusy || !releasesRepo.trim()}
+              onClick={() => {
+                setUpdateBusy(true);
+                setUpdateInfo(null);
+                setError(null);
+                void checkGithubRelease(releasesRepo.trim())
+                  .then((info) => {
+                    setUpdateInfo(info);
+                    const latest = info.tagName.replace(/^v/i, "");
+                    const current = (appVersion ?? "0.0.0").replace(/^v/i, "");
+                    if (compareSemver(latest, current) > 0) {
+                      setOkMsg(
+                        t("settings.updatesAvailable", {
+                          version: info.tagName,
+                        }),
+                      );
+                    } else {
+                      setOkMsg(t("settings.updatesCurrent"));
+                    }
+                  })
+                  .catch((err) =>
+                    setError(err instanceof Error ? err.message : String(err)),
+                  )
+                  .finally(() => setUpdateBusy(false));
+              }}
+            >
+              {updateBusy
+                ? t("settings.updatesChecking")
+                : t("settings.updatesCheck")}
+            </button>
+          </div>
+          {updateInfo?.htmlUrl ? (
+            <p className="sync-help" style={{ marginTop: "0.55rem" }}>
+              <a href={updateInfo.htmlUrl} target="_blank" rel="noreferrer">
+                {updateInfo.name || updateInfo.tagName}
+              </a>
+            </p>
+          ) : null}
         </section>
         )}
 

@@ -102,7 +102,8 @@
     "quickCapture": "Cattura rapida",
     "checkReminders": "Controlla promemoria ora",
     "quit": "Esci",
-    "tooltip": "Forget me not(e)"
+    "tooltip": "Forget me not(e)",
+    "overdueTooltip": "{{brand}} · {{count}} in ritardo"
   },
   "notifications": {
     "alarm": "Sveglia",
@@ -308,7 +309,38 @@
     "focusSoundsOff": "Suoni Focus disattivati",
     "focusAmbient": "Ambiente sonoro mentre un timer è attivo",
     "focusAmbientOn": "Ambiente Focus attivo",
-    "focusAmbientOff": "Ambiente Focus disattivato"
+    "focusAmbientOff": "Ambiente Focus disattivato",
+    "density": "Densità",
+    "densityHelp": "Spaziatura chrome e interlinea anteprima: comoda o compatta.",
+    "densityComfortable": "Comoda",
+    "densityCompact": "Compatta",
+    "densitySaved": "Densità salvata",
+    "customCss": "CSS personalizzato",
+    "customCssHelp": "File CSS opzionale (di solito variabili) sopra il tema attivo. Percorso assoluto.",
+    "customCssPick": "Scegli CSS…",
+    "customCssSaved": "CSS applicato",
+    "customCssCleared": "CSS rimosso",
+    "customCssClear": "Rimuovi",
+    "spellcheck": "Controllo ortografico editor",
+    "spellcheckOn": "Ortografia attiva",
+    "spellcheckOff": "Ortografia disattivata",
+    "vaultHealth": "Salute del vault",
+    "vaultHealthHelp": "Cerca wiki rotti, media non referenziati e Daily duplicate.",
+    "vaultHealthRun": "Esegui controllo",
+    "vaultHealthBusy": "Scansione…",
+    "vaultHealthClean": "Nessun problema",
+    "vaultHealthIssues": "{{count}} problemi trovati",
+    "vaultHealthBrokenWiki": "Wiki rotti",
+    "vaultHealthOrphanMedia": "Media orfani",
+    "vaultHealthDuplicateDaily": "Daily duplicate",
+    "updates": "Aggiornamenti",
+    "updatesHelp": "Controllo manuale su GitHub Releases (niente telemetria in background). Imposta owner/repo.",
+    "updatesRepo": "Repo GitHub Releases",
+    "updatesRepoSaved": "Repo salvato",
+    "updatesCheck": "Controlla aggiornamenti",
+    "updatesChecking": "Controllo…",
+    "updatesAvailable": "Aggiornamento disponibile: {{version}}",
+    "updatesCurrent": "Sei sull’ultima release"
   },
   "vault": {
     "openFolder": "Apri cartella vault",
@@ -714,5 +746,10 @@
     "encryptSelection": "Cifra selezione…",
     "encryptPromptBody": "Testo da cifrare",
     "defaultSecret": ""
+  },
+  "whatsNew": {
+    "title": "Novità in {{version}}",
+    "help": "Punti salienti dall’ultimo avvio. Chiudi per nascondere fino al prossimo upgrade.",
+    "gotIt": "Ok"
   }
 }

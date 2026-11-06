@@ -12,6 +12,19 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.7.0] — 2026-11-06
+
+### Added
+
+- Appearance: comfortable / compact density + optional custom CSS file path
+- Vault health check (broken wiki, orphan media, duplicate Daily notes) in Settings → Vault
+- In-app What’s New modal after upgrade (CHANGELOG highlights; `lastSeenVersion`)
+- User-triggered GitHub Releases update check (Settings → Updates; `owner/repo`)
+- Editor spellcheck toggle; larger hit targets for coarse pointers
+- Tray tooltip overdue count on all platforms when Focus is not owning the tray
+
+---
+
 ## [1.6.0] — 2026-11-06
 
 ### Added

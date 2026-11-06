@@ -59,7 +59,8 @@ html[data-os="macos"] .titlebar-drag {
   background: transparent;
   color: var(--text);
   border-radius: 7px;
-  padding: 0.4rem 0.75rem;
+  padding: var(--btn-pad-y) var(--btn-pad-x);
+  min-height: var(--hit-min);
   font-size: 0.8125rem;
   letter-spacing: 0.01em;
   transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
@@ -1501,7 +1502,7 @@ html[data-os="macos"] .titlebar-drag {
 
 .markdown-preview {
   max-width: 46rem;
-  line-height: 1.7;
+  line-height: var(--preview-line-height);
   color: var(--text);
   font-size: 0.95rem;
 }
@@ -3817,4 +3818,72 @@ html[dir="rtl"] .session-log-item .muted,
 html[dir="rtl"] .insight-chart-title .muted {
   margin-left: 0;
   margin-right: 0.5rem;
+}
+
+/* Density */
+html[data-density="compact"] {
+  --sidebar-width: 212px;
+  --chrome-pad: 0.35rem;
+  --chrome-gap: 0.3rem;
+  --btn-pad-y: 0.22rem;
+  --btn-pad-x: 0.55rem;
+  --hit-min: 1.65rem;
+  --preview-line-height: 1.5;
+  --editor-font-size: 12.5px;
+}
+
+html[data-density="compact"] .sidebar {
+  font-size: 0.86rem;
+}
+
+html[data-density="compact"] .editor-toolbar,
+html[data-density="compact"] .meta-bar {
+  gap: var(--chrome-gap);
+  padding-block: 0.2rem;
+}
+
+/* Touch / coarse pointer */
+@media (pointer: coarse) {
+  :root {
+    --hit-min: 2.75rem;
+    --btn-pad-y: 0.55rem;
+    --btn-pad-x: 0.9rem;
+  }
+
+  .btn,
+  .icon-btn,
+  .nav-item,
+  .palette-item {
+    min-height: var(--hit-min);
+  }
+
+  .sidebar .tree-row,
+  .note-tree-row {
+    min-height: 2.5rem;
+  }
+}
+
+.whats-new-panel {
+  max-height: min(78vh, 40rem);
+  display: flex;
+  flex-direction: column;
+}
+
+.whats-new-body {
+  overflow: auto;
+  padding: 0 0.85rem 1rem;
+  flex: 1;
+}
+
+.whats-new-section {
+  margin-bottom: 1rem;
+}
+
+.whats-new-md {
+  white-space: pre-wrap;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  margin: 0.35rem 0 0;
+  color: var(--text-dim);
 }

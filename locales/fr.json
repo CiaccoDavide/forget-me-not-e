@@ -102,7 +102,8 @@
     "quickCapture": "Capture rapide",
     "checkReminders": "Vérifier les rappels maintenant",
     "quit": "Quitter",
-    "tooltip": "Forget me not(e)"
+    "tooltip": "Forget me not(e)",
+    "overdueTooltip": "{{brand}} · {{count}} overdue"
   },
   "notifications": {
     "alarm": "Alarme",
@@ -308,7 +309,38 @@
     "focusSoundsOff": "Focus chimes muted",
     "focusAmbient": "Focus ambient bed while a timer runs",
     "focusAmbientOn": "Focus ambient enabled",
-    "focusAmbientOff": "Focus ambient off"
+    "focusAmbientOff": "Focus ambient off",
+    "density": "Density",
+    "densityHelp": "Comfortable vs compact chrome spacing and preview line-height.",
+    "densityComfortable": "Comfortable",
+    "densityCompact": "Compact",
+    "densitySaved": "Density saved",
+    "customCss": "Custom CSS",
+    "customCssHelp": "Optional CSS file (usually CSS variables) loaded on top of the active theme. Absolute path.",
+    "customCssPick": "Choose CSS…",
+    "customCssSaved": "Custom CSS applied",
+    "customCssCleared": "Custom CSS cleared",
+    "customCssClear": "Clear",
+    "spellcheck": "Editor spellcheck",
+    "spellcheckOn": "Spellcheck on",
+    "spellcheckOff": "Spellcheck off",
+    "vaultHealth": "Vault health",
+    "vaultHealthHelp": "Scan for broken wiki links, media files nothing references, and duplicate Daily notes.",
+    "vaultHealthRun": "Run health check",
+    "vaultHealthBusy": "Scanning…",
+    "vaultHealthClean": "No issues found",
+    "vaultHealthIssues": "{{count}} issues found",
+    "vaultHealthBrokenWiki": "Broken wiki links",
+    "vaultHealthOrphanMedia": "Orphan media",
+    "vaultHealthDuplicateDaily": "Duplicate daily notes",
+    "updates": "Updates",
+    "updatesHelp": "Optional user-triggered check against GitHub Releases (no background telemetry). Set owner/repo for your fork or upstream.",
+    "updatesRepo": "GitHub releases repo",
+    "updatesRepoSaved": "Releases repo saved",
+    "updatesCheck": "Check for updates",
+    "updatesChecking": "Checking…",
+    "updatesAvailable": "Update available: {{version}}",
+    "updatesCurrent": "You are on the latest release"
   },
   "vault": {
     "openFolder": "Ouvrir le dossier vault",
@@ -714,5 +746,10 @@
     "encryptSelection": "Encrypt selection…",
     "encryptPromptBody": "Text to encrypt",
     "defaultSecret": ""
+  },
+  "whatsNew": {
+    "title": "What's new in {{version}}",
+    "help": "Highlights since your last launch. Dismiss to hide until the next upgrade.",
+    "gotIt": "Got it"
   }
 }

@@ -539,6 +539,78 @@ pub fn read_text_file(path: String) -> Result<String, VaultError> {
     String::from_utf8(bytes).map_err(|e| VaultError::Message(e.to_string()))
 }
 
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GithubReleaseInfo {
+    pub tag_name: String,
+    pub name: String,
+    pub html_url: String,
+    pub published_at: Option<String>,
+}
+
+/// Fetch latest GitHub Release for `owner/repo` (user-triggered update check).
+#[tauri::command]
+pub fn check_github_release(repo: String) -> Result<GithubReleaseInfo, VaultError> {
+    let cleaned = repo.trim().trim_matches('/');
+    let parts: Vec<_> = cleaned.split('/').filter(|s| !s.is_empty()).collect();
+    if parts.len() != 2
+        || !parts[0]
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+        || !parts[1]
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.')
+    {
+        return Err(VaultError::Message(
+            "Repo must look like owner/name".into(),
+        ));
+    }
+    let url = format!(
+        "https://api.github.com/repos/{}/{}/releases/latest",
+        parts[0], parts[1]
+    );
+    let client = reqwest::blocking::Client::builder()
+        .user_agent("forget-me-note-update-check")
+        .timeout(std::time::Duration::from_secs(15))
+        .build()
+        .map_err(|e| VaultError::Message(e.to_string()))?;
+    let resp = client
+        .get(&url)
+        .header("Accept", "application/vnd.github+json")
+        .send()
+        .map_err(|e| VaultError::Message(e.to_string()))?;
+    if !resp.status().is_success() {
+        return Err(VaultError::Message(format!(
+            "GitHub Releases returned {}",
+            resp.status()
+        )));
+    }
+    let body: serde_json::Value = resp
+        .json()
+        .map_err(|e| VaultError::Message(e.to_string()))?;
+    Ok(GithubReleaseInfo {
+        tag_name: body
+            .get("tag_name")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string(),
+        name: body
+            .get("name")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string(),
+        html_url: body
+            .get("html_url")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string(),
+        published_at: body
+            .get("published_at")
+            .and_then(|v| v.as_str())
+            .map(|s| s.to_string()),
+    })
+}
+
 #[tauri::command]
 pub fn resolve_media_path(
     relative: String,

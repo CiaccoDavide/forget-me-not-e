@@ -200,25 +200,36 @@ function applyAccentOverride(el: HTMLElement, hex: string) {
   el.style.setProperty("--cm-url", hex);
 }
 
+export type UiDensity = "comfortable" | "compact";
+
 export type AppearanceOpts = {
   theme: AppTheme;
   uiFont?: UiFontId | string | null;
   editorFont?: EditorFontId | string | null;
   accentColor?: string | null;
+  density?: UiDensity | string | null;
 };
 
-/** Apply theme preset + optional fonts/accent to the document root. */
+export function normalizeDensity(
+  value: string | null | undefined,
+): UiDensity {
+  return value?.trim().toLowerCase() === "compact" ? "compact" : "comfortable";
+}
+
+/** Apply theme preset + optional fonts/accent/density to the document root. */
 export function applyAppearance(opts: AppearanceOpts) {
   const theme = normalizeTheme(opts.theme);
   const uiFont = normalizeUiFont(opts.uiFont);
   const editorFont = normalizeEditorFont(opts.editorFont);
   const accent = normalizeAccentColor(opts.accentColor ?? null);
+  const density = normalizeDensity(opts.density);
 
   const el = document.documentElement;
   el.dataset.theme = theme;
   el.dataset.themeMode = themeMode(theme);
   el.dataset.uiFont = uiFont;
   el.dataset.editorFont = editorFont;
+  el.dataset.density = density;
   if (accent) el.dataset.accentColor = accent;
   else delete el.dataset.accentColor;
 

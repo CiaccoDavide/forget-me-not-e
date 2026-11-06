@@ -120,6 +120,8 @@ type Props = {
   saving: boolean;
   fontSize?: number;
   tabWidth?: number;
+  /** Browser spellcheck on the CodeMirror contenteditable. */
+  spellcheck?: boolean;
   /** 0-based line to reveal once after open from search. */
   revealLine?: number | null;
   onRevealLineDone?: () => void;
@@ -165,6 +167,7 @@ export function NoteEditor({
   saving,
   fontSize = 13.5,
   tabWidth = 2,
+  spellcheck = true,
   revealLine = null,
   onRevealLineDone,
   onStartFocus,
@@ -662,6 +665,9 @@ export function NoteEditor({
           run: () => applyFormatRef.current("list"),
         },
       ]),
+      EditorView.contentAttributes.of({
+        spellcheck: spellcheck ? "true" : "false",
+      }),
       EditorView.theme({
         "&": {
           backgroundColor: "transparent",
@@ -674,7 +680,7 @@ export function NoteEditor({
         },
       }),
     ],
-    [fontSize, tabWidth],
+    [fontSize, tabWidth, spellcheck],
   );
 
   const runExportHtml = async () => {

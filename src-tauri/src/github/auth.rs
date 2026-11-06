@@ -68,6 +68,16 @@ pub struct AppConfig {
     pub backup_retain: Option<u32>,
     /// Last successful backup time (unix ms).
     pub backup_last_at_ms: Option<i64>,
+    /// UI density: "comfortable" (default) | "compact".
+    pub ui_density: Option<String>,
+    /// Absolute path to a user CSS variables file (optional).
+    pub custom_css_path: Option<String>,
+    /// Last app version for which What's New was dismissed.
+    pub last_seen_version: Option<String>,
+    /// CodeMirror / editor spellcheck (default true).
+    pub editor_spellcheck: Option<bool>,
+    /// Optional `owner/repo` for GitHub Releases update checks.
+    pub github_releases_repo: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -211,6 +221,11 @@ pub struct AppConfigView {
     pub backup_interval_hours: u32,
     pub backup_retain: u32,
     pub backup_last_at_ms: Option<i64>,
+    pub ui_density: String,
+    pub custom_css_path: Option<String>,
+    pub last_seen_version: Option<String>,
+    pub editor_spellcheck: bool,
+    pub github_releases_repo: Option<String>,
 }
 
 pub fn normalize_theme(value: Option<&str>) -> String {
@@ -380,7 +395,34 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
         backup_interval_hours: config.backup_interval_hours.unwrap_or(24).clamp(1, 168),
         backup_retain: config.backup_retain.unwrap_or(7).clamp(1, 50),
         backup_last_at_ms: config.backup_last_at_ms,
+        ui_density: normalize_ui_density(config.ui_density.as_deref()),
+        custom_css_path: config
+            .custom_css_path
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_string()),
+        last_seen_version: config
+            .last_seen_version
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_string()),
+        editor_spellcheck: config.editor_spellcheck.unwrap_or(true),
+        github_releases_repo: config
+            .github_releases_repo
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_string()),
     })
+}
+
+fn normalize_ui_density(value: Option<&str>) -> String {
+    match value.map(|s| s.trim().to_ascii_lowercase()).as_deref() {
+        Some("compact") => "compact".into(),
+        _ => "comfortable".into(),
+    }
 }
 
 pub fn set_backup_prefs(
@@ -458,6 +500,40 @@ pub fn set_focus_prefs(
 pub fn set_focus_session_log(enabled: bool) -> Result<(), String> {
     let mut config = load_config()?;
     config.focus_session_log = Some(enabled);
+    save_config(&config)
+}
+
+pub fn set_ui_density(density: String) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.ui_density = Some(normalize_ui_density(Some(&density)));
+    save_config(&config)
+}
+
+pub fn set_custom_css_path(path: Option<String>) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.custom_css_path = path
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
+    save_config(&config)
+}
+
+pub fn set_last_seen_version(version: String) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.last_seen_version = Some(version.trim().to_string());
+    save_config(&config)
+}
+
+pub fn set_editor_spellcheck(enabled: bool) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.editor_spellcheck = Some(enabled);
+    save_config(&config)
+}
+
+pub fn set_github_releases_repo(repo: Option<String>) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.github_releases_repo = repo
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
     save_config(&config)
 }
 

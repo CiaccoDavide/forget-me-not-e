@@ -112,7 +112,20 @@ export type AppConfig = {
   backupIntervalHours: number;
   backupRetain: number;
   backupLastAtMs: number | null;
+  uiDensity: "comfortable" | "compact";
+  customCssPath: string | null;
+  lastSeenVersion: string | null;
+  editorSpellcheck: boolean;
+  githubReleasesRepo: string | null;
 };
+
+export function normalizeUiDensity(
+  value: string | null | undefined,
+): "comfortable" | "compact" {
+  return value?.trim().toLowerCase() === "compact"
+    ? "compact"
+    : "comfortable";
+}
 
 export async function getAppConfig(): Promise<AppConfig> {
   const raw = await invoke<{
@@ -139,6 +152,11 @@ export async function getAppConfig(): Promise<AppConfig> {
     backupIntervalHours?: number;
     backupRetain?: number;
     backupLastAtMs?: number | null;
+    uiDensity?: string;
+    customCssPath?: string | null;
+    lastSeenVersion?: string | null;
+    editorSpellcheck?: boolean;
+    githubReleasesRepo?: string | null;
     clientId: string | null;
     runInBackground: boolean;
     launchAgentReminders: boolean;
@@ -177,6 +195,15 @@ export async function getAppConfig(): Promise<AppConfig> {
     backupRetain: Math.min(50, Math.max(1, raw.backupRetain ?? 7)),
     backupLastAtMs:
       typeof raw.backupLastAtMs === "number" ? raw.backupLastAtMs : null,
+    uiDensity: normalizeUiDensity(raw.uiDensity),
+    customCssPath: raw.customCssPath?.trim() ? raw.customCssPath : null,
+    lastSeenVersion: raw.lastSeenVersion?.trim()
+      ? raw.lastSeenVersion.trim()
+      : null,
+    editorSpellcheck: raw.editorSpellcheck !== false,
+    githubReleasesRepo: raw.githubReleasesRepo?.trim()
+      ? raw.githubReleasesRepo.trim()
+      : null,
   };
 }
 
@@ -291,6 +318,47 @@ export async function setAppearance(opts: {
     editorFont: opts.editorFont,
     accentColor: opts.accentColor,
   });
+}
+
+export async function setUiDensity(
+  density: "comfortable" | "compact",
+): Promise<void> {
+  await invoke("set_ui_density", { density });
+}
+
+export async function setCustomCssPath(path: string | null): Promise<void> {
+  await invoke("set_custom_css_path", { path });
+}
+
+export async function setLastSeenVersion(version: string): Promise<void> {
+  await invoke("set_last_seen_version", { version });
+}
+
+export async function setEditorSpellcheck(enabled: boolean): Promise<void> {
+  await invoke("set_editor_spellcheck", { enabled });
+}
+
+export async function setGithubReleasesRepo(
+  repo: string | null,
+): Promise<void> {
+  await invoke("set_github_releases_repo", { repo });
+}
+
+export type GithubReleaseInfo = {
+  tagName: string;
+  name: string;
+  htmlUrl: string;
+  publishedAt?: string | null;
+};
+
+export async function checkGithubRelease(
+  repo: string,
+): Promise<GithubReleaseInfo> {
+  return invoke<GithubReleaseInfo>("check_github_release", { repo });
+}
+
+export async function readTextFile(path: string): Promise<string> {
+  return invoke<string>("read_text_file", { path });
 }
 
 export async function setSttLanguage(language: SttLanguage): Promise<void> {
