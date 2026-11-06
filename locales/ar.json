@@ -352,7 +352,21 @@
     "captureStampHelp": "Dated Capture notes get YAML frontmatter. Inbox appends put the stamp in each ## heading. Frontmost app is macOS best-effort and off by default.",
     "captureSaved": "Capture settings saved",
     "briefShowOnOpen": "Show Morning brief when opening a vault",
-    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day."
+    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day.",
+    "vaultHealthCreateStub": "إنشاء مسودة",
+    "vaultHealthCreateStubConfirm": "إنشاء الملاحظة الناقصة في {{path}} بالقالب الافتراضي؟",
+    "vaultHealthStubCreated": "تم إنشاء {{path}}",
+    "vaultHealthFixAllStubs": "إصلاح كل المسودات…",
+    "vaultHealthFixAllStubsConfirm": "إنشاء {{count}} ملاحظة ناقصة؟\n\n{{list}}",
+    "vaultHealthStubsCreated": "تم إنشاء {{count}} ملاحظة مسودة",
+    "vaultHealthStubsAlreadyExist": "كل مسارات المسودات موجودة بالفعل",
+    "vaultHealthReveal": "إظهار",
+    "vaultHealthTrashMedia": "نقل الوسائط إلى المهملات",
+    "vaultHealthTrashMediaConfirm": "نقل {{path}} إلى المهملات؟ يمكن استعادته لاحقًا.",
+    "vaultHealthMediaTrashed": "تم نقل {{path}} إلى المهملات",
+    "vaultHealthTrashExtras": "إهمال المكررات…",
+    "vaultHealthTrashExtrasConfirm": "الإبقاء على {{keep}} ونقل {{count}} مكررًا إلى المهملات؟\n\n{{list}}",
+    "vaultHealthExtrasTrashed": "نُقل {{count}} مكررًا إلى المهملات؛ أُبقي على {{keep}}"
   },
   "vault": {
     "openFolder": "فتح مجلد vault",

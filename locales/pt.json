@@ -352,7 +352,21 @@
     "captureStampHelp": "Dated Capture notes get YAML frontmatter. Inbox appends put the stamp in each ## heading. Frontmost app is macOS best-effort and off by default.",
     "captureSaved": "Capture settings saved",
     "briefShowOnOpen": "Show Morning brief when opening a vault",
-    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day."
+    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day.",
+    "vaultHealthCreateStub": "Criar stub",
+    "vaultHealthCreateStubConfirm": "Criar a nota em falta em {{path}} com o modelo predefinido?",
+    "vaultHealthStubCreated": "Criado {{path}}",
+    "vaultHealthFixAllStubs": "Corrigir todos os stubs…",
+    "vaultHealthFixAllStubsConfirm": "Criar {{count}} nota(s) em falta?\n\n{{list}}",
+    "vaultHealthStubsCreated": "Criadas {{count}} nota(s) stub",
+    "vaultHealthStubsAlreadyExist": "Todos os caminhos stub já existem",
+    "vaultHealthReveal": "Revelar",
+    "vaultHealthTrashMedia": "Mover média para o lixo",
+    "vaultHealthTrashMediaConfirm": "Mover {{path}} para o Lixo? Pode restaurar mais tarde.",
+    "vaultHealthMediaTrashed": "{{path}} movido para o Lixo",
+    "vaultHealthTrashExtras": "Eliminar duplicados…",
+    "vaultHealthTrashExtrasConfirm": "Manter {{keep}} e mover {{count}} duplicado(s) para o Lixo?\n\n{{list}}",
+    "vaultHealthExtrasTrashed": "Movidos {{count}} duplicado(s) para o Lixo; manteve-se {{keep}}"
   },
   "vault": {
     "openFolder": "Abrir pasta do vault",

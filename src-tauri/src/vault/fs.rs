@@ -749,10 +749,61 @@ pub fn restore_note_history(
     Ok(body)
 }
 
-pub fn delete_note(vault: &Path, relative: &str) -> Result<(), VaultError> {
-    let path = ensure_inside_vault(vault, relative)?;
+fn trash_blob_ext(path: &Path) -> String {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .map(|e| e.to_string())
+        .filter(|e| !e.is_empty())
+        .unwrap_or_else(|| "bin".into())
+}
+
+fn find_trash_blob(dir: &Path, id: &str) -> Option<PathBuf> {
+    let entries = fs::read_dir(dir).ok()?;
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if !path.is_file() {
+            continue;
+        }
+        if path.extension().and_then(|e| e.to_str()) == Some("json") {
+            continue;
+        }
+        let stem = path
+            .file_stem()
+            .map(|s| s.to_string_lossy().to_string())
+            .unwrap_or_default();
+        if stem == id {
+            return Some(path);
+        }
+    }
+    // Legacy note trash always used `{id}.md`.
+    let legacy = dir.join(format!("{id}.md"));
+    if legacy.exists() {
+        return Some(legacy);
+    }
+    None
+}
+
+/// Soft-delete any vault-relative file into `.forgetmenote/trash/`.
+pub fn trash_path(vault: &Path, relative: &str) -> Result<(), VaultError> {
+    let cleaned = relative.trim().trim_start_matches("./").replace('\\', "/");
+    if cleaned.is_empty() {
+        return Err(VaultError::Message("Empty path".into()));
+    }
+    if cleaned.starts_with(META_DIR)
+        || cleaned.starts_with(LEGACY_META_DIR)
+        || cleaned.starts_with(".git/")
+        || cleaned == ".git"
+    {
+        return Err(VaultError::Message(
+            "Refusing to trash vault metadata or .git".into(),
+        ));
+    }
+    let path = ensure_inside_vault(vault, &cleaned)?;
     if !path.exists() {
-        return Err(VaultError::Message(format!("Note not found: {relative}")));
+        return Err(VaultError::Message(format!("File not found: {cleaned}")));
+    }
+    if path.is_dir() {
+        return Err(VaultError::Message("Refusing to trash a directory".into()));
     }
     let dir = ensure_trash_dir(vault)?;
     let id = Uuid::new_v4().to_string();
@@ -760,20 +811,27 @@ pub fn delete_note(vault: &Path, relative: &str) -> Result<(), VaultError> {
         .file_stem()
         .map(|s| s.to_string_lossy().to_string())
         .unwrap_or_else(|| "Untitled".into());
-    let original_path = relative.replace('\\', "/");
+    let ext = trash_blob_ext(&path);
     let meta = TrashMeta {
-        original_path: original_path.clone(),
+        original_path: cleaned.clone(),
         deleted_at_ms: now_ms(),
         name,
     };
-    let md_path = dir.join(format!("{id}.md"));
+    let blob_path = dir.join(format!("{id}.{ext}"));
     let meta_path = dir.join(format!("{id}.json"));
-    fs::rename(&path, &md_path)?;
-    fs::write(
-        &meta_path,
-        serde_json::to_string_pretty(&meta)?,
-    )?;
+    fs::rename(&path, &blob_path)?;
+    fs::write(&meta_path, serde_json::to_string_pretty(&meta)?)?;
     Ok(())
+}
+
+pub fn delete_note(vault: &Path, relative: &str) -> Result<(), VaultError> {
+    let cleaned = relative.trim().replace('\\', "/");
+    if !cleaned.to_lowercase().ends_with(".md") {
+        return Err(VaultError::Message(format!(
+            "Not a markdown note: {cleaned}"
+        )));
+    }
+    trash_path(vault, &cleaned)
 }
 
 pub fn list_trash(vault: &Path) -> Result<Vec<TrashItem>, VaultError> {
@@ -813,25 +871,25 @@ pub fn list_trash(vault: &Path) -> Result<Vec<TrashItem>, VaultError> {
 
 pub fn restore_note(vault: &Path, id: &str) -> Result<NoteEntry, VaultError> {
     let dir = trash_dir(vault);
-    let md_path = dir.join(format!("{id}.md"));
     let meta_path = dir.join(format!("{id}.json"));
-    if !md_path.exists() || !meta_path.exists() {
+    let Some(blob_path) = find_trash_blob(&dir, id) else {
+        return Err(VaultError::Message(format!("Trash item not found: {id}")));
+    };
+    if !meta_path.exists() {
         return Err(VaultError::Message(format!("Trash item not found: {id}")));
     }
     let meta: TrashMeta = serde_json::from_str(&fs::read_to_string(&meta_path)?)?;
-    let content = fs::read_to_string(&md_path)?;
     let to_path = ensure_inside_vault(vault, &meta.original_path)?;
     if to_path.exists() {
         return Err(VaultError::Message(format!(
-            "A note already exists at: {}",
+            "A file already exists at: {}",
             meta.original_path
         )));
     }
     if let Some(parent) = to_path.parent() {
         fs::create_dir_all(parent)?;
     }
-    fs::write(&to_path, content)?;
-    fs::remove_file(&md_path)?;
+    fs::rename(&blob_path, &to_path)?;
     fs::remove_file(&meta_path)?;
     Ok(NoteEntry {
         path: meta.original_path.replace('\\', "/"),
@@ -842,13 +900,13 @@ pub fn restore_note(vault: &Path, id: &str) -> Result<NoteEntry, VaultError> {
 
 pub fn purge_trash_note(vault: &Path, id: &str) -> Result<(), VaultError> {
     let dir = trash_dir(vault);
-    let md_path = dir.join(format!("{id}.md"));
     let meta_path = dir.join(format!("{id}.json"));
-    if !md_path.exists() && !meta_path.exists() {
+    let blob = find_trash_blob(&dir, id);
+    if blob.is_none() && !meta_path.exists() {
         return Err(VaultError::Message(format!("Trash item not found: {id}")));
     }
-    if md_path.exists() {
-        fs::remove_file(&md_path)?;
+    if let Some(path) = blob {
+        fs::remove_file(path)?;
     }
     if meta_path.exists() {
         fs::remove_file(&meta_path)?;

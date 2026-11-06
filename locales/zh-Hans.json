@@ -352,7 +352,21 @@
     "captureStampHelp": "Dated Capture notes get YAML frontmatter. Inbox appends put the stamp in each ## heading. Frontmost app is macOS best-effort and off by default.",
     "captureSaved": "Capture settings saved",
     "briefShowOnOpen": "Show Morning brief when opening a vault",
-    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day."
+    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day.",
+    "vaultHealthCreateStub": "创建占位笔记",
+    "vaultHealthCreateStubConfirm": "使用默认模板在 {{path}} 创建缺失笔记？",
+    "vaultHealthStubCreated": "已创建 {{path}}",
+    "vaultHealthFixAllStubs": "修复全部占位…",
+    "vaultHealthFixAllStubsConfirm": "创建 {{count}} 篇缺失笔记？\n\n{{list}}",
+    "vaultHealthStubsCreated": "已创建 {{count}} 篇占位笔记",
+    "vaultHealthStubsAlreadyExist": "所有占位路径已存在",
+    "vaultHealthReveal": "在文件夹中显示",
+    "vaultHealthTrashMedia": "将媒体移入回收站",
+    "vaultHealthTrashMediaConfirm": "将 {{path}} 移入回收站？之后可恢复。",
+    "vaultHealthMediaTrashed": "已将 {{path}} 移入回收站",
+    "vaultHealthTrashExtras": "丢弃重复项…",
+    "vaultHealthTrashExtrasConfirm": "保留 {{keep}}，并将 {{count}} 个重复项移入回收站？\n\n{{list}}",
+    "vaultHealthExtrasTrashed": "已将 {{count}} 个重复项移入回收站；保留 {{keep}}"
   },
   "vault": {
     "openFolder": "打开 vault 文件夹",

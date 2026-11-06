@@ -2420,6 +2420,10 @@ export function Workspace({
             void handleNoteTemplatesChange(templates, defaultId)
           }
           onAssistRecipesChange={() => void refreshAssistRecipes()}
+          vaultPath={vaultPath}
+          onNotesRefresh={async () => {
+            await refreshNotes(activePathRef.current);
+          }}
           gitUserName={gitUserName}
           gitUserEmail={gitUserEmail}
           onGitIdentityChange={(name, email) =>

@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.13.0] — 2026-11-06
+
+### Added
+
+- **Vault doctor** — actionable health check: create wiki stubs (and Fix all), reveal/trash orphan media (soft trash for any vault file), open duplicate dailies / trash extras; report refreshes after fixes
+
+---
+
 ## [1.12.0] — 2026-11-06
 
 ### Added

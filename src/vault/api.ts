@@ -89,6 +89,11 @@ export function deleteMedia(path: string): Promise<void> {
   return localVault.deleteMedia(path);
 }
 
+/** Soft-delete any vault-relative file into trash (notes or media). */
+export function trashPath(path: string): Promise<void> {
+  return invoke("trash_path", { path });
+}
+
 export async function openVault(path: string): Promise<string> {
   const opened = await invoke<string>("open_vault", { path });
   await invoke("set_last_vault", { path: opened });

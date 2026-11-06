@@ -6,6 +6,10 @@ export type VaultHealthIssue = {
   kind: "broken_wiki" | "orphan_media" | "duplicate_daily";
   detail: string;
   notePath?: string;
+  /** Raw wiki target text (broken_wiki). */
+  target?: string;
+  /** Related paths (duplicate_daily). */
+  paths?: string[];
 };
 
 export type VaultHealthReport = {
@@ -16,6 +20,21 @@ export type VaultHealthReport = {
 
 const DAILY_RE = /^Daily\/(\d{4}-\d{2}-\d{2})\.md$/i;
 const MEDIA_REF_RE = /media\/[^\s)"'\]]+/gi;
+
+/** Unique broken-wiki targets in report order (first occurrence wins). */
+export function uniqueBrokenWikiTargets(
+  issues: VaultHealthIssue[],
+): VaultHealthIssue[] {
+  const seen = new Set<string>();
+  const out: VaultHealthIssue[] = [];
+  for (const issue of issues) {
+    const key = (issue.target ?? issue.detail).trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(issue);
+  }
+  return out;
+}
 
 /** Scan the open vault for broken wiki targets, orphan media, duplicate dailies. */
 export async function runVaultHealthCheck(
@@ -46,6 +65,7 @@ export async function runVaultHealthCheck(
           kind: "broken_wiki",
           detail: `[[${target}]]`,
           notePath: note.path,
+          target,
         });
       }
     }
@@ -57,6 +77,7 @@ export async function runVaultHealthCheck(
       duplicateDaily.push({
         kind: "duplicate_daily",
         detail: `${day}: ${paths.join(", ")}`,
+        paths: [...paths],
       });
     }
   }

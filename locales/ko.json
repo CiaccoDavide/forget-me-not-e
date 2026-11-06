@@ -352,7 +352,21 @@
     "captureStampHelp": "Dated Capture notes get YAML frontmatter. Inbox appends put the stamp in each ## heading. Frontmost app is macOS best-effort and off by default.",
     "captureSaved": "Capture settings saved",
     "briefShowOnOpen": "Show Morning brief when opening a vault",
-    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day."
+    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day.",
+    "vaultHealthCreateStub": "스텁 만들기",
+    "vaultHealthCreateStubConfirm": "기본 템플릿으로 {{path}}에 없는 노트를 만들까요?",
+    "vaultHealthStubCreated": "{{path}} 생성됨",
+    "vaultHealthFixAllStubs": "모든 스텁 고치기…",
+    "vaultHealthFixAllStubsConfirm": "없는 노트 {{count}}개를 만들까요?\n\n{{list}}",
+    "vaultHealthStubsCreated": "스텁 노트 {{count}}개 생성됨",
+    "vaultHealthStubsAlreadyExist": "모든 스텁 경로가 이미 있습니다",
+    "vaultHealthReveal": "보기",
+    "vaultHealthTrashMedia": "미디어를 휴지통으로",
+    "vaultHealthTrashMediaConfirm": "{{path}}를 휴지통으로 옮길까요? 나중에 복원할 수 있습니다.",
+    "vaultHealthMediaTrashed": "{{path}}를 휴지통으로 옮김",
+    "vaultHealthTrashExtras": "중복 휴지통…",
+    "vaultHealthTrashExtrasConfirm": "{{keep}}를 남기고 중복 {{count}}개를 휴지통으로?\n\n{{list}}",
+    "vaultHealthExtrasTrashed": "중복 {{count}}개를 휴지통으로; {{keep}} 유지"
   },
   "vault": {
     "openFolder": "vault 폴더 열기",

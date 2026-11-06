@@ -440,6 +440,12 @@ pub fn delete_note(path: String, state: State<'_, AppState>) -> Result<(), Vault
 }
 
 #[tauri::command]
+pub fn trash_path(path: String, state: State<'_, AppState>) -> Result<(), VaultError> {
+    let vault = require_vault(&state)?;
+    vault::trash_path(&vault, &path)
+}
+
+#[tauri::command]
 pub fn list_trash(state: State<'_, AppState>) -> Result<Vec<TrashItem>, VaultError> {
     let vault = require_vault(&state)?;
     vault::list_trash(&vault)

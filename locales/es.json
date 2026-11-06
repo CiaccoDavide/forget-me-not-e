@@ -352,7 +352,21 @@
     "captureStampHelp": "Dated Capture notes get YAML frontmatter. Inbox appends put the stamp in each ## heading. Frontmost app is macOS best-effort and off by default.",
     "captureSaved": "Capture settings saved",
     "briefShowOnOpen": "Show Morning brief when opening a vault",
-    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day."
+    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day.",
+    "vaultHealthCreateStub": "Crear stub",
+    "vaultHealthCreateStubConfirm": "¿Crear la nota que falta en {{path}} con la plantilla predeterminada?",
+    "vaultHealthStubCreated": "Creado {{path}}",
+    "vaultHealthFixAllStubs": "Corregir todos los stubs…",
+    "vaultHealthFixAllStubsConfirm": "¿Crear {{count}} nota(s) faltante(s)?\n\n{{list}}",
+    "vaultHealthStubsCreated": "Creadas {{count}} nota(s) stub",
+    "vaultHealthStubsAlreadyExist": "Todas las rutas stub ya existen",
+    "vaultHealthReveal": "Mostrar",
+    "vaultHealthTrashMedia": "Mover medio a la papelera",
+    "vaultHealthTrashMediaConfirm": "¿Mover {{path}} a la Papelera? Podrás restaurarlo después.",
+    "vaultHealthMediaTrashed": "{{path}} movido a la Papelera",
+    "vaultHealthTrashExtras": "Tirar duplicados…",
+    "vaultHealthTrashExtrasConfirm": "¿Conservar {{keep}} y mover {{count}} duplicado(s) a la Papelera?\n\n{{list}}",
+    "vaultHealthExtrasTrashed": "Movidos {{count}} duplicado(s) a la Papelera; se conservó {{keep}}"
   },
   "vault": {
     "openFolder": "Abrir carpeta del vault",

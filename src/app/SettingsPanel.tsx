@@ -47,9 +47,14 @@ import type { VaultIndex } from "../meta/types";
 import { exportVaultZip } from "../sync/api";
 import { ensureNotificationPermission } from "../tasks/notifications";
 import { IconBtn } from "../ui/IconBtn";
+import { useDialog } from "../ui/useDialog";
+import { wikiTargetToPath } from "../meta/wiki";
+import { absVaultPath, revealPath } from "./reveal";
 import {
+  localVault,
   mediaRemoteStatus,
   readSettings,
+  trashPath,
   writeSettings,
 } from "../vault/api";
 import {
@@ -58,6 +63,12 @@ import {
   type NoteEntry,
   type NoteTemplateEntry,
 } from "../vault/types";
+import {
+  runVaultHealthCheck,
+  uniqueBrokenWikiTargets,
+  type VaultHealthIssue,
+  type VaultHealthReport,
+} from "../vault/vaultHealth";
 import {
   EDITOR_FONTS,
   THEME_PRESETS,
@@ -98,8 +109,6 @@ import {
 } from "./config";
 import { applyCustomCss } from "./customCss";
 import { compareSemver } from "./changelog";
-import { runVaultHealthCheck, type VaultHealthReport } from "../vault/vaultHealth";
-
 type SettingsTabId = "general" | "ai" | "system" | "vault";
 
 function sttLanguageLabel(lang: SttLanguage, autoLabel: string): string {
@@ -153,6 +162,9 @@ type Props = {
   notes?: NoteEntry[];
   folders?: string[];
   vaultIndex?: VaultIndex;
+  vaultPath?: string;
+  /** Refresh sidebar note list after doctor creates/trashes files. */
+  onNotesRefresh?: () => void | Promise<void>;
 };
 
 const SETTINGS_TABS: { id: SettingsTabId; labelKey: string }[] = [
@@ -182,8 +194,11 @@ export function SettingsPanel({
   notes = [],
   folders = [],
   vaultIndex,
+  vaultPath = "",
+  onNotesRefresh,
 }: Props) {
   const { t, i18n } = useTranslation();
+  const { confirm, dialog } = useDialog();
   const [error, setError] = useState<string | null>(null);
   const [okMsg, setOkMsg] = useState<string | null>(null);
   const [templatesDraft, setTemplatesDraft] =
@@ -791,8 +806,169 @@ export function SettingsPanel({
     return tab ? t(tab.labelKey) : null;
   };
 
+  const applyHealthReport = (report: VaultHealthReport) => {
+    setHealthReport(report);
+    const n =
+      report.brokenWiki.length +
+      report.orphanMedia.length +
+      report.duplicateDaily.length;
+    setOkMsg(
+      n === 0
+        ? t("settings.vaultHealthClean")
+        : t("settings.vaultHealthIssues", { count: n }),
+    );
+  };
+
+  const refreshHealth = async () => {
+    if (onNotesRefresh) await onNotesRefresh();
+    // Always re-list from the vault so creates/trashes are visible.
+    const report = await runVaultHealthCheck();
+    applyHealthReport(report);
+  };
+
+  const noteExists = async (path: string) => {
+    const norm = path.replace(/\\/g, "/").toLowerCase();
+    const list = await localVault.listNotes().catch(() => notes);
+    return list.some((n) => n.path.replace(/\\/g, "/").toLowerCase() === norm);
+  };
+
+  const createStubForIssue = async (issue: VaultHealthIssue) => {
+    const target = issue.target?.trim() || issue.detail.replace(/^\[\[|\]\]$/g, "");
+    if (!target) return;
+    const path = wikiTargetToPath(target);
+    const ok = await confirm(
+      t("settings.vaultHealthCreateStubConfirm", { path }),
+      {
+        title: t("settings.vaultHealthCreateStub"),
+        confirmLabel: t("settings.vaultHealthCreateStub"),
+      },
+    );
+    if (!ok) return;
+    setHealthBusy(true);
+    setError(null);
+    try {
+      if (!(await noteExists(path))) {
+        await localVault.createNote(path, defaultNoteTemplateId || undefined);
+      }
+      await refreshHealth();
+      setOkMsg(t("settings.vaultHealthStubCreated", { path }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setHealthBusy(false);
+    }
+  };
+
+  const fixAllStubs = async () => {
+    if (!healthReport) return;
+    const unique = uniqueBrokenWikiTargets(healthReport.brokenWiki);
+    if (unique.length === 0) return;
+    const paths = unique.map((issue) =>
+      wikiTargetToPath(
+        issue.target?.trim() || issue.detail.replace(/^\[\[|\]\]$/g, ""),
+      ),
+    );
+    const missing: string[] = [];
+    for (const p of paths) {
+      if (!(await noteExists(p))) missing.push(p);
+    }
+    if (missing.length === 0) {
+      setOkMsg(t("settings.vaultHealthStubsAlreadyExist"));
+      return;
+    }
+    const ok = await confirm(
+      t("settings.vaultHealthFixAllStubsConfirm", {
+        count: missing.length,
+        list: missing.slice(0, 20).join("\n"),
+      }),
+      {
+        title: t("settings.vaultHealthFixAllStubs"),
+        confirmLabel: t("settings.vaultHealthFixAllStubs"),
+      },
+    );
+    if (!ok) return;
+    setHealthBusy(true);
+    setError(null);
+    try {
+      let created = 0;
+      for (const path of missing) {
+        if (await noteExists(path)) continue;
+        await localVault.createNote(path, defaultNoteTemplateId || undefined);
+        created += 1;
+      }
+      await refreshHealth();
+      setOkMsg(t("settings.vaultHealthStubsCreated", { count: created }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setHealthBusy(false);
+    }
+  };
+
+  const trashOrphanMedia = async (mediaPath: string) => {
+    const ok = await confirm(
+      t("settings.vaultHealthTrashMediaConfirm", { path: mediaPath }),
+      {
+        title: t("settings.vaultHealthTrashMedia"),
+        danger: true,
+        confirmLabel: t("common.trash"),
+      },
+    );
+    if (!ok) return;
+    setHealthBusy(true);
+    setError(null);
+    try {
+      await trashPath(mediaPath);
+      await refreshHealth();
+      setOkMsg(t("settings.vaultHealthMediaTrashed", { path: mediaPath }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setHealthBusy(false);
+    }
+  };
+
+  const trashDailyExtras = async (issue: VaultHealthIssue) => {
+    const paths = (issue.paths ?? []).map((p) => p.replace(/\\/g, "/"));
+    if (paths.length < 2) return;
+    const keep = paths[0]!;
+    const extras = paths.slice(1);
+    const ok = await confirm(
+      t("settings.vaultHealthTrashExtrasConfirm", {
+        keep,
+        list: extras.join("\n"),
+        count: extras.length,
+      }),
+      {
+        title: t("settings.vaultHealthTrashExtras"),
+        danger: true,
+        confirmLabel: t("common.trash"),
+      },
+    );
+    if (!ok) return;
+    setHealthBusy(true);
+    setError(null);
+    try {
+      for (const path of extras) {
+        await localVault.deleteNote(path);
+      }
+      await refreshHealth();
+      setOkMsg(
+        t("settings.vaultHealthExtrasTrashed", {
+          count: extras.length,
+          keep,
+        }),
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setHealthBusy(false);
+    }
+  };
+
   return (
     <div className="editor-pane sync-pane">
+      {dialog}
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
           <div className="editor-title">{t("settings.title")}</div>
@@ -2892,61 +3068,215 @@ export function SettingsPanel({
           )}
           <div className="insight-chart-title">{t("settings.vaultHealth")}</div>
           <p className="sync-help muted">{t("settings.vaultHealthHelp")}</p>
-          <button
-            type="button"
-            className="btn"
-            style={{ marginTop: "0.55rem" }}
-            disabled={healthBusy}
-            onClick={() => {
-              setHealthBusy(true);
-              setError(null);
-              void runVaultHealthCheck(notes)
-                .then((report) => {
-                  setHealthReport(report);
-                  const n =
-                    report.brokenWiki.length +
-                    report.orphanMedia.length +
-                    report.duplicateDaily.length;
-                  setOkMsg(
-                    n === 0
-                      ? t("settings.vaultHealthClean")
-                      : t("settings.vaultHealthIssues", { count: n }),
-                  );
-                })
-                .catch((err) =>
-                  setError(err instanceof Error ? err.message : String(err)),
-                )
-                .finally(() => setHealthBusy(false));
-            }}
+          <div
+            className="sync-row"
+            style={{ flexWrap: "wrap", gap: "0.4rem", marginTop: "0.55rem" }}
           >
-            {healthBusy
-              ? t("settings.vaultHealthBusy")
-              : t("settings.vaultHealthRun")}
-          </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={healthBusy}
+              onClick={() => {
+                setHealthBusy(true);
+                setError(null);
+                void runVaultHealthCheck(notes)
+                  .then(applyHealthReport)
+                  .catch((err) =>
+                    setError(err instanceof Error ? err.message : String(err)),
+                  )
+                  .finally(() => setHealthBusy(false));
+              }}
+            >
+              {healthBusy
+                ? t("settings.vaultHealthBusy")
+                : t("settings.vaultHealthRun")}
+            </button>
+            {healthReport && healthReport.brokenWiki.length > 0 ? (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={healthBusy}
+                onClick={() => void fixAllStubs()}
+              >
+                {t("settings.vaultHealthFixAllStubs")}
+              </button>
+            ) : null}
+          </div>
           {healthReport && (
             <div style={{ marginTop: "0.75rem" }}>
-              {(
-                [
-                  ["brokenWiki", "settings.vaultHealthBrokenWiki"],
-                  ["orphanMedia", "settings.vaultHealthOrphanMedia"],
-                  ["duplicateDaily", "settings.vaultHealthDuplicateDaily"],
-                ] as const
-              ).map(([key, titleKey]) => {
-                const items = healthReport[key];
-                return (
-                  <div key={key} style={{ marginBottom: "0.65rem" }}>
-                    <div className="insight-chart-title">
-                      {t(titleKey)} ({items.length})
-                    </div>
-                    {items.length === 0 ? (
-                      <p className="muted" style={{ fontSize: "0.8rem" }}>
-                        —
-                      </p>
-                    ) : (
-                      <ul className="session-log-list">
-                        {items.slice(0, 40).map((issue, i) => (
-                          <li key={`${key}:${i}`} className="session-log-item">
-                            {issue.notePath && onOpenNote ? (
+              <div style={{ marginBottom: "0.65rem" }}>
+                <div className="insight-chart-title">
+                  {t("settings.vaultHealthBrokenWiki")} (
+                  {healthReport.brokenWiki.length})
+                </div>
+                {healthReport.brokenWiki.length === 0 ? (
+                  <p className="muted" style={{ fontSize: "0.8rem" }}>
+                    —
+                  </p>
+                ) : (
+                  <ul className="session-log-list">
+                    {healthReport.brokenWiki.slice(0, 40).map((issue, i) => (
+                      <li
+                        key={`brokenWiki:${i}`}
+                        className="session-log-item"
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: "0.35rem",
+                          alignItems: "center",
+                        }}
+                      >
+                        {issue.notePath && onOpenNote ? (
+                          <button
+                            type="button"
+                            className="btn btn-ghost"
+                            style={{
+                              padding: "0.1rem 0.35rem",
+                              fontSize: "0.75rem",
+                            }}
+                            onClick={() => onOpenNote(issue.notePath!)}
+                          >
+                            {issue.notePath}
+                          </button>
+                        ) : null}
+                        <span className="mono muted">{issue.detail}</span>
+                        <button
+                          type="button"
+                          className="btn btn-ghost"
+                          style={{
+                            padding: "0.1rem 0.35rem",
+                            fontSize: "0.75rem",
+                          }}
+                          disabled={healthBusy}
+                          onClick={() => void createStubForIssue(issue)}
+                        >
+                          {t("settings.vaultHealthCreateStub")}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div style={{ marginBottom: "0.65rem" }}>
+                <div className="insight-chart-title">
+                  {t("settings.vaultHealthOrphanMedia")} (
+                  {healthReport.orphanMedia.length})
+                </div>
+                {healthReport.orphanMedia.length === 0 ? (
+                  <p className="muted" style={{ fontSize: "0.8rem" }}>
+                    —
+                  </p>
+                ) : (
+                  <ul className="session-log-list">
+                    {healthReport.orphanMedia.slice(0, 40).map((issue, i) => (
+                      <li
+                        key={`orphanMedia:${i}`}
+                        className="session-log-item"
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: "0.35rem",
+                          alignItems: "center",
+                        }}
+                      >
+                        <span className="mono muted">{issue.detail}</span>
+                        {vaultPath ? (
+                          <button
+                            type="button"
+                            className="btn btn-ghost"
+                            style={{
+                              padding: "0.1rem 0.35rem",
+                              fontSize: "0.75rem",
+                            }}
+                            disabled={healthBusy}
+                            onClick={() => {
+                              void revealPath(
+                                absVaultPath(vaultPath, issue.detail),
+                              ).catch((err) =>
+                                setError(
+                                  err instanceof Error
+                                    ? err.message
+                                    : String(err),
+                                ),
+                              );
+                            }}
+                          >
+                            {t("settings.vaultHealthReveal")}
+                          </button>
+                        ) : null}
+                        <button
+                          type="button"
+                          className="btn btn-ghost"
+                          style={{
+                            padding: "0.1rem 0.35rem",
+                            fontSize: "0.75rem",
+                          }}
+                          disabled={healthBusy}
+                          onClick={() => void trashOrphanMedia(issue.detail)}
+                        >
+                          {t("common.trash")}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div style={{ marginBottom: "0.65rem" }}>
+                <div className="insight-chart-title">
+                  {t("settings.vaultHealthDuplicateDaily")} (
+                  {healthReport.duplicateDaily.length})
+                </div>
+                {healthReport.duplicateDaily.length === 0 ? (
+                  <p className="muted" style={{ fontSize: "0.8rem" }}>
+                    —
+                  </p>
+                ) : (
+                  <ul className="session-log-list">
+                    {healthReport.duplicateDaily.slice(0, 40).map((issue, i) => {
+                      const paths = issue.paths ?? [];
+                      return (
+                        <li
+                          key={`duplicateDaily:${i}`}
+                          className="session-log-item"
+                          style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: "0.3rem",
+                            alignItems: "flex-start",
+                          }}
+                        >
+                          <span className="mono muted">{issue.detail}</span>
+                          <div
+                            className="sync-row"
+                            style={{ flexWrap: "wrap", gap: "0.3rem" }}
+                          >
+                            {paths.map((path) =>
+                              onOpenNote ? (
+                                <button
+                                  key={path}
+                                  type="button"
+                                  className="btn btn-ghost"
+                                  style={{
+                                    padding: "0.1rem 0.35rem",
+                                    fontSize: "0.75rem",
+                                  }}
+                                  onClick={() => onOpenNote(path)}
+                                >
+                                  {path}
+                                </button>
+                              ) : (
+                                <span
+                                  key={path}
+                                  className="mono muted"
+                                  style={{ fontSize: "0.75rem" }}
+                                >
+                                  {path}
+                                </span>
+                              ),
+                            )}
+                            {paths.length > 1 ? (
                               <button
                                 type="button"
                                 className="btn btn-ghost"
@@ -2954,19 +3284,19 @@ export function SettingsPanel({
                                   padding: "0.1rem 0.35rem",
                                   fontSize: "0.75rem",
                                 }}
-                                onClick={() => onOpenNote(issue.notePath!)}
+                                disabled={healthBusy}
+                                onClick={() => void trashDailyExtras(issue)}
                               >
-                                {issue.notePath}
+                                {t("settings.vaultHealthTrashExtras")}
                               </button>
                             ) : null}
-                            <span className="mono muted">{issue.detail}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                );
-              })}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
             </div>
           )}
         </section>

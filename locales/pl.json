@@ -352,7 +352,21 @@
     "captureStampHelp": "Dated Capture notes get YAML frontmatter. Inbox appends put the stamp in each ## heading. Frontmost app is macOS best-effort and off by default.",
     "captureSaved": "Capture settings saved",
     "briefShowOnOpen": "Show Morning brief when opening a vault",
-    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day."
+    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day.",
+    "vaultHealthCreateStub": "Utwórz stub",
+    "vaultHealthCreateStubConfirm": "Utworzyć brakującą notatkę w {{path}} z domyślnym szablonem?",
+    "vaultHealthStubCreated": "Utworzono {{path}}",
+    "vaultHealthFixAllStubs": "Napraw wszystkie stuby…",
+    "vaultHealthFixAllStubsConfirm": "Utworzyć {{count}} brakującą/brakujące notatkę/notatki?\n\n{{list}}",
+    "vaultHealthStubsCreated": "Utworzono {{count}} notatkę/notatki stub",
+    "vaultHealthStubsAlreadyExist": "Wszystkie ścieżki stub już istnieją",
+    "vaultHealthReveal": "Pokaż",
+    "vaultHealthTrashMedia": "Przenieś media do kosza",
+    "vaultHealthTrashMediaConfirm": "Przenieść {{path}} do Kosza? Później można przywrócić.",
+    "vaultHealthMediaTrashed": "Przeniesiono {{path}} do Kosza",
+    "vaultHealthTrashExtras": "Wyrzuć duplikaty…",
+    "vaultHealthTrashExtrasConfirm": "Zachować {{keep}} i przenieść {{count}} duplikat(y) do Kosza?\n\n{{list}}",
+    "vaultHealthExtrasTrashed": "Przeniesiono {{count}} duplikat(y) do Kosza; zachowano {{keep}}"
   },
   "vault": {
     "openFolder": "Otwórz folder vault",

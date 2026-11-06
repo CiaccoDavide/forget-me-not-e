@@ -352,7 +352,21 @@
     "captureStampHelp": "Dated Capture notes get YAML frontmatter. Inbox appends put the stamp in each ## heading. Frontmost app is macOS best-effort and off by default.",
     "captureSaved": "Capture settings saved",
     "briefShowOnOpen": "Show Morning brief when opening a vault",
-    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day."
+    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day.",
+    "vaultHealthCreateStub": "Stub erstellen",
+    "vaultHealthCreateStubConfirm": "Fehlende Notiz unter {{path}} mit Standardvorlage erstellen?",
+    "vaultHealthStubCreated": "{{path}} erstellt",
+    "vaultHealthFixAllStubs": "Alle Stubs beheben…",
+    "vaultHealthFixAllStubsConfirm": "{{count}} fehlende Notiz(en) erstellen?\n\n{{list}}",
+    "vaultHealthStubsCreated": "{{count}} Stub-Notiz(en) erstellt",
+    "vaultHealthStubsAlreadyExist": "Alle Stub-Pfade existieren bereits",
+    "vaultHealthReveal": "Zeigen",
+    "vaultHealthTrashMedia": "Medien in Papierkorb",
+    "vaultHealthTrashMediaConfirm": "{{path}} in den Papierkorb verschieben? Später wiederherstellbar.",
+    "vaultHealthMediaTrashed": "{{path}} in den Papierkorb verschoben",
+    "vaultHealthTrashExtras": "Duplikate löschen…",
+    "vaultHealthTrashExtrasConfirm": "{{keep}} behalten und {{count}} Duplikat(e) in den Papierkorb?\n\n{{list}}",
+    "vaultHealthExtrasTrashed": "{{count}} Duplikat(e) in den Papierkorb; {{keep}} behalten"
   },
   "vault": {
     "openFolder": "Vault-Ordner öffnen",

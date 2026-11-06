@@ -352,7 +352,21 @@
     "captureStampHelp": "Dated Capture notes get YAML frontmatter. Inbox appends put the stamp in each ## heading. Frontmost app is macOS best-effort and off by default.",
     "captureSaved": "Capture settings saved",
     "briefShowOnOpen": "Show Morning brief when opening a vault",
-    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day."
+    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day.",
+    "vaultHealthCreateStub": "Stub maken",
+    "vaultHealthCreateStubConfirm": "Ontbrekende notitie op {{path}} maken met het standaardsjabloon?",
+    "vaultHealthStubCreated": "{{path}} gemaakt",
+    "vaultHealthFixAllStubs": "Alle stubs herstellen…",
+    "vaultHealthFixAllStubsConfirm": "{{count}} ontbrekende notitie(s) maken?\n\n{{list}}",
+    "vaultHealthStubsCreated": "{{count}} stub-notitie(s) gemaakt",
+    "vaultHealthStubsAlreadyExist": "Alle stub-paden bestaan al",
+    "vaultHealthReveal": "Tonen",
+    "vaultHealthTrashMedia": "Media naar prullenbak",
+    "vaultHealthTrashMediaConfirm": "{{path}} naar de Prullenbak verplaatsen? Later te herstellen.",
+    "vaultHealthMediaTrashed": "{{path}} naar de Prullenbak verplaatst",
+    "vaultHealthTrashExtras": "Duplicaten weggooien…",
+    "vaultHealthTrashExtrasConfirm": "{{keep}} bewaren en {{count}} duplicaat/duplicaten naar de Prullenbak?\n\n{{list}}",
+    "vaultHealthExtrasTrashed": "{{count}} duplicaat/duplicaten naar de Prullenbak; {{keep}} bewaard"
   },
   "vault": {
     "openFolder": "Vault-map openen",

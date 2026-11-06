@@ -331,9 +331,9 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
   **Reuse:** existing conflict guidance; no rewrite of git model.  
   **Done when:** user can resolve without Terminal for the common single-file case; documented escape hatch for hard merges.
 
-- [ ] **Vault “doctor” auto-fixes** — **S–M**  
+- [x] **Vault “doctor” auto-fixes** — **S–M** (shipped **1.13.0**)  
   **Job:** Health check becomes actionable.  
-  **Actions (confirm each):** create stub notes for broken `[[wiki]]`; reveal orphan media; move orphans to Trash; open duplicate dailies side-by-side. Batch “Fix all stubs” with undo via Trash for deletes only.  
+  **Actions (confirm each):** create stub notes for broken `[[wiki]]`; reveal orphan media; move orphans to Trash; open duplicate dailies; Trash extras. Batch “Fix all stubs”.  
   **Done when:** every destructive action confirms; report refreshes after fixes.
 
 - [ ] **Encryption at rest option** — **L**  
@@ -386,4 +386,4 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
 
 ## Recommended next epic
 
-**Assist recipes shipped (1.12.0).** Next: **P1 leftovers** (Vault doctor, Zen), Voice → structured, or **signing/notarization**.
+**Vault doctor shipped (1.13.0).** Next: **P1 leftover** Zen / typewriter, Voice → structured, or **signing/notarization**.

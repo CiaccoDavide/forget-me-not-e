@@ -352,7 +352,21 @@
     "captureStampHelp": "Dated Capture notes get YAML frontmatter. Inbox appends put the stamp in each ## heading. Frontmost app is macOS best-effort and off by default.",
     "captureSaved": "Capture settings saved",
     "briefShowOnOpen": "Show Morning brief when opening a vault",
-    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day."
+    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day.",
+    "vaultHealthCreateStub": "スタブを作成",
+    "vaultHealthCreateStubConfirm": "既定テンプレートで {{path}} に不足ノートを作成しますか？",
+    "vaultHealthStubCreated": "{{path}} を作成しました",
+    "vaultHealthFixAllStubs": "すべてのスタブを修正…",
+    "vaultHealthFixAllStubsConfirm": "不足しているノートを {{count}} 件作成しますか？\n\n{{list}}",
+    "vaultHealthStubsCreated": "スタブノートを {{count}} 件作成しました",
+    "vaultHealthStubsAlreadyExist": "すべてのスタブパスは既に存在します",
+    "vaultHealthReveal": "表示",
+    "vaultHealthTrashMedia": "メディアをゴミ箱へ",
+    "vaultHealthTrashMediaConfirm": "{{path}} をゴミ箱に移しますか？後で復元できます。",
+    "vaultHealthMediaTrashed": "{{path}} をゴミ箱に移しました",
+    "vaultHealthTrashExtras": "重複をゴミ箱へ…",
+    "vaultHealthTrashExtrasConfirm": "{{keep}} を残し、重複 {{count}} 件をゴミ箱へ移しますか？\n\n{{list}}",
+    "vaultHealthExtrasTrashed": "重複 {{count}} 件をゴミ箱へ。残したのは {{keep}}"
   },
   "vault": {
     "openFolder": "vault フォルダを開く",

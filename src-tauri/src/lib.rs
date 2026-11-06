@@ -96,6 +96,7 @@ pub fn run() {
             commands::quick_capture,
             commands::create_folder,
             commands::delete_note,
+            commands::trash_path,
             commands::list_trash,
             commands::restore_note,
             commands::purge_trash_note,

@@ -40,7 +40,9 @@ export function TrashPanel({ onClose, onRestored }: Props) {
     try {
       const note = await restoreNote(item.id);
       await refresh();
-      onRestored(note.path);
+      if (note.path.toLowerCase().endsWith(".md")) {
+        onRestored(note.path);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {

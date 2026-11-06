@@ -352,7 +352,21 @@
     "captureStampHelp": "I Capture datati usano YAML. In Inbox il timbro va nell’intestazione ##. L’app in primo piano è best-effort su macOS e resta disattiva di default.",
     "captureSaved": "Impostazioni cattura salvate",
     "briefShowOnOpen": "Mostra il brief del mattino all’apertura del vault",
-    "briefShowOnOpenHelp": "Nascondi per oggi dal brief; torna il giorno successivo."
+    "briefShowOnOpenHelp": "Nascondi per oggi dal brief; torna il giorno successivo.",
+    "vaultHealthCreateStub": "Crea stub",
+    "vaultHealthCreateStubConfirm": "Creare la nota mancante in {{path}} con il template predefinito?",
+    "vaultHealthStubCreated": "Creato {{path}}",
+    "vaultHealthFixAllStubs": "Correggi tutti gli stub…",
+    "vaultHealthFixAllStubsConfirm": "Creare {{count}} nota/e mancante/i?\n\n{{list}}",
+    "vaultHealthStubsCreated": "Create {{count}} nota/e stub",
+    "vaultHealthStubsAlreadyExist": "Tutti i percorsi stub esistono già",
+    "vaultHealthReveal": "Mostra",
+    "vaultHealthTrashMedia": "Sposta media nel Cestino",
+    "vaultHealthTrashMediaConfirm": "Spostare {{path}} nel Cestino? Potrai ripristinarlo dal Cestino.",
+    "vaultHealthMediaTrashed": "{{path}} spostato nel Cestino",
+    "vaultHealthTrashExtras": "Cestina duplicati…",
+    "vaultHealthTrashExtrasConfirm": "Tenere {{keep}} e spostare {{count}} duplicato/i nel Cestino?\n\n{{list}}",
+    "vaultHealthExtrasTrashed": "Spostati {{count}} duplicato/i nel Cestino; tenuto {{keep}}"
   },
   "vault": {
     "openFolder": "Apri cartella vault",

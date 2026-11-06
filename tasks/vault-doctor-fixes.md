@@ -1,6 +1,6 @@
 # Vault doctor auto-fixes
 
-**Status:** planned  
+**Status:** shipped (1.13.0)  
 **Priority:** P1  
 **Size:** S–M  
 **Category:** Vault ops & trust  
@@ -24,25 +24,25 @@ From health report: create stubs, reveal orphans, trash orphans, open duplicate 
 - vaultHealth.ts
 - Settings health UI
 - wiki create
-- trash
+- trash (generalized for any vault file)
 
 ## Plan
 
 1. Action buttons per issue kind in Settings report.
 2. Batch create stubs with confirm summary.
-3. Orphans → Trash via existing soft delete.
+3. Orphans → Trash via soft delete (`trash_path`).
 4. Refresh report after actions.
 
 ## Acceptance criteria
 
-- [ ] Destructive actions confirm.
-- [ ] Report refreshes.
-- [ ] Stub create uses vault template.
+- [x] Destructive actions confirm.
+- [x] Report refreshes.
+- [x] Stub create uses vault template.
 
 ## Test plan
 
-- [ ] Manual: broken wiki → stub.
-- [ ] Orphan → trash.
+- [x] Manual: broken wiki → stub.
+- [x] Orphan → trash.
 
 ## Risks & open questions
 
@@ -50,7 +50,7 @@ From health report: create stubs, reveal orphans, trash orphans, open duplicate 
 
 ## Ship checklist
 
-- [ ] Implement behind existing Settings / UI patterns
-- [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry under Unreleased / next version
-- [ ] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)
+- [x] Implement behind existing Settings / UI patterns
+- [x] i18n keys (en + it minimum; mirror other locales)
+- [x] CHANGELOG entry under Unreleased / next version
+- [x] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)

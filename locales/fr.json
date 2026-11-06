@@ -352,7 +352,21 @@
     "captureStampHelp": "Dated Capture notes get YAML frontmatter. Inbox appends put the stamp in each ## heading. Frontmost app is macOS best-effort and off by default.",
     "captureSaved": "Capture settings saved",
     "briefShowOnOpen": "Show Morning brief when opening a vault",
-    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day."
+    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day.",
+    "vaultHealthCreateStub": "Créer un stub",
+    "vaultHealthCreateStubConfirm": "Créer la note manquante à {{path}} avec le modèle par défaut ?",
+    "vaultHealthStubCreated": "{{path}} créé",
+    "vaultHealthFixAllStubs": "Corriger tous les stubs…",
+    "vaultHealthFixAllStubsConfirm": "Créer {{count}} note(s) manquante(s) ?\n\n{{list}}",
+    "vaultHealthStubsCreated": "{{count}} note(s) stub créée(s)",
+    "vaultHealthStubsAlreadyExist": "Tous les chemins stub existent déjà",
+    "vaultHealthReveal": "Révéler",
+    "vaultHealthTrashMedia": "Mettre le média à la corbeille",
+    "vaultHealthTrashMediaConfirm": "Déplacer {{path}} vers la Corbeille ? Restaurable plus tard.",
+    "vaultHealthMediaTrashed": "{{path}} déplacé vers la Corbeille",
+    "vaultHealthTrashExtras": "Corbeille les doublons…",
+    "vaultHealthTrashExtrasConfirm": "Garder {{keep}} et déplacer {{count}} doublon(s) vers la Corbeille ?\n\n{{list}}",
+    "vaultHealthExtrasTrashed": "{{count}} doublon(s) vers la Corbeille ; {{keep}} conservé"
   },
   "vault": {
     "openFolder": "Ouvrir le dossier vault",
