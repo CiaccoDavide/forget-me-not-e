@@ -20,3 +20,8 @@ export type {
 } from "./api";
 export { AssistPanel } from "./AssistPanel";
 export type { AssistSeed, AssistSelectionActions } from "./AssistPanel";
+export {
+  injectVaultContextIntoMessages,
+  retrieveVaultContext,
+} from "./vaultContext";
+export type { VaultContextResult } from "./vaultContext";

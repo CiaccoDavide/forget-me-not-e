@@ -1,6 +1,7 @@
-import { Copy, Globe, Send, Sparkles, X } from "lucide-react";
+import { BookMarked, Copy, Globe, Send, Sparkles, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { SearchCorpus } from "../search/types";
 import { IconBtn } from "../ui/IconBtn";
 import {
   assistComplete,
@@ -15,6 +16,10 @@ import {
   type AssistChatMessage,
   type AssistStatus,
 } from "./api";
+import {
+  injectVaultContextIntoMessages,
+  retrieveVaultContext,
+} from "./vaultContext";
 
 export type AssistSeed =
   | {
@@ -46,6 +51,8 @@ type Props = {
   onSeedConsumed?: () => void;
   selectionActions?: AssistSelectionActions | null;
   onError?: (message: string) => void;
+  corpus?: SearchCorpus | null;
+  activeNotePath?: string | null;
 };
 
 let msgSeq = 0;
@@ -60,12 +67,16 @@ export function AssistPanel({
   onSeedConsumed,
   selectionActions = null,
   onError,
+  corpus = null,
+  activeNotePath = null,
 }: Props) {
   const { t } = useTranslation();
   const [status, setStatus] = useState<AssistStatus | null>(null);
   const [messages, setMessages] = useState<UiMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [useWeb, setUseWeb] = useState(false);
+  const [useVault, setUseVault] = useState(true);
+  const [vaultHint, setVaultHint] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
   const [installing, setInstalling] = useState(false);
@@ -110,6 +121,7 @@ export function AssistPanel({
     ) => {
       setBusy(true);
       setProgress(null);
+      setVaultHint(null);
       const streamId = nextId();
       let gotToken = false;
       let unsubToken: (() => void) | undefined;
@@ -135,6 +147,24 @@ export function AssistPanel({
           setInstalling(false);
           if (!s.ready) throw new Error(t("assist.modelMissing"));
         }
+        let payload = history;
+        if (useVault && corpus) {
+          const lastUser =
+            [...history].reverse().find((m) => m.role === "user")?.content ??
+            "";
+          const vault = retrieveVaultContext(corpus, lastUser, {
+            excludePath: activeNotePath,
+          });
+          if (vault) {
+            payload = injectVaultContextIntoMessages(
+              history,
+              vault,
+            ) as AssistChatMessage[];
+            setVaultHint(
+              t("assist.vaultSnippets", { count: vault.noteCount }),
+            );
+          }
+        }
         unsubToken = await onAssistToken((token) => {
           gotToken = true;
           setMessages((prev) =>
@@ -146,7 +176,7 @@ export function AssistPanel({
           );
         });
         const result = await assistComplete({
-          messages: history,
+          messages: payload,
           system,
           useWeb,
           maxTokens: 512,
@@ -187,7 +217,16 @@ export function AssistPanel({
         void refreshStatus();
       }
     },
-    [onError, refreshStatus, status, t, useWeb],
+    [
+      activeNotePath,
+      corpus,
+      onError,
+      refreshStatus,
+      status,
+      t,
+      useVault,
+      useWeb,
+    ],
   );
 
   useEffect(() => {
@@ -332,14 +371,27 @@ export function AssistPanel({
       </div>
 
       <div className="assist-composer">
-        <label className="assist-web-toggle">
-          <input
-            type="checkbox"
-            checked={useWeb}
-            onChange={(e) => setUseWeb(e.target.checked)}
-          />
-          <Globe size={12} aria-hidden /> {t("assist.useWeb")}
-        </label>
+        <div className="assist-composer-toggles">
+          <label className="assist-web-toggle">
+            <input
+              type="checkbox"
+              checked={useVault}
+              onChange={(e) => setUseVault(e.target.checked)}
+            />
+            <BookMarked size={12} aria-hidden /> {t("assist.useVault")}
+          </label>
+          <label className="assist-web-toggle">
+            <input
+              type="checkbox"
+              checked={useWeb}
+              onChange={(e) => setUseWeb(e.target.checked)}
+            />
+            <Globe size={12} aria-hidden /> {t("assist.useWeb")}
+          </label>
+        </div>
+        {vaultHint && (
+          <p className="muted assist-vault-hint">{vaultHint}</p>
+        )}
         <textarea
           value={draft}
           onChange={(e) => setDraft(e.target.value)}

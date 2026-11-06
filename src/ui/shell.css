@@ -995,6 +995,18 @@ html[data-os="macos"] .titlebar-drag {
   padding-top: 0.45rem;
 }
 
+.assist-composer-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.85rem;
+  align-items: center;
+}
+
+.assist-vault-hint {
+  margin: 0;
+  font-size: 0.72rem;
+}
+
 .assist-composer textarea {
   width: 100%;
   resize: vertical;

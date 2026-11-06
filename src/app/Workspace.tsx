@@ -2174,6 +2174,7 @@ export function Workspace({
           pinned={pinnedNotes.includes(activeNote.path)}
           onTogglePin={() => void togglePinnedNote(activeNote.path)}
           noteTemplates={noteTemplates}
+          corpus={corpus}
         />
       ) : (
         <div className="editor-pane">

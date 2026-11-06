@@ -60,6 +60,7 @@ import {
 } from "../calendar/nlDate";
 import { composeEventMarker, setEventOnLine } from "../events/parse";
 import { setFocusOnLine } from "../focus/parse";
+import type { SearchCorpus } from "../search/types";
 import {
   composeDueIso,
   parseDueIso,
@@ -133,6 +134,8 @@ type Props = {
   pinned?: boolean;
   onTogglePin?: () => void;
   noteTemplates?: { id: string; name: string; body: string }[];
+  /** Live vault search corpus for Assist vault context. */
+  corpus?: SearchCorpus | null;
 };
 
 export function NoteEditor({
@@ -169,6 +172,7 @@ export function NoteEditor({
   pinned = false,
   onTogglePin,
   noteTemplates = [],
+  corpus = null,
 }: Props) {
   const { t } = useTranslation();
   const mode = viewMode;
@@ -1554,6 +1558,8 @@ export function NoteEditor({
                   insertBelow: insertBelowSelection,
                 }}
                 onError={onError}
+                corpus={corpus}
+                activeNotePath={notePath}
               />
             )}
             {outlineOpen && (

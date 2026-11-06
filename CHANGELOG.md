@@ -31,6 +31,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Natural-language due/event dates in Format (“When…”) and slash (`/due tomorrow 3pm`)
 - Assist chat streams tokens live (cactus callback + llama stdout) instead of wait-for-complete
 - Assist model catalog in Settings (LFM2-VL / Qwen3 cactus + SmolLM2 360M/135M GGUF) with download-on-select
+- Assist vault context (keyword RAG over local notes; Use vault toggle; embeddings deferred)
 
 ### Changed
 

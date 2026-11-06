@@ -124,7 +124,7 @@ export async function onAssistToken(
 }
 
 export const SYSTEM_CHAT =
-  "You are a concise helpful assistant inside a local notes app. Prefer short clear answers. When web context is provided, use it and mention uncertainty. Do not invent tool calls or XML.";
+  "You are a concise helpful assistant inside a local notes app. Prefer short clear answers. When vault context (local notes) is provided, ground answers in those snippets and cite note paths when helpful; do not invent paths or content. When web context is provided, use it and mention uncertainty. Do not invent tool calls or XML.";
 
 export const SYSTEM_SUMMARIZE =
   "Summarize the user's selected note text. Preserve the source language. Prefer short bullets or one short paragraph. Output only the summary.";
