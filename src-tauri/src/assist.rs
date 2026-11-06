@@ -4,7 +4,7 @@ use crate::github::{app_data_dir, load_config, save_config};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::fs;
-use std::io::{Read, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use tauri::{Emitter, Manager};
@@ -264,7 +264,19 @@ fn llama_enabled() -> bool {
         .unwrap_or(false)
 }
 
-fn run_assist_cli(runtime: &Path, request: &Value) -> Result<Value, String> {
+fn emit_assist_token(app: &tauri::AppHandle, text: &str) {
+    if text.is_empty() {
+        return;
+    }
+    let _ = app.emit("assist-token", text);
+}
+
+/// Run assist_cli; for chat, read NDJSON token lines and emit `assist-token`.
+fn run_assist_cli(
+    app: Option<&tauri::AppHandle>,
+    runtime: &Path,
+    request: &Value,
+) -> Result<Value, String> {
     let py = python_bin(runtime);
     if !py.exists() {
         return Err(
@@ -291,32 +303,116 @@ fn run_assist_cli(runtime: &Path, request: &Value) -> Result<Value, String> {
         .write_all(&payload)
         .map_err(|e| format!("Failed to write assist_cli stdin: {e}"))?;
     drop(stdin);
-    let output = child
-        .wait_with_output()
+
+    let stdout = child
+        .stdout
+        .take()
+        .ok_or_else(|| "Failed to open assist_cli stdout".to_string())?;
+    let mut stderr_pipe = child.stderr.take();
+    let mut reader = BufReader::new(stdout);
+    let mut line = String::new();
+    let mut last_result: Option<Value> = None;
+    let mut last_error: Option<String> = None;
+    let mut saw_stream = false;
+
+    loop {
+        line.clear();
+        let n = reader
+            .read_line(&mut line)
+            .map_err(|e| format!("assist_cli read failed: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let parsed: Value = match serde_json::from_str(trimmed) {
+            Ok(v) => v,
+            Err(_) => {
+                // Non-JSON noise — ignore for stream robustness
+                continue;
+            }
+        };
+        if parsed.get("t").and_then(|v| v.as_str()) == Some("tok") {
+            saw_stream = true;
+            if let Some(text) = parsed.get("text").and_then(|v| v.as_str()) {
+                if let Some(app) = app {
+                    emit_assist_token(app, text);
+                }
+            }
+            continue;
+        }
+        if parsed.get("t").and_then(|v| v.as_str()) == Some("done") {
+            saw_stream = true;
+            if parsed.get("ok").and_then(|v| v.as_bool()) == Some(true) {
+                last_result = Some(parsed.get("result").cloned().unwrap_or(Value::Null));
+            } else {
+                last_error = Some(
+                    parsed
+                        .get("error")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("assist_cli failed")
+                        .to_string(),
+                );
+            }
+            continue;
+        }
+        // Legacy single-object response (status / non-stream chat)
+        if parsed.get("ok").and_then(|v| v.as_bool()) == Some(true) {
+            last_result = Some(parsed.get("result").cloned().unwrap_or(Value::Null));
+        } else if parsed.get("ok").and_then(|v| v.as_bool()) == Some(false) {
+            last_error = Some(
+                parsed
+                    .get("error")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("assist_cli failed")
+                    .to_string(),
+            );
+        }
+    }
+
+    let status = child
+        .wait()
         .map_err(|e| format!("assist_cli wait failed: {e}"))?;
-    let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
-    let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
-    if stdout.is_empty() {
+    let stderr = {
+        let mut err_buf = String::new();
+        if let Some(ref mut err) = stderr_pipe {
+            let _ = err.read_to_string(&mut err_buf);
+        }
+        err_buf.trim().to_string()
+    };
+
+    if let Some(err) = last_error {
         return Err(if stderr.is_empty() {
-            format!("assist_cli exited {}", output.status)
+            err
+        } else {
+            format!("{err} ({stderr})")
+        });
+    }
+    if let Some(result) = last_result {
+        return Ok(result);
+    }
+    if !status.success() {
+        return Err(if stderr.is_empty() {
+            format!("assist_cli exited {status}")
         } else {
             stderr
         });
     }
-    let parsed: Value =
-        serde_json::from_str(&stdout).map_err(|e| format!("assist_cli bad JSON: {e}; {stdout}"))?;
-    if parsed.get("ok").and_then(|v| v.as_bool()) == Some(true) {
-        return Ok(parsed.get("result").cloned().unwrap_or(Value::Null));
-    }
-    let err = parsed
-        .get("error")
-        .and_then(|v| v.as_str())
-        .unwrap_or("assist_cli failed");
-    Err(if stderr.is_empty() {
-        err.to_string()
+    Err(if saw_stream {
+        "assist_cli ended without a done result".into()
+    } else if stderr.is_empty() {
+        "assist_cli produced no JSON".into()
     } else {
-        format!("{err} ({stderr})")
+        stderr
     })
+}
+
+/** Text after the last `Assistant:` marker (untrimmed). None until the marker appears. */
+fn reply_after_assistant_marker(stdout: &str) -> Option<&str> {
+    let idx = stdout.rfind("Assistant:")?;
+    Some(&stdout[idx + "Assistant:".len()..])
 }
 
 fn strip_html(html: &str) -> String {
@@ -425,6 +521,7 @@ fn download_file(url: &str, dest: &Path, app: &tauri::AppHandle, label: &str) ->
 }
 
 fn complete_cactus(
+    app: &tauri::AppHandle,
     messages: &[AssistChatMessage],
     system: Option<&str>,
     max_tokens: u32,
@@ -433,6 +530,7 @@ fn complete_cactus(
     let model_id = assist_model_id();
     let req = json!({
         "op": "chat",
+        "stream": true,
         "model_id": model_id,
         "messages": messages.iter().map(|m| json!({
             "role": m.role,
@@ -441,7 +539,7 @@ fn complete_cactus(
         "system": system,
         "max_tokens": max_tokens,
     });
-    let result = run_assist_cli(&runtime, &req)?;
+    let result = run_assist_cli(Some(app), &runtime, &req)?;
     let text = result
         .get("text")
         .and_then(|v| v.as_str())
@@ -496,7 +594,7 @@ fn complete_llama(
         ));
     }
     let prompt = format_chat_prompt(messages, system);
-    let output = Command::new(&bin)
+    let mut child = Command::new(&bin)
         .args([
             "-m",
             &model.to_string_lossy(),
@@ -512,23 +610,54 @@ fn complete_llama(
         ])
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
-        .output()
+        .spawn()
         .map_err(|e| format!("Failed to spawn llama-cli: {e}"))?;
-    let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
-    let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
-    if !output.status.success() && stdout.is_empty() {
+    let stdout = child
+        .stdout
+        .take()
+        .ok_or_else(|| "Failed to open llama-cli stdout".to_string())?;
+    let mut stderr_pipe = child.stderr.take();
+    let mut reader = BufReader::new(stdout);
+    let mut buf = String::new();
+    let mut chunk = [0u8; 512];
+    let mut emitted_reply_len = 0usize;
+    loop {
+        let n = reader
+            .read(&mut chunk)
+            .map_err(|e| format!("llama-cli read failed: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        buf.push_str(&String::from_utf8_lossy(&chunk[..n]));
+        if let Some(reply) = reply_after_assistant_marker(&buf) {
+            if reply.len() > emitted_reply_len {
+                let delta = &reply[emitted_reply_len..];
+                emit_assist_token(app, delta);
+                emitted_reply_len = reply.len();
+            }
+        }
+    }
+    let status = child
+        .wait()
+        .map_err(|e| format!("llama-cli wait failed: {e}"))?;
+    let stderr = {
+        let mut err_buf = String::new();
+        if let Some(ref mut err) = stderr_pipe {
+            let _ = err.read_to_string(&mut err_buf);
+        }
+        err_buf.trim().to_string()
+    };
+    let text = reply_after_assistant_marker(&buf)
+        .unwrap_or(buf.as_str())
+        .trim()
+        .to_string();
+    if !status.success() && text.is_empty() {
         return Err(if stderr.is_empty() {
-            format!("llama-cli exited {}", output.status)
+            format!("llama-cli exited {status}")
         } else {
             stderr.chars().take(800).collect()
         });
     }
-    // llama-cli often echoes the prompt; take text after the last "Assistant:" if present.
-    let text = if let Some(idx) = stdout.rfind("Assistant:") {
-        stdout[idx + "Assistant:".len()..].trim().to_string()
-    } else {
-        stdout
-    };
     Ok(AssistCompleteResult {
         text,
         backend: "llama".into(),
@@ -734,7 +863,7 @@ pub fn assist_complete(
     let system = request.system.as_deref();
     let mut result = match assist_backend().as_str() {
         "llama" => complete_llama(&app, &messages, system, max_tokens)?,
-        _ => complete_cactus(&messages, system, max_tokens)?,
+        _ => complete_cactus(&app, &messages, system, max_tokens)?,
     };
     result.web_context = web_context;
     Ok(result)

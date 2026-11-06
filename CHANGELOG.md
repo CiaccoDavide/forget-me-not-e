@@ -29,6 +29,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Needle update/delete calendar `@event` tools (match by title + optional date)
 - Calendar agenda HTML export + print (day view or week of focused day)
 - Natural-language due/event dates in Format (“When…”) and slash (`/due tomorrow 3pm`)
+- Assist chat streams tokens live (cactus callback + llama stdout) instead of wait-for-complete
 
 ### Changed
 

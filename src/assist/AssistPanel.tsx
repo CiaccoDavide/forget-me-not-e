@@ -8,6 +8,7 @@ import {
   ensureAssistCactus,
   onAssistModelProgress,
   onAssistRuntimeProgress,
+  onAssistToken,
   SYSTEM_CHAT,
   SYSTEM_GRAMMAR,
   SYSTEM_SUMMARIZE,
@@ -36,6 +37,7 @@ type UiMessage = {
   content: string;
   selectionAction?: boolean;
   error?: boolean;
+  streaming?: boolean;
 };
 
 type Props = {
@@ -108,6 +110,19 @@ export function AssistPanel({
     ) => {
       setBusy(true);
       setProgress(null);
+      const streamId = nextId();
+      let gotToken = false;
+      let unsubToken: (() => void) | undefined;
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: streamId,
+          role: "assistant",
+          content: "",
+          selectionAction: opts?.selectionAction,
+          streaming: true,
+        },
+      ]);
       try {
         let s = status ?? (await assistStatus());
         if (!s.ready) {
@@ -120,34 +135,52 @@ export function AssistPanel({
           setInstalling(false);
           if (!s.ready) throw new Error(t("assist.modelMissing"));
         }
+        unsubToken = await onAssistToken((token) => {
+          gotToken = true;
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === streamId
+                ? { ...m, content: m.content + token, streaming: true }
+                : m,
+            ),
+          );
+        });
         const result = await assistComplete({
           messages: history,
           system,
           useWeb,
           maxTokens: 512,
         });
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: nextId(),
-            role: "assistant",
-            content: result.text.trim() || t("assist.emptyReply"),
-            selectionAction: opts?.selectionAction,
-          },
-        ]);
+        const finalText =
+          result.text.trim() ||
+          (gotToken
+            ? ""
+            : t("assist.emptyReply"));
+        setMessages((prev) =>
+          prev.map((m) => {
+            if (m.id !== streamId) return m;
+            const content =
+              finalText || m.content.trim() || t("assist.emptyReply");
+            return { ...m, content, streaming: false };
+          }),
+        );
       } catch (e) {
         const msg = e instanceof Error ? e.message : String(e);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: nextId(),
-            role: "assistant",
-            content: msg,
-            error: true,
-          },
-        ]);
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === streamId
+              ? {
+                  ...m,
+                  content: msg,
+                  error: true,
+                  streaming: false,
+                }
+              : m,
+          ),
+        );
         onError?.(msg);
       } finally {
+        unsubToken?.();
         setBusy(false);
         setInstalling(false);
         setProgress(null);
@@ -259,7 +292,7 @@ export function AssistPanel({
             className={`assist-bubble assist-${m.role}${m.error ? " assist-error" : ""}`}
           >
             <div className="assist-bubble-text">{m.content}</div>
-            {m.role === "assistant" && !m.error && (
+            {m.role === "assistant" && !m.error && !m.streaming && (
               <div className="assist-bubble-actions">
                 <button
                   type="button"
@@ -292,7 +325,10 @@ export function AssistPanel({
             )}
           </div>
         ))}
-        {busy && <p className="muted assist-thinking">{t("assist.thinking")}</p>}
+        {busy &&
+          !messages.some((m) => m.streaming && m.content.length > 0) && (
+            <p className="muted assist-thinking">{t("assist.thinking")}</p>
+          )}
       </div>
 
       <div className="assist-composer">

@@ -7,9 +7,12 @@ Request:
   {"op":"status"}
   {"op":"chat","messages":[{"role":"user","content":"..."}],"system":null,"max_tokens":512}
 
-Response:
-  {"ok":true,"result":{...}}
-  {"ok":false,"error":"..."}
+Streaming chat (default): NDJSON lines on stdout
+  {"t":"tok","text":"..."}
+  {"t":"done","ok":true,"result":{...}}
+  {"t":"done","ok":false,"error":"..."}
+
+Non-stream fallback when callback unsupported: single {"ok":true,"result":{...}}
 """
 
 from __future__ import annotations
@@ -63,13 +66,41 @@ def _ready(model_id: str | None = None) -> dict:
     }
 
 
+def _emit(obj: dict) -> None:
+    print(json.dumps(obj, ensure_ascii=False), flush=True)
+
+
 def _ok(result):
-    print(json.dumps({"ok": True, "result": result}, ensure_ascii=False))
+    _emit({"ok": True, "result": result})
 
 
-def _err(message: str, code: int = 1):
-    print(json.dumps({"ok": False, "error": message}, ensure_ascii=False))
+def _err(message: str, code: int = 1, *, stream: bool = False):
+    if stream:
+        _emit({"t": "done", "ok": False, "error": message})
+    else:
+        _emit({"ok": False, "error": message})
     sys.exit(code)
+
+
+def _token_callback_factory():
+    """Emit NDJSON token deltas. Handles cumulative or per-token text."""
+    last = ""
+
+    def on_token(text, token_id=None):  # noqa: ARG001
+        nonlocal last
+        s = text if isinstance(text, str) else ("" if text is None else str(text))
+        if not s:
+            return
+        if s.startswith(last):
+            delta = s[len(last) :]
+            last = s
+        else:
+            delta = s
+            last += s
+        if delta:
+            _emit({"t": "tok", "text": delta})
+
+    return on_token
 
 
 def _chat(req: dict):
@@ -77,9 +108,11 @@ def _chat(req: dict):
 
     model_id = req.get("model_id") or DEFAULT_MODEL_ID
     bundle = _bundle_path(model_id)
+    stream = req.get("stream", True) is not False
     if not ((bundle / "config.txt").is_file() or (bundle / "components").is_dir()):
         _err(
-            f"Assist model missing at {bundle} — download from Settings → Assist"
+            f"Assist model missing at {bundle} — download from Settings → Assist",
+            stream=stream,
         )
 
     messages = list(req.get("messages") or [])
@@ -87,32 +120,49 @@ def _chat(req: dict):
     if system:
         messages = [{"role": "system", "content": system}, *messages]
     if not messages:
-        _err("messages required")
+        _err("messages required", stream=stream)
 
     max_tokens = int(req.get("max_tokens") or 512)
-    options = {"max_tokens": max_tokens, "temperature": float(req.get("temperature") or 0.7)}
+    options = {
+        "max_tokens": max_tokens,
+        "temperature": float(req.get("temperature") or 0.7),
+    }
 
     handle = cactus_init(str(bundle), None, False)
+    callback = _token_callback_factory() if stream else None
     try:
-        result = cactus_complete(handle, messages, options, None, None)
+        try:
+            if stream:
+                # cactus_complete(model, messages, options=None, tools=None, callback=None, ...)
+                result = cactus_complete(
+                    handle, messages, options, None, callback
+                )
+            else:
+                result = cactus_complete(handle, messages, options, None, None)
+        except TypeError:
+            # Older cactus without callback kw — non-stream fallback
+            result = cactus_complete(handle, messages, options, None, None)
+            stream = False
     finally:
         cactus_destroy(handle)
 
     if not isinstance(result, dict):
-        _err("unexpected cactus_complete result")
+        _err("unexpected cactus_complete result", stream=stream)
     if result.get("success") is False:
-        _err(result.get("error") or "cactus_complete failed")
+        _err(result.get("error") or "cactus_complete failed", stream=stream)
 
     text = (result.get("response") or result.get("context_response") or "").strip()
-    _ok(
-        {
-            "text": text,
-            "modelId": model_id,
-            "backend": "cactus",
-            "confidence": result.get("confidence"),
-            "decodeTps": result.get("decode_tps"),
-        }
-    )
+    payload = {
+        "text": text,
+        "modelId": model_id,
+        "backend": "cactus",
+        "confidence": result.get("confidence"),
+        "decodeTps": result.get("decode_tps"),
+    }
+    if stream:
+        _emit({"t": "done", "ok": True, "result": payload})
+    else:
+        _ok(payload)
 
 
 def main():

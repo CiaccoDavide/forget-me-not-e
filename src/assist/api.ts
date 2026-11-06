@@ -95,6 +95,18 @@ export async function onAssistModelProgress(
   };
 }
 
+/** Live token deltas while `assist_complete` is running. */
+export async function onAssistToken(
+  handler: (token: string) => void,
+): Promise<() => void> {
+  const un = await listen<string>("assist-token", (ev) => {
+    handler(ev.payload);
+  });
+  return () => {
+    void un();
+  };
+}
+
 export const SYSTEM_CHAT =
   "You are a concise helpful assistant inside a local notes app. Prefer short clear answers. When web context is provided, use it and mention uncertainty. Do not invent tool calls or XML.";
 
