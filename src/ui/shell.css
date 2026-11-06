@@ -1080,6 +1080,15 @@ html[data-os="macos"] .titlebar-drag {
   padding: 0 0.2rem;
 }
 
+.assist-thinking p {
+  margin: 0;
+}
+
+.assist-thinking-elapsed {
+  opacity: 0.75;
+  margin-top: 0.15rem !important;
+}
+
 .assist-memory {
   flex-shrink: 0;
   border: 1px solid var(--line);

@@ -79,6 +79,9 @@ export const CommandOverlay = forwardRef<CommandOverlayHandle, Props>(
     const [query, setQuery] = useState("");
     const [busy, setBusy] = useState(false);
     const [status, setStatus] = useState<string | null>(null);
+    const [phase, setPhase] = useState<"idle" | "install" | "think">("idle");
+    const [elapsedSec, setElapsedSec] = useState(0);
+    const busyStartedRef = useRef<number | null>(null);
     const [recording, setRecording] = useState(false);
     const [level, setLevel] = useState<LevelSnapshot>(ZERO_LEVEL);
     const graphRef = useRef<CaptureGraph | null>(null);
@@ -156,11 +159,30 @@ export const CommandOverlay = forwardRef<CommandOverlayHandle, Props>(
 
     useEffect(() => {
       let stop: (() => void) | undefined;
-      void onNeedleRuntimeProgress((msg) => setStatus(msg)).then((fn) => {
+      void onNeedleRuntimeProgress((msg) => {
+        // Prefer local elapsed label while thinking; still surface install steps.
+        if (phase === "think" && /^Still running/i.test(msg)) return;
+        setStatus(msg);
+      }).then((fn) => {
         stop = fn;
       });
       return () => stop?.();
-    }, []);
+    }, [phase]);
+
+    useEffect(() => {
+      if (!busy || busyStartedRef.current == null) {
+        setElapsedSec(0);
+        return;
+      }
+      const tick = () => {
+        const started = busyStartedRef.current;
+        if (started == null) return;
+        setElapsedSec(Math.floor((Date.now() - started) / 1000));
+      };
+      tick();
+      const id = window.setInterval(tick, 250);
+      return () => window.clearInterval(id);
+    }, [busy]);
 
     useEffect(
       () => () => {
@@ -182,17 +204,22 @@ export const CommandOverlay = forwardRef<CommandOverlayHandle, Props>(
         const trimmed = text.trim();
         if (!trimmed && !audioBase64) return;
         setBusy(true);
+        busyStartedRef.current = Date.now();
+        setElapsedSec(0);
         setPending(null);
+        setPhase("think");
         setStatus(t("commands.thinking"));
         try {
           let statusNow = await needleStatus();
           if (!statusNow.ready) {
+            setPhase("install");
             setStatus(t("commands.installing"));
             statusNow = await ensureNeedleRuntime();
             if (!statusNow.ready) {
               throw new Error(t("commands.runtimeMissing"));
             }
           }
+          setPhase("think");
           setStatus(t("commands.thinking"));
           const result = await needleComplete({
             tools: COMMAND_TOOLS,
@@ -240,6 +267,9 @@ export const CommandOverlay = forwardRef<CommandOverlayHandle, Props>(
           setStatus(null);
         } finally {
           setBusy(false);
+          setPhase("idle");
+          busyStartedRef.current = null;
+          setElapsedSec(0);
         }
       },
       // runCalls closes over handlers/onClose/t — intentional
@@ -403,9 +433,17 @@ export const CommandOverlay = forwardRef<CommandOverlayHandle, Props>(
               status={status}
             />
           )}
-          {status && !recording && (
-            <p className="muted command-overlay-status" role="status">
-              {status}
+          {(busy || status) && !recording && (
+            <p
+              className={`muted command-overlay-status${busy ? " is-busy" : ""}`}
+              role="status"
+              aria-live="polite"
+            >
+              {phase === "think" && busy
+                ? t("commands.thinkingElapsed", { seconds: elapsedSec })
+                : phase === "install" && busy
+                  ? status ?? t("commands.installing")
+                  : status}
             </p>
           )}
           {pending && (

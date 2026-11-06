@@ -8,7 +8,11 @@ use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use tauri::Emitter;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+use std::thread;
+use std::time::{Duration, Instant};
+use tauri::{AppHandle, Emitter};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -80,7 +84,24 @@ fn ensure_cli_script(runtime: &Path) -> Result<PathBuf, String> {
     Ok(dest)
 }
 
-fn run_cli(runtime: &Path, request: &Value) -> Result<Value, String> {
+fn start_progress_heartbeat(app: AppHandle, event: &'static str) -> (Arc<AtomicBool>, thread::JoinHandle<()>) {
+    let stop = Arc::new(AtomicBool::new(false));
+    let stop_flag = Arc::clone(&stop);
+    let handle = thread::spawn(move || {
+        let started = Instant::now();
+        while !stop_flag.load(Ordering::Relaxed) {
+            thread::sleep(Duration::from_secs(2));
+            if stop_flag.load(Ordering::Relaxed) {
+                break;
+            }
+            let secs = started.elapsed().as_secs();
+            let _ = app.emit(event, format!("Still running… {secs}s"));
+        }
+    });
+    (stop, handle)
+}
+
+fn run_cli(app: Option<&AppHandle>, runtime: &Path, request: &Value) -> Result<Value, String> {
     let py = python_bin(runtime);
     if !py.exists() {
         return Err(
@@ -110,9 +131,14 @@ fn run_cli(runtime: &Path, request: &Value) -> Result<Value, String> {
         .map_err(|e| format!("Failed to write needle_cli stdin: {e}"))?;
     drop(stdin);
 
+    let heartbeat = app.map(|a| start_progress_heartbeat(a.clone(), "needle-runtime-progress"));
     let output = child
         .wait_with_output()
         .map_err(|e| format!("needle_cli wait failed: {e}"))?;
+    if let Some((stop, handle)) = heartbeat {
+        stop.store(true, Ordering::Relaxed);
+        let _ = handle.join();
+    }
     let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
     let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
     if stdout.is_empty() {
@@ -265,6 +291,7 @@ fn write_temp_wav(bytes: &[u8]) -> Result<PathBuf, String> {
 
 #[tauri::command]
 pub fn needle_transcribe(
+    app: AppHandle,
     audio_base64: String,
     language: Option<String>,
     keywords: Option<Vec<String>>,
@@ -280,13 +307,14 @@ pub fn needle_transcribe(
         "language": language,
         "keywords": keywords.unwrap_or_default(),
     });
-    let result = run_cli(&runtime, &req);
+    let result = run_cli(Some(&app), &runtime, &req);
     let _ = fs::remove_file(&wav);
     result
 }
 
 #[tauri::command]
 pub fn needle_complete(
+    app: AppHandle,
     tools: Value,
     query: Option<String>,
     system: Option<String>,
@@ -294,6 +322,7 @@ pub fn needle_complete(
     language: Option<String>,
     keywords: Option<Vec<String>>,
 ) -> Result<Value, String> {
+    let _ = app.emit("needle-runtime-progress", "Loading Needle…");
     let runtime = cactus_dir()?;
     let mut req = json!({
         "op": "complete",
@@ -316,7 +345,7 @@ pub fn needle_complete(
             wav_path = Some(wav);
         }
     }
-    let result = run_cli(&runtime, &req);
+    let result = run_cli(Some(&app), &runtime, &req);
     if let Some(p) = wav_path {
         let _ = fs::remove_file(p);
     }

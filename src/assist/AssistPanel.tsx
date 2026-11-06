@@ -155,6 +155,9 @@ export function AssistPanel({
   const [vaultHint, setVaultHint] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
+  const [elapsedSec, setElapsedSec] = useState(0);
+  const [awaitingFirstToken, setAwaitingFirstToken] = useState(false);
+  const busyStartedRef = useRef<number | null>(null);
   const [installing, setInstalling] = useState(false);
   const [persistEnabled, setPersistEnabled] = useState(true);
   const [hydrated, setHydrated] = useState(false);
@@ -337,7 +340,10 @@ export function AssistPanel({
     })();
     let unsub1: (() => void) | undefined;
     let unsub2: (() => void) | undefined;
-    void onAssistRuntimeProgress((m) => setProgress(m)).then((u) => {
+    void onAssistRuntimeProgress((m) => {
+      if (/^Still running/i.test(m)) return;
+      setProgress(m);
+    }).then((u) => {
       unsub1 = u;
     });
     void onAssistModelProgress((m) => setProgress(m)).then((u) => {
@@ -350,6 +356,21 @@ export function AssistPanel({
       if (saveTimer.current) clearTimeout(saveTimer.current);
     };
   }, [applyThread, onError, refreshStatus, refreshThreads]);
+
+  useEffect(() => {
+    if (!busy || busyStartedRef.current == null) {
+      setElapsedSec(0);
+      return;
+    }
+    const tick = () => {
+      const started = busyStartedRef.current;
+      if (started == null) return;
+      setElapsedSec(Math.floor((Date.now() - started) / 1000));
+    };
+    tick();
+    const id = window.setInterval(tick, 250);
+    return () => window.clearInterval(id);
+  }, [busy]);
 
   useEffect(() => {
     if (!persistEnabled || !hydrated) return;
@@ -381,12 +402,43 @@ export function AssistPanel({
       opts?: { selectionAction?: boolean; diffOriginal?: string },
     ) => {
       setBusy(true);
-      setProgress(null);
+      busyStartedRef.current = Date.now();
+      setElapsedSec(0);
+      setAwaitingFirstToken(true);
+      setProgress(t("assist.thinking"));
       setVaultHint(null);
       const streamId = nextId();
       let gotToken = false;
       let unsubToken: (() => void) | undefined;
       let latestMessages: UiMessage[] = [];
+      let pendingTokens = "";
+      let flushScheduled = false;
+      let lastFlush = 0;
+      const flushTokens = () => {
+        flushScheduled = false;
+        if (!pendingTokens) return;
+        const chunk = pendingTokens;
+        pendingTokens = "";
+        lastFlush = Date.now();
+        setMessages((prev) => {
+          latestMessages = prev.map((m) =>
+            m.id === streamId
+              ? { ...m, content: m.content + chunk, streaming: true }
+              : m,
+          );
+          return latestMessages;
+        });
+      };
+      const scheduleFlush = () => {
+        if (flushScheduled) return;
+        flushScheduled = true;
+        const since = Date.now() - lastFlush;
+        if (since >= 50) {
+          requestAnimationFrame(flushTokens);
+        } else {
+          window.setTimeout(() => requestAnimationFrame(flushTokens), 50 - since);
+        }
+      };
       setMessages((prev) => {
         latestMessages = [
           ...prev,
@@ -408,6 +460,7 @@ export function AssistPanel({
             throw new Error(t("assist.llamaMissing"));
           }
           setInstalling(true);
+          setProgress(t("assist.installing"));
           s = await ensureAssistCactus();
           setStatus(s);
           setInstalling(false);
@@ -415,6 +468,11 @@ export function AssistPanel({
         }
         let payload = history;
         if (useVault && corpus) {
+          setProgress(t("assist.searchingVault"));
+          await Promise.resolve();
+          await new Promise<void>((resolve) =>
+            requestAnimationFrame(() => resolve()),
+          );
           const lastUser =
             [...history].reverse().find((m) => m.role === "user")?.content ??
             "";
@@ -431,27 +489,28 @@ export function AssistPanel({
             );
           }
         }
+        setProgress(t("assist.loadingModel"));
         unsubToken = await onAssistToken((token) => {
-          gotToken = true;
-          setMessages((prev) => {
-            latestMessages = prev.map((m) =>
-              m.id === streamId
-                ? { ...m, content: m.content + token, streaming: true }
-                : m,
-            );
-            return latestMessages;
-          });
+          if (!gotToken) {
+            gotToken = true;
+            setAwaitingFirstToken(false);
+            setProgress(null);
+          }
+          pendingTokens += token;
+          scheduleFlush();
         });
         const memoryBlock = formatMemoryInject(memoryDraftRef.current);
         const systemWithMemory = memoryBlock
           ? `${system}\n\n${memoryBlock}`
           : system;
+        if (!gotToken) setProgress(t("assist.thinking"));
         const result = await assistComplete({
           messages: payload,
           system: systemWithMemory,
           useWeb,
           maxTokens: 512,
         });
+        if (pendingTokens) flushTokens();
         const finalText =
           result.text.trim() ||
           (gotToken ? "" : t("assist.emptyReply"));
@@ -465,6 +524,7 @@ export function AssistPanel({
           return latestMessages;
         });
       } catch (e) {
+        if (pendingTokens) flushTokens();
         const msg = e instanceof Error ? e.message : String(e);
         setMessages((prev) => {
           latestMessages = prev.map((m) =>
@@ -485,6 +545,9 @@ export function AssistPanel({
         setBusy(false);
         setInstalling(false);
         setProgress(null);
+        setAwaitingFirstToken(false);
+        busyStartedRef.current = null;
+        setElapsedSec(0);
         void refreshStatus();
         void flushSave(latestMessages, draft, useWeb, useVault);
       }
@@ -714,7 +777,13 @@ export function AssistPanel({
           {installing ? t("assist.installing") : t("assist.downloadModel")}
         </button>
       )}
-      {progress && <p className="assist-progress muted">{progress}</p>}
+      {progress &&
+        !(
+          busy &&
+          !messages.some((m) => m.streaming && m.content.length > 0)
+        ) && (
+          <p className="assist-progress muted">{progress}</p>
+        )}
 
       <div className="assist-memory">
         <button
@@ -867,7 +936,16 @@ export function AssistPanel({
         ))}
         {busy &&
           !messages.some((m) => m.streaming && m.content.length > 0) && (
-            <p className="muted assist-thinking">{t("assist.thinking")}</p>
+            <div className="assist-thinking" role="status" aria-live="polite">
+              <p className="muted">
+                {progress ?? t("assist.thinking")}
+              </p>
+              {awaitingFirstToken && (
+                <p className="muted assist-thinking-elapsed">
+                  {t("assist.thinkingElapsed", { seconds: elapsedSec })}
+                </p>
+              )}
+            </div>
           )}
       </div>
 

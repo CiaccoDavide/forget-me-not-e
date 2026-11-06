@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.26.1] — 2026-11-06
+
+### Fixed
+
+- **Model loading feedback** — Needle overlay and Assist show phase status + elapsed seconds while waiting; Assist throttles token UI updates; Rust heartbeats during sidecar waits so cold model loads no longer look frozen
+
+---
+
 ## [1.26.0] — 2026-11-06
 
 ### Added

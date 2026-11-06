@@ -27,6 +27,41 @@
   font-size: 0.8rem;
 }
 
+.command-overlay-status.is-busy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.command-overlay-status.is-busy::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.85;
+  animation: command-status-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes command-status-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .command-overlay-status.is-busy::before {
+    animation: none;
+    opacity: 0.85;
+  }
+}
+
 .command-live-hud {
   margin-top: 0.55rem;
 }

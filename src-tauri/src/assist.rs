@@ -7,7 +7,11 @@ use std::fs;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use tauri::{Emitter, Manager};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+use std::thread;
+use std::time::{Duration, Instant};
+use tauri::{AppHandle, Emitter, Manager};
 
 pub const DEFAULT_CACTUS_MODEL: &str = "LiquidAI/LFM2-VL-450M";
 pub const DEFAULT_LLAMA_MODEL: &str = "smollm2-360m-instruct-q4_k_m.gguf";
@@ -384,6 +388,26 @@ fn emit_assist_token(app: &tauri::AppHandle, text: &str) {
     let _ = app.emit("assist-token", text);
 }
 
+fn start_assist_heartbeat(app: AppHandle) -> (Arc<AtomicBool>, thread::JoinHandle<()>) {
+    let stop = Arc::new(AtomicBool::new(false));
+    let stop_flag = Arc::clone(&stop);
+    let handle = thread::spawn(move || {
+        let started = Instant::now();
+        while !stop_flag.load(Ordering::Relaxed) {
+            thread::sleep(Duration::from_secs(2));
+            if stop_flag.load(Ordering::Relaxed) {
+                break;
+            }
+            let secs = started.elapsed().as_secs();
+            let _ = app.emit(
+                "assist-runtime-progress",
+                format!("Still running… {secs}s"),
+            );
+        }
+    });
+    (stop, handle)
+}
+
 /// Run assist_cli; for chat, read NDJSON token lines and emit `assist-token`.
 fn run_assist_cli(
     app: Option<&tauri::AppHandle>,
@@ -427,6 +451,8 @@ fn run_assist_cli(
     let mut last_result: Option<Value> = None;
     let mut last_error: Option<String> = None;
     let mut saw_stream = false;
+    let heartbeat = app.map(|a| start_assist_heartbeat(a.clone()));
+    let hb_stop = heartbeat.as_ref().map(|(s, _)| Arc::clone(s));
 
     loop {
         line.clear();
@@ -449,6 +475,9 @@ fn run_assist_cli(
         };
         if parsed.get("t").and_then(|v| v.as_str()) == Some("tok") {
             saw_stream = true;
+            if let Some(ref stop) = hb_stop {
+                stop.store(true, Ordering::Relaxed);
+            }
             if let Some(text) = parsed.get("text").and_then(|v| v.as_str()) {
                 if let Some(app) = app {
                     emit_assist_token(app, text);
@@ -458,6 +487,9 @@ fn run_assist_cli(
         }
         if parsed.get("t").and_then(|v| v.as_str()) == Some("done") {
             saw_stream = true;
+            if let Some(ref stop) = hb_stop {
+                stop.store(true, Ordering::Relaxed);
+            }
             if parsed.get("ok").and_then(|v| v.as_bool()) == Some(true) {
                 last_result = Some(parsed.get("result").cloned().unwrap_or(Value::Null));
             } else {
@@ -483,6 +515,11 @@ fn run_assist_cli(
                     .to_string(),
             );
         }
+    }
+
+    if let Some((stop, handle)) = heartbeat {
+        stop.store(true, Ordering::Relaxed);
+        let _ = handle.join();
     }
 
     let status = child
@@ -708,6 +745,7 @@ fn complete_llama(
         ));
     }
     let prompt = format_chat_prompt(messages, system);
+    let _ = app.emit("assist-runtime-progress", "Loading model…");
     let mut child = Command::new(&bin)
         .args([
             "-m",
@@ -735,6 +773,7 @@ fn complete_llama(
     let mut buf = String::new();
     let mut chunk = [0u8; 512];
     let mut emitted_reply_len = 0usize;
+    let (hb_stop, hb_handle) = start_assist_heartbeat(app.clone());
     loop {
         let n = reader
             .read(&mut chunk)
@@ -745,12 +784,15 @@ fn complete_llama(
         buf.push_str(&String::from_utf8_lossy(&chunk[..n]));
         if let Some(reply) = reply_after_assistant_marker(&buf) {
             if reply.len() > emitted_reply_len {
+                hb_stop.store(true, Ordering::Relaxed);
                 let delta = &reply[emitted_reply_len..];
                 emit_assist_token(app, delta);
                 emitted_reply_len = reply.len();
             }
         }
     }
+    hb_stop.store(true, Ordering::Relaxed);
+    let _ = hb_handle.join();
     let status = child
         .wait()
         .map_err(|e| format!("llama-cli wait failed: {e}"))?;
@@ -978,6 +1020,7 @@ pub fn assist_complete(
     let mut messages = request.messages;
     let mut web_context = None;
     if use_web {
+        let _ = app.emit("assist-runtime-progress", "Searching the web…");
         let last_user = messages
             .iter()
             .rev()
@@ -998,6 +1041,7 @@ pub fn assist_complete(
             }
         }
     }
+    let _ = app.emit("assist-runtime-progress", "Loading model…");
     let system = request.system.as_deref();
     let mut result = match assist_backend().as_str() {
         "llama" => complete_llama(&app, &messages, system, max_tokens)?,
