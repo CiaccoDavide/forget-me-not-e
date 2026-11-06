@@ -44,7 +44,13 @@ import {
   type AssistRecipe,
   type AssistSeed,
 } from "../assist";
-import { useDictation } from "../dictation";
+import {
+  extractVoiceStructure,
+  useDictation,
+  VoiceExtractConfirm,
+  type VoiceStructureProposal,
+} from "../dictation";
+import { getAppConfig } from "../app/config";
 import { HistoryModal } from "../history/HistoryModal";
 import { modKey } from "../app/shortcuts";
 import { autocompletion, completionKeymap } from "@codemirror/autocomplete";
@@ -214,7 +220,7 @@ export function NoteEditor({
   isInboxNote = false,
   onFileInbox,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const mode = viewMode;
   const { dialog, prompt } = useDialog();
   const viewRef = useRef<EditorView | null>(null);
@@ -222,6 +228,14 @@ export function NoteEditor({
   const [assistOpen, setAssistOpen] = useState(false);
   const [assistSeed, setAssistSeed] = useState<AssistSeed | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [voiceInsert, setVoiceInsert] = useState<{
+    transcript: string;
+    from: number;
+    to: number;
+  } | null>(null);
+  const [voiceProposal, setVoiceProposal] =
+    useState<VoiceStructureProposal | null>(null);
+  const [voiceExtractBusy, setVoiceExtractBusy] = useState(false);
   const selectionRangeRef = useRef<{ from: number; to: number } | null>(null);
   const previewPaneRef = useRef<HTMLDivElement | null>(null);
   const dueInputRef = useRef<HTMLInputElement | null>(null);
@@ -829,7 +843,7 @@ export function NoteEditor({
   };
 
   const insertSnippet = useCallback(
-    (snippet: string) => {
+    (snippet: string): { from: number; to: number } | null => {
       const view = viewRef.current;
       if (view) {
         const { from, to } = view.state.selection.main;
@@ -837,13 +851,42 @@ export function NoteEditor({
           changes: { from, to, insert: snippet },
           selection: { anchor: from + snippet.length },
         });
-      } else {
-        const cur = contentRef.current;
-        onContentChange(cur ? `${cur}\n\n${snippet}` : snippet);
+        return { from, to: from + snippet.length };
       }
+      const cur = contentRef.current;
+      const from = cur ? cur.length + 2 : 0;
+      onContentChange(cur ? `${cur}\n\n${snippet}` : snippet);
+      return { from, to: from + snippet.length };
     },
     [onContentChange],
   );
+
+  const replaceRange = useCallback((from: number, to: number, text: string) => {
+    const view = viewRef.current;
+    if (!view) return;
+    const safeFrom = Math.max(0, Math.min(from, view.state.doc.length));
+    const safeTo = Math.max(safeFrom, Math.min(to, view.state.doc.length));
+    view.dispatch({
+      changes: { from: safeFrom, to: safeTo, insert: text },
+      selection: { anchor: safeFrom + text.length },
+    });
+  }, []);
+
+  const insertBelowRange = useCallback((to: number, text: string) => {
+    const view = viewRef.current;
+    if (!view) {
+      insertSnippet(`\n\n${text.trim()}\n`);
+      return;
+    }
+    const pos = Math.max(0, Math.min(to, view.state.doc.length));
+    const line = view.state.doc.lineAt(pos);
+    const insertAt = line.to;
+    const block = `\n\n${text.trim()}\n`;
+    view.dispatch({
+      changes: { from: insertAt, to: insertAt, insert: block },
+      selection: { anchor: insertAt + block.length },
+    });
+  }, [insertSnippet]);
 
   const getSelectionText = useCallback(() => {
     const view = viewRef.current;
@@ -982,10 +1025,47 @@ export function NoteEditor({
     const text = await stopAndTranscribe();
     if (text) {
       const insert = text.endsWith(" ") || text.endsWith("\n") ? text : `${text} `;
-      insertSnippet(insert);
+      const range = insertSnippet(insert);
+      if (range) {
+        setVoiceInsert({
+          transcript: text.trim(),
+          from: range.from,
+          to: range.to,
+        });
+        setVoiceProposal(null);
+      }
       focusEditorSoon();
     }
   }, [focusEditorSoon, insertSnippet, stopAndTranscribe]);
+
+  const runVoiceExtract = useCallback(async () => {
+    if (!voiceInsert?.transcript.trim()) return;
+    setVoiceExtractBusy(true);
+    try {
+      const cfg = await getAppConfig().catch(() => null);
+      const proposal = await extractVoiceStructure(voiceInsert.transcript, {
+        uiLocale: i18n.language,
+        sttLanguage: cfg?.sttLanguage,
+      });
+      setVoiceProposal(proposal);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg === "invalid_json" || msg === "empty_reply") {
+        onError?.(t("dictation.extractParseFailed"));
+      } else if (msg.includes("not ready") || msg.includes("missing") || msg.includes("model")) {
+        onError?.(t("dictation.extractModelMissing"));
+      } else {
+        onError?.(msg || t("dictation.extractFailed"));
+      }
+    } finally {
+      setVoiceExtractBusy(false);
+    }
+  }, [i18n.language, onError, t, voiceInsert]);
+
+  const clearVoiceExtract = useCallback(() => {
+    setVoiceProposal(null);
+    setVoiceInsert(null);
+  }, []);
 
   /** Hold ⌘L / Ctrl+L: push-to-talk note dictation. */
   useEffect(() => {
@@ -1829,7 +1909,7 @@ export function NoteEditor({
         </div>
       </div>
 
-      {(dictatePhase !== "idle" || dictateHint) && (
+      {(dictatePhase !== "idle" || dictateHint || voiceInsert) && (
         <div
           className={`dictate-hint${dictatePhase === "error" ? " error" : ""}${dictateRecording ? " recording" : ""}`}
           role="status"
@@ -1854,13 +1934,15 @@ export function NoteEditor({
             </div>
           ) : (
             <>
-              <span className="dictate-hint-text">
-                {dictatePhase === "error"
-                  ? dictateError
-                  : dictateStatus
-                    ? dictateStatus
-                    : dictateHint}
-              </span>
+              {(dictatePhase !== "idle" || dictateHint) && (
+                <span className="dictate-hint-text">
+                  {dictatePhase === "error"
+                    ? dictateError
+                    : dictateStatus
+                      ? dictateStatus
+                      : dictateHint}
+                </span>
+              )}
               {(dictatePhase === "downloading" ||
                 dictatePhase === "transcribing") && (
                 <span className="dictate-hint-busy" aria-hidden>
@@ -1876,9 +1958,52 @@ export function NoteEditor({
                   {t("common.dismiss")}
                 </button>
               )}
+              {voiceInsert && !voiceProposal && dictatePhase === "idle" && (
+                <div className="dictate-hint-actions">
+                  <span className="dictate-hint-text muted">
+                    {t("dictation.extractReady")}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn"
+                    disabled={voiceExtractBusy}
+                    onClick={() => void runVoiceExtract()}
+                  >
+                    {voiceExtractBusy
+                      ? t("dictation.extractBusy")
+                      : t("dictation.extract")}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    disabled={voiceExtractBusy}
+                    onClick={clearVoiceExtract}
+                  >
+                    {t("common.dismiss")}
+                  </button>
+                </div>
+              )}
             </>
           )}
         </div>
+      )}
+
+      {voiceProposal && voiceInsert && (
+        <VoiceExtractConfirm
+          proposal={voiceProposal}
+          busy={voiceExtractBusy}
+          onInsert={(markdown) => {
+            insertBelowRange(voiceInsert.to, markdown);
+            clearVoiceExtract();
+            onSaved();
+          }}
+          onReplace={(markdown) => {
+            replaceRange(voiceInsert.from, voiceInsert.to, markdown);
+            clearVoiceExtract();
+            onSaved();
+          }}
+          onDiscard={clearVoiceExtract}
+        />
       )}
 
       <MetaBar content={content} onContentChange={onContentChange} />
@@ -1961,9 +2086,19 @@ export function NoteEditor({
       <AudioCaptureOverlay
         open={audioCaptureOpen}
         onClose={() => setAudioCaptureOpen(false)}
-        onInsert={(md) => {
-          insertSnippet(md.endsWith("\n") ? md : `${md}\n`);
+        onInsert={(md, meta) => {
+          const snippet = md.endsWith("\n") ? md : `${md}\n`;
+          const range = insertSnippet(snippet);
           onSaved();
+          const transcript = meta?.transcript?.trim();
+          if (transcript && range) {
+            setVoiceInsert({
+              transcript,
+              from: range.from,
+              to: range.to,
+            });
+            setVoiceProposal(null);
+          }
         }}
         onError={onError}
         onSavedMedia={onMediaSaved}

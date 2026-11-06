@@ -1430,6 +1430,55 @@ html[data-os="macos"] .titlebar-drag {
   padding: 0.15rem 0.55rem;
 }
 
+.voice-extract-confirm {
+  margin: 0.45rem 0.65rem 0.65rem;
+  padding: 0.65rem 0.75rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: var(--surface-toolbar);
+}
+
+.voice-extract-help {
+  margin: 0 0 0.55rem;
+  font-size: 0.8rem;
+}
+
+.voice-extract-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.voice-extract-event-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.voice-extract-event-row .field {
+  flex: 1 1 8rem;
+}
+
+.voice-extract-preview {
+  margin: 0.55rem 0 0.65rem;
+  padding: 0.45rem 0.55rem;
+  max-height: 8rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 0.78rem;
+  border-radius: 0.35rem;
+  background: var(--surface-editor);
+  border: 1px solid var(--line);
+}
+
+.dictate-hint-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  margin-top: 0.35rem;
+}
+
 .dictate-hint-busy {
   opacity: 0.7;
   letter-spacing: 0.08em;

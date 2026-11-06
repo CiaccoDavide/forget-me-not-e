@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.15.0] — 2026-11-06
+
+### Added
+
+- **Voice → structured** — optional Extract… after on-device dictate or audio-note transcript; local Assist proposes title/tags/@due/@event; editable confirm with Insert below / Replace / Discard
+
+---
+
 ## [1.14.0] — 2026-11-06
 
 ### Added

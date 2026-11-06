@@ -208,10 +208,10 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
 - [x] **Inbox note** — **M** — `Inbox.md` + Capture to Inbox toggle; File to daily/folder/note ([tasks/inbox-note.md](./tasks/inbox-note.md))
 - [x] **Context capture** — **S–M** — source/capturedAt stamps; optional frontmost app (macOS); Inbox per-block headings ([tasks/context-capture.md](./tasks/context-capture.md))
 
-- [ ] **Voice → structured** — **M**  
+- [x] **Voice → structured** — **M** (shipped **1.15.0**)  
   **Job:** Dictation yields actionable markdown, not only a paragraph blob.  
-  **Flow:** after Whisper insert (or audio-note final transcript), optional “Extract…” runs Needle-style local tool pass: propose title, `#tags`, `@due` / `@event` lines; user confirms Insert / Replace selection.  
-  **Reuse:** confidence gate + confirm UI from Needle; Whisper stays STT-only.  
+  **Flow:** after Whisper insert (or audio-note with transcript), optional “Extract…” via local Assist JSON → editable confirm Insert / Replace / Discard.  
+  **Reuse:** Assist complete + confirm chrome; Whisper stays STT-only.  
   **Non-goals:** always-on post-process; cloud LLM.  
   **Done when:** works with STT language prefs; cancel leaves original transcript untouched.
 
@@ -386,4 +386,4 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
 
 ## Recommended next epic
 
-**Zen / typewriter shipped (1.14.0).** P1 brainstorm wave complete. Next: Voice → structured, P2 items, or **signing/notarization**.
+**Voice → structured shipped (1.15.0).** Next: remaining P2 (Project rollup, Focus ↔ task, Breadcrumb, Map modes, …) or **signing/notarization**.

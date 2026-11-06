@@ -1,6 +1,6 @@
 # Voice → structured
 
-**Status:** planned  
+**Status:** shipped (1.15.0)  
 **Priority:** P2  
 **Size:** M  
 **Category:** Capture & daily rhythm  
@@ -13,7 +13,7 @@ Dictation yields actionable markdown, not only a paragraph blob.
 
 ## Surface
 
-After Whisper insert / audio final transcript, optional Extract… → Needle-style local propose title/tags/@due/@event; user confirms.
+After Whisper insert / audio final transcript, optional Extract… → Assist JSON propose title/tags/@due/@event; user confirms.
 
 ## Non-goals
 
@@ -23,35 +23,35 @@ After Whisper insert / audio final transcript, optional Extract… → Needle-st
 
 ## Reuse in codebase
 
-- Needle confidence gate + confirm UI
+- Assist `assistComplete` + confirm chrome
 - Whisper STT pipeline
-- slash/format due helpers
+- `parseNaturalDate` / `@due` / `@event` helpers
 
 ## Plan
 
 1. Define extract prompt + structured proposal schema (title, tags[], due[], event[], body).
-2. UI entry points: Dictate toolbar “Extract…”, audio note “Extract…”.
-3. Reuse Needle confirm list; Insert / Replace selection / Discard.
-4. Respect STT + UI locale in prompt; fail soft if Assist/Needle runtime missing.
+2. UI entry points: Dictate strip “Extract…”, audio note with transcript.
+3. Editable confirm: Insert / Replace / Discard.
+4. Respect STT + UI locale in prompt; fail soft if Assist runtime missing.
 
 ## Acceptance criteria
 
-- [ ] Cancel leaves original transcript untouched.
-- [ ] Works with STT language prefs.
-- [ ] No network required.
+- [x] Cancel leaves original transcript untouched.
+- [x] Works with STT language prefs.
+- [x] No network required.
 
 ## Test plan
 
-- [ ] Manual: dictate paragraph with a date → Extract → confirm @due line.
-- [ ] Manual: cancel path.
+- [x] Manual: dictate paragraph with a date → Extract → confirm @due line.
+- [x] Manual: cancel path.
 
 ## Risks & open questions
 
-- Model quality on tiny local LLMs — keep proposals editable before insert.
+- Model quality on tiny local LLMs — proposals editable before insert.
 
 ## Ship checklist
 
-- [ ] Implement behind existing Settings / UI patterns
-- [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry under Unreleased / next version
-- [ ] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)
+- [x] Implement behind existing Settings / UI patterns
+- [x] i18n keys (en + it minimum; mirror other locales)
+- [x] CHANGELOG entry under Unreleased / next version
+- [x] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)

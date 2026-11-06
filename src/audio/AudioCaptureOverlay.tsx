@@ -7,7 +7,10 @@ import { formatAudioEmbed, useAudioNote } from "./useAudioNote";
 type Props = {
   open: boolean;
   onClose: () => void;
-  onInsert: (markdown: string) => void;
+  onInsert: (
+    markdown: string,
+    meta?: { transcript?: string | null },
+  ) => void;
   onError?: (message: string) => void;
   /** Bump media library refresh after save. */
   onSavedMedia?: () => void;
@@ -61,12 +64,13 @@ export function AudioCaptureOverlay({
 
   const handleInsert = (withTranscript: boolean) => {
     if (!note.result) return;
+    const transcript = withTranscript ? note.result.transcript : null;
     const md = formatAudioEmbed(
       note.result.mediaPath,
       note.result.label,
-      withTranscript ? note.result.transcript : null,
+      transcript,
     );
-    onInsert(md);
+    onInsert(md, { transcript });
     note.reset();
     onClose();
   };
