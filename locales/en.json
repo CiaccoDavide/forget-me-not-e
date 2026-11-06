@@ -410,7 +410,20 @@
   "notes": {
     "pinned": "Pinned",
     "pin": "Pin",
-    "unpin": "Unpin"
+    "unpin": "Unpin",
+    "related": "Related",
+    "relatedEmpty": "No related notes yet (wiki links, backlinks, or shared tags).",
+    "relatedWiki": "wiki",
+    "relatedBacklink": "backlink",
+    "relatedTag": "tag"
+  },
+  "org": {
+    "perspectives": "Perspectives",
+    "perspectivesEmpty": "Save the current filters and folders as a layout.",
+    "savePerspective": "Save current perspective",
+    "perspectiveName": "Perspective name",
+    "newPerspective": "New perspective",
+    "perspectiveSaved": "Perspective saved"
   },
   "history": {
     "open": "History…",
@@ -531,7 +544,14 @@
     "scopesPrefix": "Scopes:",
     "noMatches": "No matches",
     "searchEmptyHint": "Search notes and tasks with optional scopes",
-    "noMatchingNotes": "No matching notes"
+    "noMatchingNotes": "No matching notes",
+    "savedSearches": "Saved searches",
+    "savedSearchesEmpty": "Save a ⌘⇧F query for one-click reopen.",
+    "addSavedSearch": "Add saved search",
+    "saveSearch": "Save search",
+    "saveSearchName": "Name for this search",
+    "saveSearchQuery": "Search query",
+    "searchSaved": "Search saved"
   },
   "media": {
     "title": "Media",
@@ -565,7 +585,13 @@
   "insight": {
     "title": "Insight",
     "primaryViews": "Primary views",
-    "moreViews": "More views"
+    "moreViews": "More views",
+    "summary": "{{notes}} notes · {{tags}} tags · {{categories}} categories",
+    "activity": "Activity",
+    "activityHelp": "Daily notes and focus sessions over the last weeks. Click a day to open its daily note.",
+    "streakSummary": "{{current}}-day streak · best {{longest}}",
+    "less": "Less",
+    "more": "More"
   },
   "weekdays": {
     "sun": "Sun",

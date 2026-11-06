@@ -43,6 +43,7 @@ import { HistoryModal } from "../history/HistoryModal";
 import { modKey } from "../app/shortcuts";
 import { autocompletion, completionKeymap } from "@codemirror/autocomplete";
 import { backlinksFor } from "../meta/backlinks";
+import { relatedNotesFor } from "../meta/relatedNotes";
 import {
   importMediaFile,
   isEditorDropFile,
@@ -68,6 +69,7 @@ import { ToolbarMenu } from "../ui/ToolbarMenu";
 import { useDialog } from "../ui/useDialog";
 import type { EditorViewMode } from "../vault/types";
 import { BacklinksPanel } from "./BacklinksPanel";
+import { RelatedNotesPanel } from "./RelatedNotesPanel";
 import {
   exportNoteAsDocx,
   exportNoteAsHtml,
@@ -205,6 +207,10 @@ export function NoteEditor({
   const headings = useMemo(() => parseHeadings(content), [content]);
   const backlinks = useMemo(
     () => backlinksFor(notePath, indexedNotes),
+    [notePath, indexedNotes],
+  );
+  const related = useMemo(
+    () => relatedNotesFor(notePath, indexedNotes, 8),
     [notePath, indexedNotes],
   );
 
@@ -1410,7 +1416,10 @@ export function NoteEditor({
               <HeadingOutline headings={headings} onJump={jumpToHeading} />
             )}
             {backlinksOpen && (
-              <BacklinksPanel links={backlinks} onOpen={onOpenNote} />
+              <>
+                <BacklinksPanel links={backlinks} onOpen={onOpenNote} />
+                <RelatedNotesPanel related={related} onOpen={onOpenNote} />
+              </>
             )}
           </div>
         )}

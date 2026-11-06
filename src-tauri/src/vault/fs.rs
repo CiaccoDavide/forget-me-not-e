@@ -158,6 +158,26 @@ pub struct NoteTemplateEntry {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
+pub struct SavedSearch {
+    pub id: String,
+    pub name: String,
+    pub query: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct Perspective {
+    pub id: String,
+    pub name: String,
+    pub filter: String,
+    pub tag_filter: Option<String>,
+    pub category_filter: Option<String>,
+    pub selected_folder_path: Option<String>,
+    pub expanded_folders: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
 pub struct VaultSettings {
     pub last_note: Option<String>,
     /// When true, successful note saves schedule a GitHub sync after a short debounce.
@@ -187,6 +207,12 @@ pub struct VaultSettings {
     pub git_user_email: Option<String>,
     /// Pinned note paths (vault-relative), sidebar order.
     pub pinned_notes: Option<Vec<String>>,
+    /// Named vault search query presets.
+    pub saved_searches: Option<Vec<SavedSearch>>,
+    /// Named sidebar filter/folder layouts.
+    pub perspectives: Option<Vec<Perspective>>,
+    /// Last applied perspective id.
+    pub active_perspective_id: Option<String>,
 }
 
 pub fn resolve_template_body(settings: &VaultSettings, template_key: Option<&str>) -> String {

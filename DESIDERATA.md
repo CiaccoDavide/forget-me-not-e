@@ -61,10 +61,10 @@ Suggested tackle order going forward: **Assist polish / more tiny models** → r
 - [x] **Notification prefs** — quiet hours, poll interval, permission nudge in UI
 - [x] **Scoped / unified search** — tags + text + tasks in one query language
 - [x] **Incremental vault index** — avoid full re-read of every note on each refresh
-- [ ] **Saved searches** — named query presets in the sidebar (e.g. “overdue work”)
-- [ ] **Workspaces / perspectives** — filter set + open folders remembered as a named layout
-- [ ] **Heatmap / streak Insight** — daily-note or focus-session activity calendar
-- [ ] **Related notes suggestions** — local embedding or tag/wiki proximity (on-device only)
+- [x] **Saved searches** — named query presets in the sidebar (e.g. “overdue work”)
+- [x] **Workspaces / perspectives** — filter set + open folders remembered as a named layout
+- [x] **Heatmap / streak Insight** — daily-note or focus-session activity calendar
+- [x] **Related notes suggestions** — tag/wiki proximity in the editor side rail (embeddings deferred to Assist RAG)
 
 ## Rich & runnable content
 

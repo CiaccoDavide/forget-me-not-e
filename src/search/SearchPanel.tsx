@@ -15,6 +15,8 @@ type Props = {
   initialQuery?: string;
   onSelect: (path: string, lineIndex: number) => void;
   onClose: () => void;
+  onQueryChange?: (query: string) => void;
+  onSaveSearch?: (query: string) => void;
 };
 
 export function SearchPanel({
@@ -25,6 +27,8 @@ export function SearchPanel({
   initialQuery = "",
   onSelect,
   onClose,
+  onQueryChange,
+  onSaveSearch,
 }: Props) {
   const { t } = useTranslation();
   const [query, setQuery] = useState(initialQuery);
@@ -93,18 +97,37 @@ export function SearchPanel({
           ref={inputRef}
           className="field palette-input"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            const next = e.target.value;
+            setQuery(next);
+            onQueryChange?.(next);
+          }}
           aria-label={t("search.searchNotes")}
           placeholder={t("search.placeholder")}
           spellCheck={false}
         />
-        <p className="muted" style={{ margin: "0 0.85rem 0.35rem", fontSize: "0.72rem" }}>
-          {t("search.scopesPrefix")}{" "}
-          <span className="mono">#tag</span>,{" "}
-          <span className="mono">is:task</span>,{" "}
-          <span className="mono">is:event</span>,{" "}
-          <span className="mono">due:overdue|soon|later|none</span>
-        </p>
+        <div
+          className="sync-row"
+          style={{ margin: "0 0.85rem 0.35rem", justifyContent: "space-between" }}
+        >
+          <p className="muted" style={{ margin: 0, fontSize: "0.72rem" }}>
+            {t("search.scopesPrefix")}{" "}
+            <span className="mono">#tag</span>,{" "}
+            <span className="mono">is:task</span>,{" "}
+            <span className="mono">is:event</span>,{" "}
+            <span className="mono">due:overdue|soon|later|none</span>
+          </p>
+          {onSaveSearch && query.trim() ? (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              style={{ fontSize: "0.75rem", padding: "0.15rem 0.45rem" }}
+              onClick={() => onSaveSearch(query.trim())}
+            >
+              {t("search.saveSearch")}
+            </button>
+          ) : null}
+        </div>
         <div className="palette-list">
           {hits.map((hit, i) => (
             <button

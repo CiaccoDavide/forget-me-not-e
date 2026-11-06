@@ -20,6 +20,9 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Appearance presets (midnight / forest / chalk / high contrast), UI + editor font pickers, accent override
 - Settings tabs + search for settings sections
 - CodeMirror syntax colors follow the active palette
+- Saved searches and named perspectives (sidebar layouts) in vault settings
+- Insight activity heatmap + streak from Daily notes and focus sessions
+- Related notes (wiki / backlink / shared-tag proximity) beside Backlinks
 
 ### Changed
 

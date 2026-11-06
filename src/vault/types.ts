@@ -28,6 +28,22 @@ export type NoteTemplateEntry = {
   body: string;
 };
 
+export type SavedSearch = {
+  id: string;
+  name: string;
+  query: string;
+};
+
+export type Perspective = {
+  id: string;
+  name: string;
+  filter: string;
+  tagFilter?: string | null;
+  categoryFilter?: string | null;
+  selectedFolderPath?: string | null;
+  expandedFolders: string[];
+};
+
 export type VaultSettings = {
   lastNote?: string | null;
   /** Default false — schedule GitHub sync after debounced note saves. */
@@ -56,6 +72,12 @@ export type VaultSettings = {
   gitUserEmail?: string | null;
   /** Pinned note paths (vault-relative). */
   pinnedNotes?: string[] | null;
+  /** Named ⌘⇧F query presets. */
+  savedSearches?: SavedSearch[] | null;
+  /** Named sidebar layouts (filters + folders). */
+  perspectives?: Perspective[] | null;
+  /** Last applied perspective id. */
+  activePerspectiveId?: string | null;
 };
 
 export type NoteHistoryEntry = {

@@ -121,6 +121,8 @@ import {
   normalizeFontSize,
   normalizeNoteTemplates,
   type NoteTemplateEntry,
+  type Perspective,
+  type SavedSearch,
   normalizeNoteSort,
   normalizeSaveDebounceMs,
   normalizeTabWidth,
@@ -201,6 +203,12 @@ export function Workspace({
   const [defaultNoteTemplateId, setDefaultNoteTemplateId] =
     useState("default");
   const [pinnedNotes, setPinnedNotes] = useState<string[]>([]);
+  const [savedSearches, setSavedSearches] = useState<SavedSearch[]>([]);
+  const [perspectives, setPerspectives] = useState<Perspective[]>([]);
+  const [activePerspectiveId, setActivePerspectiveId] = useState<string | null>(
+    null,
+  );
+  const [lastSearchQuery, setLastSearchQuery] = useState("");
   const [gitUserName, setGitUserName] = useState("");
   const [gitUserEmail, setGitUserEmail] = useState("");
   const [noteSort, setNoteSort] = useState<NoteSort>("modified");
@@ -388,6 +396,95 @@ export function Workspace({
     await writeSettings({ ...settings, pinnedNotes: next });
   }, []);
 
+  const persistSavedSearches = useCallback(async (next: SavedSearch[]) => {
+    setSavedSearches(next);
+    const settings = await readSettings();
+    await writeSettings({ ...settings, savedSearches: next });
+  }, []);
+
+  const persistPerspectives = useCallback(
+    async (next: Perspective[], activeId: string | null) => {
+      setPerspectives(next);
+      setActivePerspectiveId(activeId);
+      const settings = await readSettings();
+      await writeSettings({
+        ...settings,
+        perspectives: next,
+        activePerspectiveId: activeId,
+      });
+    },
+    [],
+  );
+
+  const openSavedSearch = useCallback((query: string) => {
+    setSearchInitialQuery(query);
+    setLastSearchQuery(query);
+    setSearchOpen(true);
+  }, []);
+
+  const saveSearchPreset = useCallback(
+    async (query: string) => {
+      const name = await prompt(t("search.saveSearchName"), query.slice(0, 40));
+      if (!name?.trim()) return;
+      const entry: SavedSearch = {
+        id: `search-${Date.now()}`,
+        name: name.trim(),
+        query: query.trim(),
+      };
+      await persistSavedSearches([...savedSearches, entry]);
+      setOkMsg(t("search.searchSaved"));
+      window.setTimeout(() => setOkMsg(null), 2200);
+    },
+    [persistSavedSearches, prompt, savedSearches, t],
+  );
+
+  const applyPerspective = useCallback(
+    async (p: Perspective) => {
+      setFilter(p.filter ?? "");
+      setTagFilter(p.tagFilter ?? null);
+      setCategoryFilter(p.categoryFilter ?? null);
+      const folder = p.selectedFolderPath ?? null;
+      if (folder && !folders.includes(folder)) {
+        setSelectedFolderPath(null);
+      } else {
+        setSelectedFolderPath(folder);
+      }
+      const expanded = (p.expandedFolders ?? []).filter(
+        (f) => folders.includes(f) || f === folder,
+      );
+      setExpandedFolders(new Set(expanded));
+      await persistPerspectives(perspectives, p.id);
+    },
+    [folders, persistPerspectives, perspectives],
+  );
+
+  const saveCurrentPerspective = useCallback(async () => {
+    const name = await prompt(t("org.perspectiveName"), t("org.newPerspective"));
+    if (!name?.trim()) return;
+    const entry: Perspective = {
+      id: `persp-${Date.now()}`,
+      name: name.trim(),
+      filter,
+      tagFilter,
+      categoryFilter,
+      selectedFolderPath,
+      expandedFolders: [...expandedFolders],
+    };
+    await persistPerspectives([...perspectives, entry], entry.id);
+    setOkMsg(t("org.perspectiveSaved"));
+    window.setTimeout(() => setOkMsg(null), 2200);
+  }, [
+    categoryFilter,
+    expandedFolders,
+    filter,
+    persistPerspectives,
+    perspectives,
+    prompt,
+    selectedFolderPath,
+    t,
+    tagFilter,
+  ]);
+
   const handleGitIdentityChange = useCallback(
     async (name: string, email: string) => {
       const nextName = name.trim();
@@ -483,6 +580,19 @@ export function Workspace({
               (p): p is string => typeof p === "string" && p.trim().length > 0,
             ),
           );
+          setSavedSearches(
+            (settings.savedSearches ?? []).filter(
+              (s): s is SavedSearch =>
+                Boolean(s?.id && s?.name?.trim() && typeof s.query === "string"),
+            ),
+          );
+          setPerspectives(
+            (settings.perspectives ?? []).filter(
+              (p): p is Perspective =>
+                Boolean(p?.id && p?.name?.trim() && Array.isArray(p.expandedFolders)),
+            ),
+          );
+          setActivePerspectiveId(settings.activePerspectiveId ?? null);
           setGitUserName(settings.gitUserName?.trim() ?? "");
           setGitUserEmail(settings.gitUserEmail?.trim() ?? "");
         }
@@ -1594,6 +1704,109 @@ export function Workspace({
         </div>
 
         <div className="note-list">
+          <div className="sidebar-presets">
+            <div className="pinned-notes-title">
+              {t("search.savedSearches")}
+              <button
+                type="button"
+                className="btn btn-ghost sidebar-preset-add"
+                title={t("search.addSavedSearch")}
+                aria-label={t("search.addSavedSearch")}
+                onClick={() => {
+                  void (async () => {
+                    const q =
+                      lastSearchQuery.trim() ||
+                      (await prompt(t("search.saveSearchQuery"), "")) ||
+                      "";
+                    if (!q.trim()) return;
+                    await saveSearchPreset(q.trim());
+                  })();
+                }}
+              >
+                +
+              </button>
+            </div>
+            {savedSearches.length === 0 ? (
+              <p className="muted sidebar-preset-empty">
+                {t("search.savedSearchesEmpty")}
+              </p>
+            ) : (
+              savedSearches.map((s) => (
+                <div key={s.id} className="pinned-note-row">
+                  <button
+                    type="button"
+                    className="pinned-note-btn"
+                    title={s.query}
+                    onClick={() => openSavedSearch(s.query)}
+                  >
+                    <span>{s.name}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost pinned-unpin-btn"
+                    title={t("common.delete")}
+                    aria-label={t("common.delete")}
+                    onClick={() =>
+                      void persistSavedSearches(
+                        savedSearches.filter((x) => x.id !== s.id),
+                      )
+                    }
+                  >
+                    ×
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="sidebar-presets">
+            <div className="pinned-notes-title">
+              {t("org.perspectives")}
+              <button
+                type="button"
+                className="btn btn-ghost sidebar-preset-add"
+                title={t("org.savePerspective")}
+                aria-label={t("org.savePerspective")}
+                onClick={() => void saveCurrentPerspective()}
+              >
+                +
+              </button>
+            </div>
+            {perspectives.length === 0 ? (
+              <p className="muted sidebar-preset-empty">
+                {t("org.perspectivesEmpty")}
+              </p>
+            ) : (
+              perspectives.map((p) => (
+                <div key={p.id} className="pinned-note-row">
+                  <button
+                    type="button"
+                    className={`pinned-note-btn${activePerspectiveId === p.id ? " active" : ""}`}
+                    onClick={() => void applyPerspective(p)}
+                  >
+                    <span>{p.name}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost pinned-unpin-btn"
+                    title={t("common.delete")}
+                    aria-label={t("common.delete")}
+                    onClick={() =>
+                      void persistPerspectives(
+                        perspectives.filter((x) => x.id !== p.id),
+                        activePerspectiveId === p.id
+                          ? null
+                          : activePerspectiveId,
+                      )
+                    }
+                  >
+                    ×
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+
           {pinnedNotes.length > 0 && (
             <div className="pinned-notes">
               <div className="pinned-notes-title">{t("notes.pinned")}</div>
@@ -1742,11 +1955,15 @@ export function Workspace({
       {mainMode === "insight" ? (
         <InsightView
           index={index}
+          notes={notes}
           tasks={allTasks}
           activePath={activePath}
           onOpenNote={async (path) => {
             await persist();
             await openNote(path);
+          }}
+          onOpenDaily={(key) => {
+            void openOrCreateDailyNote(key);
           }}
           onFilterTag={setTagFilter}
           onFilterCategory={setCategoryFilter}
@@ -1987,6 +2204,8 @@ export function Workspace({
           tasks={allTasks}
           events={allEvents}
           initialQuery={searchInitialQuery}
+          onQueryChange={setLastSearchQuery}
+          onSaveSearch={(q) => void saveSearchPreset(q)}
           onClose={() => {
             setSearchOpen(false);
             setSearchInitialQuery("");
