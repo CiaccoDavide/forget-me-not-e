@@ -52,6 +52,7 @@ pub fn run() {
             needle::needle_transcribe,
             needle::needle_complete,
             assist::assist_status,
+            assist::assist_catalog,
             assist::ensure_assist_cactus,
             assist::ensure_assist_llama,
             assist::assist_set_prefs,

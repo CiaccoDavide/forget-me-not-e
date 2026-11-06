@@ -9,12 +9,14 @@ import {
   onWhisperModelProgress,
 } from "../dictation/api";
 import {
+  assistCatalog,
   assistSetPrefs,
   assistStatus,
   ensureAssistCactus,
   ensureAssistLlama,
   onAssistModelProgress,
   onAssistRuntimeProgress,
+  type AssistCatalogEntry,
   type AssistStatus,
 } from "../assist";
 import {
@@ -166,6 +168,9 @@ export function SettingsPanel({
   const [needleBusy, setNeedleBusy] = useState(false);
   const [needleProgress, setNeedleProgress] = useState<string | null>(null);
   const [assist, setAssist] = useState<AssistStatus | null>(null);
+  const [assistCatalogEntries, setAssistCatalogEntries] = useState<
+    AssistCatalogEntry[]
+  >([]);
   const [assistBusy, setAssistBusy] = useState(false);
   const [assistProgress, setAssistProgress] = useState<string | null>(null);
   const [assistAdvancedOpen, setAssistAdvancedOpen] = useState(false);
@@ -245,6 +250,9 @@ export function SettingsPanel({
         if (s.llamaEnabled) setAssistAdvancedOpen(true);
       })
       .catch(() => setAssist(null));
+    void assistCatalog()
+      .then(setAssistCatalogEntries)
+      .catch(() => setAssistCatalogEntries([]));
     let stop1: (() => void) | undefined;
     let stop2: (() => void) | undefined;
     void onAssistRuntimeProgress((msg) => setAssistProgress(msg)).then(
@@ -866,6 +874,56 @@ export function SettingsPanel({
                 .pop(),
             })}
           </p>
+          <label className="meta-field" style={{ display: "block", marginTop: "0.55rem" }}>
+            <span className="meta-label">{t("assist.catalogCactus")}</span>
+            <select
+              className="field"
+              value={assist?.cactusModelId ?? "LiquidAI/LFM2-VL-450M"}
+              disabled={assistBusy}
+              onChange={(e) => {
+                const modelId = e.target.value;
+                setAssistBusy(true);
+                setAssistProgress(null);
+                setError(null);
+                void (async () => {
+                  try {
+                    let s = await assistSetPrefs({
+                      modelId,
+                      backend: "cactus",
+                    });
+                    setAssist(s);
+                    if (!s.cactusReady) {
+                      s = await ensureAssistCactus();
+                      setAssist(s);
+                    }
+                    setOkMsg(
+                      s.cactusReady
+                        ? t("assist.cactusReady")
+                        : t("assist.cactusMissing"),
+                    );
+                  } catch (err) {
+                    setError(
+                      err instanceof Error ? err.message : String(err),
+                    );
+                  } finally {
+                    setAssistBusy(false);
+                    setAssistProgress(null);
+                  }
+                })();
+              }}
+            >
+              {assistCatalogEntries
+                .filter((e) => e.backend === "cactus")
+                .map((e) => (
+                  <option key={e.id} value={e.id} title={e.description}>
+                    {e.label}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <p className="sync-help muted" style={{ marginTop: "0.35rem" }}>
+            {t("assist.catalogHelp")}
+          </p>
           <div className="sync-row" style={{ flexWrap: "wrap", gap: "0.4rem" }}>
             <button
               type="button"
@@ -981,6 +1039,66 @@ export function SettingsPanel({
                       </button>
                     ))}
                   </div>
+                  <label
+                    className="meta-field"
+                    style={{ display: "block", marginTop: "0.55rem" }}
+                  >
+                    <span className="meta-label">{t("assist.catalogLlama")}</span>
+                    <select
+                      className="field"
+                      value={
+                        assist.llamaModel ??
+                        "smollm2-360m-instruct-q4_k_m.gguf"
+                      }
+                      disabled={assistBusy}
+                      onChange={(e) => {
+                        const llamaModel = e.target.value;
+                        setAssistBusy(true);
+                        setAssistProgress(null);
+                        setError(null);
+                        void (async () => {
+                          try {
+                            let s = await assistSetPrefs({
+                              llamaModel,
+                              backend: "llama",
+                              llamaEnabled: true,
+                            });
+                            setAssist(s);
+                            if (!s.llamaReady) {
+                              s = await ensureAssistLlama();
+                              setAssist(s);
+                            }
+                            setOkMsg(
+                              s.llamaReady
+                                ? t("assist.llamaReady")
+                                : t("assist.llamaMissing"),
+                            );
+                          } catch (err) {
+                            setError(
+                              err instanceof Error
+                                ? err.message
+                                : String(err),
+                            );
+                          } finally {
+                            setAssistBusy(false);
+                            setAssistProgress(null);
+                          }
+                        })();
+                      }}
+                    >
+                      {assistCatalogEntries
+                        .filter((e) => e.backend === "llama")
+                        .map((e) => (
+                          <option
+                            key={e.id}
+                            value={e.id}
+                            title={e.description}
+                          >
+                            {e.label}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
                   <p className="sync-help muted" style={{ marginTop: "0.4rem" }}>
                     {assist.llamaReady
                       ? t("assist.llamaReady")

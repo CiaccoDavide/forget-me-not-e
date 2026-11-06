@@ -125,7 +125,7 @@ OS-first; never require cloud STT.
 - [x] **Hold-to-talk** — ⌘L note dictation (release inserts); ⌘⇧L Needle command (release runs / confirms via confidence gate)
 - [x] **Local Assist chat** — side rail (⌘⇧A); cactus-engine tiny model (LFM2-VL 450M) by default; optional Advanced llama.cpp/GGUF; Use web injects search snippets; copyable replies; Assist → Summarize / Grammar with Copy / Insert below / Replace
 - [x] **Assist streaming tokens** — live token UI instead of wait-for-complete
-- [ ] **Assist model catalog** — pick among more cactus / GGUF tiny models in Settings (phone-scale first)
+- [x] **Assist model catalog** — pick among more cactus / GGUF tiny models in Settings (phone-scale first)
 - [ ] **Assist vault RAG (local)** — retrieve relevant note chunks into the prompt (on-device embeddings)
 - [ ] **Assist conversation persistence** — optional save threads under `.forgetmenote/assist/`
 - [ ] **More Whisper languages / model sizes** — tiny / small / larger ggml; broader STT locale set

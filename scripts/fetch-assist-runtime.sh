@@ -35,11 +35,19 @@ echo "Downloading $MODEL_ID (cq4)…"
   "$CACTUS" download "$MODEL_ID" --bits 4
 )
 
-CACHE="$HOME/.cache/cactus/weights/${SLUG}-cq4"
-DEST="$ASSIST/weights/${SLUG}-cq4"
-if [[ -d "$CACHE" ]]; then
+# cactus may write {slug}-cq4 or {slug}-cq depending on the bundle.
+CACHE=""
+DEST_NAME=""
+for suffix in cq4 cq; do
+  if [[ -d "$HOME/.cache/cactus/weights/${SLUG}-${suffix}" ]]; then
+    CACHE="$HOME/.cache/cactus/weights/${SLUG}-${suffix}"
+    DEST_NAME="${SLUG}-${suffix}"
+    break
+  fi
+done
+if [[ -n "$CACHE" ]]; then
+  DEST="$ASSIST/weights/$DEST_NAME"
   mkdir -p "$DEST"
-  # Prefer rsync if present; else cp -R
   if command -v rsync >/dev/null 2>&1; then
     rsync -a --delete "$CACHE/" "$DEST/"
   else

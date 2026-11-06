@@ -11,10 +11,95 @@ use tauri::{Emitter, Manager};
 
 pub const DEFAULT_CACTUS_MODEL: &str = "LiquidAI/LFM2-VL-450M";
 pub const DEFAULT_LLAMA_MODEL: &str = "smollm2-360m-instruct-q4_k_m.gguf";
-const LLAMA_GGUF_URL: &str =
-    "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF/resolve/main/smollm2-360m-instruct-q4_k_m.gguf";
-const LLAMA_GGUF_MIN: u64 = 200_000_000;
-const LLAMA_GGUF_MAX: u64 = 400_000_000;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AssistCatalogEntry {
+    pub id: String,
+    pub backend: String,
+    pub label: String,
+    pub description: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_bytes: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_bytes: Option<u64>,
+}
+
+fn assist_catalog_entries() -> Vec<AssistCatalogEntry> {
+    vec![
+        AssistCatalogEntry {
+            id: DEFAULT_CACTUS_MODEL.into(),
+            backend: "cactus".into(),
+            label: "LFM2-VL 450M".into(),
+            description: "Default tiny cactus chat model (phone-scale)".into(),
+            url: None,
+            min_bytes: None,
+            max_bytes: None,
+        },
+        AssistCatalogEntry {
+            id: "Qwen/Qwen3-0.6B".into(),
+            backend: "cactus".into(),
+            label: "Qwen3 0.6B".into(),
+            description: "Compact cactus cq chat model".into(),
+            url: None,
+            min_bytes: None,
+            max_bytes: None,
+        },
+        AssistCatalogEntry {
+            id: DEFAULT_LLAMA_MODEL.into(),
+            backend: "llama".into(),
+            label: "SmolLM2 360M Instruct".into(),
+            description: "Default llama.cpp GGUF (Q4_K_M)".into(),
+            url: Some(
+                "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF/resolve/main/smollm2-360m-instruct-q4_k_m.gguf"
+                    .into(),
+            ),
+            min_bytes: Some(100_000_000),
+            max_bytes: Some(800_000_000),
+        },
+        AssistCatalogEntry {
+            id: "smollm2-135m-instruct-q4_k_m.gguf".into(),
+            backend: "llama".into(),
+            label: "SmolLM2 135M Instruct".into(),
+            description: "Smaller llama.cpp GGUF for lighter devices".into(),
+            url: Some(
+                "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct-GGUF/resolve/main/smollm2-135m-instruct-q4_k_m.gguf"
+                    .into(),
+            ),
+            min_bytes: Some(40_000_000),
+            max_bytes: Some(250_000_000),
+        },
+    ]
+}
+
+fn catalog_entry(id: &str) -> Option<AssistCatalogEntry> {
+    assist_catalog_entries()
+        .into_iter()
+        .find(|e| e.id.eq_ignore_ascii_case(id.trim()))
+}
+
+fn llama_catalog_entry(filename: &str) -> AssistCatalogEntry {
+    catalog_entry(filename).unwrap_or_else(|| AssistCatalogEntry {
+        id: DEFAULT_LLAMA_MODEL.into(),
+        backend: "llama".into(),
+        label: "SmolLM2 360M Instruct".into(),
+        description: String::new(),
+        url: Some(
+            "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF/resolve/main/smollm2-360m-instruct-q4_k_m.gguf"
+                .into(),
+        ),
+        min_bytes: Some(100_000_000),
+        max_bytes: Some(800_000_000),
+    })
+}
+
+fn gguf_size_ok(path: &Path, entry: &AssistCatalogEntry) -> bool {
+    let min = entry.min_bytes.unwrap_or(40_000_000) / 2;
+    let max = entry.max_bytes.unwrap_or(800_000_000).saturating_mul(2);
+    file_ok(path, min, max)
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -24,7 +109,12 @@ pub struct AssistStatus {
     pub cactus_ready: bool,
     pub llama_ready: bool,
     pub llama_enabled: bool,
+    /// Active backend model id (cactus HF id or GGUF filename).
     pub model_id: String,
+    /// Selected cactus HF model id (independent of active backend).
+    pub cactus_model_id: String,
+    /// Selected llama GGUF filename.
+    pub llama_model: String,
     pub cactus_bundle: Option<String>,
     pub llama_model_path: Option<String>,
     pub llama_sidecar_present: bool,
@@ -86,26 +176,46 @@ fn cli_script(runtime: &Path) -> PathBuf {
     runtime.join("assist_cli.py")
 }
 
-fn cactus_bundle_path(model_id: &str) -> Result<PathBuf, String> {
-    let slug = model_id
+fn cactus_slug(model_id: &str) -> String {
+    model_id
         .rsplit('/')
         .next()
         .unwrap_or(model_id)
-        .to_ascii_lowercase();
-    let local = assist_dir()?.join("weights").join(format!("{slug}-cq4"));
-    if bundle_ok(&local) {
-        return Ok(local);
-    }
+        .to_ascii_lowercase()
+        .replace(' ', "-")
+}
+
+fn cactus_bundle_candidates(model_id: &str) -> Result<Vec<PathBuf>, String> {
+    let slug = cactus_slug(model_id);
+    let weights = assist_dir()?.join("weights");
     let home = std::env::var_os("HOME")
         .or_else(|| std::env::var_os("USERPROFILE"))
         .map(PathBuf::from)
         .ok_or_else(|| "Cannot resolve home directory".to_string())?;
-    let cache = home
-        .join(".cache")
-        .join("cactus")
+    let cache = home.join(".cache").join("cactus").join("weights");
+    let suffixes = ["-cq4", "-cq", ""];
+    let mut out = Vec::new();
+    for suffix in suffixes {
+        let name = if suffix.is_empty() {
+            slug.clone()
+        } else {
+            format!("{slug}{suffix}")
+        };
+        out.push(weights.join(&name));
+        out.push(cache.join(&name));
+    }
+    Ok(out)
+}
+
+fn cactus_bundle_path(model_id: &str) -> Result<PathBuf, String> {
+    let candidates = cactus_bundle_candidates(model_id)?;
+    if let Some(found) = candidates.iter().find(|p| bundle_ok(p)) {
+        return Ok(found.clone());
+    }
+    // Prefer local cq4 path for downloads that have not landed yet.
+    Ok(assist_dir()?
         .join("weights")
-        .join(format!("{slug}-cq4"));
-    Ok(if bundle_ok(&cache) { cache } else { local })
+        .join(format!("{}-cq4", cactus_slug(model_id))))
 }
 
 fn bundle_ok(path: &Path) -> bool {
@@ -218,13 +328,7 @@ fn find_llama_sidecar(app: &tauri::AppHandle) -> Option<PathBuf> {
 }
 
 fn llama_model_path() -> Result<PathBuf, String> {
-    let cfg = load_config().unwrap_or_default();
-    let name = cfg
-        .assist_llama_model
-        .as_deref()
-        .filter(|s| !s.trim().is_empty())
-        .unwrap_or(DEFAULT_LLAMA_MODEL);
-    Ok(llm_models_dir()?.join(name))
+    Ok(llm_models_dir()?.join(llama_model_filename()))
 }
 
 fn assist_backend() -> String {
@@ -236,17 +340,26 @@ fn assist_backend() -> String {
     }
 }
 
+fn cactus_model_id() -> String {
+    load_config()
+        .ok()
+        .and_then(|c| c.assist_model_id)
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| DEFAULT_CACTUS_MODEL.into())
+}
+
+fn llama_model_filename() -> String {
+    load_config()
+        .ok()
+        .and_then(|c| c.assist_llama_model)
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| DEFAULT_LLAMA_MODEL.into())
+}
+
 fn assist_model_id() -> String {
-    let cfg = load_config().unwrap_or_default();
     match assist_backend().as_str() {
-        "llama" => cfg
-            .assist_llama_model
-            .clone()
-            .unwrap_or_else(|| DEFAULT_LLAMA_MODEL.into()),
-        _ => cfg
-            .assist_model_id
-            .clone()
-            .unwrap_or_else(|| DEFAULT_CACTUS_MODEL.into()),
+        "llama" => llama_model_filename(),
+        _ => cactus_model_id(),
     }
 }
 
@@ -527,7 +640,7 @@ fn complete_cactus(
     max_tokens: u32,
 ) -> Result<AssistCompleteResult, String> {
     let runtime = assist_dir()?;
-    let model_id = assist_model_id();
+    let model_id = cactus_model_id();
     let req = json!({
         "op": "chat",
         "stream": true,
@@ -587,7 +700,8 @@ fn complete_llama(
     let bin = find_llama_sidecar(app)
         .ok_or_else(|| "llama-cli missing — enable Advanced Assist and download llama.cpp".to_string())?;
     let model = llama_model_path()?;
-    if !file_ok(&model, LLAMA_GGUF_MIN / 2, LLAMA_GGUF_MAX * 2) {
+    let llama_entry = llama_catalog_entry(&llama_model_filename());
+    if !gguf_size_ok(&model, &llama_entry) {
         return Err(format!(
             "GGUF model missing at {} — download from Settings → Assist → Advanced",
             model.display()
@@ -667,15 +781,22 @@ fn complete_llama(
 }
 
 #[tauri::command]
+pub fn assist_catalog() -> Result<Vec<AssistCatalogEntry>, String> {
+    Ok(assist_catalog_entries())
+}
+
+#[tauri::command]
 pub fn assist_status(app: tauri::AppHandle) -> Result<AssistStatus, String> {
     let runtime = assist_dir()?;
-    let model_id = assist_model_id();
+    let cactus_id = cactus_model_id();
     let backend = assist_backend();
-    let bundle = cactus_bundle_path(DEFAULT_CACTUS_MODEL)?;
+    let model_id = assist_model_id();
+    let bundle = cactus_bundle_path(&cactus_id)?;
     let cactus_ready = python_bin(&runtime).exists() && bundle_ok(&bundle);
     let llama_path = llama_model_path()?;
+    let llama_entry = llama_catalog_entry(&llama_model_filename());
     let llama_sidecar = find_llama_sidecar(&app).is_some();
-    let llama_model_ok = file_ok(&llama_path, LLAMA_GGUF_MIN / 2, LLAMA_GGUF_MAX * 2);
+    let llama_model_ok = gguf_size_ok(&llama_path, &llama_entry);
     let llama_ready = llama_enabled() && llama_sidecar && llama_model_ok;
     let ready = match backend.as_str() {
         "llama" => llama_ready,
@@ -688,6 +809,8 @@ pub fn assist_status(app: tauri::AppHandle) -> Result<AssistStatus, String> {
         llama_ready,
         llama_enabled: llama_enabled(),
         model_id,
+        cactus_model_id: cactus_id,
+        llama_model: llama_model_filename(),
         cactus_bundle: if bundle_ok(&bundle) {
             Some(bundle.to_string_lossy().to_string())
         } else {
@@ -706,6 +829,7 @@ pub fn assist_status(app: tauri::AppHandle) -> Result<AssistStatus, String> {
 
 #[tauri::command]
 pub fn ensure_assist_cactus(app: tauri::AppHandle) -> Result<AssistStatus, String> {
+    let model_id = cactus_model_id();
     let status = assist_status(app.clone())?;
     if status.cactus_ready {
         return Ok(status);
@@ -713,7 +837,7 @@ pub fn ensure_assist_cactus(app: tauri::AppHandle) -> Result<AssistStatus, Strin
     let runtime = assist_dir()?;
     let _ = app.emit(
         "assist-runtime-progress",
-        "Installing Assist cactus-engine runtime…",
+        format!("Installing Assist model {model_id}…"),
     );
     if let Some(script) = find_fetch_assist_script() {
         let output = Command::new("bash")
@@ -721,7 +845,7 @@ pub fn ensure_assist_cactus(app: tauri::AppHandle) -> Result<AssistStatus, Strin
             .env("CACTUS_TELEMETRY", "0")
             .env("DO_NOT_TRACK", "1")
             .env("FORGETMENOTE_ASSIST_DIR", &runtime)
-            .env("ASSIST_MODEL_ID", DEFAULT_CACTUS_MODEL)
+            .env("ASSIST_MODEL_ID", &model_id)
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .output()
@@ -739,10 +863,8 @@ pub fn ensure_assist_cactus(app: tauri::AppHandle) -> Result<AssistStatus, Strin
         return Err("fetch-assist-runtime.sh missing from bundle".into());
     }
     let mut cfg = load_config().unwrap_or_default();
-    if cfg.assist_model_id.is_none() {
-        cfg.assist_model_id = Some(DEFAULT_CACTUS_MODEL.into());
-        let _ = save_config(&cfg);
-    }
+    cfg.assist_model_id = Some(model_id);
+    let _ = save_config(&cfg);
     assist_status(app)
 }
 
@@ -773,15 +895,21 @@ pub fn ensure_assist_llama(app: tauri::AppHandle) -> Result<AssistStatus, String
             return Err("fetch-llama-sidecar.sh missing — run it from the repo".into());
         }
     }
+    let filename = llama_model_filename();
+    let entry = llama_catalog_entry(&filename);
+    let url = entry
+        .url
+        .clone()
+        .ok_or_else(|| format!("No download URL for GGUF {filename}"))?;
     let model = llama_model_path()?;
-    if !file_ok(&model, LLAMA_GGUF_MIN / 2, LLAMA_GGUF_MAX * 2) {
-        download_file(LLAMA_GGUF_URL, &model, &app, DEFAULT_LLAMA_MODEL)?;
-        if !file_ok(&model, LLAMA_GGUF_MIN / 2, LLAMA_GGUF_MAX * 2) {
+    if !gguf_size_ok(&model, &entry) {
+        download_file(&url, &model, &app, &filename)?;
+        if !gguf_size_ok(&model, &entry) {
             return Err("Downloaded GGUF failed size check".into());
         }
     }
     let mut cfg = load_config().unwrap_or_default();
-    cfg.assist_llama_model = Some(DEFAULT_LLAMA_MODEL.into());
+    cfg.assist_llama_model = Some(filename);
     let _ = save_config(&cfg);
     assist_status(app)
 }
@@ -805,7 +933,13 @@ pub fn assist_set_prefs(
     if let Some(m) = model_id {
         let m = m.trim().to_string();
         if !m.is_empty() {
-            cfg.assist_model_id = Some(m);
+            if catalog_entry(&m).is_some_and(|e| e.backend == "cactus")
+                || m.contains('/')
+            {
+                cfg.assist_model_id = Some(m);
+            } else {
+                return Err(format!("Unknown cactus model id: {m}"));
+            }
         }
     }
     if let Some(w) = web_enabled {
@@ -820,7 +954,11 @@ pub fn assist_set_prefs(
     if let Some(lm) = llama_model {
         let lm = lm.trim().to_string();
         if !lm.is_empty() {
-            cfg.assist_llama_model = Some(lm);
+            if catalog_entry(&lm).is_some_and(|e| e.backend == "llama") {
+                cfg.assist_llama_model = Some(lm);
+            } else {
+                return Err(format!("Unknown llama GGUF: {lm}"));
+            }
         }
     }
     save_config(&cfg)?;

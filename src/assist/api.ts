@@ -10,11 +10,23 @@ export type AssistStatus = {
   llamaReady: boolean;
   llamaEnabled: boolean;
   modelId: string;
+  cactusModelId: string;
+  llamaModel: string;
   cactusBundle: string | null;
   llamaModelPath: string | null;
   llamaSidecarPresent: boolean;
   webEnabled: boolean;
   assistDir: string;
+};
+
+export type AssistCatalogEntry = {
+  id: string;
+  backend: AssistBackend | string;
+  label: string;
+  description: string;
+  url?: string | null;
+  minBytes?: number | null;
+  maxBytes?: number | null;
 };
 
 export type AssistChatMessage = {
@@ -31,6 +43,10 @@ export type AssistCompleteResult = {
 
 export function assistStatus(): Promise<AssistStatus> {
   return invoke<AssistStatus>("assist_status");
+}
+
+export function assistCatalog(): Promise<AssistCatalogEntry[]> {
+  return invoke<AssistCatalogEntry[]>("assist_catalog");
 }
 
 export function ensureAssistCactus(): Promise<AssistStatus> {

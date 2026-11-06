@@ -40,26 +40,33 @@ def _weights_dir() -> Path:
     return _assist_dir() / "weights"
 
 
+def _bundle_ok(path: Path) -> bool:
+    return (path / "config.txt").is_file() or (path / "components").is_dir()
+
+
 def _bundle_path(model_id: str | None = None) -> Path:
     mid = (model_id or DEFAULT_MODEL_ID).strip()
-    # Stable local folder name
+    # Stable local folder name; cactus may write -cq4 or -cq
     slug = mid.split("/")[-1].lower().replace(" ", "-")
-    local = _weights_dir() / f"{slug}-cq4"
-    if (local / "config.txt").is_file() or (local / "components").is_dir():
-        return local
-    # cactus-engine default cache
-    cache = Path.home() / ".cache" / "cactus" / "weights" / f"{slug}-cq4"
-    if (cache / "config.txt").is_file() or (cache / "components").is_dir():
-        return cache
-    return local
+    weights = _weights_dir()
+    cache_root = Path.home() / ".cache" / "cactus" / "weights"
+    preferred = weights / f"{slug}-cq4"
+    for suffix in ("-cq4", "-cq", ""):
+        name = slug if not suffix else f"{slug}{suffix}"
+        for root in (weights, cache_root):
+            candidate = root / name
+            if _bundle_ok(candidate):
+                return candidate
+    return preferred
 
 
 def _ready(model_id: str | None = None) -> dict:
-    bundle = _bundle_path(model_id)
-    present = (bundle / "config.txt").is_file() or (bundle / "components").is_dir()
+    mid = model_id or DEFAULT_MODEL_ID
+    bundle = _bundle_path(mid)
+    present = _bundle_ok(bundle)
     return {
         "ready": present,
-        "modelId": model_id or DEFAULT_MODEL_ID,
+        "modelId": mid,
         "bundlePath": str(bundle) if present else None,
         "assistDir": str(_assist_dir()),
         "defaultModelId": DEFAULT_MODEL_ID,
@@ -109,7 +116,7 @@ def _chat(req: dict):
     model_id = req.get("model_id") or DEFAULT_MODEL_ID
     bundle = _bundle_path(model_id)
     stream = req.get("stream", True) is not False
-    if not ((bundle / "config.txt").is_file() or (bundle / "components").is_dir()):
+    if not _bundle_ok(bundle):
         _err(
             f"Assist model missing at {bundle} — download from Settings → Assist",
             stream=stream,

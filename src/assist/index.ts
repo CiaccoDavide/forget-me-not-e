@@ -1,4 +1,5 @@
 export {
+  assistCatalog,
   assistComplete,
   assistSetPrefs,
   assistStatus,
@@ -12,6 +13,7 @@ export {
 } from "./api";
 export type {
   AssistBackend,
+  AssistCatalogEntry,
   AssistChatMessage,
   AssistCompleteResult,
   AssistStatus,
