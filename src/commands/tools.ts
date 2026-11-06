@@ -180,20 +180,50 @@ export const COMMAND_TOOLS = [
   },
   {
     name: "pause_focus",
-    description: "Pause the primary Focus timer if it is running.",
-    parameters: { type: "object", properties: {}, required: [] as string[] },
+    description:
+      "Pause a Focus timer. Without label, pauses the primary timer; with label, pauses the named timer (case-insensitive).",
+    parameters: {
+      type: "object",
+      properties: {
+        label: {
+          type: "string",
+          description: "Optional timer label to pause (non-primary)",
+        },
+      },
+      required: [] as string[],
+    },
     triggers: [String.raw`\bpause\b.*\b(focus|timer|pomodoro|countdown|stopwatch)\b`],
   },
   {
     name: "resume_focus",
-    description: "Resume the primary Focus timer if it is paused mid-phase.",
-    parameters: { type: "object", properties: {}, required: [] as string[] },
+    description:
+      "Resume a Focus timer. Without label, resumes the primary; with label, resumes the named timer.",
+    parameters: {
+      type: "object",
+      properties: {
+        label: {
+          type: "string",
+          description: "Optional timer label to resume",
+        },
+      },
+      required: [] as string[],
+    },
     triggers: [String.raw`\bresume\b.*\b(focus|timer|pomodoro|countdown|stopwatch)\b`],
   },
   {
     name: "reset_focus",
-    description: "Reset the primary Focus timer to idle (stop and clear).",
-    parameters: { type: "object", properties: {}, required: [] as string[] },
+    description:
+      "Reset a Focus timer to idle. Without label, resets the primary; with label, resets the named timer.",
+    parameters: {
+      type: "object",
+      properties: {
+        label: {
+          type: "string",
+          description: "Optional timer label to reset",
+        },
+      },
+      required: [] as string[],
+    },
     triggers: [
       String.raw`\b(reset|stop|cancel)\b.*\b(focus|timer|pomodoro|countdown|stopwatch)\b`,
     ],
@@ -201,7 +231,7 @@ export const COMMAND_TOOLS = [
   {
     name: "add_focus_timer",
     description:
-      "Add another timer instance in Focus without replacing the primary. Optional kind and minutes.",
+      "Add another timer instance in Focus without replacing the primary. Optional kind, minutes, and label for later Needle control.",
     parameters: {
       type: "object",
       properties: {
@@ -214,6 +244,10 @@ export const COMMAND_TOOLS = [
           type: "integer",
           minimum: 1,
           maximum: 180,
+        },
+        label: {
+          type: "string",
+          description: "Optional display name so pause/resume/reset can target this timer",
         },
       },
       required: [] as string[],
@@ -386,6 +420,11 @@ export type StartFocusArgs = {
 export type AddFocusTimerArgs = {
   kind?: FocusKindArg;
   minutes?: number;
+  label?: string;
+};
+
+export type FocusLabelArgs = {
+  label?: string;
 };
 
 export type AddCalendarEventArgs = {
@@ -426,9 +465,9 @@ export type CommandHandlers = {
   openLibrary: () => void;
   openSync: () => void;
   startFocus: (args?: StartFocusArgs) => void;
-  pauseFocus: () => void;
-  resumeFocus: () => void;
-  resetFocus: () => void;
+  pauseFocus: (args?: FocusLabelArgs) => void;
+  resumeFocus: (args?: FocusLabelArgs) => void;
+  resetFocus: (args?: FocusLabelArgs) => void;
   addFocusTimer: (args?: AddFocusTimerArgs) => void;
   addCalendarEvent: (args: AddCalendarEventArgs) => Promise<void> | void;
   updateCalendarEvent: (args: UpdateCalendarEventArgs) => Promise<void> | void;
@@ -549,15 +588,15 @@ export async function executeCommandCalls(
         done.push("start_focus");
         break;
       case "pause_focus":
-        handlers.pauseFocus();
+        handlers.pauseFocus({ label: asString(args.label) });
         done.push("pause_focus");
         break;
       case "resume_focus":
-        handlers.resumeFocus();
+        handlers.resumeFocus({ label: asString(args.label) });
         done.push("resume_focus");
         break;
       case "reset_focus":
-        handlers.resetFocus();
+        handlers.resetFocus({ label: asString(args.label) });
         done.push("reset_focus");
         break;
       case "add_focus_timer":
@@ -565,6 +604,7 @@ export async function executeCommandCalls(
           kind: asFocusKind(args.kind),
           minutes:
             args.minutes != null ? asMinutes(args.minutes, 25) : undefined,
+          label: asString(args.label),
         });
         done.push("add_focus_timer");
         break;

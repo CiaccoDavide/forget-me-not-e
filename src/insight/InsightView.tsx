@@ -8,6 +8,7 @@ import { ActivityHeatmap } from "./ActivityHeatmap";
 import { InsightCharts } from "./Charts";
 import { NoteGraph } from "./NoteGraph";
 import { TagManager } from "./TagManager";
+import { WeeklyFocusChart } from "./WeeklyFocusChart";
 
 type Props = {
   index: VaultIndex;
@@ -61,6 +62,7 @@ export function InsightView({
 
       <div className="insight-body">
         <ActivityHeatmap notes={notes} onOpenDaily={onOpenDaily} />
+        <WeeklyFocusChart notesCount={notes.length} />
         <InsightCharts
           tags={index.tags}
           categories={index.categories}

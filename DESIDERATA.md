@@ -108,9 +108,9 @@ Local UI + OS notifications / tray; prefs in app config.
 - [x] **Link timers to notes** — “start 25m on this note” / `@focus(25m)` helper that opens Focus panel
 - [x] **Multi-timer Focus** — several named instances (pomodoro / countdown / stopwatch); one primary owns tray + `focus-end` after-Quit
 - [x] **Custom H:M:S + presets** — per-timer durations, ±1m nudges, quick presets; stopwatch laps/splits; pomodoro skip phase / cycle count
-- [ ] **Focus sounds / ambient beds** — optional local audio cues on start/end (muteable)
-- [ ] **Needle control of named non-primary timers** — pause/reset by timer label
-- [ ] **Focus stats in Insight** — weekly focus minutes from `sessions.jsonl`
+- [x] **Focus sounds / ambient beds** — Web Audio start/end chimes + optional ambient; muteable in Settings → Background (quiet hours respected)
+- [x] **Needle control of named non-primary timers** — pause/resume/reset by timer `label`; `add_focus_timer` accepts label
+- [x] **Focus stats in Insight** — weekly focus minutes from `sessions.jsonl` (last 12 ISO weeks)
 
 ## Capture & voice
 
@@ -189,4 +189,4 @@ Still local; remotes only if the user uploads exported bytes.
 
 ## Recommended next epic
 
-**Code signing / notarization** for real distribution. Alternates: density / custom CSS under Appearance leftovers, or Focus leftovers (sounds, Insight stats, Needle multi-timer).
+**Code signing / notarization** for real distribution. Alternates: density / custom CSS under Appearance leftovers, or Platform polish (What’s New / update checker).

@@ -7,9 +7,18 @@ export type FocusControlApi = {
   pausePrimary: () => void;
   resumePrimary: () => void;
   resetPrimary: () => void;
+  /** Pause by label (case-insensitive); empty/missing → primary. */
+  pauseByLabel: (label?: string | null) => void;
+  resumeByLabel: (label?: string | null) => void;
+  resetByLabel: (label?: string | null) => void;
   addTimer: (
     kind: FocusTimerKind,
-    opts?: { targetMs?: number; workMs?: number; breakMs?: number },
+    opts?: {
+      targetMs?: number;
+      workMs?: number;
+      breakMs?: number;
+      label?: string | null;
+    },
   ) => void;
 };
 

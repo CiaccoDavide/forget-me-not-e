@@ -2058,7 +2058,7 @@ export function Workspace({
         />
       ) : mainMode === "focus" ? (
         <FocusPanel
-          key={`${focusLaunch?.action ?? ""}:${focusLaunch?.linkedNotePath ?? ""}:${focusLaunch?.initialMs ?? focusLaunch?.targetMs ?? focusLaunch?.initialMinutes ?? ""}:${focusLaunch?.kind ?? ""}`}
+          key={`${focusLaunch?.action ?? ""}:${focusLaunch?.linkedNotePath ?? ""}:${focusLaunch?.initialMs ?? focusLaunch?.targetMs ?? focusLaunch?.initialMinutes ?? ""}:${focusLaunch?.kind ?? ""}:${focusLaunch?.label ?? ""}`}
           onClose={() => {
             setFocusLaunch(null);
             setMainMode("note");
@@ -2072,6 +2072,7 @@ export function Workspace({
           workMs={focusLaunch?.workMs}
           breakMs={focusLaunch?.breakMs}
           targetMs={focusLaunch?.targetMs}
+          label={focusLaunch?.label}
         />
       ) : mainMode === "sync" ? (
         <SyncPanel
@@ -2393,32 +2394,35 @@ export function Workspace({
                 autoStartCountdown: kind === "countdown",
               });
             },
-            pauseFocus: () => {
+            pauseFocus: (args) => {
+              const label = args?.label?.trim() || null;
               const api = getFocusControl();
               setMainMode("focus");
               if (api) {
-                api.pausePrimary();
+                api.pauseByLabel(label);
                 return;
               }
-              setFocusLaunch({ action: "pause_primary" });
+              setFocusLaunch({ action: "pause_primary", label });
             },
-            resumeFocus: () => {
+            resumeFocus: (args) => {
+              const label = args?.label?.trim() || null;
               const api = getFocusControl();
               setMainMode("focus");
               if (api) {
-                api.resumePrimary();
+                api.resumeByLabel(label);
                 return;
               }
-              setFocusLaunch({ action: "resume_primary" });
+              setFocusLaunch({ action: "resume_primary", label });
             },
-            resetFocus: () => {
+            resetFocus: (args) => {
+              const label = args?.label?.trim() || null;
               const api = getFocusControl();
               setMainMode("focus");
               if (api) {
-                api.resetPrimary();
+                api.resetByLabel(label);
                 return;
               }
-              setFocusLaunch({ action: "reset_primary" });
+              setFocusLaunch({ action: "reset_primary", label });
             },
             addFocusTimer: (args) => {
               const kind = args?.kind ?? "countdown";
@@ -2429,10 +2433,11 @@ export function Workspace({
                       defaultMinutes: 25,
                     })
                   : undefined;
+              const label = args?.label?.trim() || null;
               const api = getFocusControl();
               setMainMode("focus");
               if (api) {
-                api.addTimer(kind, { targetMs: ms, workMs: ms });
+                api.addTimer(kind, { targetMs: ms, workMs: ms, label });
                 return;
               }
               setFocusLaunch({
@@ -2440,6 +2445,7 @@ export function Workspace({
                 kind,
                 targetMs: ms,
                 workMs: ms,
+                label,
               });
             },
             addCalendarEvent: async ({ title, date, time, recurrence }) => {

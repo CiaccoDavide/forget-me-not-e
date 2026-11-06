@@ -302,7 +302,13 @@
     "backupsSaved": "Backup settings saved",
     "backupsNow": "Back up now",
     "backupsBusy": "Backing up…",
-    "backupsDone": "Backup written → {{path}}"
+    "backupsDone": "Backup written → {{path}}",
+    "focusSounds": "Focus start/end chimes",
+    "focusSoundsOn": "Focus chimes enabled",
+    "focusSoundsOff": "Focus chimes muted",
+    "focusAmbient": "Focus ambient bed while a timer runs",
+    "focusAmbientOn": "Focus ambient enabled",
+    "focusAmbientOff": "Focus ambient off"
   },
   "vault": {
     "openFolder": "Abrir pasta do vault",
@@ -552,7 +558,10 @@
   "insight": {
     "title": "Insight",
     "primaryViews": "Vistas principais",
-    "moreViews": "Mais vistas"
+    "moreViews": "Mais vistas",
+    "weeklyFocus": "Weekly focus minutes",
+    "weeklyFocusTotal": "{{count}}m in last 12 weeks",
+    "weeklyFocusEmpty": "No focus sessions logged yet. Enable session log in Settings → Background."
   },
   "weekdays": {
     "sun": "Dom",

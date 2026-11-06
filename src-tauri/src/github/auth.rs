@@ -38,6 +38,10 @@ pub struct AppConfig {
     pub focus_countdown_minutes: Option<u32>,
     /// When true (default), append completed focus blocks to `.forgetmenote/sessions.jsonl`.
     pub focus_session_log: Option<bool>,
+    /// In-app start/end chimes for Focus timers (default true).
+    pub focus_sounds_enabled: Option<bool>,
+    /// Soft ambient bed while a Focus timer runs (default false).
+    pub focus_ambient_enabled: Option<bool>,
     /// On-device Whisper language: en (default), it, es, fr, de, pt, nl, pl, ja, ko, zh, ar, or auto.
     pub stt_language: Option<String>,
     /// Whisper ggml size: "tiny" | "base" (default) | "small".
@@ -192,6 +196,8 @@ pub struct AppConfigView {
     pub focus_break_minutes: u32,
     pub focus_countdown_minutes: u32,
     pub focus_session_log: bool,
+    pub focus_sounds_enabled: bool,
+    pub focus_ambient_enabled: bool,
     pub stt_language: String,
     pub stt_whisper_size: String,
     pub ui_locale: String,
@@ -342,6 +348,8 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
             .unwrap_or(10)
             .clamp(1, 180),
         focus_session_log: config.focus_session_log.unwrap_or(true),
+        focus_sounds_enabled: config.focus_sounds_enabled.unwrap_or(true),
+        focus_ambient_enabled: config.focus_ambient_enabled.unwrap_or(false),
         stt_language: normalize_stt_language(config.stt_language.as_deref()),
         stt_whisper_size: normalize_stt_whisper_size(config.stt_whisper_size.as_deref()),
         ui_locale: normalize_ui_locale(config.ui_locale.as_deref()),
@@ -450,6 +458,13 @@ pub fn set_focus_prefs(
 pub fn set_focus_session_log(enabled: bool) -> Result<(), String> {
     let mut config = load_config()?;
     config.focus_session_log = Some(enabled);
+    save_config(&config)
+}
+
+pub fn set_focus_sound_prefs(sounds_enabled: bool, ambient_enabled: bool) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.focus_sounds_enabled = Some(sounds_enabled);
+    config.focus_ambient_enabled = Some(ambient_enabled);
     save_config(&config)
 }
 

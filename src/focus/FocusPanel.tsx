@@ -36,6 +36,12 @@ import {
   tickTimed,
   withKind,
 } from "./timerEngine";
+import {
+  playFocusEndChime,
+  playFocusStartChime,
+  startFocusAmbient,
+  stopFocusAmbient,
+} from "./focusAudio";
 import { registerFocusControl } from "./focusController";
 import {
   DEFAULT_FOCUS,
@@ -72,6 +78,23 @@ function resolveLaunchAction(opts: FocusLaunch): FocusLaunchAction | null {
   return null;
 }
 
+/** Case-insensitive label match; empty → primary. */
+function resolveTimerId(
+  list: FocusTimer[],
+  label?: string | null,
+): string | null {
+  const q = label?.trim().toLowerCase();
+  if (!q) {
+    return list.find((tm) => tm.isPrimary)?.id ?? list[0]?.id ?? null;
+  }
+  const exact = list.find((tm) => tm.label.trim().toLowerCase() === q);
+  if (exact) return exact.id;
+  const partial = list.find((tm) =>
+    tm.label.trim().toLowerCase().includes(q),
+  );
+  return partial?.id ?? null;
+}
+
 export function FocusPanel({
   onClose,
   initialMinutes,
@@ -83,6 +106,7 @@ export function FocusPanel({
   workMs: launchWorkMs,
   breakMs: launchBreakMs,
   targetMs: launchTargetMs,
+  label: launchLabel = null,
 }: Props) {
   const { t } = useTranslation();
   const defaultsRef = useRef<FocusDefaults>({ ...DEFAULT_FOCUS });
@@ -91,10 +115,22 @@ export function FocusPanel({
   const [status, setStatus] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const sessionLogRef = useRef(true);
+  const soundsEnabledRef = useRef(true);
+  const ambientEnabledRef = useRef(false);
   const timersRef = useRef(timers);
   timersRef.current = timers;
   const autoStartedRef = useRef(false);
   const brand = t("common.brand");
+
+  const maybeStartChime = useCallback(() => {
+    if (!soundsEnabledRef.current || isQuietHours()) return;
+    void playFocusStartChime();
+  }, []);
+
+  const maybeEndChime = useCallback(() => {
+    if (!soundsEnabledRef.current || isQuietHours()) return;
+    void playFocusEndChime();
+  }, []);
 
   const selected =
     timers.find((x) => x.id === selectedId) ?? timers[0] ?? null;
@@ -176,6 +212,8 @@ export function FocusPanel({
       .then((c) => {
         if (cancelled) return;
         sessionLogRef.current = c.focusSessionLog;
+        soundsEnabledRef.current = c.focusSoundsEnabled !== false;
+        ambientEnabledRef.current = c.focusAmbientEnabled === true;
         const defaults: FocusDefaults = {
           workMs: c.focusWorkMinutes * 60_000,
           breakMs: c.focusBreakMinutes * 60_000,
@@ -232,6 +270,7 @@ export function FocusPanel({
 
   const notifyComplete = useCallback(
     async (title: string, body: string) => {
+      maybeEndChime();
       if (isQuietHours()) {
         setStatus(t("notifications.phaseCompleteQuiet"));
         return;
@@ -244,7 +283,7 @@ export function FocusPanel({
       sendNotification({ title, body });
       setStatus(title);
     },
-    [t],
+    [maybeEndChime, t],
   );
 
   const handlePhaseComplete = useCallback(
@@ -362,10 +401,27 @@ export function FocusPanel({
     [updateTimers],
   );
 
+  const mapByLabel = useCallback(
+    (
+      label: string | null | undefined,
+      fn: (tm: FocusTimer) => FocusTimer,
+      syncOs = true,
+    ) => {
+      updateTimers((prev) => {
+        const id = resolveTimerId(prev, label);
+        if (!id) return prev;
+        setSelectedId(id);
+        return prev.map((tm) => (tm.id === id ? fn(tm) : tm));
+      }, syncOs);
+    },
+    [updateTimers],
+  );
+
   const apiStartCountdown = useCallback(
     (ms: number, notePath?: string | null) => {
       const dur = Math.max(1000, ms);
       const now = Date.now();
+      maybeStartChime();
       updateTimers((prev) =>
         prev.map((tm) =>
           tm.isPrimary
@@ -389,13 +445,14 @@ export function FocusPanel({
         ),
       );
     },
-    [updateTimers],
+    [maybeStartChime, updateTimers],
   );
 
   const apiStartPomodoro = useCallback(
     (workMs?: number, breakMs?: number) => {
       const now = Date.now();
       const defaults = defaultsRef.current;
+      maybeStartChime();
       updateTimers((prev) =>
         prev.map((tm) => {
           if (!tm.isPrimary) return tm;
@@ -410,11 +467,12 @@ export function FocusPanel({
         }),
       );
     },
-    [updateTimers],
+    [maybeStartChime, updateTimers],
   );
 
   const apiStartStopwatch = useCallback(() => {
     const now = Date.now();
+    maybeStartChime();
     updateTimers((prev) =>
       prev.map((tm) =>
         tm.isPrimary
@@ -425,33 +483,62 @@ export function FocusPanel({
           : tm,
       ),
     );
-  }, [updateTimers]);
+  }, [maybeStartChime, updateTimers]);
 
   const apiPausePrimary = useCallback(() => {
     mapPrimary((tm) => pauseTimer(tm, Date.now()));
   }, [mapPrimary]);
 
   const apiResumePrimary = useCallback(() => {
+    maybeStartChime();
     mapPrimary((tm) => resumeTimer(tm, Date.now()));
-  }, [mapPrimary]);
+  }, [mapPrimary, maybeStartChime]);
 
   const apiResetPrimary = useCallback(() => {
     mapPrimary((tm) => resetTimer(tm));
   }, [mapPrimary]);
 
+  const apiPauseByLabel = useCallback(
+    (label?: string | null) => {
+      mapByLabel(label, (tm) => pauseTimer(tm, Date.now()));
+    },
+    [mapByLabel],
+  );
+
+  const apiResumeByLabel = useCallback(
+    (label?: string | null) => {
+      maybeStartChime();
+      mapByLabel(label, (tm) => resumeTimer(tm, Date.now()));
+    },
+    [mapByLabel, maybeStartChime],
+  );
+
+  const apiResetByLabel = useCallback(
+    (label?: string | null) => {
+      mapByLabel(label, (tm) => resetTimer(tm));
+    },
+    [mapByLabel],
+  );
+
   const apiAddTimer = useCallback(
     (
       kind: FocusTimerKind,
-      opts?: { targetMs?: number; workMs?: number; breakMs?: number },
+      opts?: {
+        targetMs?: number;
+        workMs?: number;
+        breakMs?: number;
+        label?: string | null;
+      },
     ) => {
       updateTimers((prev) => {
+        const custom = opts?.label?.trim();
         const tm = createTimer(
           {
             kind,
             targetMs: opts?.targetMs,
             workMs: opts?.workMs,
             breakMs: opts?.breakMs,
-            label: t("focus.timerN", { n: prev.length + 1 }),
+            label: custom || t("focus.timerN", { n: prev.length + 1 }),
             isPrimary: false,
           },
           defaultsRef.current,
@@ -472,6 +559,9 @@ export function FocusPanel({
       pausePrimary: apiPausePrimary,
       resumePrimary: apiResumePrimary,
       resetPrimary: apiResetPrimary,
+      pauseByLabel: apiPauseByLabel,
+      resumeByLabel: apiResumeByLabel,
+      resetByLabel: apiResetByLabel,
       addTimer: apiAddTimer,
     });
   }, [
@@ -482,8 +572,29 @@ export function FocusPanel({
     apiPausePrimary,
     apiResumePrimary,
     apiResetPrimary,
+    apiPauseByLabel,
+    apiResumeByLabel,
+    apiResetByLabel,
     apiAddTimer,
   ]);
+
+  // Ambient bed while any timer is running.
+  useEffect(() => {
+    if (!ready) return;
+    const anyRunning = timers.some((tm) => tm.running);
+    if (anyRunning && ambientEnabledRef.current && !isQuietHours()) {
+      void startFocusAmbient();
+    } else {
+      stopFocusAmbient();
+    }
+  }, [ready, timers]);
+
+  useEffect(
+    () => () => {
+      stopFocusAmbient();
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!ready || autoStartedRef.current) return;
@@ -512,19 +623,20 @@ export function FocusPanel({
         apiStartStopwatch();
         break;
       case "pause_primary":
-        apiPausePrimary();
+        apiPauseByLabel(launchLabel);
         break;
       case "resume_primary":
-        apiResumePrimary();
+        apiResumeByLabel(launchLabel);
         break;
       case "reset_primary":
-        apiResetPrimary();
+        apiResetByLabel(launchLabel);
         break;
       case "add_timer":
         apiAddTimer(launchKind ?? "countdown", {
           targetMs: ms ?? undefined,
           workMs: launchWorkMs,
           breakMs: launchBreakMs,
+          label: launchLabel,
         });
         break;
       default:
@@ -541,12 +653,13 @@ export function FocusPanel({
     launchWorkMs,
     launchBreakMs,
     launchTargetMs,
+    launchLabel,
     apiStartCountdown,
     apiStartPomodoro,
     apiStartStopwatch,
-    apiPausePrimary,
-    apiResumePrimary,
-    apiResetPrimary,
+    apiPauseByLabel,
+    apiResumeByLabel,
+    apiResetByLabel,
     apiAddTimer,
   ]);
 
@@ -569,6 +682,7 @@ export function FocusPanel({
   const onStart = () => {
     if (!selected) return;
     setStatus(null);
+    maybeStartChime();
     const now = Date.now();
     mapSelected((tm) => {
       if (tm.kind === "stopwatch") return startStopwatch(tm, now);
@@ -582,6 +696,7 @@ export function FocusPanel({
 
   const onResume = () => {
     setStatus(null);
+    maybeStartChime();
     mapSelected((tm) => resumeTimer(tm, Date.now()));
   };
 

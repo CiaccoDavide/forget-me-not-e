@@ -133,6 +133,7 @@ pub fn run() {
             config_commands::set_ui_locale,
             config_commands::set_focus_prefs,
             config_commands::set_focus_session_log,
+            config_commands::set_focus_sound_prefs,
             config_commands::set_backup_prefs,
             commands::run_vault_backup,
             commands::list_notes_at,

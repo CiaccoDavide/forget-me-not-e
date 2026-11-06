@@ -40,6 +40,9 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Periodic local vault backups (Settings → Vault): folder, interval, retain N zips, Back up now; timer while app runs
 - Multi-vault search: optional scan of recent vaults with vault-name badges (Search panel)
 - Encrypted note blocks (`tmn-lock` fences via Insert → Encrypt selection); preview Unlock; excluded from index/search
+- Focus start/end chimes + optional ambient bed (Settings → Background); quiet hours mute audio
+- Needle pause/resume/reset Focus timers by label; named `add_focus_timer`
+- Insight weekly focus-minutes chart from `sessions.jsonl`
 
 ### Changed
 

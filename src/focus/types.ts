@@ -55,6 +55,8 @@ export type FocusLaunch = {
   workMs?: number;
   breakMs?: number;
   targetMs?: number;
+  /** Target a named timer (Needle); empty → primary. */
+  label?: string | null;
 };
 
 export type FocusDefaults = {

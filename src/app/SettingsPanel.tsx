@@ -68,6 +68,7 @@ import {
   setAppearance,
   setBackupPrefs,
   setFocusSessionLog,
+  setFocusSoundPrefs,
   setLaunchAgentReminders,
   setNotificationPrefs,
   setRunInBackground,
@@ -201,6 +202,8 @@ export function SettingsPanel({
     useState(true);
   const [appVersion, setAppVersion] = useState<string | null>(null);
   const [focusSessionLog, setFocusSessionLogState] = useState(true);
+  const [focusSoundsEnabled, setFocusSoundsEnabled] = useState(true);
+  const [focusAmbientEnabled, setFocusAmbientEnabled] = useState(false);
   const [exportBusy, setExportBusy] = useState(false);
   const [batchBusy, setBatchBusy] = useState(false);
   const [batchMode, setBatchMode] = useState<"folder" | "tag" | "all">("folder");
@@ -247,6 +250,8 @@ export function SettingsPanel({
         setBackupRetain(c.backupRetain);
         setBackupLastAtMs(c.backupLastAtMs);
         setFocusSessionLogState(c.focusSessionLog !== false);
+        setFocusSoundsEnabled(c.focusSoundsEnabled !== false);
+        setFocusAmbientEnabled(c.focusAmbientEnabled === true);
         applyAppearance({
           theme: c.theme,
           uiFont: c.uiFont,
@@ -539,9 +544,13 @@ export function SettingsPanel({
             t("settings.notifications"),
             t("settings.notificationsHelp"),
             t("settings.focusLog"),
+            t("settings.focusSounds"),
+            t("settings.focusAmbient"),
             t("settings.recentSessions"),
             "quiet",
             "tray",
+            "chime",
+            "ambient",
           ],
         },
         {
@@ -1543,6 +1552,62 @@ export function SettingsPanel({
               }}
             />
             {t("settings.focusLog")}
+          </label>
+          <label className="sync-check" style={{ marginTop: "0.55rem" }}>
+            <input
+              type="checkbox"
+              checked={focusSoundsEnabled}
+              onChange={(e) => {
+                const enabled = e.target.checked;
+                setFocusSoundsEnabled(enabled);
+                void setFocusSoundPrefs({
+                  soundsEnabled: enabled,
+                  ambientEnabled: focusAmbientEnabled,
+                })
+                  .then(() =>
+                    setOkMsg(
+                      enabled
+                        ? t("settings.focusSoundsOn")
+                        : t("settings.focusSoundsOff"),
+                    ),
+                  )
+                  .catch((err) => {
+                    setFocusSoundsEnabled(!enabled);
+                    setError(
+                      err instanceof Error ? err.message : String(err),
+                    );
+                  });
+              }}
+            />
+            {t("settings.focusSounds")}
+          </label>
+          <label className="sync-check" style={{ marginTop: "0.45rem" }}>
+            <input
+              type="checkbox"
+              checked={focusAmbientEnabled}
+              onChange={(e) => {
+                const enabled = e.target.checked;
+                setFocusAmbientEnabled(enabled);
+                void setFocusSoundPrefs({
+                  soundsEnabled: focusSoundsEnabled,
+                  ambientEnabled: enabled,
+                })
+                  .then(() =>
+                    setOkMsg(
+                      enabled
+                        ? t("settings.focusAmbientOn")
+                        : t("settings.focusAmbientOff"),
+                    ),
+                  )
+                  .catch((err) => {
+                    setFocusAmbientEnabled(!enabled);
+                    setError(
+                      err instanceof Error ? err.message : String(err),
+                    );
+                  });
+              }}
+            />
+            {t("settings.focusAmbient")}
           </label>
           {sessions.length > 0 && (
             <div className="session-log-panel">

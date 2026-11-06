@@ -302,7 +302,13 @@
     "backupsSaved": "Impostazioni backup salvate",
     "backupsNow": "Esegui backup ora",
     "backupsBusy": "Backup in corso…",
-    "backupsDone": "Backup scritto → {{path}}"
+    "backupsDone": "Backup scritto → {{path}}",
+    "focusSounds": "Suoni inizio/fine Focus",
+    "focusSoundsOn": "Suoni Focus attivi",
+    "focusSoundsOff": "Suoni Focus disattivati",
+    "focusAmbient": "Ambiente sonoro mentre un timer è attivo",
+    "focusAmbientOn": "Ambiente Focus attivo",
+    "focusAmbientOff": "Ambiente Focus disattivato"
   },
   "vault": {
     "openFolder": "Apri cartella vault",
@@ -552,7 +558,10 @@
   "insight": {
     "title": "Insight",
     "primaryViews": "Viste principali",
-    "moreViews": "Altre viste"
+    "moreViews": "Altre viste",
+    "weeklyFocus": "Minuti Focus per settimana",
+    "weeklyFocusTotal": "{{count}}m nelle ultime 12 settimane",
+    "weeklyFocusEmpty": "Nessuna sessione Focus registrata. Abilita il log in Impostazioni → Sfondo."
   },
   "weekdays": {
     "sun": "Dom",

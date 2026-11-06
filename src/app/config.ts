@@ -97,6 +97,8 @@ export type AppConfig = {
   focusBreakMinutes: number;
   focusCountdownMinutes: number;
   focusSessionLog: boolean;
+  focusSoundsEnabled: boolean;
+  focusAmbientEnabled: boolean;
   sttLanguage: SttLanguage;
   sttWhisperSize: SttWhisperSize;
   uiLocale: UiLocale;
@@ -122,6 +124,8 @@ export async function getAppConfig(): Promise<AppConfig> {
     focusBreakMinutes?: number;
     focusCountdownMinutes?: number;
     focusSessionLog?: boolean;
+    focusSoundsEnabled?: boolean;
+    focusAmbientEnabled?: boolean;
     sttLanguage?: string;
     sttWhisperSize?: string;
     uiLocale?: string;
@@ -153,6 +157,8 @@ export async function getAppConfig(): Promise<AppConfig> {
     focusBreakMinutes: raw.focusBreakMinutes ?? 5,
     focusCountdownMinutes: raw.focusCountdownMinutes ?? 10,
     focusSessionLog: raw.focusSessionLog !== false,
+    focusSoundsEnabled: raw.focusSoundsEnabled !== false,
+    focusAmbientEnabled: raw.focusAmbientEnabled === true,
     sttLanguage: normalizeSttLanguage(raw.sttLanguage),
     sttWhisperSize: normalizeSttWhisperSize(raw.sttWhisperSize),
     uiLocale: normalizeUiLocale(raw.uiLocale),
@@ -212,6 +218,16 @@ export async function setFocusPrefs(opts: {
 
 export async function setFocusSessionLog(enabled: boolean): Promise<void> {
   await invoke("set_focus_session_log", { enabled });
+}
+
+export async function setFocusSoundPrefs(opts: {
+  soundsEnabled: boolean;
+  ambientEnabled: boolean;
+}): Promise<void> {
+  await invoke("set_focus_sound_prefs", {
+    soundsEnabled: opts.soundsEnabled,
+    ambientEnabled: opts.ambientEnabled,
+  });
 }
 
 export async function appendFocusSession(opts: {
