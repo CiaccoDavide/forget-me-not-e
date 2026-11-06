@@ -218,10 +218,10 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 ### Tasks & calendar depth
 
-**Shipped:** Waiting-for / deferred (1.9) · Project rollup (1.16) · Focus ↔ task (1.17) · Time blocking (1.26)
+**Shipped:** Waiting-for / deferred (1.9) · Project rollup (1.16) · Focus ↔ task (1.17) · Time blocking (1.26) · Task board (1.27)
 
 - [x] **Time blocking** — **M–L** (P3) — Calendar day (then week) drag → `@event` on daily note; 15m snap; visual overlap only ([tasks/time-blocking.md](./tasks/time-blocking.md)) — **1.26.0**
-- [ ] **Task board** — **L** (P3) — local Trello-like columns/cards; cards ↔ notes / checklist tasks / `@due` + Calendar; vault-persisted ([tasks/task-board.md](./tasks/task-board.md)). *Later:* read-only Trello/Jira mirrors with deep links (no write-back)
+- [x] **Task board** — **L** (P3) — local Trello-like columns/cards; cards ↔ notes / checklist tasks / `@due` + Calendar; vault-persisted ([tasks/task-board.md](./tasks/task-board.md)) — **1.27.0**. *Later:* read-only Trello/Jira mirrors with deep links (no write-back)
 
 ---
 
@@ -274,6 +274,6 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 ## Recommended next
 
-**Time blocking shipped (1.26.0).** Next P3: task board / Assist actions / tmn-query / import, ….  
+**Task board shipped (1.27.0).** Next P3: Assist actions / tmn-query / import / flashcards / conflict timeline, ….  
 **Platform leftover (parallel track):** signing / notarization → non-git sync / offline queue → clipper if accepted.  
 **Parked:** encryption, hooks, widgets until a deliberate security/distribution pass.

@@ -950,5 +950,29 @@
     "spaceSlot": "Emplacement raccourci (⌘⌃1–9)",
     "spaceRememberMode": "Mémoriser le mode principal actuel",
     "spaceSlotTaken": "Emplacement {{slot}} retiré de « {{name}} »"
+  },
+  "board": {
+    "title": "Tableau de tâches",
+    "menu": "Tableau de tâches",
+    "loading": "Chargement du tableau…",
+    "newCard": "Nouvelle carte",
+    "newColumn": "Nouvelle colonne",
+    "renameColumn": "Renommer la colonne",
+    "archiveColumn": "Archiver la colonne",
+    "archiveCard": "Archiver la carte",
+    "cardTitlePrompt": "Titre de la carte",
+    "columnTitlePrompt": "Titre de la colonne",
+    "setDue": "Échéance",
+    "duePrompt": "Date d’échéance (YYYY-MM-DD). Vide pour effacer.",
+    "linkTask": "Lier une tâche checklist",
+    "linkNote": "Lier la note ouverte",
+    "linkNoteShort": "Note",
+    "noActiveNote": "Ouvrez d’abord une note.",
+    "taskSearch": "Rechercher des tâches ouvertes…",
+    "noTasks": "Aucune tâche ouverte.",
+    "settingsTitle": "Tableau de tâches",
+    "settingsHelp": "Colonnes et cartes locales sous .forgetmenote/boards/.",
+    "completeToDone": "Déplacer la carte vers Done quand la tâche liée est cochée",
+    "completeToDoneHelp": "Nécessite une colonne nommée Done. Désactivé par défaut."
   }
 }

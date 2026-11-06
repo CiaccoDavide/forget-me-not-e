@@ -51,6 +51,7 @@ const MAIN_MODES: PerspectiveMainMode[] = [
   "sync",
   "settings",
   "trash",
+  "board",
 ];
 
 export function normalizeSpaceIcon(

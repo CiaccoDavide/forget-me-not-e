@@ -950,5 +950,29 @@
     "spaceSlot": "Slot de atalho (⌘⌃1–9)",
     "spaceRememberMode": "Lembrar o modo principal atual",
     "spaceSlotTaken": "Slot {{slot}} removido de “{{name}}”"
+  },
+  "board": {
+    "title": "Quadro de tarefas",
+    "menu": "Quadro de tarefas",
+    "loading": "A carregar o quadro…",
+    "newCard": "Novo cartão",
+    "newColumn": "Nova coluna",
+    "renameColumn": "Mudar nome da coluna",
+    "archiveColumn": "Arquivar coluna",
+    "archiveCard": "Arquivar cartão",
+    "cardTitlePrompt": "Título do cartão",
+    "columnTitlePrompt": "Título da coluna",
+    "setDue": "Prazo",
+    "duePrompt": "Data (YYYY-MM-DD). Vazio para limpar.",
+    "linkTask": "Ligar tarefa da checklist",
+    "linkNote": "Ligar nota aberta",
+    "linkNoteShort": "Nota",
+    "noActiveNote": "Abra uma nota primeiro.",
+    "taskSearch": "Pesquisar tarefas abertas…",
+    "noTasks": "Sem tarefas abertas.",
+    "settingsTitle": "Quadro de tarefas",
+    "settingsHelp": "Colunas e cartões locais em .forgetmenote/boards/.",
+    "completeToDone": "Mover cartão para Done ao assinalar a tarefa ligada",
+    "completeToDoneHelp": "Requer uma coluna chamada Done. Desligado por predefinição."
   }
 }

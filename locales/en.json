@@ -1062,5 +1062,29 @@
     "prioritiesBusy": "Thinking…",
     "insertDaily": "Insert into today’s daily",
     "assistEmpty": "Assist returned an empty reply"
+  },
+  "board": {
+    "title": "Task board",
+    "menu": "Task board",
+    "loading": "Loading board…",
+    "newCard": "New card",
+    "newColumn": "New column",
+    "renameColumn": "Rename column",
+    "archiveColumn": "Archive column",
+    "archiveCard": "Archive card",
+    "cardTitlePrompt": "Card title",
+    "columnTitlePrompt": "Column title",
+    "setDue": "Due date",
+    "duePrompt": "Due date (YYYY-MM-DD). Leave empty to clear.",
+    "linkTask": "Link checklist task",
+    "linkNote": "Link open note",
+    "linkNoteShort": "Note",
+    "noActiveNote": "Open a note first to link it.",
+    "taskSearch": "Search open tasks…",
+    "noTasks": "No open tasks match.",
+    "settingsTitle": "Task board",
+    "settingsHelp": "Local columns and cards stored in the vault under .forgetmenote/boards/.",
+    "completeToDone": "Move card to Done when linked task is checked",
+    "completeToDoneHelp": "Requires a column titled Done. Off by default."
   }
 }

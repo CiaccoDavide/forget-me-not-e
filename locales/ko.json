@@ -950,5 +950,29 @@
     "spaceSlot": "단축키 슬롯 (⌘⌃1–9)",
     "spaceRememberMode": "현재 메인 모드 기억",
     "spaceSlotTaken": "{{name}}에서 슬롯 {{slot}} 이전"
+  },
+  "board": {
+    "title": "작업 보드",
+    "menu": "작업 보드",
+    "loading": "보드 불러오는 중…",
+    "newCard": "새 카드",
+    "newColumn": "새 열",
+    "renameColumn": "열 이름 바꾸기",
+    "archiveColumn": "열 보관",
+    "archiveCard": "카드 보관",
+    "cardTitlePrompt": "카드 제목",
+    "columnTitlePrompt": "열 제목",
+    "setDue": "마감",
+    "duePrompt": "마감일 (YYYY-MM-DD). 비우면 삭제.",
+    "linkTask": "체크리스트 작업 연결",
+    "linkNote": "열린 노트 연결",
+    "linkNoteShort": "노트",
+    "noActiveNote": "먼저 노트를 여세요.",
+    "taskSearch": "열린 작업 검색…",
+    "noTasks": "일치하는 열린 작업 없음.",
+    "settingsTitle": "작업 보드",
+    "settingsHelp": ".forgetmenote/boards/에 저장되는 로컬 열과 카드.",
+    "completeToDone": "연결된 작업 완료 시 카드를 Done으로 이동",
+    "completeToDoneHelp": "Done이라는 열이 필요합니다. 기본값은 끔."
   }
 }

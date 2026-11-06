@@ -950,5 +950,29 @@
     "spaceSlot": "فتحة اختصار (⌘⌃1–9)",
     "spaceRememberMode": "تذكّر الوضع الرئيسي الحالي",
     "spaceSlotTaken": "نُقل المنفذ {{slot}} من «{{name}}»"
+  },
+  "board": {
+    "title": "لوحة المهام",
+    "menu": "لوحة المهام",
+    "loading": "جارٍ تحميل اللوحة…",
+    "newCard": "بطاقة جديدة",
+    "newColumn": "عمود جديد",
+    "renameColumn": "إعادة تسمية العمود",
+    "archiveColumn": "أرشفة العمود",
+    "archiveCard": "أرشفة البطاقة",
+    "cardTitlePrompt": "عنوان البطاقة",
+    "columnTitlePrompt": "عنوان العمود",
+    "setDue": "الاستحقاق",
+    "duePrompt": "تاريخ الاستحقاق (YYYY-MM-DD). اتركه فارغًا للمسح.",
+    "linkTask": "ربط مهمة قائمة",
+    "linkNote": "ربط الملاحظة المفتوحة",
+    "linkNoteShort": "ملاحظة",
+    "noActiveNote": "افتح ملاحظة أولًا.",
+    "taskSearch": "البحث في المهام المفتوحة…",
+    "noTasks": "لا توجد مهام مفتوحة.",
+    "settingsTitle": "لوحة المهام",
+    "settingsHelp": "أعمدة وبطاقات محلية في .forgetmenote/boards/.",
+    "completeToDone": "نقل البطاقة إلى Done عند تحديد المهمة المرتبطة",
+    "completeToDoneHelp": "يتطلب عمودًا باسم Done. معطّل افتراضيًا."
   }
 }

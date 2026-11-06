@@ -76,8 +76,18 @@ import type {
   CreateBlockPayload,
   UpdateBlockPayload,
 } from "../calendar/TimeGrid";
-import { dueIsoToDate } from "../tasks/parse";
+import { dueIsoToDate, setDueOnLine } from "../tasks/parse";
 import type { RecurrenceFreq } from "../tasks/types";
+import {
+  BoardView,
+  boardCardsToCalendarTasks,
+  findDoneColumnId,
+  moveCard,
+  readTaskBoard,
+  writeTaskBoard,
+  type TaskBoard,
+  type TaskBoardCard,
+} from "../board";
 import { durationMsFromArgs } from "../commands/tools";
 import { InsightView } from "../insight/InsightView";
 import { MediaLibrary } from "../media/MediaLibrary";
@@ -234,7 +244,8 @@ type MainMode =
   | "focus"
   | "sync"
   | "settings"
-  | "trash";
+  | "trash"
+  | "board";
 
 export function Workspace({
   vaultPath,
@@ -268,6 +279,8 @@ export function Workspace({
   const [upcoming, setUpcoming] = useState<TaskItem[]>([]);
   const [allTasks, setAllTasks] = useState<TaskItem[]>([]);
   const [allEvents, setAllEvents] = useState<EventItem[]>([]);
+  const [taskBoard, setTaskBoard] = useState<TaskBoard | null>(null);
+  const [boardCompleteToDone, setBoardCompleteToDone] = useState(false);
   const [mainMode, setMainMode] = useState<MainMode>("note");
   const [focusLaunch, setFocusLaunch] = useState<FocusLaunch | null>(null);
   const [mediaRefreshToken, setMediaRefreshToken] = useState(0);
@@ -428,6 +441,73 @@ export function Workspace({
   const refreshUpcoming = useCallback(async () => {
     await refreshIndex();
   }, [refreshIndex]);
+
+  const calendarTasks = useMemo(() => {
+    if (!taskBoard) return allTasks;
+    const extras = boardCardsToCalendarTasks(taskBoard, allTasks);
+    return extras.length ? [...allTasks, ...extras] : allTasks;
+  }, [allTasks, taskBoard]);
+
+  const applyBoardCompleteToDone = useCallback(
+    async (tasks: TaskItem[], board: TaskBoard | null) => {
+      if (!boardCompleteToDone || !board) return;
+      const doneId = findDoneColumnId(board);
+      if (!doneId) return;
+      let next = board;
+      let changed = false;
+      for (const card of board.cards) {
+        if (card.archived || !card.notePath || !card.taskRef) continue;
+        if (card.columnId === doneId) continue;
+        const task = tasks.find(
+          (t) =>
+            t.notePath === card.notePath &&
+            t.lineIndex === card.taskRef!.lineIndex &&
+            t.checked,
+        );
+        if (!task) continue;
+        next = moveCard(next, card.id, doneId);
+        changed = true;
+      }
+      if (!changed) return;
+      setTaskBoard(next);
+      try {
+        await writeTaskBoard(next);
+      } catch {
+        /* keep local */
+      }
+    },
+    [boardCompleteToDone],
+  );
+
+  useEffect(() => {
+    void applyBoardCompleteToDone(allTasks, taskBoard);
+  }, [allTasks, taskBoard, applyBoardCompleteToDone]);
+
+  useEffect(() => {
+    if (mainMode !== "board") return;
+    void readSettings()
+      .then((s) => setBoardCompleteToDone(s.boardCompleteToDone === true))
+      .catch(() => {});
+  }, [mainMode]);
+
+  const handleBoardSetCardDue = useCallback(
+    async (card: TaskBoardCard, dueIso: string | null) => {
+      let nextCard: TaskBoardCard = {
+        ...card,
+        dueIso: dueIso ?? undefined,
+      };
+      if (card.notePath && card.taskRef) {
+        const body = await localVault.readNote(card.notePath);
+        const next = setDueOnLine(body, card.taskRef.lineIndex, dueIso);
+        if (next !== body) {
+          await localVault.writeNote(card.notePath, next);
+          await refreshUpcoming();
+        }
+      }
+      return nextCard;
+    },
+    [refreshUpcoming],
+  );
 
   const refreshNotes = useCallback(
     async (
@@ -903,6 +983,7 @@ export function Workspace({
           setFontSize(normalizeFontSize(settings.fontSize));
           setTabWidth(normalizeTabWidth(settings.tabWidth));
           setSaveDebounceMs(normalizeSaveDebounceMs(settings.saveDebounceMs));
+          setBoardCompleteToDone(settings.boardCompleteToDone === true);
           const normalized = normalizeNoteTemplates(settings);
           setNoteTemplates(normalized.templates);
           setDefaultNoteTemplateId(normalized.defaultId);
@@ -984,6 +1065,14 @@ export function Workspace({
           }
         }
         if (!cancelled) await refreshUpcoming();
+        if (!cancelled) {
+          try {
+            const board = await readTaskBoard();
+            if (!cancelled) setTaskBoard(board);
+          } catch {
+            /* board optional until opened */
+          }
+        }
         if (!cancelled) {
           try {
             const cfg = await getAppConfig();
@@ -2277,6 +2366,7 @@ export function Workspace({
               active={
                 mainMode === "brief" ||
                 mainMode === "insight" ||
+                mainMode === "board" ||
                 mainMode === "sync" ||
                 mainMode === "settings"
               }
@@ -2291,6 +2381,11 @@ export function Workspace({
                   id: "insight",
                   label: t("insight.title"),
                   onSelect: () => setMainMode("insight"),
+                },
+                {
+                  id: "board",
+                  label: t("board.menu"),
+                  onSelect: () => setMainMode("board"),
                 },
                 {
                   id: "sync",
@@ -2983,9 +3078,23 @@ export function Workspace({
             setMainMode("note");
           }}
         />
+      ) : mainMode === "board" ? (
+        <BoardView
+          tasks={allTasks}
+          activeNotePath={activePath}
+          onClose={() => setMainMode("note")}
+          onError={setError}
+          onBoardChange={setTaskBoard}
+          onSetCardDue={handleBoardSetCardDue}
+          onOpenNote={async (path, opts) => {
+            await persist();
+            await openNote(path, { line: opts?.line });
+            setMainMode("note");
+          }}
+        />
       ) : mainMode === "calendar" ? (
         <CalendarView
-          tasks={allTasks}
+          tasks={calendarTasks}
           events={allEvents}
           onClose={() => setMainMode("note")}
           onError={setError}
@@ -3010,8 +3119,14 @@ export function Workspace({
           onOpenTask={(task) => {
             void (async () => {
               if (!task.notePath) return;
+              if (task.notePath.startsWith("__board__/")) {
+                setMainMode("board");
+                return;
+              }
               await persist();
-              await openNote(task.notePath, { line: task.lineIndex });
+              await openNote(task.notePath, {
+                line: task.lineIndex >= 0 ? task.lineIndex : undefined,
+              });
               setMainMode("note");
             })();
           }}

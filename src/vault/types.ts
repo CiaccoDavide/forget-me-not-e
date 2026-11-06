@@ -46,7 +46,8 @@ export type PerspectiveMainMode =
   | "focus"
   | "sync"
   | "settings"
-  | "trash";
+  | "trash"
+  | "board";
 
 export type Perspective = {
   id: string;
@@ -128,6 +129,8 @@ export type VaultSettings = {
   zenMode?: boolean | null;
   /** Center caret while typing in Zen (default true when Zen first enabled). */
   zenTypewriter?: boolean | null;
+  /** When true, checking a board-linked checklist moves the card to Done. */
+  boardCompleteToDone?: boolean | null;
 };
 
 export type AssistThreadMessage = {

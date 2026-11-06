@@ -996,6 +996,23 @@ pub fn write_assist_recipes(
 }
 
 #[tauri::command]
+pub fn read_task_board(
+    state: State<'_, AppState>,
+) -> Result<vault::TaskBoard, VaultError> {
+    let vault = require_vault(&state)?;
+    vault::read_task_board(&vault)
+}
+
+#[tauri::command]
+pub fn write_task_board(
+    board: vault::TaskBoard,
+    state: State<'_, AppState>,
+) -> Result<(), VaultError> {
+    let vault = require_vault(&state)?;
+    vault::write_task_board(&vault, &board)
+}
+
+#[tauri::command]
 pub fn archive_assist_current(
     state: State<'_, AppState>,
 ) -> Result<Option<String>, VaultError> {

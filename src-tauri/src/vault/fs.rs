@@ -18,6 +18,8 @@ pub const ASSIST_THREADS_DIR: &str = "threads";
 pub const ASSIST_RECIPES_FILE: &str = "assist-recipes.json";
 pub const ASSIST_MEMORY_DIR: &str = "assist-memory";
 pub const ASSIST_MEMORY_CAP_BYTES: usize = 4096;
+pub const BOARDS_DIR: &str = "boards";
+pub const DEFAULT_BOARD_FILE: &str = "default.json";
 pub const WELCOME_NOTE: &str = "Welcome.md";
 
 /// One-time rename `.takemenote` → `.forgetmenote` when opening an older vault.
@@ -248,6 +250,8 @@ pub struct VaultSettings {
     pub zen_mode: Option<bool>,
     /// Center caret while typing in Zen (default true when Zen first enabled).
     pub zen_typewriter: Option<bool>,
+    /// When true, checking a board-linked checklist moves the card to Done.
+    pub board_complete_to_done: Option<bool>,
 }
 
 pub fn resolve_template_body(settings: &VaultSettings, template_key: Option<&str>) -> String {
@@ -1684,5 +1688,181 @@ pub fn clear_assist_note_memory(vault: &Path, note_path: &str) -> Result<(), Vau
     if path.exists() {
         fs::remove_file(&path)?;
     }
+    Ok(())
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct TaskBoardTaskRef {
+    pub line_index: u32,
+    pub task_index: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct TaskBoardColumn {
+    pub id: String,
+    pub title: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub archived: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct TaskBoardCard {
+    pub id: String,
+    pub title: String,
+    pub column_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note_path: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_ref: Option<TaskBoardTaskRef>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub due_iso: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub archived: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TaskBoard {
+    pub version: u32,
+    pub id: String,
+    pub title: String,
+    pub columns: Vec<TaskBoardColumn>,
+    pub cards: Vec<TaskBoardCard>,
+    pub updated_at: String,
+}
+
+fn boards_dir(vault: &Path) -> PathBuf {
+    vault.join(META_DIR).join(BOARDS_DIR)
+}
+
+fn default_board_path(vault: &Path) -> PathBuf {
+    boards_dir(vault).join(DEFAULT_BOARD_FILE)
+}
+
+fn new_id() -> String {
+    Uuid::new_v4().to_string()
+}
+
+pub fn seed_default_task_board() -> TaskBoard {
+    let backlog = new_id();
+    let doing = new_id();
+    let done = new_id();
+    TaskBoard {
+        version: 1,
+        id: new_id(),
+        title: "Board".into(),
+        columns: vec![
+            TaskBoardColumn {
+                id: backlog,
+                title: "Backlog".into(),
+                archived: None,
+            },
+            TaskBoardColumn {
+                id: doing,
+                title: "Doing".into(),
+                archived: None,
+            },
+            TaskBoardColumn {
+                id: done,
+                title: "Done".into(),
+                archived: None,
+            },
+        ],
+        cards: Vec::new(),
+        updated_at: Local::now().to_rfc3339(),
+    }
+}
+
+fn normalize_task_board(mut board: TaskBoard) -> TaskBoard {
+    board.version = 1;
+    if board.id.trim().is_empty() {
+        board.id = new_id();
+    }
+    board.title = board.title.trim().to_string();
+    if board.title.is_empty() {
+        board.title = "Board".into();
+    }
+    board.columns = board
+        .columns
+        .into_iter()
+        .filter(|c| !c.id.trim().is_empty())
+        .map(|mut c| {
+            c.id = c.id.trim().to_string();
+            c.title = c.title.trim().to_string();
+            if c.title.is_empty() {
+                c.title = "Column".into();
+            }
+            c
+        })
+        .collect();
+    if board.columns.is_empty() {
+        return seed_default_task_board();
+    }
+    let col_ids: std::collections::HashSet<_> =
+        board.columns.iter().map(|c| c.id.clone()).collect();
+    let fallback = board.columns[0].id.clone();
+    board.cards = board
+        .cards
+        .into_iter()
+        .filter(|c| !c.id.trim().is_empty())
+        .map(|mut c| {
+            c.id = c.id.trim().to_string();
+            c.title = c.title.trim().to_string();
+            if c.title.is_empty() {
+                c.title = "Card".into();
+            }
+            c.column_id = c.column_id.trim().to_string();
+            if !col_ids.contains(&c.column_id) {
+                c.column_id = fallback.clone();
+            }
+            if let Some(path) = c.note_path.as_mut() {
+                let cleaned = path.trim().replace('\\', "/");
+                if cleaned.is_empty() {
+                    c.note_path = None;
+                } else {
+                    *path = cleaned;
+                }
+            }
+            if let Some(due) = c.due_iso.as_mut() {
+                let cleaned = due.trim().to_string();
+                if cleaned.is_empty() {
+                    c.due_iso = None;
+                } else {
+                    *due = cleaned;
+                }
+            }
+            c
+        })
+        .collect();
+    if board.updated_at.trim().is_empty() {
+        board.updated_at = Local::now().to_rfc3339();
+    }
+    board
+}
+
+pub fn read_task_board(vault: &Path) -> Result<TaskBoard, VaultError> {
+    migrate_vault_meta(vault)?;
+    let path = default_board_path(vault);
+    if !path.exists() {
+        return Ok(seed_default_task_board());
+    }
+    let raw = fs::read_to_string(&path)?;
+    if raw.trim().is_empty() {
+        return Ok(seed_default_task_board());
+    }
+    let board: TaskBoard = serde_json::from_str(&raw)?;
+    Ok(normalize_task_board(board))
+}
+
+pub fn write_task_board(vault: &Path, board: &TaskBoard) -> Result<(), VaultError> {
+    migrate_vault_meta(vault)?;
+    fs::create_dir_all(boards_dir(vault))?;
+    let mut saved = normalize_task_board(board.clone());
+    saved.updated_at = Local::now().to_rfc3339();
+    let path = default_board_path(vault);
+    fs::write(&path, serde_json::to_string_pretty(&saved)?)?;
     Ok(())
 }

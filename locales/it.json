@@ -950,5 +950,29 @@
     "spaceSlot": "Slot scorciatoia (⌘⌃1–9)",
     "spaceRememberMode": "Ricorda la modalità principale attuale",
     "spaceSlotTaken": "Slot {{slot}} spostato da “{{name}}”"
+  },
+  "board": {
+    "title": "Board attività",
+    "menu": "Board attività",
+    "loading": "Caricamento board…",
+    "newCard": "Nuova card",
+    "newColumn": "Nuova colonna",
+    "renameColumn": "Rinomina colonna",
+    "archiveColumn": "Archivia colonna",
+    "archiveCard": "Archivia card",
+    "cardTitlePrompt": "Titolo card",
+    "columnTitlePrompt": "Titolo colonna",
+    "setDue": "Scadenza",
+    "duePrompt": "Scadenza (YYYY-MM-DD). Vuoto per rimuovere.",
+    "linkTask": "Collega attività checklist",
+    "linkNote": "Collega nota aperta",
+    "linkNoteShort": "Nota",
+    "noActiveNote": "Apri una nota prima di collegarla.",
+    "taskSearch": "Cerca attività aperte…",
+    "noTasks": "Nessuna attività aperta.",
+    "settingsTitle": "Board attività",
+    "settingsHelp": "Colonne e card locali nel vault sotto .forgetmenote/boards/.",
+    "completeToDone": "Sposta la card in Done quando l’attività collegata è spuntata",
+    "completeToDoneHelp": "Serve una colonna chiamata Done. Disattivo di default."
   }
 }

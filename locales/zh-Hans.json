@@ -950,5 +950,29 @@
     "spaceSlot": "快捷键槽位（⌘⌃1–9）",
     "spaceRememberMode": "记住当前主模式",
     "spaceSlotTaken": "槽位 {{slot}} 已从“{{name}}”移走"
+  },
+  "board": {
+    "title": "任务看板",
+    "menu": "任务看板",
+    "loading": "正在加载看板…",
+    "newCard": "新建卡片",
+    "newColumn": "新建列",
+    "renameColumn": "重命名列",
+    "archiveColumn": "归档列",
+    "archiveCard": "归档卡片",
+    "cardTitlePrompt": "卡片标题",
+    "columnTitlePrompt": "列标题",
+    "setDue": "截止日期",
+    "duePrompt": "截止日期 (YYYY-MM-DD)。留空清除。",
+    "linkTask": "关联清单任务",
+    "linkNote": "关联当前笔记",
+    "linkNoteShort": "笔记",
+    "noActiveNote": "请先打开笔记。",
+    "taskSearch": "搜索未完成任务…",
+    "noTasks": "没有匹配的未完成任务。",
+    "settingsTitle": "任务看板",
+    "settingsHelp": "本地列与卡片保存在 .forgetmenote/boards/。",
+    "completeToDone": "关联任务勾选后将卡片移到 Done",
+    "completeToDoneHelp": "需要名为 Done 的列。默认关闭。"
   }
 }

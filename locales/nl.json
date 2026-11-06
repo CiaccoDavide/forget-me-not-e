@@ -950,5 +950,29 @@
     "spaceSlot": "Sneltoetsslot (⌘⌃1–9)",
     "spaceRememberMode": "Huidige hoofdmodus onthouden",
     "spaceSlotTaken": "Slot {{slot}} weggehaald bij “{{name}}”"
+  },
+  "board": {
+    "title": "Takenbord",
+    "menu": "Takenbord",
+    "loading": "Bord laden…",
+    "newCard": "Nieuwe kaart",
+    "newColumn": "Nieuwe kolom",
+    "renameColumn": "Kolom hernoemen",
+    "archiveColumn": "Kolom archiveren",
+    "archiveCard": "Kaart archiveren",
+    "cardTitlePrompt": "Kaarttitel",
+    "columnTitlePrompt": "Kolomtitel",
+    "setDue": "Deadline",
+    "duePrompt": "Deadline (YYYY-MM-DD). Leeg om te wissen.",
+    "linkTask": "Checklisttaak koppelen",
+    "linkNote": "Open notitie koppelen",
+    "linkNoteShort": "Notitie",
+    "noActiveNote": "Open eerst een notitie.",
+    "taskSearch": "Open taken zoeken…",
+    "noTasks": "Geen open taken.",
+    "settingsTitle": "Takenbord",
+    "settingsHelp": "Lokale kolommen en kaarten onder .forgetmenote/boards/.",
+    "completeToDone": "Kaart naar Done verplaatsen als gekoppelde taak is afgevinkt",
+    "completeToDoneHelp": "Vereist een kolom genaamd Done. Standaard uit."
   }
 }

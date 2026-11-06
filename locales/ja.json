@@ -950,5 +950,29 @@
     "spaceSlot": "ショートカット枠（⌘⌃1–9）",
     "spaceRememberMode": "現在のメインモードを記憶",
     "spaceSlotTaken": "スロット{{slot}}を「{{name}}」から移動"
+  },
+  "board": {
+    "title": "タスクボード",
+    "menu": "タスクボード",
+    "loading": "ボードを読み込み中…",
+    "newCard": "新しいカード",
+    "newColumn": "新しい列",
+    "renameColumn": "列を改名",
+    "archiveColumn": "列をアーカイブ",
+    "archiveCard": "カードをアーカイブ",
+    "cardTitlePrompt": "カードタイトル",
+    "columnTitlePrompt": "列タイトル",
+    "setDue": "期限",
+    "duePrompt": "期限 (YYYY-MM-DD)。空で削除。",
+    "linkTask": "チェックリストをリンク",
+    "linkNote": "開いているノートをリンク",
+    "linkNoteShort": "ノート",
+    "noActiveNote": "先にノートを開いてください。",
+    "taskSearch": "未完了タスクを検索…",
+    "noTasks": "一致する未完了タスクはありません。",
+    "settingsTitle": "タスクボード",
+    "settingsHelp": "保管庫の .forgetmenote/boards/ に保存されるローカルな列とカード。",
+    "completeToDone": "リンクしたタスク完了時にカードを Done へ移動",
+    "completeToDoneHelp": "Done という列が必要です。既定はオフ。"
   }
 }

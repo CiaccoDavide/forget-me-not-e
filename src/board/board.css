@@ -1,0 +1,134 @@
+.board-pane .board-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.85rem 1rem 1.25rem;
+}
+
+.board-columns {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-height: 100%;
+}
+
+.board-column {
+  flex: 0 0 17.5rem;
+  max-width: 20rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-inset);
+  min-height: 14rem;
+}
+
+.board-column-header {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.board-column-title {
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 560;
+  font-size: 0.85rem;
+  padding: 0.15rem 0.2rem;
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board-column-title:hover {
+  color: var(--accent);
+}
+
+.board-column-count {
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+}
+
+.board-column-actions {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 0.1rem;
+}
+
+.board-column-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-height: 2rem;
+}
+
+.board-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-editor);
+  padding: 0.4rem 0.45rem 0.35rem;
+}
+
+.board-card.is-dragging {
+  opacity: 0.55;
+}
+
+.board-card-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+}
+
+.board-card-title {
+  font-size: 0.82rem;
+  line-height: 1.35;
+  font-weight: 520;
+}
+
+.board-card-due,
+.board-card-note {
+  font-size: 0.68rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+  margin-top: 0.35rem;
+}
+
+.board-card-btn {
+  min-height: 1.55rem;
+  padding: 0.15rem 0.35rem;
+  font-size: 0.68rem;
+}
+
+.board-add-card {
+  justify-content: flex-start;
+  width: 100%;
+  font-size: 0.78rem;
+}

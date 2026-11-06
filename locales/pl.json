@@ -950,5 +950,29 @@
     "spaceSlot": "Slot skrótu (⌘⌃1–9)",
     "spaceRememberMode": "Zapamiętaj bieżący tryb główny",
     "spaceSlotTaken": "Slot {{slot}} przeniesiony z „{{name}}”"
+  },
+  "board": {
+    "title": "Tablica zadań",
+    "menu": "Tablica zadań",
+    "loading": "Ładowanie tablicy…",
+    "newCard": "Nowa karta",
+    "newColumn": "Nowa kolumna",
+    "renameColumn": "Zmień nazwę kolumny",
+    "archiveColumn": "Archiwizuj kolumnę",
+    "archiveCard": "Archiwizuj kartę",
+    "cardTitlePrompt": "Tytuł karty",
+    "columnTitlePrompt": "Tytuł kolumny",
+    "setDue": "Termin",
+    "duePrompt": "Termin (YYYY-MM-DD). Puste, aby wyczyścić.",
+    "linkTask": "Połącz zadanie z listy",
+    "linkNote": "Połącz otwartą notatkę",
+    "linkNoteShort": "Notatka",
+    "noActiveNote": "Najpierw otwórz notatkę.",
+    "taskSearch": "Szukaj otwartych zadań…",
+    "noTasks": "Brak otwartych zadań.",
+    "settingsTitle": "Tablica zadań",
+    "settingsHelp": "Lokalne kolumny i karty w .forgetmenote/boards/.",
+    "completeToDone": "Przenieś kartę do Done po odhaczeniu powiązanego zadania",
+    "completeToDoneHelp": "Wymaga kolumny o nazwie Done. Domyślnie wyłączone."
   }
 }

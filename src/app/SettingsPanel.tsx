@@ -133,6 +133,7 @@ type SettingsSectionId =
   | "language"
   | "editor"
   | "commands"
+  | "board"
   | "assist"
   | "dictation"
   | "background"
@@ -246,6 +247,7 @@ export function SettingsPanel({
   const [needleBusy, setNeedleBusy] = useState(false);
   const [needleProgress, setNeedleProgress] = useState<string | null>(null);
   const [needleAutoAllow, setNeedleAutoAllowState] = useState(false);
+  const [boardCompleteToDone, setBoardCompleteToDoneState] = useState(false);
   const [assist, setAssist] = useState<AssistStatus | null>(null);
   const [assistCatalogEntries, setAssistCatalogEntries] = useState<
     AssistCatalogEntry[]
@@ -404,6 +406,7 @@ export function SettingsPanel({
         setInboxFileBacklink(s.inboxFileBacklink !== false);
         setCaptureStampSource(s.captureStampSource !== false);
         setCaptureStampFrontApp(s.captureStampFrontApp === true);
+        setBoardCompleteToDoneState(s.boardCompleteToDone === true);
       })
       .catch(() => setAssistPersistConversations(true));
     void loadUserRecipes()
@@ -614,6 +617,19 @@ export function SettingsPanel({
             "needle",
             "voice command",
             "auto-allow",
+          ],
+        },
+        {
+          id: "board" as const,
+          tab: "ai" as const,
+          title: t("board.settingsTitle"),
+          terms: [
+            t("board.settingsTitle"),
+            t("board.completeToDone"),
+            t("board.completeToDoneHelp"),
+            "board",
+            "kanban",
+            "trello",
           ],
         },
         {
@@ -1428,6 +1444,41 @@ export function SettingsPanel({
               {t("commands.autoAllow")}
               <span className="muted" style={{ display: "block", marginTop: "0.2rem" }}>
                 {t("commands.autoAllowHelp")}
+              </span>
+            </span>
+          </label>
+        </section>
+        )}
+
+        {show("board") && (
+        <section className="sync-card" data-settings-section="board">
+          {searching && (
+            <div className="settings-section-tab">
+              {sectionTabLabel("board")}
+            </div>
+          )}
+          <div className="insight-chart-title">{t("board.settingsTitle")}</div>
+          <p className="sync-help muted">{t("board.settingsHelp")}</p>
+          <label className="sync-check">
+            <input
+              type="checkbox"
+              checked={boardCompleteToDone}
+              onChange={(e) => {
+                const on = e.target.checked;
+                setBoardCompleteToDoneState(on);
+                void readSettings()
+                  .then((s) =>
+                    writeSettings({ ...s, boardCompleteToDone: on }),
+                  )
+                  .catch((err) =>
+                    setError(err instanceof Error ? err.message : String(err)),
+                  );
+              }}
+            />
+            <span>
+              {t("board.completeToDone")}
+              <span className="muted" style={{ display: "block", marginTop: "0.2rem" }}>
+                {t("board.completeToDoneHelp")}
               </span>
             </span>
           </label>

@@ -950,5 +950,29 @@
     "spaceSlot": "Ranura de atajo (⌘⌃1–9)",
     "spaceRememberMode": "Recordar el modo principal actual",
     "spaceSlotTaken": "Ranura {{slot}} quitada de “{{name}}”"
+  },
+  "board": {
+    "title": "Tablero de tareas",
+    "menu": "Tablero de tareas",
+    "loading": "Cargando tablero…",
+    "newCard": "Nueva tarjeta",
+    "newColumn": "Nueva columna",
+    "renameColumn": "Renombrar columna",
+    "archiveColumn": "Archivar columna",
+    "archiveCard": "Archivar tarjeta",
+    "cardTitlePrompt": "Título de la tarjeta",
+    "columnTitlePrompt": "Título de la columna",
+    "setDue": "Vencimiento",
+    "duePrompt": "Fecha de vencimiento (YYYY-MM-DD). Vacío para borrar.",
+    "linkTask": "Vincular tarea de checklist",
+    "linkNote": "Vincular nota abierta",
+    "linkNoteShort": "Nota",
+    "noActiveNote": "Abre una nota primero.",
+    "taskSearch": "Buscar tareas abiertas…",
+    "noTasks": "No hay tareas abiertas.",
+    "settingsTitle": "Tablero de tareas",
+    "settingsHelp": "Columnas y tarjetas locales en .forgetmenote/boards/.",
+    "completeToDone": "Mover tarjeta a Done al marcar la tarea vinculada",
+    "completeToDoneHelp": "Requiere una columna llamada Done. Desactivado por defecto."
   }
 }

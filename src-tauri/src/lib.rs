@@ -161,6 +161,8 @@ pub fn run() {
             commands::delete_assist_thread,
             commands::read_assist_recipes,
             commands::write_assist_recipes,
+            commands::read_task_board,
+            commands::write_task_board,
             commands::read_assist_note_memory,
             commands::write_assist_note_memory,
             commands::clear_assist_note_memory,

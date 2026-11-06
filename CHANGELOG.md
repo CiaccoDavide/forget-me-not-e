@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.27.0] — 2026-11-06
+
+### Added
+
+- **Task board** — Local Trello-like columns/cards (More → Task board); vault persist under `.forgetmenote/boards/`; link notes/checklist tasks; due dates on Calendar; optional move-to-Done when a linked task is checked
+
+---
+
 ## [1.26.1] — 2026-11-06
 
 ### Fixed

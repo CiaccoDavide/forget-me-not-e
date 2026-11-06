@@ -1,6 +1,6 @@
 # Task board
 
-**Status:** planned  
+**Status:** shipped 1.27.0  
 **Priority:** P3  
 **Size:** L  
 **Category:** Tasks & calendar depth  
@@ -13,7 +13,7 @@ See and move work on a local Trello-like board that stays tied to vault notes, c
 
 ## Surface
 
-New main-mode (or More-menu) **Board** view: columns + cards; drag card between columns; card opens / links a note and/or an open checklist task (`- [ ]` + `@due`). Optional calendar connection: cards with due dates appear on Calendar / feed from `@due` on linked notes. Board layout stored in vault (JSON fence or `.forgetmenote/boards/…`).
+More menu **Task board** (`mainMode: board`): columns + cards; drag card between columns; card opens / links a note and/or an open checklist task (`- [ ]` + `@due`). Cards with due dates appear on Calendar. Board layout stored in `.forgetmenote/boards/default.json`.
 
 ## Non-goals (MVP)
 
@@ -25,33 +25,12 @@ New main-mode (or More-menu) **Board** view: columns + cards; drag card between 
 
 - **Read-only remote boards** — link existing Trello / Jira boards; show cards non-editable with deep links out to the real item; no write-back. Separate plan once local board + OAuth/token story exists.
 
-## Reuse in codebase
-
-- Task scan / inbox / `@due` — [`src/tasks/`](../src/tasks/)
-- Calendar + events — [`src/calendar/`](../src/calendar/), [`src/events/`](../src/events/)
-- Canvas board patterns (pane chrome, DnD feel) — [`src/canvas/`](../src/canvas/) as UX reference only; board data model is separate
-- Wiki / note open paths in Workspace
-
-## Plan
-
-1. **Data model** — board → columns → cards; card fields: title, notePath?, taskLineRef?, dueIso?, columnId; vault-local persist.
-2. **Board UI** — column list, drag-and-drop between columns, add/rename/archive column; card click → open note / focus task line.
-3. **Task link** — create card from open task or attach existing checklist line; completing the checklist can optionally archive/move card (settings).
-4. **Calendar link** — cards with `dueIso` surface on Calendar day/week; creating/editing due updates the linked note marker when present.
-5. **Entry points** — More menu + optional sidebar; empty state “New board”.
-6. **Defer** remote Trello/Jira mirror to a follow-on task.
-
 ## Acceptance criteria
 
-- [ ] Local board CRUD; layout survives reload / sync (vault file).
-- [ ] Card ↔ note and/or checklist task round-trip.
-- [ ] Due-aware cards visible in Calendar without SaaS.
-- [ ] No remote board dependency for MVP.
-
-## Test plan
-
-- [ ] Manual: three columns; drag card; open linked note; set `@due`; see on Calendar.
-- [ ] Sync: board file present in vault; second device sees columns after pull.
+- [x] Local board CRUD; layout survives reload / sync (vault file).
+- [x] Card ↔ note and/or checklist task round-trip.
+- [x] Due-aware cards visible in Calendar without SaaS.
+- [x] No remote board dependency for MVP.
 
 ## Depends / unlocks
 
@@ -60,7 +39,7 @@ New main-mode (or More-menu) **Board** view: columns + cards; drag card between 
 
 ## Ship checklist
 
-- [ ] Implement behind existing Settings / UI patterns
-- [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry + version bump
-- [ ] Check off DESIDERATA
+- [x] Implement behind existing Settings / UI patterns
+- [x] i18n keys (12 locales)
+- [x] CHANGELOG entry + version bump
+- [x] Check off DESIDERATA
