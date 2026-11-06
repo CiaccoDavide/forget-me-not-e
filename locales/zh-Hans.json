@@ -743,7 +743,8 @@
     "readableMode": "切换阅读模式（仅预览；Esc 退出）",
     "zenMode": "切换禅模式（隐藏界面；Esc 退出）",
     "navBack": "在笔记历史中后退",
-    "navForward": "在笔记历史中前进"
+    "navForward": "在笔记历史中前进",
+    "spaceSlot": "按槽位切换工作台（⌘⌃1–9 / Ctrl+Alt+1–9）"
   },
   "canvas": {
     "title": "画布",
@@ -922,5 +923,15 @@
     "prioritiesBusy": "Thinking…",
     "insertDaily": "Insert into today’s daily",
     "assistEmpty": "Assist returned an empty reply"
+  },
+  "org": {
+    "spaceChip": "当前工作台",
+    "spaceNone": "无工作台",
+    "editSpace": "编辑工作台",
+    "spaceAccent": "强调色",
+    "spaceIcon": "图标",
+    "spaceSlot": "快捷键槽位（⌘⌃1–9）",
+    "spaceRememberMode": "记住当前主模式",
+    "spaceSlotTaken": "槽位 {{slot}} 已从“{{name}}”移走"
   }
 }

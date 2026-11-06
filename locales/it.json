@@ -743,7 +743,8 @@
     "holdCommand": "Tieni premuto per comando vocale (rilascia per eseguire)",
     "assist": "Open local Assist chat (side rail)",
     "readableMode": "Attiva/disattiva modalità lettura (solo anteprima; Esc esce)",
-    "zenMode": "Attiva/disattiva modalità zen (nasconde chrome; Esc esce)"
+    "zenMode": "Attiva/disattiva modalità zen (nasconde chrome; Esc esce)",
+    "spaceSlot": "Cambia scrivania per slot (⌘⌃1–9 / Ctrl+Alt+1–9)"
   },
   "canvas": {
     "title": "Lavagna",
@@ -922,5 +923,15 @@
     "prioritiesBusy": "Elaborazione…",
     "insertDaily": "Inserisci nel daily di oggi",
     "assistEmpty": "Assist ha restituito una risposta vuota"
+  },
+  "org": {
+    "spaceChip": "Scrivania attiva",
+    "spaceNone": "Nessuna scrivania",
+    "editSpace": "Modifica scrivania",
+    "spaceAccent": "Colore accento",
+    "spaceIcon": "Icona",
+    "spaceSlot": "Slot scorciatoia (⌘⌃1–9)",
+    "spaceRememberMode": "Ricorda la modalità principale attuale",
+    "spaceSlotTaken": "Slot {{slot}} spostato da “{{name}}”"
   }
 }

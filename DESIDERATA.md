@@ -4,7 +4,7 @@ Living backlog of features beyond the local-vault MVP. Keep this list updated as
 
 **Local-first principles:** the vault (markdown / frontmatter / files) is the source of truth; remotes (GitHub, later S3/FTP/WebDAV) are content transport only — no required cloud AI, calendar SaaS, or speech SaaS for core flows. New “works after Quit” features should be multiplatform (macOS / Windows / Linux), not macOS-only.
 
-Two tracks: **product P2** (see Brainstorm / [`tasks/README.md`](./tasks/README.md)) and **distribution leftovers**: signing/notarization → non-git sync / offline queue → clipper (if accepted).
+Two tracks: **product P3+** (see Brainstorm / [`tasks/README.md`](./tasks/README.md); P2 cleared at 1.24) and **distribution leftovers**: signing/notarization → non-git sync / offline queue → clipper (if accepted).
 
 ## Sync & storage
 
@@ -196,7 +196,7 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 | Assist recipes | Assist actions with confirm | Recipes 1.12 · Diff-aware 1.22 · Memory 1.23 |
 | Living queries | `tmn-query` | Project rollup 1.16 |
 | Calendar depth | Time blocking | Waiting/defer, Focus↔task |
-| Desks | Space-switcher | Perspectives (base) |
+| Desks | — | Perspectives + Space-switcher 1.24 |
 
 ---
 
@@ -255,9 +255,9 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 ### Platform feel
 
-**Shipped:** Zen / typewriter (1.14)
+**Shipped:** Zen / typewriter (1.14); Space-switcher (1.24)
 
-- [ ] **Space-switcher** — **M** (P2) — accent/icon/⌘⌃1..9 per Perspective; restore folders/filters/mode ([tasks/space-switcher.md](./tasks/space-switcher.md))
+- [x] **Space-switcher** — **M** (P2) — accent/icon/⌘⌃1..9 per Perspective; restore folders/filters/mode ([tasks/space-switcher.md](./tasks/space-switcher.md)) — **1.24.0**
 - [ ] **Import from Obsidian / Logseq** — **M–L** (P3) — dry-run wizard; non-destructive copy ([tasks/import-obsidian-logseq.md](./tasks/import-obsidian-logseq.md))
 - [ ] **Widget / Lock Screen glance** — **L** (P4) — macOS WidgetKit + local snapshot; packaging spike first ([tasks/widget-glance.md](./tasks/widget-glance.md))
 
@@ -271,6 +271,6 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 ## Recommended next
 
-**Assist note memory shipped (1.23.0).** Next product P2: Space-switcher; Assist actions (P3) after trust.  
+**Space-switcher shipped (1.24.0).** Product P2 queue clear — next is P3 (Assist actions after trust, time blocking, tmn-query, …).  
 **Platform leftover (parallel track):** signing / notarization → non-git sync / offline queue → clipper if accepted.  
 **Parked:** encryption, hooks, widgets until a deliberate security/distribution pass.

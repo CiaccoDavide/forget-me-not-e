@@ -596,7 +596,15 @@
     "savePerspective": "Save current perspective",
     "perspectiveName": "Perspective name",
     "newPerspective": "New perspective",
-    "perspectiveSaved": "Perspective saved"
+    "perspectiveSaved": "Perspective saved",
+    "spaceChip": "Active desk",
+    "spaceNone": "No desk",
+    "editSpace": "Edit desk",
+    "spaceAccent": "Accent color",
+    "spaceIcon": "Icon",
+    "spaceSlot": "Shortcut slot (⌘⌃1–9)",
+    "spaceRememberMode": "Remember current main mode",
+    "spaceSlotTaken": "Slot {{slot}} moved from “{{name}}”"
   },
   "history": {
     "open": "History…",
@@ -850,7 +858,8 @@
     "zenMode": "Toggle zen mode (hide chrome; Esc exits)",
     "footerTipAria": "Keyboard shortcut tip — click to see all",
     "holdDictate": "Hold to dictate into the note (release to insert)",
-    "holdCommand": "Hold for voice command (release to run)"
+    "holdCommand": "Hold for voice command (release to run)",
+    "spaceSlot": "Switch desk by shortcut slot (⌘⌃1–9 / Ctrl+Alt+1–9)"
   },
   "assist": {
     "title": "Assist",

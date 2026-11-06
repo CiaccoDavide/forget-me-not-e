@@ -743,7 +743,8 @@
     "readableMode": "読みやすいモード切替（プレビューのみ；Escで終了）",
     "zenMode": "禅モード切替（クロムを隠す；Escで終了）",
     "navBack": "ノート履歴を戻る",
-    "navForward": "ノート履歴を進む"
+    "navForward": "ノート履歴を進む",
+    "spaceSlot": "スロットでデスク切替（⌘⌃1–9 / Ctrl+Alt+1–9）"
   },
   "canvas": {
     "title": "キャンバス",
@@ -922,5 +923,15 @@
     "prioritiesBusy": "Thinking…",
     "insertDaily": "Insert into today’s daily",
     "assistEmpty": "Assist returned an empty reply"
+  },
+  "org": {
+    "spaceChip": "アクティブなデスク",
+    "spaceNone": "デスクなし",
+    "editSpace": "デスクを編集",
+    "spaceAccent": "アクセント色",
+    "spaceIcon": "アイコン",
+    "spaceSlot": "ショートカット枠（⌘⌃1–9）",
+    "spaceRememberMode": "現在のメインモードを記憶",
+    "spaceSlotTaken": "スロット{{slot}}を「{{name}}」から移動"
   }
 }

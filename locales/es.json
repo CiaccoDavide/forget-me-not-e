@@ -743,7 +743,8 @@
     "readableMode": "Alternar modo lectura (solo vista previa; Esc sale)",
     "zenMode": "Alternar modo zen (oculta chrome; Esc sale)",
     "navBack": "Atrás en el historial de notas",
-    "navForward": "Adelante en el historial de notas"
+    "navForward": "Adelante en el historial de notas",
+    "spaceSlot": "Cambiar escritorio por ranura (⌘⌃1–9 / Ctrl+Alt+1–9)"
   },
   "canvas": {
     "title": "Pizarra",
@@ -922,5 +923,15 @@
     "prioritiesBusy": "Thinking…",
     "insertDaily": "Insert into today’s daily",
     "assistEmpty": "Assist returned an empty reply"
+  },
+  "org": {
+    "spaceChip": "Escritorio activo",
+    "spaceNone": "Sin escritorio",
+    "editSpace": "Editar escritorio",
+    "spaceAccent": "Color de acento",
+    "spaceIcon": "Ícono",
+    "spaceSlot": "Ranura de atajo (⌘⌃1–9)",
+    "spaceRememberMode": "Recordar el modo principal actual",
+    "spaceSlotTaken": "Ranura {{slot}} quitada de “{{name}}”"
   }
 }

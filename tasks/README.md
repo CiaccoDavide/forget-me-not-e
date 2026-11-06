@@ -1,6 +1,6 @@
 # Task plans — brainstorm backlog
 
-Plans from `DESIDERATA.md` § Brainstorm. **Most of the original P1 wave and Knowledge-graph P2s are shipped** (through **1.20.0**). This file is the living queue for what remains.
+Plans from `DESIDERATA.md` § Brainstorm. **Product P2 is clear** (Space-switcher **1.24.0**). This file is the living queue for what remains (P3+ and platform leftovers).
 
 **Sizing:** S ≤1 day · M few days · L multi-week / multi-surface.
 
@@ -18,11 +18,7 @@ Also outside this folder (see DESIDERATA top sections): **code signing / notariz
 
 ### P2 — next product wave
 
-| # | Plan | Size | Why now |
-| --- | ---: | --- | --- |
-| 1 | [Space-switcher](./space-switcher.md) | M | Perspectives exist; needs desk chrome + hotkeys |
-
-**Suggested order:** Space-switcher (last open P2 product item).
+*(empty — last item was Space-switcher 1.24.0)*
 
 ### P3 — later
 
@@ -52,7 +48,7 @@ Knowledge graph (done through Transclusion 1.21)
 
 Recipes + Diff-aware + Memory (done) ──► Assist actions (confirm)
 
-Perspectives (done) ──► Space-switcher
+Perspectives + Space-switcher (done 1.24)
 
 Project rollup (done) ──► tmn-query
 @event + daily notes (done) ──► Time blocking
@@ -69,7 +65,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | Assist recipes | Assist actions with confirm | Recipes + Diff-aware + Memory shipped |
 | Living queries | `tmn-query` | Rollup shipped |
 | Calendar depth | Time blocking | Waiting/Focus↔task shipped |
-| Desks | Space-switcher | Perspectives shipped |
+| Desks | — | Complete (Space-switcher 1.24) |
 
 ---
 
@@ -90,6 +86,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | [Transclusion](./transclusion.md) | 1.21.0 | Knowledge graph |
 | [Diff-aware rewrite](./diff-aware-rewrite.md) | 1.22.0 | Assist recipes |
 | [Note-scoped Assist memory](./assist-note-memory.md) | 1.23.0 | Assist recipes |
+| [Space-switcher](./space-switcher.md) | 1.24.0 | Desks |
 | [Inbox note](./inbox-note.md) | 1.8.0 | Daily start |
 | [Morning brief](./morning-brief.md) | 1.8.0 | Daily start |
 | [Context capture](./context-capture.md) | 1.8.0 | Daily start |
@@ -121,7 +118,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | [Plugin-lite hooks](./plugin-lite-hooks.md) | planned | P4 | L |
 | [Project rollup](./project-rollup.md) | shipped 1.16 | — | M |
 | [Readable mode](./readable-mode.md) | shipped 1.11 | — | S |
-| [Space-switcher](./space-switcher.md) | planned | P2 | M |
+| [Space-switcher](./space-switcher.md) | shipped 1.24 | — | M |
 | [Time blocking](./time-blocking.md) | planned | P3 | M–L |
 | [Transclusion](./transclusion.md) | shipped 1.21 | — | M |
 | [Unlinked mentions](./unlinked-mentions.md) | shipped 1.20 | — | M |

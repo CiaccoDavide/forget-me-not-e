@@ -5,6 +5,71 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Forget me not(e)</title>
+    <!-- Pre-paint theme: avoid white flash before JS/CSS modules load. -->
+    <script>
+      (function () {
+        var KEY = "fmn.appearanceBoot";
+        var DEFAULT_BG = "#0c0e12";
+        var DEFAULT_THEME = "dark";
+        var BGS = {
+          dark: "#0c0e12",
+          light: "#f3efe6",
+          midnight: "#070b14",
+          forest: "#0c1210",
+          chalk: "#eceef1",
+          contrast: "#000000",
+        };
+        var theme = DEFAULT_THEME;
+        var bg = DEFAULT_BG;
+        var mode = "dark";
+        try {
+          var raw = localStorage.getItem(KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.theme === "string" && BGS[parsed.theme]) {
+              theme = parsed.theme;
+              bg = typeof parsed.bg === "string" ? parsed.bg : BGS[theme];
+              mode = parsed.themeMode === "light" ? "light" : "dark";
+            }
+          }
+        } catch (e) {}
+        var el = document.documentElement;
+        el.dataset.theme = theme;
+        el.dataset.themeMode = mode;
+        el.style.backgroundColor = bg;
+        el.style.colorScheme = mode;
+        document.addEventListener("DOMContentLoaded", function () {
+          if (document.body) document.body.style.backgroundColor = bg;
+        });
+      })();
+    </script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #0c0e12;
+        color: #e8edf5;
+      }
+      html[data-theme="light"],
+      html[data-theme="chalk"] {
+        background: #f3efe6;
+        color: #1a1f2a;
+      }
+      html[data-theme="chalk"] {
+        background: #eceef1;
+      }
+      html[data-theme="midnight"] {
+        background: #070b14;
+      }
+      html[data-theme="forest"] {
+        background: #0c1210;
+      }
+      html[data-theme="contrast"] {
+        background: #000;
+        color: #fff;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

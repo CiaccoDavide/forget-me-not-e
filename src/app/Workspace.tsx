@@ -13,11 +13,19 @@ import {
   ListFilter,
   LogOut,
   MoreHorizontal,
+  Pencil,
   Pin,
   Timer,
   Trash2,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { useTranslation } from "react-i18next";
 import {
   CanvasBoard,
@@ -110,6 +118,16 @@ import { MorningBrief } from "./MorningBrief";
 import { SettingsPanel } from "./SettingsPanel";
 import { useVaultBackupScheduler } from "./useVaultBackupScheduler";
 import { WhatsNewModal } from "./WhatsNewModal";
+import { SpaceEditModal, type SpaceEditPatch } from "./SpaceEditModal";
+import {
+  findPerspectiveBySlot,
+  normalizePerspectiveMainMode,
+  normalizeShortcutSlot,
+  normalizeSpaceAccent,
+  normalizeSpaceIcon,
+  spaceIconComponent,
+  withUniqueShortcutSlot,
+} from "./spaces";
 import type { ChangelogSection } from "./changelog";
 import {
   checkAndNotifyTasks,
@@ -257,6 +275,9 @@ export function Workspace({
   const [activePerspectiveId, setActivePerspectiveId] = useState<string | null>(
     null,
   );
+  const [spaceMenuOpen, setSpaceMenuOpen] = useState(false);
+  const [editingPerspective, setEditingPerspective] =
+    useState<Perspective | null>(null);
   const [lastSearchQuery, setLastSearchQuery] = useState("");
   const [gitUserName, setGitUserName] = useState("");
   const [gitUserEmail, setGitUserEmail] = useState("");
@@ -591,9 +612,55 @@ export function Workspace({
         (f) => folders.includes(f) || f === folder,
       );
       setExpandedFolders(new Set(expanded));
+      const mode = normalizePerspectiveMainMode(p.mainMode);
+      if (mode) setMainMode(mode);
+      setSpaceMenuOpen(false);
       await persistPerspectives(perspectives, p.id);
     },
     [folders, persistPerspectives, perspectives],
+  );
+
+  const applyPerspectiveRef = useRef(applyPerspective);
+  applyPerspectiveRef.current = applyPerspective;
+  const perspectivesRef = useRef(perspectives);
+  perspectivesRef.current = perspectives;
+
+  const updatePerspective = useCallback(
+    async (id: string, patch: SpaceEditPatch) => {
+      const prevHolder =
+        patch.shortcutSlot != null
+          ? perspectives.find(
+              (p) => p.id !== id && p.shortcutSlot === patch.shortcutSlot,
+            )
+          : undefined;
+      const merged = perspectives.map((p) =>
+        p.id === id
+          ? {
+              ...p,
+              name: patch.name,
+              accent: patch.accent,
+              icon: patch.icon,
+              mainMode: patch.mainMode ?? null,
+            }
+          : p,
+      );
+      const next = withUniqueShortcutSlot(merged, id, patch.shortcutSlot);
+      await persistPerspectives(next, activePerspectiveId);
+      setEditingPerspective(null);
+      if (prevHolder && patch.shortcutSlot != null) {
+        setOkMsg(
+          t("org.spaceSlotTaken", {
+            name: prevHolder.name,
+            slot: patch.shortcutSlot,
+          }),
+        );
+        window.setTimeout(() => setOkMsg(null), 2800);
+      } else {
+        setOkMsg(t("org.perspectiveSaved"));
+        window.setTimeout(() => setOkMsg(null), 2200);
+      }
+    },
+    [activePerspectiveId, persistPerspectives, perspectives, t],
   );
 
   const saveCurrentPerspective = useCallback(async () => {
@@ -607,6 +674,10 @@ export function Workspace({
       categoryFilter,
       selectedFolderPath,
       expandedFolders: [...expandedFolders],
+      mainMode,
+      accent: null,
+      icon: null,
+      shortcutSlot: null,
     };
     await persistPerspectives([...perspectives, entry], entry.id);
     setOkMsg(t("org.perspectiveSaved"));
@@ -615,6 +686,7 @@ export function Workspace({
     categoryFilter,
     expandedFolders,
     filter,
+    mainMode,
     persistPerspectives,
     perspectives,
     prompt,
@@ -842,10 +914,22 @@ export function Workspace({
             ),
           );
           setPerspectives(
-            (settings.perspectives ?? []).filter(
-              (p): p is Perspective =>
-                Boolean(p?.id && p?.name?.trim() && Array.isArray(p.expandedFolders)),
-            ),
+            (settings.perspectives ?? [])
+              .filter(
+                (p): p is Perspective =>
+                  Boolean(
+                    p?.id &&
+                      p?.name?.trim() &&
+                      Array.isArray(p.expandedFolders),
+                  ),
+              )
+              .map((p) => ({
+                ...p,
+                accent: normalizeSpaceAccent(p.accent),
+                icon: normalizeSpaceIcon(p.icon),
+                shortcutSlot: normalizeShortcutSlot(p.shortcutSlot),
+                mainMode: normalizePerspectiveMainMode(p.mainMode),
+              })),
           );
           setActivePerspectiveId(settings.activePerspectiveId ?? null);
           setGitUserName(settings.gitUserName?.trim() ?? "");
@@ -1685,6 +1769,22 @@ export function Workspace({
         Boolean(target?.closest?.("input, textarea, select, [contenteditable=true]")) &&
         !target?.closest?.(".cm-editor");
 
+      const digit = e.code.match(/^Digit([1-9])$/);
+      if (digit && !inField) {
+        const macSlot = e.metaKey && e.ctrlKey && !e.altKey && !e.shiftKey;
+        const winSlot = e.ctrlKey && e.altKey && !e.metaKey && !e.shiftKey;
+        if (macSlot || winSlot) {
+          e.preventDefault();
+          const slot = Number(digit[1]);
+          const hit = findPerspectiveBySlot(
+            perspectivesRef.current,
+            slot,
+          );
+          if (hit) void applyPerspectiveRef.current(hit);
+          return;
+        }
+      }
+
       if ((e.key === "[" || e.key === "]") && !e.shiftKey && !e.altKey) {
         if (inField) return;
         e.preventDefault();
@@ -2098,6 +2198,17 @@ export function Workspace({
     };
   }, [zenMode]);
 
+  useEffect(() => {
+    if (!spaceMenuOpen) return;
+    const onDown = (e: MouseEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el?.closest?.(".space-chip-wrap")) return;
+      setSpaceMenuOpen(false);
+    };
+    window.addEventListener("mousedown", onDown);
+    return () => window.removeEventListener("mousedown", onDown);
+  }, [spaceMenuOpen]);
+
   return (
     <div className="app-shell-main" data-zen={zenMode ? "true" : undefined}>
       <aside className="sidebar">
@@ -2139,6 +2250,88 @@ export function Workspace({
               ]}
             />
           </div>
+          {perspectives.length > 0 && (
+            <div className="space-chip-wrap">
+              {(() => {
+                const active = perspectives.find(
+                  (p) => p.id === activePerspectiveId,
+                );
+                const Icon = spaceIconComponent(active?.icon);
+                const accent = normalizeSpaceAccent(active?.accent);
+                return (
+                  <button
+                    type="button"
+                    className={`space-chip${spaceMenuOpen ? " open" : ""}`}
+                    style={
+                      accent
+                        ? ({ "--space-accent": accent } as CSSProperties)
+                        : undefined
+                    }
+                    aria-expanded={spaceMenuOpen}
+                    aria-haspopup="listbox"
+                    title={t("org.spaceChip")}
+                    onClick={() => setSpaceMenuOpen((open) => !open)}
+                  >
+                    <span
+                      className="space-chip-accent"
+                      aria-hidden
+                    />
+                    <Icon size={14} strokeWidth={1.75} aria-hidden />
+                    <span className="space-chip-label">
+                      {active ? active.name : t("org.spaceNone")}
+                    </span>
+                  </button>
+                );
+              })()}
+              {spaceMenuOpen && (
+                <div className="space-chip-menu" role="listbox">
+                  {perspectives.map((p) => {
+                    const Icon = spaceIconComponent(p.icon);
+                    const accent = normalizeSpaceAccent(p.accent);
+                    return (
+                      <div key={p.id} className="space-chip-menu-row">
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected={activePerspectiveId === p.id}
+                          className={`space-chip-menu-btn${activePerspectiveId === p.id ? " active" : ""}`}
+                          style={
+                            accent
+                              ? ({
+                                  "--space-accent": accent,
+                                } as CSSProperties)
+                              : undefined
+                          }
+                          onClick={() => void applyPerspective(p)}
+                        >
+                          <span className="space-desk-accent" aria-hidden />
+                          <Icon size={14} strokeWidth={1.75} aria-hidden />
+                          <span>{p.name}</span>
+                          {p.shortcutSlot != null && (
+                            <span className="space-slot-badge muted">
+                              {p.shortcutSlot}
+                            </span>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-ghost pinned-unpin-btn"
+                          title={t("org.editSpace")}
+                          aria-label={t("org.editSpace")}
+                          onClick={() => {
+                            setSpaceMenuOpen(false);
+                            setEditingPerspective(p);
+                          }}
+                        >
+                          <Pencil size={12} strokeWidth={1.75} aria-hidden />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
           <div className="sidebar-toolbar">
             <input
               ref={filterInputRef}
@@ -2442,33 +2635,58 @@ export function Workspace({
                 {t("org.perspectivesEmpty")}
               </p>
             ) : (
-              perspectives.map((p) => (
-                <div key={p.id} className="pinned-note-row">
-                  <button
-                    type="button"
-                    className={`pinned-note-btn${activePerspectiveId === p.id ? " active" : ""}`}
-                    onClick={() => void applyPerspective(p)}
-                  >
-                    <span>{p.name}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-ghost pinned-unpin-btn"
-                    title={t("common.delete")}
-                    aria-label={t("common.delete")}
-                    onClick={() =>
-                      void persistPerspectives(
-                        perspectives.filter((x) => x.id !== p.id),
-                        activePerspectiveId === p.id
-                          ? null
-                          : activePerspectiveId,
-                      )
-                    }
-                  >
-                    ×
-                  </button>
-                </div>
-              ))
+              perspectives.map((p) => {
+                const Icon = spaceIconComponent(p.icon);
+                const accent = normalizeSpaceAccent(p.accent);
+                return (
+                  <div key={p.id} className="pinned-note-row space-desk-row">
+                    <button
+                      type="button"
+                      className={`pinned-note-btn space-desk-btn${activePerspectiveId === p.id ? " active" : ""}`}
+                      style={
+                        accent
+                          ? ({ "--space-accent": accent } as CSSProperties)
+                          : undefined
+                      }
+                      onClick={() => void applyPerspective(p)}
+                    >
+                      <span className="space-desk-accent" aria-hidden />
+                      <Icon size={14} strokeWidth={1.75} aria-hidden />
+                      <span className="space-desk-name">{p.name}</span>
+                      {p.shortcutSlot != null && (
+                        <span className="space-slot-badge muted">
+                          {p.shortcutSlot}
+                        </span>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost pinned-unpin-btn"
+                      title={t("org.editSpace")}
+                      aria-label={t("org.editSpace")}
+                      onClick={() => setEditingPerspective(p)}
+                    >
+                      <Pencil size={12} strokeWidth={1.75} aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost pinned-unpin-btn"
+                      title={t("common.delete")}
+                      aria-label={t("common.delete")}
+                      onClick={() =>
+                        void persistPerspectives(
+                          perspectives.filter((x) => x.id !== p.id),
+                          activePerspectiveId === p.id
+                            ? null
+                            : activePerspectiveId,
+                        )
+                      }
+                    >
+                      ×
+                    </button>
+                  </div>
+                );
+              })
             )}
           </div>
 
@@ -3457,6 +3675,15 @@ export function Workspace({
         >
           {okMsg}
         </div>
+      )}
+
+      {editingPerspective && (
+        <SpaceEditModal
+          perspective={editingPerspective}
+          currentMainMode={mainMode}
+          onClose={() => setEditingPerspective(null)}
+          onSave={(patch) => void updatePerspective(editingPerspective.id, patch)}
+        />
       )}
 
       {whatsNewSections && whatsNewSections.length > 0 && (

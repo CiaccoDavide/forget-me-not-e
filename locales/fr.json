@@ -743,7 +743,8 @@
     "readableMode": "Basculer le mode lecture (aperçu uniquement ; Esc quitte)",
     "zenMode": "Basculer le mode zen (masque le chrome ; Esc quitte)",
     "navBack": "Note précédente dans l’historique",
-    "navForward": "Note suivante dans l’historique"
+    "navForward": "Note suivante dans l’historique",
+    "spaceSlot": "Changer de bureau par emplacement (⌘⌃1–9 / Ctrl+Alt+1–9)"
   },
   "canvas": {
     "title": "Tableau",
@@ -922,5 +923,15 @@
     "prioritiesBusy": "Thinking…",
     "insertDaily": "Insert into today’s daily",
     "assistEmpty": "Assist returned an empty reply"
+  },
+  "org": {
+    "spaceChip": "Bureau actif",
+    "spaceNone": "Aucun bureau",
+    "editSpace": "Modifier le bureau",
+    "spaceAccent": "Couleur d’accent",
+    "spaceIcon": "Icône",
+    "spaceSlot": "Emplacement raccourci (⌘⌃1–9)",
+    "spaceRememberMode": "Mémoriser le mode principal actuel",
+    "spaceSlotTaken": "Emplacement {{slot}} retiré de « {{name}} »"
   }
 }

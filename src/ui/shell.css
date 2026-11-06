@@ -4617,3 +4617,198 @@ html[data-density="compact"] .editor-pane[data-zen="true"] .editor-source {
     color: #111;
   }
 }
+
+/* —— Space / desk switcher —— */
+.space-chip-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.space-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.28rem 0.45rem;
+  border-radius: 6px;
+  border: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--panel-solid) 88%, transparent);
+  color: var(--text);
+  font-size: 0.78rem;
+  cursor: pointer;
+  text-align: start;
+}
+
+.space-chip:hover,
+.space-chip.open {
+  border-color: color-mix(
+    in srgb,
+    var(--space-accent, var(--accent)) 55%,
+    var(--hairline)
+  );
+}
+
+.space-chip-accent,
+.space-desk-accent {
+  width: 3px;
+  align-self: stretch;
+  border-radius: 2px;
+  background: var(--space-accent, var(--accent));
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.space-chip-label,
+.space-desk-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.space-chip-menu {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.35rem;
+  border-radius: 8px;
+  border: 1px solid var(--hairline);
+  background: var(--panel-solid);
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 18%, transparent);
+}
+
+.space-chip-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.space-chip-menu-btn,
+.space-desk-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  flex: 1;
+  text-align: start;
+}
+
+.space-chip-menu-btn {
+  padding: 0.35rem 0.4rem;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.space-chip-menu-btn:hover,
+.space-chip-menu-btn.active {
+  background: color-mix(
+    in srgb,
+    var(--space-accent, var(--accent)) 14%,
+    transparent
+  );
+}
+
+.space-slot-badge {
+  font-size: 0.65rem;
+  font-family: var(--font-mono);
+  margin-inline-start: auto;
+  flex-shrink: 0;
+}
+
+.space-desk-btn .space-desk-accent {
+  min-height: 1rem;
+}
+
+.space-edit-panel {
+  width: min(22rem, 92vw);
+}
+
+.space-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.65rem;
+}
+
+.space-edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.space-edit-field > span,
+.space-edit-field > legend {
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+}
+
+.space-edit-accent-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.space-edit-accent-row .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.space-edit-swatch {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.space-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.space-icon-btn {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.space-icon-btn:hover,
+.space-icon-btn.active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.space-edit-check {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  color: var(--text);
+}

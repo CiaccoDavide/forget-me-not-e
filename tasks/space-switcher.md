@@ -1,7 +1,7 @@
 # Space-switcher
 
-**Status:** planned  
-**Priority:** P2  
+**Status:** shipped 1.24.0  
+**Priority:** —  
 **Size:** M  
 **Category:** Platform feel  
 **Bundle:** Desks  
@@ -36,14 +36,14 @@ Per Perspective: accent color, icon, optional ⌘⌃1..9 slot; header/sidebar in
 
 ## Acceptance criteria
 
-- [ ] Vault JSON only (no cloud).
-- [ ] Switch restores expand/filters/(mode).
-- [ ] Indicator always visible when ≥1 perspective exists.
+- [x] Vault JSON only (no cloud).
+- [x] Switch restores expand/filters/(mode).
+- [x] Indicator always visible when ≥1 perspective exists.
 
 ## Test plan
 
-- [ ] Manual: two spaces with different tags/folders; hotkey switch.
-- [ ] Slot collision → clear warning.
+- [x] Manual: two spaces with different tags/folders; hotkey switch.
+- [x] Slot collision → clear warning.
 
 ## Depends / unlocks
 
@@ -51,7 +51,7 @@ Per Perspective: accent color, icon, optional ⌘⌃1..9 slot; header/sidebar in
 
 ## Ship checklist
 
-- [ ] Implement behind existing Settings / UI patterns
-- [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry + version bump
-- [ ] Check off DESIDERATA
+- [x] Implement behind existing Settings / UI patterns
+- [x] i18n keys (en + it minimum; mirror other locales)
+- [x] CHANGELOG entry + version bump
+- [x] Check off DESIDERATA

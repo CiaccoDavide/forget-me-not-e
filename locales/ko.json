@@ -743,7 +743,8 @@
     "readableMode": "읽기 모드 전환(미리보기 전용; Esc로 종료)",
     "zenMode": "젠 모드 전환(크롬 숨김; Esc로 종료)",
     "navBack": "노트 기록에서 뒤로",
-    "navForward": "노트 기록에서 앞으로"
+    "navForward": "노트 기록에서 앞으로",
+    "spaceSlot": "슬롯으로 데스크 전환 (⌘⌃1–9 / Ctrl+Alt+1–9)"
   },
   "canvas": {
     "title": "캔버스",
@@ -922,5 +923,15 @@
     "prioritiesBusy": "Thinking…",
     "insertDaily": "Insert into today’s daily",
     "assistEmpty": "Assist returned an empty reply"
+  },
+  "org": {
+    "spaceChip": "활성 데스크",
+    "spaceNone": "데스크 없음",
+    "editSpace": "데스크 편집",
+    "spaceAccent": "강조 색",
+    "spaceIcon": "아이콘",
+    "spaceSlot": "단축키 슬롯 (⌘⌃1–9)",
+    "spaceRememberMode": "현재 메인 모드 기억",
+    "spaceSlotTaken": "{{name}}에서 슬롯 {{slot}} 이전"
   }
 }

@@ -71,6 +71,32 @@ export function themeMode(theme: AppTheme): "dark" | "light" {
   return THEME_PRESETS.find((p) => p.id === theme)?.mode ?? "dark";
 }
 
+/** localStorage key for pre-paint theme bootstrap in `index.html`. */
+export const APPEARANCE_BOOT_KEY = "fmn.appearanceBoot";
+
+export type AppearanceBootCache = {
+  theme: AppTheme;
+  themeMode: "dark" | "light";
+  bg: string;
+};
+
+export function themeBootBg(theme: AppTheme): string {
+  return THEME_PRESETS.find((p) => p.id === theme)?.swatch[0] ?? "#0c0e12";
+}
+
+function persistAppearanceBoot(theme: AppTheme) {
+  try {
+    const payload: AppearanceBootCache = {
+      theme,
+      themeMode: themeMode(theme),
+      bg: themeBootBg(theme),
+    };
+    localStorage.setItem(APPEARANCE_BOOT_KEY, JSON.stringify(payload));
+  } catch {
+    /* private mode / quota */
+  }
+}
+
 export const UI_FONTS = [
   {
     id: "geist",
@@ -253,6 +279,13 @@ export function applyAppearance(opts: AppearanceOpts) {
 
   if (accent) applyAccentOverride(el, accent);
   else clearAccentOverrides(el);
+
+  persistAppearanceBoot(theme);
+  el.style.colorScheme = themeMode(theme);
+  el.style.backgroundColor = themeBootBg(theme);
+  if (document.body) {
+    document.body.style.backgroundColor = themeBootBg(theme);
+  }
 }
 
 /** Theme-only apply; keeps current fonts/accent from dataset. */

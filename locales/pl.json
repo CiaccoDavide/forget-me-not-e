@@ -743,7 +743,8 @@
     "readableMode": "Przełącz tryb czytania (tylko podgląd; Esc wychodzi)",
     "zenMode": "Przełącz tryb zen (ukrywa chrome; Esc wychodzi)",
     "navBack": "Wstecz w historii notatek",
-    "navForward": "Dalej w historii notatek"
+    "navForward": "Dalej w historii notatek",
+    "spaceSlot": "Przełącz biurko slotem (⌘⌃1–9 / Ctrl+Alt+1–9)"
   },
   "canvas": {
     "title": "Tablica",
@@ -922,5 +923,15 @@
     "prioritiesBusy": "Thinking…",
     "insertDaily": "Insert into today’s daily",
     "assistEmpty": "Assist returned an empty reply"
+  },
+  "org": {
+    "spaceChip": "Aktywne biurko",
+    "spaceNone": "Brak biurka",
+    "editSpace": "Edytuj biurko",
+    "spaceAccent": "Kolor akcentu",
+    "spaceIcon": "Ikona",
+    "spaceSlot": "Slot skrótu (⌘⌃1–9)",
+    "spaceRememberMode": "Zapamiętaj bieżący tryb główny",
+    "spaceSlotTaken": "Slot {{slot}} przeniesiony z „{{name}}”"
   }
 }

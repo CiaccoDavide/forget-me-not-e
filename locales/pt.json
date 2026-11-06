@@ -743,7 +743,8 @@
     "readableMode": "Alternar modo leitura (só pré-visualização; Esc sai)",
     "zenMode": "Alternar modo zen (oculta chrome; Esc sai)",
     "navBack": "Voltar no histórico de notas",
-    "navForward": "Avançar no histórico de notas"
+    "navForward": "Avançar no histórico de notas",
+    "spaceSlot": "Trocar mesa pelo slot (⌘⌃1–9 / Ctrl+Alt+1–9)"
   },
   "canvas": {
     "title": "Quadro",
@@ -922,5 +923,15 @@
     "prioritiesBusy": "Thinking…",
     "insertDaily": "Insert into today’s daily",
     "assistEmpty": "Assist returned an empty reply"
+  },
+  "org": {
+    "spaceChip": "Mesa ativa",
+    "spaceNone": "Sem mesa",
+    "editSpace": "Editar mesa",
+    "spaceAccent": "Cor de destaque",
+    "spaceIcon": "Ícone",
+    "spaceSlot": "Slot de atalho (⌘⌃1–9)",
+    "spaceRememberMode": "Lembrar o modo principal atual",
+    "spaceSlotTaken": "Slot {{slot}} removido de “{{name}}”"
   }
 }

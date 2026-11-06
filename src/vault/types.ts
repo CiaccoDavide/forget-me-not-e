@@ -36,6 +36,18 @@ export type SavedSearch = {
   query: string;
 };
 
+/** Main pane mode stored on a perspective / desk (optional). */
+export type PerspectiveMainMode =
+  | "note"
+  | "brief"
+  | "insight"
+  | "library"
+  | "calendar"
+  | "focus"
+  | "sync"
+  | "settings"
+  | "trash";
+
 export type Perspective = {
   id: string;
   name: string;
@@ -44,6 +56,14 @@ export type Perspective = {
   categoryFilter?: string | null;
   selectedFolderPath?: string | null;
   expandedFolders: string[];
+  /** Hex accent for desk chrome; null = theme accent. */
+  accent?: string | null;
+  /** Allowlisted Lucide icon id (e.g. Briefcase). */
+  icon?: string | null;
+  /** ⌘⌃N / Ctrl+Alt+N slot 1–9. */
+  shortcutSlot?: number | null;
+  /** Restore this main pane mode when the desk is applied. */
+  mainMode?: PerspectiveMainMode | null;
 };
 
 export type VaultSettings = {

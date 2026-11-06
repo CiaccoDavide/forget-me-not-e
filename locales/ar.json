@@ -743,7 +743,8 @@
     "readableMode": "تبديل وضع القراءة (معاينة فقط؛ Esc للخروج)",
     "zenMode": "تبديل وضع الزن (إخفاء الواجهة؛ Esc للخروج)",
     "navBack": "رجوع في سجل الملاحظات",
-    "navForward": "تقدم في سجل الملاحظات"
+    "navForward": "تقدم في سجل الملاحظات",
+    "spaceSlot": "تبديل المكتب بالمنفذ (⌘⌃1–9 / Ctrl+Alt+1–9)"
   },
   "canvas": {
     "title": "لوحة",
@@ -922,5 +923,15 @@
     "prioritiesBusy": "Thinking…",
     "insertDaily": "Insert into today’s daily",
     "assistEmpty": "Assist returned an empty reply"
+  },
+  "org": {
+    "spaceChip": "المكتب النشط",
+    "spaceNone": "لا مكتب",
+    "editSpace": "تحرير المكتب",
+    "spaceAccent": "لون التمييز",
+    "spaceIcon": "أيقونة",
+    "spaceSlot": "فتحة اختصار (⌘⌃1–9)",
+    "spaceRememberMode": "تذكّر الوضع الرئيسي الحالي",
+    "spaceSlotTaken": "نُقل المنفذ {{slot}} من «{{name}}»"
   }
 }

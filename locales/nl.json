@@ -743,7 +743,8 @@
     "readableMode": "Leesmodus schakelen (alleen voorbeeld; Esc verlaat)",
     "zenMode": "Zen-modus schakelen (verbergt chrome; Esc verlaat)",
     "navBack": "Terug in notitiegeschiedenis",
-    "navForward": "Vooruit in notitiegeschiedenis"
+    "navForward": "Vooruit in notitiegeschiedenis",
+    "spaceSlot": "Bureau wisselen via slot (⌘⌃1–9 / Ctrl+Alt+1–9)"
   },
   "canvas": {
     "title": "Whiteboard",
@@ -922,5 +923,15 @@
     "prioritiesBusy": "Thinking…",
     "insertDaily": "Insert into today’s daily",
     "assistEmpty": "Assist returned an empty reply"
+  },
+  "org": {
+    "spaceChip": "Actief bureau",
+    "spaceNone": "Geen bureau",
+    "editSpace": "Bureau bewerken",
+    "spaceAccent": "Accentkleur",
+    "spaceIcon": "Pictogram",
+    "spaceSlot": "Sneltoetsslot (⌘⌃1–9)",
+    "spaceRememberMode": "Huidige hoofdmodus onthouden",
+    "spaceSlotTaken": "Slot {{slot}} weggehaald bij “{{name}}”"
   }
 }

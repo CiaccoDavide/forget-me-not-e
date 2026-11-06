@@ -12,6 +12,18 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.24.0] — 2026-11-06
+
+### Added
+
+- **Space-switcher** — Perspectives as desks: accent, icon, ⌘⌃1–9 / Ctrl+Alt+1–9 slots; header chip + edit modal; switch restores filters, folders, and optional main mode
+
+### Changed
+
+- **Boot theme** — caches last appearance and defaults the native window background to dark to avoid a white flash on launch
+
+---
+
 ## [1.23.0] — 2026-11-06
 
 ### Added

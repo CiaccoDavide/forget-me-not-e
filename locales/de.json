@@ -743,7 +743,8 @@
     "readableMode": "Lesemodus umschalten (nur Vorschau; Esc beendet)",
     "zenMode": "Zen-Modus umschalten (Chrome ausblenden; Esc beendet)",
     "navBack": "In Notizverlauf zurück",
-    "navForward": "In Notizverlauf vor"
+    "navForward": "In Notizverlauf vor",
+    "spaceSlot": "Schreibtisch per Slot wechseln (⌘⌃1–9 / Ctrl+Alt+1–9)"
   },
   "canvas": {
     "title": "Whiteboard",
@@ -922,5 +923,15 @@
     "prioritiesBusy": "Thinking…",
     "insertDaily": "Insert into today’s daily",
     "assistEmpty": "Assist returned an empty reply"
+  },
+  "org": {
+    "spaceChip": "Aktiver Schreibtisch",
+    "spaceNone": "Kein Schreibtisch",
+    "editSpace": "Schreibtisch bearbeiten",
+    "spaceAccent": "Akzentfarbe",
+    "spaceIcon": "Symbol",
+    "spaceSlot": "Kurzbefehl-Slot (⌘⌃1–9)",
+    "spaceRememberMode": "Aktuellen Hauptmodus merken",
+    "spaceSlotTaken": "Slot {{slot}} von „{{name}}“ übernommen"
   }
 }
