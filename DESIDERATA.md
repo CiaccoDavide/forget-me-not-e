@@ -174,7 +174,7 @@ Still local; remotes only if the user uploads exported bytes.
 - [x] **Virtualized note list** — flatten expanded tree + `@tanstack/react-virtual` windowing in sidebar NoteTree
 - [x] **Preview debounce** — avoid re-running the full markdown pipeline every keystroke
 - [x] **Cross-platform headless reminders** — same `--reminders-agent` binary; macOS LaunchAgent + Windows Task Scheduler + Linux systemd user timer; alarms + `@due` + focus-end
-- [x] **App version + changelog** — semver in package/Tauri; [CHANGELOG.md](./CHANGELOG.md); version visible in Settings
+- [x] **App version + changelog** — semver **1.0.0** in package/Tauri; detailed [CHANGELOG.md](./CHANGELOG.md); version visible in Settings
 - [ ] **In-app What’s New** — first launch after upgrade shows changelog highlights
 - [ ] **Update checker** — optional check of GitHub Releases (user-triggered; no forced telemetry)
 - [ ] **Spellcheck** — OS / editor spellcheck with locale matching UI language

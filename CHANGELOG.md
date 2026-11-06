@@ -1,40 +1,191 @@
 # Changelog
 
 All notable changes to **Forget me not(e)** are documented here.
-Format loosely follows [Keep a Changelog](https://keepachangelog.com/). Version numbers match `package.json` / `src-tauri/tauri.conf.json`.
+Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
+Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`.
 
-## [0.2.0] — 2026-11-06
+**Forget me not(e) 1.0** is the first stable local-first release: markdown vault, sync, calendar/focus, on-device voice, and Assist.
+
+---
+
+## [1.0.0] — 2026-11-06
+
+First stable release. Local-first notes with optional GitHub sync, vault calendar & focus, on-device speech, Needle commands, and Assist chat.
+
+### Highlights
+
+- Transparent app icon (forget-me-not on alpha) for macOS Dock / Finder
+- **Local Assist** side rail (`⌘⇧A`): cactus-engine tiny model by default; Advanced llama.cpp/GGUF; Use web; summarize / grammar with Copy / Insert / Replace
+- Needle tools for Focus control and calendar `@event` creation
+- Documented versioning, README refresh, expanded Desiderata
 
 ### Added
 
-- **Local Assist** — on-device chat side rail (`⌘⇧A`); cactus-engine tiny model (LFM2-VL 450M) by default; optional Advanced **llama.cpp / GGUF**; Use web injects search snippets; copyable replies; Assist → Summarize / Grammar with Copy / Insert below / Replace selection
-- **Needle Focus + calendar tools** — `start_focus` kinds, pause / resume / reset / add timer; `add_calendar_event` writes `@event(...)` into the daily note
-- **Needle export tools** — `export_pdf` / `export_html` / `export_docx` from the command overlay
-- **Live listen HUD** — compact near-realtime transcript + meters/spectrogram for dictation and command mic
-- **Hold-to-talk** — `⌘L` note dictation; `⌘⇧L` Needle command
-- **Multi-timer Focus** — named pomodoro / countdown / stopwatch instances; H:M:S controls, laps, primary tray ownership
-- **Needle 3 voice / NL commands** — `⌘⇧K` overlay; Whistle STT + on-device tool-calling; Settings runtime download
-- Editor chrome polish — save status pill, More menu placement, shortcuts table modal, non-selectable chrome
+- Assist runtime (`~/.forgetmenote-app/assist`), Settings download + Advanced backend picker
+- `pause_focus` / `resume_focus` / `reset_focus` / `add_focus_timer` / `add_calendar_event` command tools
+- Export via Needle (`export_pdf` / `export_html` / `export_docx`)
+- Live listen HUD + hold-to-talk (`⌘L` / `⌘⇧L`)
+- Multi-timer Focus (H:M:S, laps, primary tray ownership)
+- Changelog, semver **1.0.0**, version line in Settings
 
 ### Changed
 
-- Focus delete-last-timer disabled styling; stopwatch shows milliseconds
+- Default product version line promoted to **1.0.0**
+- README feature table, badges, and icon presentation
 
-## [0.1.0] — 2026-10 / early 2026-11
+### Fixed
 
-Initial product line through rebrand and core vault MVP.
+- Focus last-timer delete affordance; stopwatch millisecond display
+
+---
+
+## [0.9.0] — 2026-11-05
+
+On-device command layer and Focus workspace overhaul.
 
 ### Added
 
-- Local markdown vault (Tauri 2 + React), folder tree, soft trash, templates, MRU vaults
-- GitHub Device Flow sync, auto-sync on save, sync summary / conflict guidance, selective ignore
-- Interactive checklists, `@due` (+ time + recurrence), Upcoming, Task inbox, notifications + tray + cross-platform headless `--reminders-agent`
-- Full-text search, Quick open, wiki links, keyboard shortcuts + cheatsheet
-- Tags / categories, Insight charts + force graph, incremental index
-- Calendar month/week/day, `@event`, ICS import/export, daily / weekly notes
-- Focus panel (pomodoro / stopwatch / countdown), session log, alarms, note-linked timers
-- On-device Whisper dictation, audio notes + library transcribe, system dictation
-- Media library, paste/drop images, export HTML / PDF / DOCX, vault zip
-- `tmn-script` / `tmn-three` runnable fences; `tmn-canvas` whiteboard boards
-- Light + dark themes, 12 UI locales, multilingual STT language prefs
-- Multi-platform unsigned packaging (CI release matrix)
+- Needle 3 + Whistle voice / NL overlay (`⌘⇧K`); Settings runtime install
+- Confidence-gated vault actions (create/open note, daily/weekly, capture, search, modes, sync)
+- Focus rebuilt as multi-timer workspace with presets and session logging polish
+- Editor save-status pill; shortcuts help table; chrome non-select
+
+### Changed
+
+- Hardened `create_note` / `open_focus` tool descriptions to reduce misfires
+
+---
+
+## [0.8.0] — 2026-11-03
+
+Boards, richer export, and i18n surface area.
+
+### Added
+
+- `tmn-canvas` whiteboard boards (freehand, stickies, snap grid)
+- Single-note **DOCX** export alongside HTML / print-PDF
+- UI translations across 12 locales
+- Multilingual Whisper STT language prefs (en / it / auto)
+
+### Changed
+
+- Light theme paper surfaces and semantic color tokens finalized for 0.8
+
+---
+
+## [0.7.0] — 2026-11-01
+
+Capture, audio notes, and near-realtime transcription.
+
+### Added
+
+- Insert → Dictate (on-device Whisper sidecar + local ggml weights)
+- Audio note capture overlay (meters + spectrogram); library Transcribe
+- System dictation bridge (OS voice typing)
+- Live on-device transcript windows during capture (~3s)
+- macOS microphone permission guidance
+
+### Fixed
+
+- Media paste/drop MIME→ext handling for screenshots and images
+
+---
+
+## [0.6.0] — 2026-10-28
+
+Calendar, time-of-day due, and Focus timers as first-class modes.
+
+### Added
+
+- Vault calendar (month / week / day) over `@due` and `@event`
+- Due date **+ time**, recurrence (`every:day|week|month`), Format helpers
+- ICS import/export (simple RRULE ↔ `every:*`)
+- Daily notes (`⌘⇧D`) and weekly notes (`⌘⇧W`)
+- Focus panel: pomodoro, countdown, stopwatch; tray tooltip; alarms
+- Focus after Quit via `--reminders-agent`; session log viewer
+
+---
+
+## [0.5.0] — 2026-10-22
+
+Insight, organization, and background reminders.
+
+### Added
+
+- Tags & categories (YAML frontmatter), filter chips, rename/merge
+- Insight charts and note force-graph
+- Task inbox, Upcoming strip, jump-to-task-line
+- Soft delete / trash; duplicate note; reveal in Finder
+- Tray keep-alive + cross-platform OS scheduler reminders
+- Notification prefs (quiet hours, poll interval)
+
+### Changed
+
+- Incremental vault index to avoid full re-read on every refresh
+
+---
+
+## [0.4.0] — 2026-10-15
+
+Sync maturity and media library.
+
+### Added
+
+- GitHub Device Flow OAuth sync; create private repo; Sync panel
+- Auto-sync on save (coalesced); sync outcome summary; conflict guidance
+- Selective sync / ignore extras UI
+- Media library (browse, import, delete, embed); safer delete warnings
+- Portable vault zip export; git author identity in Settings
+
+### Fixed
+
+- Gentler messaging when pull-rebase cannot auto-resolve
+
+---
+
+## [0.3.0] — 2026-10-08
+
+Editor power features and markdown UX.
+
+### Added
+
+- Full-text search (`⌘⇧F`) with `#tag` / `is:task` / `due:` operators
+- Quick open (`⌘P`); keyboard cheatsheet (`⌘K` outside editor)
+- Format helpers (bold / italic / link / list); find/replace
+- Heading outline / TOC; backlinks side rail
+- Split view + scroll sync; persist edit/split/preview mode
+- Clickable `[[wiki]]` with create-missing flow
+- Note templates; disk-change conflict prompt
+- `tmn-script` / `tmn-three` sandboxed runnable fences
+
+---
+
+## [0.2.0] — 2026-10-01
+
+Core vault shell and checklist tasks.
+
+### Added
+
+- Local markdown vault (Tauri 2 + React); folder tree; drag-to-move
+- Interactive GFM checklists; `@due(YYYY-MM-DD)` markers
+- In-session due notifications; MRU vaults / Switch vault
+- Native in-app dialogs; multi-platform window chrome baseline
+
+---
+
+## [0.1.0] — 2026-09-24
+
+### Added
+
+- Project bootstrap: Tauri 2 + React + Vite app shell
+- Open/create vault, read/write notes, basic sidebar list
+- Early branding as **Forget me not(e)**
+
+---
+
+## Upgrade notes (1.0)
+
+1. Optional: Settings → **Assist** → Download Assist model (first chat / summarize).
+2. Optional: Settings → Voice commands → Download Needle runtime (for `⌘⇧K`).
+3. Whisper models download on first dictate if missing (`npm run fetch-whisper` for the sidecar in dev).
+4. Rebuild installers after the transparent icon change so Dock/Finder pick up `icon.icns`.

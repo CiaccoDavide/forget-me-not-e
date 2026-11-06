@@ -934,7 +934,7 @@ export function SettingsPanel({
 
         <p className="sync-help muted" style={{ marginTop: "1.25rem" }}>
           {t("settings.appVersion", {
-            version: appVersion ?? "0.2.0",
+            version: appVersion ?? "1.0.0",
           })}
         </p>
       </div>
