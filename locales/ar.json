@@ -546,7 +546,9 @@
     "helpTitle": "اختصارات لوحة المفاتيح",
     "ctrlHint": "في Windows وLinux، استخدم Ctrl بدل ⌘.",
     "voiceCommand": "طبقة أمر صوتي / لغة طبيعية (اكتب أو تحدّث → إجراءات Needle على الجهاز)",
-    "footerTipAria": "تلميح اختصار — انقر لعرض الكل"
+    "footerTipAria": "تلميح اختصار — انقر لعرض الكل",
+    "holdDictate": "استمر بالضغط للإملاء في الملاحظة (اترك للإدراج)",
+    "holdCommand": "استمر بالضغط لأمر صوتي (اترك للتشغيل)"
   },
   "canvas": {
     "title": "لوحة",
@@ -587,6 +589,7 @@
     "ran": "تم: {{actions}}",
     "noteNotFound": "لا توجد ملاحظة تطابق “{{query}}”.",
     "settingsTitle": "أوامر صوتية",
-    "settingsHelp": "⌘⇧K يفتح طبقة الأوامر. Needle 3 وWhistle على الجهاز (منفصل عن Whisper للإملاء)."
+    "settingsHelp": "⌘⇧K يفتح طبقة الأوامر. Needle 3 وWhistle على الجهاز (منفصل عن Whisper للإملاء).",
+    "exportNeedsNote": "افتح ملاحظة أولاً لتصديرها."
   }
 }

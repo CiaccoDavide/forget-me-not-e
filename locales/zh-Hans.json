@@ -546,7 +546,9 @@
     "helpTitle": "键盘快捷键",
     "ctrlHint": "在 Windows 和 Linux 上请用 Ctrl 代替 ⌘。",
     "voiceCommand": "语音／自然语言命令浮层（输入或说话 → 本地 Needle 操作）",
-    "footerTipAria": "快捷键提示 — 点击查看全部"
+    "footerTipAria": "快捷键提示 — 点击查看全部",
+    "holdDictate": "按住向笔记口述（松开插入）",
+    "holdCommand": "按住语音命令（松开执行）"
   },
   "canvas": {
     "title": "画布",
@@ -587,6 +589,7 @@
     "ran": "完成：{{actions}}",
     "noteNotFound": "没有匹配“{{query}}”的笔记。",
     "settingsTitle": "语音命令",
-    "settingsHelp": "⌘⇧K 打开命令浮层。本地 Needle 3 + Whistle（与笔记口述 Whisper 分开）。"
+    "settingsHelp": "⌘⇧K 打开命令浮层。本地 Needle 3 + Whistle（与笔记口述 Whisper 分开）。",
+    "exportNeedsNote": "请先打开笔记再导出。"
   }
 }

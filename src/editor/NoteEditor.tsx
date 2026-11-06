@@ -30,7 +30,9 @@ import {
   startOsDictation,
 } from "../app/platform";
 import { AudioCaptureOverlay } from "../audio";
+import { LiveListenHud } from "../audio/LiveListenHud";
 import { useDictation } from "../dictation";
+import { modKey } from "../app/shortcuts";
 import { backlinksFor } from "../meta/backlinks";
 import {
   importMediaFile,
@@ -103,6 +105,8 @@ type Props = {
   onOpenBoard?: () => void;
   modifiedMs?: number | null;
   onOpenShortcuts?: () => void;
+  /** When false, hold-⌘L push-to-talk is disabled (e.g. command overlay open). */
+  holdDictateEnabled?: boolean;
 };
 
 export function NoteEditor({
@@ -134,6 +138,7 @@ export function NoteEditor({
   onOpenBoard,
   modifiedMs = null,
   onOpenShortcuts,
+  holdDictateEnabled = true,
 }: Props) {
   const { t } = useTranslation();
   const mode = viewMode;
@@ -160,10 +165,13 @@ export function NoteEditor({
     isRecording: dictateRecording,
     liveTranscript: dictateLive,
     livePending: dictateLivePending,
+    level: dictateLevel,
+    graphRef: dictateGraphRef,
     startRecording: startLocalRecording,
     stopAndTranscribe,
     cancel: cancelDictation,
   } = useDictation();
+  const dictatePttHeld = useRef(false);
   const contentRef = useRef(content);
   contentRef.current = content;
   const onContentChangeRef = useRef(onContentChange);
@@ -548,6 +556,66 @@ export function NoteEditor({
       focusEditorSoon();
     }
   }, [focusEditorSoon, insertSnippet, stopAndTranscribe]);
+
+  /** Hold ⌘L / Ctrl+L: push-to-talk note dictation. */
+  useEffect(() => {
+    const inBlockedField = (el: EventTarget | null) => {
+      if (!(el instanceof HTMLElement)) return false;
+      if (el.closest(".cm-editor")) return false;
+      const tag = el.tagName;
+      return (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        el.isContentEditable
+      );
+    };
+
+    const onDown = (e: KeyboardEvent) => {
+      if (!holdDictateEnabled) return;
+      if (!modKey(e) || e.shiftKey || e.altKey) return;
+      if (e.key.toLowerCase() !== "l") return;
+      if (e.repeat) return;
+      if (inBlockedField(e.target)) return;
+      if (dictateBusy && !dictateRecording) return;
+      e.preventDefault();
+      e.stopPropagation();
+      dictatePttHeld.current = true;
+      if (!dictateRecording) startOnDeviceDictate();
+    };
+
+    const onUp = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "l" && e.key !== "Meta" && e.key !== "Control") {
+        return;
+      }
+      if (!dictatePttHeld.current) return;
+      if (e.key.toLowerCase() === "l" || e.key === "Meta" || e.key === "Control") {
+        dictatePttHeld.current = false;
+        if (dictateRecording) void stopOnDeviceDictate();
+      }
+    };
+
+    const onBlur = () => {
+      if (!dictatePttHeld.current) return;
+      dictatePttHeld.current = false;
+      if (dictateRecording) void stopOnDeviceDictate();
+    };
+
+    window.addEventListener("keydown", onDown, true);
+    window.addEventListener("keyup", onUp, true);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("keydown", onDown, true);
+      window.removeEventListener("keyup", onUp, true);
+      window.removeEventListener("blur", onBlur);
+    };
+  }, [
+    holdDictateEnabled,
+    dictateBusy,
+    dictateRecording,
+    startOnDeviceDictate,
+    stopOnDeviceDictate,
+  ]);
 
   useEffect(() => {
     return () => {
@@ -972,42 +1040,49 @@ export function NoteEditor({
           className={`dictate-hint${dictatePhase === "error" ? " error" : ""}${dictateRecording ? " recording" : ""}`}
           role="status"
         >
-          <span className="dictate-hint-text">
-            {dictatePhase === "error"
-              ? dictateError
-              : dictateRecording && dictateLive
-                ? `${dictateLive}${dictateLivePending ? " …" : ""}`
-                : dictateRecording
-                  ? dictateStatus ||
-                    `${t("dictation.liveOnDevice")}${dictateLivePending ? " …" : ""}`
+          {dictateRecording ? (
+            <div className="dictate-hint-live">
+              <LiveListenHud
+                graphRef={dictateGraphRef}
+                level={dictateLevel}
+                active={dictateRecording}
+                transcript={dictateLive}
+                pending={dictateLivePending}
+                status={dictateStatus}
+              />
+              <button
+                type="button"
+                className="btn btn-ghost dictate-stop"
+                onClick={() => void stopOnDeviceDictate()}
+              >
+                {t("common.stop")}
+              </button>
+            </div>
+          ) : (
+            <>
+              <span className="dictate-hint-text">
+                {dictatePhase === "error"
+                  ? dictateError
                   : dictateStatus
                     ? dictateStatus
                     : dictateHint}
-          </span>
-          {dictateRecording && (
-            <button
-              type="button"
-              className="btn btn-ghost dictate-stop"
-              onClick={() => void stopOnDeviceDictate()}
-            >
-              {t("common.stop")}
-            </button>
-          )}
-          {(dictatePhase === "downloading" ||
-            dictatePhase === "transcribing" ||
-            (dictateRecording && dictateLivePending && !dictateLive)) && (
-            <span className="dictate-hint-busy" aria-hidden>
-              …
-            </span>
-          )}
-          {dictatePhase === "error" && (
-            <button
-              type="button"
-              className="btn btn-ghost dictate-stop"
-              onClick={() => cancelDictation()}
-            >
-              {t("common.dismiss")}
-            </button>
+              </span>
+              {(dictatePhase === "downloading" ||
+                dictatePhase === "transcribing") && (
+                <span className="dictate-hint-busy" aria-hidden>
+                  …
+                </span>
+              )}
+              {dictatePhase === "error" && (
+                <button
+                  type="button"
+                  className="btn btn-ghost dictate-stop"
+                  onClick={() => cancelDictation()}
+                >
+                  {t("common.dismiss")}
+                </button>
+              )}
+            </>
           )}
         </div>
       )}

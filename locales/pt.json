@@ -546,7 +546,9 @@
     "helpTitle": "Atalhos de teclado",
     "ctrlHint": "No Windows e Linux, use Ctrl em vez de ⌘.",
     "voiceCommand": "Overlay de comando de voz / NL (escrever ou falar → ações Needle no dispositivo)",
-    "footerTipAria": "Dica de atalho — clique para ver todos"
+    "footerTipAria": "Dica de atalho — clique para ver todos",
+    "holdDictate": "Manter premido para ditar na nota (soltar para inserir)",
+    "holdCommand": "Manter premido para comando de voz (soltar para executar)"
   },
   "canvas": {
     "title": "Quadro",
@@ -587,6 +589,7 @@
     "ran": "Feito: {{actions}}",
     "noteNotFound": "Nenhuma nota para “{{query}}”.",
     "settingsTitle": "Comandos de voz",
-    "settingsHelp": "⌘⇧K abre o overlay de comandos. Needle 3 + Whistle no dispositivo (separado do Whisper para ditado)."
+    "settingsHelp": "⌘⇧K abre o overlay de comandos. Needle 3 + Whistle no dispositivo (separado do Whisper para ditado).",
+    "exportNeedsNote": "Abra uma nota antes de exportar."
   }
 }

@@ -27,6 +27,10 @@
   font-size: 0.8rem;
 }
 
+.command-live-hud {
+  margin-top: 0.55rem;
+}
+
 .command-confirm {
   margin-top: 0.75rem;
   padding-top: 0.65rem;

@@ -546,7 +546,9 @@
     "helpTitle": "Tastenkürzel",
     "ctrlHint": "Unter Windows und Linux Ctrl statt ⌘ verwenden.",
     "voiceCommand": "Sprach-/NL-Befehl-Overlay (tippen oder sprechen → Needle-Aktionen on-device)",
-    "footerTipAria": "Tastenkürzel-Tipp — Klick für alle"
+    "footerTipAria": "Tastenkürzel-Tipp — Klick für alle",
+    "holdDictate": "Gedrückt halten zum Diktieren (Loslassen fügt ein)",
+    "holdCommand": "Gedrückt halten für Sprachbefehl (Loslassen führt aus)"
   },
   "canvas": {
     "title": "Whiteboard",
@@ -587,6 +589,7 @@
     "ran": "Erledigt: {{actions}}",
     "noteNotFound": "Keine Notiz für „{{query}}“.",
     "settingsTitle": "Sprachbefehle",
-    "settingsHelp": "⌘⇧K öffnet das Befehls-Overlay. Needle 3 + Whistle on-device (getrennt von Whisper-Diktat)."
+    "settingsHelp": "⌘⇧K öffnet das Befehls-Overlay. Needle 3 + Whistle on-device (getrennt von Whisper-Diktat).",
+    "exportNeedsNote": "Öffne zuerst eine Notiz zum Exportieren."
   }
 }

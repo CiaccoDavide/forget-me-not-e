@@ -14,12 +14,16 @@ export type CommandToolName =
   | "open_library"
   | "open_sync"
   | "start_focus"
-  | "sync_now";
+  | "sync_now"
+  | "export_pdf"
+  | "export_html"
+  | "export_docx";
 
 export const COMMAND_TOOLS = [
   {
     name: "create_note",
-    description: "Create a new markdown note and open it. Optional title becomes the file name.",
+    description:
+      "Create a new empty markdown note and open it. Optional title becomes the file name. Do not use for export, print, save-as PDF/HTML/DOCX, search, or opening an existing note.",
     parameters: {
       type: "object",
       properties: {
@@ -144,6 +148,27 @@ export const COMMAND_TOOLS = [
     description: "Run GitHub vault sync now if signed in.",
     parameters: { type: "object", properties: {}, required: [] as string[] },
   },
+  {
+    name: "export_pdf",
+    description:
+      "Export or print the currently open note as PDF (print dialog). Use when the user asks to export, save, or print the note as PDF—not for creating notes.",
+    parameters: { type: "object", properties: {}, required: [] as string[] },
+    triggers: [String.raw`\b(export|print|save)\b.*\bpdf\b`],
+  },
+  {
+    name: "export_html",
+    description:
+      "Export the currently open note as a standalone HTML file. Use for export/save as HTML—not for creating notes.",
+    parameters: { type: "object", properties: {}, required: [] as string[] },
+    triggers: [String.raw`\b(export|save)\b.*\bhtml\b`],
+  },
+  {
+    name: "export_docx",
+    description:
+      "Export the currently open note as a Word DOCX file. Use for export/save as DOCX or Word—not for creating notes.",
+    parameters: { type: "object", properties: {}, required: [] as string[] },
+    triggers: [String.raw`\b(export|save)\b.*\b(docx|word)\b`],
+  },
 ] as const;
 
 export const COMMAND_KEYWORDS = [
@@ -162,6 +187,11 @@ export const COMMAND_KEYWORDS = [
   "sync",
   "timer",
   "pomodoro",
+  "export",
+  "pdf",
+  "html",
+  "docx",
+  "print",
 ];
 
 export type CommandHandlers = {
@@ -179,6 +209,9 @@ export type CommandHandlers = {
   openSync: () => void;
   startFocus: (minutes?: number) => void;
   syncNow: () => Promise<void> | void;
+  exportPdf: () => Promise<void> | void;
+  exportHtml: () => Promise<void> | void;
+  exportDocx: () => Promise<void> | void;
 };
 
 export function asString(v: unknown): string | undefined {
@@ -260,6 +293,18 @@ export async function executeCommandCalls(
       case "sync_now":
         await handlers.syncNow();
         done.push("sync_now");
+        break;
+      case "export_pdf":
+        await handlers.exportPdf();
+        done.push("export_pdf");
+        break;
+      case "export_html":
+        await handlers.exportHtml();
+        done.push("export_html");
+        break;
+      case "export_docx":
+        await handlers.exportDocx();
+        done.push("export_docx");
         break;
       default:
         throw new Error(`Unknown command: ${call.name}`);

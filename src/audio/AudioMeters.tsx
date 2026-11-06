@@ -5,6 +5,8 @@ type Props = {
   graphRef: React.MutableRefObject<CaptureGraph | null>;
   level: LevelSnapshot;
   active: boolean;
+  /** Smaller wave/spec for dictation / command HUD. */
+  compact?: boolean;
 };
 
 function cssColor(el: Element, name: string, fallback: string): string {
@@ -33,7 +35,7 @@ function mixAccent(
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
-export function AudioMeters({ graphRef, level, active }: Props) {
+export function AudioMeters({ graphRef, level, active, compact }: Props) {
   const waveRef = useRef<HTMLCanvasElement>(null);
   const specRef = useRef<HTMLCanvasElement>(null);
   const bandRef = useRef<HTMLDivElement>(null);
@@ -156,16 +158,23 @@ export function AudioMeters({ graphRef, level, active }: Props) {
   const rmsPct = Math.min(100, level.rms * 140);
 
   return (
-    <div className="audio-meters" ref={bandRef}>
+    <div
+      className={`audio-meters${compact ? " audio-meters-compact" : ""}`}
+      ref={bandRef}
+    >
       <div className="audio-meter-stage">
         <canvas ref={waveRef} className="audio-canvas audio-wave" />
         <canvas ref={specRef} className="audio-canvas audio-spec" />
       </div>
       <div className="audio-level-strip" aria-hidden>
-        <span className="audio-level-strip-label">Levels</span>
+        {!compact && (
+          <span className="audio-level-strip-label">Levels</span>
+        )}
         <div className="audio-level-tracks">
           <div className="audio-level-row">
-            <span className="audio-level-row-label">Peak</span>
+            {!compact && (
+              <span className="audio-level-row-label">Peak</span>
+            )}
             <div className="audio-level-track">
               <div
                 className="audio-level-fill peak"
@@ -174,7 +183,9 @@ export function AudioMeters({ graphRef, level, active }: Props) {
             </div>
           </div>
           <div className="audio-level-row">
-            <span className="audio-level-row-label">RMS</span>
+            {!compact && (
+              <span className="audio-level-row-label">RMS</span>
+            )}
             <div className="audio-level-track">
               <div
                 className="audio-level-fill rms"

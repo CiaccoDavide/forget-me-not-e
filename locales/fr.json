@@ -546,7 +546,9 @@
     "helpTitle": "Raccourcis clavier",
     "ctrlHint": "Sur Windows et Linux, utilisez Ctrl au lieu de ⌘.",
     "voiceCommand": "Overlay commande vocale / NL (écrire ou parler → actions Needle sur l’appareil)",
-    "footerTipAria": "Astuce de raccourci — clic pour tout voir"
+    "footerTipAria": "Astuce de raccourci — clic pour tout voir",
+    "holdDictate": "Maintenir pour dicter dans la note (relâcher pour insérer)",
+    "holdCommand": "Maintenir pour commande vocale (relâcher pour exécuter)"
   },
   "canvas": {
     "title": "Tableau",
@@ -587,6 +589,7 @@
     "ran": "Fait : {{actions}}",
     "noteNotFound": "Aucune note pour « {{query}} ».",
     "settingsTitle": "Commandes vocales",
-    "settingsHelp": "⌘⇧K ouvre l’overlay de commandes. Needle 3 + Whistle sur l’appareil (séparé de Whisper pour la dictée)."
+    "settingsHelp": "⌘⇧K ouvre l’overlay de commandes. Needle 3 + Whistle sur l’appareil (séparé de Whisper pour la dictée).",
+    "exportNeedsNote": "Ouvrez une note avant de l’exporter."
   }
 }

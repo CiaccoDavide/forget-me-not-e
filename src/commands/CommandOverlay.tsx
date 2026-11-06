@@ -1,7 +1,21 @@
 import { Mic, Square } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
-import { blobToBase64, startDictationRecorder } from "../dictation/recorder";
+import { LiveListenHud } from "../audio/LiveListenHud";
+import {
+  startCaptureGraph,
+  type CaptureGraph,
+  type LevelSnapshot,
+} from "../audio/captureGraph";
+import { useLiveStt } from "../audio/useLiveStt";
+import { blobToBase64 } from "../audio/wav";
 import { useFocusTrap } from "../ui/useFocusTrap";
 import {
   ensureNeedleRuntime,
@@ -22,6 +36,19 @@ import {
 const HIGH = 0.7;
 const MID = 0.35;
 
+const ZERO_LEVEL: LevelSnapshot = {
+  peak: 0,
+  rms: 0,
+  peakDb: -80,
+  rmsDb: -80,
+};
+
+export type CommandOverlayHandle = {
+  startListen: () => Promise<void>;
+  stopListenAndSubmit: () => Promise<void>;
+  cancelListen: () => void;
+};
+
 type Props = {
   onClose: () => void;
   handlers: CommandHandlers;
@@ -29,270 +56,411 @@ type Props = {
   vaultPath: string | null;
   onMessage?: (msg: string) => void;
   onError?: (msg: string) => void;
+  /** Start listening as soon as the overlay mounts (hold-to-talk). */
+  autoStartListen?: boolean;
 };
 
-export function CommandOverlay({
-  onClose,
-  handlers,
-  uiLocale,
-  vaultPath,
-  onMessage,
-  onError,
-}: Props) {
-  const { t } = useTranslation();
-  const panelRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [query, setQuery] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<string | null>(null);
-  const [recording, setRecording] = useState(false);
-  const recorderRef = useRef<Awaited<
-    ReturnType<typeof startDictationRecorder>
-  > | null>(null);
-  const [pending, setPending] = useState<{
-    calls: NeedleFunctionCall[];
-    reasoning?: string | null;
-    confidence?: number | null;
-  } | null>(null);
+export const CommandOverlay = forwardRef<CommandOverlayHandle, Props>(
+  function CommandOverlay(
+    {
+      onClose,
+      handlers,
+      uiLocale,
+      vaultPath,
+      onMessage,
+      onError,
+      autoStartListen = false,
+    },
+    ref,
+  ) {
+    const { t } = useTranslation();
+    const panelRef = useRef<HTMLDivElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
+    const [query, setQuery] = useState("");
+    const [busy, setBusy] = useState(false);
+    const [status, setStatus] = useState<string | null>(null);
+    const [recording, setRecording] = useState(false);
+    const [level, setLevel] = useState<LevelSnapshot>(ZERO_LEVEL);
+    const graphRef = useRef<CaptureGraph | null>(null);
+    const levelTimer = useRef<number | null>(null);
+    const queryRef = useRef(query);
+    queryRef.current = query;
+    const {
+      liveTranscript,
+      pending: livePending,
+      attach: attachLive,
+      detach: detachLive,
+      reset: resetLive,
+      getPartial,
+    } = useLiveStt();
+    const [pending, setPending] = useState<{
+      calls: NeedleFunctionCall[];
+      reasoning?: string | null;
+      confidence?: number | null;
+    } | null>(null);
+    const cancelListenOnEsc = useRef(false);
 
-  useFocusTrap(panelRef, true);
+    useFocusTrap(panelRef, true);
 
-  useEffect(() => {
-    inputRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
+    const clearLevelTick = useCallback(() => {
+      if (levelTimer.current != null) {
+        window.clearInterval(levelTimer.current);
+        levelTimer.current = null;
       }
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [onClose]);
+    }, []);
 
-  useEffect(() => {
-    let stop: (() => void) | undefined;
-    void onNeedleRuntimeProgress((msg) => setStatus(msg)).then((fn) => {
-      stop = fn;
-    });
-    return () => stop?.();
-  }, []);
-
-  const runCalls = async (calls: NeedleFunctionCall[]) => {
-    const names = await executeCommandCalls(calls, handlers);
-    onMessage?.(t("commands.ran", { actions: names.join(", ") }));
-    onClose();
-  };
-
-  const submitText = async (text: string, audioBase64?: string) => {
-    const trimmed = text.trim();
-    if (!trimmed && !audioBase64) return;
-    setBusy(true);
-    setPending(null);
-    setStatus(t("commands.thinking"));
-    try {
-      let statusNow = await needleStatus();
-      if (!statusNow.ready) {
-        setStatus(t("commands.installing"));
-        statusNow = await ensureNeedleRuntime();
-        if (!statusNow.ready) {
-          throw new Error(t("commands.runtimeMissing"));
-        }
-      }
-      setStatus(t("commands.thinking"));
-      const result = await needleComplete({
-        tools: COMMAND_TOOLS,
-        query: trimmed || undefined,
-        audioBase64: audioBase64 ?? null,
-        system: buildCommandSystemFacts({ locale: uiLocale, vaultPath }),
-        language: whistleLanguage(uiLocale),
-        keywords: COMMAND_KEYWORDS,
-      });
-      if (result.audio_text && !trimmed) {
-        setQuery(String(result.audio_text));
-      }
-      const calls = result.function_calls ?? [];
-      const suppressed = result.suppressed_calls ?? [];
-      const confidence =
-        typeof result.confidence === "number" ? result.confidence : null;
-
-      if (calls.length === 0 && suppressed.length === 0) {
-        onError?.(t("commands.refuse"));
-        setStatus(null);
-        return;
-      }
-
-      const effective = calls.length ? calls : suppressed;
-      if (
-        calls.length > 0 &&
-        (confidence == null || confidence >= HIGH)
-      ) {
-        await runCalls(calls);
-        return;
-      }
-      if (
-        (calls.length > 0 && confidence != null && confidence >= MID) ||
-        suppressed.length > 0
-      ) {
-        setPending({
-          calls: effective,
-          reasoning: result.reasoning,
-          confidence,
-        });
-        setStatus(null);
-        return;
-      }
-      onError?.(t("commands.refuse"));
-      setStatus(null);
-    } catch (e) {
-      onError?.(e instanceof Error ? e.message : String(e));
-      setStatus(null);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const toggleMic = async () => {
-    if (recording) {
+    const stopGraphOnly = useCallback(async () => {
+      clearLevelTick();
+      setLevel(ZERO_LEVEL);
+      const graph = graphRef.current;
+      graphRef.current = null;
+      await detachLive();
+      resetLive();
       setRecording(false);
+      if (!graph) return null;
+      try {
+        return await graph.stop();
+      } catch {
+        graph.cancel();
+        return null;
+      }
+    }, [clearLevelTick, detachLive, resetLive]);
+
+    const cancelListen = useCallback(() => {
+      clearLevelTick();
+      graphRef.current?.cancel();
+      graphRef.current = null;
+      void detachLive();
+      resetLive();
+      setRecording(false);
+      setLevel(ZERO_LEVEL);
+      setStatus(null);
+    }, [clearLevelTick, detachLive, resetLive]);
+
+    useEffect(() => {
+      inputRef.current?.focus();
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          if (recording) {
+            cancelListenOnEsc.current = true;
+            cancelListen();
+            return;
+          }
+          onClose();
+        }
+      };
+      window.addEventListener("keydown", onKey, true);
+      return () => window.removeEventListener("keydown", onKey, true);
+    }, [onClose, recording, cancelListen]);
+
+    useEffect(() => {
+      let stop: (() => void) | undefined;
+      void onNeedleRuntimeProgress((msg) => setStatus(msg)).then((fn) => {
+        stop = fn;
+      });
+      return () => stop?.();
+    }, []);
+
+    useEffect(
+      () => () => {
+        clearLevelTick();
+        graphRef.current?.cancel();
+        graphRef.current = null;
+      },
+      [clearLevelTick],
+    );
+
+    const runCalls = async (calls: NeedleFunctionCall[]) => {
+      const names = await executeCommandCalls(calls, handlers);
+      onMessage?.(t("commands.ran", { actions: names.join(", ") }));
+      onClose();
+    };
+
+    const submitText = useCallback(
+      async (text: string, audioBase64?: string) => {
+        const trimmed = text.trim();
+        if (!trimmed && !audioBase64) return;
+        setBusy(true);
+        setPending(null);
+        setStatus(t("commands.thinking"));
+        try {
+          let statusNow = await needleStatus();
+          if (!statusNow.ready) {
+            setStatus(t("commands.installing"));
+            statusNow = await ensureNeedleRuntime();
+            if (!statusNow.ready) {
+              throw new Error(t("commands.runtimeMissing"));
+            }
+          }
+          setStatus(t("commands.thinking"));
+          const result = await needleComplete({
+            tools: COMMAND_TOOLS,
+            query: trimmed || undefined,
+            audioBase64: audioBase64 ?? null,
+            system: buildCommandSystemFacts({ locale: uiLocale, vaultPath }),
+            language: whistleLanguage(uiLocale),
+            keywords: COMMAND_KEYWORDS,
+          });
+          if (result.audio_text && !trimmed) {
+            setQuery(String(result.audio_text));
+          }
+          const calls = result.function_calls ?? [];
+          const suppressed = result.suppressed_calls ?? [];
+          const confidence =
+            typeof result.confidence === "number" ? result.confidence : null;
+
+          if (calls.length === 0 && suppressed.length === 0) {
+            onError?.(t("commands.refuse"));
+            setStatus(null);
+            return;
+          }
+
+          const effective = calls.length ? calls : suppressed;
+          if (calls.length > 0 && (confidence == null || confidence >= HIGH)) {
+            await runCalls(calls);
+            return;
+          }
+          if (
+            (calls.length > 0 && confidence != null && confidence >= MID) ||
+            suppressed.length > 0
+          ) {
+            setPending({
+              calls: effective,
+              reasoning: result.reasoning,
+              confidence,
+            });
+            setStatus(null);
+            return;
+          }
+          onError?.(t("commands.refuse"));
+          setStatus(null);
+        } catch (e) {
+          onError?.(e instanceof Error ? e.message : String(e));
+          setStatus(null);
+        } finally {
+          setBusy(false);
+        }
+      },
+      // runCalls closes over handlers/onClose/t — intentional
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [handlers, onClose, onError, onMessage, t, uiLocale, vaultPath],
+    );
+
+    const startListen = useCallback(async () => {
+      if (recording || busy) return;
+      try {
+        resetLive();
+        const graph = await startCaptureGraph();
+        graphRef.current = graph;
+        await attachLive(graph, { enabled: true });
+        clearLevelTick();
+        levelTimer.current = window.setInterval(() => {
+          const g = graphRef.current;
+          if (g) setLevel(g.getLevel());
+        }, 50);
+        setRecording(true);
+        setStatus(t("commands.listening"));
+      } catch (e) {
+        clearLevelTick();
+        graphRef.current?.cancel();
+        graphRef.current = null;
+        onError?.(e instanceof Error ? e.message : String(e));
+      }
+    }, [attachLive, busy, clearLevelTick, recording, resetLive, onError, t]);
+
+    const stopListenAndSubmit = useCallback(async () => {
+      if (cancelListenOnEsc.current) {
+        cancelListenOnEsc.current = false;
+        return;
+      }
+      if (!recording && !graphRef.current) return;
       setBusy(true);
       setStatus(t("commands.transcribing"));
       try {
-        const rec = recorderRef.current;
-        recorderRef.current = null;
-        if (!rec) return;
-        const blob = await rec.stop();
-        const b64 = await blobToBase64(blob);
-        await submitText(query, b64);
+        const live = (liveTranscript || getPartial() || "").trim();
+        if (live) setQuery(live);
+        const blob = await stopGraphOnly();
+        const b64 = blob && blob.size >= 500 ? await blobToBase64(blob) : undefined;
+        await submitText(live || queryRef.current, b64);
       } catch (e) {
         onError?.(e instanceof Error ? e.message : String(e));
         setBusy(false);
         setStatus(null);
       }
-      return;
-    }
-    try {
-      recorderRef.current = await startDictationRecorder();
-      setRecording(true);
-      setStatus(t("commands.listening"));
-    } catch (e) {
-      onError?.(e instanceof Error ? e.message : String(e));
-    }
-  };
+    }, [
+      getPartial,
+      liveTranscript,
+      onError,
+      recording,
+      stopGraphOnly,
+      submitText,
+      t,
+    ]);
 
-  return (
-    <div
-      className="palette-overlay"
-      role="presentation"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
+    useImperativeHandle(
+      ref,
+      () => ({
+        startListen,
+        stopListenAndSubmit,
+        cancelListen,
+      }),
+      [startListen, stopListenAndSubmit, cancelListen],
+    );
+
+    useEffect(() => {
+      if (!autoStartListen) return;
+      void startListen();
+      // only on mount / when autoStartListen flips on
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [autoStartListen]);
+
+    const toggleMic = async () => {
+      if (recording) {
+        await stopListenAndSubmit();
+        return;
+      }
+      await startListen();
+    };
+
+    return (
       <div
-        ref={panelRef}
-        className="palette-panel command-overlay-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="command-overlay-title"
-        tabIndex={-1}
+        className="palette-overlay"
+        role="presentation"
+        onMouseDown={(e) => {
+          if (e.target === e.currentTarget) {
+            cancelListen();
+            onClose();
+          }
+        }}
       >
-        <div className="insight-chart-title" id="command-overlay-title">
-          {t("commands.title")}
-        </div>
-        <p className="muted command-overlay-help">{t("commands.help")}</p>
-        <form
-          className="command-overlay-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!busy && !recording) void submitText(query);
-          }}
+        <div
+          ref={panelRef}
+          className="palette-panel command-overlay-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="command-overlay-title"
+          tabIndex={-1}
         >
-          <input
-            ref={inputRef}
-            className="field palette-input"
-            value={query}
-            disabled={busy || recording}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("commands.placeholder")}
-            spellCheck={false}
-            autoComplete="off"
-          />
-          <div className="command-overlay-actions">
-            <button
-              type="button"
-              className={`btn ${recording ? "btn-danger" : ""}`}
-              disabled={busy && !recording}
-              onClick={() => void toggleMic()}
-              title={recording ? t("commands.stopMic") : t("commands.mic")}
-            >
-              {recording ? <Square size={16} /> : <Mic size={16} />}
-            </button>
-            <button
-              type="submit"
-              className="btn btn-primary"
-              disabled={busy || recording || !query.trim()}
-            >
-              {t("commands.run")}
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={onClose}>
-              {t("common.cancel")}
-            </button>
+          <div className="insight-chart-title" id="command-overlay-title">
+            {t("commands.title")}
           </div>
-        </form>
-        {status && (
-          <p className="muted command-overlay-status" role="status">
-            {status}
-          </p>
-        )}
-        {pending && (
-          <div className="command-confirm">
-            <p className="command-confirm-title">{t("commands.confirmTitle")}</p>
-            {pending.reasoning && (
-              <p className="muted">{pending.reasoning}</p>
-            )}
-            <ul className="command-confirm-list">
-              {pending.calls.map((c, i) => (
-                <li key={`${c.name}-${i}`}>
-                  <code className="mono">{c.name}</code>
-                  <span className="muted">
-                    {" "}
-                    {JSON.stringify(c.arguments ?? {})}
-                  </span>
-                </li>
-              ))}
-            </ul>
+          <p className="muted command-overlay-help">{t("commands.help")}</p>
+          <form
+            className="command-overlay-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!busy && !recording) void submitText(query);
+            }}
+          >
+            <input
+              ref={inputRef}
+              className="field palette-input"
+              value={query}
+              disabled={busy || recording}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("commands.placeholder")}
+              spellCheck={false}
+              autoComplete="off"
+            />
             <div className="command-overlay-actions">
               <button
                 type="button"
-                className="btn btn-primary"
-                disabled={busy}
-                onClick={() => {
-                  void (async () => {
-                    setBusy(true);
-                    try {
-                      await runCalls(pending.calls);
-                    } catch (e) {
-                      onError?.(
-                        e instanceof Error ? e.message : String(e),
-                      );
-                    } finally {
-                      setBusy(false);
-                    }
-                  })();
-                }}
+                className={`btn ${recording ? "btn-danger" : ""}`}
+                disabled={busy && !recording}
+                onClick={() => void toggleMic()}
+                title={recording ? t("commands.stopMic") : t("commands.mic")}
               >
-                {t("common.confirm")}
+                {recording ? <Square size={16} /> : <Mic size={16} />}
+              </button>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={busy || recording || !query.trim()}
+              >
+                {t("commands.run")}
               </button>
               <button
                 type="button"
                 className="btn btn-ghost"
-                onClick={() => setPending(null)}
+                onClick={() => {
+                  cancelListen();
+                  onClose();
+                }}
               >
                 {t("common.cancel")}
               </button>
             </div>
-          </div>
-        )}
+          </form>
+          {recording && (
+            <LiveListenHud
+              className="command-live-hud"
+              graphRef={graphRef}
+              level={level}
+              active={recording}
+              transcript={liveTranscript}
+              pending={livePending}
+              status={status}
+            />
+          )}
+          {status && !recording && (
+            <p className="muted command-overlay-status" role="status">
+              {status}
+            </p>
+          )}
+          {pending && (
+            <div className="command-confirm">
+              <p className="command-confirm-title">
+                {t("commands.confirmTitle")}
+              </p>
+              {pending.reasoning && (
+                <p className="muted">{pending.reasoning}</p>
+              )}
+              <ul className="command-confirm-list">
+                {pending.calls.map((c, i) => (
+                  <li key={`${c.name}-${i}`}>
+                    <code className="mono">{c.name}</code>
+                    <span className="muted">
+                      {" "}
+                      {JSON.stringify(c.arguments ?? {})}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <div className="command-overlay-actions">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={busy}
+                  onClick={() => {
+                    void (async () => {
+                      setBusy(true);
+                      try {
+                        await runCalls(pending.calls);
+                      } catch (e) {
+                        onError?.(
+                          e instanceof Error ? e.message : String(e),
+                        );
+                      } finally {
+                        setBusy(false);
+                      }
+                    })();
+                  }}
+                >
+                  {t("common.confirm")}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => setPending(null)}
+                >
+                  {t("common.cancel")}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  },
+);

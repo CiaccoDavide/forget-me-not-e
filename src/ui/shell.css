@@ -1097,6 +1097,14 @@ html[data-os="macos"] .titlebar-drag {
   }
 }
 
+.dictate-hint-live {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+  min-width: 0;
+}
+
 .dictate-hint {
   flex-shrink: 0;
   display: flex;

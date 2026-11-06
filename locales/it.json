@@ -546,7 +546,9 @@
     "helpTitle": "Scorciatoie da tastiera",
     "ctrlHint": "Su Windows e Linux, usa Ctrl al posto di ⌘.",
     "voiceCommand": "Overlay comandi vocali / NL (scrivi o parla → azioni Needle on-device)",
-    "footerTipAria": "Suggerimento scorciatoia — clic per vedere tutte"
+    "footerTipAria": "Suggerimento scorciatoia — clic per vedere tutte",
+    "holdDictate": "Tieni premuto per dettare nella nota (rilascia per inserire)",
+    "holdCommand": "Tieni premuto per comando vocale (rilascia per eseguire)"
   },
   "canvas": {
     "title": "Lavagna",
@@ -587,6 +589,7 @@
     "ran": "Fatto: {{actions}}",
     "noteNotFound": "Nessuna nota per “{{query}}”.",
     "settingsTitle": "Comandi vocali",
-    "settingsHelp": "⌘⇧K apre l’overlay comandi. Needle 3 + Whistle on-device (separato da Whisper per la dettatura)."
+    "settingsHelp": "⌘⇧K apre l’overlay comandi. Needle 3 + Whistle on-device (separato da Whisper per la dettatura).",
+    "exportNeedsNote": "Apri una nota prima di esportarla."
   }
 }

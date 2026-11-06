@@ -8,6 +8,7 @@ import {
 import {
   startCaptureGraph,
   type CaptureGraph,
+  type LevelSnapshot,
 } from "../audio/captureGraph";
 import { micErrorMessage } from "../audio/micAccess";
 import { useLiveStt } from "../audio/useLiveStt";
@@ -18,6 +19,13 @@ export type DictationPhase =
   | "downloading"
   | "transcribing"
   | "error";
+
+const ZERO_LEVEL: LevelSnapshot = {
+  peak: 0,
+  rms: 0,
+  peakDb: -80,
+  rmsDb: -80,
+};
 
 export function useDictation() {
   const {
@@ -34,9 +42,18 @@ export function useDictation() {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [whisper, setWhisper] = useState<WhisperStatus | null>(null);
+  const [level, setLevel] = useState<LevelSnapshot>(ZERO_LEVEL);
 
   const graphRef = useRef<CaptureGraph | null>(null);
   const progressUnlisten = useRef<(() => void) | null>(null);
+  const levelTimer = useRef<number | null>(null);
+
+  const clearLevelTick = useCallback(() => {
+    if (levelTimer.current != null) {
+      window.clearInterval(levelTimer.current);
+      levelTimer.current = null;
+    }
+  }, []);
 
   const cleanupProgress = useCallback(() => {
     progressUnlisten.current?.();
@@ -44,14 +61,16 @@ export function useDictation() {
   }, []);
 
   const cancel = useCallback(() => {
+    clearLevelTick();
     graphRef.current?.cancel();
     graphRef.current = null;
     cleanupProgress();
     resetLive();
+    setLevel(ZERO_LEVEL);
     setPhase("idle");
     setStatusMessage(null);
     setError(null);
-  }, [cleanupProgress, resetLive]);
+  }, [cleanupProgress, clearLevelTick, resetLive]);
 
   useEffect(() => () => cancel(), [cancel]);
 
@@ -84,6 +103,12 @@ export function useDictation() {
       graphRef.current = graph;
       await attachLive(graph, { enabled: true });
 
+      clearLevelTick();
+      levelTimer.current = window.setInterval(() => {
+        const g = graphRef.current;
+        if (g) setLevel(g.getLevel());
+      }, 50);
+
       cleanupProgress();
       progressUnlisten.current = await onWhisperModelProgress((message) => {
         setStatusMessage(message);
@@ -92,17 +117,20 @@ export function useDictation() {
       setPhase("recording");
       setStatusMessage(t("dictation.liveOnDeviceStop"));
     } catch (e) {
+      clearLevelTick();
       graphRef.current?.cancel();
       graphRef.current = null;
       setPhase("error");
       setStatusMessage(null);
       setError(micErrorMessage(e));
     }
-  }, [attachLive, cleanupProgress, resetLive]);
+  }, [attachLive, cleanupProgress, clearLevelTick, resetLive]);
 
   const stopAndTranscribe = useCallback(async (): Promise<string | null> => {
     const graph = graphRef.current;
     graphRef.current = null;
+    clearLevelTick();
+    setLevel(ZERO_LEVEL);
     if (!graph) {
       setPhase("idle");
       setStatusMessage(null);
@@ -151,7 +179,7 @@ export function useDictation() {
       setError(msg);
       return null;
     }
-  }, [cleanupProgress, detachLive, finalizeLive, getPartial]);
+  }, [cleanupProgress, clearLevelTick, detachLive, finalizeLive, getPartial]);
 
   return {
     phase,
@@ -160,6 +188,8 @@ export function useDictation() {
     whisper,
     liveTranscript,
     livePending,
+    level,
+    graphRef,
     isBusy:
       phase === "recording" ||
       phase === "downloading" ||

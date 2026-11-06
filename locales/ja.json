@@ -546,7 +546,9 @@
     "helpTitle": "キーボードショートカット",
     "ctrlHint": "Windows と Linux では ⌘ の代わりに Ctrl を使用。",
     "voiceCommand": "音声／自然言語コマンド（入力または発話 → 端末内 Needle 操作）",
-    "footerTipAria": "ショートカットのヒント — クリックですべて表示"
+    "footerTipAria": "ショートカットのヒント — クリックですべて表示",
+    "holdDictate": "押し続けてノートに口述（離すと挿入）",
+    "holdCommand": "押し続けて音声コマンド（離すと実行）"
   },
   "canvas": {
     "title": "キャンバス",
@@ -587,6 +589,7 @@
     "ran": "完了: {{actions}}",
     "noteNotFound": "「{{query}}」に一致するノートがありません。",
     "settingsTitle": "音声コマンド",
-    "settingsHelp": "⌘⇧K でコマンドオーバーレイ。端末内 Needle 3 + Whistle（ノート口述の Whisper とは別）。"
+    "settingsHelp": "⌘⇧K でコマンドオーバーレイ。端末内 Needle 3 + Whistle（ノート口述の Whisper とは別）。",
+    "exportNeedsNote": "書き出す前にノートを開いてください。"
   }
 }

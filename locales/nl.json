@@ -546,7 +546,9 @@
     "helpTitle": "Toetsenbordsneltoetsen",
     "ctrlHint": "Gebruik op Windows en Linux Ctrl in plaats van ⌘.",
     "voiceCommand": "Spraak-/NL-opdracht-overlay (typen of spreken → Needle-acties on-device)",
-    "footerTipAria": "Sneltoets-tip — klik voor alle"
+    "footerTipAria": "Sneltoets-tip — klik voor alle",
+    "holdDictate": "Ingedrukt houden om te dicteren (loslaten om in te voegen)",
+    "holdCommand": "Ingedrukt houden voor spraakopdracht (loslaten om uit te voeren)"
   },
   "canvas": {
     "title": "Whiteboard",
@@ -587,6 +589,7 @@
     "ran": "Klaar: {{actions}}",
     "noteNotFound": "Geen notitie voor “{{query}}”.",
     "settingsTitle": "Spraakopdrachten",
-    "settingsHelp": "⌘⇧K opent het opdracht-overlay. Needle 3 + Whistle on-device (apart van Whisper-dictee)."
+    "settingsHelp": "⌘⇧K opent het opdracht-overlay. Needle 3 + Whistle on-device (apart van Whisper-dictee).",
+    "exportNeedsNote": "Open eerst een notitie om te exporteren."
   }
 }

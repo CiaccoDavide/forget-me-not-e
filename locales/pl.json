@@ -546,7 +546,9 @@
     "helpTitle": "Skróty klawiaturowe",
     "ctrlHint": "W Windows i Linux użyj Ctrl zamiast ⌘.",
     "voiceCommand": "Nakładka komend głosowych / NL (wpisz lub mów → lokalne akcje Needle)",
-    "footerTipAria": "Podpowiedź skrótu — kliknij, by zobaczyć wszystkie"
+    "footerTipAria": "Podpowiedź skrótu — kliknij, by zobaczyć wszystkie",
+    "holdDictate": "Przytrzymaj, by dyktować do notatki (puść, by wstawić)",
+    "holdCommand": "Przytrzymaj dla komendy głosowej (puść, by uruchomić)"
   },
   "canvas": {
     "title": "Tablica",
@@ -587,6 +589,7 @@
     "ran": "Gotowe: {{actions}}",
     "noteNotFound": "Brak notatki dla „{{query}}”.",
     "settingsTitle": "Komendy głosowe",
-    "settingsHelp": "⌘⇧K otwiera nakładkę poleceń. Needle 3 + Whistle lokalnie (osobno od Whisper do dyktowania)."
+    "settingsHelp": "⌘⇧K otwiera nakładkę poleceń. Needle 3 + Whistle lokalnie (osobno od Whisper do dyktowania).",
+    "exportNeedsNote": "Najpierw otwórz notatkę, by ją wyeksportować."
   }
 }

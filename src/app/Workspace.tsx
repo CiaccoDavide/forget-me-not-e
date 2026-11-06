@@ -24,9 +24,14 @@ import {
   hasCanvasFence,
   replaceCanvasFence,
 } from "../canvas";
-import { CommandOverlay } from "../commands";
+import { CommandOverlay, type CommandOverlayHandle } from "../commands";
 import "../commands/commands.css";
 import { NoteEditor } from "../editor/NoteEditor";
+import {
+  exportNoteAsDocx,
+  exportNoteAsHtml,
+  printNoteAsPdf,
+} from "../editor/exportNote";
 import { githubSync } from "../sync/api";
 import { dailyNotePath } from "../calendar/dailyNote";
 import { dayKey } from "../calendar/dates";
@@ -197,6 +202,9 @@ export function Workspace({
   const [inboxOpen, setInboxOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [commandPtt, setCommandPtt] = useState(false);
+  const commandOverlayRef = useRef<CommandOverlayHandle | null>(null);
+  const commandPttHeld = useRef(false);
   const [searchInitialQuery, setSearchInitialQuery] = useState("");
   const [uiLocale, setUiLocale] = useState("en");
   const [switcherOpen, setSwitcherOpen] = useState(false);
@@ -947,6 +955,7 @@ export function Workspace({
         setSearchOpen(false);
         setShortcutsOpen(false);
         setInboxOpen(false);
+        setCommandPtt(false);
         setCommandOpen((open) => !open);
         return;
       }
@@ -963,6 +972,54 @@ export function Workspace({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  /** Hold ⌘⇧L / Ctrl+⇧L: push-to-talk Needle command. */
+  useEffect(() => {
+    const endPtt = () => {
+      if (!commandPttHeld.current) return;
+      commandPttHeld.current = false;
+      setCommandPtt(false);
+      void commandOverlayRef.current?.stopListenAndSubmit();
+    };
+
+    const onDown = (e: KeyboardEvent) => {
+      if (!modKey(e) || !e.shiftKey || e.altKey) return;
+      if (e.key.toLowerCase() !== "l") return;
+      if (e.repeat) return;
+      e.preventDefault();
+      e.stopPropagation();
+      commandPttHeld.current = true;
+      setQuickOpenOpen(false);
+      setSearchOpen(false);
+      setShortcutsOpen(false);
+      setInboxOpen(false);
+      setCommandPtt(true);
+      setCommandOpen(true);
+      window.setTimeout(() => {
+        void commandOverlayRef.current?.startListen();
+      }, 0);
+    };
+
+    const onUp = (e: KeyboardEvent) => {
+      if (!commandPttHeld.current) return;
+      const k = e.key.toLowerCase();
+      if (k === "l" || e.key === "Meta" || e.key === "Control") {
+        e.preventDefault();
+        endPtt();
+      }
+    };
+
+    const onBlur = () => endPtt();
+
+    window.addEventListener("keydown", onDown, true);
+    window.addEventListener("keyup", onUp, true);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.removeEventListener("keydown", onDown, true);
+      window.removeEventListener("keyup", onUp, true);
+      window.removeEventListener("blur", onBlur);
+    };
   }, []);
 
   const handleNewFolder = async () => {
@@ -1725,6 +1782,7 @@ export function Workspace({
           }}
           modifiedMs={activeNote.modifiedMs}
           onOpenShortcuts={() => setShortcutsOpen(true)}
+          holdDictateEnabled={!commandOpen}
         />
       ) : (
         <div className="editor-pane">
@@ -1783,9 +1841,15 @@ export function Workspace({
 
       {commandOpen && (
         <CommandOverlay
+          ref={commandOverlayRef}
           uiLocale={uiLocale}
           vaultPath={vaultPath}
-          onClose={() => setCommandOpen(false)}
+          autoStartListen={commandPtt}
+          onClose={() => {
+            setCommandPtt(false);
+            commandPttHeld.current = false;
+            setCommandOpen(false);
+          }}
           onMessage={(msg) => {
             setError(null);
             setOkMsg(msg);
@@ -1865,6 +1929,30 @@ export function Workspace({
               await persist();
               await githubSync();
               setMainMode("sync");
+            },
+            exportPdf: async () => {
+              const note = notesRef.current.find(
+                (n) => n.path === activePathRef.current,
+              );
+              if (!note) throw new Error(t("commands.exportNeedsNote"));
+              await persist();
+              await printNoteAsPdf(note.name, contentRef.current);
+            },
+            exportHtml: async () => {
+              const note = notesRef.current.find(
+                (n) => n.path === activePathRef.current,
+              );
+              if (!note) throw new Error(t("commands.exportNeedsNote"));
+              await persist();
+              await exportNoteAsHtml(note.name, contentRef.current);
+            },
+            exportDocx: async () => {
+              const note = notesRef.current.find(
+                (n) => n.path === activePathRef.current,
+              );
+              if (!note) throw new Error(t("commands.exportNeedsNote"));
+              await persist();
+              await exportNoteAsDocx(note.name, contentRef.current);
             },
           }}
         />

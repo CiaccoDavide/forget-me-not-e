@@ -546,7 +546,9 @@
     "helpTitle": "Atajos de teclado",
     "ctrlHint": "En Windows y Linux, usa Ctrl en lugar de ⌘.",
     "voiceCommand": "Superposición de comando de voz / NL (escribe o habla → acciones Needle en el dispositivo)",
-    "footerTipAria": "Consejo de atajo — clic para ver todos"
+    "footerTipAria": "Consejo de atajo — clic para ver todos",
+    "holdDictate": "Mantén pulsado para dictar en la nota (suelta para insertar)",
+    "holdCommand": "Mantén pulsado para comando de voz (suelta para ejecutar)"
   },
   "canvas": {
     "title": "Pizarra",
@@ -587,6 +589,7 @@
     "ran": "Hecho: {{actions}}",
     "noteNotFound": "Ninguna nota coincide con “{{query}}”.",
     "settingsTitle": "Comandos de voz",
-    "settingsHelp": "⌘⇧K abre la superposición de comandos. Needle 3 + Whistle en el dispositivo (aparte de Whisper para dictado)."
+    "settingsHelp": "⌘⇧K abre la superposición de comandos. Needle 3 + Whistle en el dispositivo (aparte de Whisper para dictado).",
+    "exportNeedsNote": "Abre una nota antes de exportarla."
   }
 }

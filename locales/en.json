@@ -546,7 +546,9 @@
     "helpTitle": "Keyboard shortcuts",
     "ctrlHint": "On Windows and Linux, use Ctrl instead of ⌘.",
     "voiceCommand": "Voice / NL command overlay (type or speak → on-device Needle actions)",
-    "footerTipAria": "Keyboard shortcut tip — click to see all"
+    "footerTipAria": "Keyboard shortcut tip — click to see all",
+    "holdDictate": "Hold to dictate into the note (release to insert)",
+    "holdCommand": "Hold for voice command (release to run)"
   },
   "canvas": {
     "title": "Canvas board",
@@ -587,6 +589,7 @@
     "ran": "Done: {{actions}}",
     "noteNotFound": "No note matching “{{query}}”.",
     "settingsTitle": "Voice commands",
-    "settingsHelp": "⌘⇧K opens the command overlay. Uses on-device Needle 3 + Whistle (separate from note dictation Whisper)."
+    "settingsHelp": "⌘⇧K opens the command overlay. Uses on-device Needle 3 + Whistle (separate from note dictation Whisper).",
+    "exportNeedsNote": "Open a note first to export it."
   }
 }
