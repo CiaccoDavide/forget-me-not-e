@@ -10,6 +10,69 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ## [Unreleased]
 
+---
+
+## [1.6.0] — 2026-11-06
+
+### Added
+
+- Video embeds: local `media/` mp4/webm/mov in preview + library; YouTube/Vimeo/Loom links → iframe (Insert / paste URL)
+
+---
+
+## [1.5.0] — 2026-11-06
+
+### Added
+
+- Periodic local vault backups (Settings → Vault): folder, interval, retain N zips, Back up now; timer while app runs
+- Multi-vault search: optional scan of recent vaults with vault-name badges (Search panel)
+- Encrypted note blocks (`tmn-lock` fences via Insert → Encrypt selection); preview Unlock; excluded from index/search
+- Focus start/end chimes + optional ambient bed (Settings → Background); quiet hours mute audio
+- Needle pause/resume/reset Focus timers by label; named `add_focus_timer`
+- Insight weekly focus-minutes chart from `sessions.jsonl`
+
+---
+
+## [1.4.0] — 2026-11-06
+
+### Added
+
+- Whisper STT: tiny/base/small ggml sizes + broader speech languages (UI-locale set + Auto) in Settings
+- Global quick-capture hotkey (`⌘⇧N` / Ctrl+Shift+N) while the app runs, including hidden to tray
+- Publish static site: HTML folder export with index + relative wiki/media links (Settings → Vault)
+- Remote media via AWS CLI S3 upload + URL map; Media Library upload / remote link badges
+
+---
+
+## [1.3.0] — 2026-11-06
+
+### Added
+
+- Assist chat streams tokens live (cactus callback + llama stdout) instead of wait-for-complete
+- Assist model catalog in Settings (LFM2-VL / Qwen3 cactus + SmolLM2 360M/135M GGUF) with download-on-select
+- Assist vault context (keyword RAG over local notes; Use vault toggle; embeddings deferred)
+- Assist conversation persistence (`.forgetmenote/assist/` current + archived threads; New chat / Threads; Settings opt-out)
+- Needle update/delete calendar `@event` tools (match by title + optional date)
+- Calendar agenda HTML export + print (day view or week of focused day)
+- Natural-language due/event dates in Format (“When…”) and slash (`/due tomorrow 3pm`)
+
+---
+
+## [1.2.0] — 2026-11-06
+
+### Added
+
+- Saved searches and named perspectives (sidebar layouts) in vault settings
+- Insight activity heatmap + streak from Daily notes and focus sessions
+- Related notes (wiki / backlink / shared-tag proximity) beside Backlinks
+- KaTeX math and Mermaid diagrams in preview + HTML export
+- PDF annotation pane (`pdf:` frontmatter / first `.pdf` link)
+- Batch HTML zip export by folder, tag, or all notes (Settings → Vault)
+
+---
+
+## [1.1.0] — 2026-11-06
+
 ### Added
 
 - Format menu: insert / align GFM tables and Obsidian-style callouts (`> [!note]` / tip / warn / important)
@@ -20,30 +83,6 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Appearance presets (midnight / forest / chalk / high contrast), UI + editor font pickers, accent override
 - Settings tabs + search for settings sections
 - CodeMirror syntax colors follow the active palette
-- Saved searches and named perspectives (sidebar layouts) in vault settings
-- Insight activity heatmap + streak from Daily notes and focus sessions
-- Related notes (wiki / backlink / shared-tag proximity) beside Backlinks
-- KaTeX math and Mermaid diagrams in preview + HTML export
-- PDF annotation pane (`pdf:` frontmatter / first `.pdf` link)
-- Batch HTML zip export by folder, tag, or all notes (Settings → Vault)
-- Needle update/delete calendar `@event` tools (match by title + optional date)
-- Calendar agenda HTML export + print (day view or week of focused day)
-- Natural-language due/event dates in Format (“When…”) and slash (`/due tomorrow 3pm`)
-- Assist chat streams tokens live (cactus callback + llama stdout) instead of wait-for-complete
-- Assist model catalog in Settings (LFM2-VL / Qwen3 cactus + SmolLM2 360M/135M GGUF) with download-on-select
-- Assist vault context (keyword RAG over local notes; Use vault toggle; embeddings deferred)
-- Assist conversation persistence (`.forgetmenote/assist/` current + archived threads; New chat / Threads; Settings opt-out)
-- Whisper STT: tiny/base/small ggml sizes + broader speech languages (UI-locale set + Auto) in Settings
-- Global quick-capture hotkey (`⌘⇧N` / Ctrl+Shift+N) while the app runs, including hidden to tray
-- Publish static site: HTML folder export with index + relative wiki/media links (Settings → Vault)
-- Remote media via AWS CLI S3 upload + URL map; Media Library upload / remote link badges
-- Periodic local vault backups (Settings → Vault): folder, interval, retain N zips, Back up now; timer while app runs
-- Multi-vault search: optional scan of recent vaults with vault-name badges (Search panel)
-- Encrypted note blocks (`tmn-lock` fences via Insert → Encrypt selection); preview Unlock; excluded from index/search
-- Focus start/end chimes + optional ambient bed (Settings → Background); quiet hours mute audio
-- Needle pause/resume/reset Focus timers by label; named `add_focus_timer`
-- Insight weekly focus-minutes chart from `sessions.jsonl`
-- Video embeds: local `media/` mp4/webm/mov in preview + library; YouTube/Vimeo/Loom links → iframe (Insert / paste URL)
 
 ### Changed
 
@@ -226,9 +265,10 @@ Core vault shell and checklist tasks.
 
 ---
 
-## Upgrade notes (1.0)
+## Upgrade notes (1.x)
 
-1. Optional: Settings → **Assist** → Download Assist model (first chat / summarize).
+1. Optional: Settings → **Assist** → Download Assist model (first chat / summarize); pick size/backend in the catalog (1.3+).
 2. Optional: Settings → Voice commands → Download Needle runtime (for `⌘⇧K`).
-3. Whisper models download on first dictate if missing (`npm run fetch-whisper` for the sidecar in dev).
-4. Rebuild installers after the transparent icon change so Dock/Finder pick up `icon.icns`.
+3. Whisper models download on first dictate if missing; choose tiny/base/small in Settings (1.4+).
+4. Optional: Settings → Vault → local backups folder / S3 remote media / publish static site (1.4–1.5).
+5. Rebuild installers after icon or version bumps so Dock/Finder pick up `icon.icns` and the new semver.
