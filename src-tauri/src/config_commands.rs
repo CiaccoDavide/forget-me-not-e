@@ -40,6 +40,16 @@ pub fn set_theme(theme: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+pub fn set_appearance(
+    theme: String,
+    ui_font: String,
+    editor_font: String,
+    accent_color: Option<String>,
+) -> Result<(), String> {
+    github::set_appearance(theme, ui_font, editor_font, accent_color)
+}
+
+#[tauri::command]
 pub fn set_stt_language(language: String) -> Result<(), String> {
     github::set_stt_language(language)
 }

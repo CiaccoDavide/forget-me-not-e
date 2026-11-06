@@ -3,11 +3,26 @@ import {
   normalizeUiLocale,
   type UiLocale,
 } from "../i18n/locales";
-import type { AppTheme } from "../vault/types";
-import { normalizeTheme } from "../vault/types";
+import {
+  applyAppearance,
+  applyTheme,
+  normalizeAccentColor,
+  normalizeEditorFont,
+  normalizeTheme,
+  normalizeUiFont,
+  type AppTheme,
+  type EditorFontId,
+  type UiFontId,
+} from "./appearance";
 
-export type { UiLocale };
-export { normalizeUiLocale };
+export type { UiLocale, AppTheme, EditorFontId, UiFontId };
+export { normalizeUiLocale, applyTheme, applyAppearance };
+export {
+  normalizeTheme,
+  normalizeUiFont,
+  normalizeEditorFont,
+  normalizeAccentColor,
+} from "./appearance";
 
 export type SttLanguage = "en" | "it" | "auto";
 
@@ -29,6 +44,9 @@ export type AppConfig = {
   quietHoursEnd: string | null;
   recentVaults: string[];
   theme: AppTheme;
+  uiFont: UiFontId;
+  editorFont: EditorFontId;
+  accentColor: string | null;
   focusWorkMinutes: number;
   focusBreakMinutes: number;
   focusCountdownMinutes: number;
@@ -43,25 +61,36 @@ export type AppConfig = {
 };
 
 export async function getAppConfig(): Promise<AppConfig> {
-  const raw = await invoke<
-    AppConfig & {
-      theme?: string;
-      focusWorkMinutes?: number;
-      focusBreakMinutes?: number;
-      focusCountdownMinutes?: number;
-      focusSessionLog?: boolean;
-      sttLanguage?: string;
-      uiLocale?: string;
-      assistBackend?: string;
-      assistModelId?: string;
-      assistWebEnabled?: boolean;
-      assistLlamaEnabled?: boolean;
-      assistLlamaModel?: string;
-    }
-  >("get_app_config");
+  const raw = await invoke<{
+    theme?: string;
+    uiFont?: string | null;
+    editorFont?: string | null;
+    accentColor?: string | null;
+    focusWorkMinutes?: number;
+    focusBreakMinutes?: number;
+    focusCountdownMinutes?: number;
+    focusSessionLog?: boolean;
+    sttLanguage?: string;
+    uiLocale?: string;
+    assistBackend?: string;
+    assistModelId?: string;
+    assistWebEnabled?: boolean;
+    assistLlamaEnabled?: boolean;
+    assistLlamaModel?: string;
+    clientId: string | null;
+    runInBackground: boolean;
+    launchAgentReminders: boolean;
+    notificationPollMinutes: number;
+    quietHoursStart: string | null;
+    quietHoursEnd: string | null;
+    recentVaults: string[];
+  }>("get_app_config");
   return {
     ...raw,
     theme: normalizeTheme(raw.theme),
+    uiFont: normalizeUiFont(raw.uiFont),
+    editorFont: normalizeEditorFont(raw.editorFont),
+    accentColor: normalizeAccentColor(raw.accentColor),
     focusWorkMinutes: raw.focusWorkMinutes ?? 25,
     focusBreakMinutes: raw.focusBreakMinutes ?? 5,
     focusCountdownMinutes: raw.focusCountdownMinutes ?? 10,
@@ -142,16 +171,26 @@ export async function setTheme(theme: AppTheme): Promise<void> {
   await invoke("set_theme", { theme });
 }
 
+export async function setAppearance(opts: {
+  theme: AppTheme;
+  uiFont: UiFontId;
+  editorFont: EditorFontId;
+  accentColor: string | null;
+}): Promise<void> {
+  await invoke("set_appearance", {
+    theme: opts.theme,
+    uiFont: opts.uiFont,
+    editorFont: opts.editorFont,
+    accentColor: opts.accentColor,
+  });
+}
+
 export async function setSttLanguage(language: SttLanguage): Promise<void> {
   await invoke("set_stt_language", { language });
 }
 
 export async function setUiLocale(locale: UiLocale): Promise<void> {
   await invoke("set_ui_locale", { locale });
-}
-
-export function applyTheme(theme: AppTheme) {
-  document.documentElement.dataset.theme = theme;
 }
 
 export async function setRunInBackground(enabled: boolean): Promise<void> {

@@ -17,6 +17,13 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Multiple named note templates (Settings + pick on create / Needle `template`)
 - Editor slash commands (`/due`, `/event`, `/focus`, `/table`, `/callout`, `/template-…`, `/summarize`)
 - Local note version history (snapshots under `.forgetmenote/history/`, restore from Note menu)
+- Appearance presets (midnight / forest / chalk / high contrast), UI + editor font pickers, accent override
+- Settings tabs + search for settings sections
+- CodeMirror syntax colors follow the active palette
+
+### Changed
+
+- Settings Appearance is preset/font/accent home; vault templates live under the Vault tab
 
 ---
 

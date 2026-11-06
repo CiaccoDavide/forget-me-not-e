@@ -34,19 +34,26 @@ import { ensureNotificationPermission } from "../tasks/notifications";
 import { IconBtn } from "../ui/IconBtn";
 import {
   DEFAULT_NOTE_TEMPLATE,
-  type AppTheme,
   type NoteTemplateEntry,
 } from "../vault/types";
 import {
-  applyTheme,
+  EDITOR_FONTS,
+  THEME_PRESETS,
+  UI_FONTS,
+  type AppTheme,
+  type EditorFontId,
+  type UiFontId,
+} from "./appearance";
+import {
+  applyAppearance,
   getAppConfig,
   listFocusSessions,
+  setAppearance,
   setFocusSessionLog,
   setLaunchAgentReminders,
   setNotificationPrefs,
   setRunInBackground,
   setSttLanguage,
-  setTheme,
   setUiLocale,
   type FocusSessionEntry,
   type SttLanguage,
@@ -134,6 +141,10 @@ export function SettingsPanel({
   const [quietEnd, setQuietEnd] = useState("");
   const [notifGranted, setNotifGranted] = useState<boolean | null>(null);
   const [theme, setThemeState] = useState<AppTheme>("dark");
+  const [uiFont, setUiFontState] = useState<UiFontId>("geist");
+  const [editorFont, setEditorFontState] = useState<EditorFontId>("geist-mono");
+  const [accentColor, setAccentColorState] = useState<string | null>(null);
+  const [accentDraft, setAccentDraft] = useState("#8eb4d8");
   const [uiLocale, setUiLocaleState] = useState<UiLocale>("en");
   const [sttLanguage, setSttLanguageState] = useState<SttLanguage>("en");
   const [sttBusy, setSttBusy] = useState(false);
@@ -163,10 +174,19 @@ export function SettingsPanel({
         setQuietStart(c.quietHoursStart ?? "");
         setQuietEnd(c.quietHoursEnd ?? "");
         setThemeState(c.theme);
+        setUiFontState(c.uiFont);
+        setEditorFontState(c.editorFont);
+        setAccentColorState(c.accentColor);
+        setAccentDraft(c.accentColor ?? "#8eb4d8");
         setUiLocaleState(c.uiLocale);
         setSttLanguageState(c.sttLanguage);
         setFocusSessionLogState(c.focusSessionLog !== false);
-        applyTheme(c.theme);
+        applyAppearance({
+          theme: c.theme,
+          uiFont: c.uiFont,
+          editorFont: c.editorFont,
+          accentColor: c.accentColor,
+        });
       })
       .catch(() => {});
     void isPermissionGranted()
@@ -245,12 +265,21 @@ export function SettingsPanel({
     setDebounceDraft(String(saveDebounceMs));
   }, [fontSize, tabWidth, saveDebounceMs]);
 
-  const changeTheme = async (next: AppTheme) => {
-    setThemeState(next);
-    applyTheme(next);
+  const persistAppearance = async (next: {
+    theme: AppTheme;
+    uiFont: UiFontId;
+    editorFont: EditorFontId;
+    accentColor: string | null;
+  }) => {
+    setThemeState(next.theme);
+    setUiFontState(next.uiFont);
+    setEditorFontState(next.editorFont);
+    setAccentColorState(next.accentColor);
+    if (next.accentColor) setAccentDraft(next.accentColor);
+    applyAppearance(next);
     try {
-      await setTheme(next);
-      setOkMsg(t("settings.theme", { theme: next }));
+      await setAppearance(next);
+      setOkMsg(t("settings.appearanceSaved"));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -322,9 +351,18 @@ export function SettingsPanel({
           terms: [
             t("settings.appearance"),
             t("settings.appearanceHelp"),
-            t("common.dark"),
-            t("common.light"),
+            t("settings.themeDark"),
+            t("settings.themeLight"),
+            t("settings.themeMidnight"),
+            t("settings.themeForest"),
+            t("settings.themeChalk"),
+            t("settings.themeContrast"),
+            t("settings.accentColor"),
+            t("settings.uiFont"),
+            t("settings.editorFont"),
             "theme",
+            "font",
+            "palette",
           ],
         },
         {
@@ -566,23 +604,140 @@ export function SettingsPanel({
           )}
           <div className="insight-chart-title">{t("settings.appearance")}</div>
           <p className="sync-help muted">{t("settings.appearanceHelp")}</p>
-          <div className="sync-row">
+          <div className="theme-preset-grid" role="listbox" aria-label={t("settings.themePresets")}>
+            {THEME_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                role="option"
+                aria-selected={theme === preset.id}
+                className={`theme-preset-chip${theme === preset.id ? " active" : ""}`}
+                onClick={() =>
+                  void persistAppearance({
+                    theme: preset.id,
+                    uiFont,
+                    editorFont,
+                    accentColor,
+                  })
+                }
+              >
+                <span
+                  className="theme-preset-swatch"
+                  style={{
+                    background: `linear-gradient(135deg, ${preset.swatch[0]} 45%, ${preset.swatch[1]} 45%)`,
+                  }}
+                  aria-hidden
+                />
+                <span>{t(preset.labelKey)}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="insight-chart-title" style={{ marginTop: "0.85rem" }}>
+            {t("settings.accentColor")}
+          </div>
+          <p className="sync-help muted">{t("settings.accentColorHelp")}</p>
+          <div className="sync-row" style={{ flexWrap: "wrap", gap: "0.45rem" }}>
+            <input
+              type="color"
+              className="settings-accent-swatch"
+              value={accentDraft}
+              aria-label={t("settings.accentColor")}
+              onChange={(e) => {
+                const hex = e.target.value;
+                setAccentDraft(hex);
+                void persistAppearance({
+                  theme,
+                  uiFont,
+                  editorFont,
+                  accentColor: hex,
+                });
+              }}
+            />
+            <input
+              className="field mono"
+              style={{ maxWidth: "7.5rem" }}
+              value={accentDraft}
+              spellCheck={false}
+              onChange={(e) => setAccentDraft(e.target.value)}
+              onBlur={() => {
+                const next = accentDraft.trim();
+                if (!next) return;
+                void persistAppearance({
+                  theme,
+                  uiFont,
+                  editorFont,
+                  accentColor: next.startsWith("#") ? next : `#${next}`,
+                });
+              }}
+              aria-label={t("settings.accentHex")}
+            />
             <button
               type="button"
-              className={`btn ${theme === "dark" ? "btn-primary" : ""}`}
-              aria-pressed={theme === "dark"}
-              onClick={() => void changeTheme("dark")}
+              className="btn btn-ghost"
+              disabled={!accentColor}
+              onClick={() =>
+                void persistAppearance({
+                  theme,
+                  uiFont,
+                  editorFont,
+                  accentColor: null,
+                })
+              }
             >
-              {t("common.dark")}
+              {t("settings.accentReset")}
             </button>
-            <button
-              type="button"
-              className={`btn ${theme === "light" ? "btn-primary" : ""}`}
-              aria-pressed={theme === "light"}
-              onClick={() => void changeTheme("light")}
-            >
-              {t("common.light")}
-            </button>
+          </div>
+
+          <div className="insight-chart-title" style={{ marginTop: "0.85rem" }}>
+            {t("settings.fonts")}
+          </div>
+          <p className="sync-help muted">{t("settings.fontsHelp")}</p>
+          <div className="sync-row" style={{ marginTop: "0.45rem", gap: "0.65rem" }}>
+            <label className="meta-field" style={{ flex: 1 }}>
+              <span className="meta-label">{t("settings.uiFont")}</span>
+              <select
+                className="field"
+                value={uiFont}
+                onChange={(e) =>
+                  void persistAppearance({
+                    theme,
+                    uiFont: e.target.value as UiFontId,
+                    editorFont,
+                    accentColor,
+                  })
+                }
+                aria-label={t("settings.uiFont")}
+              >
+                {UI_FONTS.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {t(f.labelKey)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="meta-field" style={{ flex: 1 }}>
+              <span className="meta-label">{t("settings.editorFont")}</span>
+              <select
+                className="field"
+                value={editorFont}
+                onChange={(e) =>
+                  void persistAppearance({
+                    theme,
+                    uiFont,
+                    editorFont: e.target.value as EditorFontId,
+                    accentColor,
+                  })
+                }
+                aria-label={t("settings.editorFont")}
+              >
+                {EDITOR_FONTS.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {t(f.labelKey)}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
         </section>
         )}

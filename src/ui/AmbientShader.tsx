@@ -90,7 +90,10 @@ export function AmbientShader() {
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const lightTheme = theme === "light";
+    const lightTheme =
+      document.documentElement.dataset.themeMode === "light" ||
+      theme === "light" ||
+      theme === "chalk";
     if (reduceMotion || lightTheme) {
       const paintStatic = () => {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -105,15 +108,7 @@ export function AmbientShader() {
         const fill =
           styles.getPropertyValue("--ambient-fill").trim() ||
           (lightTheme ? "#ebe4d8" : "#0c0e12");
-        if (lightTheme) {
-          const grad = ctx.createLinearGradient(0, 0, cssW * 0.2, cssH);
-          grad.addColorStop(0, "#f7f2e9");
-          grad.addColorStop(0.45, fill);
-          grad.addColorStop(1, "#e4ddd0");
-          ctx.fillStyle = grad;
-        } else {
-          ctx.fillStyle = fill;
-        }
+        ctx.fillStyle = fill;
         ctx.fillRect(0, 0, cssW, cssH);
       };
       paintStatic();

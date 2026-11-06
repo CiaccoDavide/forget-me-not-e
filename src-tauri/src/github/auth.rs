@@ -22,8 +22,14 @@ pub struct AppConfig {
     pub quiet_hours_end: Option<String>,
     /// Most-recently-used vault paths (absolute).
     pub recent_vaults: Option<Vec<String>>,
-    /// UI theme: "dark" (default) or "light".
+    /// UI theme preset: dark | light | midnight | forest | chalk | contrast.
     pub theme: Option<String>,
+    /// UI font stack id (geist | system | humanist).
+    pub ui_font: Option<String>,
+    /// Editor font stack id (geist-mono | system-mono | serif | sans).
+    pub editor_font: Option<String>,
+    /// Optional accent hex override (e.g. #8eb4d8); null = palette default.
+    pub accent_color: Option<String>,
     /// Focus / pomodoro work length in minutes (default 25).
     pub focus_work_minutes: Option<u32>,
     /// Focus / pomodoro break length in minutes (default 5).
@@ -167,6 +173,9 @@ pub struct AppConfigView {
     pub quiet_hours_end: Option<String>,
     pub recent_vaults: Vec<String>,
     pub theme: String,
+    pub ui_font: String,
+    pub editor_font: String,
+    pub accent_color: Option<String>,
     pub focus_work_minutes: u32,
     pub focus_break_minutes: u32,
     pub focus_countdown_minutes: u32,
@@ -183,8 +192,50 @@ pub struct AppConfigView {
 pub fn normalize_theme(value: Option<&str>) -> String {
     match value.map(|s| s.trim().to_ascii_lowercase()).as_deref() {
         Some("light") => "light".into(),
+        Some("midnight") => "midnight".into(),
+        Some("forest") => "forest".into(),
+        Some("chalk") => "chalk".into(),
+        Some("contrast") => "contrast".into(),
         _ => "dark".into(),
     }
+}
+
+pub fn normalize_ui_font(value: Option<&str>) -> String {
+    match value.map(|s| s.trim().to_ascii_lowercase()).as_deref() {
+        Some("system") => "system".into(),
+        Some("humanist") => "humanist".into(),
+        _ => "geist".into(),
+    }
+}
+
+pub fn normalize_editor_font(value: Option<&str>) -> String {
+    match value.map(|s| s.trim().to_ascii_lowercase()).as_deref() {
+        Some("system-mono") => "system-mono".into(),
+        Some("serif") => "serif".into(),
+        Some("sans") => "sans".into(),
+        _ => "geist-mono".into(),
+    }
+}
+
+pub fn normalize_accent_color(value: Option<&str>) -> Option<String> {
+    let raw = value?.trim();
+    if raw.is_empty() {
+        return None;
+    }
+    let lower = raw.to_ascii_lowercase();
+    let hex = lower.strip_prefix('#').unwrap_or(&lower);
+    if hex.len() == 3 && hex.chars().all(|c| c.is_ascii_hexdigit()) {
+        let mut out = String::from("#");
+        for c in hex.chars() {
+            out.push(c);
+            out.push(c);
+        }
+        return Some(out);
+    }
+    if hex.len() == 6 && hex.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Some(format!("#{hex}"));
+    }
+    None
 }
 
 pub fn normalize_stt_language(value: Option<&str>) -> String {
@@ -237,6 +288,9 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
         quiet_hours_end: config.quiet_hours_end.clone(),
         recent_vaults,
         theme: normalize_theme(config.theme.as_deref()),
+        ui_font: normalize_ui_font(config.ui_font.as_deref()),
+        editor_font: normalize_editor_font(config.editor_font.as_deref()),
+        accent_color: normalize_accent_color(config.accent_color.as_deref()),
         focus_work_minutes: config.focus_work_minutes.unwrap_or(25).clamp(1, 180),
         focus_break_minutes: config.focus_break_minutes.unwrap_or(5).clamp(1, 60),
         focus_countdown_minutes: config
@@ -269,6 +323,20 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
 pub fn set_theme(theme: String) -> Result<(), String> {
     let mut config = load_config()?;
     config.theme = Some(normalize_theme(Some(&theme)));
+    save_config(&config)
+}
+
+pub fn set_appearance(
+    theme: String,
+    ui_font: String,
+    editor_font: String,
+    accent_color: Option<String>,
+) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.theme = Some(normalize_theme(Some(&theme)));
+    config.ui_font = Some(normalize_ui_font(Some(&ui_font)));
+    config.editor_font = Some(normalize_editor_font(Some(&editor_font)));
+    config.accent_color = normalize_accent_color(accent_color.as_deref());
     save_config(&config)
 }
 

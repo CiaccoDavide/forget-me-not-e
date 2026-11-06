@@ -64,7 +64,16 @@ export type NoteHistoryEntry = {
   preview: string;
 };
 
-export type AppTheme = "dark" | "light";
+export type {
+  AppTheme,
+  EditorFontId,
+  UiFontId,
+} from "../app/appearance";
+export {
+  normalizeEditorFont,
+  normalizeTheme,
+  normalizeUiFont,
+} from "../app/appearance";
 
 export function normalizeFontSize(value: number | null | undefined): number {
   if (typeof value !== "number" || !Number.isFinite(value)) return 13.5;
@@ -81,10 +90,6 @@ export function normalizeSaveDebounceMs(
 ): number {
   if (typeof value !== "number" || !Number.isFinite(value)) return 500;
   return Math.min(5000, Math.max(150, Math.round(value)));
-}
-
-export function normalizeTheme(value: string | null | undefined): AppTheme {
-  return value === "light" ? "light" : "dark";
 }
 
 export type NoteSort = "name" | "modified";

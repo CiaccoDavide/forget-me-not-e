@@ -4,7 +4,7 @@ Living backlog of features beyond the local-vault MVP. Keep this list updated as
 
 **Local-first principles:** the vault (markdown / frontmatter / files) is the source of truth; remotes (GitHub, later S3/FTP/WebDAV) are content transport only — no required cloud AI, calendar SaaS, or speech SaaS for core flows. New “works after Quit” features should be multiplatform (macOS / Windows / Linux), not macOS-only.
 
-Suggested tackle order going forward: **Appearance (themes + fonts)** → Assist polish / more tiny models → remote media + publish → signing/notarization.
+Suggested tackle order going forward: **Assist polish / more tiny models** → remote media + publish → signing/notarization → density / custom CSS.
 
 ## Sync & storage
 
@@ -137,11 +137,11 @@ Settings-selectable look; keep semantic CSS variables so chrome stays coherent.
 
 - [x] **Light theme** — warm paper vault surfaces; semantic tokens (sidebar/editor/hover/scrim); no dark-glass leftovers
 - [x] **Dark theme** — default dark vault chrome
-- [ ] **Theme + palette presets** — curated sets beyond light/dark (e.g. midnight ink, forest, chalk, high-contrast); each maps accent / bg / panel / muted / line
-- [ ] **Editor / UI font picker** — Settings choose UI font + editor monospace/serif stacks (bundled or system fonts; avoid generic AI-default stacks as the only options)
-- [ ] **Accent color override** — user accent while keeping the selected palette’s neutrals
+- [x] **Theme + palette presets** — curated sets beyond light/dark (midnight, forest, chalk, high-contrast); each maps accent / bg / panel / muted / line
+- [x] **Editor / UI font picker** — Settings choose UI font + editor mono/serif/sans stacks (Geist + system fonts)
+- [x] **Accent color override** — user accent while keeping the selected palette’s neutrals
 - [ ] **Custom CSS / theme import** — advanced: load a small CSS variables file from the vault or app data
-- [ ] **CodeMirror theme sync** — editor syntax colors follow the active app theme/palette
+- [x] **CodeMirror theme sync** — editor syntax colors follow the active app theme/palette
 - [ ] **Density / typography scale** — comfortable vs compact chrome; preview line-height
 
 ## Vault-native extras
@@ -189,4 +189,4 @@ Still local; remotes only if the user uploads exported bytes.
 
 ## Recommended next epic
 
-**Appearance:** theme/palette presets + font picker in Settings (then accent override). After that: Assist model catalog / streaming, or remote media + publish static site, then signing/notarization.
+**Assist polish:** model catalog + streaming tokens (then optional vault RAG). Alternates: remote media + publish static site, or density / custom CSS under Appearance leftovers.
