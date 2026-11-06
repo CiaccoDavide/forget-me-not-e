@@ -193,7 +193,7 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 | Bundle | Open items | Shipped already |
 | --- | --- | --- |
 | Knowledge graph | — | Bidirectional, Unlinked, Map modes, Breadcrumb, Transclusion |
-| Assist recipes | Diff-aware rewrite → Assist actions; memory parallel | Recipes 1.12 |
+| Assist recipes | Assist actions; memory parallel | Recipes 1.12 · Diff-aware 1.22 |
 | Living queries | `tmn-query` | Project rollup 1.16 |
 | Calendar depth | Time blocking | Waiting/defer, Focus↔task |
 | Desks | Space-switcher | Perspectives (base) |
@@ -225,9 +225,9 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 ### Assist & Needle
 
-**Shipped:** Offline second-brain recipes (1.12)
+**Shipped:** Offline second-brain recipes (1.12) · Diff-aware rewrite (1.22)
 
-- [ ] **Diff-aware rewrite** — **M** (P2) — line diff before Replace; Copy · Insert · Replace · Discard; gate Replace on review ([tasks/diff-aware-rewrite.md](./tasks/diff-aware-rewrite.md))
+- [x] **Diff-aware rewrite** — **M** (shipped **1.22.0**) — line diff before Replace; Copy · Insert · Replace · Discard; gate Replace on review ([tasks/diff-aware-rewrite.md](./tasks/diff-aware-rewrite.md))
 - [ ] **Note-scoped Assist memory** — **M** (P2) — sidecar `.forgetmenote/assist-memory/…`; rail editor; size-capped prompt inject ([tasks/assist-note-memory.md](./tasks/assist-note-memory.md))
 - [ ] **Assist actions with confirm** — **L** (P3) — after diff trust; Needle-parity allowlist + confirm; Settings off by default ([tasks/assist-actions-confirm.md](./tasks/assist-actions-confirm.md))
 
@@ -271,6 +271,6 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 ## Recommended next
 
-**Transclusion shipped (1.21.0).** Next product P2: Diff-aware rewrite → Assist memory · Space-switcher anytime.  
+**Diff-aware rewrite shipped (1.22.0).** Next product P2: Assist memory · Space-switcher anytime; Assist actions after trust.  
 **Platform leftover (parallel track):** signing / notarization → non-git sync / offline queue → clipper if accepted.  
 **Parked:** encryption, hooks, widgets until a deliberate security/distribution pass.

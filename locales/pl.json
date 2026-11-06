@@ -854,7 +854,13 @@
     "recipeWeeklyReview": "Przegląd tygodnia",
     "recipeMeetingActions": "Spotkanie → działania",
     "recipeEli5": "ELI5",
-    "recipeCritique": "Krytyka"
+    "recipeCritique": "Krytyka",
+    "diffTitle": "Diff vs original",
+    "diffTruncated": "Showing first 800 lines per side",
+    "replaceNeedsReview": "Focus the diff to enable Replace",
+    "discardProposal": "Discard",
+    "diffAdd": "Added line",
+    "diffDel": "Removed line"
   },
   "lock": {
     "title": "Encrypted block",

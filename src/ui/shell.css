@@ -1125,6 +1125,78 @@ html[data-os="macos"] .titlebar-drag {
   gap: 0.25rem;
 }
 
+.assist-diff {
+  margin-top: 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--hover-fill);
+  outline: none;
+  max-height: 14rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.assist-diff:focus,
+.assist-diff-reviewed {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+
+.assist-diff-label {
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.45rem 0.15rem;
+}
+
+.assist-diff-truncated {
+  font-size: 0.68rem;
+  margin: 0;
+  padding: 0 0.45rem 0.25rem;
+}
+
+.assist-diff-body {
+  margin: 0;
+  padding: 0.15rem 0 0.35rem;
+  overflow: auto;
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.assist-diff-line {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.05rem 0.45rem;
+}
+
+.assist-diff-marker {
+  flex-shrink: 0;
+  width: 0.75rem;
+  opacity: 0.7;
+  user-select: none;
+}
+
+.assist-diff-add {
+  background: color-mix(in srgb, #3d9a6a 18%, transparent);
+  color: color-mix(in srgb, #2a7a50 40%, var(--text));
+}
+
+.assist-diff-del {
+  background: color-mix(in srgb, #c44 16%, transparent);
+  color: color-mix(in srgb, #a33 35%, var(--text));
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, #c44 40%, transparent);
+}
+
+.assist-diff-equal {
+  opacity: 0.78;
+}
+
 .assist-composer {
   display: flex;
   flex-direction: column;

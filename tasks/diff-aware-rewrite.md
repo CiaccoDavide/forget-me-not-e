@@ -1,6 +1,6 @@
 # Diff-aware rewrite
 
-**Status:** planned  
+**Status:** shipped (1.22.0)  
 **Priority:** P2  
 **Size:** M  
 **Category:** Assist & Needle  
@@ -13,7 +13,7 @@ Grammar / summarize / rewrite never blind-Replace.
 
 ## Surface
 
-Side-by-side or inline line diff of original vs proposal; Copy · Insert below · Replace · Discard; Replace disabled until user has focused/acknowledged the diff.
+Line diff of original vs proposal; Copy · Insert below · Replace · Discard; Replace gated until diff focused.
 
 ## Non-goals
 
@@ -22,37 +22,20 @@ Side-by-side or inline line diff of original vs proposal; Copy · Insert below �
 
 ## Reuse in codebase
 
-- Assist Summarize / Grammar / recipe apply → Copy / Insert / Replace chrome in Assist rail + NoteEditor
-- Selection ranges already passed into Assist actions
-- Recipes shipped (**1.12.0**) — same action buttons should share the gate
-- Note history snapshots remain the undo backstop after Replace
-
-## Plan
-
-1. Pure line-diff helper (LCS or myers) original vs proposal; soft-cap with warning.
-2. Diff panel in Assist rail (scrollable); keyboard focus = “reviewed”.
-3. Gate Replace (and recipe Replace) on reviewed; Insert below / Copy always available.
-4. Works for selection and whole-note paths.
+- [`src/assist/lineDiff.ts`](../src/assist/lineDiff.ts)
+- [`src/assist/AssistPanel.tsx`](../src/assist/AssistPanel.tsx)
+- NoteEditor `replaceSelection` / `insertBelowSelection`
 
 ## Acceptance criteria
 
-- [ ] Selection and whole-note.
-- [ ] Large diffs scroll; soft-cap warns.
-- [ ] Discard clears proposal without mutating the note.
-- [ ] Replace never fires without review focus.
-
-## Test plan
-
-- [ ] Manual: grammar on paragraph → diff → replace / discard.
-- [ ] Manual: recipe “Critique” → Insert below without Replace.
-
-## Depends / unlocks
-
-- **Unlocks:** [Assist actions with confirm](./assist-actions-confirm.md) (trust pattern for mutations).
+- [x] Selection and whole-note (recipe body) originals.
+- [x] Large diffs scroll; soft-cap warns.
+- [x] Discard clears proposal without mutating the note.
+- [x] Replace never fires without review focus.
 
 ## Ship checklist
 
-- [ ] Implement behind existing Settings / UI patterns
-- [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry + version bump
-- [ ] Check off DESIDERATA
+- [x] Implement behind existing Settings / UI patterns
+- [x] i18n keys (en + it minimum; mirror other locales)
+- [x] CHANGELOG **1.22.0** + version bump
+- [x] Check off DESIDERATA

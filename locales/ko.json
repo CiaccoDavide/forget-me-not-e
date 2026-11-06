@@ -854,7 +854,13 @@
     "recipeWeeklyReview": "주간 리뷰",
     "recipeMeetingActions": "회의 → 할 일",
     "recipeEli5": "ELI5",
-    "recipeCritique": "비평"
+    "recipeCritique": "비평",
+    "diffTitle": "Diff vs original",
+    "diffTruncated": "Showing first 800 lines per side",
+    "replaceNeedsReview": "Focus the diff to enable Replace",
+    "discardProposal": "Discard",
+    "diffAdd": "Added line",
+    "diffDel": "Removed line"
   },
   "lock": {
     "title": "Encrypted block",

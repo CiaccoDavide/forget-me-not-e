@@ -854,7 +854,13 @@
     "recipeWeeklyReview": "Weekoverzicht",
     "recipeMeetingActions": "Vergadering → acties",
     "recipeEli5": "ELI5",
-    "recipeCritique": "Kritiek"
+    "recipeCritique": "Kritiek",
+    "diffTitle": "Diff vs original",
+    "diffTruncated": "Showing first 800 lines per side",
+    "replaceNeedsReview": "Focus the diff to enable Replace",
+    "discardProposal": "Discard",
+    "diffAdd": "Added line",
+    "diffDel": "Removed line"
   },
   "lock": {
     "title": "Encrypted block",

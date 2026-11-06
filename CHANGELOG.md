@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.22.0] — 2026-11-06
+
+### Added
+
+- **Diff-aware rewrite** — Assist Summarize / Grammar / recipe proposals show a line diff; Replace stays disabled until the diff is focused; Discard clears the proposal
+
+---
+
 ## [1.21.0] — 2026-11-06
 
 ### Added

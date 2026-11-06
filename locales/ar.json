@@ -854,7 +854,13 @@
     "recipeWeeklyReview": "مراجعة أسبوعية",
     "recipeMeetingActions": "اجتماع → إجراءات",
     "recipeEli5": "ELI5",
-    "recipeCritique": "نقد"
+    "recipeCritique": "نقد",
+    "diffTitle": "Diff vs original",
+    "diffTruncated": "Showing first 800 lines per side",
+    "replaceNeedsReview": "Focus the diff to enable Replace",
+    "discardProposal": "Discard",
+    "diffAdd": "Added line",
+    "diffDel": "Removed line"
   },
   "lock": {
     "title": "Encrypted block",

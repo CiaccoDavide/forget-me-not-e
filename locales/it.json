@@ -854,7 +854,13 @@
     "recipeWeeklyReview": "Revisione settimanale",
     "recipeMeetingActions": "Meeting → azioni",
     "recipeEli5": "ELI5",
-    "recipeCritique": "Critica"
+    "recipeCritique": "Critica",
+    "diffTitle": "Diff rispetto all’originale",
+    "diffTruncated": "Prime 800 righe per lato",
+    "replaceNeedsReview": "Metti a fuoco il diff per abilitare Sostituisci",
+    "discardProposal": "Scarta",
+    "diffAdd": "Riga aggiunta",
+    "diffDel": "Riga rimossa"
   },
   "lock": {
     "title": "Blocco cifrato",

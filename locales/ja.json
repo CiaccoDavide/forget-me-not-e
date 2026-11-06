@@ -854,7 +854,13 @@
     "recipeWeeklyReview": "週次レビュー",
     "recipeMeetingActions": "会議 → アクション",
     "recipeEli5": "ELI5",
-    "recipeCritique": "批評"
+    "recipeCritique": "批評",
+    "diffTitle": "Diff vs original",
+    "diffTruncated": "Showing first 800 lines per side",
+    "replaceNeedsReview": "Focus the diff to enable Replace",
+    "discardProposal": "Discard",
+    "diffAdd": "Added line",
+    "diffDel": "Removed line"
   },
   "lock": {
     "title": "Encrypted block",

@@ -20,11 +20,10 @@ Also outside this folder (see DESIDERATA top sections): **code signing / notariz
 
 | # | Plan | Size | Why now |
 | --- | ---: | --- | --- |
-| 1 | [Diff-aware rewrite](./diff-aware-rewrite.md) | M | Trust gate before Assist mutations |
-| 2 | [Note-scoped Assist memory](./assist-note-memory.md) | M | Sticky local context; recipes already shipped |
-| 3 | [Space-switcher](./space-switcher.md) | M | Perspectives exist; needs desk chrome + hotkeys |
+| 1 | [Note-scoped Assist memory](./assist-note-memory.md) | M | Sticky local context; recipes + diff trust shipped |
+| 2 | [Space-switcher](./space-switcher.md) | M | Perspectives exist; needs desk chrome + hotkeys |
 
-**Suggested order:** Diff-aware rewrite → Assist memory (Assist epic) · Space-switcher independent anytime.
+**Suggested order:** Assist memory (Assist epic) · Space-switcher independent anytime.
 
 ### P3 — later
 
@@ -52,8 +51,8 @@ Also outside this folder (see DESIDERATA top sections): **code signing / notariz
 ```text
 Knowledge graph (done through Transclusion 1.21)
 
-Recipes (done) ──► Diff-aware rewrite ──► Assist actions (confirm)
-                     └──── Assist note memory (parallel OK)
+Recipes + Diff-aware (done) ──► Assist actions (confirm)
+Assist note memory (parallel OK)
 
 Perspectives (done) ──► Space-switcher
 
@@ -69,7 +68,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | Bundle | Items | Status |
 | --- | --- | --- |
 | Knowledge graph | — | Complete (Transclusion 1.21) |
-| Assist recipes | Diff-aware rewrite → Assist actions; memory parallel | Recipes shipped |
+| Assist recipes | Assist actions; memory parallel | Recipes + Diff-aware shipped |
 | Living queries | `tmn-query` | Rollup shipped |
 | Calendar depth | Time blocking | Waiting/Focus↔task shipped |
 | Desks | Space-switcher | Perspectives shipped |
@@ -91,6 +90,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | [Map modes](./map-modes.md) | 1.19.0 | Knowledge graph |
 | [Unlinked mentions](./unlinked-mentions.md) | 1.20.0 | Knowledge graph |
 | [Transclusion](./transclusion.md) | 1.21.0 | Knowledge graph |
+| [Diff-aware rewrite](./diff-aware-rewrite.md) | 1.22.0 | Assist recipes |
 | [Inbox note](./inbox-note.md) | 1.8.0 | Daily start |
 | [Morning brief](./morning-brief.md) | 1.8.0 | Daily start |
 | [Context capture](./context-capture.md) | 1.8.0 | Daily start |
@@ -108,7 +108,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | [Bidirectional create](./bidirectional-create.md) | shipped 1.10 | — | S |
 | [Conflict timeline](./conflict-timeline.md) | planned | P3 | L |
 | [Context capture](./context-capture.md) | shipped 1.8 | — | S–M |
-| [Diff-aware rewrite](./diff-aware-rewrite.md) | planned | P2 | M |
+| [Diff-aware rewrite](./diff-aware-rewrite.md) | shipped 1.22 | — | M |
 | [Embed live query blocks](./tmn-query.md) | planned | P3 | L |
 | [Encryption at rest](./encryption-at-rest.md) | planned | P4 | L |
 | [Flashcards from notes](./flashcards-srs.md) | planned | P3 | M–L |

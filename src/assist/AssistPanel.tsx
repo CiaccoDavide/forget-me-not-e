@@ -8,7 +8,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { SearchCorpus } from "../search/types";
 import { IconBtn } from "../ui/IconBtn";
@@ -34,6 +34,7 @@ import {
   type AssistChatMessage,
   type AssistStatus,
 } from "./api";
+import { lineDiff } from "./lineDiff";
 import {
   injectVaultContextIntoMessages,
   retrieveVaultContext,
@@ -66,6 +67,8 @@ type UiMessage = {
   role: "user" | "assistant";
   content: string;
   selectionAction?: boolean;
+  /** Source text for line-diff Replace gate (live session only). */
+  diffOriginal?: string;
   error?: boolean;
   streaming?: boolean;
 };
@@ -148,10 +151,30 @@ export function AssistPanel({
   const [hydrated, setHydrated] = useState(false);
   const [threads, setThreads] = useState<AssistThreadSummary[]>([]);
   const [threadMenuOpen, setThreadMenuOpen] = useState(false);
+  const [reviewedIds, setReviewedIds] = useState<Set<string>>(() => new Set());
   const listRef = useRef<HTMLDivElement | null>(null);
   const seedHandled = useRef<string | null>(null);
   const persistEnabledRef = useRef(true);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const markReviewed = useCallback((id: string) => {
+    setReviewedIds((prev) => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.add(id);
+      return next;
+    });
+  }, []);
+
+  const discardProposal = useCallback((id: string) => {
+    setMessages((prev) => prev.filter((m) => m.id !== id));
+    setReviewedIds((prev) => {
+      if (!prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+  }, []);
 
   const refreshStatus = useCallback(async () => {
     try {
@@ -280,7 +303,7 @@ export function AssistPanel({
     async (
       history: AssistChatMessage[],
       system: string,
-      opts?: { selectionAction?: boolean },
+      opts?: { selectionAction?: boolean; diffOriginal?: string },
     ) => {
       setBusy(true);
       setProgress(null);
@@ -297,6 +320,7 @@ export function AssistPanel({
             role: "assistant",
             content: "",
             selectionAction: opts?.selectionAction,
+            diffOriginal: opts?.diffOriginal,
             streaming: true,
           },
         ];
@@ -417,6 +441,7 @@ export function AssistPanel({
           ? t("assist.summarizePrompt")
           : t("assist.grammarPrompt");
       const userContent = `${label}\n\n---\n${seed.selection}\n---`;
+      setReviewedIds(new Set());
       setMessages([
         {
           id: nextId(),
@@ -428,7 +453,7 @@ export function AssistPanel({
       void runCompletion(
         [{ role: "user", content: userContent }],
         seed.kind === "summarize" ? SYSTEM_SUMMARIZE : SYSTEM_GRAMMAR,
-        { selectionAction: true },
+        { selectionAction: true, diffOriginal: seed.selection },
       );
     } else if (seed.kind === "recipe") {
       const prompt = seed.prompt.trim() || seed.title.trim();
@@ -437,6 +462,7 @@ export function AssistPanel({
         ? `${prompt}\n\n---\n${body}\n---`
         : prompt;
       const selectionAction = seed.selectionAction === true;
+      setReviewedIds(new Set());
       setMessages([
         {
           id: nextId(),
@@ -448,7 +474,9 @@ export function AssistPanel({
       void runCompletion(
         [{ role: "user", content: userContent }],
         SYSTEM_CHAT,
-        selectionAction ? { selectionAction: true } : undefined,
+        selectionAction
+          ? { selectionAction: true, diffOriginal: body || undefined }
+          : undefined,
       );
     } else if (seed.kind === "chat" && seed.prompt?.trim()) {
       const prompt = seed.prompt.trim();
@@ -619,6 +647,19 @@ export function AssistPanel({
             className={`assist-bubble assist-${m.role}${m.error ? " assist-error" : ""}`}
           >
             <div className="assist-bubble-text">{m.content}</div>
+            {m.role === "assistant" &&
+              !m.error &&
+              !m.streaming &&
+              m.selectionAction &&
+              m.diffOriginal != null && (
+                <AssistDiffBlock
+                  messageId={m.id}
+                  original={m.diffOriginal}
+                  proposed={m.content}
+                  reviewed={reviewedIds.has(m.id)}
+                  onReviewed={() => markReviewed(m.id)}
+                />
+              )}
             {m.role === "assistant" && !m.error && !m.streaming && (
               <div className="assist-bubble-actions">
                 <button
@@ -628,7 +669,9 @@ export function AssistPanel({
                 >
                   <Copy size={12} aria-hidden /> {t("assist.copy")}
                 </button>
-                {m.selectionAction && selectionActions && (
+                {m.selectionAction &&
+                  m.diffOriginal != null &&
+                  selectionActions && (
                   <>
                     <button
                       type="button"
@@ -640,11 +683,25 @@ export function AssistPanel({
                     <button
                       type="button"
                       className="btn btn-primary"
-                      onClick={() =>
-                        selectionActions.replaceSelection(m.content)
+                      disabled={!reviewedIds.has(m.id)}
+                      title={
+                        reviewedIds.has(m.id)
+                          ? undefined
+                          : t("assist.replaceNeedsReview")
                       }
+                      onClick={() => {
+                        if (!reviewedIds.has(m.id)) return;
+                        selectionActions.replaceSelection(m.content);
+                      }}
                     >
                       {t("assist.replaceSelection")}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => discardProposal(m.id)}
+                    >
+                      {t("assist.discardProposal")}
                     </button>
                   </>
                 )}
@@ -702,6 +759,63 @@ export function AssistPanel({
           <Send size={14} aria-hidden /> {t("assist.send")}
         </button>
       </div>
+    </div>
+  );
+}
+
+function AssistDiffBlock({
+  messageId,
+  original,
+  proposed,
+  reviewed,
+  onReviewed,
+}: {
+  messageId: string;
+  original: string;
+  proposed: string;
+  reviewed: boolean;
+  onReviewed: () => void;
+}) {
+  const { t } = useTranslation();
+  const { lines, truncated } = useMemo(
+    () => lineDiff(original, proposed),
+    [original, proposed],
+  );
+
+  return (
+    <div
+      className={`assist-diff${reviewed ? " assist-diff-reviewed" : ""}`}
+      tabIndex={0}
+      role="region"
+      aria-label={t("assist.diffTitle")}
+      onFocus={onReviewed}
+      onClick={onReviewed}
+      data-message-id={messageId}
+    >
+      <div className="assist-diff-label muted">{t("assist.diffTitle")}</div>
+      {truncated && (
+        <p className="assist-diff-truncated muted">{t("assist.diffTruncated")}</p>
+      )}
+      <pre className="assist-diff-body">
+        {lines.map((line, i) => (
+          <div
+            key={`${line.type}-${i}`}
+            className={`assist-diff-line assist-diff-${line.type}`}
+            aria-label={
+              line.type === "add"
+                ? t("assist.diffAdd")
+                : line.type === "del"
+                  ? t("assist.diffDel")
+                  : undefined
+            }
+          >
+            <span className="assist-diff-marker" aria-hidden>
+              {line.type === "add" ? "+" : line.type === "del" ? "−" : " "}
+            </span>
+            <span className="assist-diff-text">{line.text || " "}</span>
+          </div>
+        ))}
+      </pre>
     </div>
   );
 }
