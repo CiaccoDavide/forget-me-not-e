@@ -155,6 +155,8 @@ pub fn run() {
             commands::read_assist_thread,
             commands::archive_assist_current,
             commands::delete_assist_thread,
+            commands::read_assist_recipes,
+            commands::write_assist_recipes,
             commands::set_tray_tooltip,
             commands::list_alarms,
             commands::upsert_alarm,

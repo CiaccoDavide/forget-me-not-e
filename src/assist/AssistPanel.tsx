@@ -47,6 +47,13 @@ export type AssistSeed =
   | {
       kind: "summarize" | "grammar";
       selection: string;
+    }
+  | {
+      kind: "recipe";
+      title: string;
+      prompt: string;
+      body: string;
+      selectionAction?: boolean;
     };
 
 export type AssistSelectionActions = {
@@ -398,7 +405,9 @@ export function AssistPanel({
     const key =
       seed.kind === "chat"
         ? `chat:${seed.prompt ?? ""}`
-        : `${seed.kind}:${seed.selection.slice(0, 80)}`;
+        : seed.kind === "recipe"
+          ? `recipe:${seed.title}:${seed.prompt.slice(0, 40)}:${seed.body.slice(0, 40)}`
+          : `${seed.kind}:${seed.selection.slice(0, 80)}`;
     if (seedHandled.current === key) return;
     seedHandled.current = key;
 
@@ -420,6 +429,26 @@ export function AssistPanel({
         [{ role: "user", content: userContent }],
         seed.kind === "summarize" ? SYSTEM_SUMMARIZE : SYSTEM_GRAMMAR,
         { selectionAction: true },
+      );
+    } else if (seed.kind === "recipe") {
+      const prompt = seed.prompt.trim() || seed.title.trim();
+      const body = seed.body.trim();
+      const userContent = body
+        ? `${prompt}\n\n---\n${body}\n---`
+        : prompt;
+      const selectionAction = seed.selectionAction === true;
+      setMessages([
+        {
+          id: nextId(),
+          role: "user",
+          content: userContent,
+          selectionAction: selectionAction || undefined,
+        },
+      ]);
+      void runCompletion(
+        [{ role: "user", content: userContent }],
+        SYSTEM_CHAT,
+        selectionAction ? { selectionAction: true } : undefined,
       );
     } else if (seed.kind === "chat" && seed.prompt?.trim()) {
       const prompt = seed.prompt.trim();

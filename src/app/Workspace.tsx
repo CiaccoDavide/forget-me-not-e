@@ -27,6 +27,11 @@ import {
 } from "../canvas";
 import { CommandOverlay, type CommandOverlayHandle } from "../commands";
 import "../commands/commands.css";
+import {
+  loadUserRecipes,
+  mergeRecipes,
+  type AssistRecipe,
+} from "../assist";
 import { NoteEditor } from "../editor/NoteEditor";
 import {
   exportNoteAsDocx,
@@ -245,6 +250,7 @@ export function Workspace({
   const [editorViewMode, setEditorViewMode] =
     useState<EditorViewMode>("split");
   const [readableMode, setReadableMode] = useState(false);
+  const [assistRecipes, setAssistRecipes] = useState<AssistRecipe[]>([]);
   const [boardOpen, setBoardOpen] = useState(false);
   const [fontSize, setFontSize] = useState(13.5);
   const [tabWidth, setTabWidth] = useState(2);
@@ -641,6 +647,15 @@ export function Workspace({
     })();
   }, []);
 
+  const refreshAssistRecipes = useCallback(async () => {
+    try {
+      const user = await loadUserRecipes();
+      setAssistRecipes(mergeRecipes(t, user));
+    } catch {
+      setAssistRecipes(mergeRecipes(t, []));
+    }
+  }, [t]);
+
   const handleEditorPrefsChange = useCallback(
     async (prefs: {
       fontSize: number;
@@ -712,6 +727,12 @@ export function Workspace({
           setGitUserName(settings.gitUserName?.trim() ?? "");
           setGitUserEmail(settings.gitUserEmail?.trim() ?? "");
         }
+        try {
+          const userRecipes = await loadUserRecipes();
+          if (!cancelled) setAssistRecipes(mergeRecipes(t, userRecipes));
+        } catch {
+          if (!cancelled) setAssistRecipes(mergeRecipes(t, []));
+        }
         const preferred = await refreshNotes(settings.lastNote ?? null);
         if (!cancelled) {
           let pending: { vault?: string; path?: string; line?: number } | null =
@@ -770,7 +791,7 @@ export function Workspace({
       cancelled = true;
       cancelAutoSync();
     };
-  }, [openNote, refreshNotes, refreshUpcoming, vaultPath]);
+  }, [openNote, refreshNotes, refreshUpcoming, t, vaultPath]);
 
   useEffect(() => {
     let debounce: number | null = null;
@@ -2398,6 +2419,7 @@ export function Workspace({
           onNoteTemplatesChange={(templates, defaultId) =>
             void handleNoteTemplatesChange(templates, defaultId)
           }
+          onAssistRecipesChange={() => void refreshAssistRecipes()}
           gitUserName={gitUserName}
           gitUserEmail={gitUserEmail}
           onGitIdentityChange={(name, email) =>
@@ -2510,6 +2532,7 @@ export function Workspace({
           pinned={pinnedNotes.includes(activeNote.path)}
           onTogglePin={() => void togglePinnedNote(activeNote.path)}
           noteTemplates={noteTemplates}
+          assistRecipes={assistRecipes}
           corpus={corpus}
           isInboxNote={
             activeNote.path.replace(/\\/g, "/") ===

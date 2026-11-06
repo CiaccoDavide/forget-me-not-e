@@ -973,6 +973,23 @@ pub fn read_assist_thread(
 }
 
 #[tauri::command]
+pub fn read_assist_recipes(
+    state: State<'_, AppState>,
+) -> Result<vault::AssistRecipesFile, VaultError> {
+    let vault = require_vault(&state)?;
+    vault::read_assist_recipes(&vault)
+}
+
+#[tauri::command]
+pub fn write_assist_recipes(
+    file: vault::AssistRecipesFile,
+    state: State<'_, AppState>,
+) -> Result<(), VaultError> {
+    let vault = require_vault(&state)?;
+    vault::write_assist_recipes(&vault, &file)
+}
+
+#[tauri::command]
 pub fn archive_assist_current(
     state: State<'_, AppState>,
 ) -> Result<Option<String>, VaultError> {

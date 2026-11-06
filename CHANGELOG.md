@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.12.0] — 2026-11-06
+
+### Added
+
+- **Assist recipes** — offline presets (Weekly review, Meeting → actions, ELI5, Critique) plus user CRUD in Settings; Assist menu runs them; vault file `.forgetmenote/assist-recipes.json` with JSON export/import
+
+---
+
 ## [1.11.0] — 2026-11-06
 
 ### Added

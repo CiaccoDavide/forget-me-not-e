@@ -207,3 +207,23 @@ export function archiveAssistCurrent(): Promise<string | null> {
 export function deleteAssistThread(id: string): Promise<void> {
   return invoke("delete_assist_thread", { id });
 }
+
+export type AssistRecipeDto = {
+  id: string;
+  title: string;
+  prompt: string;
+  mode: string;
+};
+
+export type AssistRecipesFileDto = {
+  version: number;
+  recipes: AssistRecipeDto[];
+};
+
+export function readAssistRecipes(): Promise<AssistRecipesFileDto> {
+  return invoke<AssistRecipesFileDto>("read_assist_recipes");
+}
+
+export function writeAssistRecipes(file: AssistRecipesFileDto): Promise<void> {
+  return invoke("write_assist_recipes", { file });
+}

@@ -379,6 +379,13 @@ export async function readTextFile(path: string): Promise<string> {
   return invoke<string>("read_text_file", { path });
 }
 
+export async function writeTextFile(
+  path: string,
+  contents: string,
+): Promise<void> {
+  await invoke("write_text_file", { path, contents });
+}
+
 export async function setSttLanguage(language: SttLanguage): Promise<void> {
   await invoke("set_stt_language", { language });
 }

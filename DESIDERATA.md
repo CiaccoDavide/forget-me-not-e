@@ -283,7 +283,7 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
   **UX:** side-by-side or inline diff (added/removed lines); actions Copy · Insert below · Replace · Discard; Replace disabled until user focuses diff.  
   **Done when:** works for selection and whole-note; large diffs stay scrollable.
 
-- [ ] **Offline “second brain” recipes** — **S–M**  
+- [x] **Offline “second brain” recipes** — **S–M** (shipped **1.12.0**)  
   **Job:** One-click workflows without retyping prompts.  
   **Shape:** Settings / Assist menu presets — shipped defaults (Weekly review, Meeting → actions, ELI5, Critique) + user-defined title+prompt; optional bind to gated tools when Assist actions exist. Store under app config or `.forgetmenote/assist-recipes.json`.  
   **Done when:** recipes work fully offline; export/import as JSON.
@@ -386,4 +386,4 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
 
 ## Recommended next epic
 
-**Readable mode shipped (1.11.0).** Next: **P1 leftovers** (Assist recipes, Vault doctor, Zen), Voice → structured, or **signing/notarization**.
+**Assist recipes shipped (1.12.0).** Next: **P1 leftovers** (Vault doctor, Zen), Voice → structured, or **signing/notarization**.

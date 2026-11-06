@@ -12,11 +12,17 @@ import {
   assistCatalog,
   assistSetPrefs,
   assistStatus,
+  builtinRecipes,
   ensureAssistCactus,
   ensureAssistLlama,
+  loadUserRecipes,
+  newUserRecipeId,
   onAssistModelProgress,
   onAssistRuntimeProgress,
+  parseRecipesImport,
+  saveUserRecipes,
   type AssistCatalogEntry,
+  type AssistRecipe,
   type AssistStatus,
 } from "../assist";
 import {
@@ -65,6 +71,7 @@ import {
   checkGithubRelease,
   getAppConfig,
   listFocusSessions,
+  readTextFile,
   runVaultBackup,
   setAppearance,
   setBackupPrefs,
@@ -83,6 +90,7 @@ import {
   setUiLocale,
   STT_LANGUAGES,
   STT_WHISPER_SIZES,
+  writeTextFile,
   type FocusSessionEntry,
   type GithubReleaseInfo,
   type SttLanguage,
@@ -127,6 +135,8 @@ type Props = {
     templates: NoteTemplateEntry[],
     defaultId: string,
   ) => void | Promise<void>;
+  /** Called after user Assist recipes are saved/imported. */
+  onAssistRecipesChange?: () => void | Promise<void>;
   gitUserName: string;
   gitUserEmail: string;
   onGitIdentityChange: (name: string, email: string) => void | Promise<void>;
@@ -159,6 +169,7 @@ export function SettingsPanel({
   noteTemplates,
   defaultNoteTemplateId,
   onNoteTemplatesChange,
+  onAssistRecipesChange,
   gitUserName,
   gitUserEmail,
   onGitIdentityChange,
@@ -215,6 +226,9 @@ export function SettingsPanel({
   const [assistAdvancedOpen, setAssistAdvancedOpen] = useState(false);
   const [assistPersistConversations, setAssistPersistConversations] =
     useState(true);
+  const [recipesDraft, setRecipesDraft] = useState<AssistRecipe[]>([]);
+  const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
+  const [recipesBusy, setRecipesBusy] = useState(false);
   const [appVersion, setAppVersion] = useState<string | null>(null);
   const [focusSessionLog, setFocusSessionLogState] = useState(true);
   const [focusSoundsEnabled, setFocusSoundsEnabled] = useState(true);
@@ -355,6 +369,15 @@ export function SettingsPanel({
         setCaptureStampFrontApp(s.captureStampFrontApp === true);
       })
       .catch(() => setAssistPersistConversations(true));
+    void loadUserRecipes()
+      .then((recipes) => {
+        setRecipesDraft(recipes);
+        setSelectedRecipeId(recipes[0]?.id ?? null);
+      })
+      .catch(() => {
+        setRecipesDraft([]);
+        setSelectedRecipeId(null);
+      });
     void getAppConfig()
       .then((c) => setBriefShowOnOpen(c.briefShowOnOpen !== false))
       .catch(() => setBriefShowOnOpen(true));
@@ -562,6 +585,9 @@ export function SettingsPanel({
             "cactus",
             "web",
             "model",
+            "recipe",
+            "preset",
+            t("assist.recipes"),
           ],
         },
         {
@@ -1292,6 +1318,246 @@ export function SettingsPanel({
           <p className="sync-help muted" style={{ marginTop: "0.25rem" }}>
             {t("assist.persistConversationsHelp")}
           </p>
+          <div className="insight-chart-title" style={{ marginTop: "1rem" }}>
+            {t("assist.recipes")}
+          </div>
+          <p className="sync-help muted">{t("assist.recipesHelp")}</p>
+          <p className="sync-help muted">
+            {t("assist.recipesBuiltin")}:{" "}
+            {builtinRecipes(t)
+              .map((r) => r.title)
+              .join(" · ")}
+          </p>
+          <div className="template-list">
+            {recipesDraft.length === 0 ? (
+              <p className="sync-help muted">{t("assist.recipesEmpty")}</p>
+            ) : (
+              recipesDraft.map((recipe) => (
+                <div key={recipe.id} className="template-list-row">
+                  <button
+                    type="button"
+                    className={`btn btn-ghost${selectedRecipeId === recipe.id ? " btn-primary" : ""}`}
+                    onClick={() => setSelectedRecipeId(recipe.id)}
+                  >
+                    {recipe.title}
+                    <span className="muted" style={{ marginLeft: "0.35rem" }}>
+                      {recipe.mode === "selection"
+                        ? t("assist.recipeModeSelection")
+                        : t("assist.recipeModeNote")}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    title={t("common.delete")}
+                    onClick={() => {
+                      const next = recipesDraft.filter((x) => x.id !== recipe.id);
+                      setRecipesDraft(next);
+                      if (selectedRecipeId === recipe.id) {
+                        setSelectedRecipeId(next[0]?.id ?? null);
+                      }
+                    }}
+                  >
+                    {t("common.delete")}
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+          <div className="sync-row" style={{ flexWrap: "wrap", gap: "0.4rem", marginTop: "0.45rem" }}>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                const id = newUserRecipeId();
+                const entry: AssistRecipe = {
+                  id,
+                  title: t("assist.newRecipeName"),
+                  prompt: "",
+                  mode: "note",
+                };
+                setRecipesDraft((prev) => [...prev, entry]);
+                setSelectedRecipeId(id);
+              }}
+            >
+              {t("assist.addRecipe")}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={recipesBusy}
+              onClick={() => {
+                void (async () => {
+                  setRecipesBusy(true);
+                  setError(null);
+                  try {
+                    await saveUserRecipes(recipesDraft);
+                    await onAssistRecipesChange?.();
+                    setOkMsg(t("assist.recipesSaved"));
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : String(err));
+                  } finally {
+                    setRecipesBusy(false);
+                  }
+                })();
+              }}
+            >
+              {t("assist.saveRecipes")}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              disabled={recipesBusy}
+              onClick={() => {
+                void (async () => {
+                  setError(null);
+                  const dest = await save({
+                    title: t("assist.exportRecipes"),
+                    defaultPath: "assist-recipes.json",
+                    filters: [
+                      { name: "JSON", extensions: ["json"] },
+                    ],
+                  });
+                  if (!dest) return;
+                  setRecipesBusy(true);
+                  try {
+                    await writeTextFile(
+                      dest,
+                      JSON.stringify(
+                        { version: 1, recipes: recipesDraft },
+                        null,
+                        2,
+                      ),
+                    );
+                    setOkMsg(t("assist.recipesExported"));
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : String(err));
+                  } finally {
+                    setRecipesBusy(false);
+                  }
+                })();
+              }}
+            >
+              {t("assist.exportRecipes")}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              disabled={recipesBusy}
+              onClick={() => {
+                void (async () => {
+                  setError(null);
+                  const picked = await open({
+                    title: t("assist.importRecipes"),
+                    multiple: false,
+                    filters: [
+                      { name: "JSON", extensions: ["json"] },
+                    ],
+                  });
+                  if (!picked || typeof picked !== "string") return;
+                  setRecipesBusy(true);
+                  try {
+                    const raw = await readTextFile(picked);
+                    const imported = parseRecipesImport(JSON.parse(raw));
+                    const byId = new Map(
+                      recipesDraft.map((r) => [r.id, r] as const),
+                    );
+                    for (const r of imported) byId.set(r.id, r);
+                    const next = [...byId.values()];
+                    setRecipesDraft(next);
+                    setSelectedRecipeId(next[0]?.id ?? null);
+                    await saveUserRecipes(next);
+                    await onAssistRecipesChange?.();
+                    setOkMsg(t("assist.recipesImported"));
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : String(err));
+                  } finally {
+                    setRecipesBusy(false);
+                  }
+                })();
+              }}
+            >
+              {t("assist.importRecipes")}
+            </button>
+          </div>
+          {(() => {
+            const selected =
+              recipesDraft.find((x) => x.id === selectedRecipeId) ??
+              recipesDraft[0];
+            if (!selected) return null;
+            return (
+              <div style={{ marginTop: "0.75rem" }}>
+                <label className="field-label" htmlFor="recipe-title">
+                  {t("assist.recipeTitle")}
+                </label>
+                <input
+                  id="recipe-title"
+                  className="field"
+                  value={selected.title}
+                  onChange={(e) => {
+                    const title = e.target.value;
+                    setRecipesDraft((prev) =>
+                      prev.map((x) =>
+                        x.id === selected.id ? { ...x, title } : x,
+                      ),
+                    );
+                  }}
+                  aria-label={t("assist.recipeTitle")}
+                />
+                <label
+                  className="field-label"
+                  htmlFor="recipe-mode"
+                  style={{ marginTop: "0.45rem", display: "block" }}
+                >
+                  {t("assist.recipeMode")}
+                </label>
+                <select
+                  id="recipe-mode"
+                  className="field"
+                  value={selected.mode}
+                  onChange={(e) => {
+                    const mode =
+                      e.target.value === "selection" ? "selection" : "note";
+                    setRecipesDraft((prev) =>
+                      prev.map((x) =>
+                        x.id === selected.id ? { ...x, mode } : x,
+                      ),
+                    );
+                  }}
+                  aria-label={t("assist.recipeMode")}
+                >
+                  <option value="note">{t("assist.recipeModeNote")}</option>
+                  <option value="selection">
+                    {t("assist.recipeModeSelection")}
+                  </option>
+                </select>
+                <label
+                  className="field-label"
+                  htmlFor="recipe-prompt"
+                  style={{ marginTop: "0.45rem", display: "block" }}
+                >
+                  {t("assist.recipePrompt")}
+                </label>
+                <textarea
+                  id="recipe-prompt"
+                  className="field mono"
+                  rows={4}
+                  value={selected.prompt}
+                  onChange={(e) => {
+                    const prompt = e.target.value;
+                    setRecipesDraft((prev) =>
+                      prev.map((x) =>
+                        x.id === selected.id ? { ...x, prompt } : x,
+                      ),
+                    );
+                  }}
+                  spellCheck
+                  style={{ width: "100%", resize: "vertical" }}
+                  aria-label={t("assist.recipePrompt")}
+                />
+              </div>
+            );
+          })()}
           {assistProgress && (
             <p className="sync-help muted" style={{ marginTop: "0.5rem" }}>
               {assistProgress}

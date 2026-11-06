@@ -38,6 +38,8 @@ import { AudioCaptureOverlay } from "../audio";
 import { LiveListenHud } from "../audio/LiveListenHud";
 import {
   AssistPanel,
+  capRecipeBody,
+  type AssistRecipe,
   type AssistSeed,
 } from "../assist";
 import { useDictation } from "../dictation";
@@ -147,6 +149,8 @@ type Props = {
   pinned?: boolean;
   onTogglePin?: () => void;
   noteTemplates?: { id: string; name: string; body: string }[];
+  /** Builtin + user Assist recipe presets. */
+  assistRecipes?: AssistRecipe[];
   /** Live vault search corpus for Assist vault context. */
   corpus?: SearchCorpus | null;
   /** When true, Note menu exposes File to… for Inbox filing. */
@@ -194,6 +198,7 @@ export function NoteEditor({
   pinned = false,
   onTogglePin,
   noteTemplates = [],
+  assistRecipes = [],
   corpus = null,
   isInboxNote = false,
   onFileInbox,
@@ -861,6 +866,36 @@ export function NoteEditor({
     [getSelectionText, onError, t],
   );
 
+  const openAssistRecipe = useCallback(
+    (recipe: AssistRecipe) => {
+      if (recipe.mode === "selection") {
+        const selected = getSelectionText().trim();
+        if (!selected) {
+          onError?.(t("assist.needsSelection"));
+          return;
+        }
+        setAssistSeed({
+          kind: "recipe",
+          title: recipe.title,
+          prompt: recipe.prompt,
+          body: selected,
+          selectionAction: true,
+        });
+        setAssistOpen(true);
+        return;
+      }
+      setAssistSeed({
+        kind: "recipe",
+        title: recipe.title,
+        prompt: recipe.prompt,
+        body: capRecipeBody(content),
+        selectionAction: false,
+      });
+      setAssistOpen(true);
+    },
+    [content, getSelectionText, onError, t],
+  );
+
   slashActionsRef.current = {
     applyFormat,
     openAssist: openAssistWithSelection,
@@ -1524,6 +1559,12 @@ export function NoteEditor({
                 disabled: formatDisabled,
                 onSelect: () => openAssistWithSelection("grammar"),
               },
+              ...assistRecipes.map((recipe) => ({
+                id: `assist-recipe-${recipe.id}`,
+                label: recipe.title,
+                disabled: recipe.mode === "selection" && formatDisabled,
+                onSelect: () => openAssistRecipe(recipe),
+              })),
             ]}
           />
           <IconBtn

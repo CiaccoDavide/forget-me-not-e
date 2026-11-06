@@ -21,6 +21,19 @@ export type {
 export { AssistPanel } from "./AssistPanel";
 export type { AssistSeed, AssistSelectionActions } from "./AssistPanel";
 export {
+  builtinRecipes,
+  capRecipeBody,
+  isBuiltinRecipeId,
+  loadUserRecipes,
+  mergeRecipes,
+  newUserRecipeId,
+  parseRecipesImport,
+  RECIPE_NOTE_BODY_CAP,
+  saveUserRecipes,
+  sanitizeUserRecipes,
+} from "./recipes";
+export type { AssistRecipe, AssistRecipeMode, AssistRecipesFile } from "./recipes";
+export {
   injectVaultContextIntoMessages,
   retrieveVaultContext,
 } from "./vaultContext";

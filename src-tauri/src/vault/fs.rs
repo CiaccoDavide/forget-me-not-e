@@ -14,6 +14,7 @@ pub const SESSIONS_FILE: &str = "sessions.jsonl";
 pub const ASSIST_DIR: &str = "assist";
 pub const ASSIST_CURRENT_FILE: &str = "current.json";
 pub const ASSIST_THREADS_DIR: &str = "threads";
+pub const ASSIST_RECIPES_FILE: &str = "assist-recipes.json";
 pub const WELCOME_NOTE: &str = "Welcome.md";
 
 /// One-time rename `.takemenote` → `.forgetmenote` when opening an older vault.
@@ -1419,5 +1420,95 @@ pub fn delete_assist_thread(vault: &Path, id: &str) -> Result<(), VaultError> {
     if path.exists() {
         fs::remove_file(path)?;
     }
+    Ok(())
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AssistRecipe {
+    pub id: String,
+    pub title: String,
+    pub prompt: String,
+    /// "selection" | "note"
+    pub mode: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AssistRecipesFile {
+    pub version: u32,
+    #[serde(default)]
+    pub recipes: Vec<AssistRecipe>,
+}
+
+fn assist_recipes_path(vault: &Path) -> PathBuf {
+    vault.join(META_DIR).join(ASSIST_RECIPES_FILE)
+}
+
+fn normalize_recipe_mode(mode: &str) -> String {
+    match mode.trim().to_ascii_lowercase().as_str() {
+        "selection" => "selection".into(),
+        _ => "note".into(),
+    }
+}
+
+pub fn read_assist_recipes(vault: &Path) -> Result<AssistRecipesFile, VaultError> {
+    migrate_vault_meta(vault)?;
+    let path = assist_recipes_path(vault);
+    if !path.exists() {
+        return Ok(AssistRecipesFile {
+            version: 1,
+            recipes: Vec::new(),
+        });
+    }
+    let raw = fs::read_to_string(&path)?;
+    if raw.trim().is_empty() {
+        return Ok(AssistRecipesFile {
+            version: 1,
+            recipes: Vec::new(),
+        });
+    }
+    let mut file: AssistRecipesFile = serde_json::from_str(&raw)?;
+    file.version = 1;
+    file.recipes = file
+        .recipes
+        .into_iter()
+        .filter(|r| !r.id.trim().is_empty())
+        .map(|mut r| {
+            r.id = r.id.trim().to_string();
+            r.title = r.title.trim().to_string();
+            if r.title.is_empty() {
+                r.title = r.id.clone();
+            }
+            r.prompt = r.prompt.trim().to_string();
+            r.mode = normalize_recipe_mode(&r.mode);
+            r
+        })
+        .collect();
+    Ok(file)
+}
+
+pub fn write_assist_recipes(vault: &Path, file: &AssistRecipesFile) -> Result<(), VaultError> {
+    migrate_vault_meta(vault)?;
+    fs::create_dir_all(vault.join(META_DIR))?;
+    let mut saved = file.clone();
+    saved.version = 1;
+    saved.recipes = saved
+        .recipes
+        .into_iter()
+        .filter(|r| !r.id.trim().is_empty())
+        .map(|mut r| {
+            r.id = r.id.trim().to_string();
+            r.title = r.title.trim().to_string();
+            if r.title.is_empty() {
+                r.title = r.id.clone();
+            }
+            r.prompt = r.prompt.trim().to_string();
+            r.mode = normalize_recipe_mode(&r.mode);
+            r
+        })
+        .collect();
+    let path = assist_recipes_path(vault);
+    fs::write(&path, serde_json::to_string_pretty(&saved)?)?;
     Ok(())
 }

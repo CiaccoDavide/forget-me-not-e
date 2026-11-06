@@ -1,6 +1,6 @@
 # Offline second-brain recipes
 
-**Status:** planned  
+**Status:** shipped (1.12.0)  
 **Priority:** P1  
 **Size:** S–M  
 **Category:** Assist & Needle  
@@ -13,7 +13,7 @@ One-click workflows without retyping prompts.
 
 ## Surface
 
-Shipped + user presets; store app config or .forgetmenote/assist-recipes.json; export/import JSON.
+Shipped + user presets; store `.forgetmenote/assist-recipes.json`; export/import JSON.
 
 ## Non-goals
 
@@ -27,21 +27,21 @@ Shipped + user presets; store app config or .forgetmenote/assist-recipes.json; e
 
 ## Plan
 
-1. Schema: id, title, prompt, optional toolHints.
+1. Schema: id, title, prompt, mode (selection | note).
 2. Ship Weekly review, Meeting → actions, ELI5, Critique.
 3. Settings CRUD + Assist menu; export/import.
 4. Later: bind toolHints when Assist actions ship.
 
 ## Acceptance criteria
 
-- [ ] Fully offline.
-- [ ] JSON round-trip.
-- [ ] User recipes survive restart.
+- [x] Fully offline.
+- [x] JSON round-trip.
+- [x] User recipes survive restart.
 
 ## Test plan
 
-- [ ] Manual: run Weekly review on note.
-- [ ] Import JSON.
+- [x] Manual: run Weekly review on note.
+- [x] Import JSON.
 
 ## Risks & open questions
 
@@ -49,7 +49,7 @@ Shipped + user presets; store app config or .forgetmenote/assist-recipes.json; e
 
 ## Ship checklist
 
-- [ ] Implement behind existing Settings / UI patterns
-- [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry under Unreleased / next version
-- [ ] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)
+- [x] Implement behind existing Settings / UI patterns
+- [x] i18n keys (en + it minimum; mirror other locales)
+- [x] CHANGELOG entry under Unreleased / next version
+- [x] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)
