@@ -21,6 +21,7 @@ pub const ASSIST_MEMORY_DIR: &str = "assist-memory";
 pub const ASSIST_MEMORY_CAP_BYTES: usize = 4096;
 pub const BOARDS_DIR: &str = "boards";
 pub const DEFAULT_BOARD_FILE: &str = "default.json";
+pub const SRS_FILE: &str = "srs.json";
 pub const WELCOME_NOTE: &str = "Welcome.md";
 
 /// One-time rename `.takemenote` → `.forgetmenote` when opening an older vault.
@@ -1947,5 +1948,54 @@ pub fn write_task_board(vault: &Path, board: &TaskBoard) -> Result<(), VaultErro
     saved.updated_at = Local::now().to_rfc3339();
     let path = default_board_path(vault);
     fs::write(&path, serde_json::to_string_pretty(&saved)?)?;
+    Ok(())
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SrsCardState {
+    pub ease: f64,
+    pub interval_days: f64,
+    pub repetitions: u32,
+    pub due_ms: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SrsStateFile {
+    pub version: u32,
+    pub cards: std::collections::BTreeMap<String, SrsCardState>,
+}
+
+fn srs_path(vault: &Path) -> PathBuf {
+    vault.join(META_DIR).join(SRS_FILE)
+}
+
+pub fn empty_srs_state() -> SrsStateFile {
+    SrsStateFile {
+        version: 1,
+        cards: std::collections::BTreeMap::new(),
+    }
+}
+
+pub fn read_srs(vault: &Path) -> Result<SrsStateFile, VaultError> {
+    migrate_vault_meta(vault)?;
+    let path = srs_path(vault);
+    if !path.exists() {
+        return Ok(empty_srs_state());
+    }
+    let raw = fs::read_to_string(&path)?;
+    if raw.trim().is_empty() {
+        return Ok(empty_srs_state());
+    }
+    let file: SrsStateFile = serde_json::from_str(&raw)?;
+    Ok(file)
+}
+
+pub fn write_srs(vault: &Path, file: &SrsStateFile) -> Result<(), VaultError> {
+    migrate_vault_meta(vault)?;
+    fs::create_dir_all(vault.join(META_DIR))?;
+    let mut saved = file.clone();
+    saved.version = 1;
+    fs::write(srs_path(vault), serde_json::to_string_pretty(&saved)?)?;
     Ok(())
 }

@@ -1,6 +1,6 @@
 # Flashcards from notes
 
-**Status:** planned  
+**Status:** shipped **1.31.0**  
 **Priority:** P3  
 **Size:** M–L  
 **Category:** Rich content  
@@ -13,7 +13,7 @@ Light spaced repetition without Anki lock-in — cards live in notes.
 
 ## Surface
 
-MVP: `tmn-card` fence (JSON or simple front/back) preferred over `Q::`/`A::` (false positives). Queue state in `.forgetmenote/srs.json` (SM-2-ish). Review UI from Library or command palette.
+MVP: `tmn-card` fence (simple front/`---`/back) preferred over `Q::`/`A::` (false positives). Queue state in `.forgetmenote/srs.json` (SM-2-ish). Review UI from More menu / Needle `open_review`.
 
 ## Non-goals
 
@@ -37,13 +37,13 @@ MVP: `tmn-card` fence (JSON or simple front/back) preferred over `Q::`/`A::` (fa
 
 ## Acceptance criteria
 
-- [ ] Cards are plain text in notes.
-- [ ] Progress file optional/gitignorable.
-- [ ] Fully offline review.
+- [x] Cards are plain text in notes.
+- [x] Progress file optional/gitignorable.
+- [x] Fully offline review.
 
 ## Test plan
 
-- [ ] Unit: scheduling.
+- [x] Unit: scheduling (`src/cards/cards.selftest.ts`).
 - [ ] Manual: review queue across two notes.
 
 ## Depends / unlocks
@@ -52,7 +52,7 @@ MVP: `tmn-card` fence (JSON or simple front/back) preferred over `Q::`/`A::` (fa
 
 ## Ship checklist
 
-- [ ] Implement behind existing Settings / UI patterns
-- [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry + version bump
-- [ ] Check off DESIDERATA
+- [x] Implement behind existing Settings / UI patterns
+- [x] i18n keys (en + it minimum; mirror other locales)
+- [x] CHANGELOG entry + version bump
+- [x] Check off DESIDERATA

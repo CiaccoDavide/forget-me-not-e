@@ -1022,6 +1022,21 @@ pub fn write_task_board(
 }
 
 #[tauri::command]
+pub fn read_srs(state: State<'_, AppState>) -> Result<vault::SrsStateFile, VaultError> {
+    let vault = require_vault(&state)?;
+    vault::read_srs(&vault)
+}
+
+#[tauri::command]
+pub fn write_srs(
+    file: vault::SrsStateFile,
+    state: State<'_, AppState>,
+) -> Result<(), VaultError> {
+    let vault = require_vault(&state)?;
+    vault::write_srs(&vault, &file)
+}
+
+#[tauri::command]
 pub fn append_assist_action_log(
     tool: String,
     ok: bool,

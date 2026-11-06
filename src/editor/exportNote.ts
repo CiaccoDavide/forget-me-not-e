@@ -35,6 +35,7 @@ import type { EventItem } from "../events/types";
 import type { VaultIndex } from "../meta/types";
 import type { TransclusionBodies } from "../meta/transclusion";
 import { decorateTransclusions } from "../meta/transclusion";
+import { expandTmnCardFences } from "../cards/parse";
 import type { SearchCorpus } from "../search/types";
 import { expandTmnQueryFences } from "../search/tmnQuery";
 import type { TaskItem } from "../tasks/types";
@@ -65,7 +66,7 @@ export async function buildStandaloneNoteHtml(
   markdown: string,
   opts?: StandaloneHtmlOpts,
 ): Promise<string> {
-  let source = markdown;
+  let source = expandTmnCardFences(markdown);
   if (opts?.corpus && opts.index && opts.tasks) {
     source = expandTmnQueryFences(source, {
       corpus: opts.corpus,

@@ -1,6 +1,6 @@
 [package]
 name = "forget-me-note"
-version = "1.30.0"
+version = "1.31.0"
 description = "Forget me not(e) — local markdown vault"
 authors = ["you"]
 edition = "2021"

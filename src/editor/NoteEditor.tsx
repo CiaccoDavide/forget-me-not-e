@@ -76,6 +76,7 @@ import {
 import type { EventItem } from "../events/types";
 import type { IndexedNote, VaultIndex } from "../meta/types";
 import { canvasFenceStub, hasCanvasFence } from "../canvas";
+import { cardFenceStub } from "../cards";
 import { scriptStub, type ScriptKind } from "../scripts";
 import {
   naturalDateToIso,
@@ -1198,6 +1199,10 @@ export function NoteEditor({
     onOpenBoard?.();
   }, [insertSnippet, onOpenBoard]);
 
+  const insertCard = useCallback(() => {
+    insertSnippet(cardFenceStub());
+  }, [insertSnippet]);
+
   const insertScript = useCallback(
     (kind: ScriptKind) => {
       insertSnippet(scriptStub(kind));
@@ -1885,6 +1890,11 @@ export function NoteEditor({
                 label: t("lock.encryptSelection"),
                 disabled: formatDisabled,
                 onSelect: () => void encryptSelection(),
+              },
+              {
+                id: "flashcard",
+                label: t("cards.insert"),
+                onSelect: insertCard,
               },
               {
                 id: "script",

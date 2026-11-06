@@ -16,6 +16,8 @@ import {
 import { decorateWikiLinks } from "../meta/wiki";
 import type { EventItem } from "../events/types";
 import type { VaultIndex } from "../meta/types";
+import { CardBlock } from "../cards/CardBlock";
+import { splitCardBlocks } from "../cards/parse";
 import { QueryBlock } from "../search/QueryBlock";
 import { splitQueryBlocks } from "../search/tmnQuery";
 import type { SearchCorpus } from "../search/types";
@@ -581,26 +583,39 @@ export function MarkdownPreview({
                 />
               );
             }
-            const segments = splitScriptBlocks(qSeg.text);
-            return segments.map((seg: PreviewSegment, i) => {
-              if (seg.type === "script") {
+            const cardSegs = splitCardBlocks(qSeg.text);
+            return cardSegs.map((cSeg, ci) => {
+              if (cSeg.type === "card") {
                 return (
-                  <ScriptFrame
-                    key={seg.id}
-                    kind={seg.kind}
-                    code={seg.code}
-                    height={seg.height}
+                  <CardBlock
+                    key={cSeg.id}
+                    front={cSeg.front}
+                    back={cSeg.back}
+                    error={cSeg.error}
                   />
                 );
               }
-              return (
-                <MarkdownChunk
-                  key={`md-${ti}-${li}-${qi}-${i}-${seg.text.length}`}
-                  text={seg.text}
-                  notes={notes}
-                  corpus={corpus}
-                />
-              );
+              const segments = splitScriptBlocks(cSeg.text);
+              return segments.map((seg: PreviewSegment, i) => {
+                if (seg.type === "script") {
+                  return (
+                    <ScriptFrame
+                      key={seg.id}
+                      kind={seg.kind}
+                      code={seg.code}
+                      height={seg.height}
+                    />
+                  );
+                }
+                return (
+                  <MarkdownChunk
+                    key={`md-${ti}-${li}-${qi}-${ci}-${i}-${seg.text.length}`}
+                    text={seg.text}
+                    notes={notes}
+                    corpus={corpus}
+                  />
+                );
+              });
             });
           });
         });

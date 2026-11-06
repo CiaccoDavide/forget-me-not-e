@@ -88,6 +88,7 @@ import {
   type TaskBoard,
   type TaskBoardCard,
 } from "../board";
+import { collectCardsFromDocs, ReviewPanel } from "../cards";
 import { durationMsFromArgs } from "../commands/tools";
 import { InsightView } from "../insight/InsightView";
 import { MediaLibrary } from "../media/MediaLibrary";
@@ -245,7 +246,8 @@ type MainMode =
   | "sync"
   | "settings"
   | "trash"
-  | "board";
+  | "board"
+  | "review";
 
 export function Workspace({
   vaultPath,
@@ -2367,6 +2369,7 @@ export function Workspace({
                 mainMode === "brief" ||
                 mainMode === "insight" ||
                 mainMode === "board" ||
+                mainMode === "review" ||
                 mainMode === "sync" ||
                 mainMode === "settings"
               }
@@ -2386,6 +2389,11 @@ export function Workspace({
                   id: "board",
                   label: t("board.menu"),
                   onSelect: () => setMainMode("board"),
+                },
+                {
+                  id: "review",
+                  label: t("cards.menu"),
+                  onSelect: () => setMainMode("review"),
                 },
                 {
                   id: "sync",
@@ -3078,6 +3086,23 @@ export function Workspace({
             setMainMode("note");
           }}
         />
+      ) : mainMode === "review" ? (
+        <ReviewPanel
+          cards={collectCardsFromDocs(
+            corpus.docs.map((d) => ({
+              path: d.path,
+              body: d.lines.join("\n"),
+            })),
+          )}
+          onClose={() => setMainMode("note")}
+          onOpenNote={(path) => {
+            void (async () => {
+              await persist();
+              await openNote(path);
+              setMainMode("note");
+            })();
+          }}
+        />
       ) : mainMode === "board" ? (
         <BoardView
           tasks={allTasks}
@@ -3559,6 +3584,7 @@ export function Workspace({
             openFocus: () => setMainMode("focus"),
             openSettings: () => setMainMode("settings"),
             openLibrary: () => setMainMode("library"),
+            openReview: () => setMainMode("review"),
             openSync: () => setMainMode("sync"),
             startFocus: (args) => {
               const kind = args?.kind ?? "countdown";

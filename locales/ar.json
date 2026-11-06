@@ -1021,5 +1021,28 @@
     "resultMedia": "{{count}} media files imported",
     "resultMediaFailed": "{{count}} media files not found",
     "refreshDone": "Vault refreshed after import."
+  },
+  "cards": {
+    "title": "Flashcard",
+    "menu": "مراجعة البطاقات",
+    "reviewTitle": "مراجعة",
+    "insert": "بطاقة…",
+    "front": "Front",
+    "back": "Back",
+    "flipHint": "Click or press Space to flip",
+    "showFront": "Show front",
+    "showBack": "Show back",
+    "emptyBack": "(empty back)",
+    "invalid": "Invalid flashcard fence",
+    "invalidHint": "Use Front, a --- line, then Back.",
+    "dueCount": "{{due}} due · {{total}} cards in vault",
+    "noneInVault": "No tmn-card fences in the vault yet. Insert → Flashcard…",
+    "caughtUp": "Caught up — nothing due right now.",
+    "reveal": "إظهار الإجابة",
+    "openNote": "Open note",
+    "gradeAgain": "Again",
+    "gradeHard": "Hard",
+    "gradeGood": "Good",
+    "gradeEasy": "Easy"
   }
 }

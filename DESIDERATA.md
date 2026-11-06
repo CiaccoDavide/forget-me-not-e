@@ -237,11 +237,11 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 ### Rich content
 
-**Shipped:** Readable mode (1.11)
+**Shipped:** Readable mode (1.11) · tmn-query (1.29) · Flashcards (1.31)
 
 - [x] **Transclusion** — see Graph (1.21.0)
 - [x] **Embed live query blocks (`tmn-query`)** — **L** (P3) — Search query fence → live preview list; export static snapshot ([tasks/tmn-query.md](./tasks/tmn-query.md)) — **1.29.0**
-- [ ] **Flashcards from notes** — **M–L** (P3) — `tmn-card` fence + local SRS; optional loop ([tasks/flashcards-srs.md](./tasks/flashcards-srs.md))
+- [x] **Flashcards from notes** — **M–L** (P3) — `tmn-card` fence + local SRS; optional loop ([tasks/flashcards-srs.md](./tasks/flashcards-srs.md)) — **1.31.0**
 
 ---
 
@@ -274,6 +274,6 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 ## Recommended next
 
-**Import shipped (1.30.0).** Next P3: flashcards / conflict timeline, ….  
+**Flashcards shipped (1.31.0).** Next P3: conflict timeline, ….  
 **Platform leftover (parallel track):** signing / notarization → non-git sync / offline queue → clipper if accepted.  
 **Parked:** encryption, hooks, widgets until a deliberate security/distribution pass.

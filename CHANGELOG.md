@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.31.0] — 2026-11-06
+
+### Added
+
+- **Flashcards (`tmn-card`)** — Front/`---`/Back fences in notes; preview flip; SM-2-ish schedule in `.forgetmenote/srs.json`; More → Flashcard review (Again/Hard/Good/Easy); Insert stub; HTML export as static Front/Back
+
+---
+
 ## [1.30.0] — 2026-11-06
 
 ### Added

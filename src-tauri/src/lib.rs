@@ -166,6 +166,8 @@ pub fn run() {
             commands::append_assist_action_log,
             commands::read_task_board,
             commands::write_task_board,
+            commands::read_srs,
+            commands::write_srs,
             commands::read_assist_note_memory,
             commands::write_assist_note_memory,
             commands::clear_assist_note_memory,

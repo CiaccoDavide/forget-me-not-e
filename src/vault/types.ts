@@ -47,7 +47,8 @@ export type PerspectiveMainMode =
   | "sync"
   | "settings"
   | "trash"
-  | "board";
+  | "board"
+  | "review";
 
 export type Perspective = {
   id: string;

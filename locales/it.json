@@ -1021,5 +1021,28 @@
     "resultMedia": "{{count}} file media importati",
     "resultMediaFailed": "{{count}} file media non trovati",
     "refreshDone": "Vault aggiornato dopo l’import."
+  },
+  "cards": {
+    "title": "Flashcard",
+    "menu": "Ripasso flashcard",
+    "reviewTitle": "Ripasso",
+    "insert": "Flashcard…",
+    "front": "Fronte",
+    "back": "Retro",
+    "flipHint": "Clic o Spazio per girare",
+    "showFront": "Mostra fronte",
+    "showBack": "Mostra retro",
+    "emptyBack": "(retro vuoto)",
+    "invalid": "Blocco flashcard non valido",
+    "invalidHint": "Usa Fronte, una riga ---, poi Retro.",
+    "dueCount": "{{due}} in scadenza · {{total}} carte nel vault",
+    "noneInVault": "Nessun blocco tmn-card nel vault. Inserisci → Flashcard…",
+    "caughtUp": "In pari — nulla in scadenza.",
+    "reveal": "Mostra risposta",
+    "openNote": "Apri nota",
+    "gradeAgain": "Di nuovo",
+    "gradeHard": "Difficile",
+    "gradeGood": "Bene",
+    "gradeEasy": "Facile"
   }
 }

@@ -12,6 +12,7 @@ export type CommandToolName =
   | "open_focus"
   | "open_settings"
   | "open_library"
+  | "open_review"
   | "open_sync"
   | "start_focus"
   | "pause_focus"
@@ -132,6 +133,14 @@ export const COMMAND_TOOLS = [
     description: "Open the media library.",
     parameters: { type: "object", properties: {}, required: [] as string[] },
     triggers: [String.raw`\b(library|media)\b`],
+  },
+  {
+    name: "open_review",
+    description: "Open flashcard review (spaced repetition of tmn-card fences).",
+    parameters: { type: "object", properties: {}, required: [] as string[] },
+    triggers: [
+      String.raw`\b(review|flashcards?|srs|spaced repetition)\b`,
+    ],
   },
   {
     name: "open_sync",
@@ -463,6 +472,7 @@ export type CommandHandlers = {
   openFocus: () => void;
   openSettings: () => void;
   openLibrary: () => void;
+  openReview: () => void;
   openSync: () => void;
   startFocus: (args?: StartFocusArgs) => void;
   pauseFocus: (args?: FocusLabelArgs) => void;
@@ -567,6 +577,10 @@ export async function executeCommandCalls(
       case "open_library":
         handlers.openLibrary();
         done.push("open_library");
+        break;
+      case "open_review":
+        handlers.openReview();
+        done.push("open_review");
         break;
       case "open_sync":
         handlers.openSync();
