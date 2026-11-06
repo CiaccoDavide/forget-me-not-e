@@ -510,7 +510,8 @@
     "toggleChecklist": "Przełącz checklistę w bieżącej linii",
     "closePalette": "Zamknij paletę / pomoc / panel wyszukiwania",
     "helpTitle": "Skróty klawiaturowe",
-    "ctrlHint": "W Windows i Linux użyj Ctrl zamiast ⌘."
+    "ctrlHint": "W Windows i Linux użyj Ctrl zamiast ⌘.",
+    "voiceCommand": "Nakładka komend głosowych / NL (wpisz lub mów → lokalne akcje Needle)"
   },
   "canvas": {
     "title": "Tablica",
@@ -531,5 +532,26 @@
     "templateBlank": "Pusta tablica",
     "templateCluster": "Klaster karteczek",
     "templateMatrix": "Macierz 2×2"
+  },
+  "commands": {
+    "title": "Komenda głosowa",
+    "help": "Type a request or speak. Needle 3 runs on-device and only acts when the request matches an app action.",
+    "placeholder": "Create a note called Ideas…",
+    "run": "Uruchom",
+    "mic": "Mów",
+    "stopMic": "Stop",
+    "listening": "Listening…",
+    "transcribing": "Transcribing…",
+    "thinking": "Understanding…",
+    "installing": "Installing Needle runtime…",
+    "runtimeMissing": "Runtime Needle jeszcze nie zainstalowany.",
+    "runtimeReady": "Runtime Needle gotowy.",
+    "downloadRuntime": "Pobierz runtime Needle",
+    "refuse": "Nie mogę tego zrobić tutaj.",
+    "confirmTitle": "Potwierdzić tę akcję?",
+    "ran": "Gotowe: {{actions}}",
+    "noteNotFound": "Brak notatki dla „{{query}}”.",
+    "settingsTitle": "Komendy głosowe",
+    "settingsHelp": "⌘⇧K otwiera nakładkę poleceń. Needle 3 + Whistle lokalnie (osobno od Whisper do dyktowania)."
   }
 }

@@ -8,6 +8,12 @@ import {
   onWhisperModelProgress,
 } from "../dictation/api";
 import {
+  ensureNeedleRuntime,
+  needleStatus,
+  onNeedleRuntimeProgress,
+  type NeedleStatus,
+} from "../commands";
+import {
   changeUiLocale,
   UI_LOCALE_LABELS,
   UI_LOCALES,
@@ -84,6 +90,9 @@ export function SettingsPanel({
   const [sttLanguage, setSttLanguageState] = useState<SttLanguage>("en");
   const [sttBusy, setSttBusy] = useState(false);
   const [sttProgress, setSttProgress] = useState<string | null>(null);
+  const [needle, setNeedle] = useState<NeedleStatus | null>(null);
+  const [needleBusy, setNeedleBusy] = useState(false);
+  const [needleProgress, setNeedleProgress] = useState<string | null>(null);
   const [focusSessionLog, setFocusSessionLogState] = useState(true);
   const [exportBusy, setExportBusy] = useState(false);
   const [fontDraft, setFontDraft] = useState(String(fontSize));
@@ -118,6 +127,19 @@ export function SettingsPanel({
     void onWhisperModelProgress((msg) => setSttProgress(msg)).then((fn) => {
       stop = fn;
     });
+    return () => stop?.();
+  }, []);
+
+  useEffect(() => {
+    void needleStatus()
+      .then(setNeedle)
+      .catch(() => setNeedle(null));
+    let stop: (() => void) | undefined;
+    void onNeedleRuntimeProgress((msg) => setNeedleProgress(msg)).then(
+      (fn) => {
+        stop = fn;
+      },
+    );
     return () => stop?.();
   }, []);
 
@@ -260,6 +282,52 @@ export function SettingsPanel({
               </button>
             ))}
           </div>
+        </section>
+
+        <section className="sync-card">
+          <div className="insight-chart-title">{t("commands.settingsTitle")}</div>
+          <p className="sync-help muted">{t("commands.settingsHelp")}</p>
+          <p className="sync-help muted">
+            {needle?.ready
+              ? t("commands.runtimeReady")
+              : t("commands.runtimeMissing")}
+          </p>
+          <div className="sync-row">
+            <button
+              type="button"
+              className="btn"
+              disabled={needleBusy}
+              onClick={() => {
+                setNeedleBusy(true);
+                setNeedleProgress(null);
+                void ensureNeedleRuntime()
+                  .then((s) => {
+                    setNeedle(s);
+                    setOkMsg(
+                      s.ready
+                        ? t("commands.runtimeReady")
+                        : t("commands.runtimeMissing"),
+                    );
+                  })
+                  .catch((e) =>
+                    setError(e instanceof Error ? e.message : String(e)),
+                  )
+                  .finally(() => {
+                    setNeedleBusy(false);
+                    setNeedleProgress(null);
+                  });
+              }}
+            >
+              {needleBusy
+                ? t("commands.installing")
+                : t("commands.downloadRuntime")}
+            </button>
+          </div>
+          {needleProgress && (
+            <p className="sync-help muted" style={{ marginTop: "0.5rem" }}>
+              {needleProgress}
+            </p>
+          )}
         </section>
 
         <section className="sync-card">

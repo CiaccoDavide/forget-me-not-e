@@ -510,7 +510,8 @@
     "toggleChecklist": "Checklist op huidige regel wisselen",
     "closePalette": "Palet / hulp / zoekpaneel sluiten",
     "helpTitle": "Toetsenbordsneltoetsen",
-    "ctrlHint": "Gebruik op Windows en Linux Ctrl in plaats van ⌘."
+    "ctrlHint": "Gebruik op Windows en Linux Ctrl in plaats van ⌘.",
+    "voiceCommand": "Spraak-/NL-opdracht-overlay (typen of spreken → Needle-acties on-device)"
   },
   "canvas": {
     "title": "Whiteboard",
@@ -531,5 +532,26 @@
     "templateBlank": "Leeg bord",
     "templateCluster": "Sticky-cluster",
     "templateMatrix": "2×2-matrix"
+  },
+  "commands": {
+    "title": "Spraakcommando",
+    "help": "Type a request or speak. Needle 3 runs on-device and only acts when the request matches an app action.",
+    "placeholder": "Create a note called Ideas…",
+    "run": "Uitvoeren",
+    "mic": "Spreken",
+    "stopMic": "Stop",
+    "listening": "Listening…",
+    "transcribing": "Transcribing…",
+    "thinking": "Understanding…",
+    "installing": "Installing Needle runtime…",
+    "runtimeMissing": "Needle-runtime nog niet geïnstalleerd.",
+    "runtimeReady": "Needle-runtime klaar.",
+    "downloadRuntime": "Needle-runtime downloaden",
+    "refuse": "Dat kan hier niet.",
+    "confirmTitle": "Deze actie bevestigen?",
+    "ran": "Klaar: {{actions}}",
+    "noteNotFound": "Geen notitie voor “{{query}}”.",
+    "settingsTitle": "Spraakopdrachten",
+    "settingsHelp": "⌘⇧K opent het opdracht-overlay. Needle 3 + Whistle on-device (apart van Whisper-dictee)."
   }
 }

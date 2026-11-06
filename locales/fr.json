@@ -510,7 +510,8 @@
     "toggleChecklist": "Basculer la checklist sur la ligne actuelle",
     "closePalette": "Fermer palette / aide / panneau recherche",
     "helpTitle": "Raccourcis clavier",
-    "ctrlHint": "Sur Windows et Linux, utilisez Ctrl au lieu de ⌘."
+    "ctrlHint": "Sur Windows et Linux, utilisez Ctrl au lieu de ⌘.",
+    "voiceCommand": "Overlay commande vocale / NL (écrire ou parler → actions Needle sur l’appareil)"
   },
   "canvas": {
     "title": "Tableau",
@@ -531,5 +532,26 @@
     "templateBlank": "Tableau vide",
     "templateCluster": "Groupe de mémos",
     "templateMatrix": "Matrice 2×2"
+  },
+  "commands": {
+    "title": "Commande vocale",
+    "help": "Type a request or speak. Needle 3 runs on-device and only acts when the request matches an app action.",
+    "placeholder": "Create a note called Ideas…",
+    "run": "Exécuter",
+    "mic": "Parler",
+    "stopMic": "Stop",
+    "listening": "Listening…",
+    "transcribing": "Transcribing…",
+    "thinking": "Understanding…",
+    "installing": "Installing Needle runtime…",
+    "runtimeMissing": "Runtime Needle non installé.",
+    "runtimeReady": "Runtime Needle prêt.",
+    "downloadRuntime": "Télécharger le runtime Needle",
+    "refuse": "Impossible ici.",
+    "confirmTitle": "Confirmer cette action ?",
+    "ran": "Fait : {{actions}}",
+    "noteNotFound": "Aucune note pour « {{query}} ».",
+    "settingsTitle": "Commandes vocales",
+    "settingsHelp": "⌘⇧K ouvre l’overlay de commandes. Needle 3 + Whistle sur l’appareil (séparé de Whisper pour la dictée)."
   }
 }

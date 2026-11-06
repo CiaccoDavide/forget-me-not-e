@@ -97,6 +97,7 @@ OS-first; never require cloud STT.
 - [x] **Quick capture** — tray menu + ⌘⇧N; clipboard (or snippet prompt) → `Capture/…` using vault note template
 - [x] **Audio notes** — Insert / Library capture overlay (meters + spectrogram); save WAV to `media/`; optional live + final on-device Whisper; library Transcribe for wav/mp3/ogg/flac; playback in library/preview
 - [x] **Screenshot / paste image polish** — focused paste/drop → `media/` with MIME→ext + alt; library insert shares helper
+- [x] **Voice / NL commands** — ⌘⇧K overlay (type or mic); on-device Whistle STT + Needle 3 tool-calling; high-confidence vault actions only (create/open note, daily/weekly, capture, search, modes, focus, sync); Settings download runtime; Whisper stays for note dictation
 
 ## Vault-native extras
 

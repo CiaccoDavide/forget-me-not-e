@@ -4,6 +4,7 @@ mod config_commands;
 mod dictation;
 mod github;
 mod i18n;
+mod needle;
 mod reminders;
 mod state;
 mod tray;
@@ -45,6 +46,10 @@ pub fn run() {
             dictation::ensure_whisper_model,
             dictation::transcribe_dictation,
             dictation::transcribe_media_path,
+            needle::needle_status,
+            needle::ensure_needle_runtime,
+            needle::needle_transcribe,
+            needle::needle_complete,
             commands::get_vault_path,
             commands::open_vault,
             commands::create_vault,

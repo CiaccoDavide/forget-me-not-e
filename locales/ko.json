@@ -510,7 +510,8 @@
     "toggleChecklist": "현재 줄 체크리스트 전환",
     "closePalette": "팔레트 / 도움말 / 찾기 패널 닫기",
     "helpTitle": "키보드 단축키",
-    "ctrlHint": "Windows 및 Linux에서는 ⌘ 대신 Ctrl을 사용하세요."
+    "ctrlHint": "Windows 및 Linux에서는 ⌘ 대신 Ctrl을 사용하세요.",
+    "voiceCommand": "음성/자연어 명령 오버레이(입력 또는 말하기 → 온디바이스 Needle 동작)"
   },
   "canvas": {
     "title": "캔버스",
@@ -531,5 +532,26 @@
     "templateBlank": "빈 보드",
     "templateCluster": "스티키 묶음",
     "templateMatrix": "2×2 매트릭스"
+  },
+  "commands": {
+    "title": "음성 명령",
+    "help": "Type a request or speak. Needle 3 runs on-device and only acts when the request matches an app action.",
+    "placeholder": "Create a note called Ideas…",
+    "run": "실행",
+    "mic": "말하기",
+    "stopMic": "Stop",
+    "listening": "Listening…",
+    "transcribing": "Transcribing…",
+    "thinking": "Understanding…",
+    "installing": "Installing Needle runtime…",
+    "runtimeMissing": "Needle 런타임이 아직 없습니다.",
+    "runtimeReady": "Needle 런타임 준비됨.",
+    "downloadRuntime": "Needle 런타임 다운로드",
+    "refuse": "여기에서는 할 수 없습니다.",
+    "confirmTitle": "이 작업을 확인할까요?",
+    "ran": "완료: {{actions}}",
+    "noteNotFound": "“{{query}}”와 일치하는 노트가 없습니다.",
+    "settingsTitle": "음성 명령",
+    "settingsHelp": "⌘⇧K로 명령 오버레이. 온디바이스 Needle 3 + Whistle(노트 받아쓰기 Whisper와 별개)."
   }
 }

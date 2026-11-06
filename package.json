@@ -8,7 +8,8 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "fetch-whisper": "bash scripts/fetch-whisper-sidecar.sh"
+    "fetch-whisper": "bash scripts/fetch-whisper-sidecar.sh",
+    "fetch-cactus": "bash scripts/fetch-cactus-runtime.sh"
   },
   "dependencies": {
     "@codemirror/commands": "^6.8.1",

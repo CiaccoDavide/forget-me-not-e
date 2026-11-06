@@ -510,7 +510,8 @@
     "toggleChecklist": "切换当前行的清单",
     "closePalette": "关闭面板 / 帮助 / 查找面板",
     "helpTitle": "键盘快捷键",
-    "ctrlHint": "在 Windows 和 Linux 上请用 Ctrl 代替 ⌘。"
+    "ctrlHint": "在 Windows 和 Linux 上请用 Ctrl 代替 ⌘。",
+    "voiceCommand": "语音／自然语言命令浮层（输入或说话 → 本地 Needle 操作）"
   },
   "canvas": {
     "title": "画布",
@@ -531,5 +532,26 @@
     "templateBlank": "空白画板",
     "templateCluster": "便利贴组",
     "templateMatrix": "2×2 矩阵"
+  },
+  "commands": {
+    "title": "语音命令",
+    "help": "输入或说话。Needle 3 在本地运行，仅在请求匹配应用操作时执行。",
+    "placeholder": "创建名为想法的笔记…",
+    "run": "执行",
+    "mic": "说话",
+    "stopMic": "停止",
+    "listening": "正在聆听…",
+    "transcribing": "正在转写…",
+    "thinking": "正在理解…",
+    "installing": "正在安装 Needle 运行时…",
+    "runtimeMissing": "尚未安装 Needle 运行时。",
+    "runtimeReady": "Needle 运行时已就绪。",
+    "downloadRuntime": "下载 Needle 运行时",
+    "refuse": "这里做不到。",
+    "confirmTitle": "确认执行此操作？",
+    "ran": "完成：{{actions}}",
+    "noteNotFound": "没有匹配“{{query}}”的笔记。",
+    "settingsTitle": "语音命令",
+    "settingsHelp": "⌘⇧K 打开命令浮层。本地 Needle 3 + Whistle（与笔记口述 Whisper 分开）。"
   }
 }

@@ -510,7 +510,8 @@
     "toggleChecklist": "現在の行のチェックリストを切替",
     "closePalette": "パレット / ヘルプ / 検索パネルを閉じる",
     "helpTitle": "キーボードショートカット",
-    "ctrlHint": "Windows と Linux では ⌘ の代わりに Ctrl を使用。"
+    "ctrlHint": "Windows と Linux では ⌘ の代わりに Ctrl を使用。",
+    "voiceCommand": "音声／自然言語コマンド（入力または発話 → 端末内 Needle 操作）"
   },
   "canvas": {
     "title": "キャンバス",
@@ -531,5 +532,26 @@
     "templateBlank": "空白ボード",
     "templateCluster": "付箋クラスター",
     "templateMatrix": "2×2 マトリクス"
+  },
+  "commands": {
+    "title": "音声コマンド",
+    "help": "入力するか話してください。Needle 3 は端末内で動き、アプリ操作に合うときだけ実行します。",
+    "placeholder": "アイデアというノートを作成…",
+    "run": "実行",
+    "mic": "話す",
+    "stopMic": "停止",
+    "listening": "聞き取り中…",
+    "transcribing": "文字起こし中…",
+    "thinking": "解釈中…",
+    "installing": "Needle ランタイムをインストール中…",
+    "runtimeMissing": "Needle ランタイム未インストール。",
+    "runtimeReady": "Needle ランタイム準備完了。",
+    "downloadRuntime": "Needle ランタイムをダウンロード",
+    "refuse": "ここではできません。",
+    "confirmTitle": "この操作を実行しますか？",
+    "ran": "完了: {{actions}}",
+    "noteNotFound": "「{{query}}」に一致するノートがありません。",
+    "settingsTitle": "音声コマンド",
+    "settingsHelp": "⌘⇧K でコマンドオーバーレイ。端末内 Needle 3 + Whistle（ノート口述の Whisper とは別）。"
   }
 }

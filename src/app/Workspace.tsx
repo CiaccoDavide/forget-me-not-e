@@ -24,7 +24,10 @@ import {
   hasCanvasFence,
   replaceCanvasFence,
 } from "../canvas";
+import { CommandOverlay } from "../commands";
+import "../commands/commands.css";
 import { NoteEditor } from "../editor/NoteEditor";
+import { githubSync } from "../sync/api";
 import { dailyNotePath } from "../calendar/dailyNote";
 import { dayKey } from "../calendar/dates";
 import { CalendarView } from "../calendar/CalendarView";
@@ -193,7 +196,11 @@ export function Workspace({
   const [searchOpen, setSearchOpen] = useState(false);
   const [inboxOpen, setInboxOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [searchInitialQuery, setSearchInitialQuery] = useState("");
+  const [uiLocale, setUiLocale] = useState("en");
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [okMsg, setOkMsg] = useState<string | null>(null);
   const [revealLine, setRevealLine] = useState<number | null>(null);
   const saveTimer = useRef<number | null>(null);
   const filterInputRef = useRef<HTMLInputElement | null>(null);
@@ -508,6 +515,7 @@ export function Workspace({
     void getAppConfig()
       .then((c) => {
         if (cancelled) return;
+        setUiLocale(c.uiLocale);
         setQuietHours(c.quietHoursStart, c.quietHoursEnd);
         const ms = Math.max(1, c.notificationPollMinutes || 3) * 60 * 1000;
         stop = startTaskNotificationLoop(ms);
@@ -861,6 +869,7 @@ export function Workspace({
       }
       if (key === "n" && e.shiftKey) {
         e.preventDefault();
+        setCommandOpen(false);
         handleQuickCaptureRef.current(false);
         return;
       }
@@ -870,6 +879,7 @@ export function Workspace({
         setSearchOpen(false);
         setShortcutsOpen(false);
         setInboxOpen(false);
+        setCommandOpen(false);
         handleDailyNoteRef.current();
         return;
       }
@@ -879,6 +889,7 @@ export function Workspace({
         setSearchOpen(false);
         setShortcutsOpen(false);
         setInboxOpen(false);
+        setCommandOpen(false);
         void openOrCreateWeeklyNote();
         return;
       }
@@ -887,6 +898,7 @@ export function Workspace({
         setQuickOpenOpen(false);
         setSearchOpen(false);
         setShortcutsOpen(false);
+        setCommandOpen(false);
         handleNewNoteRef.current();
         return;
       }
@@ -894,6 +906,7 @@ export function Workspace({
         e.preventDefault();
         setSearchOpen(false);
         setShortcutsOpen(false);
+        setCommandOpen(false);
         setQuickOpenOpen((open) => !open);
         return;
       }
@@ -902,6 +915,7 @@ export function Workspace({
         setQuickOpenOpen(false);
         setShortcutsOpen(false);
         setInboxOpen(false);
+        setCommandOpen(false);
         setSearchOpen((open) => !open);
         return;
       }
@@ -910,6 +924,7 @@ export function Workspace({
         setQuickOpenOpen(false);
         setShortcutsOpen(false);
         setSearchOpen(false);
+        setCommandOpen(false);
         setInboxOpen((open) => !open);
         return;
       }
@@ -921,8 +936,18 @@ export function Workspace({
         setQuickOpenOpen(false);
         setSearchOpen(false);
         setShortcutsOpen(false);
+        setCommandOpen(false);
         filterInputRef.current?.focus();
         filterInputRef.current?.select();
+        return;
+      }
+      if (key === "k" && e.shiftKey) {
+        e.preventDefault();
+        setQuickOpenOpen(false);
+        setSearchOpen(false);
+        setShortcutsOpen(false);
+        setInboxOpen(false);
+        setCommandOpen((open) => !open);
         return;
       }
       if (key === "k" && !e.shiftKey) {
@@ -932,6 +957,7 @@ export function Workspace({
         e.preventDefault();
         setQuickOpenOpen(false);
         setSearchOpen(false);
+        setCommandOpen(false);
         setShortcutsOpen((open) => !open);
       }
     };
@@ -1731,13 +1757,107 @@ export function Workspace({
           index={index}
           tasks={allTasks}
           events={allEvents}
-          onClose={() => setSearchOpen(false)}
+          initialQuery={searchInitialQuery}
+          onClose={() => {
+            setSearchOpen(false);
+            setSearchInitialQuery("");
+          }}
           onSelect={(path, lineIndex) => {
             setSearchOpen(false);
+            setSearchInitialQuery("");
             void (async () => {
               await persist();
               await openNote(path, { line: lineIndex });
             })();
+          }}
+        />
+      )}
+
+      {commandOpen && (
+        <CommandOverlay
+          uiLocale={uiLocale}
+          vaultPath={vaultPath}
+          onClose={() => setCommandOpen(false)}
+          onMessage={(msg) => {
+            setError(null);
+            setOkMsg(msg);
+            window.setTimeout(() => setOkMsg(null), 2800);
+          }}
+          onError={setError}
+          handlers={{
+            createNote: async (title) => {
+              await persist();
+              const name = title?.trim() || t("common.untitled");
+              const path = joinFolder(selectedFolderPath, name);
+              const created = await localVault.createNote(path);
+              if (selectedFolderPath) {
+                setExpandedFolders((prev) =>
+                  new Set(prev).add(selectedFolderPath),
+                );
+              }
+              await refreshNotes(created.path);
+              await openNote(created.path);
+              setMainMode("note");
+            },
+            openNote: async (query) => {
+              const q = query.trim().toLowerCase();
+              const hit =
+                notesRef.current.find(
+                  (n) =>
+                    n.path.toLowerCase() === q ||
+                    n.name.toLowerCase() === q ||
+                    n.name.toLowerCase().replace(/\.md$/i, "") === q,
+                ) ??
+                notesRef.current.find(
+                  (n) =>
+                    n.path.toLowerCase().includes(q) ||
+                    n.name.toLowerCase().includes(q),
+                );
+              if (!hit) throw new Error(t("commands.noteNotFound", { query }));
+              await persist();
+              await openNote(hit.path);
+              setMainMode("note");
+            },
+            openDaily: async () => {
+              handleDailyNoteRef.current();
+            },
+            openWeekly: async () => {
+              await openOrCreateWeeklyNote();
+            },
+            quickCapture: async (text) => {
+              await persist();
+              const result = await quickCapture(text);
+              await refreshNotes(result.path);
+              await openNote(result.path);
+              setMainMode("note");
+            },
+            searchVault: async (query) => {
+              setSearchInitialQuery(query);
+              setSearchOpen(true);
+              setMainMode("note");
+            },
+            openInbox: () => {
+              setInboxOpen(true);
+              setMainMode("note");
+            },
+            openCalendar: () => setMainMode("calendar"),
+            openFocus: () => setMainMode("focus"),
+            openSettings: () => setMainMode("settings"),
+            openLibrary: () => setMainMode("library"),
+            openSync: () => setMainMode("sync"),
+            startFocus: (minutes) => {
+              setFocusLaunch({
+                initialMinutes: minutes ?? 25,
+                linkedNotePath: activePathRef.current,
+                autoStartCountdown: true,
+              });
+              setMainMode("focus");
+            },
+            syncNow: async () => {
+              await persist();
+              await githubSync();
+              setMainMode("sync");
+            },
           }}
         />
       )}
@@ -1770,6 +1890,22 @@ export function Workspace({
       )}
 
       {dialog}
+
+      {okMsg && !error && (
+        <div
+          className="sync-ok"
+          style={{
+            position: "fixed",
+            left: "50%",
+            bottom: "1rem",
+            transform: "translateX(-50%)",
+            zIndex: 60,
+            padding: "0.45rem 0.75rem",
+          }}
+        >
+          {okMsg}
+        </div>
+      )}
 
       {error && (
         <div

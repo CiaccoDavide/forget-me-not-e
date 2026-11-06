@@ -12,6 +12,7 @@ type Props = {
   index: VaultIndex;
   tasks: TaskItem[];
   events?: EventItem[];
+  initialQuery?: string;
   onSelect: (path: string, lineIndex: number) => void;
   onClose: () => void;
 };
@@ -21,11 +22,12 @@ export function SearchPanel({
   index,
   tasks,
   events = [],
+  initialQuery = "",
   onSelect,
   onClose,
 }: Props) {
   const { t } = useTranslation();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [active, setActive] = useState(0);
   const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);

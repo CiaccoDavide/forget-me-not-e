@@ -510,7 +510,8 @@
     "toggleChecklist": "تبديل قائمة التحقق في السطر الحالي",
     "closePalette": "إغلاق اللوحة / المساعدة / لوحة البحث",
     "helpTitle": "اختصارات لوحة المفاتيح",
-    "ctrlHint": "في Windows وLinux، استخدم Ctrl بدل ⌘."
+    "ctrlHint": "في Windows وLinux، استخدم Ctrl بدل ⌘.",
+    "voiceCommand": "طبقة أمر صوتي / لغة طبيعية (اكتب أو تحدّث → إجراءات Needle على الجهاز)"
   },
   "canvas": {
     "title": "لوحة",
@@ -531,5 +532,26 @@
     "templateBlank": "لوحة فارغة",
     "templateCluster": "مجموعة لاصقات",
     "templateMatrix": "مصفوفة 2×2"
+  },
+  "commands": {
+    "title": "أمر صوتي",
+    "help": "Type a request or speak. Needle 3 runs on-device and only acts when the request matches an app action.",
+    "placeholder": "Create a note called Ideas…",
+    "run": "تشغيل",
+    "mic": "تحدّث",
+    "stopMic": "Stop",
+    "listening": "Listening…",
+    "transcribing": "Transcribing…",
+    "thinking": "Understanding…",
+    "installing": "Installing Needle runtime…",
+    "runtimeMissing": "بيئة Needle غير مثبتة بعد.",
+    "runtimeReady": "بيئة Needle جاهزة.",
+    "downloadRuntime": "تنزيل بيئة Needle",
+    "refuse": "لا يمكنني فعل ذلك هنا.",
+    "confirmTitle": "تأكيد هذا الإجراء؟",
+    "ran": "تم: {{actions}}",
+    "noteNotFound": "لا توجد ملاحظة تطابق “{{query}}”.",
+    "settingsTitle": "أوامر صوتية",
+    "settingsHelp": "⌘⇧K يفتح طبقة الأوامر. Needle 3 وWhistle على الجهاز (منفصل عن Whisper للإملاء)."
   }
 }
