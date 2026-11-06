@@ -254,7 +254,7 @@
     "dictationLanguageReady": "Dictation language: {{label}} ({{model}})",
     "dictationLanguageNotReady": "Dictation language: {{label}} — model not ready",
     "background": "Background",
-    "backgroundHelp": "Tray mode keeps reminders alive when the window is closed. Quit from the tray to exit fully.",
+    "backgroundHelp": "Tray mode keeps reminders alive when the window is closed. Quit from the tray to exit fully. Global ⌘⇧N / Ctrl+Shift+N still quick-captures while hidden (macOS may need Accessibility).",
     "trayMode": "Keep running in menu bar when closed",
     "trayModeOn": "Tray mode on",
     "trayModeOff": "Tray mode off",
@@ -636,7 +636,7 @@
   },
   "shortcuts": {
     "newNote": "New note",
-    "quickCapture": "Quick capture (clipboard → Capture/ note; tray menu too)",
+    "quickCapture": "Quick capture (clipboard → Capture/ note; global ⌘⇧N / tray)",
     "dailyNote": "Open today’s daily note (Daily/YYYY-MM-DD.md)",
     "weeklyNote": "Open this week’s note (Weekly/YYYY-Www.md)",
     "audioNote": "Audio note (Insert → Audio note… / Library → Record): local capture + live on-device transcript (~3s)",

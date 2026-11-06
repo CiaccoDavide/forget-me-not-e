@@ -34,6 +34,29 @@ pub fn run() {
         })
         .setup(|app| {
             tray::setup_tray(app.handle())?;
+            #[cfg(desktop)]
+            {
+                use tauri_plugin_global_shortcut::{Builder, ShortcutState};
+                // OS-level ⌘⇧N / Ctrl+Shift+N — works while hidden to tray.
+                let shortcut = "CommandOrControl+Shift+N";
+                match Builder::new().with_shortcut(shortcut) {
+                    Ok(builder) => {
+                        let plugin = builder
+                            .with_handler(|app, _shortcut, event| {
+                                if event.state == ShortcutState::Pressed {
+                                    tray::trigger_quick_capture(app);
+                                }
+                            })
+                            .build();
+                        if let Err(e) = app.handle().plugin(plugin) {
+                            eprintln!("global-shortcut plugin failed: {e}");
+                        }
+                    }
+                    Err(e) => {
+                        eprintln!("global-shortcut register failed ({shortcut}): {e}");
+                    }
+                }
+            }
             Ok(())
         })
         .on_window_event(|window, event| {

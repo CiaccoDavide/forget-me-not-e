@@ -224,7 +224,7 @@
     "dictationLanguageReady": "Diktat-Sprache: {{label}} ({{model}})",
     "dictationLanguageNotReady": "Diktat-Sprache: {{label}} — Modell nicht bereit",
     "background": "Hintergrund",
-    "backgroundHelp": "Tray-Modus hält Erinnerungen aktiv, wenn das Fenster geschlossen ist. Beenden über das Tray für vollständiges Beenden.",
+    "backgroundHelp": "Tray-Modus hält Erinnerungen am Leben, wenn das Fenster geschlossen ist. Über das Tray beenden. Globales ⌘⇧N / Ctrl+Shift+N erfasst auch im Hintergrund (macOS ggf. Bedienungshilfen).",
     "trayMode": "In der Menüleiste weiterlaufen wenn geschlossen",
     "trayModeOn": "Tray-Modus an",
     "trayModeOff": "Tray-Modus aus",
@@ -529,7 +529,7 @@
   },
   "shortcuts": {
     "newNote": "Neue Notiz",
-    "quickCapture": "Schnellerfassung (Zwischenablage → Capture/-Notiz; auch Tray-Menü)",
+    "quickCapture": "Schnellaufnahme (Zwischenablage → Capture/-Notiz; global ⌘⇧N / Tray)",
     "dailyNote": "Heutige Tagesnotiz öffnen (Daily/YYYY-MM-DD.md)",
     "weeklyNote": "Notiz dieser Woche öffnen (Weekly/YYYY-Www.md)",
     "audioNote": "Audionotiz (Einfügen → Audionotiz… / Bibliothek → Aufnehmen): lokale Aufnahme + Live-On-Device-Transkript (~3s)",

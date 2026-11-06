@@ -36,10 +36,7 @@ pub fn setup_tray<R: Runtime>(app: &AppHandle<R>) -> Result<(), Box<dyn std::err
         .tooltip(i18n::t("tray.tooltip"))
         .on_menu_event(|app, event| match event.id.as_ref() {
             "show" => show_main_window(app),
-            "capture" => {
-                show_main_window(app);
-                let _ = app.emit("quick-capture", ());
-            }
+            "capture" => trigger_quick_capture(app),
             "check" => {
                 let _ = app.emit("reminders-check", ());
             }
@@ -79,12 +76,18 @@ pub fn rebuild_tray<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
     Ok(())
 }
 
-fn show_main_window<R: Runtime>(app: &AppHandle<R>) {
+pub fn show_main_window<R: Runtime>(app: &AppHandle<R>) {
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.show();
         let _ = window.unminimize();
         let _ = window.set_focus();
     }
+}
+
+/// Show the main window and ask the frontend to run quick capture (tray / global hotkey).
+pub fn trigger_quick_capture<R: Runtime>(app: &AppHandle<R>) {
+    show_main_window(app);
+    let _ = app.emit("quick-capture", ());
 }
 
 pub fn handle_window_event<R: Runtime>(window: &tauri::Window<R>, event: &WindowEvent) {

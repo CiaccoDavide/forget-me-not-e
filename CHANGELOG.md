@@ -34,6 +34,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Assist vault context (keyword RAG over local notes; Use vault toggle; embeddings deferred)
 - Assist conversation persistence (`.forgetmenote/assist/` current + archived threads; New chat / Threads; Settings opt-out)
 - Whisper STT: tiny/base/small ggml sizes + broader speech languages (UI-locale set + Auto) in Settings
+- Global quick-capture hotkey (`⌘⇧N` / Ctrl+Shift+N) while the app runs, including hidden to tray
 
 ### Changed
 

@@ -75,9 +75,11 @@ Tokens and recent vault paths live only under `~/.forgetmenote-app/`, never insi
 
 ## Background reminders
 
-Closing the main window **hides to the tray** by default so due-task scans continue. Tray: **Show**, **Check reminders now**, **Quit**.
+Closing the main window **hides to the tray** by default so due-task scans continue. Tray: **Show**, **Quick capture**, **Check reminders now**, **Quit**.
 
 **Settings → Background → Keep running in menu bar when closed** (`runInBackground` in `~/.forgetmenote-app/config.json`).
+
+**Global quick capture:** `⌘⇧N` / `Ctrl+Shift+N` works while the app is running, including when hidden to tray (same as tray **Quick capture**). On macOS, grant **Accessibility** for Forget me not(e) if the shortcut does not fire.
 
 **Reminders after Quit** installs an OS scheduler (`--reminders-agent` every 15 minutes):
 
@@ -106,7 +108,7 @@ npm run fetch-llama     # optional llama-cli for Advanced Assist
 | Keys | Action |
 | :---: | :--- |
 | `⌘N` | New note |
-| `⌘⇧N` | Quick capture |
+| `⌘⇧N` | Quick capture (global; works from tray) |
 | `⌘⇧D` / `⌘⇧W` | Daily / weekly note |
 | `⌘S` | Save |
 | `⌘P` / `⌘⇧F` / `⌘⇧T` | Quick open / search / task inbox |

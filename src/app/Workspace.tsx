@@ -1096,12 +1096,7 @@ export function Workspace({
         void persistRef.current();
         return;
       }
-      if (key === "n" && e.shiftKey) {
-        e.preventDefault();
-        setCommandOpen(false);
-        handleQuickCaptureRef.current(false);
-        return;
-      }
+      // ⌘⇧N / Ctrl+Shift+N is OS-global (tauri-plugin-global-shortcut); avoid double-fire.
       if (key === "d" && e.shiftKey) {
         e.preventDefault();
         setQuickOpenOpen(false);

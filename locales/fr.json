@@ -224,7 +224,7 @@
     "dictationLanguageReady": "Langue de dictée : {{label}} ({{model}})",
     "dictationLanguageNotReady": "Langue de dictée : {{label}} — modèle non prêt",
     "background": "Arrière-plan",
-    "backgroundHelp": "Le mode barre de menus garde les rappels actifs quand la fenêtre est fermée. Quittez depuis la barre pour sortir complètement.",
+    "backgroundHelp": "Le mode menu garde les rappels actifs fenêtre fermée. Quittez via le menu pour sortir. ⌘⇧N / Ctrl+Shift+N capture aussi en arrière-plan (macOS : Accessibilité éventuellement).",
     "trayMode": "Rester dans la barre de menus à la fermeture",
     "trayModeOn": "Mode barre de menus activé",
     "trayModeOff": "Mode barre de menus désactivé",
@@ -529,7 +529,7 @@
   },
   "shortcuts": {
     "newNote": "Nouvelle note",
-    "quickCapture": "Capture rapide (presse-papiers → note Capture/ ; menu barre aussi)",
+    "quickCapture": "Capture rapide (presse-papiers → note Capture/ ; ⌘⇧N global / menu)",
     "dailyNote": "Ouvrir la note quotidienne d'aujourd'hui (Daily/YYYY-MM-DD.md)",
     "weeklyNote": "Ouvrir la note de cette semaine (Weekly/YYYY-Www.md)",
     "audioNote": "Note audio (Insérer → Note audio… / Bibliothèque → Enregistrer) : capture locale + transcription live sur l'appareil (~3s)",

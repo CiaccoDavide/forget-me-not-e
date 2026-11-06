@@ -224,7 +224,7 @@
     "dictationLanguageReady": "Lingua dettatura: {{label}} ({{model}})",
     "dictationLanguageNotReady": "Lingua dettatura: {{label}} — modello non pronto",
     "background": "In background",
-    "backgroundHelp": "La modalità tray mantiene attivi i promemoria quando la finestra è chiusa. Esci dal tray per uscire del tutto.",
+    "backgroundHelp": "La modalità tray tiene vivi i reminder a finestra chiusa. Esci dal tray per chiudere del tutto. ⌘⇧N / Ctrl+Shift+N cattura anche da nascosto (su macOS può servire Accessibilità).",
     "trayMode": "Resta nella barra menu quando chiuso",
     "trayModeOn": "Modalità tray attiva",
     "trayModeOff": "Modalità tray disattivata",
@@ -529,7 +529,7 @@
   },
   "shortcuts": {
     "newNote": "Nuova nota",
-    "quickCapture": "Cattura rapida (appunti → nota Capture/; anche menu tray)",
+    "quickCapture": "Cattura rapida (appunti → nota Capture/; ⌘⇧N globale / tray)",
     "dailyNote": "Apri nota giornaliera di oggi (Daily/YYYY-MM-DD.md)",
     "weeklyNote": "Apri nota di questa settimana (Weekly/YYYY-Www.md)",
     "audioNote": "Nota audio (Inserisci → Nota audio… / Libreria → Registra): cattura locale + trascrizione live on-device (~3s)",

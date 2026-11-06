@@ -529,7 +529,7 @@
   },
   "shortcuts": {
     "newNote": "Nowa notatka",
-    "quickCapture": "Szybkie przechwycenie (schowek → notatka Capture/; też menu tray)",
+    "quickCapture": "Quick capture (clipboard → Capture/ note; global ⌘⇧N / tray)",
     "dailyNote": "Otwórz dzisiejszą notatkę dzienną (Daily/YYYY-MM-DD.md)",
     "weeklyNote": "Otwórz notatkę tego tygodnia (Weekly/YYYY-Www.md)",
     "audioNote": "Notatka audio (Wstaw → Notatka audio… / Biblioteka → Nagraj): lokalne przechwycenie + transkrypcja na żywo on-device (~3s)",

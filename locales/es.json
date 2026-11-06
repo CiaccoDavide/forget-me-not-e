@@ -224,7 +224,7 @@
     "dictationLanguageReady": "Idioma de dictado: {{label}} ({{model}})",
     "dictationLanguageNotReady": "Idioma de dictado: {{label}} — modelo no listo",
     "background": "Segundo plano",
-    "backgroundHelp": "El modo bandeja mantiene recordatorios activos cuando la ventana está cerrada. Sal desde la bandeja para salir por completo.",
+    "backgroundHelp": "El modo bandeja mantiene los recordatorios con la ventana cerrada. Salir desde la bandeja cierra del todo. ⌘⇧N / Ctrl+Shift+N captura también oculto (macOS puede pedir Accesibilidad).",
     "trayMode": "Seguir en la barra de menú al cerrar",
     "trayModeOn": "Modo bandeja activado",
     "trayModeOff": "Modo bandeja desactivado",
@@ -529,7 +529,7 @@
   },
   "shortcuts": {
     "newNote": "Nota nueva",
-    "quickCapture": "Captura rápida (portapapeles → nota Capture/; también menú bandeja)",
+    "quickCapture": "Captura rápida (portapapeles → nota Capture/; ⌘⇧N global / bandeja)",
     "dailyNote": "Abrir nota diaria de hoy (Daily/YYYY-MM-DD.md)",
     "weeklyNote": "Abrir nota de esta semana (Weekly/YYYY-Www.md)",
     "audioNote": "Nota de audio (Insertar → Nota de audio… / Biblioteca → Grabar): captura local + transcripción en vivo en el dispositivo (~3s)",
