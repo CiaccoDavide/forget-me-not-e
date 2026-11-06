@@ -456,7 +456,8 @@
     "emptyEditorHint": "⌘N new note · ⌘P quick open",
     "renameTagPrompt": "Rename tag “{{from}}” to",
     "inFolderLabel": "In",
-    "pickTemplate": "Template ({{names}})"
+    "pickTemplate": "Template ({{names}})",
+    "linkBack": "Also add a link back to this note"
   },
   "trash": {
     "permanentlyDeleteConfirm": "Permanently delete “{{name}}”? This cannot be undone.",

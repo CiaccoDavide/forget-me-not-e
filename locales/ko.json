@@ -397,7 +397,8 @@
     "createNoteToStart": "노트를 만들어 작성을 시작하세요.",
     "emptyEditorHint": "⌘N 새 노트 · ⌘P 빠른 열기",
     "renameTagPrompt": "태그 «{{from}}» 이름 변경",
-    "inFolderLabel": "위치"
+    "inFolderLabel": "위치",
+    "linkBack": "Also add a link back to this note"
   },
   "trash": {
     "permanentlyDeleteConfirm": "«{{name}}»을(를) 영구 삭제할까요? 되돌릴 수 없습니다.",

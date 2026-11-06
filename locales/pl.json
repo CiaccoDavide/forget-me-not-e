@@ -397,7 +397,8 @@
     "createNoteToStart": "Utwórz notatkę, aby pisać.",
     "emptyEditorHint": "⌘N nowa notatka · ⌘P szybkie otwarcie",
     "renameTagPrompt": "Zmień tag «{{from}}» na",
-    "inFolderLabel": "W"
+    "inFolderLabel": "W",
+    "linkBack": "Also add a link back to this note"
   },
   "trash": {
     "permanentlyDeleteConfirm": "Trwale usunąć «{{name}}»? Nie można cofnąć.",

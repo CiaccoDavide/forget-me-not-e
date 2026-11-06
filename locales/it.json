@@ -397,7 +397,8 @@
     "createNoteToStart": "Crea una nota per iniziare a scrivere.",
     "emptyEditorHint": "⌘N nuova nota · ⌘P apertura rapida",
     "renameTagPrompt": "Rinomina tag «{{from}}» in",
-    "inFolderLabel": "In"
+    "inFolderLabel": "In",
+    "linkBack": "Aggiungi anche un link a questa nota"
   },
   "trash": {
     "permanentlyDeleteConfirm": "Eliminare definitivamente «{{name}}»? Non si può annullare.",

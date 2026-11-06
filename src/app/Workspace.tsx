@@ -67,6 +67,8 @@ import {
   patchVaultData,
   renameTagAcrossVault,
   tagKey,
+  appendBacklink,
+  notePathToWikiStem,
   wikiTargetToPath,
   type VaultCache,
 } from "../meta";
@@ -197,7 +199,7 @@ export function Workspace({
   onSwitchVault,
 }: Props) {
   const { t } = useTranslation();
-  const { prompt, confirm, dialog } = useDialog();
+  const { prompt, confirm, confirmWithCheck, dialog } = useDialog();
   useVaultBackupScheduler(Boolean(vaultPath));
   const [notes, setNotes] = useState<NoteEntry[]>([]);
   const [folders, setFolders] = useState<string[]>([]);
@@ -1177,11 +1179,23 @@ export function Workspace({
 
   const createWikiNote = async (target: string) => {
     const path = wikiTargetToPath(target);
-    const ok = await confirm(t("vault.createWikiPrompt", { path }), {
-      title: t("vault.missingWiki"),
-      confirmLabel: t("vault.createAndOpen"),
-    });
-    if (!ok) return;
+    const sourcePath = activePathRef.current;
+    const offerBacklink = Boolean(sourcePath);
+    const decision = offerBacklink
+      ? await confirmWithCheck(t("vault.createWikiPrompt", { path }), {
+          title: t("vault.missingWiki"),
+          confirmLabel: t("vault.createAndOpen"),
+          checkboxLabel: t("vault.linkBack"),
+          checkboxDefault: true,
+        })
+      : {
+          ok: await confirm(t("vault.createWikiPrompt", { path }), {
+            title: t("vault.missingWiki"),
+            confirmLabel: t("vault.createAndOpen"),
+          }),
+          checked: false,
+        };
+    if (!decision.ok) return;
     let templateKey: string | null = defaultNoteTemplateId;
     if (noteTemplates.length > 1) {
       const names = noteTemplates.map((x) => x.name).join(", ");
@@ -1204,6 +1218,14 @@ export function Workspace({
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         if (!/already exists/i.test(msg)) throw err;
+      }
+      if (decision.checked && sourcePath) {
+        const stem = notePathToWikiStem(sourcePath);
+        const body = await localVault.readNote(path);
+        const next = appendBacklink(body, stem);
+        if (next !== body) {
+          await localVault.writeNote(path, next);
+        }
       }
       const folder = path.includes("/")
         ? path.slice(0, path.lastIndexOf("/"))

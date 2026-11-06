@@ -219,10 +219,8 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
 
 ### Graph & navigation
 
-- [ ] **Bidirectional create** — **S**  
-  **Job:** New `[[X]]` can become a real two-way link without opening X.  
-  **Flow:** Create & open (or create stub) offers checkbox “Also add `[[ThisNote]]` under Backlinks / at end of X”. Append a short section `## Links` or a single wiki line; skip if X already links back.  
-  **Done when:** no duplicate backlinks; works for missing→create and existing targets.
+- [x] **Bidirectional create** — **S** — Create & open missing `[[wiki]]` offers “Also link back” (default on); appends `[[Source]]` under `## Links` ([tasks/bidirectional-create.md](./tasks/bidirectional-create.md))
+
 
 - [ ] **Unlinked mentions** — **M**  
   **Job:** Find places that *talk about* this note without `[[wiki]]`.  
@@ -388,4 +386,4 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
 
 ## Recommended next epic
 
-**Waiting/deferred shipped (1.9.0).** Next: **P1 leftovers** (Bidirectional create, Readable, Assist recipes, Vault doctor, Zen), Voice → structured, or **signing/notarization**.
+**Bidirectional create shipped (1.10.0).** Next: **P1 leftovers** (Readable, Assist recipes, Vault doctor, Zen), Voice → structured, or **signing/notarization**.

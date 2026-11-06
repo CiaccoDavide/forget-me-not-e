@@ -397,7 +397,8 @@
     "createNoteToStart": "创建笔记开始写作。",
     "emptyEditorHint": "⌘N 新建笔记 · ⌘P 快速打开",
     "renameTagPrompt": "将标签「{{from}}」重命名为",
-    "inFolderLabel": "位于"
+    "inFolderLabel": "位于",
+    "linkBack": "Also add a link back to this note"
   },
   "trash": {
     "permanentlyDeleteConfirm": "永久删除「{{name}}」？无法撤销。",

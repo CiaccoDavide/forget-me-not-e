@@ -1,5 +1,9 @@
 import { useCallback, useRef, useState } from "react";
-import { AppDialog, type AppDialogState } from "./AppDialog";
+import {
+  AppDialog,
+  type AppDialogState,
+  type ConfirmCheckResult,
+} from "./AppDialog";
 
 export function useDialog() {
   const [state, setState] = useState<AppDialogState | null>(null);
@@ -50,7 +54,38 @@ export function useDialog() {
     [],
   );
 
+  const confirmWithCheck = useCallback(
+    (
+      message: string,
+      opts: {
+        title?: string;
+        confirmLabel?: string;
+        cancelLabel?: string;
+        danger?: boolean;
+        checkboxLabel: string;
+        checkboxDefault?: boolean;
+      },
+    ) =>
+      new Promise<ConfirmCheckResult>((resolve) => {
+        setState({
+          mode: "confirmCheck",
+          title: opts.title ?? "Confirm",
+          message,
+          confirmLabel: opts.confirmLabel,
+          cancelLabel: opts.cancelLabel,
+          danger: opts.danger ?? false,
+          checkboxLabel: opts.checkboxLabel,
+          checkboxDefault: opts.checkboxDefault !== false,
+          resolve: (value) => {
+            setState(null);
+            resolve(value);
+          },
+        });
+      }),
+    [],
+  );
+
   const dialog = <AppDialog state={state} />;
 
-  return { prompt, confirm, dialog };
+  return { prompt, confirm, confirmWithCheck, dialog };
 }

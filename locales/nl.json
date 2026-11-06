@@ -397,7 +397,8 @@
     "createNoteToStart": "Maak een notitie om te schrijven.",
     "emptyEditorHint": "⌘N nieuwe notitie · ⌘P snel openen",
     "renameTagPrompt": "Tag «{{from}}» hernoemen naar",
-    "inFolderLabel": "In"
+    "inFolderLabel": "In",
+    "linkBack": "Also add a link back to this note"
   },
   "trash": {
     "permanentlyDeleteConfirm": "«{{name}}» permanent verwijderen? Kan niet ongedaan.",

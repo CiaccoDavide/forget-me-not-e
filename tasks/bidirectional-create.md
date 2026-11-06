@@ -1,6 +1,6 @@
 # Bidirectional create
 
-**Status:** planned  
+**Status:** shipped (1.10.0)  
 **Priority:** P1  
 **Size:** S  
 **Category:** Graph & navigation  

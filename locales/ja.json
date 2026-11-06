@@ -397,7 +397,8 @@
     "createNoteToStart": "ノートを作成して書き始めましょう。",
     "emptyEditorHint": "⌘N 新規ノート · ⌘P クイックオープン",
     "renameTagPrompt": "タグ「{{from}}」の名前を変更",
-    "inFolderLabel": "場所"
+    "inFolderLabel": "場所",
+    "linkBack": "Also add a link back to this note"
   },
   "trash": {
     "permanentlyDeleteConfirm": "「{{name}}」を完全に削除しますか？元に戻せません。",

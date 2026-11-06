@@ -397,7 +397,8 @@
     "createNoteToStart": "Notiz erstellen, um zu schreiben.",
     "emptyEditorHint": "⌘N neue Notiz · ⌘P schnell öffnen",
     "renameTagPrompt": "Tag „{{from}}“ umbenennen in",
-    "inFolderLabel": "In"
+    "inFolderLabel": "In",
+    "linkBack": "Also add a link back to this note"
   },
   "trash": {
     "permanentlyDeleteConfirm": "„{{name}}“ endgültig löschen? Nicht rückgängig.",

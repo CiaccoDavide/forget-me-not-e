@@ -397,7 +397,8 @@
     "createNoteToStart": "Crea una nota para empezar a escribir.",
     "emptyEditorHint": "⌘N nota nueva · ⌘P apertura rápida",
     "renameTagPrompt": "Renombrar etiqueta «{{from}}» a",
-    "inFolderLabel": "En"
+    "inFolderLabel": "En",
+    "linkBack": "Also add a link back to this note"
   },
   "trash": {
     "permanentlyDeleteConfirm": "¿Eliminar «{{name}}» permanentemente? No se puede deshacer.",

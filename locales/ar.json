@@ -397,7 +397,8 @@
     "createNoteToStart": "أنشئ ملاحظة لتبدأ الكتابة.",
     "emptyEditorHint": "⌘N ملاحظة جديدة · ⌘P فتح سريع",
     "renameTagPrompt": "إعادة تسمية الوسم «{{from}}» إلى",
-    "inFolderLabel": "في"
+    "inFolderLabel": "في",
+    "linkBack": "Also add a link back to this note"
   },
   "trash": {
     "permanentlyDeleteConfirm": "حذف «{{name}}» نهائيًا؟ لا يمكن التراجع.",

@@ -397,7 +397,8 @@
     "createNoteToStart": "Créez une note pour commencer à écrire.",
     "emptyEditorHint": "⌘N nouvelle note · ⌘P ouverture rapide",
     "renameTagPrompt": "Renommer le tag « {{from}} » en",
-    "inFolderLabel": "Dans"
+    "inFolderLabel": "Dans",
+    "linkBack": "Also add a link back to this note"
   },
   "trash": {
     "permanentlyDeleteConfirm": "Supprimer définitivement « {{name}} » ? Irréversible.",

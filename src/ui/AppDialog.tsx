@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFocusTrap } from "./useFocusTrap";
 
+export type ConfirmCheckResult = { ok: boolean; checked: boolean };
+
 export type AppDialogState =
   | {
       mode: "prompt";
@@ -19,6 +21,17 @@ export type AppDialogState =
       cancelLabel?: string;
       danger?: boolean;
       resolve: (value: boolean) => void;
+    }
+  | {
+      mode: "confirmCheck";
+      title: string;
+      message: string;
+      confirmLabel?: string;
+      cancelLabel?: string;
+      danger?: boolean;
+      checkboxLabel: string;
+      checkboxDefault: boolean;
+      resolve: (value: ConfirmCheckResult) => void;
     };
 
 type Props = {
@@ -28,6 +41,7 @@ type Props = {
 export function AppDialog({ state }: Props) {
   const { t } = useTranslation();
   const [value, setValue] = useState("");
+  const [checked, setChecked] = useState(true);
   const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const confirmBtnRef = useRef<HTMLButtonElement>(null);
@@ -42,6 +56,9 @@ export function AppDialog({ state }: Props) {
         inputRef.current?.select();
       });
     } else {
+      if (state.mode === "confirmCheck") {
+        setChecked(state.checkboxDefault);
+      }
       requestAnimationFrame(() => confirmBtnRef.current?.focus());
     }
   }, [state]);
@@ -53,29 +70,42 @@ export function AppDialog({ state }: Props) {
         e.preventDefault();
         e.stopPropagation();
         if (state.mode === "prompt") state.resolve(null);
-        else state.resolve(false);
+        else if (state.mode === "confirmCheck") {
+          state.resolve({ ok: false, checked });
+        } else state.resolve(false);
       }
-      if (state.mode === "confirm" && e.key === "Enter") {
+      if (
+        (state.mode === "confirm" || state.mode === "confirmCheck") &&
+        e.key === "Enter"
+      ) {
         e.preventDefault();
         e.stopPropagation();
-        state.resolve(true);
+        if (state.mode === "confirmCheck") {
+          state.resolve({ ok: true, checked });
+        } else {
+          state.resolve(true);
+        }
       }
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [state]);
+  }, [state, checked]);
 
   if (!state) return null;
 
   const cancel = () => {
     if (state.mode === "prompt") state.resolve(null);
-    else state.resolve(false);
+    else if (state.mode === "confirmCheck") {
+      state.resolve({ ok: false, checked });
+    } else state.resolve(false);
   };
 
   const submit = () => {
     if (state.mode === "prompt") {
       const trimmed = value.trim();
       state.resolve(trimmed ? value : null);
+    } else if (state.mode === "confirmCheck") {
+      state.resolve({ ok: true, checked });
     } else {
       state.resolve(true);
     }
@@ -129,20 +159,32 @@ export function AppDialog({ state }: Props) {
             </div>
           </form>
         ) : (
-          <div className="app-dialog-actions">
-            <button type="button" className="btn btn-ghost" onClick={cancel}>
-              {state.cancelLabel ?? t("common.cancel")}
-            </button>
-            <button
-              type="button"
-              ref={confirmBtnRef}
-              className={`btn ${state.danger ? "btn-danger" : "btn-primary"}`}
-              onClick={submit}
-            >
-              {state.confirmLabel ??
-                (state.danger ? t("common.delete") : t("common.confirm"))}
-            </button>
-          </div>
+          <>
+            {state.mode === "confirmCheck" && (
+              <label className="sync-check" style={{ margin: "0.55rem 0" }}>
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={(e) => setChecked(e.target.checked)}
+                />
+                {state.checkboxLabel}
+              </label>
+            )}
+            <div className="app-dialog-actions">
+              <button type="button" className="btn btn-ghost" onClick={cancel}>
+                {state.cancelLabel ?? t("common.cancel")}
+              </button>
+              <button
+                type="button"
+                ref={confirmBtnRef}
+                className={`btn ${state.danger ? "btn-danger" : "btn-primary"}`}
+                onClick={submit}
+              >
+                {state.confirmLabel ??
+                  (state.danger ? t("common.delete") : t("common.confirm"))}
+              </button>
+            </div>
+          </>
         )}
       </div>
     </div>
