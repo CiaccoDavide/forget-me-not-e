@@ -1,6 +1,7 @@
 # Bidirectional create
 
 **Status:** planned  
+**Priority:** P1  
 **Size:** S  
 **Category:** Graph & navigation  
 **Bundle:** Knowledge graph  

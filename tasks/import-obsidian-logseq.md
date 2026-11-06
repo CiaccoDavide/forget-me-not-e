@@ -1,6 +1,7 @@
 # Import from Obsidian / Logseq
 
 **Status:** planned  
+**Priority:** P3  
 **Size:** M–L  
 **Category:** Platform feel  
 **Bundle:** —  

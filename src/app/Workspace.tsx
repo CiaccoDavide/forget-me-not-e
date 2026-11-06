@@ -90,10 +90,12 @@ import { getVersion } from "@tauri-apps/api/app";
 import changelogMd from "../../CHANGELOG.md?raw";
 import {
   getAppConfig,
+  setBriefPrefs,
   setLastSeenVersion,
   setTrayTooltip,
 } from "./config";
 import { parseChangelog, sectionsSince } from "./changelog";
+import { MorningBrief } from "./MorningBrief";
 import { SettingsPanel } from "./SettingsPanel";
 import { useVaultBackupScheduler } from "./useVaultBackupScheduler";
 import { WhatsNewModal } from "./WhatsNewModal";
@@ -121,11 +123,18 @@ import { VaultSwitcher } from "./VaultSwitcher";
 import { modKey } from "./shortcuts";
 import {
   closeVault,
+  defaultInboxPath,
   localVault,
   quickCapture,
   readSettings,
   writeSettings,
+  type QuickCaptureResult,
 } from "../vault/api";
+import {
+  appendFiledBlock,
+  extractInboxChunk,
+  inboxWikiStem,
+} from "./inboxFile";
 import {
   buildNoteTree,
   collectFolderPaths,
@@ -173,6 +182,7 @@ type Props = {
 
 type MainMode =
   | "note"
+  | "brief"
   | "insight"
   | "library"
   | "calendar"
@@ -237,6 +247,7 @@ export function Workspace({
   const [tabWidth, setTabWidth] = useState(2);
   const [saveDebounceMs, setSaveDebounceMs] = useState(500);
   const [editorSpellcheck, setEditorSpellcheck] = useState(true);
+  const [inboxPath, setInboxPath] = useState("Inbox.md");
   const [whatsNewSections, setWhatsNewSections] = useState<
     ChangelogSection[] | null
   >(null);
@@ -635,6 +646,7 @@ export function Workspace({
             normalized.templates.find((x) => x.id === normalized.defaultId)
               ?.body ?? DEFAULT_NOTE_TEMPLATE;
           setNoteTemplate(defBody);
+          setInboxPath(defaultInboxPath(settings));
           setPinnedNotes(
             (settings.pinnedNotes ?? []).filter(
               (p): p is string => typeof p === "string" && p.trim().length > 0,
@@ -690,6 +702,20 @@ export function Workspace({
           }
         }
         if (!cancelled) await refreshUpcoming();
+        if (!cancelled) {
+          try {
+            const cfg = await getAppConfig();
+            const today = dayKey(new Date());
+            if (
+              cfg.briefShowOnOpen !== false &&
+              cfg.briefDismissedDay !== today
+            ) {
+              setMainMode("brief");
+            }
+          } catch {
+            /* ignore brief prefs */
+          }
+        }
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : String(err));
@@ -1041,6 +1067,90 @@ export function Workspace({
     void openOrCreateDailyNote(day ?? dayKey(new Date()));
   };
 
+  const fileInboxChunk = async (
+    target: "daily" | "folder" | "note",
+    ctx: { selection: string; cursorOffset: number },
+  ) => {
+    try {
+      await persist();
+      const settings = await readSettings();
+      const currentInbox = defaultInboxPath(settings);
+      setInboxPath(currentInbox);
+      if (activePathRef.current !== currentInbox) {
+        setError(t("inbox.notInbox"));
+        return;
+      }
+      const extracted = extractInboxChunk(contentRef.current, {
+        selection: ctx.selection || null,
+        cursorOffset: ctx.cursorOffset,
+      });
+      if (!extracted?.chunk.trim()) {
+        setError(t("inbox.nothingToFile"));
+        return;
+      }
+
+      let destPath: string | null = null;
+      if (target === "daily") {
+        destPath = dailyNotePath(dayKey(new Date()));
+        const exists = notesRef.current.some((n) => n.path === destPath);
+        if (!exists) {
+          try {
+            await localVault.createNote(destPath);
+          } catch (err) {
+            const msg = err instanceof Error ? err.message : String(err);
+            if (!/already exists/i.test(msg)) throw err;
+          }
+        }
+      } else if (target === "folder") {
+        const folder =
+          (await prompt(t("inbox.fileFolderPrompt"), ""))?.trim() ?? "";
+        if (!folder) return;
+        const cleaned = folder.replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
+        const stem =
+          (await prompt(t("inbox.fileNoteNamePrompt"), "Filed"))?.trim() ||
+          "Filed";
+        const name = stem.toLowerCase().endsWith(".md") ? stem : `${stem}.md`;
+        destPath = cleaned ? `${cleaned}/${name}` : name;
+        try {
+          await localVault.createNote(destPath);
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          if (!/already exists/i.test(msg)) throw err;
+        }
+      } else {
+        const pick =
+          (await prompt(
+            t("inbox.fileNotePathPrompt"),
+            notesRef.current[0]?.path ?? "",
+          ))?.trim() ?? "";
+        if (!pick) return;
+        destPath = pick.replace(/\\/g, "/");
+        if (!notesRef.current.some((n) => n.path === destPath)) {
+          setError(t("inbox.noteMissing", { path: destPath }));
+          return;
+        }
+      }
+
+      const backlinkOn = settings.inboxFileBacklink !== false;
+      const wiki = backlinkOn
+        ? `[[${inboxWikiStem(currentInbox)}]]`
+        : null;
+      const destBody = await localVault.readNote(destPath);
+      await localVault.writeNote(
+        destPath,
+        appendFiledBlock(destBody, extracted.chunk, wiki),
+      );
+      await localVault.writeNote(currentInbox, extracted.nextContent);
+      contentRef.current = extracted.nextContent;
+      setContent(extracted.nextContent);
+      setDirty(false);
+      await refreshNotes(destPath);
+      await refreshUpcoming();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  };
+
   const openOrCreateWeeklyNote = async (weekKey?: string) => {
     const path = weekKey
       ? weeklyNotePath(weekKey)
@@ -1117,17 +1227,26 @@ export function Workspace({
     setInboxOpen(false);
     try {
       await persist();
-      let result;
+      const source = fromTray ? "tray" : "hotkey";
+      let result: QuickCaptureResult;
       try {
-        result = await quickCapture();
+        result = await quickCapture(undefined, source);
       } catch (err) {
         const msg = errMessage(err);
         if (!msg.includes(t("vault.clipboardEmpty"))) throw err;
         const snippet = await prompt(t("vault.quickCapture"), "");
         if (!snippet?.trim()) return;
-        result = await quickCapture(snippet.trim());
+        result = await quickCapture(snippet.trim(), "prompt");
       }
-      setExpandedFolders((prev) => new Set(prev).add("Capture"));
+      const parent = result.path.includes("/")
+        ? result.path.replace(/\/[^/]+$/, "")
+        : "";
+      setExpandedFolders((prev) => {
+        const next = new Set(prev);
+        if (parent) next.add(parent);
+        else if (!result.appended) next.add("Capture");
+        return next;
+      });
       setMainMode("note");
       await refreshNotes(result.path);
       await openNote(result.path);
@@ -1560,12 +1679,18 @@ export function Workspace({
               icon={MoreHorizontal}
               title={t("insight.moreViews")}
               active={
+                mainMode === "brief" ||
                 mainMode === "insight" ||
                 mainMode === "sync" ||
                 mainMode === "settings"
               }
               align="right"
               items={[
+                {
+                  id: "brief",
+                  label: t("brief.menu"),
+                  onSelect: () => setMainMode("brief"),
+                },
                 {
                   id: "insight",
                   label: t("insight.title"),
@@ -2036,7 +2161,63 @@ export function Workspace({
         </div>
       </aside>
 
-      {mainMode === "insight" ? (
+      {mainMode === "brief" ? (
+        <MorningBrief
+          dayKey={dayKey(new Date())}
+          tasks={allTasks}
+          events={allEvents}
+          pinnedNotes={pinnedNotes}
+          noteExists={(path) => notes.some((n) => n.path === path)}
+          onOpenTask={(notePath, lineIndex) => {
+            void (async () => {
+              await persist();
+              await openNote(notePath, { line: lineIndex });
+              setMainMode("note");
+            })();
+          }}
+          onOpenNote={(path) => {
+            void (async () => {
+              await persist();
+              await openNote(path);
+              setMainMode("note");
+            })();
+          }}
+          onOpenOrCreateDaily={(key) => {
+            void openOrCreateDailyNote(key);
+          }}
+          onDismissToday={() => {
+            const today = dayKey(new Date());
+            void setBriefPrefs({ showOnOpen: true, dismissedDay: today })
+              .then(() => setMainMode("note"))
+              .catch((err) =>
+                setError(err instanceof Error ? err.message : String(err)),
+              );
+          }}
+          onOpenNotes={() => setMainMode("note")}
+          onInsertIntoDaily={async (markdown) => {
+            const key = dayKey(new Date());
+            const path = dailyNotePath(key);
+            await persist();
+            const exists = notesRef.current.some((n) => n.path === path);
+            if (!exists) {
+              try {
+                await localVault.createNote(path);
+              } catch (err) {
+                const msg = err instanceof Error ? err.message : String(err);
+                if (!/already exists/i.test(msg)) throw err;
+              }
+            }
+            const body = await localVault.readNote(path);
+            const next = body.endsWith("\n")
+              ? `${body}\n${markdown.trim()}\n`
+              : `${body}\n\n${markdown.trim()}\n`;
+            await localVault.writeNote(path, next);
+            await refreshNotes(path);
+            await openNote(path);
+            setMainMode("note");
+          }}
+        />
+      ) : mainMode === "insight" ? (
         <InsightView
           index={index}
           notes={notes}
@@ -2254,6 +2435,13 @@ export function Workspace({
           onTogglePin={() => void togglePinnedNote(activeNote.path)}
           noteTemplates={noteTemplates}
           corpus={corpus}
+          isInboxNote={
+            activeNote.path.replace(/\\/g, "/") ===
+            inboxPath.replace(/\\/g, "/")
+          }
+          onFileInbox={(target, ctx) => {
+            void fileInboxChunk(target, ctx);
+          }}
         />
       ) : (
         <div className="editor-pane">
@@ -2392,7 +2580,7 @@ export function Workspace({
             },
             quickCapture: async (text) => {
               await persist();
-              const result = await quickCapture(text);
+              const result = await quickCapture(text, "needle");
               await refreshNotes(result.path);
               await openNote(result.path);
               setMainMode("note");

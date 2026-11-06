@@ -113,6 +113,14 @@ pub fn set_github_releases_repo(repo: Option<String>) -> Result<(), String> {
 }
 
 #[tauri::command]
+pub fn set_brief_prefs(
+    show_on_open: bool,
+    dismissed_day: Option<String>,
+) -> Result<(), String> {
+    github::set_brief_prefs(show_on_open, dismissed_day)
+}
+
+#[tauri::command]
 pub fn set_backup_prefs(
     enabled: bool,
     folder: Option<String>,

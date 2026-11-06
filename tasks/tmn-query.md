@@ -1,6 +1,7 @@
 # Embed live query blocks (tmn-query)
 
 **Status:** planned  
+**Priority:** P3  
 **Size:** L  
 **Category:** Rich content  
 **Bundle:** Living queries  

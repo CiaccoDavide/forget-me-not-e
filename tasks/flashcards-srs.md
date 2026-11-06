@@ -1,6 +1,7 @@
 # Flashcards from notes
 
 **Status:** planned  
+**Priority:** P3  
 **Size:** M–L  
 **Category:** Rich content  
 **Bundle:** —  

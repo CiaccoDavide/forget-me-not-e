@@ -1,6 +1,7 @@
 # Transclusion
 
 **Status:** planned  
+**Priority:** P2  
 **Size:** M  
 **Category:** Rich content  
 **Bundle:** Knowledge graph  

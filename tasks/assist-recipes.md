@@ -1,6 +1,7 @@
 # Offline second-brain recipes
 
 **Status:** planned  
+**Priority:** P1  
 **Size:** S–M  
 **Category:** Assist & Needle  
 **Bundle:** Assist recipes  

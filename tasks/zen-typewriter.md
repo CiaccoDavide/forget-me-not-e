@@ -1,6 +1,7 @@
 # Zen / typewriter
 
 **Status:** planned  
+**Priority:** P1  
 **Size:** S  
 **Category:** Platform feel  
 **Bundle:** —  

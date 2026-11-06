@@ -1,6 +1,7 @@
 # Space-switcher
 
 **Status:** planned  
+**Priority:** P2  
 **Size:** M  
 **Category:** Platform feel  
 **Bundle:** —  

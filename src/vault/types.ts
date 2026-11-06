@@ -92,6 +92,16 @@ export type VaultSettings = {
   mediaUrlBase?: string | null;
   /** Vault-relative media path → public URL. */
   mediaRemoteUrls?: Record<string, string> | null;
+  /** Inbox note path (default Inbox.md). */
+  inboxPath?: string | null;
+  /** When true, quick capture appends to inbox instead of Capture/ dated files. */
+  captureToInbox?: boolean | null;
+  /** When filing from Inbox, append [[Inbox]] (or stem) backlink (default true). */
+  inboxFileBacklink?: boolean | null;
+  /** Stamp source/capturedAt on captures (default true). */
+  captureStampSource?: boolean | null;
+  /** Include frontmost app name when stamping (default false). */
+  captureStampFrontApp?: boolean | null;
 };
 
 export type AssistThreadMessage = {

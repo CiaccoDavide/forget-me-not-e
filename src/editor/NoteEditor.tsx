@@ -143,6 +143,12 @@ type Props = {
   noteTemplates?: { id: string; name: string; body: string }[];
   /** Live vault search corpus for Assist vault context. */
   corpus?: SearchCorpus | null;
+  /** When true, Note menu exposes File to… for Inbox filing. */
+  isInboxNote?: boolean;
+  onFileInbox?: (
+    target: "daily" | "folder" | "note",
+    ctx: { selection: string; cursorOffset: number },
+  ) => void;
 };
 
 export function NoteEditor({
@@ -181,6 +187,8 @@ export function NoteEditor({
   onTogglePin,
   noteTemplates = [],
   corpus = null,
+  isInboxNote = false,
+  onFileInbox,
 }: Props) {
   const { t } = useTranslation();
   const mode = viewMode;
@@ -1483,6 +1491,28 @@ export function NoteEditor({
               { id: "rename", label: t("common.rename"), onSelect: onRename },
               { id: "duplicate", label: t("common.duplicate"), onSelect: onDuplicate },
               { id: "reveal", label: revealLabel, onSelect: onReveal },
+              ...(isInboxNote && onFileInbox
+                ? (
+                    [
+                      ["file-daily", "inbox.fileToDaily", "daily"],
+                      ["file-folder", "inbox.fileToFolder", "folder"],
+                      ["file-note", "inbox.fileToNote", "note"],
+                    ] as const
+                  ).map(([id, labelKey, target]) => ({
+                    id,
+                    label: t(labelKey),
+                    onSelect: () => {
+                      const view = viewRef.current;
+                      const main = view?.state.selection.main;
+                      const selection =
+                        view && main && !main.empty
+                          ? view.state.sliceDoc(main.from, main.to)
+                          : "";
+                      const cursorOffset = main?.head ?? 0;
+                      onFileInbox(target, { selection, cursorOffset });
+                    },
+                  }))
+                : []),
               ...(onTogglePin
                 ? [
                     {

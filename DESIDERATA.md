@@ -186,7 +186,7 @@ Still local; remotes only if the user uploads exported bytes.
 
 Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local-first; none replace signing / non-git sync / offline queue / clipper leftovers above.
 
-**Implementation plans:** one markdown plan per item lives in [`tasks/`](./tasks/) (see [`tasks/README.md`](./tasks/README.md) for the index and suggested ship order).
+**Implementation plans:** one markdown plan per item lives in [`tasks/`](./tasks/) (see [`tasks/README.md`](./tasks/README.md) for categories, **P1–P4 priorities**, and suggested waves).
 
 **How to promote:** pick a category or a **bundle** below → open the matching `tasks/*.md` plan → leave unchecked here until shipped (then `[x]` + CHANGELOG). Size: **S** ≤1 day, **M** few days, **L** multi-week / platform surface.
 
@@ -204,25 +204,9 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
 
 ### Capture & daily rhythm
 
-- [ ] **Morning brief** — **M**  
-  **Job:** Open the app and see “what matters today” without hunting Inbox / Calendar / Upcoming.  
-  **Surface:** Dedicated main-mode pane (or first-run-of-day modal) fed by the existing vault index — not a cloud digest.  
-  **Include:** overdue open tasks; today’s `@event`s; pinned notes; link to yesterday’s + today’s daily notes (create if missing); optional “Suggest 3 priorities” Assist call that **only** proposes markdown the user can Insert (no silent writes).  
-  **Prefs:** quiet hours respected for Assist; dismiss-for-today; optional LaunchAgent “open brief” is out of scope.  
-  **Done when:** cold open → brief in ≤1s on a mid-size vault index; every row deep-links to note/line; works offline.
-
-- [ ] **Inbox note** — **M**  
-  **Job:** Frictionless dump target; filing is a separate deliberate step.  
-  **Vault:** default `Inbox.md` at vault root (path override in vault settings); Quick Capture / tray / ⌘⇧N append here when “capture to Inbox” is on (else keep `Capture/…` dated files).  
-  **File to…:** select one or more checklist / heading blocks → move to folder, Daily/today, or chosen note (append + optional `[[Inbox]]` backlink); leave a stub or delete from Inbox.  
-  **Non-goals:** Gmail-style labels; multi-inbox.  
-  **Done when:** capture never asks for a title; filing never loses body text; path is plain markdown.
-
-- [ ] **Context capture** — **S–M**  
-  **Job:** Later recall *how* a scrap arrived.  
-  **Shape:** on tray / global hotkey capture, write YAML frontmatter when creating/appending: `source: tray|hotkey|clipboard`, `capturedAt: ISO`, optional `frontApp` / window title **only** if OS APIs allow without extra entitlements spam (degrade gracefully).  
-  **Privacy:** Settings toggle default off for window title; never upload context off-device.  
-  **Done when:** captures remain readable plain `.md`; toggle clearly documented.
+- [x] **Morning brief** — **M** — `mainMode: brief`; overdue / today’s events / pins / dailies; Assist “3 priorities” Insert-only; dismiss-for-today + show-on-open prefs ([tasks/morning-brief.md](./tasks/morning-brief.md))
+- [x] **Inbox note** — **M** — `Inbox.md` + Capture to Inbox toggle; File to daily/folder/note ([tasks/inbox-note.md](./tasks/inbox-note.md))
+- [x] **Context capture** — **S–M** — source/capturedAt stamps; optional frontmost app (macOS); Inbox per-block headings ([tasks/context-capture.md](./tasks/context-capture.md))
 
 - [ ] **Voice → structured** — **M**  
   **Job:** Dictation yields actionable markdown, not only a paragraph blob.  
@@ -409,4 +393,4 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
 
 ## Recommended next epic
 
-**Code signing / notarization** for real distribution. Alternates: non-git sync / WebDAV, offline sync queue, or the deferred web clipper. Or promote a brainstorm epic from **Brainstorm — next product layers** above.
+**Daily start shipped (1.8.0).** Next: remaining Category 1 Voice → structured, or **P1 leftovers** (Waiting/defer, Bidirectional create, Readable, Assist recipes, Vault doctor, Zen), or **signing/notarization**.

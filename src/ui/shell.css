@@ -3887,3 +3887,13 @@ html[data-density="compact"] .meta-bar {
   margin: 0.35rem 0 0;
   color: var(--text-dim);
 }
+
+.morning-brief {
+  overflow: auto;
+}
+
+.morning-brief-inner {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding-bottom: 2rem;
+}

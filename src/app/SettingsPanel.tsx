@@ -72,6 +72,7 @@ import {
   setEditorSpellcheck,
   setFocusSessionLog,
   setFocusSoundPrefs,
+  setBriefPrefs,
   setGithubReleasesRepo,
   setLaunchAgentReminders,
   setNotificationPrefs,
@@ -113,7 +114,8 @@ type SettingsSectionId =
   | "remoteMedia"
   | "backups"
   | "vaultHealth"
-  | "updates";
+  | "updates"
+  | "capture";
 
 type Props = {
   onClose: () => void;
@@ -247,6 +249,12 @@ export function SettingsPanel({
   const [healthReport, setHealthReport] = useState<VaultHealthReport | null>(
     null,
   );
+  const [inboxPathDraft, setInboxPathDraft] = useState("Inbox.md");
+  const [captureToInbox, setCaptureToInbox] = useState(false);
+  const [inboxFileBacklink, setInboxFileBacklink] = useState(true);
+  const [captureStampSource, setCaptureStampSource] = useState(true);
+  const [captureStampFrontApp, setCaptureStampFrontApp] = useState(false);
+  const [briefShowOnOpen, setBriefShowOnOpen] = useState(true);
   const [fontDraft, setFontDraft] = useState(String(fontSize));
   const [tabDraft, setTabDraft] = useState(String(tabWidth));
   const [debounceDraft, setDebounceDraft] = useState(String(saveDebounceMs));
@@ -340,8 +348,16 @@ export function SettingsPanel({
         setS3Prefix(s.mediaS3Prefix?.trim() ? s.mediaS3Prefix : "media/");
         setS3Region(s.mediaS3Region ?? "");
         setS3UrlBase(s.mediaUrlBase ?? "");
+        setInboxPathDraft(s.inboxPath?.trim() || "Inbox.md");
+        setCaptureToInbox(s.captureToInbox === true);
+        setInboxFileBacklink(s.inboxFileBacklink !== false);
+        setCaptureStampSource(s.captureStampSource !== false);
+        setCaptureStampFrontApp(s.captureStampFrontApp === true);
       })
       .catch(() => setAssistPersistConversations(true));
+    void getAppConfig()
+      .then((c) => setBriefShowOnOpen(c.briefShowOnOpen !== false))
+      .catch(() => setBriefShowOnOpen(true));
     void mediaRemoteStatus()
       .then(setS3Status)
       .catch(() => setS3Status(null));
@@ -655,6 +671,20 @@ export function SettingsPanel({
             "backup",
             "zip",
             "schedule",
+          ],
+        },
+        {
+          id: "capture" as const,
+          tab: "vault" as const,
+          title: t("settings.capture"),
+          terms: [
+            t("settings.capture"),
+            t("settings.captureHelp"),
+            t("settings.inboxPath"),
+            t("settings.captureToInbox"),
+            "inbox",
+            "tray",
+            "stamp",
           ],
         },
         {
@@ -2486,6 +2516,104 @@ export function SettingsPanel({
               {backupBusy ? t("settings.backupsBusy") : t("settings.backupsNow")}
             </button>
           </div>
+        </section>
+        )}
+
+        {show("capture") && (
+        <section className="sync-card" data-settings-section="capture">
+          {searching && (
+            <div className="settings-section-tab">
+              {sectionTabLabel("capture")}
+            </div>
+          )}
+          <div className="insight-chart-title">{t("settings.capture")}</div>
+          <p className="sync-help muted">{t("settings.captureHelp")}</p>
+          <label className="meta-field" style={{ display: "block", marginTop: "0.55rem" }}>
+            <span className="meta-label">{t("settings.inboxPath")}</span>
+            <input
+              className="field mono"
+              value={inboxPathDraft}
+              onChange={(e) => setInboxPathDraft(e.target.value)}
+              placeholder="Inbox.md"
+              spellCheck={false}
+            />
+          </label>
+          <label className="sync-check" style={{ marginTop: "0.55rem" }}>
+            <input
+              type="checkbox"
+              checked={captureToInbox}
+              onChange={(e) => setCaptureToInbox(e.target.checked)}
+            />
+            {t("settings.captureToInbox")}
+          </label>
+          <p className="sync-help muted">{t("settings.captureToInboxHelp")}</p>
+          <label className="sync-check" style={{ marginTop: "0.45rem" }}>
+            <input
+              type="checkbox"
+              checked={inboxFileBacklink}
+              onChange={(e) => setInboxFileBacklink(e.target.checked)}
+            />
+            {t("settings.inboxFileBacklink")}
+          </label>
+          <label className="sync-check" style={{ marginTop: "0.45rem" }}>
+            <input
+              type="checkbox"
+              checked={captureStampSource}
+              onChange={(e) => setCaptureStampSource(e.target.checked)}
+            />
+            {t("settings.captureStampSource")}
+          </label>
+          <label className="sync-check" style={{ marginTop: "0.45rem" }}>
+            <input
+              type="checkbox"
+              checked={captureStampFrontApp}
+              disabled={!captureStampSource}
+              onChange={(e) => setCaptureStampFrontApp(e.target.checked)}
+            />
+            {t("settings.captureStampFrontApp")}
+          </label>
+          <p className="sync-help muted">{t("settings.captureStampHelp")}</p>
+          <label className="sync-check" style={{ marginTop: "0.65rem" }}>
+            <input
+              type="checkbox"
+              checked={briefShowOnOpen}
+              onChange={(e) => setBriefShowOnOpen(e.target.checked)}
+            />
+            {t("settings.briefShowOnOpen")}
+          </label>
+          <p className="sync-help muted">{t("settings.briefShowOnOpenHelp")}</p>
+          <button
+            type="button"
+            className="btn"
+            style={{ marginTop: "0.55rem" }}
+            onClick={() => {
+              void (async () => {
+                try {
+                  const s = await readSettings();
+                  await writeSettings({
+                    ...s,
+                    inboxPath: inboxPathDraft.trim() || "Inbox.md",
+                    captureToInbox,
+                    inboxFileBacklink,
+                    captureStampSource,
+                    captureStampFrontApp,
+                  });
+                  const cfg = await getAppConfig();
+                  await setBriefPrefs({
+                    showOnOpen: briefShowOnOpen,
+                    dismissedDay: briefShowOnOpen
+                      ? null
+                      : (cfg.briefDismissedDay ?? null),
+                  });
+                  setOkMsg(t("settings.captureSaved"));
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : String(err));
+                }
+              })();
+            }}
+          >
+            {t("common.save")}
+          </button>
         </section>
         )}
 

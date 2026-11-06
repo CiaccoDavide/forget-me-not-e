@@ -1,6 +1,7 @@
 # Focus ↔ task
 
 **Status:** planned  
+**Priority:** P2  
 **Size:** S–M  
 **Category:** Tasks & calendar depth  
 **Bundle:** Calendar depth  

@@ -1,0 +1,109 @@
+import { dailyNotePath } from "../calendar/dailyNote";
+import type { EventItem } from "../events/types";
+import { dueUrgency } from "../tasks/parse";
+import type { TaskItem } from "../tasks/types";
+
+export type BriefTaskRow = {
+  text: string;
+  notePath: string;
+  lineIndex: number;
+  dueIso?: string | null;
+};
+
+export type BriefEventRow = {
+  title: string;
+  startIso: string;
+  notePath: string;
+  lineIndex: number;
+};
+
+export type MorningBriefModel = {
+  dayKey: string;
+  overdue: BriefTaskRow[];
+  todayEvents: BriefEventRow[];
+  pins: string[];
+  todayDaily: string;
+  yesterdayDaily: string;
+};
+
+function shiftDayKey(key: string, deltaDays: number): string {
+  const [y, m, d] = key.split("-").map(Number);
+  const dt = new Date(y!, (m ?? 1) - 1, d ?? 1);
+  dt.setDate(dt.getDate() + deltaDays);
+  const yy = dt.getFullYear();
+  const mm = String(dt.getMonth() + 1).padStart(2, "0");
+  const dd = String(dt.getDate()).padStart(2, "0");
+  return `${yy}-${mm}-${dd}`;
+}
+
+export function buildMorningBrief(opts: {
+  dayKey: string;
+  tasks: TaskItem[];
+  events: EventItem[];
+  pinnedNotes: string[];
+}): MorningBriefModel {
+  const { dayKey, tasks, events, pinnedNotes } = opts;
+  const overdue: BriefTaskRow[] = [];
+  for (const task of tasks) {
+    if (task.checked) continue;
+    if (!task.notePath) continue;
+    if (dueUrgency(task.due, undefined, task.dueIso) !== "overdue") continue;
+    overdue.push({
+      text: task.label || task.text || "Task",
+      notePath: task.notePath,
+      lineIndex: task.lineIndex,
+      dueIso: task.dueIso,
+    });
+  }
+  overdue.sort((a, b) => (a.dueIso ?? "").localeCompare(b.dueIso ?? ""));
+
+  const todayEvents: BriefEventRow[] = [];
+  for (const ev of events) {
+    if (!ev.notePath) continue;
+    if (!ev.startIso.startsWith(dayKey)) continue;
+    todayEvents.push({
+      title: ev.title?.trim() || ev.raw,
+      startIso: ev.startIso,
+      notePath: ev.notePath,
+      lineIndex: ev.lineIndex,
+    });
+  }
+  todayEvents.sort((a, b) => a.startIso.localeCompare(b.startIso));
+
+  return {
+    dayKey,
+    overdue,
+    todayEvents,
+    pins: pinnedNotes.filter((p) => p.trim()),
+    todayDaily: dailyNotePath(dayKey),
+    yesterdayDaily: dailyNotePath(shiftDayKey(dayKey, -1)),
+  };
+}
+
+export function briefPrioritiesPrompt(model: MorningBriefModel): string {
+  const lines: string[] = [
+    "Suggest exactly 3 short priority bullets for today as markdown checklist items.",
+    "Use only the context below. Do not invent unrelated work. Reply with markdown only.",
+    "",
+    `Day: ${model.dayKey}`,
+    "",
+    "Overdue:",
+  ];
+  if (model.overdue.length === 0) lines.push("- (none)");
+  else {
+    for (const t of model.overdue.slice(0, 12)) {
+      lines.push(`- ${t.text}${t.dueIso ? ` (${t.dueIso})` : ""}`);
+    }
+  }
+  lines.push("", "Today's events:");
+  if (model.todayEvents.length === 0) lines.push("- (none)");
+  else {
+    for (const e of model.todayEvents.slice(0, 12)) {
+      lines.push(`- ${e.startIso} ${e.title}`);
+    }
+  }
+  lines.push("", "Pinned notes:");
+  if (model.pins.length === 0) lines.push("- (none)");
+  else for (const p of model.pins.slice(0, 12)) lines.push(`- ${p}`);
+  return lines.join("\n");
+}

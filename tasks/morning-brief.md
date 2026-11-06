@@ -1,6 +1,7 @@
 # Morning brief
 
-**Status:** planned  
+**Status:** shipped (1.8.0)  
+**Priority:** P1  
 **Size:** M  
 **Category:** Capture & daily rhythm  
 **Bundle:** Daily start  

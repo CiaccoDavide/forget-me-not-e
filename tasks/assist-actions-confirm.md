@@ -1,6 +1,7 @@
 # Assist actions with confirm
 
 **Status:** planned  
+**Priority:** P3  
 **Size:** L  
 **Category:** Assist & Needle  
 **Bundle:** Assist recipes  

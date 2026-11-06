@@ -1,6 +1,7 @@
 # Diff-aware rewrite
 
 **Status:** planned  
+**Priority:** P2  
 **Size:** M  
 **Category:** Assist & Needle  
 **Bundle:** Assist recipes  

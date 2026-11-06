@@ -1,6 +1,7 @@
 # Breadcrumb + trail
 
 **Status:** planned  
+**Priority:** P2  
 **Size:** S  
 **Category:** Graph & navigation  
 **Bundle:** —  

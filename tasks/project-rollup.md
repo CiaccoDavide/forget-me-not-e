@@ -1,6 +1,7 @@
 # Project rollup
 
 **Status:** planned  
+**Priority:** P2  
 **Size:** M  
 **Category:** Tasks & calendar depth  
 **Bundle:** Living queries  

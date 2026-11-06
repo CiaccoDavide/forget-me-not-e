@@ -1,6 +1,7 @@
 # Voice → structured
 
 **Status:** planned  
+**Priority:** P2  
 **Size:** M  
 **Category:** Capture & daily rhythm  
 **Bundle:** —  

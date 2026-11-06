@@ -340,7 +340,19 @@
     "updatesCheck": "Controlla aggiornamenti",
     "updatesChecking": "Controllo…",
     "updatesAvailable": "Aggiornamento disponibile: {{version}}",
-    "updatesCurrent": "Sei sull’ultima release"
+    "updatesCurrent": "Sei sull’ultima release",
+    "capture": "Cattura e Inbox",
+    "captureHelp": "Invia la cattura rapida (tray / ⌘⇧N) a file Capture/ datati o a un unico Inbox. I timbri restano sul dispositivo.",
+    "inboxPath": "Percorso Inbox",
+    "captureToInbox": "Cattura in Inbox",
+    "captureToInboxHelp": "Se disattivo (default), tray/hotkey creano ancora file datati in Capture/.",
+    "inboxFileBacklink": "Aggiungi backlink [[Inbox]] quando archivi",
+    "captureStampSource": "Timbra fonte e ora sulle catture",
+    "captureStampFrontApp": "Includi app in primo piano (privacy)",
+    "captureStampHelp": "I Capture datati usano YAML. In Inbox il timbro va nell’intestazione ##. L’app in primo piano è best-effort su macOS e resta disattiva di default.",
+    "captureSaved": "Impostazioni cattura salvate",
+    "briefShowOnOpen": "Mostra il brief del mattino all’apertura del vault",
+    "briefShowOnOpenHelp": "Nascondi per oggi dal brief; torna il giorno successivo."
   },
   "vault": {
     "openFolder": "Apri cartella vault",
@@ -751,5 +763,36 @@
     "title": "Novità in {{version}}",
     "help": "Punti salienti dall’ultimo avvio. Chiudi per nascondere fino al prossimo upgrade.",
     "gotIt": "Ok"
+  },
+  "inbox": {
+    "fileToDaily": "Archivia nel daily di oggi…",
+    "fileToFolder": "Archivia in cartella…",
+    "fileToNote": "Archivia in nota…",
+    "fileFolderPrompt": "Percorso cartella (relativo al vault)",
+    "fileNoteNamePrompt": "Nome nuova nota",
+    "fileNotePathPrompt": "Percorso nota esistente",
+    "notInbox": "Apri la nota Inbox per archiviare.",
+    "nothingToFile": "Seleziona testo, metti il cursore in una sezione ##, o aggiungi corpo sotto il titolo.",
+    "noteMissing": "Nota non trovata: {{path}}"
+  },
+  "brief": {
+    "menu": "Brief del mattino",
+    "title": "Brief del mattino — {{day}}",
+    "help": "Scadenze, eventi di oggi, pin e daily. Le priorità Assist non scrivono senza Inserisci.",
+    "openNotes": "Apri note",
+    "dismissToday": "Nascondi oggi",
+    "overdue": "In ritardo",
+    "todayEvents": "Eventi di oggi",
+    "pins": "Fissate",
+    "dailies": "Note daily",
+    "yesterday": "Ieri",
+    "today": "Oggi",
+    "create": "crea",
+    "empty": "Niente qui",
+    "priorities": "Priorità",
+    "suggestPriorities": "Suggerisci 3 priorità",
+    "prioritiesBusy": "Elaborazione…",
+    "insertDaily": "Inserisci nel daily di oggi",
+    "assistEmpty": "Assist ha restituito una risposta vuota"
   }
 }

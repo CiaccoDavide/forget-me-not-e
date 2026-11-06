@@ -228,6 +228,16 @@ pub struct VaultSettings {
     pub media_url_base: Option<String>,
     /// Map of vault-relative media path → public URL after upload.
     pub media_remote_urls: Option<std::collections::HashMap<String, String>>,
+    /// Inbox note path (default Inbox.md).
+    pub inbox_path: Option<String>,
+    /// When true, quick capture appends to inbox instead of Capture/ dated files.
+    pub capture_to_inbox: Option<bool>,
+    /// When filing from Inbox, append wiki backlink (default true).
+    pub inbox_file_backlink: Option<bool>,
+    /// Stamp source/capturedAt on captures (default true).
+    pub capture_stamp_source: Option<bool>,
+    /// Include frontmost app name when stamping (default false).
+    pub capture_stamp_front_app: Option<bool>,
 }
 
 pub fn resolve_template_body(settings: &VaultSettings, template_key: Option<&str>) -> String {

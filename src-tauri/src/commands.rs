@@ -209,22 +209,17 @@ pub fn restore_note_history(
 #[serde(rename_all = "camelCase")]
 pub struct QuickCaptureResult {
     pub path: String,
+    pub appended: bool,
 }
 
-#[tauri::command]
-pub fn quick_capture(
-    snippet: Option<String>,
-    state: State<'_, AppState>,
-) -> Result<QuickCaptureResult, VaultError> {
-    let vault = require_vault(&state)?;
-
-    let text = match snippet {
+fn capture_text(snippet: Option<String>) -> Result<String, VaultError> {
+    match snippet {
         Some(s) => {
             let t = s.trim().to_string();
             if t.is_empty() {
                 return Err(VaultError::Message("Clipboard is empty".into()));
             }
-            t
+            Ok(t)
         }
         None => {
             let mut clipboard = arboard::Clipboard::new().map_err(|e| {
@@ -238,13 +233,160 @@ pub fn quick_capture(
             if t.is_empty() {
                 return Err(VaultError::Message("Clipboard is empty".into()));
             }
-            t
+            Ok(t)
         }
-    };
+    }
+}
 
+fn normalize_inbox_path(raw: Option<&str>) -> String {
+    let cleaned = raw
+        .unwrap_or("Inbox.md")
+        .trim()
+        .trim_start_matches('/')
+        .replace('\\', "/");
+    if cleaned.is_empty() {
+        return "Inbox.md".into();
+    }
+    if cleaned.to_ascii_lowercase().ends_with(".md") {
+        cleaned
+    } else {
+        format!("{cleaned}.md")
+    }
+}
+
+/// Best-effort frontmost app name (macOS). Other platforms omit.
+fn frontmost_app_name() -> Option<String> {
+    #[cfg(target_os = "macos")]
+    {
+        let output = std::process::Command::new("osascript")
+            .args([
+                "-e",
+                "tell application \"System Events\" to get name of first application process whose frontmost is true",
+            ])
+            .output()
+            .ok()?;
+        if !output.status.success() {
+            return None;
+        }
+        let name = String::from_utf8_lossy(&output.stdout).trim().to_string();
+        if name.is_empty() {
+            None
+        } else {
+            Some(name)
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        None
+    }
+}
+
+fn capture_heading(
+    title_time: &str,
+    source: &str,
+    stamp_source: bool,
+    front_app: Option<&str>,
+) -> String {
+    if !stamp_source {
+        return format!("## {title_time}");
+    }
+    let mut heading = format!("## {title_time} · {source}");
+    if let Some(app) = front_app.map(str::trim).filter(|s| !s.is_empty()) {
+        heading.push_str(" · ");
+        heading.push_str(app);
+    }
+    heading
+}
+
+fn capture_frontmatter(
+    source: &str,
+    captured_at: &str,
+    front_app: Option<&str>,
+) -> String {
+    let mut lines = vec![
+        "---".into(),
+        format!("source: {source}"),
+        format!("capturedAt: {captured_at}"),
+    ];
+    if let Some(app) = front_app.map(str::trim).filter(|s| !s.is_empty()) {
+        lines.push(format!("frontApp: {app}"));
+    }
+    lines.push("---".into());
+    lines.push(String::new());
+    lines.join("\n")
+}
+
+#[tauri::command]
+pub fn quick_capture(
+    snippet: Option<String>,
+    source: Option<String>,
+    state: State<'_, AppState>,
+) -> Result<QuickCaptureResult, VaultError> {
+    let vault = require_vault(&state)?;
+    let text = capture_text(snippet)?;
+    let settings = vault::read_settings(&vault).unwrap_or_default();
     let now = chrono::Local::now();
     let stamp = now.format("%Y-%m-%d-%H%M%S").to_string();
     let title_time = now.format("%Y-%m-%d %H:%M").to_string();
+    let captured_at = now.to_rfc3339();
+    let source_label = source
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("clipboard");
+    let stamp_source = settings.capture_stamp_source.unwrap_or(true);
+    let stamp_front = settings.capture_stamp_front_app.unwrap_or(false);
+    let front_app = if stamp_source && stamp_front {
+        frontmost_app_name()
+    } else {
+        None
+    };
+
+    if settings.capture_to_inbox.unwrap_or(false) {
+        let rel = normalize_inbox_path(settings.inbox_path.as_deref());
+        let heading = capture_heading(
+            &title_time,
+            source_label,
+            stamp_source,
+            front_app.as_deref(),
+        );
+        let block = format!("{heading}\n\n{text}\n");
+        if vault.join(&rel).exists() {
+            let existing = vault::read_note(&vault, &rel)?;
+            let next = if existing.trim().is_empty() {
+                let template = vault::resolve_template_body(&settings, None);
+                let headed = template.replace("{{title}}", "Inbox");
+                let base = if headed.trim_end().is_empty() {
+                    "# Inbox\n".to_string()
+                } else if headed.ends_with('\n') {
+                    headed
+                } else {
+                    format!("{headed}\n")
+                };
+                format!("{base}\n{block}")
+            } else if existing.ends_with('\n') {
+                format!("{existing}\n{block}")
+            } else {
+                format!("{existing}\n\n{block}")
+            };
+            vault::write_note(&vault, &rel, &next)?;
+        } else {
+            let template = vault::resolve_template_body(&settings, None);
+            let headed = template.replace("{{title}}", "Inbox");
+            let base = if headed.trim_end().is_empty() {
+                "# Inbox\n".to_string()
+            } else if headed.ends_with('\n') {
+                headed
+            } else {
+                format!("{headed}\n")
+            };
+            vault::write_note(&vault, &rel, &format!("{base}\n{block}"))?;
+        }
+        return Ok(QuickCaptureResult {
+            path: rel,
+            appended: true,
+        });
+    }
 
     let mut rel = format!("Capture/{stamp}.md");
     let mut n = 2u32;
@@ -258,19 +400,25 @@ pub fn quick_capture(
         }
     }
 
-    let settings = vault::read_settings(&vault).unwrap_or_default();
     let title = format!("Capture {title_time}");
     let template = vault::resolve_template_body(&settings, None);
     let headed = template.replace("{{title}}", &title);
-    let body = if headed.trim_end().is_empty() {
+    let mut body = if headed.trim_end().is_empty() {
         format!("# {title}\n\n{text}\n")
     } else if headed.ends_with('\n') {
         format!("{headed}{text}\n")
     } else {
         format!("{headed}\n\n{text}\n")
     };
+    if stamp_source {
+        let fm = capture_frontmatter(source_label, &captured_at, front_app.as_deref());
+        body = format!("{fm}{body}");
+    }
     vault::write_note(&vault, &rel, &body)?;
-    Ok(QuickCaptureResult { path: rel })
+    Ok(QuickCaptureResult {
+        path: rel,
+        appended: false,
+    })
 }
 
 #[tauri::command]

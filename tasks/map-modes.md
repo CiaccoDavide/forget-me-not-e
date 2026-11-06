@@ -1,6 +1,7 @@
 # Map modes
 
 **Status:** planned  
+**Priority:** P2  
 **Size:** S–M  
 **Category:** Graph & navigation  
 **Bundle:** Knowledge graph  

@@ -12,6 +12,16 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.8.0] — 2026-11-06
+
+### Added
+
+- **Inbox note** — optional Capture to Inbox (`Inbox.md`); File to daily / folder / note with backlink
+- **Morning brief** — vault-open pane for overdue tasks, today’s events, pins, and dailies; Assist “3 priorities” with explicit Insert
+- **Context capture** — source/time stamps on captures; optional macOS frontmost app; Inbox append headings
+
+---
+
 ## [1.7.0] — 2026-11-06
 
 ### Added

@@ -340,7 +340,19 @@
     "updatesCheck": "Check for updates",
     "updatesChecking": "Checking…",
     "updatesAvailable": "Update available: {{version}}",
-    "updatesCurrent": "You are on the latest release"
+    "updatesCurrent": "You are on the latest release",
+    "capture": "Capture & Inbox",
+    "captureHelp": "Route quick capture (tray / ⌘⇧N) to dated Capture files or a single Inbox note. Stamps stay on-device.",
+    "inboxPath": "Inbox path",
+    "captureToInbox": "Capture to Inbox",
+    "captureToInboxHelp": "When off (default), tray/hotkey still create dated files under Capture/.",
+    "inboxFileBacklink": "Add [[Inbox]] backlink when filing",
+    "captureStampSource": "Stamp source and time on captures",
+    "captureStampFrontApp": "Include frontmost app name (privacy-sensitive)",
+    "captureStampHelp": "Dated Capture notes get YAML frontmatter. Inbox appends put the stamp in each ## heading. Frontmost app is macOS best-effort and off by default.",
+    "captureSaved": "Capture settings saved",
+    "briefShowOnOpen": "Show Morning brief when opening a vault",
+    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day."
   },
   "vault": {
     "openFolder": "Vault-Ordner öffnen",
@@ -751,5 +763,36 @@
     "title": "What's new in {{version}}",
     "help": "Highlights since your last launch. Dismiss to hide until the next upgrade.",
     "gotIt": "Got it"
+  },
+  "inbox": {
+    "fileToDaily": "File to today’s daily…",
+    "fileToFolder": "File to folder…",
+    "fileToNote": "File to note…",
+    "fileFolderPrompt": "Folder path (vault-relative)",
+    "fileNoteNamePrompt": "New note name",
+    "fileNotePathPrompt": "Existing note path",
+    "notInbox": "Open the Inbox note to file from it.",
+    "nothingToFile": "Select text, place the caret in a ## section, or add body under the title.",
+    "noteMissing": "Note not found: {{path}}"
+  },
+  "brief": {
+    "menu": "Morning brief",
+    "title": "Morning brief — {{day}}",
+    "help": "Overdue tasks, today’s events, pins, and daily notes. Assist priorities never write without Insert.",
+    "openNotes": "Open notes",
+    "dismissToday": "Dismiss today",
+    "overdue": "Overdue",
+    "todayEvents": "Today’s events",
+    "pins": "Pinned",
+    "dailies": "Daily notes",
+    "yesterday": "Yesterday",
+    "today": "Today",
+    "create": "create",
+    "empty": "Nothing here",
+    "priorities": "Priorities",
+    "suggestPriorities": "Suggest 3 priorities",
+    "prioritiesBusy": "Thinking…",
+    "insertDaily": "Insert into today’s daily",
+    "assistEmpty": "Assist returned an empty reply"
   }
 }

@@ -1,6 +1,7 @@
 # Context capture
 
-**Status:** planned  
+**Status:** shipped (1.8.0)  
+**Priority:** P2  
 **Size:** S–M  
 **Category:** Capture & daily rhythm  
 **Bundle:** Daily start  

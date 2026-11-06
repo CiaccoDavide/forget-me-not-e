@@ -160,14 +160,24 @@ export async function mediaSrc(relativePath: string): Promise<string> {
   return convertFileSrc(absolute);
 }
 
-export type QuickCaptureResult = { path: string };
+export type QuickCaptureResult = { path: string; appended: boolean };
 
 export function quickCapture(
   snippet?: string,
+  source?: string,
 ): Promise<QuickCaptureResult> {
   return invoke<QuickCaptureResult>("quick_capture", {
     snippet: snippet ?? null,
+    source: source ?? null,
   });
+}
+
+export function defaultInboxPath(settings: {
+  inboxPath?: string | null;
+}): string {
+  const raw = settings.inboxPath?.trim().replace(/\\/g, "/") ?? "";
+  if (!raw) return "Inbox.md";
+  return raw.toLowerCase().endsWith(".md") ? raw : `${raw}.md`;
 }
 
 export function readAssistCurrent(): Promise<AssistThread | null> {

@@ -1,6 +1,7 @@
 # Vault doctor auto-fixes
 
 **Status:** planned  
+**Priority:** P1  
 **Size:** S–M  
 **Category:** Vault ops & trust  
 **Bundle:** —  

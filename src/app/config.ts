@@ -117,6 +117,8 @@ export type AppConfig = {
   lastSeenVersion: string | null;
   editorSpellcheck: boolean;
   githubReleasesRepo: string | null;
+  briefShowOnOpen: boolean;
+  briefDismissedDay: string | null;
 };
 
 export function normalizeUiDensity(
@@ -157,6 +159,8 @@ export async function getAppConfig(): Promise<AppConfig> {
     lastSeenVersion?: string | null;
     editorSpellcheck?: boolean;
     githubReleasesRepo?: string | null;
+    briefShowOnOpen?: boolean;
+    briefDismissedDay?: string | null;
     clientId: string | null;
     runInBackground: boolean;
     launchAgentReminders: boolean;
@@ -203,6 +207,10 @@ export async function getAppConfig(): Promise<AppConfig> {
     editorSpellcheck: raw.editorSpellcheck !== false,
     githubReleasesRepo: raw.githubReleasesRepo?.trim()
       ? raw.githubReleasesRepo.trim()
+      : null,
+    briefShowOnOpen: raw.briefShowOnOpen !== false,
+    briefDismissedDay: raw.briefDismissedDay?.trim()
+      ? raw.briefDismissedDay.trim()
       : null,
   };
 }
@@ -342,6 +350,16 @@ export async function setGithubReleasesRepo(
   repo: string | null,
 ): Promise<void> {
   await invoke("set_github_releases_repo", { repo });
+}
+
+export async function setBriefPrefs(opts: {
+  showOnOpen: boolean;
+  dismissedDay: string | null;
+}): Promise<void> {
+  await invoke("set_brief_prefs", {
+    showOnOpen: opts.showOnOpen,
+    dismissedDay: opts.dismissedDay,
+  });
 }
 
 export type GithubReleaseInfo = {

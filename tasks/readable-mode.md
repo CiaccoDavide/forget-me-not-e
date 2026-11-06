@@ -1,6 +1,7 @@
 # Readable mode
 
 **Status:** planned  
+**Priority:** P1  
 **Size:** S  
 **Category:** Rich content  
 **Bundle:** —  

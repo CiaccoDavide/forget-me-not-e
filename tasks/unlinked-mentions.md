@@ -1,6 +1,7 @@
 # Unlinked mentions
 
 **Status:** planned  
+**Priority:** P2  
 **Size:** M  
 **Category:** Graph & navigation  
 **Bundle:** Knowledge graph  

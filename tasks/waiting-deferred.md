@@ -1,6 +1,7 @@
 # Waiting-for / deferred
 
 **Status:** planned  
+**Priority:** P1  
 **Size:** M  
 **Category:** Tasks & calendar depth  
 **Bundle:** Calendar depth  

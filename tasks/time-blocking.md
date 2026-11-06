@@ -1,6 +1,7 @@
 # Time blocking
 
 **Status:** planned  
+**Priority:** P3  
 **Size:** M–L  
 **Category:** Tasks & calendar depth  
 **Bundle:** Calendar depth  

@@ -1,6 +1,7 @@
 # Plugin-lite hooks
 
 **Status:** planned  
+**Priority:** P4  
 **Size:** L  
 **Category:** Vault ops & trust  
 **Bundle:** —  

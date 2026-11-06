@@ -78,6 +78,10 @@ pub struct AppConfig {
     pub editor_spellcheck: Option<bool>,
     /// Optional `owner/repo` for GitHub Releases update checks.
     pub github_releases_repo: Option<String>,
+    /// Show Morning brief when opening a vault (default true).
+    pub brief_show_on_open: Option<bool>,
+    /// Local calendar day (`YYYY-MM-DD`) the brief was dismissed for.
+    pub brief_dismissed_day: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -226,6 +230,8 @@ pub struct AppConfigView {
     pub last_seen_version: Option<String>,
     pub editor_spellcheck: bool,
     pub github_releases_repo: Option<String>,
+    pub brief_show_on_open: bool,
+    pub brief_dismissed_day: Option<String>,
 }
 
 pub fn normalize_theme(value: Option<&str>) -> String {
@@ -415,6 +421,13 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .map(|s| s.to_string()),
+        brief_show_on_open: config.brief_show_on_open.unwrap_or(true),
+        brief_dismissed_day: config
+            .brief_dismissed_day
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_string()),
     })
 }
 
@@ -532,6 +545,18 @@ pub fn set_editor_spellcheck(enabled: bool) -> Result<(), String> {
 pub fn set_github_releases_repo(repo: Option<String>) -> Result<(), String> {
     let mut config = load_config()?;
     config.github_releases_repo = repo
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
+    save_config(&config)
+}
+
+pub fn set_brief_prefs(
+    show_on_open: bool,
+    dismissed_day: Option<String>,
+) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.brief_show_on_open = Some(show_on_open);
+    config.brief_dismissed_day = dismissed_day
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty());
     save_config(&config)

@@ -1,6 +1,7 @@
 # Conflict timeline
 
 **Status:** planned  
+**Priority:** P3  
 **Size:** L  
 **Category:** Vault ops & trust  
 **Bundle:** —  

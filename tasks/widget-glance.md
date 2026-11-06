@@ -1,6 +1,7 @@
 # Widget / Lock Screen glance
 
 **Status:** planned  
+**Priority:** P4  
 **Size:** L  
 **Category:** Platform feel  
 **Bundle:** —  
