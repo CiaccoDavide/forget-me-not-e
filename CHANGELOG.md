@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.10.0] — 2026-11-06
+
+### Added
+
+- **Bidirectional wiki create** — Create & open missing `[[wiki]]` can append a reciprocal link under `## Links` on the new note (checkbox, default on)
+
+---
+
 ## [1.9.0] — 2026-11-06
 
 ### Added
