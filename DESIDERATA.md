@@ -245,11 +245,7 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
 
 - [x] **Waiting-for / deferred** — **M** — `@waiting(Name)` / `@defer(YYYY-MM-DD)` on checklists; Inbox chips; Upcoming for defer; waiting-only skipped for notifications ([tasks/waiting-deferred.md](./tasks/waiting-deferred.md))
 
-- [ ] **Project rollup** — **M**  
-  **Job:** See project health without opening every note.  
-  **Surface:** sidebar under a folder or tag chip — open-task count, overdue count, next `@due`; click opens Inbox scoped to that folder/tag. Optional one-line rollup in folder tree badges.  
-  **Data:** derive from vault index / tasks scan (no new DB).  
-  **Done when:** updates after save; cheap on virtualized tree.
+- [x] **Project rollup** — **M** (shipped **1.16.0**) — folder/tag open/overdue/next-due badges; badge click opens scoped Inbox ([tasks/project-rollup.md](./tasks/project-rollup.md))
 
 - [ ] **Focus ↔ task** — **S–M**  
   **Job:** Closing a Focus block can close the work item.  
@@ -386,4 +382,4 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
 
 ## Recommended next epic
 
-**Voice → structured shipped (1.15.0).** Next: remaining P2 (Project rollup, Focus ↔ task, Breadcrumb, Map modes, …) or **signing/notarization**.
+**Project rollup shipped (1.16.0).** Next: remaining P2 (Focus ↔ task, Breadcrumb, Map modes, …) or **signing/notarization**.

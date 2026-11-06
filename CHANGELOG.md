@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.16.0] — 2026-11-06
+
+### Added
+
+- **Project rollup** — folder and tag open-task badges (overdue tint + next due in tooltip); badge click opens Task Inbox scoped to that folder or tag
+
+---
+
 ## [1.15.0] — 2026-11-06
 
 ### Added

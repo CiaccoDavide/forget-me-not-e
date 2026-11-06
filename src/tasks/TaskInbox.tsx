@@ -9,9 +9,11 @@ type Props = {
   tasks: TaskItem[];
   onSelect: (task: TaskItem) => void;
   onClose: () => void;
+  /** Visible scope banner when Inbox was opened from a folder/tag rollup. */
+  scopeLabel?: string | null;
 };
 
-export function TaskInbox({ tasks, onSelect, onClose }: Props) {
+export function TaskInbox({ tasks, onSelect, onClose, scopeLabel }: Props) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [due, setDue] = useState<TaskDueFilter>("all");
@@ -89,6 +91,11 @@ export function TaskInbox({ tasks, onSelect, onClose }: Props) {
         aria-label={t("tasks.inbox")}
         tabIndex={-1}
       >
+        {scopeLabel ? (
+          <div className="task-inbox-scope muted" role="status">
+            {scopeLabel}
+          </div>
+        ) : null}
         <input
           ref={inputRef}
           className="field palette-input"

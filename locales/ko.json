@@ -590,7 +590,12 @@
     "waiting": "Waiting",
     "deferred": "Deferred",
     "waitingFor": "Waiting {{name}}",
-    "deferUntil": "Defer {{iso}}"
+    "deferUntil": "Defer {{iso}}",
+    "rollupOpen": "{{count}}개 미완료",
+    "rollupOverdue": "{{count}}개 기한 지남",
+    "rollupNextDue": "다음 {{iso}}",
+    "rollupScopeFolder": "폴더: {{path}}",
+    "rollupScopeTag": "태그: #{{tag}}"
   },
   "search": {
     "quickOpen": "빠른 열기",

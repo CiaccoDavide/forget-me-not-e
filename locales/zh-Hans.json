@@ -590,7 +590,12 @@
     "waiting": "Waiting",
     "deferred": "Deferred",
     "waitingFor": "Waiting {{name}}",
-    "deferUntil": "Defer {{iso}}"
+    "deferUntil": "Defer {{iso}}",
+    "rollupOpen": "{{count}} 未完成",
+    "rollupOverdue": "{{count}} 已逾期",
+    "rollupNextDue": "下一截止 {{iso}}",
+    "rollupScopeFolder": "文件夹：{{path}}",
+    "rollupScopeTag": "标签：#{{tag}}"
   },
   "search": {
     "quickOpen": "快速打开",

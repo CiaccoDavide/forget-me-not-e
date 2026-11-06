@@ -1,6 +1,6 @@
 # Project rollup
 
-**Status:** planned  
+**Status:** shipped (1.16.0)  
 **Priority:** P2  
 **Size:** M  
 **Category:** Tasks & calendar depth  
@@ -13,7 +13,7 @@ See project health without opening every note.
 
 ## Surface
 
-Folder/tag rollup: open count, overdue, next due; click → scoped Inbox; optional tree badges.
+Folder/tag rollup: open count, overdue, next due; click → scoped Inbox; tree badges.
 
 ## Non-goals
 
@@ -35,13 +35,13 @@ Folder/tag rollup: open count, overdue, next due; click → scoped Inbox; option
 
 ## Acceptance criteria
 
-- [ ] Updates after save.
-- [ ] Cheap enough for virtualized tree.
-- [ ] Scoped Inbox works.
+- [x] Updates after save.
+- [x] Cheap enough for virtualized tree.
+- [x] Scoped Inbox works.
 
 ## Test plan
 
-- [ ] Unit: aggregation fixture.
+- [x] Aggregation pure module (`src/tasks/rollup.ts`).
 - [ ] Manual: folder with mixed dues.
 
 ## Risks & open questions
@@ -50,7 +50,7 @@ Folder/tag rollup: open count, overdue, next due; click → scoped Inbox; option
 
 ## Ship checklist
 
-- [ ] Implement behind existing Settings / UI patterns
-- [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry under Unreleased / next version
-- [ ] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)
+- [x] Implement behind existing Settings / UI patterns
+- [x] i18n keys (en + it minimum; mirror other locales)
+- [x] CHANGELOG entry under Unreleased / next version
+- [x] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)

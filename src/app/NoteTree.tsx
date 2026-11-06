@@ -15,6 +15,7 @@ import {
   useState,
   type DragEvent,
 } from "react";
+import type { ProjectRollup } from "../tasks/rollup";
 import {
   flattenVisibleTree,
   type FlatTreeRow,
@@ -33,6 +34,9 @@ type Props = {
   noteMeta?: (
     path: string,
   ) => { category?: string | null; tags?: string[] } | undefined;
+  folderRollup?: (path: string) => ProjectRollup | undefined;
+  folderRollupTitle?: (rollup: ProjectRollup) => string;
+  onOpenFolderRollup?: (path: string) => void;
 };
 
 const NOTE_DRAG = "application/x-forgetmenote-path";
@@ -53,6 +57,9 @@ export function NoteTree({
   onOpenNote,
   onMoveNote,
   noteMeta,
+  folderRollup,
+  folderRollupTitle,
+  onOpenFolderRollup,
 }: Props) {
   const [dropTarget, setDropTarget] = useState<string | null>(null);
   const parentRef = useRef<HTMLDivElement | null>(null);
@@ -185,6 +192,27 @@ export function NoteTree({
             )}
           </span>
           <span className="tree-label">{row.name}</span>
+          {(() => {
+            const rollup = folderRollup?.(row.path);
+            if (!rollup || rollup.open <= 0) return null;
+            const title = folderRollupTitle?.(rollup) ?? String(rollup.open);
+            return (
+              <button
+                type="button"
+                className={`tree-rollup-badge${
+                  rollup.overdue > 0 ? " has-overdue" : ""
+                }`}
+                title={title}
+                aria-label={title}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenFolderRollup?.(row.path);
+                }}
+              >
+                {rollup.open}
+              </button>
+            );
+          })()}
         </div>
       );
     }

@@ -590,7 +590,12 @@
     "waiting": "In attesa",
     "deferred": "Rimandate",
     "waitingFor": "In attesa di {{name}}",
-    "deferUntil": "Rimanda {{iso}}"
+    "deferUntil": "Rimanda {{iso}}",
+    "rollupOpen": "{{count}} aperte",
+    "rollupOverdue": "{{count}} in ritardo",
+    "rollupNextDue": "Prossima {{iso}}",
+    "rollupScopeFolder": "Cartella: {{path}}",
+    "rollupScopeTag": "Tag: #{{tag}}"
   },
   "search": {
     "quickOpen": "Apertura rapida",

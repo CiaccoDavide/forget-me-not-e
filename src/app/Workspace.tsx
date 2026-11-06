@@ -116,6 +116,12 @@ import {
 } from "../tasks/notifications";
 import { openTasks } from "../tasks/filters";
 import { dueUrgency } from "../tasks/parse";
+import {
+  buildFolderRollups,
+  buildTagRollups,
+  noteUnderFolder,
+  type ProjectRollup,
+} from "../tasks/rollup";
 import { upcomingIncomplete } from "../tasks/scan";
 import { TaskInbox } from "../tasks/TaskInbox";
 import type { TaskItem } from "../tasks/types";
@@ -269,6 +275,11 @@ export function Workspace({
   const [quickOpenOpen, setQuickOpenOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [inboxOpen, setInboxOpen] = useState(false);
+  const [inboxScope, setInboxScope] = useState<
+    | null
+    | { kind: "folder"; path: string }
+    | { kind: "tag"; key: string; label: string }
+  >(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [assistOpenRequest, setAssistOpenRequest] = useState(0);
@@ -1144,6 +1155,83 @@ export function Workspace({
 
   const activeNote = notes.find((n) => n.path === activePath) ?? null;
 
+  const folderRollups = useMemo(
+    () => buildFolderRollups(allTasks),
+    [allTasks],
+  );
+  const tagRollups = useMemo(
+    () => buildTagRollups(allTasks, index.byPath),
+    [allTasks, index.byPath],
+  );
+
+  const formatRollupTitle = useCallback(
+    (rollup: ProjectRollup) => {
+      const parts = [t("tasks.rollupOpen", { count: rollup.open })];
+      if (rollup.overdue > 0) {
+        parts.push(t("tasks.rollupOverdue", { count: rollup.overdue }));
+      }
+      if (rollup.nextDueIso) {
+        parts.push(t("tasks.rollupNextDue", { iso: rollup.nextDueIso }));
+      }
+      return parts.join(" · ");
+    },
+    [t],
+  );
+
+  const closeInbox = useCallback(() => {
+    setInboxOpen(false);
+    setInboxScope(null);
+  }, []);
+
+  const openInboxGlobal = useCallback(() => {
+    setInboxScope(null);
+    setSearchOpen(false);
+    setQuickOpenOpen(false);
+    setShortcutsOpen(false);
+    setCommandOpen(false);
+    setInboxOpen(true);
+  }, []);
+
+  const openInboxScoped = useCallback(
+    (
+      scope:
+        | { kind: "folder"; path: string }
+        | { kind: "tag"; key: string; label: string },
+    ) => {
+      setInboxScope(scope);
+      setSearchOpen(false);
+      setQuickOpenOpen(false);
+      setShortcutsOpen(false);
+      setCommandOpen(false);
+      setInboxOpen(true);
+    },
+    [],
+  );
+
+  const inboxTasks = useMemo(() => {
+    if (!inboxScope) return allTasks;
+    if (inboxScope.kind === "folder") {
+      return allTasks.filter((task) =>
+        noteUnderFolder(task.notePath, inboxScope.path),
+      );
+    }
+    return allTasks.filter((task) => {
+      if (!task.notePath) return false;
+      return (
+        index.byPath.get(task.notePath)?.tagKeys.includes(inboxScope.key) ??
+        false
+      );
+    });
+  }, [allTasks, inboxScope, index.byPath]);
+
+  const inboxScopeLabel = useMemo(() => {
+    if (!inboxScope) return null;
+    if (inboxScope.kind === "folder") {
+      return t("tasks.rollupScopeFolder", { path: inboxScope.path });
+    }
+    return t("tasks.rollupScopeTag", { tag: inboxScope.label });
+  }, [inboxScope, t]);
+
   const handleNewNote = async () => {
     const name = await prompt(t("vault.newNoteName"), t("common.untitled"));
     if (!name) return;
@@ -1385,7 +1473,7 @@ export function Workspace({
     setQuickOpenOpen(false);
     setSearchOpen(false);
     setShortcutsOpen(false);
-    setInboxOpen(false);
+    closeInbox();
     try {
       await persist();
       const source = fromTray ? "tray" : "hotkey";
@@ -1464,6 +1552,7 @@ export function Workspace({
         setSearchOpen(false);
         setShortcutsOpen(false);
         setInboxOpen(false);
+        setInboxScope(null);
         setCommandOpen(false);
         handleDailyNoteRef.current();
         return;
@@ -1474,6 +1563,7 @@ export function Workspace({
         setSearchOpen(false);
         setShortcutsOpen(false);
         setInboxOpen(false);
+        setInboxScope(null);
         setCommandOpen(false);
         void openOrCreateWeeklyNote();
         return;
@@ -1500,6 +1590,7 @@ export function Workspace({
         setQuickOpenOpen(false);
         setShortcutsOpen(false);
         setInboxOpen(false);
+        setInboxScope(null);
         setCommandOpen(false);
         setSearchOpen((open) => !open);
         return;
@@ -1510,6 +1601,7 @@ export function Workspace({
         setShortcutsOpen(false);
         setSearchOpen(false);
         setCommandOpen(false);
+        setInboxScope(null);
         setInboxOpen((open) => !open);
         return;
       }
@@ -1532,6 +1624,7 @@ export function Workspace({
         setSearchOpen(false);
         setShortcutsOpen(false);
         setInboxOpen(false);
+        setInboxScope(null);
         setCommandPtt(false);
         setCommandOpen((open) => !open);
         return;
@@ -1593,6 +1686,7 @@ export function Workspace({
       setSearchOpen(false);
       setShortcutsOpen(false);
       setInboxOpen(false);
+      setInboxScope(null);
       setCommandPtt(true);
       setCommandOpen(true);
       window.setTimeout(() => {
@@ -1979,26 +2073,52 @@ export function Workspace({
                           {cat.label}
                         </button>
                       ))}
-                      {index.tags.map((tag) => (
-                        <button
-                          key={`t-${tag.key}`}
-                          type="button"
-                          className={`pill ${
-                            tagFilter && tagKey(tagFilter) === tag.key
-                              ? "active"
-                              : ""
-                          }`}
-                          onClick={() =>
-                            setTagFilter((cur) =>
-                              cur && tagKey(cur) === tag.key
-                                ? null
-                                : tag.label,
-                            )
-                          }
-                        >
-                          #{tag.label}
-                        </button>
-                      ))}
+                      {index.tags.map((tag) => {
+                        const rollup = tagRollups.get(tag.key);
+                        return (
+                          <span
+                            key={`t-${tag.key}`}
+                            className="filter-chip-with-rollup"
+                          >
+                            <button
+                              type="button"
+                              className={`pill ${
+                                tagFilter && tagKey(tagFilter) === tag.key
+                                  ? "active"
+                                  : ""
+                              }`}
+                              onClick={() =>
+                                setTagFilter((cur) =>
+                                  cur && tagKey(cur) === tag.key
+                                    ? null
+                                    : tag.label,
+                                )
+                              }
+                            >
+                              #{tag.label}
+                            </button>
+                            {rollup && rollup.open > 0 ? (
+                              <button
+                                type="button"
+                                className={`filter-chip-rollup${
+                                  rollup.overdue > 0 ? " has-overdue" : ""
+                                }`}
+                                title={formatRollupTitle(rollup)}
+                                aria-label={formatRollupTitle(rollup)}
+                                onClick={() =>
+                                  openInboxScoped({
+                                    kind: "tag",
+                                    key: tag.key,
+                                    label: tag.label,
+                                  })
+                                }
+                              >
+                                {rollup.open}
+                              </button>
+                            ) : null}
+                          </span>
+                        );
+                      })}
                     </div>
                     {(tagFilter || categoryFilter) && (
                       <div className="menu-popover-actions">
@@ -2265,6 +2385,11 @@ export function Workspace({
             }}
             onMoveNote={(from, folder) => void handleMoveNote(from, folder)}
             noteMeta={(path) => index.byPath.get(path)}
+            folderRollup={(path) => folderRollups.get(path)}
+            folderRollupTitle={formatRollupTitle}
+            onOpenFolderRollup={(path) =>
+              openInboxScoped({ kind: "folder", path })
+            }
           />
           {tree.length === 0 && (
             <div className="sidebar-empty">
@@ -2296,11 +2421,7 @@ export function Workspace({
               await openNote(task.notePath, { line: task.lineIndex });
             })();
           }}
-          onOpenInbox={() => {
-            setSearchOpen(false);
-            setQuickOpenOpen(false);
-            setInboxOpen(true);
-          }}
+          onOpenInbox={openInboxGlobal}
         />
 
         <div className="sidebar-footer">
@@ -2787,7 +2908,7 @@ export function Workspace({
               setMainMode("note");
             },
             openInbox: () => {
-              setInboxOpen(true);
+              openInboxGlobal();
               setMainMode("note");
             },
             openCalendar: () => setMainMode("calendar"),
@@ -3115,10 +3236,11 @@ export function Workspace({
 
       {inboxOpen && (
         <TaskInbox
-          tasks={allTasks}
-          onClose={() => setInboxOpen(false)}
+          tasks={inboxTasks}
+          scopeLabel={inboxScopeLabel}
+          onClose={closeInbox}
           onSelect={(task) => {
-            setInboxOpen(false);
+            closeInbox();
             void (async () => {
               if (!task.notePath) return;
               await persist();
