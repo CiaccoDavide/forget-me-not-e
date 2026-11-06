@@ -779,7 +779,19 @@
     "more": "More",
     "weeklyFocus": "Weekly focus minutes",
     "weeklyFocusTotal": "{{count}}m in last 12 weeks",
-    "weeklyFocusEmpty": "No focus sessions logged yet. Enable session log in Settings → Background."
+    "weeklyFocusEmpty": "No focus sessions logged yet. Enable session log in Settings → Background.",
+    "graphTitle": "Note graph",
+    "graphTruncated": "showing first {{count}}",
+    "graphNoEdges": "No connections for this map mode — try All, or add wiki links / shared tags.",
+    "mapModes": "Graph map modes",
+    "mapModeAll": "All",
+    "mapModeTag": "Tag",
+    "mapModeFolder": "Folder",
+    "mapModeOpenTasks": "Open tasks",
+    "mapModeWikiOnly": "Wiki-only",
+    "mapNoTags": "No tags in vault",
+    "mapFolder": "Folder",
+    "mapFolderPick": "Choose a folder…"
   },
   "weekdays": {
     "sun": "Sun",

@@ -671,7 +671,19 @@
     "moreViews": "Altre viste",
     "weeklyFocus": "Minuti Focus per settimana",
     "weeklyFocusTotal": "{{count}}m nelle ultime 12 settimane",
-    "weeklyFocusEmpty": "Nessuna sessione Focus registrata. Abilita il log in Impostazioni → Sfondo."
+    "weeklyFocusEmpty": "Nessuna sessione Focus registrata. Abilita il log in Impostazioni → Sfondo.",
+    "graphTitle": "Grafo note",
+    "graphTruncated": "prime {{count}}",
+    "graphNoEdges": "Nessuna connessione per questa modalità — prova Tutte, oppure aggiungi wiki link / tag condivisi.",
+    "mapModes": "Modalità mappa grafo",
+    "mapModeAll": "Tutte",
+    "mapModeTag": "Tag",
+    "mapModeFolder": "Cartella",
+    "mapModeOpenTasks": "Task aperti",
+    "mapModeWikiOnly": "Solo wiki",
+    "mapNoTags": "Nessun tag nel vault",
+    "mapFolder": "Cartella",
+    "mapFolderPick": "Scegli una cartella…"
   },
   "weekdays": {
     "sun": "Dom",

@@ -228,10 +228,7 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
   **Perf:** reuse search corpus / incremental index; defer embeddings.  
   **Done when:** false positives are filterable (min length); edit is undoable via normal save/history.
 
-- [ ] **Map modes** — **S–M**  
-  **Job:** Insight graph usable on large vaults.  
-  **Modes:** All · Tag (chip) · Folder prefix · Open tasks only (notes that contain open checklists) · Wiki-only (ignore tag edges). Persist last mode in app config.  
-  **Done when:** filter updates without full layout thrash; empty state explains “no edges”.
+- [x] **Map modes** — **S–M** (shipped **1.19.0**) — Insight graph All/Tag/Folder/Open tasks/Wiki-only; persist mode; preserve positions; empty state ([tasks/map-modes.md](./tasks/map-modes.md))
 
 - [x] **Breadcrumb + trail** — **S** (shipped **1.18.0**) — in-session note stack (cap 50) with ⌘[/⌘]; folder crumb under title focuses tree ([tasks/breadcrumb-trail.md](./tasks/breadcrumb-trail.md))
 
@@ -374,4 +371,4 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
 
 ## Recommended next epic
 
-**Breadcrumb + trail shipped (1.18.0).** Next: remaining P2 (Map modes, …) or **signing/notarization**.
+**Map modes shipped (1.19.0).** Next: remaining P2 (Context capture, Unlinked mentions, …) or **signing/notarization**.

@@ -671,7 +671,19 @@
     "moreViews": "더 많은 보기",
     "weeklyFocus": "Weekly focus minutes",
     "weeklyFocusTotal": "{{count}}m in last 12 weeks",
-    "weeklyFocusEmpty": "No focus sessions logged yet. Enable session log in Settings → Background."
+    "weeklyFocusEmpty": "No focus sessions logged yet. Enable session log in Settings → Background.",
+    "graphTitle": "노트 그래프",
+    "graphTruncated": "처음 {{count}}개",
+    "graphNoEdges": "이 모드에는 연결이 없습니다 — 전체를 시도하거나 wiki / 공유 태그를 추가하세요.",
+    "mapModes": "그래프 맵 모드",
+    "mapModeAll": "전체",
+    "mapModeTag": "태그",
+    "mapModeFolder": "폴더",
+    "mapModeOpenTasks": "열린 할 일",
+    "mapModeWikiOnly": "위키만",
+    "mapNoTags": "보관소에 태그 없음",
+    "mapFolder": "폴더",
+    "mapFolderPick": "폴더 선택…"
   },
   "weekdays": {
     "sun": "일",

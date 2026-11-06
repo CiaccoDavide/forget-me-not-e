@@ -40,6 +40,12 @@ pub struct AppConfig {
     pub focus_session_log: Option<bool>,
     /// When a note-linked Focus ends on a checklist: "ask" | "always" | "never" (default ask).
     pub focus_mark_task_done: Option<String>,
+    /// Insight note graph mode: all | tag | folder | openTasks | wikiOnly.
+    pub insight_map_mode: Option<String>,
+    /// Last tag key for Insight map Tag mode.
+    pub insight_map_tag: Option<String>,
+    /// Last folder prefix for Insight map Folder mode.
+    pub insight_map_folder: Option<String>,
     /// In-app start/end chimes for Focus timers (default true).
     pub focus_sounds_enabled: Option<bool>,
     /// Soft ambient bed while a Focus timer runs (default false).
@@ -213,6 +219,9 @@ pub struct AppConfigView {
     pub focus_countdown_minutes: u32,
     pub focus_session_log: bool,
     pub focus_mark_task_done: String,
+    pub insight_map_mode: String,
+    pub insight_map_tag: Option<String>,
+    pub insight_map_folder: Option<String>,
     pub focus_sounds_enabled: bool,
     pub focus_ambient_enabled: bool,
     pub stt_language: String,
@@ -375,6 +384,17 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
         focus_mark_task_done: normalize_focus_mark_task_done(
             config.focus_mark_task_done.as_deref(),
         ),
+        insight_map_mode: normalize_insight_map_mode(config.insight_map_mode.as_deref()),
+        insight_map_tag: config
+            .insight_map_tag
+            .as_ref()
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty()),
+        insight_map_folder: config
+            .insight_map_folder
+            .as_ref()
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty()),
         focus_sounds_enabled: config.focus_sounds_enabled.unwrap_or(true),
         focus_ambient_enabled: config.focus_ambient_enabled.unwrap_or(false),
         stt_language: normalize_stt_language(config.stt_language.as_deref()),
@@ -533,6 +553,32 @@ fn normalize_focus_mark_task_done(value: Option<&str>) -> String {
 pub fn set_focus_mark_task_done(mode: String) -> Result<(), String> {
     let mut config = load_config()?;
     config.focus_mark_task_done = Some(normalize_focus_mark_task_done(Some(&mode)));
+    save_config(&config)
+}
+
+fn normalize_insight_map_mode(value: Option<&str>) -> String {
+    match value.map(|s| s.trim()).as_deref() {
+        Some("tag") => "tag".into(),
+        Some("folder") => "folder".into(),
+        Some("openTasks") => "openTasks".into(),
+        Some("wikiOnly") => "wikiOnly".into(),
+        _ => "all".into(),
+    }
+}
+
+pub fn set_insight_map_prefs(
+    mode: String,
+    tag: Option<String>,
+    folder: Option<String>,
+) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.insight_map_mode = Some(normalize_insight_map_mode(Some(&mode)));
+    config.insight_map_tag = tag
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
+    config.insight_map_folder = folder
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
     save_config(&config)
 }
 

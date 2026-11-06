@@ -671,7 +671,19 @@
     "moreViews": "更多视图",
     "weeklyFocus": "Weekly focus minutes",
     "weeklyFocusTotal": "{{count}}m in last 12 weeks",
-    "weeklyFocusEmpty": "No focus sessions logged yet. Enable session log in Settings → Background."
+    "weeklyFocusEmpty": "No focus sessions logged yet. Enable session log in Settings → Background.",
+    "graphTitle": "笔记图谱",
+    "graphTruncated": "显示前 {{count}} 个",
+    "graphNoEdges": "此模式没有连接 — 试试全部，或添加 wiki 链接 / 共享标签。",
+    "mapModes": "图谱筛选模式",
+    "mapModeAll": "全部",
+    "mapModeTag": "标签",
+    "mapModeFolder": "文件夹",
+    "mapModeOpenTasks": "未完成任务",
+    "mapModeWikiOnly": "仅 Wiki",
+    "mapNoTags": "库中无标签",
+    "mapFolder": "文件夹",
+    "mapFolderPick": "选择文件夹…"
   },
   "weekdays": {
     "sun": "日",

@@ -671,7 +671,19 @@
     "moreViews": "Más vistas",
     "weeklyFocus": "Weekly focus minutes",
     "weeklyFocusTotal": "{{count}}m in last 12 weeks",
-    "weeklyFocusEmpty": "No focus sessions logged yet. Enable session log in Settings → Background."
+    "weeklyFocusEmpty": "No focus sessions logged yet. Enable session log in Settings → Background.",
+    "graphTitle": "Grafo de notas",
+    "graphTruncated": "mostrando las primeras {{count}}",
+    "graphNoEdges": "Sin conexiones en este modo — prueba Todas, o añade wikilinks / etiquetas compartidas.",
+    "mapModes": "Modos del mapa del grafo",
+    "mapModeAll": "Todas",
+    "mapModeTag": "Etiqueta",
+    "mapModeFolder": "Carpeta",
+    "mapModeOpenTasks": "Tareas abiertas",
+    "mapModeWikiOnly": "Solo wiki",
+    "mapNoTags": "Sin etiquetas en la bóveda",
+    "mapFolder": "Carpeta",
+    "mapFolderPick": "Elige una carpeta…"
   },
   "weekdays": {
     "sun": "Dom",

@@ -1,5 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { GraphEdge, IndexedNote } from "../meta/types";
+import { useTranslation } from "react-i18next";
+import {
+  getAppConfig,
+  setInsightMapPrefs,
+} from "../app/config";
+import type { GraphEdge, IndexedNote, TagStat } from "../meta/types";
+// GraphEdge used via Props.edges
+import { openTasks } from "../tasks/filters";
+import type { TaskItem } from "../tasks/types";
+import {
+  filterGraph,
+  normalizeInsightMapMode,
+  type InsightMapMode,
+} from "./graphFilter";
 
 type SimNode = {
   path: string;
@@ -14,11 +27,22 @@ type SimNode = {
 type Props = {
   notes: IndexedNote[];
   edges: GraphEdge[];
+  tasks: TaskItem[];
+  tags: TagStat[];
+  folders: string[];
   activePath: string | null;
   onOpenNote: (path: string) => void;
 };
 
 const MAX_NODES = 200;
+
+const MODES: InsightMapMode[] = [
+  "all",
+  "tag",
+  "folder",
+  "openTasks",
+  "wikiOnly",
+];
 
 function cssVar(name: string, fallback: string): string {
   if (typeof document === "undefined") return fallback;
@@ -50,27 +74,100 @@ function colorForCategory(category: string | null): string {
   return palette[Math.abs(hash) % palette.length];
 }
 
-export function NoteGraph({ notes, edges, activePath, onOpenNote }: Props) {
+function modeLabelKey(mode: InsightMapMode): string {
+  switch (mode) {
+    case "all":
+      return "insight.mapModeAll";
+    case "tag":
+      return "insight.mapModeTag";
+    case "folder":
+      return "insight.mapModeFolder";
+    case "openTasks":
+      return "insight.mapModeOpenTasks";
+    case "wikiOnly":
+      return "insight.mapModeWikiOnly";
+  }
+}
+
+export function NoteGraph({
+  notes,
+  edges,
+  tasks,
+  tags,
+  folders,
+  activePath,
+  onOpenNote,
+}: Props) {
+  const { t } = useTranslation();
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 640, h: 360 });
-  const truncated = notes.length > MAX_NODES;
-  const visibleNotes = useMemo(
-    () => notes.slice(0, MAX_NODES),
-    [notes],
-  );
-  const visiblePaths = useMemo(
-    () => new Set(visibleNotes.map((n) => n.path)),
-    [visibleNotes],
-  );
-  const visibleEdges = useMemo(
+  const [mode, setMode] = useState<InsightMapMode>("all");
+  const [tagKey, setTagKey] = useState<string | null>(null);
+  const [folderPrefix, setFolderPrefix] = useState<string | null>(null);
+  const [prefsReady, setPrefsReady] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void getAppConfig()
+      .then((c) => {
+        if (cancelled) return;
+        setMode(normalizeInsightMapMode(c.insightMapMode));
+        setTagKey(c.insightMapTag?.trim() ? c.insightMapTag.trim() : null);
+        setFolderPrefix(
+          c.insightMapFolder?.trim() ? c.insightMapFolder.trim() : null,
+        );
+        setPrefsReady(true);
+      })
+      .catch(() => {
+        if (!cancelled) setPrefsReady(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const persistPrefs = (
+    nextMode: InsightMapMode,
+    nextTag: string | null,
+    nextFolder: string | null,
+  ) => {
+    void setInsightMapPrefs({
+      mode: nextMode,
+      tag: nextTag,
+      folder: nextFolder,
+    }).catch(() => {
+      /* ignore */
+    });
+  };
+
+  const openTaskPaths = useMemo(() => {
+    const set = new Set<string>();
+    for (const task of openTasks(tasks)) {
+      if (task.notePath) set.add(task.notePath);
+    }
+    return set;
+  }, [tasks]);
+
+  const filtered = useMemo(
     () =>
-      edges.filter(
-        (e) => visiblePaths.has(e.from) && visiblePaths.has(e.to),
-      ),
-    [edges, visiblePaths],
+      filterGraph({
+        notes,
+        edges,
+        mode,
+        tagKey,
+        folderPrefix,
+        openTaskPaths,
+        maxNodes: MAX_NODES,
+      }),
+    [notes, edges, mode, tagKey, folderPrefix, openTaskPaths],
   );
 
+  const visibleNotes = filtered.notes;
+  const truncated = filtered.truncated;
+  const visibleEdges = filtered.edges;
+
   const nodesRef = useRef<SimNode[]>([]);
+  const posCacheRef = useRef(new Map<string, { x: number; y: number }>());
   const [, bump] = useState(0);
   const dragRef = useRef<{ path: string; dx: number; dy: number } | null>(
     null,
@@ -91,7 +188,23 @@ export function NoteGraph({ notes, edges, activePath, onOpenNote }: Props) {
   useEffect(() => {
     const cx = size.w / 2;
     const cy = size.h / 2;
+    const cache = posCacheRef.current;
+    for (const n of nodesRef.current) {
+      cache.set(n.path, { x: n.x, y: n.y });
+    }
     nodesRef.current = visibleNotes.map((n, i) => {
+      const prev = cache.get(n.path);
+      if (prev) {
+        return {
+          path: n.path,
+          name: n.name,
+          category: n.category,
+          x: prev.x,
+          y: prev.y,
+          vx: 0,
+          vy: 0,
+        };
+      }
       const angle = (i / Math.max(1, visibleNotes.length)) * Math.PI * 2;
       const r = 40 + (i % 7) * 18;
       return {
@@ -104,6 +217,10 @@ export function NoteGraph({ notes, edges, activePath, onOpenNote }: Props) {
         vy: 0,
       };
     });
+    const keep = new Set(visibleNotes.map((n) => n.path));
+    for (const path of [...cache.keys()]) {
+      if (!keep.has(path)) cache.delete(path);
+    }
     bump((n) => n + 1);
   }, [visibleNotes, size.w, size.h]);
 
@@ -181,13 +298,80 @@ export function NoteGraph({ notes, edges, activePath, onOpenNote }: Props) {
   return (
     <div className="insight-graph">
       <div className="insight-chart-title">
-        Note graph
+        {t("insight.graphTitle")}
         {truncated && (
           <span className="muted" style={{ marginLeft: "0.5rem" }}>
-            showing first {MAX_NODES}
+            {t("insight.graphTruncated", { count: MAX_NODES })}
           </span>
         )}
       </div>
+      <div
+        className="segmented insight-map-modes"
+        role="group"
+        aria-label={t("insight.mapModes")}
+      >
+        {MODES.map((m) => (
+          <button
+            key={m}
+            type="button"
+            className={mode === m ? "active" : ""}
+            aria-pressed={mode === m}
+            disabled={!prefsReady}
+            onClick={() => {
+              setMode(m);
+              persistPrefs(m, tagKey, folderPrefix);
+            }}
+          >
+            {t(modeLabelKey(m))}
+          </button>
+        ))}
+      </div>
+      {mode === "tag" && (
+        <div className="filter-chips insight-map-chips">
+          {tags.length === 0 ? (
+            <span className="muted">{t("insight.mapNoTags")}</span>
+          ) : (
+            tags.map((tag) => (
+              <button
+                key={tag.key}
+                type="button"
+                className={`pill${tagKey === tag.key ? " active" : ""}`}
+                onClick={() => {
+                  const next = tagKey === tag.key ? null : tag.key;
+                  setTagKey(next);
+                  persistPrefs(mode, next, folderPrefix);
+                }}
+              >
+                #{tag.label}
+              </button>
+            ))
+          )}
+        </div>
+      )}
+      {mode === "folder" && (
+        <label className="insight-map-folder">
+          <span className="muted">{t("insight.mapFolder")}</span>
+          <select
+            className="field"
+            value={folderPrefix ?? ""}
+            onChange={(e) => {
+              const next = e.target.value.trim() || null;
+              setFolderPrefix(next);
+              persistPrefs(mode, tagKey, next);
+            }}
+          >
+            <option value="">{t("insight.mapFolderPick")}</option>
+            {folders.map((f) => (
+              <option key={f} value={f}>
+                {f}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {visibleEdges.length === 0 && (
+        <p className="muted insight-graph-empty">{t("insight.graphNoEdges")}</p>
+      )}
       <svg
         ref={svgRef}
         className="insight-graph-svg"

@@ -1,6 +1,6 @@
 # Map modes
 
-**Status:** planned  
+**Status:** shipped (1.19.0)  
 **Priority:** P2  
 **Size:** S–M  
 **Category:** Graph & navigation  
@@ -34,9 +34,9 @@ Graph filter modes: All · Tag · Folder · Open tasks · Wiki-only; persist in 
 
 ## Acceptance criteria
 
-- [ ] Filter updates without full thrash.
-- [ ] Empty state explains no edges.
-- [ ] Mode restored next session.
+- [x] Filter updates without full thrash.
+- [x] Empty state explains no edges.
+- [x] Mode restored next session.
 
 ## Test plan
 
@@ -48,7 +48,7 @@ Graph filter modes: All · Tag · Folder · Open tasks · Wiki-only; persist in 
 
 ## Ship checklist
 
-- [ ] Implement behind existing Settings / UI patterns
-- [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry under Unreleased / next version
-- [ ] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)
+- [x] Implement behind existing Settings / UI patterns
+- [x] i18n keys (en + it minimum; mirror other locales)
+- [x] CHANGELOG entry under Unreleased / next version
+- [x] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)

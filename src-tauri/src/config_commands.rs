@@ -88,6 +88,15 @@ pub fn set_focus_mark_task_done(mode: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+pub fn set_insight_map_prefs(
+    mode: String,
+    tag: Option<String>,
+    folder: Option<String>,
+) -> Result<(), String> {
+    github::set_insight_map_prefs(mode, tag, folder)
+}
+
+#[tauri::command]
 pub fn set_focus_sound_prefs(sounds_enabled: bool, ambient_enabled: bool) -> Result<(), String> {
     github::set_focus_sound_prefs(sounds_enabled, ambient_enabled)
 }

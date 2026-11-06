@@ -2630,6 +2630,7 @@ export function Workspace({
           index={index}
           notes={notes}
           tasks={allTasks}
+          folders={folders}
           activePath={activePath}
           onOpenNote={async (path) => {
             await persist();

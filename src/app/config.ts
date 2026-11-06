@@ -1,5 +1,9 @@
 import { invoke } from "@tauri-apps/api/core";
 import {
+  normalizeInsightMapMode,
+  type InsightMapMode,
+} from "../insight/graphFilter";
+import {
   normalizeUiLocale,
   type UiLocale,
 } from "../i18n/locales";
@@ -15,8 +19,8 @@ import {
   type UiFontId,
 } from "./appearance";
 
-export type { UiLocale, AppTheme, EditorFontId, UiFontId };
-export { normalizeUiLocale, applyTheme, applyAppearance };
+export type { UiLocale, AppTheme, EditorFontId, UiFontId, InsightMapMode };
+export { normalizeUiLocale, applyTheme, applyAppearance, normalizeInsightMapMode };
 export {
   normalizeTheme,
   normalizeUiFont,
@@ -131,6 +135,9 @@ export type AppConfig = {
   githubReleasesRepo: string | null;
   briefShowOnOpen: boolean;
   briefDismissedDay: string | null;
+  insightMapMode: InsightMapMode;
+  insightMapTag: string | null;
+  insightMapFolder: string | null;
 };
 
 export function normalizeUiDensity(
@@ -174,6 +181,9 @@ export async function getAppConfig(): Promise<AppConfig> {
     githubReleasesRepo?: string | null;
     briefShowOnOpen?: boolean;
     briefDismissedDay?: string | null;
+    insightMapMode?: string;
+    insightMapTag?: string | null;
+    insightMapFolder?: string | null;
     clientId: string | null;
     runInBackground: boolean;
     launchAgentReminders: boolean;
@@ -226,7 +236,26 @@ export async function getAppConfig(): Promise<AppConfig> {
     briefDismissedDay: raw.briefDismissedDay?.trim()
       ? raw.briefDismissedDay.trim()
       : null,
+    insightMapMode: normalizeInsightMapMode(raw.insightMapMode),
+    insightMapTag: raw.insightMapTag?.trim()
+      ? raw.insightMapTag.trim()
+      : null,
+    insightMapFolder: raw.insightMapFolder?.trim()
+      ? raw.insightMapFolder.trim()
+      : null,
   };
+}
+
+export async function setInsightMapPrefs(opts: {
+  mode: InsightMapMode;
+  tag: string | null;
+  folder: string | null;
+}): Promise<void> {
+  await invoke("set_insight_map_prefs", {
+    mode: opts.mode,
+    tag: opts.tag,
+    folder: opts.folder,
+  });
 }
 
 export async function setBackupPrefs(opts: {

@@ -671,7 +671,19 @@
     "moreViews": "Meer weergaven",
     "weeklyFocus": "Weekly focus minutes",
     "weeklyFocusTotal": "{{count}}m in last 12 weeks",
-    "weeklyFocusEmpty": "No focus sessions logged yet. Enable session log in Settings → Background."
+    "weeklyFocusEmpty": "No focus sessions logged yet. Enable session log in Settings → Background.",
+    "graphTitle": "Notitiegrafiek",
+    "graphTruncated": "eerste {{count}}",
+    "graphNoEdges": "Geen verbindingen voor deze modus — probeer Alles, of voeg wiki-links / gedeelde tags toe.",
+    "mapModes": "Grafiekkaartmodi",
+    "mapModeAll": "Alles",
+    "mapModeTag": "Tag",
+    "mapModeFolder": "Map",
+    "mapModeOpenTasks": "Open taken",
+    "mapModeWikiOnly": "Alleen wiki",
+    "mapNoTags": "Geen tags in kluis",
+    "mapFolder": "Map",
+    "mapFolderPick": "Kies een map…"
   },
   "weekdays": {
     "sun": "zo",

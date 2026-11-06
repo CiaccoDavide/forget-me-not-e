@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.19.0] — 2026-11-06
+
+### Added
+
+- **Map modes** — Insight note graph filters: All, Tag, Folder, Open tasks, Wiki-only; last mode/tag/folder persisted; node positions preserved across flips
+
+---
+
 ## [1.18.0] — 2026-11-06
 
 ### Added

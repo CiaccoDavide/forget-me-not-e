@@ -14,6 +14,7 @@ type Props = {
   index: VaultIndex;
   notes: NoteEntry[];
   tasks: TaskItem[];
+  folders: string[];
   activePath: string | null;
   onOpenNote: (path: string) => void;
   onOpenDaily: (dayKey: string) => void;
@@ -28,6 +29,7 @@ export function InsightView({
   index,
   notes,
   tasks,
+  folders,
   activePath,
   onOpenNote,
   onOpenDaily,
@@ -88,6 +90,9 @@ export function InsightView({
         <NoteGraph
           notes={index.notes}
           edges={index.edges}
+          tasks={tasks}
+          tags={index.tags}
+          folders={folders}
           activePath={activePath}
           onOpenNote={(path) => {
             onOpenNote(path);
