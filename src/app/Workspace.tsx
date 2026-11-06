@@ -122,7 +122,6 @@ import {
 } from "../sync/autoSync";
 import {
   isSyncConflictError,
-  syncConflictGuidance,
 } from "../sync/conflict";
 import { SyncPanel } from "../sync/SyncPanel";
 import { getVersion } from "@tauri-apps/api/app";
@@ -1313,27 +1312,18 @@ export function Workspace({
   }, [autoSyncOnSave]);
 
   const syncConflictShownRef = useRef<string | null>(null);
+  const [syncConflictSession, setSyncConflictSession] = useState(false);
   useEffect(() => {
     if (autoSyncStatus.kind !== "error") return;
     const raw = autoSyncStatus.message;
     if (!isSyncConflictError(raw)) return;
     if (syncConflictShownRef.current === raw) return;
     syncConflictShownRef.current = raw;
-    const guidance = syncConflictGuidance(raw);
-    void (async () => {
-      const openFolder = await confirm(guidance, {
-        title: t("sync.conflict"),
-        confirmLabel: revealLabel(),
-        cancelLabel: t("common.dismiss"),
-      });
-      if (!openFolder) return;
-      try {
-        await revealPath(vaultPath);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : String(err));
-      }
-    })();
-  }, [autoSyncStatus, confirm, vaultPath]);
+    setSyncConflictSession(true);
+    setMainMode("sync");
+    setOkMsg(t("sync.conflictOpenTimeline"));
+    window.setTimeout(() => setOkMsg(null), 3200);
+  }, [autoSyncStatus, t]);
 
   const noteMatchesFilter = useCallback(
     (n: NoteEntry) => {
@@ -3188,10 +3178,22 @@ export function Workspace({
         />
       ) : mainMode === "sync" ? (
         <SyncPanel
-          onClose={() => setMainMode("note")}
+          onClose={() => {
+            setSyncConflictSession(false);
+            setMainMode("note");
+          }}
           autoSyncOnSave={autoSyncOnSave}
           onAutoSyncChange={(enabled) => void handleAutoSyncChange(enabled)}
           autoSyncStatus={autoSyncStatus}
+          vaultPath={vaultPath}
+          openConflictSession={syncConflictSession}
+          onOpenNote={(path) => {
+            void (async () => {
+              await persist();
+              await openNote(path);
+              setMainMode("note");
+            })();
+          }}
         />
       ) : mainMode === "settings" ? (
         <SettingsPanel

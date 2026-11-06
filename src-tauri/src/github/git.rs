@@ -305,3 +305,144 @@ where
         Err(err) => Err(crate::i18n::t_vars("sync.pushFailed", &[("error", &err)])),
     }
 }
+
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ConflictState {
+    pub rebase_in_progress: bool,
+    pub paths: Vec<String>,
+}
+
+fn is_unmerged_code(xy: &str) -> bool {
+    matches!(xy, "UU" | "AA" | "DD" | "AU" | "UA" | "DU" | "UD")
+        || (xy.len() == 2 && xy.contains('U'))
+}
+
+pub fn rebase_in_progress(vault: &Path) -> bool {
+    let git = vault.join(".git");
+    git.join("rebase-merge").exists() || git.join("rebase-apply").exists()
+}
+
+pub fn list_unmerged_paths(vault: &Path) -> Result<Vec<String>, String> {
+    let out = run_git(vault, &["status", "--porcelain"], None)?;
+    let mut paths = Vec::new();
+    for line in out.lines() {
+        if line.len() < 4 {
+            continue;
+        }
+        let code = &line[..2];
+        if !is_unmerged_code(code) {
+            continue;
+        }
+        // porcelain: XY PATH or XY ORIG -> PATH
+        let rest = line[3..].trim();
+        let path = if let Some((_, right)) = rest.split_once(" -> ") {
+            right.trim()
+        } else {
+            rest
+        };
+        // Unquoted paths; strip surrounding quotes if present
+        let path = path.trim_matches('"');
+        if !path.is_empty() {
+            paths.push(path.replace('\\', "/"));
+        }
+    }
+    paths.sort();
+    paths.dedup();
+    Ok(paths)
+}
+
+pub fn conflict_state(vault: &Path) -> Result<ConflictState, String> {
+    if !is_repo(vault) {
+        return Ok(ConflictState {
+            rebase_in_progress: false,
+            paths: Vec::new(),
+        });
+    }
+    Ok(ConflictState {
+        rebase_in_progress: rebase_in_progress(vault),
+        paths: list_unmerged_paths(vault)?,
+    })
+}
+
+pub fn checkout_conflict_side(vault: &Path, path: &str, side: &str) -> Result<(), String> {
+    let flag = match side {
+        "ours" => "--ours",
+        "theirs" => "--theirs",
+        _ => return Err("side must be ours or theirs".into()),
+    };
+    let rel = path.trim().trim_start_matches('/').replace('\\', "/");
+    if rel.is_empty() || rel.contains("..") {
+        return Err("Invalid path".into());
+    }
+    run_git(vault, &["checkout", flag, "--", &rel], None)?;
+    run_git(vault, &["add", "--", &rel], None)?;
+    Ok(())
+}
+
+pub fn show_index_stage(vault: &Path, path: &str, stage: u8) -> Result<String, String> {
+    if stage == 0 || stage > 3 {
+        return Err("stage must be 1, 2, or 3".into());
+    }
+    let rel = path.trim().trim_start_matches('/').replace('\\', "/");
+    if rel.is_empty() || rel.contains("..") {
+        return Err("Invalid path".into());
+    }
+    let spec = format!(":{stage}:{rel}");
+    let bytes = {
+        let mut cmd = Command::new("git");
+        cmd.args(["show", &spec]).current_dir(vault);
+        cmd.env("GIT_TERMINAL_PROMPT", "0");
+        let output = cmd.output().map_err(|e| e.to_string())?;
+        if !output.status.success() {
+            let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
+            return Err(if stderr.is_empty() {
+                "Could not read git stage".into()
+            } else {
+                stderr
+            });
+        }
+        output.stdout
+    };
+    // Reject likely-binary (NUL byte)
+    if bytes.contains(&0) {
+        return Err("Binary file".into());
+    }
+    String::from_utf8(bytes).map_err(|_| "Binary or non-UTF-8 file".into())
+}
+
+pub fn rebase_continue(vault: &Path) -> Result<String, String> {
+    // Non-interactive: avoid editor prompts
+    let mut cmd = Command::new("git");
+    cmd.args(["rebase", "--continue"])
+        .current_dir(vault)
+        .env("GIT_TERMINAL_PROMPT", "0")
+        .env("GIT_EDITOR", "true");
+    let output = cmd.output().map_err(|e| e.to_string())?;
+    let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
+    if output.status.success() {
+        Ok(if stdout.is_empty() {
+            "Rebase continued".into()
+        } else {
+            stdout
+        })
+    } else {
+        let msg = if stderr.is_empty() { stdout } else { stderr };
+        Err(msg)
+    }
+}
+
+pub fn rebase_abort(vault: &Path) -> Result<(), String> {
+    run_git(vault, &["rebase", "--abort"], None)?;
+    Ok(())
+}
+
+pub fn git_add_path(vault: &Path, path: &str) -> Result<(), String> {
+    let rel = path.trim().trim_start_matches('/').replace('\\', "/");
+    if rel.is_empty() || rel.contains("..") {
+        return Err("Invalid path".into());
+    }
+    run_git(vault, &["add", "--", &rel], None)?;
+    Ok(())
+}

@@ -89,6 +89,40 @@ export function githubSync(): Promise<SyncOutcome> {
   return invoke("github_sync");
 }
 
+export type ConflictState = {
+  rebaseInProgress: boolean;
+  paths: string[];
+};
+
+export type ConflictSide = "ours" | "theirs";
+
+export function githubConflictState(): Promise<ConflictState> {
+  return invoke("github_conflict_state");
+}
+
+export function githubConflictCheckout(
+  path: string,
+  side: ConflictSide,
+): Promise<void> {
+  return invoke("github_conflict_checkout", { path, side });
+}
+
+export function githubShowStage(path: string, stage: number): Promise<string> {
+  return invoke("github_show_stage", { path, stage });
+}
+
+export function githubRebaseContinue(): Promise<string> {
+  return invoke("github_rebase_continue");
+}
+
+export function githubRebaseAbort(): Promise<void> {
+  return invoke("github_rebase_abort");
+}
+
+export function githubAddPath(path: string): Promise<void> {
+  return invoke("github_add_path", { path });
+}
+
 export function exportVaultZip(dest: string): Promise<string> {
   return invoke("export_vault_zip", { dest });
 }

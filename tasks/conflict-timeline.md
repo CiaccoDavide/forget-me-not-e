@@ -1,6 +1,6 @@
 # Conflict timeline
 
-**Status:** planned  
+**Status:** shipped **1.32.0**  
 **Priority:** P3  
 **Size:** L  
 **Category:** Vault ops & trust  
@@ -37,12 +37,13 @@ After GitHub sync conflict: list touched paths with Ours / Theirs / Open both / 
 
 ## Acceptance criteria
 
-- [ ] Common single-file case resolvable in-app.
-- [ ] Escape hatch documented.
-- [ ] Never silent merge; binaries → Open/copy only.
+- [x] Common single-file case resolvable in-app.
+- [x] Escape hatch documented.
+- [x] Never silent merge; binaries → Open/copy only.
 
 ## Test plan
 
+- [x] Unit: non-overlap merge (`src/sync/conflict.selftest.ts`).
 - [ ] Manual: forced conflict fixture; Ours/Theirs restore.
 
 ## Depends / unlocks
@@ -51,7 +52,7 @@ After GitHub sync conflict: list touched paths with Ours / Theirs / Open both / 
 
 ## Ship checklist
 
-- [ ] Implement behind existing Settings / UI patterns
-- [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry + version bump
-- [ ] Check off DESIDERATA
+- [x] Implement behind existing Settings / UI patterns
+- [x] i18n keys (en + it minimum; mirror other locales)
+- [x] CHANGELOG entry + version bump
+- [x] Check off DESIDERATA

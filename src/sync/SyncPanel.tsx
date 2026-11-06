@@ -16,19 +16,28 @@ import {
   githubSetClientId,
   githubSetRemote,
   githubStartDeviceLogin,
+  githubConflictState,
   githubSync,
   githubWaitDeviceLogin,
   setSyncIgnoreExtras,
   type GitHubStatus,
   type SyncOutcome,
 } from "./api";
-import { isSyncConflictError, syncConflictGuidance } from "./conflict";
+import { ConflictTimeline } from "./ConflictTimeline";
+import {
+  formatSyncConflictGuidance,
+  isSyncConflictError,
+} from "./conflict";
 
 type Props = {
   onClose: () => void;
   autoSyncOnSave: boolean;
   onAutoSyncChange: (enabled: boolean) => void;
   autoSyncStatus: AutoSyncStatus;
+  vaultPath?: string;
+  onOpenNote?: (path: string) => void;
+  /** When true (e.g. auto-sync navigated here), show conflict timeline immediately. */
+  openConflictSession?: boolean;
 };
 
 export function SyncPanel({
@@ -36,6 +45,9 @@ export function SyncPanel({
   autoSyncOnSave,
   onAutoSyncChange,
   autoSyncStatus,
+  vaultPath = "",
+  onOpenNote,
+  openConflictSession = false,
 }: Props) {
   const { t } = useTranslation();
   const { confirm, dialog } = useDialog();
@@ -51,6 +63,21 @@ export function SyncPanel({
   const [okMsg, setOkMsg] = useState<string | null>(null);
   const [syncOutcome, setSyncOutcome] = useState<SyncOutcome | null>(null);
   const [ignoreDraft, setIgnoreDraft] = useState("");
+  const [conflictActive, setConflictActive] = useState(openConflictSession);
+
+  useEffect(() => {
+    if (openConflictSession) setConflictActive(true);
+  }, [openConflictSession]);
+
+  useEffect(() => {
+    void githubConflictState()
+      .then((s) => {
+        if (s.rebaseInProgress || s.paths.length > 0) setConflictActive(true);
+      })
+      .catch(() => {
+        /* ignore — no conflict tooling available */
+      });
+  }, []);
 
   const refresh = useCallback(async () => {
     const s = await githubGetStatus();
@@ -162,10 +189,26 @@ export function SyncPanel({
     }
   };
 
+  const conflictGuidance = (raw: string) =>
+    formatSyncConflictGuidance(
+      [
+        t("sync.conflictGuidanceIntro"),
+        "",
+        t("sync.conflictGuidanceUsePanel"),
+        "",
+        t("sync.discardRebase"),
+        "",
+        "  git rebase --abort",
+        "",
+        t("sync.rebaseHint"),
+      ],
+      raw,
+    );
+
   const handleSyncConflict = async (raw: string) => {
-    const guidance = syncConflictGuidance(raw);
-    setError(guidance);
-    const openFolder = await confirm(guidance, {
+    setConflictActive(true);
+    setError(conflictGuidance(raw));
+    const openFolder = await confirm(t("sync.conflictRevealPrompt"), {
       title: t("sync.conflict"),
       confirmLabel: revealLabel(),
       cancelLabel: t("common.dismiss"),
@@ -234,6 +277,23 @@ export function SyncPanel({
       </div>
 
       <div className="sync-body">
+        {conflictActive && vaultPath ? (
+          <ConflictTimeline
+            vaultPath={vaultPath}
+            onOpenNote={onOpenNote}
+            onResolved={() => {
+              setConflictActive(false);
+              setOkMsg(t("sync.conflictCleared"));
+              void refresh();
+            }}
+            onMessage={(msg) => {
+              setError(null);
+              setOkMsg(msg);
+            }}
+            onError={setError}
+          />
+        ) : null}
+
         <section className="sync-card">
           <div className="insight-chart-title">{t("common.sync")}</div>
           <div className="sync-meta muted mono" style={{ marginBottom: "0.55rem" }}>
@@ -433,6 +493,10 @@ export function SyncPanel({
             </section>
           </div>
         </details>
+
+        <p className="sync-help muted" style={{ marginTop: "0.75rem" }}>
+          {t("sync.conflictEscapeHelp")}
+        </p>
 
         {okMsg && <div className="sync-ok">{okMsg}</div>}
         {error && <div className="sync-error">{error}</div>}

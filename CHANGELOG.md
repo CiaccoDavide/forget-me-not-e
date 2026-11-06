@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.32.0] — 2026-11-06
+
+### Added
+
+- **Conflict timeline** — After GitHub rebase conflict, Sync lists unmerged paths with Ours / Theirs / Open / Open both / Copy path, optional non-overlapping markdown merge, Continue / Abort rebase; auto-sync navigates to Sync; never silent merge
+
+---
+
 ## [1.31.0] — 2026-11-06
 
 ### Added

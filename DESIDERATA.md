@@ -247,9 +247,9 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 ### Vault ops & trust
 
-**Shipped:** Vault doctor auto-fixes (1.13)
+**Shipped:** Vault doctor auto-fixes (1.13) · Conflict timeline (1.32)
 
-- [ ] **Conflict timeline** — **L** (P3) — post-rebase Ours / Theirs / Open both; never silent merge ([tasks/conflict-timeline.md](./tasks/conflict-timeline.md))
+- [x] **Conflict timeline** — **L** (P3) — post-rebase Ours / Theirs / Open both; never silent merge ([tasks/conflict-timeline.md](./tasks/conflict-timeline.md)) — **1.32.0**
 - [ ] **Encryption at rest** — **L** (P4) — passphrase session; whole vault/folder; threat model first ([tasks/encryption-at-rest.md](./tasks/encryption-at-rest.md))
 - [ ] **Plugin-lite hooks** — **L** (P4) — declarative JSON rules only for MVP ([tasks/plugin-lite-hooks.md](./tasks/plugin-lite-hooks.md))
 
@@ -274,6 +274,6 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 ## Recommended next
 
-**Flashcards shipped (1.31.0).** Next P3: conflict timeline, ….  
+**Conflict timeline shipped (1.32.0).** P3 brainstorm queue is clear.  
 **Platform leftover (parallel track):** signing / notarization → non-git sync / offline queue → clipper if accepted.  
 **Parked:** encryption, hooks, widgets until a deliberate security/distribution pass.

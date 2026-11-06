@@ -22,9 +22,7 @@ Also outside this folder (see DESIDERATA top sections): **code signing / notariz
 
 ### P3 — later
 
-| Plan | Size | Notes |
-| --- | ---: | --- |
-| [Conflict timeline](./conflict-timeline.md) | L | File-level Ours/Theirs after GitHub rebase fail |
+*(empty — last item was Conflict timeline 1.32.0)*
 
 ### P4 — parked
 
@@ -48,7 +46,7 @@ Perspectives + Space-switcher (done 1.24)
 Project rollup (done) ──► tmn-query (done 1.29)
 @event + daily notes + Time blocking (done 1.26)
 Tasks + calendar (done) ──► Task board (done 1.27) ──► (later) read-only Trello/Jira
-Gentler conflict UX (done) ──► Conflict timeline
+Gentler conflict UX (done) ──► Conflict timeline (done 1.32)
 ```
 
 ---
@@ -91,6 +89,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | [Embed live query blocks](./tmn-query.md) | 1.29.0 | Living queries |
 | [Import from Obsidian / Logseq](./import-obsidian-logseq.md) | 1.30.0 | — |
 | [Flashcards from notes](./flashcards-srs.md) | 1.31.0 | — |
+| [Conflict timeline](./conflict-timeline.md) | 1.32.0 | — |
 | [Inbox note](./inbox-note.md) | 1.8.0 | Daily start |
 | [Morning brief](./morning-brief.md) | 1.8.0 | Daily start |
 | [Context capture](./context-capture.md) | 1.8.0 | Daily start |
@@ -106,7 +105,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | [Assist actions with confirm](./assist-actions-confirm.md) | shipped 1.28 | — | L |
 | [Breadcrumb + trail](./breadcrumb-trail.md) | shipped 1.18 | — | S |
 | [Bidirectional create](./bidirectional-create.md) | shipped 1.10 | — | S |
-| [Conflict timeline](./conflict-timeline.md) | planned | P3 | L |
+| [Conflict timeline](./conflict-timeline.md) | shipped 1.32 | — | L |
 | [Context capture](./context-capture.md) | shipped 1.8 | — | S–M |
 | [Diff-aware rewrite](./diff-aware-rewrite.md) | shipped 1.22 | — | M |
 | [Embed live query blocks](./tmn-query.md) | shipped 1.29 | — | L |

@@ -131,6 +131,52 @@ pub fn github_sync(
 }
 
 #[tauri::command]
+pub fn github_conflict_state(
+    state: State<'_, AppState>,
+) -> Result<github::ConflictState, String> {
+    let vault = require_vault(&state)?;
+    github::conflict_state(&vault)
+}
+
+#[tauri::command]
+pub fn github_conflict_checkout(
+    path: String,
+    side: String,
+    state: State<'_, AppState>,
+) -> Result<(), String> {
+    let vault = require_vault(&state)?;
+    github::checkout_conflict_side(&vault, &path, &side)
+}
+
+#[tauri::command]
+pub fn github_show_stage(
+    path: String,
+    stage: u8,
+    state: State<'_, AppState>,
+) -> Result<String, String> {
+    let vault = require_vault(&state)?;
+    github::show_index_stage(&vault, &path, stage)
+}
+
+#[tauri::command]
+pub fn github_rebase_continue(state: State<'_, AppState>) -> Result<String, String> {
+    let vault = require_vault(&state)?;
+    github::rebase_continue(&vault)
+}
+
+#[tauri::command]
+pub fn github_rebase_abort(state: State<'_, AppState>) -> Result<(), String> {
+    let vault = require_vault(&state)?;
+    github::rebase_abort(&vault)
+}
+
+#[tauri::command]
+pub fn github_add_path(path: String, state: State<'_, AppState>) -> Result<(), String> {
+    let vault = require_vault(&state)?;
+    github::git_add_path(&vault, &path)
+}
+
+#[tauri::command]
 pub fn get_sync_ignore_extras(state: State<'_, AppState>) -> Result<String, String> {
     let vault = require_vault(&state)?;
     github::get_sync_ignore_extras(&vault)

@@ -186,6 +186,12 @@ pub fn run() {
             github::commands::github_set_remote,
             github::commands::github_create_repo,
             github::commands::github_sync,
+            github::commands::github_conflict_state,
+            github::commands::github_conflict_checkout,
+            github::commands::github_show_stage,
+            github::commands::github_rebase_continue,
+            github::commands::github_rebase_abort,
+            github::commands::github_add_path,
             github::commands::get_sync_ignore_extras,
             github::commands::set_sync_ignore_extras,
         ])
