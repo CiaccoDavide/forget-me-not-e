@@ -2,6 +2,17 @@ import { invoke } from "@tauri-apps/api/core";
 import type { AppTheme } from "../vault/types";
 import { normalizeTheme } from "../vault/types";
 
+export type SttLanguage = "en" | "it" | "auto";
+
+export function normalizeSttLanguage(
+  value: string | null | undefined,
+): SttLanguage {
+  const v = value?.trim().toLowerCase();
+  if (v === "it" || v === "italian") return "it";
+  if (v === "auto") return "auto";
+  return "en";
+}
+
 export type AppConfig = {
   clientId: string | null;
   runInBackground: boolean;
@@ -15,6 +26,7 @@ export type AppConfig = {
   focusBreakMinutes: number;
   focusCountdownMinutes: number;
   focusSessionLog: boolean;
+  sttLanguage: SttLanguage;
 };
 
 export async function getAppConfig(): Promise<AppConfig> {
@@ -25,6 +37,7 @@ export async function getAppConfig(): Promise<AppConfig> {
       focusBreakMinutes?: number;
       focusCountdownMinutes?: number;
       focusSessionLog?: boolean;
+      sttLanguage?: string;
     }
   >("get_app_config");
   return {
@@ -34,6 +47,7 @@ export async function getAppConfig(): Promise<AppConfig> {
     focusBreakMinutes: raw.focusBreakMinutes ?? 5,
     focusCountdownMinutes: raw.focusCountdownMinutes ?? 10,
     focusSessionLog: raw.focusSessionLog !== false,
+    sttLanguage: normalizeSttLanguage(raw.sttLanguage),
   };
 }
 
@@ -100,6 +114,10 @@ export async function setTrayTooltip(tooltip: string): Promise<void> {
 
 export async function setTheme(theme: AppTheme): Promise<void> {
   await invoke("set_theme", { theme });
+}
+
+export async function setSttLanguage(language: SttLanguage): Promise<void> {
+  await invoke("set_stt_language", { language });
 }
 
 export function applyTheme(theme: AppTheme) {

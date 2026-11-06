@@ -32,6 +32,8 @@ pub struct AppConfig {
     pub focus_countdown_minutes: Option<u32>,
     /// When true (default), append completed focus blocks to `.forgetmenote/sessions.jsonl`.
     pub focus_session_log: Option<bool>,
+    /// On-device Whisper language: "en" (default), "it", or "auto".
+    pub stt_language: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -157,6 +159,7 @@ pub struct AppConfigView {
     pub focus_break_minutes: u32,
     pub focus_countdown_minutes: u32,
     pub focus_session_log: bool,
+    pub stt_language: String,
 }
 
 pub fn normalize_theme(value: Option<&str>) -> String {
@@ -164,6 +167,21 @@ pub fn normalize_theme(value: Option<&str>) -> String {
         Some("light") => "light".into(),
         _ => "dark".into(),
     }
+}
+
+pub fn normalize_stt_language(value: Option<&str>) -> String {
+    match value.map(|s| s.trim().to_ascii_lowercase()).as_deref() {
+        Some("it") | Some("italian") => "it".into(),
+        Some("auto") => "auto".into(),
+        _ => "en".into(),
+    }
+}
+
+pub fn get_stt_language() -> String {
+    load_config()
+        .ok()
+        .map(|c| normalize_stt_language(c.stt_language.as_deref()))
+        .unwrap_or_else(|| "en".into())
 }
 
 pub fn get_app_config_view() -> Result<AppConfigView, String> {
@@ -186,12 +204,19 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
             .unwrap_or(10)
             .clamp(1, 180),
         focus_session_log: config.focus_session_log.unwrap_or(true),
+        stt_language: normalize_stt_language(config.stt_language.as_deref()),
     })
 }
 
 pub fn set_theme(theme: String) -> Result<(), String> {
     let mut config = load_config()?;
     config.theme = Some(normalize_theme(Some(&theme)));
+    save_config(&config)
+}
+
+pub fn set_stt_language(language: String) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.stt_language = Some(normalize_stt_language(Some(&language)));
     save_config(&config)
 }
 

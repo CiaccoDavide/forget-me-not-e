@@ -17,12 +17,12 @@ export const APP_SHORTCUTS: ShortcutEntry[] = [
   {
     keys: "Mic",
     action:
-      "Dictate (on-device): live transcript in strip, insert on Stop — local Whisper (~142 MB model first use)",
+      "Dictate (on-device): live transcript in strip, insert on Stop — local Whisper (~142 MB model first use; language in Settings)",
   },
   {
     keys: "OS",
     action:
-      "System dictation (Insert → System dictation…): macOS Fn×2 / Windows Win+H / Linux desktop IME",
+      "System dictation (Insert → System dictation…): macOS Fn×2 / Windows Win+H / Linux desktop IME (follows OS language)",
   },
 
   { keys: "⌘S", action: "Save note" },

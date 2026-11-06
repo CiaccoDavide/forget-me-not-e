@@ -10,6 +10,10 @@ import {
   type AppTheme,
 } from "../vault/types";
 import {
+  ensureWhisperModel,
+  onWhisperModelProgress,
+} from "../dictation/api";
+import {
   applyTheme,
   getAppConfig,
   listFocusSessions,
@@ -17,8 +21,10 @@ import {
   setLaunchAgentReminders,
   setNotificationPrefs,
   setRunInBackground,
+  setSttLanguage,
   setTheme,
   type FocusSessionEntry,
+  type SttLanguage,
 } from "./config";
 
 type Props = {
@@ -65,6 +71,9 @@ export function SettingsPanel({
   const [quietEnd, setQuietEnd] = useState("");
   const [notifGranted, setNotifGranted] = useState<boolean | null>(null);
   const [theme, setThemeState] = useState<AppTheme>("dark");
+  const [sttLanguage, setSttLanguageState] = useState<SttLanguage>("en");
+  const [sttBusy, setSttBusy] = useState(false);
+  const [sttProgress, setSttProgress] = useState<string | null>(null);
   const [focusSessionLog, setFocusSessionLogState] = useState(true);
   const [exportBusy, setExportBusy] = useState(false);
   const [fontDraft, setFontDraft] = useState(String(fontSize));
@@ -80,6 +89,7 @@ export function SettingsPanel({
         setQuietStart(c.quietHoursStart ?? "");
         setQuietEnd(c.quietHoursEnd ?? "");
         setThemeState(c.theme);
+        setSttLanguageState(c.sttLanguage);
         setFocusSessionLogState(c.focusSessionLog !== false);
         applyTheme(c.theme);
       })
@@ -90,6 +100,14 @@ export function SettingsPanel({
     void listFocusSessions(40)
       .then(setSessions)
       .catch(() => setSessions([]));
+  }, []);
+
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    void onWhisperModelProgress((msg) => setSttProgress(msg)).then((fn) => {
+      stop = fn;
+    });
+    return () => stop?.();
   }, []);
 
   useEffect(() => {
@@ -115,6 +133,29 @@ export function SettingsPanel({
       setOkMsg(`Theme: ${next}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const changeSttLanguage = async (next: SttLanguage) => {
+    setError(null);
+    setSttBusy(true);
+    setSttProgress(null);
+    setSttLanguageState(next);
+    try {
+      await setSttLanguage(next);
+      const status = await ensureWhisperModel();
+      const label =
+        next === "it" ? "Italian" : next === "auto" ? "Auto" : "English";
+      setOkMsg(
+        status.ready
+          ? `Dictation language: ${label} (${status.modelName})`
+          : `Dictation language: ${label} — model not ready`,
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSttBusy(false);
+      setSttProgress(null);
     }
   };
 
@@ -150,10 +191,7 @@ export function SettingsPanel({
       <div className="sync-body">
         <section className="sync-card">
           <div className="insight-chart-title">Appearance</div>
-          <p className="sync-help muted">
-            Theme is app-wide. Editor font, tab width, and save debounce are
-            per vault.
-          </p>
+          <p className="sync-help muted">Theme is app-wide.</p>
           <div className="sync-row">
             <button
               type="button"
@@ -172,6 +210,48 @@ export function SettingsPanel({
               Light
             </button>
           </div>
+        </section>
+
+        <section className="sync-card">
+          <div className="insight-chart-title">On-device dictation</div>
+          <p className="sync-help muted">
+            Whisper language for Dictate and audio transcribe. English uses the
+            smaller English-only model; Italian / Auto download the multilingual
+            base model (~142 MB) on first use. System dictation still follows
+            the OS.
+          </p>
+          <div className="sync-row">
+            {(
+              [
+                ["en", "English"],
+                ["it", "Italian"],
+                ["auto", "Auto"],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                className={`btn ${sttLanguage === value ? "btn-primary" : ""}`}
+                aria-pressed={sttLanguage === value}
+                disabled={sttBusy}
+                onClick={() => void changeSttLanguage(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {sttProgress && (
+            <p className="sync-help muted" style={{ marginTop: "0.5rem" }}>
+              {sttProgress}
+            </p>
+          )}
+        </section>
+
+        <section className="sync-card">
+          <div className="insight-chart-title">Editor</div>
+          <p className="sync-help muted">
+            Font size, tab width, and save debounce are per vault.
+          </p>
           <div className="sync-row" style={{ marginTop: "0.65rem" }}>
             <label className="meta-field" style={{ flex: 1 }}>
               <span className="meta-label">Font size</span>

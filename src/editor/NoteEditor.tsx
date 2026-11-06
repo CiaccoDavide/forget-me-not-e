@@ -1,5 +1,6 @@
 import { indentUnit } from "@codemirror/language";
 import { markdown } from "@codemirror/lang-markdown";
+import { vaultSyntaxHighlighting } from "./highlightStyle";
 import {
   highlightSelectionMatches,
   search,
@@ -376,6 +377,7 @@ export function NoteEditor({
   const extensions = useMemo(
     () => [
       markdown(),
+      vaultSyntaxHighlighting,
       EditorView.lineWrapping,
       EditorState.tabSize.of(tabWidth),
       indentUnit.of(" ".repeat(Math.max(1, tabWidth))),

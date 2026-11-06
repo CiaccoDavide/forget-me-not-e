@@ -38,6 +38,11 @@ pub fn set_theme(theme: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+pub fn set_stt_language(language: String) -> Result<(), String> {
+    github::set_stt_language(language)
+}
+
+#[tauri::command]
 pub fn set_focus_prefs(
     work_minutes: u32,
     break_minutes: u32,

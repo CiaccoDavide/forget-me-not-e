@@ -9,10 +9,13 @@ use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{Emitter, Manager};
 
-const MODEL_NAME: &str = "ggml-base.en.bin";
-/// Hugging Face mirror of the ggml base.en weights (~148 MB).
-const MODEL_URL: &str =
+/// Hugging Face ggml weights (~142–148 MB).
+const MODEL_URL_EN: &str =
     "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin";
+const MODEL_URL_MULTI: &str =
+    "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin";
+const MODEL_NAME_EN: &str = "ggml-base.en.bin";
+const MODEL_NAME_MULTI: &str = "ggml-base.bin";
 /// Accept downloads in this approximate range (bytes).
 const MODEL_MIN_BYTES: u64 = 100_000_000;
 const MODEL_MAX_BYTES: u64 = 200_000_000;
@@ -24,6 +27,23 @@ pub struct WhisperStatus {
     pub model_path: Option<String>,
     pub sidecar_present: bool,
     pub model_present: bool,
+    /// Normalized STT language: en | it | auto.
+    pub language: String,
+    /// Filename of the model required for the current language.
+    pub model_name: String,
+}
+
+fn stt_language() -> String {
+    crate::github::get_stt_language()
+}
+
+fn model_spec(language: &str) -> (&'static str, &'static str, &'static str) {
+    // (filename, download URL, whisper -l flag)
+    match language {
+        "it" => (MODEL_NAME_MULTI, MODEL_URL_MULTI, "it"),
+        "auto" => (MODEL_NAME_MULTI, MODEL_URL_MULTI, "auto"),
+        _ => (MODEL_NAME_EN, MODEL_URL_EN, "en"),
+    }
 }
 
 fn models_dir() -> Result<PathBuf, String> {
@@ -38,8 +58,9 @@ fn tmp_dir() -> Result<PathBuf, String> {
     Ok(dir)
 }
 
-fn model_path() -> Result<PathBuf, String> {
-    Ok(models_dir()?.join(MODEL_NAME))
+fn model_path_for(language: &str) -> Result<PathBuf, String> {
+    let (name, _, _) = model_spec(language);
+    Ok(models_dir()?.join(name))
 }
 
 fn model_ready(path: &Path) -> bool {
@@ -138,7 +159,9 @@ fn resolve_sidecar(app: &tauri::AppHandle) -> Result<PathBuf, String> {
 
 #[tauri::command]
 pub fn whisper_status(app: tauri::AppHandle) -> Result<WhisperStatus, String> {
-    let path = model_path()?;
+    let language = stt_language();
+    let (model_name, _, _) = model_spec(&language);
+    let path = model_path_for(&language)?;
     let model_present = model_ready(&path);
     let sidecar_present = find_sidecar(&app).is_some();
     Ok(WhisperStatus {
@@ -146,20 +169,24 @@ pub fn whisper_status(app: tauri::AppHandle) -> Result<WhisperStatus, String> {
         model_path: model_present.then(|| path.to_string_lossy().to_string()),
         sidecar_present,
         model_present,
+        language,
+        model_name: model_name.to_string(),
     })
 }
 
 #[tauri::command]
 pub fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, String> {
     let _ = resolve_sidecar(&app)?;
-    let path = model_path()?;
+    let language = stt_language();
+    let (model_name, model_url, _) = model_spec(&language);
+    let path = model_path_for(&language)?;
     if model_ready(&path) {
         return whisper_status(app);
     }
 
     let _ = app.emit(
         "whisper-model-progress",
-        format!("Downloading {MODEL_NAME} (~142 MB)…"),
+        format!("Downloading {model_name} (~142 MB)…"),
     );
 
     let client = reqwest::blocking::Client::builder()
@@ -168,7 +195,7 @@ pub fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, Stri
         .map_err(|e| format!("HTTP client error: {e}"))?;
 
     let mut response = client
-        .get(MODEL_URL)
+        .get(model_url)
         .header("User-Agent", "forget-me-note/0.1")
         .send()
         .map_err(|e| format!("Model download failed: {e}"))?;
@@ -247,6 +274,8 @@ fn run_whisper(
     wav: &Path,
 ) -> Result<String, String> {
     let bin = resolve_sidecar(app)?;
+    let language = stt_language();
+    let (_, _, lang_flag) = model_spec(&language);
     let output = Command::new(&bin)
         .args([
             "-m",
@@ -256,7 +285,7 @@ fn run_whisper(
             "-nt",
             "-np",
             "-l",
-            "en",
+            lang_flag,
         ])
         .output()
         .map_err(|e| format!("Failed to spawn whisper-cli: {e}"))?;
@@ -301,7 +330,8 @@ fn clean_transcript(raw: &str) -> String {
 
 fn prepare_model(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     let _ = resolve_sidecar(app)?;
-    let model = model_path()?;
+    let language = stt_language();
+    let model = model_path_for(&language)?;
     if !model_ready(&model) {
         return Err("Whisper model not installed — call ensure_whisper_model first".into());
     }

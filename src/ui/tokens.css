@@ -45,6 +45,9 @@ html[data-theme="dark"] {
   --cm-search-match: rgba(142, 180, 216, 0.28);
   --cm-search-selected: rgba(142, 180, 216, 0.5);
   --cm-selection-match: rgba(142, 180, 216, 0.16);
+  /* Markdown [label](path) — brighter than defaultHighlightStyle #708 / #219 */
+  --cm-link: #b7d4ef;
+  --cm-url: #8eb4d8;
   --graph-edge: rgba(180, 198, 220, 0.18);
   --graph-node-stroke: rgba(12, 14, 18, 0.8);
   --ambient-gradient: radial-gradient(
@@ -94,6 +97,8 @@ html[data-theme="light"] {
   --cm-search-match: rgba(47, 95, 138, 0.22);
   --cm-search-selected: rgba(47, 95, 138, 0.4);
   --cm-selection-match: rgba(47, 95, 138, 0.12);
+  --cm-link: #2f5f8a;
+  --cm-url: #3d78a8;
   --graph-edge: rgba(55, 48, 40, 0.18);
   --graph-node-stroke: rgba(255, 252, 247, 0.9);
   --ambient-gradient: linear-gradient(

@@ -6,6 +6,8 @@ export type WhisperStatus = {
   modelPath: string | null;
   sidecarPresent: boolean;
   modelPresent: boolean;
+  language: string;
+  modelName: string;
 };
 
 export function whisperStatus(): Promise<WhisperStatus> {

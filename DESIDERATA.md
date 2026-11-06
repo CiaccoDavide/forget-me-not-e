@@ -93,7 +93,7 @@ Local UI + OS notifications / tray; prefs in app config.
 
 OS-first; never require cloud STT.
 
-- [x] **Dictation into editor** — Insert → Dictate (on-device)… (whisper.cpp sidecar + local `ggml-base.en`, record-then-transcribe) and System dictation… (OS voice typing; Win+H best-effort); no cloud STT
+- [x] **Dictation into editor** — Insert → Dictate (on-device)… (whisper.cpp sidecar + local `ggml-base.en` / multilingual `ggml-base`, Settings language en|it|auto) and System dictation… (OS voice typing; Win+H best-effort); no cloud STT
 - [x] **Quick capture** — tray menu + ⌘⇧N; clipboard (or snippet prompt) → `Capture/…` using vault note template
 - [x] **Audio notes** — Insert / Library capture overlay (meters + spectrogram); save WAV to `media/`; optional live + final on-device Whisper; library Transcribe for wav/mp3/ogg/flac; playback in library/preview
 - [x] **Screenshot / paste image polish** — focused paste/drop → `media/` with MIME→ext + alt; library insert shares helper

@@ -81,6 +81,7 @@ pub fn run() {
             config_commands::set_launch_agent_reminders,
             config_commands::set_notification_prefs,
             config_commands::set_theme,
+            config_commands::set_stt_language,
             config_commands::set_focus_prefs,
             config_commands::set_focus_session_log,
             commands::append_focus_session,
