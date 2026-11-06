@@ -196,6 +196,7 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 | Assist recipes | Assist actions with confirm | Recipes 1.12 · Diff-aware 1.22 · Memory 1.23 |
 | Living queries | `tmn-query` | Project rollup 1.16 |
 | Calendar depth | Time blocking | Waiting/defer, Focus↔task |
+| Boards | Task board | — |
 | Desks | — | Perspectives + Space-switcher 1.24 |
 
 ---
@@ -220,6 +221,7 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 **Shipped:** Waiting-for / deferred (1.9) · Project rollup (1.16) · Focus ↔ task (1.17)
 
 - [ ] **Time blocking** — **M–L** (P3) — Calendar day (then week) drag → `@event` on daily note; 15m snap; visual overlap only ([tasks/time-blocking.md](./tasks/time-blocking.md))
+- [ ] **Task board** — **L** (P3) — local Trello-like columns/cards; cards ↔ notes / checklist tasks / `@due` + Calendar; vault-persisted ([tasks/task-board.md](./tasks/task-board.md)). *Later:* read-only Trello/Jira mirrors with deep links (no write-back)
 
 ---
 
@@ -258,6 +260,7 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 **Shipped:** Zen / typewriter (1.14); Space-switcher (1.24)
 
 - [x] **Space-switcher** — **M** (P2) — accent/icon/⌘⌃1..9 per Perspective; restore folders/filters/mode ([tasks/space-switcher.md](./tasks/space-switcher.md)) — **1.24.0**
+- [ ] **OpenDyslexic preview font** — **S** (P3) — Settings choice for markdown preview (local OFL font); editor chrome unchanged ([tasks/open-dyslexic-preview.md](./tasks/open-dyslexic-preview.md))
 - [ ] **Import from Obsidian / Logseq** — **M–L** (P3) — dry-run wizard; non-destructive copy ([tasks/import-obsidian-logseq.md](./tasks/import-obsidian-logseq.md))
 - [ ] **Widget / Lock Screen glance** — **L** (P4) — macOS WidgetKit + local snapshot; packaging spike first ([tasks/widget-glance.md](./tasks/widget-glance.md))
 
@@ -271,6 +274,6 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 ## Recommended next
 
-**Space-switcher shipped (1.24.0).** Product P2 queue clear — next is P3 (Assist actions after trust, time blocking, tmn-query, …).  
+**Space-switcher shipped (1.24.0).** Product P2 queue clear — next is P3 (OpenDyslexic preview is a quick S; then time blocking / task board / Assist actions / tmn-query, …).  
 **Platform leftover (parallel track):** signing / notarization → non-git sync / offline queue → clipper if accepted.  
 **Parked:** encryption, hooks, widgets until a deliberate security/distribution pass.

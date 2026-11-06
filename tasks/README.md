@@ -24,7 +24,9 @@ Also outside this folder (see DESIDERATA top sections): **code signing / notariz
 
 | Plan | Size | Notes |
 | --- | ---: | --- |
+| [OpenDyslexic preview font](./open-dyslexic-preview.md) | S | Settings preview font; local OFL face |
 | [Time blocking](./time-blocking.md) | M–L | Calendar day/week DnD → `@event`; ship day before week |
+| [Task board](./task-board.md) | L | Local Trello-like board ↔ notes/tasks/calendar; remotes later |
 | [Embed live query blocks](./tmn-query.md) | L | Living queries epic (rollup already shipped) |
 | [Assist actions with confirm](./assist-actions-confirm.md) | L | After diff trust; Needle-parity tools + confirm |
 | [Conflict timeline](./conflict-timeline.md) | L | File-level Ours/Theirs after GitHub rebase fail |
@@ -52,6 +54,7 @@ Perspectives + Space-switcher (done 1.24)
 
 Project rollup (done) ──► tmn-query
 @event + daily notes (done) ──► Time blocking
+Tasks + calendar (done) ──► Task board ──► (later) read-only Trello/Jira
 Gentler conflict UX (done) ──► Conflict timeline
 ```
 
@@ -65,6 +68,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | Assist recipes | Assist actions with confirm | Recipes + Diff-aware + Memory shipped |
 | Living queries | `tmn-query` | Rollup shipped |
 | Calendar depth | Time blocking | Waiting/Focus↔task shipped |
+| Boards | Task board | — |
 | Desks | — | Complete (Space-switcher 1.24) |
 
 ---
@@ -115,10 +119,12 @@ Gentler conflict UX (done) ──► Conflict timeline
 | [Morning brief](./morning-brief.md) | shipped 1.8 | — | M |
 | [Note-scoped Assist memory](./assist-note-memory.md) | shipped 1.23 | — | M |
 | [Offline second-brain recipes](./assist-recipes.md) | shipped 1.12 | — | S–M |
+| [OpenDyslexic preview font](./open-dyslexic-preview.md) | planned | P3 | S |
 | [Plugin-lite hooks](./plugin-lite-hooks.md) | planned | P4 | L |
 | [Project rollup](./project-rollup.md) | shipped 1.16 | — | M |
 | [Readable mode](./readable-mode.md) | shipped 1.11 | — | S |
 | [Space-switcher](./space-switcher.md) | shipped 1.24 | — | M |
+| [Task board](./task-board.md) | planned | P3 | L |
 | [Time blocking](./time-blocking.md) | planned | P3 | M–L |
 | [Transclusion](./transclusion.md) | shipped 1.21 | — | M |
 | [Unlinked mentions](./unlinked-mentions.md) | shipped 1.20 | — | M |
