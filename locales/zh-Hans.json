@@ -272,7 +272,24 @@
       "tiny": "Tiny",
       "base": "Base",
       "small": "Small"
-    }
+    },
+    "publishSite": "Publish static site",
+    "publishSiteHelp": "Export notes as a browsable HTML folder (index + relative wiki/media links). Uses the same folder/tag/all scope as batch HTML zip. Upload the folder yourself (S3/FTP/etc.).",
+    "publishSitePick": "Choose publish folder",
+    "publishSiteRun": "Publish HTML site…",
+    "publishSiteDone": "Published {{pages}} pages ({{media}} media) → {{path}}",
+    "remoteMedia": "Remote media (S3)",
+    "remoteMediaHelp": "Upload vault media/ files with the AWS CLI (aws s3 cp). Credentials come from your environment or ~/.aws — nothing is stored in the vault. After upload, the library shows the public URL.",
+    "remoteMediaBucket": "S3 bucket",
+    "remoteMediaPrefix": "Key prefix",
+    "remoteMediaRegion": "AWS region",
+    "remoteMediaUrlBase": "Public URL base (optional)",
+    "remoteMediaSave": "Save S3 settings",
+    "remoteMediaSaved": "S3 media settings saved",
+    "remoteMediaAwsOk": "AWS CLI found",
+    "remoteMediaAwsMissing": "AWS CLI not found on PATH",
+    "remoteMediaConfigured": "bucket configured",
+    "remoteMediaNotConfigured": "bucket not set"
   },
   "vault": {
     "openFolder": "打开 vault 文件夹",
@@ -501,7 +518,11 @@
     "deleteConfirm": "删除 {{name}}？",
     "deleteConfirmReferenced": "删除 {{name}}？在 {{count}} 条笔记中被引用。",
     "filterDialogName": "媒体",
-    "openNoteForTranscript": "插入转写前请先打开笔记。"
+    "openNoteForTranscript": "插入转写前请先打开笔记。",
+    "uploadS3": "Upload to S3",
+    "reuploadS3": "Re-upload to S3",
+    "remoteSynced": "on S3",
+    "remoteOpen": "Open remote URL"
   },
   "audio": {
     "transcript": "转写",

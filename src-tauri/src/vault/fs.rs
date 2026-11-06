@@ -218,6 +218,16 @@ pub struct VaultSettings {
     pub active_perspective_id: Option<String>,
     /// When true (default), Assist chat auto-saves under `.forgetmenote/assist/`.
     pub assist_persist_conversations: Option<bool>,
+    /// S3 bucket for remote media uploads (AWS CLI `aws s3 cp`).
+    pub media_s3_bucket: Option<String>,
+    /// Key prefix inside the bucket (default `media/`).
+    pub media_s3_prefix: Option<String>,
+    /// Optional AWS region passed to the CLI.
+    pub media_s3_region: Option<String>,
+    /// Public base URL for uploaded objects (e.g. CloudFront or S3 website URL).
+    pub media_url_base: Option<String>,
+    /// Map of vault-relative media path → public URL after upload.
+    pub media_remote_urls: Option<std::collections::HashMap<String, String>>,
 }
 
 pub fn resolve_template_body(settings: &VaultSettings, template_key: Option<&str>) -> String {

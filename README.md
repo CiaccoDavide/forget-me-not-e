@@ -143,4 +143,4 @@ sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev 
 
 Current app version: **1.0.0** (`package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`).
 
-See **[CHANGELOG.md](./CHANGELOG.md)** for the full release history (0.1 → **1.0**). Future ideas live in **[DESIDERATA.md](./DESIDERATA.md)** (next epic: theme palettes + font picker).
+See **[CHANGELOG.md](./CHANGELOG.md)** for the full release history (0.1 → **1.0**). Future ideas live in **[DESIDERATA.md](./DESIDERATA.md)** (next epic: code signing / notarization).

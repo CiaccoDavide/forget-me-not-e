@@ -4,13 +4,13 @@ Living backlog of features beyond the local-vault MVP. Keep this list updated as
 
 **Local-first principles:** the vault (markdown / frontmatter / files) is the source of truth; remotes (GitHub, later S3/FTP/WebDAV) are content transport only — no required cloud AI, calendar SaaS, or speech SaaS for core flows. New “works after Quit” features should be multiplatform (macOS / Windows / Linux), not macOS-only.
 
-Suggested tackle order going forward: **Assist polish / more tiny models** → remote media + publish → signing/notarization → density / custom CSS.
+Suggested tackle order going forward: ~~Assist polish / more tiny models~~ → ~~remote media + publish~~ → **signing/notarization** → density / custom CSS.
 
 ## Sync & storage
 
 - [x] **GitHub vault sync** — Device Flow OAuth, vault-as-git-repo, manual Sync (pull/commit/push); `.forgetmenote/` gitignored
 - [x] **Auto-sync on save** — optional per-vault toggle; after note `persist`, coalesce ~3s then full GitHub sync (non-blocking)
-- [ ] **Remote media backends** — upload media via FTP or AWS CLI / S3; keep vault links usable (relative paths and/or URL map) and surface files in a media library
+- [x] **Remote media backends** — upload media via FTP or AWS CLI / S3; keep vault links usable (relative paths and/or URL map) and surface files in a media library
 - [x] **Clearer sync outcome** — post-sync summary (pulled / pushed / conflicts) beyond the progress log
 - [x] **Gentler conflict UX** — guide users when pull-rebase fails instead of only “resolve manually in the vault folder”
 - [x] **Selective sync / ignore patterns** — UI or config for what `git add` stages beyond `.forgetmenote/`
@@ -70,7 +70,7 @@ Suggested tackle order going forward: **Assist polish / more tiny models** → r
 
 - [x] **Scripted notes** — `tmn-script` / `tmn-three` fences run in sandboxed preview iframes (`allow-scripts` only); `tmn-three` loads Three.js from unpkg (network)
 - [x] **Media library** — browse/search vault `media/`, import/delete, insert embeds into the active note (local)
-- [ ] **Remote media in library** — surface S3/FTP uploads in the library (depends on remote media backends)
+- [x] **Remote media in library** — surface S3/FTP uploads in the library (depends on remote media backends)
 - [x] **Non-image attachments** — PDF and other files in library / paste path
 - [x] **Safer media delete** — warn when embeds still reference the file
 - [x] **Media library performance** — lazy thumbnails / pagination for large vaults
@@ -150,7 +150,7 @@ Still local; remotes only if the user uploads exported bytes.
 
 - [x] **Canvas / whiteboard note type** — `tmn-canvas` fence (JSON); full-pane board with freehand, snap grid, sticky nodes/edges (React Flow)
 - [x] **Backlinks panel** — invert indexed `wikiPaths` into a per-note side rail (toolbar toggle next to outline)
-- [ ] **Publish static site (local)** — export vault or folder to static HTML; upload remains user’s S3/FTP
+- [x] **Publish static site (local)** — export vault or folder to static HTML; upload remains user’s S3/FTP
 - [ ] **Encrypted note blocks** — optional passphrase-encrypted fenced sections; keys never leave device
 - [ ] **Read-later / web clipper** — deferred; browser extension → local vault only if accepted as a local companion
 - [ ] **Periodic local backups** — scheduled zip copies to a user-chosen folder (separate from GitHub sync)
@@ -189,4 +189,4 @@ Still local; remotes only if the user uploads exported bytes.
 
 ## Recommended next epic
 
-**Assist polish:** model catalog + streaming tokens (then optional vault RAG). Alternates: remote media + publish static site, or density / custom CSS under Appearance leftovers.
+**Code signing / notarization** for real distribution. Alternates: density / custom CSS under Appearance leftovers, or Focus leftovers (sounds, Insight stats, Needle multi-timer).

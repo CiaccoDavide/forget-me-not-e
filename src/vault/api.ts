@@ -3,6 +3,8 @@ import type {
   AssistThread,
   AssistThreadSummary,
   MediaEntry,
+  MediaRemoteStatus,
+  MediaUploadResult,
   NoteEntry,
   NoteHistoryEntry,
   TrashItem,
@@ -45,6 +47,18 @@ export const localVault: VaultBackend = {
 
 export function listMedia(): Promise<MediaEntry[]> {
   return localVault.listMedia();
+}
+
+export function listMediaWithRemote(): Promise<MediaEntry[]> {
+  return invoke<MediaEntry[]>("list_media_with_remote");
+}
+
+export function mediaRemoteStatus(): Promise<MediaRemoteStatus> {
+  return invoke<MediaRemoteStatus>("media_remote_status");
+}
+
+export function uploadMediaToS3(path: string): Promise<MediaUploadResult> {
+  return invoke<MediaUploadResult>("upload_media_to_s3", { path });
 }
 
 export function listTrash(): Promise<TrashItem[]> {

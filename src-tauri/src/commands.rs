@@ -383,6 +383,60 @@ pub fn export_notes_html_zip(
     vault::export_notes_html_zip(PathBuf::from(dest).as_path(), &entries)
 }
 
+#[derive(Debug, Clone, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PublishSitePage {
+    pub path: String,
+    pub html: String,
+}
+
+#[tauri::command]
+pub fn publish_static_site(
+    dest: String,
+    pages: Vec<PublishSitePage>,
+    media: Vec<String>,
+    index_html: String,
+    state: State<'_, AppState>,
+) -> Result<String, VaultError> {
+    let vault = require_vault(&state)?;
+    let dest_root = PathBuf::from(&dest);
+    if dest_root.as_os_str().is_empty() {
+        return Err(VaultError::Message("Publish destination is empty".into()));
+    }
+    std::fs::create_dir_all(&dest_root)?;
+    std::fs::write(dest_root.join("index.html"), index_html)?;
+
+    for page in &pages {
+        let rel = page.path.replace('\\', "/").trim_start_matches('/').to_string();
+        if rel.is_empty() || rel.contains("..") {
+            continue;
+        }
+        let out = dest_root.join(&rel);
+        if let Some(parent) = out.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::fs::write(out, &page.html)?;
+    }
+
+    for rel_media in &media {
+        let cleaned = rel_media.replace('\\', "/").trim_start_matches('/').to_string();
+        if cleaned.is_empty() || cleaned.contains("..") || !cleaned.starts_with("media/") {
+            continue;
+        }
+        let src = vault::resolve_vault_file(&vault, &cleaned)?;
+        if !src.is_file() {
+            continue;
+        }
+        let out = dest_root.join(&cleaned);
+        if let Some(parent) = out.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::fs::copy(&src, &out)?;
+    }
+
+    Ok(dest_root.display().to_string())
+}
+
 #[tauri::command]
 pub fn write_text_file(path: String, contents: String) -> Result<(), VaultError> {
     let dest = PathBuf::from(&path);
@@ -553,6 +607,31 @@ pub fn mark_alarm_fired(id: String) -> Result<(), String> {
 #[tauri::command]
 pub fn due_alarms() -> Result<Vec<crate::alarms::Alarm>, String> {
     crate::alarms::due_alarms_now()
+}
+
+#[tauri::command]
+pub fn media_remote_status(
+    state: State<'_, AppState>,
+) -> Result<crate::media_remote::MediaRemoteStatus, VaultError> {
+    let vault = require_vault(&state)?;
+    crate::media_remote::media_remote_status(&vault)
+}
+
+#[tauri::command]
+pub fn upload_media_to_s3(
+    path: String,
+    state: State<'_, AppState>,
+) -> Result<crate::media_remote::MediaUploadResult, VaultError> {
+    let vault = require_vault(&state)?;
+    crate::media_remote::upload_media_to_s3(&vault, &path)
+}
+
+#[tauri::command]
+pub fn list_media_with_remote(
+    state: State<'_, AppState>,
+) -> Result<Vec<crate::media_remote::MediaEntryWithRemote>, VaultError> {
+    let vault = require_vault(&state)?;
+    crate::media_remote::list_media_with_remote(&vault)
 }
 
 #[tauri::command]

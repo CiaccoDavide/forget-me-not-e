@@ -16,6 +16,8 @@ export type MediaEntry = {
   name: string;
   sizeBytes: number;
   modifiedMs?: number | null;
+  /** Public URL after S3 upload (from vault settings map). */
+  remoteUrl?: string | null;
 };
 
 export type EditorViewMode = "edit" | "split" | "preview";
@@ -80,6 +82,16 @@ export type VaultSettings = {
   activePerspectiveId?: string | null;
   /** Default true — auto-save Assist chats under `.forgetmenote/assist/`. */
   assistPersistConversations?: boolean | null;
+  /** S3 bucket for remote media (AWS CLI). */
+  mediaS3Bucket?: string | null;
+  /** Key prefix inside the bucket (default media/). */
+  mediaS3Prefix?: string | null;
+  /** Optional AWS region for the CLI. */
+  mediaS3Region?: string | null;
+  /** Public base URL for uploaded objects. */
+  mediaUrlBase?: string | null;
+  /** Vault-relative media path → public URL. */
+  mediaRemoteUrls?: Record<string, string> | null;
 };
 
 export type AssistThreadMessage = {
@@ -200,5 +212,20 @@ export type VaultBackend = {
 /** GitHub sync is implemented via Sync panel + Rust github_* commands (not a VaultBackend). */
 export type SyncBackend = "github-device-flow";
 
-/** Deferred: S3 / FTP upload for media with optional remote URL map. */
-export type MediaRemote = never;
+/** S3 remote media via AWS CLI + vault URL map. */
+export type MediaRemote = "s3-aws-cli";
+
+export type MediaRemoteStatus = {
+  configured: boolean;
+  bucket: string | null;
+  prefix: string;
+  region: string | null;
+  urlBase: string | null;
+  awsCliPresent: boolean;
+};
+
+export type MediaUploadResult = {
+  path: string;
+  remoteUrl: string;
+  s3Uri: string;
+};

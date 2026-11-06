@@ -5,6 +5,7 @@ mod config_commands;
 mod dictation;
 mod github;
 mod i18n;
+mod media_remote;
 mod needle;
 mod reminders;
 mod state;
@@ -107,6 +108,10 @@ pub fn run() {
             commands::delete_media,
             commands::export_vault_zip,
             commands::export_notes_html_zip,
+            commands::publish_static_site,
+            commands::media_remote_status,
+            commands::upload_media_to_s3,
+            commands::list_media_with_remote,
             commands::write_text_file,
             commands::write_binary_file,
             commands::read_text_file,

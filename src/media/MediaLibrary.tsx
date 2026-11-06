@@ -1,6 +1,14 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
-import { ArrowLeft, Mic, Plus, Trash2, Type, Upload } from "lucide-react";
+import {
+  ArrowLeft,
+  CloudUpload,
+  Mic,
+  Plus,
+  Trash2,
+  Type,
+  Upload,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -13,11 +21,13 @@ import { IconBtn } from "../ui/IconBtn";
 import { useDialog } from "../ui/useDialog";
 import {
   deleteMedia,
-  listMedia,
+  listMediaWithRemote,
   localVault,
+  mediaRemoteStatus,
   mediaSrc,
+  uploadMediaToS3,
 } from "../vault/api";
-import type { MediaEntry } from "../vault/types";
+import type { MediaEntry, MediaRemoteStatus } from "../vault/types";
 import {
   appendImageMarkdown,
   formatBytes,
@@ -109,11 +119,17 @@ export function MediaLibrary({
   const [busy, setBusy] = useState(false);
   const [txBusyPath, setTxBusyPath] = useState<string | null>(null);
   const [recordOpen, setRecordOpen] = useState(false);
+  const [remote, setRemote] = useState<MediaRemoteStatus | null>(null);
+  const [uploadBusyPath, setUploadBusyPath] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     try {
-      const list = await listMedia();
+      const [list, status] = await Promise.all([
+        listMediaWithRemote(),
+        mediaRemoteStatus().catch(() => null),
+      ]);
       setItems(list);
+      setRemote(status);
       setThumbs({});
       setAudioSrcs({});
       setUsage(await mediaUsageCounts(list));
@@ -260,6 +276,18 @@ export function MediaLibrary({
     }
   };
 
+  const handleUploadS3 = async (item: MediaEntry) => {
+    setUploadBusyPath(item.path);
+    try {
+      await uploadMediaToS3(item.path);
+      await refresh();
+    } catch (err) {
+      onError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setUploadBusyPath(null);
+    }
+  };
+
   const handleDelete = async (item: MediaEntry) => {
     const refs = usage.get(item.path) ?? 0;
     const msg =
@@ -388,13 +416,39 @@ export function MediaLibrary({
                     {formatBytes(item.sizeBytes)}
                     {refs > 0 &&
                       ` · ${t("common.notesCount", { count: refs })}`}
+                    {item.remoteUrl
+                      ? ` · ${t("media.remoteSynced")}`
+                      : ""}
                   </div>
+                  {item.remoteUrl && (
+                    <a
+                      className="media-remote-link muted"
+                      href={item.remoteUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      title={item.remoteUrl}
+                    >
+                      {t("media.remoteOpen")}
+                    </a>
+                  )}
                   <div className="media-card-actions">
                     <IconBtn
                       icon={Plus}
                       title={t("media.insertIntoNote")}
                       onClick={() => handleInsert(item)}
                     />
+                    {remote?.configured && remote.awsCliPresent && (
+                      <IconBtn
+                        icon={CloudUpload}
+                        title={
+                          item.remoteUrl
+                            ? t("media.reuploadS3")
+                            : t("media.uploadS3")
+                        }
+                        disabled={uploadBusyPath === item.path || busy}
+                        onClick={() => void handleUploadS3(item)}
+                      />
+                    )}
                     {canTx && (
                       <IconBtn
                         icon={Type}

@@ -35,6 +35,8 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Assist conversation persistence (`.forgetmenote/assist/` current + archived threads; New chat / Threads; Settings opt-out)
 - Whisper STT: tiny/base/small ggml sizes + broader speech languages (UI-locale set + Auto) in Settings
 - Global quick-capture hotkey (`⌘⇧N` / Ctrl+Shift+N) while the app runs, including hidden to tray
+- Publish static site: HTML folder export with index + relative wiki/media links (Settings → Vault)
+- Remote media via AWS CLI S3 upload + URL map; Media Library upload / remote link badges
 
 ### Changed
 

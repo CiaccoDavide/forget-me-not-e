@@ -1,5 +1,5 @@
 import { getVersion } from "@tauri-apps/api/app";
-import { save } from "@tauri-apps/plugin-dialog";
+import { open, save } from "@tauri-apps/plugin-dialog";
 import { isPermissionGranted } from "@tauri-apps/plugin-notification";
 import { ArrowLeft, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -36,13 +36,19 @@ import {
   resolveBatchNotes,
   type BatchExportScope,
 } from "../editor/batchExport";
+import { publishStaticSite } from "../editor/publishSite";
 import type { VaultIndex } from "../meta/types";
 import { exportVaultZip } from "../sync/api";
 import { ensureNotificationPermission } from "../tasks/notifications";
 import { IconBtn } from "../ui/IconBtn";
-import { readSettings, writeSettings } from "../vault/api";
+import {
+  mediaRemoteStatus,
+  readSettings,
+  writeSettings,
+} from "../vault/api";
 import {
   DEFAULT_NOTE_TEMPLATE,
+  type MediaRemoteStatus,
   type NoteEntry,
   type NoteTemplateEntry,
 } from "../vault/types";
@@ -91,7 +97,8 @@ type SettingsSectionId =
   | "background"
   | "templates"
   | "git"
-  | "export";
+  | "export"
+  | "remoteMedia";
 
 type Props = {
   onClose: () => void;
@@ -196,6 +203,13 @@ export function SettingsPanel({
   const [batchMode, setBatchMode] = useState<"folder" | "tag" | "all">("folder");
   const [batchFolder, setBatchFolder] = useState("");
   const [batchTag, setBatchTag] = useState("");
+  const [publishBusy, setPublishBusy] = useState(false);
+  const [s3Bucket, setS3Bucket] = useState("");
+  const [s3Prefix, setS3Prefix] = useState("media/");
+  const [s3Region, setS3Region] = useState("");
+  const [s3UrlBase, setS3UrlBase] = useState("");
+  const [s3Status, setS3Status] = useState<MediaRemoteStatus | null>(null);
+  const [s3Busy, setS3Busy] = useState(false);
   const [fontDraft, setFontDraft] = useState(String(fontSize));
   const [tabDraft, setTabDraft] = useState(String(tabWidth));
   const [debounceDraft, setDebounceDraft] = useState(String(saveDebounceMs));
@@ -270,10 +284,17 @@ export function SettingsPanel({
       .then(setAssistCatalogEntries)
       .catch(() => setAssistCatalogEntries([]));
     void readSettings()
-      .then((s) =>
-        setAssistPersistConversations(s.assistPersistConversations !== false),
-      )
+      .then((s) => {
+        setAssistPersistConversations(s.assistPersistConversations !== false);
+        setS3Bucket(s.mediaS3Bucket ?? "");
+        setS3Prefix(s.mediaS3Prefix?.trim() ? s.mediaS3Prefix : "media/");
+        setS3Region(s.mediaS3Region ?? "");
+        setS3UrlBase(s.mediaUrlBase ?? "");
+      })
       .catch(() => setAssistPersistConversations(true));
+    void mediaRemoteStatus()
+      .then(setS3Status)
+      .catch(() => setS3Status(null));
     let stop1: (() => void) | undefined;
     let stop2: (() => void) | undefined;
     void onAssistRuntimeProgress((msg) => setAssistProgress(msg)).then(
@@ -543,11 +564,28 @@ export function SettingsPanel({
             t("settings.exportZip"),
             t("settings.batchExport"),
             t("settings.batchExportHelp"),
+            t("settings.publishSite"),
+            t("settings.publishSiteHelp"),
             "zip",
             "backup",
             "html",
             "folder",
             "tag",
+            "publish",
+            "static",
+          ],
+        },
+        {
+          id: "remoteMedia" as const,
+          tab: "vault" as const,
+          title: t("settings.remoteMedia"),
+          terms: [
+            t("settings.remoteMedia"),
+            t("settings.remoteMediaHelp"),
+            "s3",
+            "aws",
+            "media",
+            "upload",
           ],
         },
       ] satisfies {
@@ -1867,6 +1905,162 @@ export function SettingsPanel({
                   ? t("settings.exportBusy")
                   : t("settings.batchExportRun")}
               </button>
+
+              <div className="insight-chart-title" style={{ marginTop: "1rem" }}>
+                {t("settings.publishSite")}
+              </div>
+              <p className="sync-help muted">{t("settings.publishSiteHelp")}</p>
+              <button
+                type="button"
+                className="btn"
+                style={{ marginTop: "0.35rem" }}
+                disabled={
+                  publishBusy ||
+                  notes.length === 0 ||
+                  (batchMode === "tag" && !batchTag) ||
+                  !vaultIndex
+                }
+                onClick={() => {
+                  void (async () => {
+                    if (!vaultIndex) return;
+                    setError(null);
+                    setOkMsg(null);
+                    const scope: BatchExportScope =
+                      batchMode === "all"
+                        ? { kind: "all" }
+                        : batchMode === "tag"
+                          ? { kind: "tag", tag: batchTag }
+                          : { kind: "folder", folder: batchFolder };
+                    const selected = resolveBatchNotes(notes, vaultIndex, scope);
+                    if (selected.length === 0) {
+                      setError(t("settings.batchEmpty"));
+                      return;
+                    }
+                    const destDir = await open({
+                      directory: true,
+                      multiple: false,
+                      title: t("settings.publishSitePick"),
+                    });
+                    if (!destDir || Array.isArray(destDir)) return;
+                    setPublishBusy(true);
+                    try {
+                      const result = await publishStaticSite({
+                        notes,
+                        allNotes: notes,
+                        index: vaultIndex,
+                        scope,
+                        destDir,
+                      });
+                      setOkMsg(
+                        t("settings.publishSiteDone", {
+                          pages: result.pageCount,
+                          media: result.mediaCount,
+                          path: result.dest,
+                        }),
+                      );
+                    } catch (err) {
+                      setError(
+                        err instanceof Error ? err.message : String(err),
+                      );
+                    } finally {
+                      setPublishBusy(false);
+                    }
+                  })();
+                }}
+              >
+                {publishBusy
+                  ? t("settings.exportBusy")
+                  : t("settings.publishSiteRun")}
+              </button>
+        </section>
+        )}
+
+        {show("remoteMedia") && (
+        <section className="sync-card" data-settings-section="remoteMedia">
+          {searching && (
+            <div className="settings-section-tab">
+              {sectionTabLabel("remoteMedia")}
+            </div>
+          )}
+          <div className="insight-chart-title">{t("settings.remoteMedia")}</div>
+          <p className="sync-help muted">{t("settings.remoteMediaHelp")}</p>
+          {s3Status && (
+            <p className="sync-help muted">
+              {s3Status.awsCliPresent
+                ? t("settings.remoteMediaAwsOk")
+                : t("settings.remoteMediaAwsMissing")}
+              {s3Status.configured
+                ? ` · ${t("settings.remoteMediaConfigured")}`
+                : ` · ${t("settings.remoteMediaNotConfigured")}`}
+            </p>
+          )}
+          <label className="meta-field" style={{ display: "block", marginTop: "0.55rem" }}>
+            <span className="meta-label">{t("settings.remoteMediaBucket")}</span>
+            <input
+              className="field"
+              value={s3Bucket}
+              onChange={(e) => setS3Bucket(e.target.value)}
+              placeholder="my-vault-media"
+            />
+          </label>
+          <label className="meta-field" style={{ display: "block", marginTop: "0.45rem" }}>
+            <span className="meta-label">{t("settings.remoteMediaPrefix")}</span>
+            <input
+              className="field"
+              value={s3Prefix}
+              onChange={(e) => setS3Prefix(e.target.value)}
+              placeholder="media/"
+            />
+          </label>
+          <label className="meta-field" style={{ display: "block", marginTop: "0.45rem" }}>
+            <span className="meta-label">{t("settings.remoteMediaRegion")}</span>
+            <input
+              className="field"
+              value={s3Region}
+              onChange={(e) => setS3Region(e.target.value)}
+              placeholder="eu-west-1"
+            />
+          </label>
+          <label className="meta-field" style={{ display: "block", marginTop: "0.45rem" }}>
+            <span className="meta-label">{t("settings.remoteMediaUrlBase")}</span>
+            <input
+              className="field"
+              value={s3UrlBase}
+              onChange={(e) => setS3UrlBase(e.target.value)}
+              placeholder="https://cdn.example.com"
+            />
+          </label>
+          <button
+            type="button"
+            className="btn"
+            style={{ marginTop: "0.65rem" }}
+            disabled={s3Busy}
+            onClick={() => {
+              setS3Busy(true);
+              setError(null);
+              void readSettings()
+                .then((s) =>
+                  writeSettings({
+                    ...s,
+                    mediaS3Bucket: s3Bucket.trim() || null,
+                    mediaS3Prefix: s3Prefix.trim() || "media/",
+                    mediaS3Region: s3Region.trim() || null,
+                    mediaUrlBase: s3UrlBase.trim() || null,
+                  }),
+                )
+                .then(() => mediaRemoteStatus())
+                .then((st) => {
+                  setS3Status(st);
+                  setOkMsg(t("settings.remoteMediaSaved"));
+                })
+                .catch((err) =>
+                  setError(err instanceof Error ? err.message : String(err)),
+                )
+                .finally(() => setS3Busy(false));
+            }}
+          >
+            {s3Busy ? t("common.saving") : t("settings.remoteMediaSave")}
+          </button>
         </section>
         )}
 
