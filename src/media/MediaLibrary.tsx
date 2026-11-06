@@ -33,6 +33,7 @@ import {
   formatBytes,
   isAudioMediaPath,
   isImageMediaPath,
+  isVideoMediaPath,
   mediaUsageCounts,
 } from "./usage";
 
@@ -49,11 +50,13 @@ function MediaThumb({
   item,
   thumb,
   audioSrc,
+  videoSrc,
   onVisible,
 }: {
   item: MediaEntry;
   thumb?: string;
   audioSrc?: string;
+  videoSrc?: string;
   onVisible: (path: string) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -66,7 +69,8 @@ function MediaThumb({
   useEffect(() => {
     const needsSrc =
       (isImageMediaPath(item.path) && !thumb) ||
-      (isAudioMediaPath(item.path) && !audioSrc);
+      (isAudioMediaPath(item.path) && !audioSrc) ||
+      (isVideoMediaPath(item.path) && !videoSrc);
     if (!needsSrc || asked.current) return;
     const el = ref.current;
     if (!el) return;
@@ -82,12 +86,19 @@ function MediaThumb({
     );
     obs.observe(el);
     return () => obs.disconnect();
-  }, [item.path, thumb, audioSrc, onVisible]);
+  }, [item.path, thumb, audioSrc, videoSrc, onVisible]);
 
   return (
     <div className="media-thumb" ref={ref}>
       {thumb ? (
         <img src={thumb} alt={item.name} loading="lazy" />
+      ) : videoSrc ? (
+        <video
+          className="media-video-preview"
+          controls
+          preload="metadata"
+          src={videoSrc}
+        />
       ) : audioSrc ? (
         <audio className="media-audio-preview" controls preload="metadata" src={audioSrc} />
       ) : (
@@ -114,6 +125,7 @@ export function MediaLibrary({
   const [items, setItems] = useState<MediaEntry[]>([]);
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
   const [audioSrcs, setAudioSrcs] = useState<Record<string, string>>({});
+  const [videoSrcs, setVideoSrcs] = useState<Record<string, string>>({});
   const [usage, setUsage] = useState<Map<string, number>>(new Map());
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
@@ -132,6 +144,7 @@ export function MediaLibrary({
       setRemote(status);
       setThumbs({});
       setAudioSrcs({});
+      setVideoSrcs({});
       setUsage(await mediaUsageCounts(list));
     } catch (err) {
       onError(err instanceof Error ? err.message : String(err));
@@ -149,6 +162,8 @@ export function MediaLibrary({
         setThumbs((prev) => (prev[path] ? prev : { ...prev, [path]: src }));
       } else if (isAudioMediaPath(path)) {
         setAudioSrcs((prev) => (prev[path] ? prev : { ...prev, [path]: src }));
+      } else if (isVideoMediaPath(path)) {
+        setVideoSrcs((prev) => (prev[path] ? prev : { ...prev, [path]: src }));
       }
     } catch {
       // leave missing
@@ -170,8 +185,9 @@ export function MediaLibrary({
       (f) =>
         f.type.startsWith("image/") ||
         f.type.startsWith("audio/") ||
+        f.type.startsWith("video/") ||
         f.type === "application/pdf" ||
-        /\.(pdf|txt|md|markdown|rtf|csv|json|zip|mp3|wav|ogg|flac|m4a|mp4|mov|docx?|xlsx?|pptx?|epub)$/i.test(
+        /\.(pdf|txt|md|markdown|rtf|csv|json|zip|mp3|wav|ogg|flac|m4a|mp4|webm|mov|m4v|docx?|xlsx?|pptx?|epub)$/i.test(
           f.name,
         ),
     );
@@ -217,7 +233,9 @@ export function MediaLibrary({
             "flac",
             "m4a",
             "mp4",
+            "webm",
             "mov",
+            "m4v",
             "doc",
             "docx",
             "xls",
@@ -406,6 +424,7 @@ export function MediaLibrary({
                   item={item}
                   thumb={thumbs[item.path]}
                   audioSrc={audioSrcs[item.path]}
+                  videoSrc={videoSrcs[item.path]}
                   onVisible={(path) => void loadThumb(path)}
                 />
                 <div className="media-card-body">

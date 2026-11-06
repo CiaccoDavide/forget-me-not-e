@@ -51,6 +51,11 @@ import {
   importMediaFile,
   isEditorDropFile,
 } from "../media/embed";
+import {
+  isRemoteVideoUrl,
+  markdownForRemoteVideoUrl,
+  remoteVideoEmbed,
+} from "../media/videoEmbed";
 import type { IndexedNote } from "../meta/types";
 import { canvasFenceStub, hasCanvasFence } from "../canvas";
 import { scriptStub, type ScriptKind } from "../scripts";
@@ -955,6 +960,17 @@ export function NoteEditor({
     }
   }, [onError, prompt, t]);
 
+  const insertVideoUrl = useCallback(async () => {
+    const raw =
+      (await prompt(t("media.embedVideoPrompt"), "https://"))?.trim() || "";
+    if (!raw) return;
+    if (!remoteVideoEmbed(raw)) {
+      onError?.(t("media.embedVideoUnsupported"));
+      return;
+    }
+    insertSnippet(markdownForRemoteVideoUrl(raw));
+  }, [insertSnippet, onError, prompt, t]);
+
   const insertMediaFile = useCallback(
     async (file: File) => {
       try {
@@ -976,24 +992,38 @@ export function NoteEditor({
       if (!view?.hasFocus) return;
       const items = event.clipboardData?.items;
       if (!items) return;
+
       const files: File[] = [];
       for (let i = 0; i < items.length; i += 1) {
         const item = items[i];
-        if (!item.type.startsWith("image/")) continue;
+        if (
+          !item.type.startsWith("image/") &&
+          !item.type.startsWith("video/")
+        ) {
+          continue;
+        }
         const file = item.getAsFile();
         if (file) files.push(file);
       }
-      if (files.length === 0) return;
-      event.preventDefault();
-      void (async () => {
-        for (const file of files) {
-          await insertMediaFile(file);
-        }
-      })();
+      if (files.length > 0) {
+        event.preventDefault();
+        void (async () => {
+          for (const file of files) {
+            await insertMediaFile(file);
+          }
+        })();
+        return;
+      }
+
+      const text = event.clipboardData?.getData("text/plain")?.trim() ?? "";
+      if (text && isRemoteVideoUrl(text)) {
+        event.preventDefault();
+        insertSnippet(markdownForRemoteVideoUrl(text));
+      }
     };
     window.addEventListener("paste", onPaste);
     return () => window.removeEventListener("paste", onPaste);
-  }, [insertMediaFile, mode]);
+  }, [insertMediaFile, insertSnippet, mode]);
 
   const onDrop = async (event: React.DragEvent) => {
     event.preventDefault();
@@ -1387,6 +1417,12 @@ export function NoteEditor({
                 id: "canvas",
                 label: t("canvas.insertBoard"),
                 onSelect: insertCanvas,
+              },
+              {
+                id: "embed-video",
+                label: t("media.embedVideo"),
+                disabled: formatDisabled,
+                onSelect: () => void insertVideoUrl(),
               },
               {
                 id: "encrypt",

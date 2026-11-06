@@ -543,7 +543,10 @@
     "uploadS3": "Upload to S3",
     "reuploadS3": "Re-upload to S3",
     "remoteSynced": "on S3",
-    "remoteOpen": "Open remote URL"
+    "remoteOpen": "Open remote URL",
+    "embedVideo": "Embed video URL…",
+    "embedVideoPrompt": "YouTube, Vimeo, or Loom URL",
+    "embedVideoUnsupported": "Only YouTube, Vimeo, and Loom URLs are supported for embeds."
   },
   "audio": {
     "transcript": "نسخ",

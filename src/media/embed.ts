@@ -18,14 +18,19 @@ const MIME_EXT: Record<string, string> = {
   "audio/flac": "flac",
   "audio/mp4": "m4a",
   "audio/x-m4a": "m4a",
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+  "video/quicktime": "mov",
+  "video/x-m4v": "m4v",
 };
 
 const DROP_NAME_RE =
-  /\.(png|jpe?g|gif|webp|svg|bmp|pdf|wav|mp3|ogg|flac|m4a|txt|md|csv|json|zip|mp4|mov|docx?|xlsx?|pptx?|epub)$/i;
+  /\.(png|jpe?g|gif|webp|svg|bmp|pdf|wav|mp3|ogg|flac|m4a|txt|md|csv|json|zip|mp4|webm|mov|m4v|docx?|xlsx?|pptx?|epub)$/i;
 
 export function isEditorDropFile(file: File): boolean {
   if (file.type.startsWith("image/")) return true;
   if (file.type.startsWith("audio/")) return true;
+  if (file.type.startsWith("video/")) return true;
   if (file.type === "application/pdf") return true;
   return DROP_NAME_RE.test(file.name);
 }

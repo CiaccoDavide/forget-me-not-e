@@ -7,6 +7,7 @@ import remarkMath from "remark-math";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
+import { isLocalVideoPath, remoteVideoEmbed } from "../media/videoEmbed";
 import { mediaSrc } from "../vault/api";
 import { promoteMermaidBlocks } from "./mermaidRender";
 
@@ -17,7 +18,9 @@ export const sanitizeSchema: Schema = {
     "input",
     "span",
     "audio",
+    "video",
     "source",
+    "iframe",
     "math",
     "semantics",
     "mrow",
@@ -62,7 +65,28 @@ export const sanitizeSchema: Schema = {
     code: [...(defaultSchema.attributes?.code ?? []), "className", "class"],
     pre: [...(defaultSchema.attributes?.pre ?? []), "className", "class"],
     audio: ["src", "controls", "preload", "className", "class"],
+    video: [
+      "src",
+      "controls",
+      "preload",
+      "className",
+      "class",
+      "playsinline",
+    ],
     source: ["src", "type"],
+    iframe: [
+      "src",
+      "className",
+      "class",
+      "title",
+      "allow",
+      "allowfullscreen",
+      "loading",
+      "referrerpolicy",
+      "frameborder",
+      "width",
+      "height",
+    ],
     math: ["xmlns", "display"],
     annotation: ["encoding"],
     "*": [
@@ -90,6 +114,51 @@ export async function markdownToHtml(markdown: string): Promise<string> {
 
 const AUDIO_HREF_RE = /\.(wav|mp3|ogg|flac)(?:#.*)?$/i;
 
+function appendRemoteEmbed(
+  doc: Document,
+  a: HTMLAnchorElement,
+  href: string,
+): boolean {
+  const embed = remoteVideoEmbed(href);
+  if (!embed) return false;
+  const wrap = doc.createElement("div");
+  wrap.className = "preview-video-wrap";
+  const label = doc.createElement("div");
+  label.className = "preview-video-label muted";
+  label.textContent = a.textContent?.trim() || embed.title;
+  const frameWrap = doc.createElement("div");
+  frameWrap.className = "preview-video-frame";
+  const iframe = doc.createElement("iframe");
+  iframe.className = "preview-video-embed";
+  iframe.setAttribute("src", embed.embedUrl);
+  iframe.setAttribute("title", embed.title);
+  iframe.setAttribute("loading", "lazy");
+  iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+  iframe.setAttribute(
+    "allow",
+    "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen",
+  );
+  iframe.setAttribute("allowfullscreen", "");
+  iframe.setAttribute("frameborder", "0");
+  frameWrap.appendChild(iframe);
+  wrap.appendChild(label);
+  wrap.appendChild(frameWrap);
+  a.replaceWith(wrap);
+  return true;
+}
+
+/** Upgrade remote YouTube/Vimeo/Loom links to iframes (no Tauri / local files). */
+export function rewriteRemoteVideoEmbeds(html: string): string {
+  if (!html.trim()) return html;
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  for (const a of Array.from(doc.querySelectorAll("a[href]"))) {
+    const href = a.getAttribute("href");
+    if (!href || !/^https?:\/\//i.test(href)) continue;
+    appendRemoteEmbed(doc, a as HTMLAnchorElement, href);
+  }
+  return doc.body.innerHTML;
+}
+
 export async function rewriteLocalImageSrcs(html: string): Promise<string> {
   const doc = new DOMParser().parseFromString(html, "text/html");
   const images = Array.from(doc.querySelectorAll("img"));
@@ -109,25 +178,56 @@ export async function rewriteLocalImageSrcs(html: string): Promise<string> {
   await Promise.all(
     anchors.map(async (a) => {
       const href = a.getAttribute("href");
-      if (!href || /^(https?:|data:|asset:|blob:|mailto:)/i.test(href)) return;
-      if (!AUDIO_HREF_RE.test(href)) return;
-      try {
-        const src = await mediaSrc(href);
-        const audio = doc.createElement("audio");
-        audio.setAttribute("controls", "");
-        audio.setAttribute("preload", "metadata");
-        audio.setAttribute("src", src);
-        audio.className = "preview-audio";
-        const wrap = doc.createElement("div");
-        wrap.className = "preview-audio-wrap";
-        const label = doc.createElement("div");
-        label.className = "preview-audio-label muted";
-        label.textContent = a.textContent?.trim() || href;
-        wrap.appendChild(label);
-        wrap.appendChild(audio);
-        a.replaceWith(wrap);
-      } catch {
-        // leave link
+      if (!href) return;
+
+      if (/^https?:\/\//i.test(href)) {
+        appendRemoteEmbed(doc, a as HTMLAnchorElement, href);
+        return;
+      }
+      if (/^(data:|asset:|blob:|mailto:)/i.test(href)) return;
+
+      if (AUDIO_HREF_RE.test(href)) {
+        try {
+          const src = await mediaSrc(href);
+          const audio = doc.createElement("audio");
+          audio.setAttribute("controls", "");
+          audio.setAttribute("preload", "metadata");
+          audio.setAttribute("src", src);
+          audio.className = "preview-audio";
+          const wrap = doc.createElement("div");
+          wrap.className = "preview-audio-wrap";
+          const label = doc.createElement("div");
+          label.className = "preview-audio-label muted";
+          label.textContent = a.textContent?.trim() || href;
+          wrap.appendChild(label);
+          wrap.appendChild(audio);
+          a.replaceWith(wrap);
+        } catch {
+          // leave link
+        }
+        return;
+      }
+
+      if (isLocalVideoPath(href)) {
+        try {
+          const src = await mediaSrc(href);
+          const video = doc.createElement("video");
+          video.setAttribute("controls", "");
+          video.setAttribute("preload", "metadata");
+          video.setAttribute("playsinline", "");
+          video.setAttribute("src", src);
+          video.className = "preview-video";
+          const wrap = doc.createElement("div");
+          wrap.className = "preview-video-wrap";
+          const label = doc.createElement("div");
+          label.className = "preview-video-label muted";
+          label.textContent = a.textContent?.trim() || href;
+          wrap.appendChild(label);
+          wrap.appendChild(video);
+          a.replaceWith(wrap);
+        } catch {
+          // leave link
+        }
       }
     }),
   );

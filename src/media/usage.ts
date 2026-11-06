@@ -32,6 +32,7 @@ export function formatBytes(bytes: number): string {
 
 const IMAGE_EXT_RE = /\.(png|jpe?g|gif|webp|svg|bmp)$/i;
 const AUDIO_EXT_RE = /\.(wav|mp3|ogg|flac|m4a)$/i;
+const VIDEO_EXT_RE = /\.(mp4|webm|mov|m4v)$/i;
 
 export function isImageMediaPath(path: string): boolean {
   return IMAGE_EXT_RE.test(path);
@@ -39,6 +40,10 @@ export function isImageMediaPath(path: string): boolean {
 
 export function isAudioMediaPath(path: string): boolean {
   return AUDIO_EXT_RE.test(path);
+}
+
+export function isVideoMediaPath(path: string): boolean {
+  return VIDEO_EXT_RE.test(path);
 }
 
 export { appendMediaMarkdown as appendImageMarkdown } from "./embed";

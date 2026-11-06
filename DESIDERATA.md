@@ -79,6 +79,7 @@ Suggested tackle order going forward: ~~Assist polish / more tiny models~~ → ~
 - [x] **Math / diagrams in preview** — KaTeX + Mermaid fences in preview and HTML export
 - [x] **PDF annotation notes** — PDF pane beside note via frontmatter `pdf:` (annotations stay markdown)
 - [x] **Batch export** — folder / tag / all → zip of standalone HTML
+- [x] **Video embeds** — local `media/` video (`mp4`/`webm`/`mov`) plays in preview; YouTube / Vimeo / Loom links upgrade to iframes (markdown stays plain links)
 
 ## Time & calendar
 

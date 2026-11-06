@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
+import { isLocalVideoPath } from "../media/videoEmbed";
 import { decorateCallouts } from "./callouts";
-import { markdownToHtml } from "./markdownHtml";
+import { markdownToHtml, rewriteRemoteVideoEmbeds } from "./markdownHtml";
 import { renderMermaidInHtml } from "./mermaidRender";
 import {
   resolveWikiTarget,
@@ -145,7 +146,11 @@ function rewritePortableMedia(
   for (const a of Array.from(doc.querySelectorAll("a[href]"))) {
     const href = a.getAttribute("href");
     if (!href || /^(https?:|mailto:|#)/i.test(href)) continue;
-    if (!AUDIO_HREF_RE.test(href) && !normalizeMediaRef(href)?.startsWith("media/")) {
+    if (
+      !AUDIO_HREF_RE.test(href) &&
+      !isLocalVideoPath(href) &&
+      !normalizeMediaRef(href)?.startsWith("media/")
+    ) {
       // markdown link to another .md note
       if (href.toLowerCase().endsWith(".md") || !href.includes("://")) {
         const cleaned = href.replace(/^\.\//, "").replace(/\\/g, "/");
@@ -167,9 +172,26 @@ function rewritePortableMedia(
       audio.setAttribute("preload", "metadata");
       audio.setAttribute("src", relativeUrl(fromHtmlPath, media));
       a.replaceWith(audio);
+    } else if (isLocalVideoPath(href)) {
+      const video = doc.createElement("video");
+      video.setAttribute("controls", "");
+      video.setAttribute("preload", "metadata");
+      video.setAttribute("playsinline", "");
+      video.setAttribute("src", relativeUrl(fromHtmlPath, media));
+      video.className = "preview-video";
+      a.replaceWith(video);
     } else {
       a.setAttribute("href", relativeUrl(fromHtmlPath, media));
     }
+  }
+  // Collect media/ already referenced by rewritten <video src> / <audio src> / <img>
+  for (const el of Array.from(
+    doc.querySelectorAll("video[src], audio[src], img[src]"),
+  )) {
+    const src = el.getAttribute("src");
+    if (!src) continue;
+    const media = normalizeMediaRef(src);
+    if (media) mediaOut.add(media);
   }
   return doc.body.innerHTML;
 }
@@ -189,6 +211,11 @@ body {
   body { color: #e8edf5; background: #0c0e12; }
 }
 img { max-width: 100%; height: auto; }
+video.preview-video { width: 100%; max-height: 28rem; display: block; background: #000; }
+.preview-video-wrap { margin: 0.85rem 0; }
+.preview-video-label { font-size: 0.8rem; opacity: 0.7; margin-bottom: 0.35rem; }
+.preview-video-frame { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; overflow: hidden; background: #000; }
+.preview-video-embed { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 pre, code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.9em;
@@ -274,6 +301,7 @@ export async function publishStaticSite(opts: {
     let body = await markdownToHtml(markdown);
     body = decorateCallouts(body);
     body = await renderMermaidInHtml(body);
+    body = rewriteRemoteVideoEmbeds(body);
     body = rewriteWikiToAnchors(body, htmlPath, opts.allNotes);
     body = rewritePortableMedia(body, htmlPath, mediaSet);
     const title = note.name.replace(/\.md$/i, "") || note.path;

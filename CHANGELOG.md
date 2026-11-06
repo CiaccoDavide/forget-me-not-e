@@ -43,6 +43,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Focus start/end chimes + optional ambient bed (Settings → Background); quiet hours mute audio
 - Needle pause/resume/reset Focus timers by label; named `add_focus_timer`
 - Insight weekly focus-minutes chart from `sessions.jsonl`
+- Video embeds: local `media/` mp4/webm/mov in preview + library; YouTube/Vimeo/Loom links → iframe (Insert / paste URL)
 
 ### Changed
 
