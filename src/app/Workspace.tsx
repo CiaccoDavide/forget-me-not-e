@@ -47,8 +47,14 @@ import {
   getFocusControl,
   type FocusLaunch,
 } from "../focus";
-import { composeEventMarker } from "../events/parse";
+import {
+  dropEmptyEventLine,
+  findCalendarEvents,
+  preferExactTitle,
+} from "../events/match";
+import { composeEventMarker, setEventOnLine } from "../events/parse";
 import { dueIsoToDate } from "../tasks/parse";
+import type { RecurrenceFreq } from "../tasks/types";
 import { durationMsFromArgs } from "../commands/tools";
 import { InsightView } from "../insight/InsightView";
 import { MediaLibrary } from "../media/MediaLibrary";
@@ -250,6 +256,8 @@ export function Workspace({
   const vaultCacheRef = useRef<VaultCache>(new Map());
   const notesRef = useRef(notes);
   notesRef.current = notes;
+  const eventsRef = useRef(allEvents);
+  eventsRef.current = allEvents;
 
   contentRef.current = content;
   activePathRef.current = activePath;
@@ -2434,6 +2442,155 @@ export function Workspace({
               await localVault.writeNote(path, next);
               setExpandedFolders((prev) => new Set(prev).add("Daily"));
               await refreshNotes(path);
+              setMainMode("calendar");
+            },
+            updateCalendarEvent: async ({
+              title,
+              date,
+              newTitle,
+              newDate,
+              newTime,
+              recurrence,
+            }) => {
+              const trimmed = title.trim();
+              if (!trimmed) throw new Error(t("commands.eventNeedsTitle"));
+              if (date != null && String(date).trim()) {
+                const raw = String(date).trim();
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(raw) || !dueIsoToDate(raw)) {
+                  throw new Error(t("commands.eventBadDate"));
+                }
+              }
+              let matches = preferExactTitle(
+                findCalendarEvents(
+                  eventsRef.current,
+                  trimmed,
+                  date ?? null,
+                ),
+                trimmed,
+              );
+              if (matches.length === 0) {
+                throw new Error(
+                  t("commands.eventNotFound", { title: trimmed }),
+                );
+              }
+              if (matches.length > 1 && !(date && String(date).trim())) {
+                throw new Error(
+                  t("commands.eventAmbiguous", {
+                    title: trimmed,
+                    count: matches.length,
+                  }),
+                );
+              }
+              const target = matches[0];
+              if (!target.notePath) {
+                throw new Error(
+                  t("commands.eventNotFound", { title: trimmed }),
+                );
+              }
+              const day =
+                (newDate && String(newDate).trim()) ||
+                target.startIso.slice(0, 10);
+              if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !dueIsoToDate(day)) {
+                throw new Error(t("commands.eventBadDate"));
+              }
+              const existingTime = target.startIso.match(/(\d{2}:\d{2})$/)?.[1];
+              let startIso = day;
+              const timeRaw =
+                newTime != null && String(newTime).trim()
+                  ? String(newTime).trim()
+                  : existingTime;
+              if (timeRaw) {
+                if (!/^\d{1,2}:\d{2}$/.test(timeRaw)) {
+                  throw new Error(t("commands.eventBadTime"));
+                }
+                const [hh, mm] = timeRaw.split(":");
+                startIso = `${day} ${String(Number(hh)).padStart(2, "0")}:${mm}`;
+                if (!dueIsoToDate(startIso)) {
+                  throw new Error(t("commands.eventBadTime"));
+                }
+              }
+              let nextRecurrence: RecurrenceFreq | null = target.recurrence;
+              if (recurrence === "none") nextRecurrence = null;
+              else if (
+                recurrence === "day" ||
+                recurrence === "week" ||
+                recurrence === "month"
+              ) {
+                nextRecurrence = recurrence;
+              }
+              const nextTitle =
+                newTitle != null && String(newTitle).trim()
+                  ? String(newTitle).trim()
+                  : target.title;
+              await persist();
+              const current = await localVault.readNote(target.notePath);
+              let next = setEventOnLine(
+                current,
+                target.lineIndex,
+                startIso,
+                nextTitle,
+                nextRecurrence,
+              );
+              if (activePathRef.current === target.notePath) {
+                setContent(next);
+                setDirty(true);
+              } else {
+                await localVault.writeNote(target.notePath, next);
+              }
+              await refreshNotes(target.notePath);
+              setMainMode("calendar");
+            },
+            deleteCalendarEvent: async ({ title, date }) => {
+              const trimmed = title.trim();
+              if (!trimmed) throw new Error(t("commands.eventNeedsTitle"));
+              if (date != null && String(date).trim()) {
+                const raw = String(date).trim();
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(raw) || !dueIsoToDate(raw)) {
+                  throw new Error(t("commands.eventBadDate"));
+                }
+              }
+              const matches = preferExactTitle(
+                findCalendarEvents(
+                  eventsRef.current,
+                  trimmed,
+                  date ?? null,
+                ),
+                trimmed,
+              );
+              if (matches.length === 0) {
+                throw new Error(
+                  t("commands.eventNotFound", { title: trimmed }),
+                );
+              }
+              if (matches.length > 1 && !(date && String(date).trim())) {
+                throw new Error(
+                  t("commands.eventAmbiguous", {
+                    title: trimmed,
+                    count: matches.length,
+                  }),
+                );
+              }
+              const target = matches[0];
+              if (!target.notePath) {
+                throw new Error(
+                  t("commands.eventNotFound", { title: trimmed }),
+                );
+              }
+              await persist();
+              const current = await localVault.readNote(target.notePath);
+              let next = setEventOnLine(
+                current,
+                target.lineIndex,
+                null,
+              );
+              next = dropEmptyEventLine(next, target.lineIndex);
+              if (activePathRef.current === target.notePath) {
+                setContent(next);
+                setDirty(true);
+              } else {
+                await localVault.writeNote(target.notePath, next);
+              }
+              await refreshNotes(target.notePath);
               setMainMode("calendar");
             },
             syncNow: async () => {

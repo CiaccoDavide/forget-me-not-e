@@ -54,7 +54,11 @@ import {
 import type { IndexedNote } from "../meta/types";
 import { canvasFenceStub, hasCanvasFence } from "../canvas";
 import { scriptStub, type ScriptKind } from "../scripts";
-import { setEventOnLine } from "../events/parse";
+import {
+  naturalDateToIso,
+  parseNaturalDate,
+} from "../calendar/nlDate";
+import { composeEventMarker, setEventOnLine } from "../events/parse";
 import { setFocusOnLine } from "../focus/parse";
 import {
   composeDueIso,
@@ -397,6 +401,32 @@ export function NoteEditor({
     view.focus();
   }, []);
 
+  const applyNaturalDuePhrase = useCallback(
+    (phrase: string) => {
+      const parsed = parseNaturalDate(phrase);
+      if (!parsed) return false;
+      if (dueTimeRef.current && parsed.time) {
+        dueTimeRef.current.value = parsed.time;
+      }
+      applyDueFromPicker(parsed.date);
+      return true;
+    },
+    [applyDueFromPicker],
+  );
+
+  const applyNaturalEventPhrase = useCallback(
+    (phrase: string) => {
+      const parsed = parseNaturalDate(phrase);
+      if (!parsed) return false;
+      if (eventTimeRef.current && parsed.time) {
+        eventTimeRef.current.value = parsed.time;
+      }
+      applyEventFromPicker(parsed.date);
+      return true;
+    },
+    [applyEventFromPicker],
+  );
+
   const insertFocusMarker = useCallback(() => {
     const view = viewRef.current;
     if (!view) return;
@@ -460,17 +490,64 @@ export function NoteEditor({
       autocompletion({
         override: [
           (ctx) => {
-            const match = ctx.matchBefore(/(^|\s)\/([\w-]*)$/);
+            const match =
+              ctx.matchBefore(/(^|\s)\/((?:due|event)(?:\s+[^\n]*)?|[\w-]*)$/i) ??
+              ctx.matchBefore(/(^|\s)\/([\w-]*)$/);
             if (!match) return null;
             const slashAt = match.from + match.text.lastIndexOf("/");
-            const typed = ctx.state.sliceDoc(slashAt + 1, ctx.pos).toLowerCase();
+            const typedRaw = ctx.state.sliceDoc(slashAt + 1, ctx.pos);
+            const typed = typedRaw.toLowerCase();
             const actions = slashActionsRef.current;
             type Opt = {
               label: string;
               detail: string;
               run: () => void;
             };
-            const opts: Opt[] = [
+            const opts: Opt[] = [];
+            const dueNl = typedRaw.match(/^due\s+(.+)$/i);
+            if (dueNl) {
+              const parsed = parseNaturalDate(dueNl[1]);
+              if (parsed) {
+                const iso = naturalDateToIso(parsed);
+                opts.push({
+                  label: `/due ${dueNl[1].trim()}`,
+                  detail: `→ @due(${iso})`,
+                  run: () => actions.insertSnippet(`@due(${iso})`),
+                });
+              }
+            }
+            const eventNl = typedRaw.match(/^event\s+(.+)$/i);
+            if (eventNl) {
+              const rest = eventNl[1].trim();
+              // Optional trailing title after a recognizable date phrase:
+              // try full rest, then progressively drop trailing words.
+              let parsed = parseNaturalDate(rest);
+              let title = "";
+              if (!parsed) {
+                const parts = rest.split(/\s+/);
+                for (let i = parts.length - 1; i >= 1; i -= 1) {
+                  const head = parts.slice(0, i).join(" ");
+                  const tryParse = parseNaturalDate(head);
+                  if (tryParse) {
+                    parsed = tryParse;
+                    title = parts.slice(i).join(" ");
+                    break;
+                  }
+                }
+              }
+              if (parsed) {
+                const marker = composeEventMarker(
+                  naturalDateToIso(parsed),
+                  title || null,
+                );
+                opts.push({
+                  label: `/event ${rest}`,
+                  detail: `→ ${marker}`,
+                  run: () => actions.insertSnippet(marker),
+                });
+              }
+            }
+            opts.push(
               {
                 label: "/due",
                 detail: "Insert @due",
@@ -515,15 +592,18 @@ export function NoteEditor({
                     tmpl.body.replace(/\{\{title\}\}/g, "Title"),
                   ),
               })),
-            ].filter(
+            );
+            const filtered = opts.filter(
               (o) =>
                 !typed ||
                 o.label.toLowerCase().includes(typed) ||
-                o.detail.toLowerCase().includes(typed),
+                o.detail.toLowerCase().includes(typed) ||
+                (typed.startsWith("due") && o.label.startsWith("/due")) ||
+                (typed.startsWith("event") && o.label.startsWith("/event")),
             );
             return {
               from: slashAt,
-              options: opts.map((o) => ({
+              options: filtered.map((o) => ({
                 label: o.label,
                 detail: o.detail,
                 apply: (
@@ -1088,6 +1168,28 @@ export function NoteEditor({
                   </select>
                 </div>
                 <div className="format-menu-row">
+                  <input
+                    type="text"
+                    className="event-title-input"
+                    style={{ flex: 1, minWidth: "10rem" }}
+                    placeholder={t("editor.nlWhenDue")}
+                    title={t("editor.nlWhenDueHelp")}
+                    disabled={formatDisabled}
+                    aria-label={t("editor.nlWhenDue")}
+                    onKeyDown={(e) => {
+                      if (e.key !== "Enter") return;
+                      e.preventDefault();
+                      const el = e.currentTarget;
+                      if (applyNaturalDuePhrase(el.value)) el.value = "";
+                    }}
+                    onBlur={(e) => {
+                      const v = e.currentTarget.value.trim();
+                      if (!v) return;
+                      if (applyNaturalDuePhrase(v)) e.currentTarget.value = "";
+                    }}
+                  />
+                </div>
+                <div className="format-menu-row">
                   <button
                     type="button"
                     className="btn btn-ghost btn-format"
@@ -1117,6 +1219,28 @@ export function NoteEditor({
                     title={t("editor.optionalEventTitle")}
                     disabled={formatDisabled}
                     aria-label={t("editor.optionalEventTitle")}
+                  />
+                </div>
+                <div className="format-menu-row">
+                  <input
+                    type="text"
+                    className="event-title-input"
+                    style={{ flex: 1, minWidth: "10rem" }}
+                    placeholder={t("editor.nlWhenEvent")}
+                    title={t("editor.nlWhenEventHelp")}
+                    disabled={formatDisabled}
+                    aria-label={t("editor.nlWhenEvent")}
+                    onKeyDown={(e) => {
+                      if (e.key !== "Enter") return;
+                      e.preventDefault();
+                      const el = e.currentTarget;
+                      if (applyNaturalEventPhrase(el.value)) el.value = "";
+                    }}
+                    onBlur={(e) => {
+                      const v = e.currentTarget.value.trim();
+                      if (!v) return;
+                      if (applyNaturalEventPhrase(v)) e.currentTarget.value = "";
+                    }}
                   />
                 </div>
               </div>

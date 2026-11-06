@@ -92,9 +92,9 @@ Vault-derived calendar; no cloud calendar as system of record.
 - [x] **ICS import/export** — Calendar Export/Import ICS (VEVENT/VTODO); simple `FREQ=DAILY|WEEKLY|MONTHLY` ↔ `every:*`; import → `Calendar/Imported-*.md`
 - [x] **Daily notes** — `Daily/YYYY-MM-DD.md` open-or-create from calendar + ⌘⇧D (today); uses vault note template
 - [x] **Weekly notes** — `Weekly/YYYY-Www.md` (ISO week); calendar week control + ⌘⇧W
-- [ ] **Needle edit/delete calendar events** — update or remove existing `@event` markers via NL
-- [ ] **Agenda / timeline print** — day or week agenda export (HTML/PDF)
-- [ ] **Natural-language dates in editor** — “tomorrow 3pm” → `@due` / `@event` helper (local parsing)
+- [x] **Needle edit/delete calendar events** — update or remove existing `@event` markers via NL
+- [x] **Agenda / timeline print** — day or week agenda export (HTML/PDF)
+- [x] **Natural-language dates in editor** — “tomorrow 3pm” → `@due` / `@event` helper (local parsing)
 
 ## Focus & timers
 

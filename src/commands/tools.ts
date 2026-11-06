@@ -19,6 +19,8 @@ export type CommandToolName =
   | "reset_focus"
   | "add_focus_timer"
   | "add_calendar_event"
+  | "update_calendar_event"
+  | "delete_calendar_event"
   | "sync_now"
   | "export_pdf"
   | "export_html"
@@ -250,6 +252,70 @@ export const COMMAND_TOOLS = [
     ],
   },
   {
+    name: "update_calendar_event",
+    description:
+      "Update an existing @event marker matched by title (and optional date). Use to reschedule, rename, or change recurrence—not to create new events.",
+    parameters: {
+      type: "object",
+      properties: {
+        title: {
+          type: "string",
+          description: "Current event title to match",
+        },
+        date: {
+          type: "string",
+          description:
+            "Optional current event date YYYY-MM-DD to disambiguate matches",
+        },
+        new_title: {
+          type: "string",
+          description: "Optional new title",
+        },
+        new_date: {
+          type: "string",
+          description: "Optional new date YYYY-MM-DD",
+        },
+        new_time: {
+          type: "string",
+          description:
+            "Optional new time HH:MM; omit to keep existing time when only date changes",
+        },
+        recurrence: {
+          type: "string",
+          enum: ["day", "week", "month", "none"],
+          description: "Optional new repeat; none clears recurrence",
+        },
+      },
+      required: ["title"],
+    },
+    triggers: [
+      String.raw`\b(update|change|reschedule|move|rename)\b.*\b(event|meeting|appointment)\b`,
+    ],
+  },
+  {
+    name: "delete_calendar_event",
+    description:
+      "Remove an existing @event marker matched by title (and optional date). Use to cancel or delete a meeting—not for notes.",
+    parameters: {
+      type: "object",
+      properties: {
+        title: {
+          type: "string",
+          description: "Event title to match",
+        },
+        date: {
+          type: "string",
+          description:
+            "Optional event date YYYY-MM-DD to disambiguate matches",
+        },
+      },
+      required: ["title"],
+    },
+    triggers: [
+      String.raw`\b(delete|remove|cancel)\b.*\b(event|meeting|appointment)\b`,
+    ],
+  },
+  {
     name: "sync_now",
     description: "Run GitHub vault sync now if signed in.",
     parameters: { type: "object", properties: {}, required: [] as string[] },
@@ -329,6 +395,20 @@ export type AddCalendarEventArgs = {
   recurrence?: "day" | "week" | "month";
 };
 
+export type UpdateCalendarEventArgs = {
+  title: string;
+  date?: string;
+  newTitle?: string;
+  newDate?: string;
+  newTime?: string;
+  recurrence?: "day" | "week" | "month" | "none";
+};
+
+export type DeleteCalendarEventArgs = {
+  title: string;
+  date?: string;
+};
+
 export type CommandHandlers = {
   createNote: (
     title?: string,
@@ -351,6 +431,8 @@ export type CommandHandlers = {
   resetFocus: () => void;
   addFocusTimer: (args?: AddFocusTimerArgs) => void;
   addCalendarEvent: (args: AddCalendarEventArgs) => Promise<void> | void;
+  updateCalendarEvent: (args: UpdateCalendarEventArgs) => Promise<void> | void;
+  deleteCalendarEvent: (args: DeleteCalendarEventArgs) => Promise<void> | void;
   syncNow: () => Promise<void> | void;
   exportPdf: () => Promise<void> | void;
   exportHtml: () => Promise<void> | void;
@@ -502,6 +584,37 @@ export async function executeCommandCalls(
               : undefined,
         });
         done.push("add_calendar_event");
+        break;
+      }
+      case "update_calendar_event": {
+        const title = asString(args.title);
+        if (!title) throw new Error("update_calendar_event requires title");
+        const recurrence = args.recurrence;
+        await handlers.updateCalendarEvent({
+          title,
+          date: asString(args.date),
+          newTitle: asString(args.new_title),
+          newDate: asString(args.new_date),
+          newTime: asString(args.new_time),
+          recurrence:
+            recurrence === "day" ||
+            recurrence === "week" ||
+            recurrence === "month" ||
+            recurrence === "none"
+              ? recurrence
+              : undefined,
+        });
+        done.push("update_calendar_event");
+        break;
+      }
+      case "delete_calendar_event": {
+        const title = asString(args.title);
+        if (!title) throw new Error("delete_calendar_event requires title");
+        await handlers.deleteCalendarEvent({
+          title,
+          date: asString(args.date),
+        });
+        done.push("delete_calendar_event");
         break;
       }
       case "sync_now":

@@ -26,6 +26,9 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - KaTeX math and Mermaid diagrams in preview + HTML export
 - PDF annotation pane (`pdf:` frontmatter / first `.pdf` link)
 - Batch HTML zip export by folder, tag, or all notes (Settings → Vault)
+- Needle update/delete calendar `@event` tools (match by title + optional date)
+- Calendar agenda HTML export + print (day view or week of focused day)
+- Natural-language due/event dates in Format (“When…”) and slash (`/due tomorrow 3pm`)
 
 ### Changed
 

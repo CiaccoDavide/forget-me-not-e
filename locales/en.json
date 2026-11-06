@@ -393,6 +393,10 @@
     "optionalEventTitle": "Optional event title",
     "optionalEventTime": "Optional event time",
     "formatDue": "Format & due date",
+    "nlWhenDue": "When… (tomorrow 3pm)",
+    "nlWhenDueHelp": "Natural language due date for the current checklist line",
+    "nlWhenEvent": "When… (Friday 10am)",
+    "nlWhenEventHelp": "Natural language start for @event on the current line",
     "noteActions": "Note actions",
     "headingOutline": "Heading outline",
     "toggleOutline": "Toggle heading outline",
@@ -519,6 +523,8 @@
     "exportIcs": "Export ICS…",
     "importIcs": "Import ICS…",
     "exportCalendar": "Export calendar as ICS",
+    "exportAgendaHtml": "Export agenda HTML…",
+    "printAgenda": "Print agenda…",
     "noVevents": "No VEVENT entries found in that .ics file.",
     "importedEvent": "Imported event",
     "untitledEvent": "Untitled event",
@@ -738,6 +744,8 @@
     "eventNeedsTitle": "Calendar event needs a title.",
     "eventBadDate": "Invalid event date (use YYYY-MM-DD).",
     "eventBadTime": "Invalid event time (use HH:MM).",
+    "eventNotFound": "No calendar event matching “{{title}}”.",
+    "eventAmbiguous": "{{count}} events match “{{title}}” — include a date to disambiguate.",
     "focusUnavailable": "Focus panel is not ready yet."
   }
 }

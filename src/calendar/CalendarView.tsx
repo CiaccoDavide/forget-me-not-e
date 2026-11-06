@@ -7,7 +7,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  FileDown,
   NotebookPen,
+  Printer,
   Upload,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -27,6 +29,11 @@ import {
 } from "../tasks/recurrence";
 import type { TaskItem } from "../tasks/types";
 import { readSettings, writeSettings } from "../vault/api";
+import {
+  agendaRangeForView,
+  exportAgendaHtml,
+  printAgenda,
+} from "./agendaExport";
 import {
   addDays,
   addMonths,
@@ -181,6 +188,7 @@ export function CalendarView({
   const [view, setView] = useState<CalendarViewMode>("month");
   const [settingsReady, setSettingsReady] = useState(false);
   const [icsBusy, setIcsBusy] = useState(false);
+  const [agendaBusy, setAgendaBusy] = useState(false);
   const [selectedKey, setSelectedKey] = useState(() => dayKey(new Date()));
   const selectedDate = useMemo(() => parseDayKey(selectedKey), [selectedKey]);
   const [monthCursor, setMonthCursor] = useState(() =>
@@ -343,6 +351,33 @@ export function CalendarView({
     }
   };
 
+  const agendaRange = useMemo(
+    () => agendaRangeForView(view, selectedKey),
+    [view, selectedKey],
+  );
+
+  const runExportAgendaHtml = async () => {
+    setAgendaBusy(true);
+    try {
+      await exportAgendaHtml(tasks, events, agendaRange);
+    } catch (err) {
+      onError?.(err instanceof Error ? err.message : String(err));
+    } finally {
+      setAgendaBusy(false);
+    }
+  };
+
+  const runPrintAgenda = async () => {
+    setAgendaBusy(true);
+    try {
+      await printAgenda(tasks, events, agendaRange);
+    } catch (err) {
+      onError?.(err instanceof Error ? err.message : String(err));
+    } finally {
+      setAgendaBusy(false);
+    }
+  };
+
   const dayAllDay = useMemo(
     () =>
       selectedEntries.filter((e) =>
@@ -447,6 +482,18 @@ export function CalendarView({
             title={t("calendar.importIcs")}
             disabled={icsBusy}
             onClick={() => void runImportIcs()}
+          />
+          <IconBtn
+            icon={FileDown}
+            title={t("calendar.exportAgendaHtml")}
+            disabled={agendaBusy}
+            onClick={() => void runExportAgendaHtml()}
+          />
+          <IconBtn
+            icon={Printer}
+            title={t("calendar.printAgenda")}
+            disabled={agendaBusy}
+            onClick={() => void runPrintAgenda()}
           />
           <IconBtn
             icon={ChevronLeft}
