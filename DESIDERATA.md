@@ -195,7 +195,7 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 | Knowledge graph | — | Bidirectional, Unlinked, Map modes, Breadcrumb, Transclusion |
 | Assist recipes | Assist actions with confirm | Recipes 1.12 · Diff-aware 1.22 · Memory 1.23 |
 | Living queries | `tmn-query` | Project rollup 1.16 |
-| Calendar depth | Time blocking | Waiting/defer, Focus↔task |
+| Calendar depth | — | Waiting/defer, Focus↔task, Time blocking 1.26 |
 | Boards | Task board | — |
 | Desks | — | Perspectives + Space-switcher 1.24 |
 
@@ -218,9 +218,9 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 ### Tasks & calendar depth
 
-**Shipped:** Waiting-for / deferred (1.9) · Project rollup (1.16) · Focus ↔ task (1.17)
+**Shipped:** Waiting-for / deferred (1.9) · Project rollup (1.16) · Focus ↔ task (1.17) · Time blocking (1.26)
 
-- [ ] **Time blocking** — **M–L** (P3) — Calendar day (then week) drag → `@event` on daily note; 15m snap; visual overlap only ([tasks/time-blocking.md](./tasks/time-blocking.md))
+- [x] **Time blocking** — **M–L** (P3) — Calendar day (then week) drag → `@event` on daily note; 15m snap; visual overlap only ([tasks/time-blocking.md](./tasks/time-blocking.md)) — **1.26.0**
 - [ ] **Task board** — **L** (P3) — local Trello-like columns/cards; cards ↔ notes / checklist tasks / `@due` + Calendar; vault-persisted ([tasks/task-board.md](./tasks/task-board.md)). *Later:* read-only Trello/Jira mirrors with deep links (no write-back)
 
 ---
@@ -274,6 +274,6 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 ## Recommended next
 
-**OpenDyslexic preview shipped (1.25.0).** Next P3: time blocking / task board / Assist actions / tmn-query, ….  
+**Time blocking shipped (1.26.0).** Next P3: task board / Assist actions / tmn-query / import, ….  
 **Platform leftover (parallel track):** signing / notarization → non-git sync / offline queue → clipper if accepted.  
 **Parked:** encryption, hooks, widgets until a deliberate security/distribution pass.

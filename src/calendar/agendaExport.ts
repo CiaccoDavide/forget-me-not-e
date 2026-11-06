@@ -111,7 +111,9 @@ function collectByDay(
     const key = eventDayKey(event);
     if (key < range.startKey || key > range.endKey) continue;
     const timePart = eventHasTime(event)
-      ? (event.startIso.match(/(\d{2}:\d{2})$/)?.[1] ?? event.startIso)
+      ? event.endTime
+        ? `${event.startIso.match(/(\d{2}:\d{2})$/)?.[1] ?? ""}–${event.endTime}`
+        : (event.startIso.match(/(\d{2}:\d{2})$/)?.[1] ?? event.startIso)
       : "All day";
     push(key, {
       sort: event.startIso,

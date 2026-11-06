@@ -66,7 +66,16 @@ import {
   findCalendarEvents,
   preferExactTitle,
 } from "../events/match";
-import { composeEventMarker, setEventOnLine } from "../events/parse";
+import { setEventOnLine } from "../events/parse";
+import {
+  appendDailyEvent,
+  updateEventAtLine,
+  type DailyEventWriteApi,
+} from "../calendar/dailyEventWrite";
+import type {
+  CreateBlockPayload,
+  UpdateBlockPayload,
+} from "../calendar/TimeGrid";
 import { dueIsoToDate } from "../tasks/parse";
 import type { RecurrenceFreq } from "../tasks/types";
 import { durationMsFromArgs } from "../commands/tools";
@@ -1517,6 +1526,52 @@ export function Workspace({
       setError(err instanceof Error ? err.message : String(err));
     }
   };
+
+  const dailyEventApi = (): DailyEventWriteApi => ({
+    noteExists: (path) => notesRef.current.some((n) => n.path === path),
+    persist,
+    refreshNotes,
+    activePath: () => activePathRef.current,
+    setActiveContent: (markdown) => {
+      setContent(markdown);
+      setDirty(true);
+    },
+  });
+
+  const handleCreateTimedEvent = async (payload: CreateBlockPayload) => {
+    try {
+      const titleRaw = await prompt(
+        t("calendar.eventTitlePrompt"),
+        t("calendar.defaultEventTitle"),
+      );
+      if (titleRaw == null) return;
+      const title = titleRaw.trim() || t("calendar.defaultEventTitle");
+      await appendDailyEvent(dailyEventApi(), {
+        dayKey: payload.dayKey,
+        startIso: payload.startIso,
+        endTime: payload.endTime,
+        title,
+      });
+      setExpandedFolders((prev) => new Set(prev).add("Daily"));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const handleUpdateTimedEvent = async (payload: UpdateBlockPayload) => {
+    try {
+      await updateEventAtLine(dailyEventApi(), {
+        event: payload.event,
+        startIso: payload.startIso,
+        endTime: payload.endTime,
+        title: payload.event.title,
+        recurrence: payload.event.recurrence,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  };
+
   handleDailyNoteRef.current = (day) => {
     void openOrCreateDailyNote(day ?? dayKey(new Date()));
   };
@@ -2946,6 +3001,12 @@ export function Workspace({
           onOpenWeeklyNote={(weekKey) => {
             void openOrCreateWeeklyNote(weekKey);
           }}
+          onCreateTimedEvent={(payload) => {
+            void handleCreateTimedEvent(payload);
+          }}
+          onUpdateTimedEvent={(payload) => {
+            void handleUpdateTimedEvent(payload);
+          }}
           onOpenTask={(task) => {
             void (async () => {
               if (!task.notePath) return;
@@ -3418,29 +3479,13 @@ export function Workspace({
                   throw new Error(t("commands.eventBadTime"));
                 }
               }
-              const path = dailyNotePath(day);
-              await persist();
-              const exists = notesRef.current.some((n) => n.path === path);
-              if (!exists) {
-                try {
-                  await localVault.createNote(path);
-                } catch (err) {
-                  const msg = err instanceof Error ? err.message : String(err);
-                  if (!/already exists/i.test(msg)) throw err;
-                }
-              }
-              const current = await localVault.readNote(path);
-              const marker = composeEventMarker(
+              await appendDailyEvent(dailyEventApi(), {
+                dayKey: day,
                 startIso,
-                trimmed,
-                recurrence ?? null,
-              );
-              const next = current.trimEnd()
-                ? `${current.trimEnd()}\n- ${marker}\n`
-                : `- ${marker}\n`;
-              await localVault.writeNote(path, next);
+                title: trimmed,
+                recurrence: recurrence ?? null,
+              });
               setExpandedFolders((prev) => new Set(prev).add("Daily"));
-              await refreshNotes(path);
               setMainMode("calendar");
             },
             updateCalendarEvent: async ({
@@ -3521,22 +3566,13 @@ export function Workspace({
                 newTitle != null && String(newTitle).trim()
                   ? String(newTitle).trim()
                   : target.title;
-              await persist();
-              const current = await localVault.readNote(target.notePath);
-              let next = setEventOnLine(
-                current,
-                target.lineIndex,
+              await updateEventAtLine(dailyEventApi(), {
+                event: target,
                 startIso,
-                nextTitle,
-                nextRecurrence,
-              );
-              if (activePathRef.current === target.notePath) {
-                setContent(next);
-                setDirty(true);
-              } else {
-                await localVault.writeNote(target.notePath, next);
-              }
-              await refreshNotes(target.notePath);
+                title: nextTitle,
+                recurrence: nextRecurrence,
+                endTime: target.endTime ?? null,
+              });
               setMainMode("calendar");
             },
             deleteCalendarEvent: async ({ title, date }) => {

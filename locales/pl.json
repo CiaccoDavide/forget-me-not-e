@@ -598,7 +598,14 @@
     "eventsCount_other": "{{count}} wydarzeń",
     "tasksCount": "{{count}} zadanie",
     "tasksCount_other": "{{count}} zadań",
-    "openWeeklyNote": "Otwórz notatkę tygodniową"
+    "openWeeklyNote": "Otwórz notatkę tygodniową",
+    "timeBlockHint": "Przeciągnij pusty czas, by utworzyć blok; krawędzie zmieniają czas (siatka 15 min). Podwójne kliknięcie otwiera notatkę.",
+    "defaultEventTitle": "Wydarzenie",
+    "eventTitlePrompt": "Tytuł wydarzenia",
+    "openDaily": "Otwórz notatkę dzienną",
+    "allDay": "Cały dzień",
+    "none": "Brak",
+    "timedTasks": "Zadania z godziną"
   },
   "tasks": {
     "inbox": "Skrzynka zadań",

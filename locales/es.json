@@ -598,7 +598,14 @@
     "eventsCount_other": "{{count}} eventos",
     "tasksCount": "{{count}} tarea",
     "tasksCount_other": "{{count}} tareas",
-    "openWeeklyNote": "Abrir nota semanal"
+    "openWeeklyNote": "Abrir nota semanal",
+    "timeBlockHint": "Arrastra un hueco para crear un bloque; los bordes redimensionan (ajuste 15 m). Doble clic abre la nota.",
+    "defaultEventTitle": "Evento",
+    "eventTitlePrompt": "Título del evento",
+    "openDaily": "Abrir nota diaria",
+    "allDay": "Todo el día",
+    "none": "Ninguno",
+    "timedTasks": "Tareas con hora"
   },
   "tasks": {
     "inbox": "Bandeja de tareas",

@@ -18,10 +18,14 @@ import { IconBtn } from "../ui/IconBtn";
 import {
   eventDayKey,
   eventHasTime,
-  eventHour,
   formatEventLabel,
 } from "../events/parse";
 import type { EventItem } from "../events/types";
+import {
+  TimeGrid,
+  type CreateBlockPayload,
+  type UpdateBlockPayload,
+} from "./TimeGrid";
 import { dueHasTime, dueUrgency, formatDueLabel } from "../tasks/parse";
 import {
   expandInRange,
@@ -39,8 +43,6 @@ import {
   addMonths,
   addWeeks,
   type CalendarViewMode,
-  DAY_HOUR_END,
-  DAY_HOUR_START,
   dayKey,
   monthCells,
   normalizeCalendarViewMode,
@@ -63,6 +65,8 @@ type Props = {
   onOpenEvent: (event: EventItem) => void;
   onOpenDailyNote: (dayKey: string) => void;
   onOpenWeeklyNote?: (weekKey: string) => void;
+  onCreateTimedEvent: (payload: CreateBlockPayload) => void;
+  onUpdateTimedEvent: (payload: UpdateBlockPayload) => void;
   onClose: () => void;
   onImported?: () => void;
   onError?: (message: string) => void;
@@ -75,13 +79,6 @@ type CalEntry =
 function dueDayKey(task: TaskItem): string | null {
   if (!task.dueIso) return null;
   return task.dueIso.slice(0, 10);
-}
-
-function taskHour(task: TaskItem): number | null {
-  if (!task.dueIso || !dueHasTime(task.dueIso)) return null;
-  const m = task.dueIso.match(/(\d{2}):(\d{2})$/);
-  if (!m) return null;
-  return Number(m[1]);
 }
 
 function entryKey(entry: CalEntry): string {
@@ -180,6 +177,8 @@ export function CalendarView({
   onOpenEvent,
   onOpenDailyNote,
   onOpenWeeklyNote,
+  onCreateTimedEvent,
+  onUpdateTimedEvent,
   onClose,
   onImported,
   onError,
@@ -430,9 +429,6 @@ export function CalendarView({
     setMonthCursor(startOfMonth(now));
   };
 
-  const entryHour = (entry: CalEntry): number | null =>
-    entry.kind === "task" ? taskHour(entry.task) : eventHour(entry.event);
-
   const countLabel = `${t("calendar.tasksCount", { count: datedOpen.length })} · ${t("calendar.eventsCount", { count: events.length })}`;
 
   return (
@@ -606,10 +602,21 @@ export function CalendarView({
         )}
 
         {view === "week" && (
-          <div className="calendar-week" role="grid" aria-label={title}>
+          <div className="calendar-week calendar-week-grid" role="grid" aria-label={title}>
             {week.map((date) => {
               const key = dayKey(date);
               const dayEntries = byDay.get(key) ?? [];
+              const timedEvents = dayEntries
+                .filter(
+                  (e): e is Extract<CalEntry, { kind: "event" }> =>
+                    e.kind === "event" && eventHasTime(e.event),
+                )
+                .map((e) => e.event);
+              const allDay = dayEntries.filter((e) =>
+                e.kind === "task"
+                  ? !e.task.dueIso || !dueHasTime(e.task.dueIso)
+                  : !eventHasTime(e.event),
+              );
               const isToday = key === todayKey;
               const isSelected = key === selectedKey;
               return (
@@ -632,53 +639,27 @@ export function CalendarView({
                     </span>
                     <span className="calendar-day-num">{date.getDate()}</span>
                   </button>
-                  <ul className="calendar-week-list">
-                    {dayEntries.length === 0 ? (
-                      <li className="muted calendar-week-empty">—</li>
-                    ) : (
-                      dayEntries.map((entry) => {
-                        if (entry.kind === "task") {
-                          const task = entry.task;
-                          const path = task.notePath ?? "";
-                          const time =
-                            task.dueIso && dueHasTime(task.dueIso)
-                              ? task.dueIso.slice(-5)
-                              : "all day";
-                          return (
-                            <li key={entryKey(entry)}>
-                              <button
-                                type="button"
-                                className="calendar-week-item"
-                                onClick={() => path && onOpenTask(task)}
-                                disabled={!path}
-                              >
-                                <span className="mono muted">{time}</span>
-                                <span>{task.label || "Untitled"}</span>
-                              </button>
-                            </li>
-                          );
-                        }
-                        const event = entry.event;
-                        const path = event.notePath ?? "";
-                        const time = eventHasTime(event)
-                          ? event.startIso.slice(-5)
-                          : "all day";
-                        return (
-                          <li key={entryKey(entry)}>
-                            <button
-                              type="button"
-                              className="calendar-week-item calendar-week-event"
-                              onClick={() => path && onOpenEvent(event)}
-                              disabled={!path}
-                            >
-                              <span className="mono muted">{time}</span>
-                              <span>{event.title || "Event"}</span>
-                            </button>
-                          </li>
-                        );
-                      })
-                    )}
-                  </ul>
+                  {allDay.length > 0 && (
+                    <ul className="calendar-week-allday">
+                      {allDay.map((entry) => (
+                        <li key={entryKey(entry)}>
+                          <EntryRow
+                            entry={entry}
+                            onOpenTask={onOpenTask}
+                            onOpenEvent={onOpenEvent}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <TimeGrid
+                    dayKey={key}
+                    events={timedEvents}
+                    compact
+                    onOpenEvent={onOpenEvent}
+                    onCreateBlock={onCreateTimedEvent}
+                    onUpdateBlock={onUpdateTimedEvent}
+                  />
                 </div>
               );
             })}
@@ -691,15 +672,16 @@ export function CalendarView({
               <span>{selectedKey}</span>
               <IconBtn
                 icon={NotebookPen}
-                title="Open daily note"
+                title={t("calendar.openDaily")}
                 onClick={() => onOpenDailyNote(selectedKey)}
               />
             </div>
+            <p className="muted calendar-time-hint">{t("calendar.timeBlockHint")}</p>
             <div className="calendar-allday">
-              <div className="insight-chart-title">All day</div>
+              <div className="insight-chart-title">{t("calendar.allDay")}</div>
               {dayAllDay.length === 0 ? (
                 <div className="muted" style={{ marginTop: "0.35rem" }}>
-                  None
+                  {t("calendar.none")}
                 </div>
               ) : (
                 <ul className="calendar-task-list">
@@ -715,57 +697,39 @@ export function CalendarView({
                 </ul>
               )}
             </div>
-            <div className="calendar-hours">
-              {Array.from(
-                { length: DAY_HOUR_END - DAY_HOUR_START },
-                (_, i) => DAY_HOUR_START + i,
-              ).map((hour) => {
-                const label = `${String(hour).padStart(2, "0")}:00`;
-                const hourEntries = dayTimed.filter(
-                  (e) => entryHour(e) === hour,
-                );
-                return (
-                  <div key={hour} className="calendar-hour-row">
-                    <div className="calendar-hour-label mono muted">{label}</div>
-                    <div className="calendar-hour-items">
-                      {hourEntries.map((entry) => (
+            <TimeGrid
+              dayKey={selectedKey}
+              events={dayTimed
+                .filter(
+                  (e): e is Extract<CalEntry, { kind: "event" }> =>
+                    e.kind === "event",
+                )
+                .map((e) => e.event)}
+              onOpenEvent={onOpenEvent}
+              onCreateBlock={onCreateTimedEvent}
+              onUpdateBlock={onUpdateTimedEvent}
+            />
+            {dayTimed.some((e) => e.kind === "task") && (
+              <div className="calendar-day-timed-tasks">
+                <div className="insight-chart-title">{t("calendar.timedTasks")}</div>
+                <ul className="calendar-task-list">
+                  {dayTimed
+                    .filter(
+                      (e): e is Extract<CalEntry, { kind: "task" }> =>
+                        e.kind === "task",
+                    )
+                    .map((entry) => (
+                      <li key={entryKey(entry)}>
                         <EntryRow
-                          key={entryKey(entry)}
                           entry={entry}
                           onOpenTask={onOpenTask}
                           onOpenEvent={onOpenEvent}
                         />
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-              {dayTimed.some((e) => {
-                const h = entryHour(e);
-                return h != null && (h < DAY_HOUR_START || h >= DAY_HOUR_END);
-              }) && (
-                <div className="calendar-hour-row">
-                  <div className="calendar-hour-label mono muted">other</div>
-                  <div className="calendar-hour-items">
-                    {dayTimed
-                      .filter((e) => {
-                        const h = entryHour(e);
-                        return (
-                          h != null && (h < DAY_HOUR_START || h >= DAY_HOUR_END)
-                        );
-                      })
-                      .map((entry) => (
-                        <EntryRow
-                          key={entryKey(entry)}
-                          entry={entry}
-                          onOpenTask={onOpenTask}
-                          onOpenEvent={onOpenEvent}
-                        />
-                      ))}
-                  </div>
-                </div>
-              )}
-            </div>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            )}
           </div>
         )}
       </div>

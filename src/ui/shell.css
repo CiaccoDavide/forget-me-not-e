@@ -3842,6 +3842,153 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   min-height: 2.2rem;
 }
 
+.calendar-time-hint {
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.calendar-time-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.25rem 1fr;
+  min-height: calc((22 - 6) * 2.35rem);
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+  background: color-mix(in srgb, var(--panel-solid) 92%, transparent);
+}
+
+.calendar-time-grid.compact {
+  min-height: calc((22 - 6) * 1.55rem);
+  grid-template-columns: 0 1fr;
+}
+
+.calendar-time-grid.compact .calendar-time-grid-hours {
+  display: none;
+}
+
+.calendar-week-grid {
+  align-items: stretch;
+}
+
+.calendar-week-grid .calendar-week-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.25rem;
+}
+
+.calendar-week-allday {
+  list-style: none;
+  margin: 0;
+  padding: 0 0.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  max-height: 4.5rem;
+  overflow: auto;
+}
+
+.calendar-week-grid .calendar-time-grid {
+  flex: 1;
+  min-height: 18rem;
+}
+
+.calendar-time-grid-hours {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--panel-solid) 96%, transparent);
+}
+
+.calendar-time-grid-hour {
+  flex: 1;
+  min-height: 2.35rem;
+  padding: 0.15rem 0.3rem 0;
+  font-size: 0.65rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+}
+
+.calendar-time-grid.compact .calendar-time-grid-hour {
+  min-height: 1.55rem;
+}
+
+.calendar-time-grid-lane {
+  position: relative;
+  min-height: 100%;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent calc(100% / 16 - 1px),
+    color-mix(in srgb, var(--line) 55%, transparent) calc(100% / 16 - 1px),
+    color-mix(in srgb, var(--line) 55%, transparent) calc(100% / 16)
+  );
+}
+
+.calendar-time-block {
+  position: absolute;
+  left: 0.25rem;
+  right: 0.25rem;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: color-mix(in srgb, var(--accent) 18%, var(--panel-solid));
+  color: var(--text);
+  overflow: hidden;
+  cursor: grab;
+  min-height: 1.1rem;
+}
+
+.calendar-time-block.draft {
+  pointer-events: none;
+  opacity: 0.55;
+  border-style: dashed;
+}
+
+.calendar-time-block-body {
+  flex: 1;
+  min-height: 0;
+  padding: 0.15rem 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  font-size: 0.72rem;
+}
+
+.calendar-time-block-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 560;
+}
+
+.calendar-time-block-time {
+  font-size: 0.62rem;
+}
+
+.calendar-time-block-handle {
+  flex-shrink: 0;
+  height: 0.35rem;
+  cursor: ns-resize;
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.calendar-time-block-handle.start {
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.calendar-time-block-handle.end {
+  border-top: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.calendar-day-timed-tasks {
+  margin-top: 0.75rem;
+}
+
 .calendar-task-list {
   list-style: none;
   margin: 0.55rem 0 0;

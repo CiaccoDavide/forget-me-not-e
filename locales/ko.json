@@ -598,7 +598,14 @@
     "eventsCount_other": "이벤트 {{count}}개",
     "tasksCount": "{{count}}개 할 일",
     "tasksCount_other": "{{count}}개 할 일",
-    "openWeeklyNote": "주간 노트 열기"
+    "openWeeklyNote": "주간 노트 열기",
+    "timeBlockHint": "빈 시간을 드래그해 블록을 만들고 가장자리로 크기를 조절합니다(15분 단위). 더블클릭하면 노트를 엽니다.",
+    "defaultEventTitle": "이벤트",
+    "eventTitlePrompt": "이벤트 제목",
+    "openDaily": "데일리 노트 열기",
+    "allDay": "하루 종일",
+    "none": "없음",
+    "timedTasks": "시간 지정 작업"
   },
   "tasks": {
     "inbox": "할 일 받은편지함",

@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.26.0] — 2026-11-06
+
+### Added
+
+- **Time blocking** — Calendar day/week timed grid: drag to create `@event(YYYY-MM-DD HH:MM-HH:MM …)` on daily notes; move/resize with 15m snap; optional event end time in markers
+
+---
+
 ## [1.25.0] — 2026-11-06
 
 ### Added

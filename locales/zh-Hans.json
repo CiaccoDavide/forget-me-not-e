@@ -598,7 +598,14 @@
     "eventsCount_other": "{{count}} 个事件",
     "tasksCount": "{{count}} 个任务",
     "tasksCount_other": "{{count}} 个任务",
-    "openWeeklyNote": "打开每周笔记"
+    "openWeeklyNote": "打开每周笔记",
+    "timeBlockHint": "拖拽空白时段创建区块；拖边缘调整时长（15 分钟吸附）。双击打开笔记。",
+    "defaultEventTitle": "事件",
+    "eventTitlePrompt": "事件标题",
+    "openDaily": "打开每日笔记",
+    "allDay": "全天",
+    "none": "无",
+    "timedTasks": "定时任务"
   },
   "tasks": {
     "inbox": "任务收件箱",

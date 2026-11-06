@@ -598,7 +598,14 @@
     "eventsCount_other": "{{count}} 件のイベント",
     "tasksCount": "{{count}} タスク",
     "tasksCount_other": "{{count}} タスク",
-    "openWeeklyNote": "週次ノートを開く"
+    "openWeeklyNote": "週次ノートを開く",
+    "timeBlockHint": "空き時間をドラッグしてブロック作成。端でリサイズ（15分単位）。ダブルクリックでノートを開きます。",
+    "defaultEventTitle": "イベント",
+    "eventTitlePrompt": "イベント名",
+    "openDaily": "デイリーノートを開く",
+    "allDay": "終日",
+    "none": "なし",
+    "timedTasks": "時刻付きタスク"
   },
   "tasks": {
     "inbox": "タスク受信箱",

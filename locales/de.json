@@ -598,7 +598,14 @@
     "eventsCount_other": "{{count}} Termine",
     "tasksCount": "{{count}} Aufgabe",
     "tasksCount_other": "{{count}} Aufgaben",
-    "openWeeklyNote": "Wochennotiz öffnen"
+    "openWeeklyNote": "Wochennotiz öffnen",
+    "timeBlockHint": "Leere Zeit ziehen zum Anlegen; Ränder zum Ändern der Dauer (15-Min-Raster). Doppelklick öffnet die Notiz.",
+    "defaultEventTitle": "Termin",
+    "eventTitlePrompt": "Termintitel",
+    "openDaily": "Tagesnotiz öffnen",
+    "allDay": "Ganztägig",
+    "none": "Keine",
+    "timedTasks": "Zeitgebundene Aufgaben"
   },
   "tasks": {
     "inbox": "Aufgaben-Posteingang",

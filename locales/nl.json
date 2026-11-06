@@ -598,7 +598,14 @@
     "eventsCount_other": "{{count}} gebeurtenissen",
     "tasksCount": "{{count}} taak",
     "tasksCount_other": "{{count}} taken",
-    "openWeeklyNote": "Weeknotitie openen"
+    "openWeeklyNote": "Weeknotitie openen",
+    "timeBlockHint": "Sleep lege tijd om een blok te maken; randen wijzigen duur (15m-raster). Dubbelklik opent de notitie.",
+    "defaultEventTitle": "Gebeurtenis",
+    "eventTitlePrompt": "Titel van gebeurtenis",
+    "openDaily": "Dagnotitie openen",
+    "allDay": "Hele dag",
+    "none": "Geen",
+    "timedTasks": "Getimede taken"
   },
   "tasks": {
     "inbox": "Taken-inbox",

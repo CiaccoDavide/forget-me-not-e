@@ -598,7 +598,14 @@
     "eventsCount_other": "{{count}} أحداث",
     "tasksCount": "{{count}} مهمة",
     "tasksCount_other": "{{count}} مهام",
-    "openWeeklyNote": "فتح الملاحظة الأسبوعية"
+    "openWeeklyNote": "فتح الملاحظة الأسبوعية",
+    "timeBlockHint": "اسحب وقتًا فارغًا لإنشاء كتلة؛ غيّر الحجم من الحواف (محاذاة 15 دقيقة). نقر مزدوج يفتح الملاحظة.",
+    "defaultEventTitle": "حدث",
+    "eventTitlePrompt": "عنوان الحدث",
+    "openDaily": "فتح الملاحظة اليومية",
+    "allDay": "طوال اليوم",
+    "none": "لا شيء",
+    "timedTasks": "مهام موقوتة"
   },
   "tasks": {
     "inbox": "صندوق المهام",

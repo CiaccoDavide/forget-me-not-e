@@ -699,7 +699,14 @@
     "eventsCount_other": "{{count}} events",
     "tasksCount": "{{count}} task",
     "tasksCount_other": "{{count}} tasks",
-    "openWeeklyNote": "Open weekly note"
+    "openWeeklyNote": "Open weekly note",
+    "timeBlockHint": "Drag empty time to create a block; drag edges to resize (15m snap). Double-click opens the note.",
+    "defaultEventTitle": "Event",
+    "eventTitlePrompt": "Event title",
+    "openDaily": "Open daily note",
+    "allDay": "All day",
+    "none": "None",
+    "timedTasks": "Timed tasks"
   },
   "tasks": {
     "inbox": "Task inbox",

@@ -139,6 +139,10 @@ function veventFromEvent(event: EventItem): string[] {
   ];
   if (dueHasTime(event.startIso)) {
     lines.push(`DTSTART:${formatDateTimeLocal(event.startIso)}`);
+    if (event.endTime) {
+      const endIso = `${event.startIso.slice(0, 10)} ${event.endTime}`;
+      lines.push(`DTEND:${formatDateTimeLocal(endIso)}`);
+    }
   } else {
     lines.push(`DTSTART;VALUE=DATE:${formatDateOnly(event.startIso)}`);
   }

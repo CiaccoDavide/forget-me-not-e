@@ -24,7 +24,6 @@ Also outside this folder (see DESIDERATA top sections): **code signing / notariz
 
 | Plan | Size | Notes |
 | --- | ---: | --- |
-| [Time blocking](./time-blocking.md) | M–L | Calendar day/week DnD → `@event`; ship day before week |
 | [Task board](./task-board.md) | L | Local Trello-like board ↔ notes/tasks/calendar; remotes later |
 | [Embed live query blocks](./tmn-query.md) | L | Living queries epic (rollup already shipped) |
 | [Assist actions with confirm](./assist-actions-confirm.md) | L | After diff trust; Needle-parity tools + confirm |
@@ -52,7 +51,7 @@ Recipes + Diff-aware + Memory (done) ──► Assist actions (confirm)
 Perspectives + Space-switcher (done 1.24)
 
 Project rollup (done) ──► tmn-query
-@event + daily notes (done) ──► Time blocking
+@event + daily notes + Time blocking (done 1.26)
 Tasks + calendar (done) ──► Task board ──► (later) read-only Trello/Jira
 Gentler conflict UX (done) ──► Conflict timeline
 ```
@@ -66,7 +65,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | Knowledge graph | — | Complete (Transclusion 1.21) |
 | Assist recipes | Assist actions with confirm | Recipes + Diff-aware + Memory shipped |
 | Living queries | `tmn-query` | Rollup shipped |
-| Calendar depth | Time blocking | Waiting/Focus↔task shipped |
+| Calendar depth | — | Complete (Time blocking 1.26) |
 | Boards | Task board | — |
 | Desks | — | Complete (Space-switcher 1.24) |
 
@@ -91,6 +90,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | [Note-scoped Assist memory](./assist-note-memory.md) | 1.23.0 | Assist recipes |
 | [Space-switcher](./space-switcher.md) | 1.24.0 | Desks |
 | [OpenDyslexic preview font](./open-dyslexic-preview.md) | 1.25.0 | — |
+| [Time blocking](./time-blocking.md) | 1.26.0 | Calendar depth |
 | [Inbox note](./inbox-note.md) | 1.8.0 | Daily start |
 | [Morning brief](./morning-brief.md) | 1.8.0 | Daily start |
 | [Context capture](./context-capture.md) | 1.8.0 | Daily start |
@@ -125,7 +125,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | [Readable mode](./readable-mode.md) | shipped 1.11 | — | S |
 | [Space-switcher](./space-switcher.md) | shipped 1.24 | — | M |
 | [Task board](./task-board.md) | planned | P3 | L |
-| [Time blocking](./time-blocking.md) | planned | P3 | M–L |
+| [Time blocking](./time-blocking.md) | shipped 1.26 | — | M–L |
 | [Transclusion](./transclusion.md) | shipped 1.21 | — | M |
 | [Unlinked mentions](./unlinked-mentions.md) | shipped 1.20 | — | M |
 | [Vault doctor auto-fixes](./vault-doctor-fixes.md) | shipped 1.13 | — | S–M |

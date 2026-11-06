@@ -598,7 +598,14 @@
     "eventsCount_other": "{{count}} événements",
     "tasksCount": "{{count}} tâche",
     "tasksCount_other": "{{count}} tâches",
-    "openWeeklyNote": "Ouvrir la note hebdomadaire"
+    "openWeeklyNote": "Ouvrir la note hebdomadaire",
+    "timeBlockHint": "Glissez une plage vide pour créer un bloc ; redimensionnez par les bords (pas de 15 min). Double-clic ouvre la note.",
+    "defaultEventTitle": "Événement",
+    "eventTitlePrompt": "Titre de l’événement",
+    "openDaily": "Ouvrir la note du jour",
+    "allDay": "Toute la journée",
+    "none": "Aucun",
+    "timedTasks": "Tâches horaires"
   },
   "tasks": {
     "inbox": "Boîte de tâches",

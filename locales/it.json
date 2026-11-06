@@ -598,7 +598,14 @@
     "eventsCount_other": "{{count}} eventi",
     "tasksCount": "{{count}} attività",
     "tasksCount_other": "{{count}} attività",
-    "openWeeklyNote": "Apri nota settimanale"
+    "openWeeklyNote": "Apri nota settimanale",
+    "timeBlockHint": "Trascina lo spazio vuoto per creare un blocco; i bordi ridimensionano (snap 15m). Doppio clic apre la nota.",
+    "defaultEventTitle": "Evento",
+    "eventTitlePrompt": "Titolo evento",
+    "openDaily": "Apri nota giornaliera",
+    "allDay": "Tutto il giorno",
+    "none": "Nessuno",
+    "timedTasks": "Attività con orario"
   },
   "tasks": {
     "inbox": "Inbox attività",

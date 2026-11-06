@@ -598,7 +598,14 @@
     "eventsCount_other": "{{count}} eventos",
     "tasksCount": "{{count}} tarefa",
     "tasksCount_other": "{{count}} tarefas",
-    "openWeeklyNote": "Abrir nota semanal"
+    "openWeeklyNote": "Abrir nota semanal",
+    "timeBlockHint": "Arraste um espaço vazio para criar um bloco; bordas redimensionam (snap 15 min). Duplo clique abre a nota.",
+    "defaultEventTitle": "Evento",
+    "eventTitlePrompt": "Título do evento",
+    "openDaily": "Abrir nota diária",
+    "allDay": "Dia inteiro",
+    "none": "Nenhum",
+    "timedTasks": "Tarefas com hora"
   },
   "tasks": {
     "inbox": "Caixa de tarefas",

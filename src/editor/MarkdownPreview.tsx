@@ -188,12 +188,13 @@ function decorateEventMarkers(html: string): string {
       const badge = doc.createElement("span");
       badge.className = "event-badge";
       if (parsed) {
-        const time = parsed.startIso.includes(" ")
-          ? parsed.startIso
-          : parsed.startIso;
+        const when =
+          parsed.endTime && parsed.startIso.includes(" ")
+            ? `${parsed.startIso}–${parsed.endTime}`
+            : parsed.startIso;
         badge.textContent = parsed.title
-          ? `Event ${time} · ${parsed.title}`
-          : `Event ${time}`;
+          ? `Event ${when} · ${parsed.title}`
+          : `Event ${when}`;
         badge.title = match[0];
       } else {
         badge.textContent = match[0];

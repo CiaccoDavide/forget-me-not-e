@@ -7,6 +7,11 @@ export type EventItem = {
   raw: string;
   /** Normalized `YYYY-MM-DD` or `YYYY-MM-DD HH:MM`. */
   startIso: string;
+  /**
+   * Optional end clock `HH:MM` on the same day
+   * (`@event(YYYY-MM-DD HH:MM-HH:MM …)`).
+   */
+  endTime?: string | null;
   /** Optional title after the datetime. */
   title: string;
   recurrence: RecurrenceFreq | null;

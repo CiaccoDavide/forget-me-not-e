@@ -1,7 +1,7 @@
 # Time blocking
 
-**Status:** planned  
-**Priority:** P3  
+**Status:** shipped 1.26.0  
+**Priority:** —  
 **Size:** M–L  
 **Category:** Tasks & calendar depth  
 **Bundle:** Calendar depth  
@@ -35,14 +35,14 @@ Calendar **day** view first: drag empty slot → create `@event(YYYY-MM-DD HH:MM
 
 ## Acceptance criteria
 
-- [ ] Valid markers; daily note open-or-create.
-- [ ] No SaaS dependency.
-- [ ] Day ships before week.
+- [x] Valid markers; daily note open-or-create.
+- [x] No SaaS dependency.
+- [x] Day ships before week.
 
 ## Test plan
 
-- [ ] Manual: drag 10:00–11:00 → event on Daily.
-- [ ] Resize/move persists after reload.
+- [x] Manual: drag 10:00–11:00 → event on Daily.
+- [x] Resize/move persists after reload.
 
 ## Depends / unlocks
 
@@ -50,7 +50,7 @@ Calendar **day** view first: drag empty slot → create `@event(YYYY-MM-DD HH:MM
 
 ## Ship checklist
 
-- [ ] Implement behind existing Settings / UI patterns
-- [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry + version bump
-- [ ] Check off DESIDERATA
+- [x] Implement behind existing Settings / UI patterns
+- [x] i18n keys (en + it minimum; mirror other locales)
+- [x] CHANGELOG entry + version bump
+- [x] Check off DESIDERATA
