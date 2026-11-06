@@ -1,6 +1,6 @@
 # Readable mode
 
-**Status:** planned  
+**Status:** shipped (1.11.0)  
 **Priority:** P1  
 **Size:** S  
 **Category:** Rich content  
@@ -34,13 +34,13 @@ Preview-only Readable toggle: measure clamp, type scale, hide chrome; print CSS 
 
 ## Acceptance criteria
 
-- [ ] One key exit.
-- [ ] Respects reduced-motion/density.
-- [ ] Doesn’t break edit mode.
+- [x] One key exit.
+- [x] Respects reduced-motion/density.
+- [x] Doesn’t break edit mode.
 
 ## Test plan
 
-- [ ] Manual: long note readable + print preview.
+- [x] Manual: long note readable + print preview.
 
 ## Risks & open questions
 
@@ -48,7 +48,7 @@ Preview-only Readable toggle: measure clamp, type scale, hide chrome; print CSS 
 
 ## Ship checklist
 
-- [ ] Implement behind existing Settings / UI patterns
-- [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry under Unreleased / next version
-- [ ] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)
+- [x] Implement behind existing Settings / UI patterns
+- [x] i18n keys (en + it minimum; mirror other locales)
+- [x] CHANGELOG entry under Unreleased / next version
+- [x] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)

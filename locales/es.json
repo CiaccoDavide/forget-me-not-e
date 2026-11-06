@@ -455,7 +455,8 @@
     "waitingForHelp": "Park this checklist line with @waiting(Name). Enter to apply.",
     "clearWaiting": "Clear waiting",
     "setDefer": "Defer until date",
-    "clearDefer": "Clear defer"
+    "clearDefer": "Clear defer",
+    "readableMode": "Modo lectura (⌘⇧R)"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -653,14 +654,15 @@
     "dueRepeat": "Formato → Vencimiento / hora / Repetir: @due(YYYY-MM-DD[ HH:MM] every:day|week|month); completar avanza la repetición",
     "ics": "Calendario → Export ICS… / Import ICS… (vault @due + @event; import → Calendar/Imported-*.md)",
     "toggleChecklist": "Alternar checklist en la línea actual",
-    "closePalette": "Cerrar paleta / ayuda / panel buscar",
+    "closePalette": "Cerrar paleta / ayuda / buscar / salir de lectura",
     "helpTitle": "Atajos de teclado",
     "ctrlHint": "En Windows y Linux, usa Ctrl en lugar de ⌘.",
     "voiceCommand": "Superposición de comando de voz / NL (escribe o habla → acciones Needle en el dispositivo)",
     "footerTipAria": "Consejo de atajo — clic para ver todos",
     "holdDictate": "Mantén pulsado para dictar en la nota (suelta para insertar)",
     "holdCommand": "Mantén pulsado para comando de voz (suelta para ejecutar)",
-    "assist": "Open local Assist chat (side rail)"
+    "assist": "Open local Assist chat (side rail)",
+    "readableMode": "Alternar modo lectura (solo vista previa; Esc sale)"
   },
   "canvas": {
     "title": "Pizarra",

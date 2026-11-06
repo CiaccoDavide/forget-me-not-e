@@ -521,7 +521,8 @@
     "waitingForHelp": "Park this checklist line with @waiting(Name). Enter to apply.",
     "clearWaiting": "Clear waiting",
     "setDefer": "Defer until date",
-    "clearDefer": "Clear defer"
+    "clearDefer": "Clear defer",
+    "readableMode": "Readable mode (⌘⇧R)"
   },
   "notes": {
     "pinned": "Pinned",
@@ -760,11 +761,12 @@
     "dueRepeat": "Format → Due / time / Repeat: @due(YYYY-MM-DD[ HH:MM] every:day|week|month); complete advances repeat",
     "ics": "Calendar → Export ICS… / Import ICS… (vault @due + @event; import → Calendar/Imported-*.md)",
     "toggleChecklist": "Toggle checklist on current line",
-    "closePalette": "Close palette / help / find panel",
+    "closePalette": "Close palette / help / find panel / exit readable",
     "helpTitle": "Keyboard shortcuts",
     "ctrlHint": "On Windows and Linux, use Ctrl instead of ⌘.",
     "voiceCommand": "Voice / NL command overlay (type or speak → on-device Needle actions)",
     "assist": "Open local Assist chat (side rail)",
+    "readableMode": "Toggle readable mode (preview-only; Esc exits)",
     "footerTipAria": "Keyboard shortcut tip — click to see all",
     "holdDictate": "Hold to dictate into the note (release to insert)",
     "holdCommand": "Hold for voice command (release to run)"

@@ -238,6 +238,8 @@ pub struct VaultSettings {
     pub capture_stamp_source: Option<bool>,
     /// Include frontmost app name when stamping (default false).
     pub capture_stamp_front_app: Option<bool>,
+    /// Preview-only readable mode (default false).
+    pub readable_mode: Option<bool>,
 }
 
 pub fn resolve_template_body(settings: &VaultSettings, template_key: Option<&str>) -> String {

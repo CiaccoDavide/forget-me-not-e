@@ -455,7 +455,8 @@
     "waitingForHelp": "Park this checklist line with @waiting(Name). Enter to apply.",
     "clearWaiting": "Clear waiting",
     "setDefer": "Defer until date",
-    "clearDefer": "Clear defer"
+    "clearDefer": "Clear defer",
+    "readableMode": "読みやすいモード (⌘⇧R)"
   },
   "focus": {
     "pomodoro": "ポモドーロ",
@@ -653,14 +654,15 @@
     "dueRepeat": "書式 → 期限 / 時刻 / 繰り返し: @due(YYYY-MM-DD[ HH:MM] every:day|week|month); 完了で繰り返しが進む",
     "ics": "カレンダー → Export ICS… / Import ICS… (vault @due + @event; import → Calendar/Imported-*.md)",
     "toggleChecklist": "現在の行のチェックリストを切替",
-    "closePalette": "パレット / ヘルプ / 検索パネルを閉じる",
+    "closePalette": "パレット／ヘルプ／検索を閉じる／読みやすいモード終了",
     "helpTitle": "キーボードショートカット",
     "ctrlHint": "Windows と Linux では ⌘ の代わりに Ctrl を使用。",
     "voiceCommand": "音声／自然言語コマンド（入力または発話 → 端末内 Needle 操作）",
     "footerTipAria": "ショートカットのヒント — クリックですべて表示",
     "holdDictate": "押し続けてノートに口述（離すと挿入）",
     "holdCommand": "押し続けて音声コマンド（離すと実行）",
-    "assist": "Open local Assist chat (side rail)"
+    "assist": "Open local Assist chat (side rail)",
+    "readableMode": "読みやすいモード切替（プレビューのみ；Escで終了）"
   },
   "canvas": {
     "title": "キャンバス",

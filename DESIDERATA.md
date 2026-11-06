@@ -310,9 +310,9 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
   **Non-goals:** shared decks; images OCR.  
   **Done when:** cards are plain text in notes; progress file is optional/gitignorable like other meta.
 
-- [ ] **Readable mode** — **S**  
+- [x] **Readable mode** — **S** (shipped **1.11.0**)  
   **Job:** Long-form reading without chrome noise.  
-  **Surface:** preview-only “Readable” toggle — wider measure clamp, softer type scale, hide sidebar/toolbars (complement Zen); print CSS aligned.  
+  **Surface:** preview-only “Readable” toggle — measure clamp, softer type, hide MetaBar/toolbar extras (sidebar stays; Zen later); print CSS aligned; ⌘⇧R / Esc.  
   **Done when:** one key/toggle exit; respects reduced motion / density prefs.
 
 - [ ] **Transclusion** — **M**  
@@ -386,4 +386,4 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
 
 ## Recommended next epic
 
-**Bidirectional create shipped (1.10.0).** Next: **P1 leftovers** (Readable, Assist recipes, Vault doctor, Zen), Voice → structured, or **signing/notarization**.
+**Readable mode shipped (1.11.0).** Next: **P1 leftovers** (Assist recipes, Vault doctor, Zen), Voice → structured, or **signing/notarization**.

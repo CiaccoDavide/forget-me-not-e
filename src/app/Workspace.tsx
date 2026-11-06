@@ -244,6 +244,7 @@ export function Workspace({
   const [noteSort, setNoteSort] = useState<NoteSort>("modified");
   const [editorViewMode, setEditorViewMode] =
     useState<EditorViewMode>("split");
+  const [readableMode, setReadableMode] = useState(false);
   const [boardOpen, setBoardOpen] = useState(false);
   const [fontSize, setFontSize] = useState(13.5);
   const [tabWidth, setTabWidth] = useState(2);
@@ -591,15 +592,51 @@ export function Workspace({
 
   const handleViewModeChange = useCallback((mode: EditorViewMode) => {
     setEditorViewMode(mode);
+    if (mode !== "preview") {
+      setReadableMode(false);
+    }
     void (async () => {
       try {
         const settings = await readSettings();
         await writeSettings({
           ...settings,
           editorViewMode: mode,
+          ...(mode !== "preview" ? { readableMode: false } : {}),
         });
       } catch {
         /* keep UI mode even if persist fails */
+      }
+    })();
+  }, []);
+
+  const handleReadableChange = useCallback((enabled: boolean) => {
+    if (enabled) {
+      setEditorViewMode("preview");
+      setReadableMode(true);
+      void (async () => {
+        try {
+          const settings = await readSettings();
+          await writeSettings({
+            ...settings,
+            editorViewMode: "preview",
+            readableMode: true,
+          });
+        } catch {
+          /* keep UI even if persist fails */
+        }
+      })();
+      return;
+    }
+    setReadableMode(false);
+    void (async () => {
+      try {
+        const settings = await readSettings();
+        await writeSettings({
+          ...settings,
+          readableMode: false,
+        });
+      } catch {
+        /* keep UI even if persist fails */
       }
     })();
   }, []);
@@ -636,7 +673,12 @@ export function Workspace({
           const enabled = settings.autoSyncOnSave === true;
           setAutoSyncOnSave(enabled);
           setAutoSyncEnabled(enabled);
-          setEditorViewMode(normalizeEditorViewMode(settings.editorViewMode));
+          {
+            const readable = settings.readableMode === true;
+            const view = normalizeEditorViewMode(settings.editorViewMode);
+            setReadableMode(readable);
+            setEditorViewMode(readable ? "preview" : view);
+          }
           setNoteSort(normalizeNoteSort(settings.noteSort));
           setFontSize(normalizeFontSize(settings.fontSize));
           setTabWidth(normalizeTabWidth(settings.tabWidth));
@@ -909,6 +951,10 @@ export function Workspace({
     return () => stop?.();
   }, [focusMainWindow]);
   const handleDailyNoteRef = useRef<(day?: string) => void>(() => {});
+  const readableModeRef = useRef(readableMode);
+  readableModeRef.current = readableMode;
+  const handleReadableChangeRef = useRef<(enabled: boolean) => void>(() => {});
+  handleReadableChangeRef.current = handleReadableChange;
 
   const onContentChange = (value: string) => {
     setContent(value);
@@ -1405,6 +1451,12 @@ export function Workspace({
         setCommandOpen(false);
         setMainMode("note");
         setAssistOpenRequest((n) => n + 1);
+        return;
+      }
+      if (key === "r" && e.shiftKey) {
+        e.preventDefault();
+        setMainMode("note");
+        handleReadableChangeRef.current(!readableModeRef.current);
         return;
       }
       if (key === "k" && !e.shiftKey) {
@@ -2402,6 +2454,8 @@ export function Workspace({
           indexedNotes={index.notes}
           viewMode={editorViewMode}
           onViewModeChange={handleViewModeChange}
+          readable={readableMode}
+          onReadableChange={handleReadableChange}
           onContentChange={onContentChange}
           onSaved={() => {
             setDirty(true);

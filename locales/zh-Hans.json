@@ -455,7 +455,8 @@
     "waitingForHelp": "Park this checklist line with @waiting(Name). Enter to apply.",
     "clearWaiting": "Clear waiting",
     "setDefer": "Defer until date",
-    "clearDefer": "Clear defer"
+    "clearDefer": "Clear defer",
+    "readableMode": "阅读模式 (⌘⇧R)"
   },
   "focus": {
     "pomodoro": "番茄钟",
@@ -653,14 +654,15 @@
     "dueRepeat": "格式 → 截止 / 时间 / 重复：@due(YYYY-MM-DD[ HH:MM] every:day|week|month)；完成会推进重复",
     "ics": "日历 → Export ICS… / Import ICS…（vault @due + @event；导入 → Calendar/Imported-*.md）",
     "toggleChecklist": "切换当前行的清单",
-    "closePalette": "关闭面板 / 帮助 / 查找面板",
+    "closePalette": "关闭面板 / 帮助 / 查找 / 退出阅读模式",
     "helpTitle": "键盘快捷键",
     "ctrlHint": "在 Windows 和 Linux 上请用 Ctrl 代替 ⌘。",
     "voiceCommand": "语音／自然语言命令浮层（输入或说话 → 本地 Needle 操作）",
     "footerTipAria": "快捷键提示 — 点击查看全部",
     "holdDictate": "按住向笔记口述（松开插入）",
     "holdCommand": "按住语音命令（松开执行）",
-    "assist": "Open local Assist chat (side rail)"
+    "assist": "Open local Assist chat (side rail)",
+    "readableMode": "切换阅读模式（仅预览；Esc 退出）"
   },
   "canvas": {
     "title": "画布",

@@ -10,6 +10,7 @@ import { EditorState } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import CodeMirror from "@uiw/react-codemirror";
 import {
+  BookOpen,
   CalendarClock,
   CalendarDays,
   Columns2,
@@ -108,6 +109,9 @@ type Props = {
   indexedNotes?: IndexedNote[];
   viewMode: EditorViewMode;
   onViewModeChange: (mode: EditorViewMode) => void;
+  /** Preview-only readable mode. */
+  readable?: boolean;
+  onReadableChange?: (enabled: boolean) => void;
   onContentChange: (value: string) => void;
   onSaved: () => void;
   onRename: () => void;
@@ -161,6 +165,8 @@ export function NoteEditor({
   indexedNotes = [],
   viewMode,
   onViewModeChange,
+  readable = false,
+  onReadableChange,
   onContentChange,
   onSaved,
   onRename,
@@ -1124,9 +1130,37 @@ export function NoteEditor({
   const statusKind = saving ? "saving" : dirty ? "dirty" : "saved";
   const formatDisabled = mode === "preview";
 
+  useEffect(() => {
+    if (!readable || !onReadableChange) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (e.defaultPrevented) return;
+      if (historyOpen || assistOpen || audioCaptureOpen) return;
+      if (
+        document.querySelector(
+          ".palette-overlay, .audio-capture-overlay, .app-dialog-panel",
+        )
+      ) {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      onReadableChange(false);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [
+    readable,
+    onReadableChange,
+    historyOpen,
+    assistOpen,
+    audioCaptureOpen,
+  ]);
+
   return (
     <div
       className="editor-pane"
+      data-readable={readable ? "true" : undefined}
       onDragOver={(e) => e.preventDefault()}
       onDrop={onDrop}
     >
@@ -1175,6 +1209,17 @@ export function NoteEditor({
               <Eye aria-hidden />
             </button>
           </div>
+          {onReadableChange && (
+            <IconBtn
+              icon={BookOpen}
+              className="readable-toggle"
+              title={t("editor.readableMode")}
+              active={readable}
+              aria-pressed={readable}
+              onClick={() => onReadableChange(!readable)}
+            />
+          )}
+          <div className="editor-toolbar-extras">
           <input
             ref={dueInputRef}
             type="date"
@@ -1683,6 +1728,7 @@ export function NoteEditor({
               },
             ]}
           />
+          </div>
         </div>
       </div>
 
@@ -1763,7 +1809,10 @@ export function NoteEditor({
             </div>
           )}
           {mode !== "edit" && (
-            <div className="editor-preview" ref={previewPaneRef}>
+            <div
+              className={`editor-preview${readable ? " editor-preview--readable" : ""}`}
+              ref={previewPaneRef}
+            >
               <MarkdownPreview
                 markdown={content}
                 notes={notes}

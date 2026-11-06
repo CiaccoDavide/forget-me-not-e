@@ -102,6 +102,8 @@ export type VaultSettings = {
   captureStampSource?: boolean | null;
   /** Include frontmost app name when stamping (default false). */
   captureStampFrontApp?: boolean | null;
+  /** Preview-only readable mode (default false). */
+  readableMode?: boolean | null;
 };
 
 export type AssistThreadMessage = {

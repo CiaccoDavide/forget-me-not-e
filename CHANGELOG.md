@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.11.0] — 2026-11-06
+
+### Added
+
+- **Readable mode** — preview-only reading layout (`⌘⇧R` / Esc): softer type, ~42rem measure, MetaBar and toolbar extras hidden; print styles aligned; persisted per vault
+
+---
+
 ## [1.10.0] — 2026-11-06
 
 ### Added

@@ -455,7 +455,8 @@
     "waitingForHelp": "Park this checklist line with @waiting(Name). Enter to apply.",
     "clearWaiting": "Clear waiting",
     "setDefer": "Defer until date",
-    "clearDefer": "Clear defer"
+    "clearDefer": "Clear defer",
+    "readableMode": "Leesmodus (⌘⇧R)"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -653,14 +654,15 @@
     "dueRepeat": "Opmaak → Vervaldatum / tijd / Herhalen: @due(YYYY-MM-DD[ HH:MM] every:day|week|month); voltooien schuift herhaling op",
     "ics": "Agenda → Export ICS… / Import ICS… (vault @due + @event; import → Calendar/Imported-*.md)",
     "toggleChecklist": "Checklist op huidige regel wisselen",
-    "closePalette": "Palet / hulp / zoekpaneel sluiten",
+    "closePalette": "Sluit palet / help / zoeken / verlaat leesmodus",
     "helpTitle": "Toetsenbordsneltoetsen",
     "ctrlHint": "Gebruik op Windows en Linux Ctrl in plaats van ⌘.",
     "voiceCommand": "Spraak-/NL-opdracht-overlay (typen of spreken → Needle-acties on-device)",
     "footerTipAria": "Sneltoets-tip — klik voor alle",
     "holdDictate": "Ingedrukt houden om te dicteren (loslaten om in te voegen)",
     "holdCommand": "Ingedrukt houden voor spraakopdracht (loslaten om uit te voeren)",
-    "assist": "Open local Assist chat (side rail)"
+    "assist": "Open local Assist chat (side rail)",
+    "readableMode": "Leesmodus schakelen (alleen voorbeeld; Esc verlaat)"
   },
   "canvas": {
     "title": "Whiteboard",

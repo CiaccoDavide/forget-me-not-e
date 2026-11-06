@@ -455,7 +455,8 @@
     "waitingForHelp": "Park this checklist line with @waiting(Name). Enter to apply.",
     "clearWaiting": "Clear waiting",
     "setDefer": "Defer until date",
-    "clearDefer": "Clear defer"
+    "clearDefer": "Clear defer",
+    "readableMode": "Modo leitura (⌘⇧R)"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -653,14 +654,15 @@
     "dueRepeat": "Formato → Prazo / hora / Repetir: @due(YYYY-MM-DD[ HH:MM] every:day|week|month); concluir avança repetição",
     "ics": "Calendário → Export ICS… / Import ICS… (vault @due + @event; import → Calendar/Imported-*.md)",
     "toggleChecklist": "Alternar checklist na linha atual",
-    "closePalette": "Fechar paleta / ajuda / painel localizar",
+    "closePalette": "Fechar paleta / ajuda / localizar / sair da leitura",
     "helpTitle": "Atalhos de teclado",
     "ctrlHint": "No Windows e Linux, use Ctrl em vez de ⌘.",
     "voiceCommand": "Overlay de comando de voz / NL (escrever ou falar → ações Needle no dispositivo)",
     "footerTipAria": "Dica de atalho — clique para ver todos",
     "holdDictate": "Manter premido para ditar na nota (soltar para inserir)",
     "holdCommand": "Manter premido para comando de voz (soltar para executar)",
-    "assist": "Open local Assist chat (side rail)"
+    "assist": "Open local Assist chat (side rail)",
+    "readableMode": "Alternar modo leitura (só pré-visualização; Esc sai)"
   },
   "canvas": {
     "title": "Quadro",

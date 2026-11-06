@@ -455,7 +455,8 @@
     "waitingForHelp": "Parcheggia la riga con @waiting(Name). Invio per applicare.",
     "clearWaiting": "Rimuovi waiting",
     "setDefer": "Rimanda a data",
-    "clearDefer": "Rimuovi defer"
+    "clearDefer": "Rimuovi defer",
+    "readableMode": "Modalità lettura (⌘⇧R)"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -653,14 +654,15 @@
     "dueRepeat": "Formato → Scadenza / ora / Ripeti: @due(YYYY-MM-DD[ HH:MM] every:day|week|month); completare avanza la ripetizione",
     "ics": "Calendario → Export ICS… / Import ICS… (vault @due + @event; import → Calendar/Imported-*.md)",
     "toggleChecklist": "Attiva/disattiva checklist sulla riga corrente",
-    "closePalette": "Chiudi palette / aiuto / pannello trova",
+    "closePalette": "Chiudi palette / aiuto / pannello trova / esci da lettura",
     "helpTitle": "Scorciatoie da tastiera",
     "ctrlHint": "Su Windows e Linux, usa Ctrl al posto di ⌘.",
     "voiceCommand": "Overlay comandi vocali / NL (scrivi o parla → azioni Needle on-device)",
     "footerTipAria": "Suggerimento scorciatoia — clic per vedere tutte",
     "holdDictate": "Tieni premuto per dettare nella nota (rilascia per inserire)",
     "holdCommand": "Tieni premuto per comando vocale (rilascia per eseguire)",
-    "assist": "Open local Assist chat (side rail)"
+    "assist": "Open local Assist chat (side rail)",
+    "readableMode": "Attiva/disattiva modalità lettura (solo anteprima; Esc esce)"
   },
   "canvas": {
     "title": "Lavagna",

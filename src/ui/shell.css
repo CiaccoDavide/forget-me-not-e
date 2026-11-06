@@ -3897,3 +3897,75 @@ html[data-density="compact"] .meta-bar {
   margin: 0 auto;
   padding-bottom: 2rem;
 }
+
+/* Readable mode (preview-only) */
+.editor-toolbar-extras {
+  display: contents;
+}
+
+.editor-pane[data-readable="true"] .meta-bar,
+.editor-pane[data-readable="true"] .save-status-pill,
+.editor-pane[data-readable="true"] .editor-toolbar-extras,
+.editor-pane[data-readable="true"] .editor-side-rail,
+.editor-pane[data-readable="true"] .editor-status-bar,
+.editor-pane[data-readable="true"] .dictate-hint {
+  display: none;
+}
+
+.editor-pane[data-readable="true"] .editor-preview,
+.editor-pane[data-readable="true"] .editor-preview--readable {
+  border-left: none;
+  padding: 2rem clamp(1.25rem, 4vw, 3rem) 3.5rem;
+}
+
+.editor-pane[data-readable="true"] .markdown-preview {
+  max-width: 42rem;
+  margin-inline: auto;
+  font-size: 1.08rem;
+  line-height: calc(var(--preview-line-height) + 0.12);
+  letter-spacing: 0.01em;
+}
+
+html[data-density="compact"] .editor-pane[data-readable="true"] .markdown-preview {
+  font-size: 1rem;
+  max-width: 40rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-pane[data-readable="true"] .markdown-preview {
+    letter-spacing: inherit;
+  }
+}
+
+@media print {
+  .sidebar,
+  .titlebar,
+  .editor-toolbar,
+  .meta-bar,
+  .editor-side-rail,
+  .editor-status-bar,
+  .dictate-hint,
+  .pdf-pane {
+    display: none !important;
+  }
+
+  .editor-pane,
+  .editor-main,
+  .editor-body,
+  .editor-preview {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    border: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+
+  .markdown-preview {
+    max-width: 42rem;
+    margin-inline: auto;
+    font-size: 1.08rem;
+    line-height: 1.75;
+    color: #111;
+  }
+}
