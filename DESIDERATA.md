@@ -233,11 +233,7 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
   **Modes:** All · Tag (chip) · Folder prefix · Open tasks only (notes that contain open checklists) · Wiki-only (ignore tag edges). Persist last mode in app config.  
   **Done when:** filter updates without full layout thrash; empty state explains “no edges”.
 
-- [ ] **Breadcrumb + trail** — **S**  
-  **Job:** Navigate history like a browser, not only wiki clicks.  
-  **Behavior:** stack of recently opened note paths (cap ~50); ⌘[ / ⌘] (Ctrl on Win/Linux) back/forward; optional crumb of folder path under editor title.  
-  **Non-goals:** full macOS swipe; cross-vault trail.  
-  **Done when:** trail survives view-mode switches; doesn’t fight CodeMirror undo.
+- [x] **Breadcrumb + trail** — **S** (shipped **1.18.0**) — in-session note stack (cap 50) with ⌘[/⌘]; folder crumb under title focuses tree ([tasks/breadcrumb-trail.md](./tasks/breadcrumb-trail.md))
 
 ---
 
@@ -378,4 +374,4 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
 
 ## Recommended next epic
 
-**Focus ↔ task shipped (1.17.0).** Next: remaining P2 (Breadcrumb, Map modes, …) or **signing/notarization**.
+**Breadcrumb + trail shipped (1.18.0).** Next: remaining P2 (Map modes, …) or **signing/notarization**.

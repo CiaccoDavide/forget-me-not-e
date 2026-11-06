@@ -496,7 +496,9 @@
     "clearDefer": "Clear defer",
     "readableMode": "Leesmodus (⌘⇧R)",
     "zenMode": "Zen-modus (⌘⌥Z)",
-    "zenTypewriter": "Typemachine-scrollen"
+    "zenTypewriter": "Typemachine-scrollen",
+    "breadcrumb": "Notitielocatie",
+    "breadcrumbVault": "Kluis"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -713,7 +715,9 @@
     "holdCommand": "Ingedrukt houden voor spraakopdracht (loslaten om uit te voeren)",
     "assist": "Open local Assist chat (side rail)",
     "readableMode": "Leesmodus schakelen (alleen voorbeeld; Esc verlaat)",
-    "zenMode": "Zen-modus schakelen (verbergt chrome; Esc verlaat)"
+    "zenMode": "Zen-modus schakelen (verbergt chrome; Esc verlaat)",
+    "navBack": "Terug in notitiegeschiedenis",
+    "navForward": "Vooruit in notitiegeschiedenis"
   },
   "canvas": {
     "title": "Whiteboard",

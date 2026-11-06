@@ -496,7 +496,9 @@
     "clearDefer": "Clear defer",
     "readableMode": "Modo leitura (⌘⇧R)",
     "zenMode": "Modo zen (⌘⌥Z)",
-    "zenTypewriter": "Deslocamento máquina de escrever"
+    "zenTypewriter": "Deslocamento máquina de escrever",
+    "breadcrumb": "Local da nota",
+    "breadcrumbVault": "Cofre"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -713,7 +715,9 @@
     "holdCommand": "Manter premido para comando de voz (soltar para executar)",
     "assist": "Open local Assist chat (side rail)",
     "readableMode": "Alternar modo leitura (só pré-visualização; Esc sai)",
-    "zenMode": "Alternar modo zen (oculta chrome; Esc sai)"
+    "zenMode": "Alternar modo zen (oculta chrome; Esc sai)",
+    "navBack": "Voltar no histórico de notas",
+    "navForward": "Avançar no histórico de notas"
   },
   "canvas": {
     "title": "Quadro",

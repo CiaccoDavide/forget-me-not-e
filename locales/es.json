@@ -496,7 +496,9 @@
     "clearDefer": "Clear defer",
     "readableMode": "Modo lectura (⌘⇧R)",
     "zenMode": "Modo zen (⌘⌥Z)",
-    "zenTypewriter": "Desplazamiento máquina de escribir"
+    "zenTypewriter": "Desplazamiento máquina de escribir",
+    "breadcrumb": "Ubicación de la nota",
+    "breadcrumbVault": "Bóveda"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -713,7 +715,9 @@
     "holdCommand": "Mantén pulsado para comando de voz (suelta para ejecutar)",
     "assist": "Open local Assist chat (side rail)",
     "readableMode": "Alternar modo lectura (solo vista previa; Esc sale)",
-    "zenMode": "Alternar modo zen (oculta chrome; Esc sale)"
+    "zenMode": "Alternar modo zen (oculta chrome; Esc sale)",
+    "navBack": "Atrás en el historial de notas",
+    "navForward": "Adelante en el historial de notas"
   },
   "canvas": {
     "title": "Pizarra",

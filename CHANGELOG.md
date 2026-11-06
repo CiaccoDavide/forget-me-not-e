@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.18.0] — 2026-11-06
+
+### Added
+
+- **Breadcrumb + trail** — in-session note history (⌘[ / ⌘], cap 50) and folder path crumb under the editor title that focuses the sidebar tree
+
+---
+
 ## [1.17.0] — 2026-11-06
 
 ### Added

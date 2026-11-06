@@ -77,6 +77,7 @@ import {
 import { composeEventMarker, setEventOnLine } from "../events/parse";
 import { setFocusOnLine } from "../focus/parse";
 import type { SearchCorpus } from "../search/types";
+import { breadcrumbSegments } from "../vault/breadcrumb";
 import {
   composeDueIso,
   parseDueIso,
@@ -114,6 +115,8 @@ import { parseHeadings } from "./parseHeadings";
 type Props = {
   notePath: string;
   noteName: string;
+  /** Focus sidebar tree on a folder (null = vault root). */
+  onSelectFolder?: (folderPath: string | null) => void;
   content: string;
   notes: { path: string; name: string }[];
   indexedNotes?: IndexedNote[];
@@ -199,6 +202,7 @@ export function NoteEditor({
   revealLabel,
   onDelete,
   onOpenNote,
+  onSelectFolder,
   onCreateWiki,
   onError,
   dirty,
@@ -1330,7 +1334,47 @@ export function NoteEditor({
     >
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
-          <div className="editor-title">{noteName}</div>
+          <div className="editor-title-stack">
+            <div className="editor-title">{noteName}</div>
+            {onSelectFolder && (
+              <nav
+                className="editor-breadcrumb"
+                aria-label={t("editor.breadcrumb")}
+              >
+                {breadcrumbSegments(notePath).map((seg, i) => {
+                  const label =
+                    seg.kind === "vault"
+                      ? t("editor.breadcrumbVault")
+                      : seg.label;
+                  return (
+                    <span
+                      key={`${seg.kind}:${seg.folderPath ?? seg.label}:${i}`}
+                      className="editor-breadcrumb-item"
+                    >
+                      {i > 0 && (
+                        <span className="editor-breadcrumb-sep" aria-hidden>
+                          /
+                        </span>
+                      )}
+                      {seg.kind === "note" ? (
+                        <span className="editor-breadcrumb-current">
+                          {label}
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          className="editor-breadcrumb-link"
+                          onClick={() => onSelectFolder(seg.folderPath)}
+                        >
+                          {label}
+                        </button>
+                      )}
+                    </span>
+                  );
+                })}
+              </nav>
+            )}
+          </div>
         </div>
         <div className="editor-toolbar-right">
           <span

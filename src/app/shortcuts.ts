@@ -21,6 +21,8 @@ export function getAppShortcuts(t: TFunction): ShortcutEntry[] {
     { keys: "⌘⇧G", action: t("shortcuts.findPrev") },
     { keys: "⌘⌥G", action: t("shortcuts.goToLine") },
     { keys: "⌘P", action: t("shortcuts.quickOpen") },
+    { keys: "⌘[", action: t("shortcuts.navBack") },
+    { keys: "⌘]", action: t("shortcuts.navForward") },
     { keys: "⌘⇧F", action: t("shortcuts.search") },
     { keys: "⌘⇧T", action: t("shortcuts.taskInbox") },
     { keys: "⌘⇧K", action: t("shortcuts.voiceCommand") },

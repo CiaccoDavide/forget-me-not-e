@@ -447,6 +447,8 @@
     "itemCount_other": "{{count}} elementi"
   },
   "editor": {
+    "breadcrumb": "Posizione nota",
+    "breadcrumbVault": "Vault",
     "bold": "Grassetto (⌘B)",
     "italic": "Corsivo (⌘I)",
     "link": "Link",
@@ -694,6 +696,8 @@
     "findPrev": "Trova precedente (in editor)",
     "goToLine": "Vai alla riga (in editor)",
     "quickOpen": "Apertura rapida nota",
+    "navBack": "Torna indietro nella cronologia note",
+    "navForward": "Vai avanti nella cronologia note",
     "search": "Cerca note/attività/eventi (#tag is:task is:event due:…)",
     "taskInbox": "Inbox attività (tutte aperte)",
     "shortcutsHelp": "Aiuto scorciatoie (fuori dall'editor)",

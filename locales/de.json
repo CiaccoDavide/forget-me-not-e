@@ -496,7 +496,9 @@
     "clearDefer": "Clear defer",
     "readableMode": "Lesemodus (⌘⇧R)",
     "zenMode": "Zen-Modus (⌘⌥Z)",
-    "zenTypewriter": "Schreibmaschinen-Scrollen"
+    "zenTypewriter": "Schreibmaschinen-Scrollen",
+    "breadcrumb": "Notizort",
+    "breadcrumbVault": "Tresor"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -713,7 +715,9 @@
     "holdCommand": "Gedrückt halten für Sprachbefehl (Loslassen führt aus)",
     "assist": "Open local Assist chat (side rail)",
     "readableMode": "Lesemodus umschalten (nur Vorschau; Esc beendet)",
-    "zenMode": "Zen-Modus umschalten (Chrome ausblenden; Esc beendet)"
+    "zenMode": "Zen-Modus umschalten (Chrome ausblenden; Esc beendet)",
+    "navBack": "In Notizverlauf zurück",
+    "navForward": "In Notizverlauf vor"
   },
   "canvas": {
     "title": "Whiteboard",

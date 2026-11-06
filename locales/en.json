@@ -507,6 +507,8 @@
     "itemCount_other": "{{count}} items"
   },
   "editor": {
+    "breadcrumb": "Note location",
+    "breadcrumbVault": "Vault",
     "bold": "Bold (⌘B)",
     "italic": "Italic (⌘I)",
     "link": "Link",
@@ -802,6 +804,8 @@
     "findPrev": "Find previous (in editor)",
     "goToLine": "Go to line (in editor)",
     "quickOpen": "Quick open note",
+    "navBack": "Navigate back in note history",
+    "navForward": "Navigate forward in note history",
     "search": "Search notes/tasks/events (#tag is:task is:event due:…)",
     "taskInbox": "Task inbox (all open tasks)",
     "shortcutsHelp": "Shortcuts help (outside editor)",

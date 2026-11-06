@@ -496,7 +496,9 @@
     "clearDefer": "Clear defer",
     "readableMode": "阅读模式 (⌘⇧R)",
     "zenMode": "禅模式 (⌘⌥Z)",
-    "zenTypewriter": "打字机滚动"
+    "zenTypewriter": "打字机滚动",
+    "breadcrumb": "笔记位置",
+    "breadcrumbVault": "库"
   },
   "focus": {
     "pomodoro": "番茄钟",
@@ -713,7 +715,9 @@
     "holdCommand": "按住语音命令（松开执行）",
     "assist": "Open local Assist chat (side rail)",
     "readableMode": "切换阅读模式（仅预览；Esc 退出）",
-    "zenMode": "切换禅模式（隐藏界面；Esc 退出）"
+    "zenMode": "切换禅模式（隐藏界面；Esc 退出）",
+    "navBack": "在笔记历史中后退",
+    "navForward": "在笔记历史中前进"
   },
   "canvas": {
     "title": "画布",

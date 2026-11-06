@@ -149,6 +149,7 @@ import {
   extractInboxChunk,
   inboxWikiStem,
 } from "./inboxFile";
+import { folderAncestorPaths } from "../vault/breadcrumb";
 import {
   buildNoteTree,
   collectFolderPaths,
@@ -227,6 +228,9 @@ export function Workspace({
     () => new Set(),
   );
   const [activePath, setActivePath] = useState<string | null>(null);
+  /** In-session note trail (browser-like back/forward). */
+  const [navStack, setNavStack] = useState<string[]>([]);
+  const [navIndex, setNavIndex] = useState(-1);
   const [content, setContent] = useState("");
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -309,6 +313,11 @@ export function Workspace({
   notesRef.current = notes;
   const eventsRef = useRef(allEvents);
   eventsRef.current = allEvents;
+
+  const navStackRef = useRef(navStack);
+  const navIndexRef = useRef(navIndex);
+  navStackRef.current = navStack;
+  navIndexRef.current = navIndex;
 
   contentRef.current = content;
   activePathRef.current = activePath;
@@ -409,7 +418,10 @@ export function Workspace({
   );
 
   const openNote = useCallback(
-    async (path: string, opts?: { line?: number }) => {
+    async (
+      path: string,
+      opts?: { line?: number; fromNav?: boolean },
+    ) => {
       const text = await localVault.readNote(path);
       setActivePath(path);
       setContent(text);
@@ -418,6 +430,19 @@ export function Workspace({
       setBoardOpen(false);
       setRevealLine(opts?.line ?? null);
       suppressDiskConflictForRef.current = null;
+      if (!opts?.fromNav) {
+        const prev = navStackRef.current;
+        const idx = navIndexRef.current;
+        let next = prev.slice(0, Math.max(0, idx + 1));
+        if (next.length === 0 || next[next.length - 1] !== path) {
+          next = [...next, path];
+        }
+        if (next.length > 50) next = next.slice(next.length - 50);
+        setNavStack(next);
+        setNavIndex(next.length - 1);
+        navStackRef.current = next;
+        navIndexRef.current = next.length - 1;
+      }
       const settings = await readSettings();
       await writeSettings({
         ...settings,
@@ -426,6 +451,22 @@ export function Workspace({
     },
     [],
   );
+
+  const goNav = useCallback(
+    async (delta: number) => {
+      const nextIdx = navIndexRef.current + delta;
+      const stack = navStackRef.current;
+      if (nextIdx < 0 || nextIdx >= stack.length) return;
+      const path = stack[nextIdx];
+      await persistRef.current();
+      setNavIndex(nextIdx);
+      navIndexRef.current = nextIdx;
+      await openNote(path, { fromNav: true });
+    },
+    [openNote],
+  );
+  const goNavRef = useRef(goNav);
+  goNavRef.current = goNav;
 
   const handleAutoSyncChange = useCallback(async (enabled: boolean) => {
     setAutoSyncOnSave(enabled);
@@ -1590,6 +1631,17 @@ export function Workspace({
     const onKey = (e: KeyboardEvent) => {
       if (!modKey(e)) return;
       const key = e.key.toLowerCase();
+      const target = e.target as HTMLElement | null;
+      const inField =
+        Boolean(target?.closest?.("input, textarea, select, [contenteditable=true]")) &&
+        !target?.closest?.(".cm-editor");
+
+      if ((e.key === "[" || e.key === "]") && !e.shiftKey && !e.altKey) {
+        if (inField) return;
+        e.preventDefault();
+        void goNavRef.current(e.key === "[" ? -1 : 1);
+        return;
+      }
 
       if (key === "s" && !e.shiftKey) {
         e.preventDefault();
@@ -2740,6 +2792,18 @@ export function Workspace({
         <NoteEditor
           notePath={activeNote.path}
           noteName={activeNote.name}
+          onSelectFolder={(folderPath) => {
+            setSelectedFolderPath(folderPath);
+            if (folderPath) {
+              setExpandedFolders((prev) => {
+                const next = new Set(prev);
+                for (const p of folderAncestorPaths(folderPath)) {
+                  next.add(p);
+                }
+                return next;
+              });
+            }
+          }}
           content={content}
           notes={notes}
           indexedNotes={index.notes}

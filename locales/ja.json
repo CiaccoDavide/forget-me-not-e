@@ -496,7 +496,9 @@
     "clearDefer": "Clear defer",
     "readableMode": "読みやすいモード (⌘⇧R)",
     "zenMode": "禅モード (⌘⌥Z)",
-    "zenTypewriter": "タイプライタースクロール"
+    "zenTypewriter": "タイプライタースクロール",
+    "breadcrumb": "ノートの場所",
+    "breadcrumbVault": "Vault"
   },
   "focus": {
     "pomodoro": "ポモドーロ",
@@ -713,7 +715,9 @@
     "holdCommand": "押し続けて音声コマンド（離すと実行）",
     "assist": "Open local Assist chat (side rail)",
     "readableMode": "読みやすいモード切替（プレビューのみ；Escで終了）",
-    "zenMode": "禅モード切替（クロムを隠す；Escで終了）"
+    "zenMode": "禅モード切替（クロムを隠す；Escで終了）",
+    "navBack": "ノート履歴を戻る",
+    "navForward": "ノート履歴を進む"
   },
   "canvas": {
     "title": "キャンバス",

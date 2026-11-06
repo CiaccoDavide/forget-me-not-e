@@ -1,6 +1,6 @@
 # Breadcrumb + trail
 
-**Status:** planned  
+**Status:** shipped (1.18.0)  
 **Priority:** P2  
 **Size:** S  
 **Category:** Graph & navigation  
@@ -33,9 +33,9 @@ Recent note stack (~50); ⌘[/⌘] back/forward; folder crumb under title.
 
 ## Acceptance criteria
 
-- [ ] Trail survives view-mode switches.
-- [ ] Doesn’t fight CM undo.
-- [ ] Cap respected.
+- [x] Trail survives view-mode switches.
+- [x] Doesn’t fight CM undo.
+- [x] Cap respected.
 
 ## Test plan
 
@@ -47,7 +47,7 @@ Recent note stack (~50); ⌘[/⌘] back/forward; folder crumb under title.
 
 ## Ship checklist
 
-- [ ] Implement behind existing Settings / UI patterns
-- [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry under Unreleased / next version
-- [ ] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)
+- [x] Implement behind existing Settings / UI patterns
+- [x] i18n keys (en + it minimum; mirror other locales)
+- [x] CHANGELOG entry under Unreleased / next version
+- [x] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)

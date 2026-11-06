@@ -116,7 +116,7 @@ Chrome, desks, import, OS glance.
 
 ### P2 — soon
 
-Context capture · Breadcrumb + trail · Map modes · Unlinked mentions · Transclusion · Diff-aware rewrite · Assist note memory · Space-switcher
+Context capture · Map modes · Unlinked mentions · Transclusion · Diff-aware rewrite · Assist note memory · Space-switcher
 
 ### P3 — later
 

@@ -496,7 +496,9 @@
     "clearDefer": "Clear defer",
     "readableMode": "Tryb czytania (⌘⇧R)",
     "zenMode": "Tryb zen (⌘⌥Z)",
-    "zenTypewriter": "Przewijanie maszyny do pisania"
+    "zenTypewriter": "Przewijanie maszyny do pisania",
+    "breadcrumb": "Lokalizacja notatki",
+    "breadcrumbVault": "Skarbiec"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -713,7 +715,9 @@
     "holdCommand": "Przytrzymaj dla komendy głosowej (puść, by uruchomić)",
     "assist": "Open local Assist chat (side rail)",
     "readableMode": "Przełącz tryb czytania (tylko podgląd; Esc wychodzi)",
-    "zenMode": "Przełącz tryb zen (ukrywa chrome; Esc wychodzi)"
+    "zenMode": "Przełącz tryb zen (ukrywa chrome; Esc wychodzi)",
+    "navBack": "Wstecz w historii notatek",
+    "navForward": "Dalej w historii notatek"
   },
   "canvas": {
     "title": "Tablica",
