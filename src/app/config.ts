@@ -132,6 +132,8 @@ export type AppConfig = {
   assistBackend: "cactus" | "llama" | string;
   assistModelId: string;
   assistWebEnabled: boolean;
+  /** Allow Assist to propose vault actions (always confirm). Default false. */
+  assistActionsEnabled: boolean;
   assistLlamaEnabled: boolean;
   assistLlamaModel: string;
   backupEnabled: boolean;
@@ -181,6 +183,7 @@ export async function getAppConfig(): Promise<AppConfig> {
     assistBackend?: string;
     assistModelId?: string;
     assistWebEnabled?: boolean;
+    assistActionsEnabled?: boolean;
     assistLlamaEnabled?: boolean;
     assistLlamaModel?: string;
     backupEnabled?: boolean;
@@ -227,6 +230,7 @@ export async function getAppConfig(): Promise<AppConfig> {
     assistBackend: raw.assistBackend === "llama" ? "llama" : "cactus",
     assistModelId: raw.assistModelId ?? "LiquidAI/LFM2-VL-450M",
     assistWebEnabled: raw.assistWebEnabled === true,
+    assistActionsEnabled: raw.assistActionsEnabled === true,
     assistLlamaEnabled: raw.assistLlamaEnabled === true,
     assistLlamaModel:
       raw.assistLlamaModel ?? "smollm2-360m-instruct-q4_k_m.gguf",
@@ -291,6 +295,10 @@ export async function setBackupPrefs(opts: {
 
 export async function setNeedleAutoAllow(enabled: boolean): Promise<void> {
   await invoke("set_needle_auto_allow", { enabled });
+}
+
+export async function setAssistActionsEnabled(enabled: boolean): Promise<void> {
+  await invoke("set_assist_actions_enabled", { enabled });
 }
 
 export async function runVaultBackup(opts?: {

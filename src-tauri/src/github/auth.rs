@@ -64,6 +64,8 @@ pub struct AppConfig {
     pub assist_model_id: Option<String>,
     /// Prefill Assist "Use web" toggle.
     pub assist_web_enabled: Option<bool>,
+    /// When true, Assist may propose allowlisted vault actions (always confirm).
+    pub assist_actions_enabled: Option<bool>,
     /// When true, Advanced Settings unlocks llama.cpp backend.
     pub assist_llama_enabled: Option<bool>,
     /// GGUF filename under models/llm/ for llama backend.
@@ -235,6 +237,7 @@ pub struct AppConfigView {
     pub assist_backend: String,
     pub assist_model_id: String,
     pub assist_web_enabled: bool,
+    pub assist_actions_enabled: bool,
     pub assist_llama_enabled: bool,
     pub assist_llama_model: String,
     pub backup_enabled: bool,
@@ -426,6 +429,7 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
             .clone()
             .unwrap_or_else(|| "LiquidAI/LFM2-VL-450M".into()),
         assist_web_enabled: config.assist_web_enabled.unwrap_or(false),
+        assist_actions_enabled: config.assist_actions_enabled.unwrap_or(false),
         assist_llama_enabled: config.assist_llama_enabled.unwrap_or(false),
         assist_llama_model: config
             .assist_llama_model
@@ -636,6 +640,12 @@ pub fn set_github_releases_repo(repo: Option<String>) -> Result<(), String> {
 pub fn set_needle_auto_allow(enabled: bool) -> Result<(), String> {
     let mut config = load_config()?;
     config.needle_auto_allow = Some(enabled);
+    save_config(&config)
+}
+
+pub fn set_assist_actions_enabled(enabled: bool) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.assist_actions_enabled = Some(enabled);
     save_config(&config)
 }
 

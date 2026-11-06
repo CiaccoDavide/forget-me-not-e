@@ -1013,6 +1013,24 @@ pub fn write_task_board(
 }
 
 #[tauri::command]
+pub fn append_assist_action_log(
+    tool: String,
+    ok: bool,
+    args_summary: Option<String>,
+    error: Option<String>,
+    state: State<'_, AppState>,
+) -> Result<(), VaultError> {
+    let vault = require_vault(&state)?;
+    vault::append_assist_action_log(
+        &vault,
+        &tool,
+        ok,
+        args_summary.as_deref(),
+        error.as_deref(),
+    )
+}
+
+#[tauri::command]
 pub fn archive_assist_current(
     state: State<'_, AppState>,
 ) -> Result<Option<String>, VaultError> {

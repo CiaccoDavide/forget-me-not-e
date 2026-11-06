@@ -24,6 +24,7 @@ import {
   writeAssistNoteMemory,
 } from "../vault/api";
 import type { AssistThread, AssistThreadSummary } from "../vault/types";
+import { getAppConfig } from "../app/config";
 import {
   assistComplete,
   assistStatus,
@@ -37,6 +38,14 @@ import {
   type AssistChatMessage,
   type AssistStatus,
 } from "./api";
+import {
+  ASSIST_ACTIONS_SYSTEM_ADDENDUM,
+  appendAssistActionLog,
+  executeAssistActions,
+  parseAssistActionsFence,
+  type AssistActionHandlers,
+  type AssistActionProposal,
+} from "./actions";
 import { lineDiff } from "./lineDiff";
 import {
   formatMemoryInject,
@@ -48,6 +57,7 @@ import {
   injectVaultContextIntoMessages,
   retrieveVaultContext,
 } from "./vaultContext";
+import "../commands/commands.css";
 
 export type AssistSeed =
   | {
@@ -88,8 +98,11 @@ type Props = {
   onSeedConsumed?: () => void;
   selectionActions?: AssistSelectionActions | null;
   onError?: (message: string) => void;
+  onMessage?: (message: string) => void;
   corpus?: SearchCorpus | null;
   activeNotePath?: string | null;
+  /** Vault mutation handlers; required for Assist actions when enabled. */
+  actionHandlers?: AssistActionHandlers | null;
 };
 
 let msgSeq = 0;
@@ -143,8 +156,10 @@ export function AssistPanel({
   onSeedConsumed,
   selectionActions = null,
   onError,
+  onMessage,
   corpus = null,
   activeNotePath = null,
+  actionHandlers = null,
 }: Props) {
   const { t } = useTranslation();
   const [status, setStatus] = useState<AssistStatus | null>(null);
@@ -153,6 +168,10 @@ export function AssistPanel({
   const [useWeb, setUseWeb] = useState(false);
   const [useVault, setUseVault] = useState(true);
   const [vaultHint, setVaultHint] = useState<string | null>(null);
+  const [actionsEnabled, setActionsEnabled] = useState(false);
+  const [pendingActions, setPendingActions] =
+    useState<AssistActionProposal | null>(null);
+  const [actionsBusy, setActionsBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -318,6 +337,12 @@ export function AssistPanel({
       if (cancelled) return;
       persistEnabledRef.current = persist;
       setPersistEnabled(persist);
+      try {
+        const cfg = await getAppConfig();
+        if (!cancelled) setActionsEnabled(cfg.assistActionsEnabled === true);
+      } catch {
+        if (!cancelled) setActionsEnabled(false);
+      }
 
       let restored = false;
       if (persist) {
@@ -407,6 +432,7 @@ export function AssistPanel({
       setAwaitingFirstToken(true);
       setProgress(t("assist.thinking"));
       setVaultHint(null);
+      setPendingActions(null);
       const streamId = nextId();
       let gotToken = false;
       let unsubToken: (() => void) | undefined;
@@ -500,29 +526,42 @@ export function AssistPanel({
           scheduleFlush();
         });
         const memoryBlock = formatMemoryInject(memoryDraftRef.current);
-        const systemWithMemory = memoryBlock
+        let systemWithMemory = memoryBlock
           ? `${system}\n\n${memoryBlock}`
           : system;
+        if (actionsEnabled && actionHandlers) {
+          systemWithMemory = `${systemWithMemory}\n\n${ASSIST_ACTIONS_SYSTEM_ADDENDUM}`;
+        }
         if (!gotToken) setProgress(t("assist.thinking"));
         const result = await assistComplete({
           messages: payload,
           system: systemWithMemory,
           useWeb,
-          maxTokens: 512,
+          maxTokens: actionsEnabled ? 768 : 512,
         });
         if (pendingTokens) flushTokens();
-        const finalText =
+        let rawText =
           result.text.trim() ||
-          (gotToken ? "" : t("assist.emptyReply"));
+          (gotToken
+            ? latestMessages.find((m) => m.id === streamId)?.content.trim() ??
+              ""
+            : "");
+        if (!rawText) rawText = t("assist.emptyReply");
+        let displayText = rawText;
+        let proposal: AssistActionProposal | null = null;
+        if (actionsEnabled && actionHandlers) {
+          const parsed = parseAssistActionsFence(rawText);
+          displayText = parsed.displayText || t("assist.emptyReply");
+          proposal = parsed.proposal;
+        }
         setMessages((prev) => {
           latestMessages = prev.map((m) => {
             if (m.id !== streamId) return m;
-            const content =
-              finalText || m.content.trim() || t("assist.emptyReply");
-            return { ...m, content, streaming: false };
+            return { ...m, content: displayText, streaming: false };
           });
           return latestMessages;
         });
+        if (proposal) setPendingActions(proposal);
       } catch (e) {
         if (pendingTokens) flushTokens();
         const msg = e instanceof Error ? e.message : String(e);
@@ -553,6 +592,8 @@ export function AssistPanel({
       }
     },
     [
+      actionHandlers,
+      actionsEnabled,
       activeNotePath,
       corpus,
       draft,
@@ -565,6 +606,38 @@ export function AssistPanel({
       useWeb,
     ],
   );
+
+  const confirmPendingActions = useCallback(async () => {
+    if (!pendingActions || !actionHandlers || actionsBusy) return;
+    setActionsBusy(true);
+    try {
+      const names = await executeAssistActions(
+        pendingActions.actions,
+        actionHandlers,
+      );
+      for (const call of pendingActions.actions) {
+        void appendAssistActionLog({
+          tool: call.name,
+          ok: true,
+          argsSummary: JSON.stringify(call.arguments).slice(0, 200),
+        });
+      }
+      onMessage?.(
+        t("assist.actionsRan", { actions: names.join(", ") }),
+      );
+      setPendingActions(null);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      void appendAssistActionLog({
+        tool: pendingActions.actions[0]?.name ?? "unknown",
+        ok: false,
+        error: msg,
+      });
+      onError?.(msg);
+    } finally {
+      setActionsBusy(false);
+    }
+  }, [actionHandlers, actionsBusy, onError, onMessage, pendingActions, t]);
 
   useEffect(() => {
     if (!seed || !hydrated) return;
@@ -948,6 +1021,44 @@ export function AssistPanel({
             </div>
           )}
       </div>
+
+      {pendingActions && (
+        <div className="command-confirm assist-actions-confirm">
+          <p className="command-confirm-title">{t("assist.actionsConfirmTitle")}</p>
+          {pendingActions.reasoning && (
+            <p className="muted">{pendingActions.reasoning}</p>
+          )}
+          <ul className="command-confirm-list">
+            {pendingActions.actions.map((c, i) => (
+              <li key={`${c.name}-${i}`}>
+                <code className="mono">{c.name}</code>
+                <span className="muted">
+                  {" "}
+                  {JSON.stringify(c.arguments ?? {})}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div className="command-overlay-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={actionsBusy || busy}
+              onClick={() => void confirmPendingActions()}
+            >
+              {t("common.confirm")}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              disabled={actionsBusy}
+              onClick={() => setPendingActions(null)}
+            >
+              {t("common.cancel")}
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="assist-composer">
         <div className="assist-composer-toggles">

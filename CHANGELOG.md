@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.28.0] — 2026-11-06
+
+### Added
+
+- **Assist actions with confirm** — Settings-off-by-default allowlist (create note, open daily, append, checklist); Assist proposes via `assist-actions` fence; always confirm before vault writes; optional `.forgetmenote/assist/actions.jsonl` audit
+
+---
+
 ## [1.27.0] — 2026-11-06
 
 ### Added

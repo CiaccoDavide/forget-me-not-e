@@ -3316,6 +3316,80 @@ export function Workspace({
           noteTemplates={noteTemplates}
           assistRecipes={assistRecipes}
           corpus={corpus}
+          onAssistMessage={(msg) => {
+            setError(null);
+            setOkMsg(msg);
+            window.setTimeout(() => setOkMsg(null), 2800);
+          }}
+          assistActionHandlers={{
+            createNote: async (title, template) => {
+              await persist();
+              const name = title?.trim() || t("common.untitled");
+              const path = joinFolder(selectedFolderPath, name);
+              const created = await localVault.createNote(
+                path,
+                template ?? null,
+              );
+              if (selectedFolderPath) {
+                setExpandedFolders((prev) =>
+                  new Set(prev).add(selectedFolderPath),
+                );
+              }
+              await refreshNotes(created.path);
+              await openNote(created.path);
+              setMainMode("note");
+            },
+            openDaily: async () => {
+              handleDailyNoteRef.current();
+            },
+            appendToNote: async (path, markdown) => {
+              const cleaned = path.trim().replace(/\\/g, "/");
+              if (!cleaned) throw new Error(t("assist.actionsBadPath"));
+              let body = "";
+              try {
+                body = await localVault.readNote(cleaned);
+              } catch {
+                throw new Error(
+                  t("commands.noteNotFound", { query: cleaned }),
+                );
+              }
+              const next = body.endsWith("\n")
+                ? `${body}${markdown.trim()}\n`
+                : `${body}\n\n${markdown.trim()}\n`;
+              await localVault.writeNote(cleaned, next);
+              await refreshNotes(cleaned);
+              if (activePathRef.current === cleaned) {
+                setContent(next);
+                setDirty(false);
+              }
+            },
+            addChecklistItem: async (path, label, dueIso) => {
+              const cleaned = path.trim().replace(/\\/g, "/");
+              if (!cleaned) throw new Error(t("assist.actionsBadPath"));
+              const text = label.trim();
+              if (!text) throw new Error(t("assist.actionsBadLabel"));
+              let line = `- [ ] ${text}`;
+              const due = dueIso?.trim();
+              if (due) line += ` @due(${due})`;
+              let body = "";
+              try {
+                body = await localVault.readNote(cleaned);
+              } catch {
+                throw new Error(
+                  t("commands.noteNotFound", { query: cleaned }),
+                );
+              }
+              const next = body.endsWith("\n")
+                ? `${body}${line}\n`
+                : `${body}\n${line}\n`;
+              await localVault.writeNote(cleaned, next);
+              await refreshNotes(cleaned);
+              if (activePathRef.current === cleaned) {
+                setContent(next);
+                setDirty(false);
+              }
+            },
+          }}
           onWrapUnlinked={(hit) => {
             void handleWrapUnlinked(hit);
           }}

@@ -15,6 +15,7 @@ pub const SESSIONS_FILE: &str = "sessions.jsonl";
 pub const ASSIST_DIR: &str = "assist";
 pub const ASSIST_CURRENT_FILE: &str = "current.json";
 pub const ASSIST_THREADS_DIR: &str = "threads";
+pub const ASSIST_ACTIONS_LOG: &str = "actions.jsonl";
 pub const ASSIST_RECIPES_FILE: &str = "assist-recipes.json";
 pub const ASSIST_MEMORY_DIR: &str = "assist-memory";
 pub const ASSIST_MEMORY_CAP_BYTES: usize = 4096;
@@ -1273,6 +1274,46 @@ fn assist_threads_dir(vault: &Path) -> PathBuf {
 fn ensure_assist_dirs(vault: &Path) -> Result<(), VaultError> {
     migrate_vault_meta(vault)?;
     fs::create_dir_all(assist_threads_dir(vault))?;
+    Ok(())
+}
+
+fn assist_actions_log_path(vault: &Path) -> PathBuf {
+    assist_root(vault).join(ASSIST_ACTIONS_LOG)
+}
+
+/// Append one JSON line to `.forgetmenote/assist/actions.jsonl` (best-effort audit).
+pub fn append_assist_action_log(
+    vault: &Path,
+    tool: &str,
+    ok: bool,
+    args_summary: Option<&str>,
+    error: Option<&str>,
+) -> Result<(), VaultError> {
+    ensure_assist_dirs(vault)?;
+    let path = assist_actions_log_path(vault);
+    let mut rec = serde_json::Map::new();
+    rec.insert("ts".into(), serde_json::Value::String(Local::now().to_rfc3339()));
+    rec.insert("tool".into(), serde_json::Value::String(tool.trim().to_string()));
+    rec.insert("ok".into(), serde_json::Value::Bool(ok));
+    if let Some(s) = args_summary.map(str::trim).filter(|s| !s.is_empty()) {
+        rec.insert(
+            "argsSummary".into(),
+            serde_json::Value::String(s.chars().take(240).collect()),
+        );
+    }
+    if let Some(e) = error.map(str::trim).filter(|s| !s.is_empty()) {
+        rec.insert(
+            "error".into(),
+            serde_json::Value::String(e.chars().take(240).collect()),
+        );
+    }
+    let line = serde_json::to_string(&serde_json::Value::Object(rec))?;
+    use std::io::Write;
+    let mut file = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&path)?;
+    writeln!(file, "{line}")?;
     Ok(())
 }
 

@@ -18,6 +18,18 @@ export type {
   AssistCompleteResult,
   AssistStatus,
 } from "./api";
+export {
+  ASSIST_ACTIONS_SYSTEM_ADDENDUM,
+  appendAssistActionLog,
+  executeAssistActions,
+  parseAssistActionsFence,
+} from "./actions";
+export type {
+  AssistActionCall,
+  AssistActionHandlers,
+  AssistActionName,
+  AssistActionProposal,
+} from "./actions";
 export { AssistPanel } from "./AssistPanel";
 export type { AssistSeed, AssistSelectionActions } from "./AssistPanel";
 export {

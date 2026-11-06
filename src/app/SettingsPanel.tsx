@@ -94,6 +94,7 @@ import {
   setAppearance,
   setBackupPrefs,
   setCustomCssPath,
+  setAssistActionsEnabled,
   setNeedleAutoAllow,
   setEditorSpellcheck,
   setFocusMarkTaskDone,
@@ -257,6 +258,7 @@ export function SettingsPanel({
   const [assistAdvancedOpen, setAssistAdvancedOpen] = useState(false);
   const [assistPersistConversations, setAssistPersistConversations] =
     useState(true);
+  const [assistActionsEnabled, setAssistActionsEnabledState] = useState(false);
   const [recipesDraft, setRecipesDraft] = useState<AssistRecipe[]>([]);
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
   const [recipesBusy, setRecipesBusy] = useState(false);
@@ -350,6 +352,7 @@ export function SettingsPanel({
         setFocusSoundsEnabled(c.focusSoundsEnabled !== false);
         setFocusAmbientEnabled(c.focusAmbientEnabled === true);
         setNeedleAutoAllowState(c.needleAutoAllow === true);
+        setAssistActionsEnabledState(c.assistActionsEnabled === true);
       })
       .catch(() => {});
     void isPermissionGranted()
@@ -639,6 +642,8 @@ export function SettingsPanel({
           terms: [
             t("assist.settingsTitle"),
             t("assist.settingsHelp"),
+            t("assist.actionsEnabled"),
+            t("assist.actionsEnabledHelp"),
             "assist",
             "llama",
             "cactus",
@@ -646,6 +651,7 @@ export function SettingsPanel({
             "model",
             "recipe",
             "preset",
+            "actions",
             t("assist.recipes"),
           ],
         },
@@ -1624,6 +1630,26 @@ export function SettingsPanel({
           </label>
           <p className="sync-help muted" style={{ marginTop: "0.25rem" }}>
             {t("assist.persistConversationsHelp")}
+          </p>
+          <label
+            className="assist-web-toggle"
+            style={{ display: "inline-flex", marginTop: "0.55rem" }}
+          >
+            <input
+              type="checkbox"
+              checked={assistActionsEnabled}
+              onChange={(e) => {
+                const next = e.target.checked;
+                setAssistActionsEnabledState(next);
+                void setAssistActionsEnabled(next).catch((err) =>
+                  setError(err instanceof Error ? err.message : String(err)),
+                );
+              }}
+            />
+            {t("assist.actionsEnabled")}
+          </label>
+          <p className="sync-help muted" style={{ marginTop: "0.25rem" }}>
+            {t("assist.actionsEnabledHelp")}
           </p>
           <p className="sync-help muted" style={{ marginTop: "0.45rem" }}>
             {t("settings.assistMemoryHelp")}

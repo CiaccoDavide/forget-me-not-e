@@ -41,6 +41,7 @@ import { LiveListenHud } from "../audio/LiveListenHud";
 import {
   AssistPanel,
   capRecipeBody,
+  type AssistActionHandlers,
   type AssistRecipe,
   type AssistSeed,
 } from "../assist";
@@ -177,6 +178,9 @@ type Props = {
   assistRecipes?: AssistRecipe[];
   /** Live vault search corpus for Assist vault context. */
   corpus?: SearchCorpus | null;
+  /** Vault mutation handlers for Assist actions (Settings-gated). */
+  assistActionHandlers?: AssistActionHandlers | null;
+  onAssistMessage?: (message: string) => void;
   /** Wrap a plain mention in another note as [[wiki]] (after confirm in Workspace). */
   onWrapUnlinked?: (hit: UnlinkedHit) => void;
   /** When true, Note menu exposes File to… for Inbox filing. */
@@ -231,6 +235,8 @@ export function NoteEditor({
   noteTemplates = [],
   assistRecipes = [],
   corpus = null,
+  assistActionHandlers = null,
+  onAssistMessage,
   onWrapUnlinked,
   isInboxNote = false,
   onFileInbox,
@@ -2150,8 +2156,10 @@ export function NoteEditor({
                   insertBelow: insertBelowSelection,
                 }}
                 onError={onError}
+                onMessage={onAssistMessage}
                 corpus={corpus}
                 activeNotePath={notePath}
+                actionHandlers={assistActionHandlers}
               />
             )}
             {outlineOpen && (

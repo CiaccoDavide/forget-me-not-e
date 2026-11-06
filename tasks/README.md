@@ -25,7 +25,6 @@ Also outside this folder (see DESIDERATA top sections): **code signing / notariz
 | Plan | Size | Notes |
 | --- | ---: | --- |
 | [Embed live query blocks](./tmn-query.md) | L | Living queries epic (rollup already shipped) |
-| [Assist actions with confirm](./assist-actions-confirm.md) | L | After diff trust; Needle-parity tools + confirm |
 | [Conflict timeline](./conflict-timeline.md) | L | File-level Ours/Theirs after GitHub rebase fail |
 | [Import from Obsidian / Logseq](./import-obsidian-logseq.md) | M–L | Acquisition wizard; non-destructive copy |
 | [Flashcards from notes](./flashcards-srs.md) | M–L | Optional product loop; fence-first MVP |
@@ -45,7 +44,7 @@ Also outside this folder (see DESIDERATA top sections): **code signing / notariz
 ```text
 Knowledge graph (done through Transclusion 1.21)
 
-Recipes + Diff-aware + Memory (done) ──► Assist actions (confirm)
+Recipes + Diff-aware + Memory + Actions (done 1.28)
 
 Perspectives + Space-switcher (done 1.24)
 
@@ -62,7 +61,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | Bundle | Items | Status |
 | --- | --- | --- |
 | Knowledge graph | — | Complete (Transclusion 1.21) |
-| Assist recipes | Assist actions with confirm | Recipes + Diff-aware + Memory shipped |
+| Assist recipes | — | Complete (Actions 1.28) |
 | Living queries | `tmn-query` | Rollup shipped |
 | Calendar depth | — | Complete (Time blocking 1.26) |
 | Boards | — | Complete (Task board 1.27) |
@@ -91,6 +90,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | [OpenDyslexic preview font](./open-dyslexic-preview.md) | 1.25.0 | — |
 | [Time blocking](./time-blocking.md) | 1.26.0 | Calendar depth |
 | [Task board](./task-board.md) | 1.27.0 | Boards |
+| [Assist actions with confirm](./assist-actions-confirm.md) | 1.28.0 | Assist recipes |
 | [Inbox note](./inbox-note.md) | 1.8.0 | Daily start |
 | [Morning brief](./morning-brief.md) | 1.8.0 | Daily start |
 | [Context capture](./context-capture.md) | 1.8.0 | Daily start |
@@ -103,7 +103,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 
 | Plan | Status | Pri | Size |
 | --- | --- | --- | ---: |
-| [Assist actions with confirm](./assist-actions-confirm.md) | planned | P3 | L |
+| [Assist actions with confirm](./assist-actions-confirm.md) | shipped 1.28 | — | L |
 | [Breadcrumb + trail](./breadcrumb-trail.md) | shipped 1.18 | — | S |
 | [Bidirectional create](./bidirectional-create.md) | shipped 1.10 | — | S |
 | [Conflict timeline](./conflict-timeline.md) | planned | P3 | L |
