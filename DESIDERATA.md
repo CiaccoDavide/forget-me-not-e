@@ -4,7 +4,7 @@ Living backlog of features beyond the local-vault MVP. Keep this list updated as
 
 **Local-first principles:** the vault (markdown / frontmatter / files) is the source of truth; remotes (GitHub, later S3/FTP/WebDAV) are content transport only — no required cloud AI, calendar SaaS, or speech SaaS for core flows. New “works after Quit” features should be multiplatform (macOS / Windows / Linux), not macOS-only.
 
-Suggested tackle order going forward: **signing/notarization** → non-git sync / offline queue → clipper (if accepted).
+Two tracks: **product P2** (see Brainstorm / [`tasks/README.md`](./tasks/README.md)) and **distribution leftovers**: signing/notarization → non-git sync / offline queue → clipper (if accepted).
 
 ## Sync & storage
 
@@ -184,180 +184,84 @@ Still local; remotes only if the user uploads exported bytes.
 
 ## Brainstorm — next product layers
 
-Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local-first; none replace signing / non-git sync / offline queue / clipper leftovers above.
+Post-1.7.0 brainstorm briefs. **Daily start, Calendar depth (except time blocking), and most of Knowledge graph shipped through 1.20.0.** Remaining plans: [`tasks/README.md`](./tasks/README.md). Still local-first; none replace signing / non-git sync / offline queue / clipper leftovers above.
 
-**Implementation plans:** one markdown plan per item lives in [`tasks/`](./tasks/) (see [`tasks/README.md`](./tasks/README.md) for categories, **P1–P4 priorities**, and suggested waves).
+Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked until shipped (`[x]` + CHANGELOG + `tasks/*.md` status).
 
-**How to promote:** pick a category or a **bundle** below → open the matching `tasks/*.md` plan → leave unchecked here until shipped (then `[x]` + CHANGELOG). Size: **S** ≤1 day, **M** few days, **L** multi-week / platform surface.
+**Remaining bundles**
 
-**Suggested bundles**
-
-| Bundle | Items | Why |
+| Bundle | Open items | Shipped already |
 | --- | --- | --- |
-| Daily start | Morning brief + Inbox note | One ritual surface for capture → review |
-| Living queries | `tmn-query` + Project rollup | Vault as dashboard without leaving markdown |
-| Knowledge graph | Transclusion + Unlinked mentions + Bidirectional create | Wiki depth without a second graph DB |
-| Assist recipes | Recipes + gated Assist actions + Diff-aware rewrite | Safer on-device writing loop |
-| Calendar depth | Waiting/defer + Time blocking + Focus↔task | Time system beyond `@due` alone |
+| Knowledge graph | Transclusion | Bidirectional, Unlinked, Map modes, Breadcrumb |
+| Assist recipes | Diff-aware rewrite → Assist actions; memory parallel | Recipes 1.12 |
+| Living queries | `tmn-query` | Project rollup 1.16 |
+| Calendar depth | Time blocking | Waiting/defer, Focus↔task |
+| Desks | Space-switcher | Perspectives (base) |
 
 ---
 
-### Capture & daily rhythm
+### Capture & daily rhythm — shipped
 
-- [x] **Morning brief** — **M** — `mainMode: brief`; overdue / today’s events / pins / dailies; Assist “3 priorities” Insert-only; dismiss-for-today + show-on-open prefs ([tasks/morning-brief.md](./tasks/morning-brief.md))
-- [x] **Inbox note** — **M** — `Inbox.md` + Capture to Inbox toggle; File to daily/folder/note ([tasks/inbox-note.md](./tasks/inbox-note.md))
-- [x] **Context capture** — **S–M** — source/capturedAt stamps; optional frontmost app (macOS); Inbox per-block headings ([tasks/context-capture.md](./tasks/context-capture.md))
-
-- [x] **Voice → structured** — **M** (shipped **1.15.0**)  
-  **Job:** Dictation yields actionable markdown, not only a paragraph blob.  
-  **Flow:** after Whisper insert (or audio-note with transcript), optional “Extract…” via local Assist JSON → editable confirm Insert / Replace / Discard.  
-  **Reuse:** Assist complete + confirm chrome; Whisper stays STT-only.  
-  **Non-goals:** always-on post-process; cloud LLM.  
-  **Done when:** works with STT language prefs; cancel leaves original transcript untouched.
+- [x] **Morning brief** · **Inbox note** · **Context capture** (1.8.0) — [tasks](./tasks/)
+- [x] **Voice → structured** (1.15.0)
 
 ---
 
 ### Graph & navigation
 
-- [x] **Bidirectional create** — **S** — Create & open missing `[[wiki]]` offers “Also link back” (default on); appends `[[Source]]` under `## Links` ([tasks/bidirectional-create.md](./tasks/bidirectional-create.md))
+**Shipped:** Bidirectional create (1.10) · Breadcrumb + trail (1.18) · Map modes (1.19) · Unlinked mentions (1.20)
 
-
-- [x] **Unlinked mentions** — **M** (shipped **1.20.0**) — Backlinks rail scans corpus for plain stem mentions; Wrap as `[[Note]]` with confirm; min length filter ([tasks/unlinked-mentions.md](./tasks/unlinked-mentions.md))
-
-- [x] **Map modes** — **S–M** (shipped **1.19.0**) — Insight graph All/Tag/Folder/Open tasks/Wiki-only; persist mode; preserve positions; empty state ([tasks/map-modes.md](./tasks/map-modes.md))
-
-- [x] **Breadcrumb + trail** — **S** (shipped **1.18.0**) — in-session note stack (cap 50) with ⌘[/⌘]; folder crumb under title focuses tree ([tasks/breadcrumb-trail.md](./tasks/breadcrumb-trail.md))
+- [ ] **Transclusion** — **M** (P2) — `![[Note]]` / `![[Note#Heading]]` in preview + HTML export; depth ≤3; cycle stub; missing → wiki create; corpus bodies ([tasks/transclusion.md](./tasks/transclusion.md))
 
 ---
 
 ### Tasks & calendar depth
 
-- [x] **Waiting-for / deferred** — **M** — `@waiting(Name)` / `@defer(YYYY-MM-DD)` on checklists; Inbox chips; Upcoming for defer; waiting-only skipped for notifications ([tasks/waiting-deferred.md](./tasks/waiting-deferred.md))
+**Shipped:** Waiting-for / deferred (1.9) · Project rollup (1.16) · Focus ↔ task (1.17)
 
-- [x] **Project rollup** — **M** (shipped **1.16.0**) — folder/tag open/overdue/next-due badges; badge click opens scoped Inbox ([tasks/project-rollup.md](./tasks/project-rollup.md))
-
-- [x] **Focus ↔ task** — **S–M** (shipped **1.17.0**) — note-linked Focus with checklist `lineIndex`; on work complete Ask/Always/Never mark done + `@focus` stub; agent reminder does not mutate vault ([tasks/focus-task-link.md](./tasks/focus-task-link.md))
-
-- [ ] **Time blocking** — **M–L**  
-  **Job:** Plan the day by dragging time, not typing `@event` by hand.  
-  **Surface:** Calendar day/week empty-slot drag → create `@event(YYYY-MM-DD HH:MM-HH:MM Title)` on today’s (or that day’s) daily note; resize/move updates the marker. Snap to 15m.  
-  **Reuse:** existing `@event` parser + daily note helpers.  
-  **Done when:** drag creates valid markers; conflict with all-day tasks is visual only (no calendar SaaS).
+- [ ] **Time blocking** — **M–L** (P3) — Calendar day (then week) drag → `@event` on daily note; 15m snap; visual overlap only ([tasks/time-blocking.md](./tasks/time-blocking.md))
 
 ---
 
 ### Assist & Needle
 
-- [ ] **Assist actions with confirm** — **L**  
-  **Job:** Assist can *propose* vault mutations like Needle, not only chat text.  
-  **Shape:** tool schemas subset (create/append note, add checklist/`@due`, open daily); each tool requires explicit confirm UI + confidence; no silent multi-file writes.  
-  **Safety:** same allowlist spirit as Needle; disable in Settings; log actions to `.forgetmenote/assist/` optional.  
-  **Done when:** “weekly review” recipe can create a note only after confirm; Refuse path is clear.
+**Shipped:** Offline second-brain recipes (1.12)
 
-- [ ] **Note-scoped Assist memory** — **M**  
-  **Job:** Sticky facts Assist shouldn’t re-ask every time.  
-  **Vault:** prefer frontmatter `assistMemory: |` multiline or sibling `.forgetmenote/assist-memory/<note-hash>.md`; show in Assist rail; user-editable; injected into prompts with clear size cap.  
-  **Done when:** memory never syncs as “AI cloud”; deleting the note (or file) clears memory.
-
-- [ ] **Diff-aware rewrite** — **M**  
-  **Job:** Grammar / summarize / rewrite never blind-Replace.  
-  **UX:** side-by-side or inline diff (added/removed lines); actions Copy · Insert below · Replace · Discard; Replace disabled until user focuses diff.  
-  **Done when:** works for selection and whole-note; large diffs stay scrollable.
-
-- [x] **Offline “second brain” recipes** — **S–M** (shipped **1.12.0**)  
-  **Job:** One-click workflows without retyping prompts.  
-  **Shape:** Settings / Assist menu presets — shipped defaults (Weekly review, Meeting → actions, ELI5, Critique) + user-defined title+prompt; optional bind to gated tools when Assist actions exist. Store under app config or `.forgetmenote/assist-recipes.json`.  
-  **Done when:** recipes work fully offline; export/import as JSON.
+- [ ] **Diff-aware rewrite** — **M** (P2) — line diff before Replace; Copy · Insert · Replace · Discard; gate Replace on review ([tasks/diff-aware-rewrite.md](./tasks/diff-aware-rewrite.md))
+- [ ] **Note-scoped Assist memory** — **M** (P2) — sidecar `.forgetmenote/assist-memory/…`; rail editor; size-capped prompt inject ([tasks/assist-note-memory.md](./tasks/assist-note-memory.md))
+- [ ] **Assist actions with confirm** — **L** (P3) — after diff trust; Needle-parity allowlist + confirm; Settings off by default ([tasks/assist-actions-confirm.md](./tasks/assist-actions-confirm.md))
 
 ---
 
 ### Rich content
 
-- [ ] **Embed live query blocks (`tmn-query`)** — **L**  
-  **Job:** Dashboards that stay markdown.  
-  **Fence:**
-  ````markdown
-  ```tmn-query
-  is:task due:overdue tag:#work
-  ```
-  ````
-  Preview renders a live list from the same query language as Search (`is:task`, `due:`, `#tag`, etc.); click → open note/line; edit mode shows fence source.  
-  **Rules:** read-only in preview (no checkbox toggle unless we explicitly wire persist); cap results; sandboxed like other fences (no network).  
-  **Done when:** query updates when vault index refreshes; invalid query shows error in-place.
+**Shipped:** Readable mode (1.11)
 
-- [ ] **Flashcards from notes** — **M–L**  
-  **Job:** Light spaced repetition without Anki lock-in.  
-  **Vault:** `tmn-card` fence JSON or `Q::` / `A::` lines; queue state in `.forgetmenote/srs.json` (SM-2-ish). Review mode UI from Library or ⌘ palette.  
-  **Non-goals:** shared decks; images OCR.  
-  **Done when:** cards are plain text in notes; progress file is optional/gitignorable like other meta.
-
-- [x] **Readable mode** — **S** (shipped **1.11.0**)  
-  **Job:** Long-form reading without chrome noise.  
-  **Surface:** preview-only “Readable” toggle — measure clamp, softer type, hide MetaBar/toolbar extras (sidebar stays; Zen later); print CSS aligned; ⌘⇧R / Esc.  
-  **Done when:** one key/toggle exit; respects reduced motion / density prefs.
-
-- [ ] **Transclusion** — **M**  
-  **Job:** Compose notes by reference.  
-  **Syntax:** `![[Note]]` or `![[Note#Heading]]` in preview (and HTML export); resolve via wiki helper; missing → same create affordance as wiki; circular includes depth-capped.  
-  **Edit:** source remains the wiki-style link text (no proprietary binary). Nested transclusion depth ≤3.  
-  **Done when:** export HTML inlines or links clearly; editor source stays portable to Obsidian-ish vaults.
+- [ ] **Transclusion** — see Graph (same plan)
+- [ ] **Embed live query blocks (`tmn-query`)** — **L** (P3) — Search query fence → live preview list; export static snapshot ([tasks/tmn-query.md](./tasks/tmn-query.md))
+- [ ] **Flashcards from notes** — **M–L** (P3) — `tmn-card` fence + local SRS; optional loop ([tasks/flashcards-srs.md](./tasks/flashcards-srs.md))
 
 ---
 
 ### Vault ops & trust
 
-- [ ] **Conflict timeline** — **L**  
-  **Job:** Sync rebase failures become file-level choices.  
-  **Surface:** after GitHub sync conflict, list touched paths with Ours / Theirs / Open both / copy path; optional simple merge for non-overlapping markdown (heuristic, never silent).  
-  **Reuse:** existing conflict guidance; no rewrite of git model.  
-  **Done when:** user can resolve without Terminal for the common single-file case; documented escape hatch for hard merges.
+**Shipped:** Vault doctor auto-fixes (1.13)
 
-- [x] **Vault “doctor” auto-fixes** — **S–M** (shipped **1.13.0**)  
-  **Job:** Health check becomes actionable.  
-  **Actions (confirm each):** create stub notes for broken `[[wiki]]`; reveal orphan media; move orphans to Trash; open duplicate dailies; Trash extras. Batch “Fix all stubs”.  
-  **Done when:** every destructive action confirms; report refreshes after fixes.
-
-- [ ] **Encryption at rest option** — **L**  
-  **Job:** Protect a vault (or folder) on shared machines.  
-  **Shape:** passphrase → unlock session; prefer encrypting a vault-adjacent container or folder via existing `tmn-lock` primitives / age-like box — **not** half-encrypting random files mid-edit. Clear UX: locked vault won’t index/sync until unlocked.  
-  **Hard requirement:** keys never leave device; sync of ciphertext only if user unlocks-then-syncs plaintext policy is documented.  
-  **Non-goals:** collaborative E2E; recovery without passphrase.  
-  **Done when:** threat model written in-app; forgotten passphrase = data loss acknowledged.
-
-- [ ] **Plugin-lite hooks** — **L**  
-  **Job:** Power users automate without a plugin marketplace.  
-  **Shape:** `.forgetmenote/hooks/` scripts (`on-save`, `on-sync`) run in a tight sandbox (no raw FS outside vault, timeout, no network by default) or as declarative JSON rewrite rules first (safer MVP).  
-  **MVP preference:** declarative rules before arbitrary JS.  
-  **Done when:** failure surfaces in UI; hooks can’t exfiltrate; documented examples.
+- [ ] **Conflict timeline** — **L** (P3) — post-rebase Ours / Theirs / Open both; never silent merge ([tasks/conflict-timeline.md](./tasks/conflict-timeline.md))
+- [ ] **Encryption at rest** — **L** (P4) — passphrase session; whole vault/folder; threat model first ([tasks/encryption-at-rest.md](./tasks/encryption-at-rest.md))
+- [ ] **Plugin-lite hooks** — **L** (P4) — declarative JSON rules only for MVP ([tasks/plugin-lite-hooks.md](./tasks/plugin-lite-hooks.md))
 
 ---
 
 ### Platform feel
 
-- [ ] **Space-switcher** — **M**  
-  **Job:** Perspectives feel like separate desks.  
-  **Upgrade:** each Perspective gets accent color, icon, optional global shortcut; ⌘⌃1..9 switch; indicator in sidebar/header. Switching restores folder expand + filters + mainMode if stored.  
-  **Done when:** spaces are vault settings JSON; no cloud profiles.
+**Shipped:** Zen / typewriter (1.14)
 
-- [x] **Zen / typewriter** — **S** (shipped **1.14.0**)  
-  **Job:** Distraction-free writing.  
-  **Behavior:** hide sidebar, AmbientShader, secondary nav; center editor column; optional typewriter scrolling (caret vertically centered). ⌘⌥Z + Esc.  
-  **Compose with:** Readable mode for preview-only.  
-  **Done when:** dirty/save/Focus tray still work; doesn’t break split view badly (disable split in Zen or keep source-only).
-
-- [ ] **Widget / Lock Screen glance** — **L**  
-  **Job:** Today’s top items outside the main window.  
-  **Platform:** start with macOS WidgetKit / best-effort; Windows/Linux later or skip. Data from a tiny local snapshot file the app refreshes (overdue count + next 3 titles) — **no network**.  
-  **Done when:** widget fails soft if app hasn’t run; privacy = local only.
-
-- [ ] **Import from Obsidian / Logseq** — **M–L**  
-  **Job:** Bring an existing plain-markdown vault into Forget me not(e) conventions.  
-  **Importer:** one-shot wizard — map daily note path (`YYYY-MM-DD` → `Daily/`), weekly if present; leave wikilinks as-is when compatible; report unknowns (dataview blocks, embeds). Non-destructive copy into new folder preferred over in-place mutate.  
-  **Done when:** dry-run summary; user confirms; README / DESIDERATA link from wizard.
+- [ ] **Space-switcher** — **M** (P2) — accent/icon/⌘⌃1..9 per Perspective; restore folders/filters/mode ([tasks/space-switcher.md](./tasks/space-switcher.md))
+- [ ] **Import from Obsidian / Logseq** — **M–L** (P3) — dry-run wizard; non-destructive copy ([tasks/import-obsidian-logseq.md](./tasks/import-obsidian-logseq.md))
+- [ ] **Widget / Lock Screen glance** — **L** (P4) — macOS WidgetKit + local snapshot; packaging spike first ([tasks/widget-glance.md](./tasks/widget-glance.md))
 
 ---
-
-**Ship note:** prefer bundles over scattershot singles. First product-facing epic after leftovers is likely **Daily start** or **Living queries**; platform L-items (widgets, encryption, hooks) wait for a deliberate security/distribution pass.
 
 ## Out of core (unless optional later)
 
@@ -365,6 +269,8 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
 - Cloud LLM chat / cloud transcription as required features
 - Always-on SaaS collaboration (CRDT rooms, shared live cursors)
 
-## Recommended next epic
+## Recommended next
 
-**Unlinked mentions shipped (1.20.0).** Next: remaining P2 (Transclusion, Diff-aware rewrite, …) or **signing/notarization**.
+**Product P2:** Transclusion (1.21) → Diff-aware rewrite → Assist memory · Space-switcher anytime.  
+**Platform leftover (parallel track):** signing / notarization → non-git sync / offline queue → clipper if accepted.  
+**Parked:** encryption, hooks, widgets until a deliberate security/distribution pass.

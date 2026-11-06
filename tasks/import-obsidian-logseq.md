@@ -9,48 +9,50 @@
 
 ## Job
 
-Bring an existing plain-markdown vault into Forget me not(e) conventions.
+Bring an existing plain-markdown vault into Forget me not(e) conventions without destroying the source.
 
 ## Surface
 
-Wizard: dry-run map dailies/weeklies; report unknowns; non-destructive copy to new folder.
+One-shot wizard: dry-run map dailies (`YYYY-MM-DD` → `Daily/`) and weeklies if present; leave compatible `[[wiki]]` as-is; report unknowns (Dataview, embeds); non-destructive **copy** into a new folder by default.
 
 ## Non-goals
 
 - Full Dataview execution
 - In-place mutate by default
+- Perfect asset path rewrite for every plugin
 
 ## Reuse in codebase
 
-- VaultGate open
-- daily/weekly path helpers
-- wiki compatibility
+- VaultGate open / recent vaults
+- Daily / weekly path helpers
+- Wiki resolve compatibility (Obsidian-ish stems)
+- After Transclusion ships: report `![[…]]` as supported vs unknown
 
 ## Plan
 
-1. Scan source tree; detect daily patterns.
-2. Dry-run report UI (moves, unknowns).
-3. Copy transform into destination vault.
-4. Link README/DESIDERATA from wizard.
+1. Scan source tree; detect daily/weekly patterns + media folders.
+2. Dry-run report UI (moves, unknowns, counts).
+3. Copy-transform into destination vault on confirm.
+4. Link README / DESIDERATA from wizard finish.
 
 ## Acceptance criteria
 
-- [ ] Dry-run before write.
-- [ ] User confirms.
+- [ ] Dry-run before write; user confirms.
 - [ ] Wikilinks preserved when compatible.
+- [ ] Source vault untouched in default mode.
 
 ## Test plan
 
-- [ ] Fixture mini Obsidian vault import.
-- [ ] Manual Logseq journal path.
+- [ ] Fixture mini Obsidian vault.
+- [ ] Manual Logseq journal path sample.
 
-## Risks & open questions
+## Depends / unlocks
 
-- Embed/asset paths — copy media/ best-effort.
+- Acquisition / migration epic; independent of Assist. Slightly better after Transclusion (embed report accuracy).
 
 ## Ship checklist
 
 - [ ] Implement behind existing Settings / UI patterns
 - [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry under Unreleased / next version
-- [ ] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)
+- [ ] CHANGELOG entry + version bump
+- [ ] Check off DESIDERATA

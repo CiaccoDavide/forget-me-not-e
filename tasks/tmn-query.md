@@ -13,47 +13,54 @@ Dashboards that stay markdown.
 
 ## Surface
 
-```tmn-query fence with Search query language; live list in preview; click → note/line.
+````markdown
+```tmn-query
+is:task due:overdue tag:#work
+```
+````
+
+Preview: live list from Search query language; click → note/line; edit mode shows fence. Read-only checkboxes in MVP (persist toggle is an explicit follow-up).
 
 ## Non-goals
 
-- Network in fence
-- Dataview compatibility guarantee
+- Network inside fence
+- Full Dataview / Logseq query compatibility
+- Mutating vault from the fence without a later gated design
 
 ## Reuse in codebase
 
-- Search query parser
-- markdown preview fences (tmn-script pattern)
-- vault index
+- Search query parser + corpus — [`src/search/`](../src/search/)
+- Fence split pattern like `tmn-script` / `tmn-three` — [`src/scripts/`](../src/scripts/), preview pipeline
+- Project rollup (**1.16.0**) already surfaces folder/tag task health — sibling, not dependency
+- Index refresh already drives corpus updates
 
 ## Plan
 
-1. Register fence renderer in preview pipeline.
-2. Execute query against corpus/tasks; cap results; error UI.
-3. Click handlers → onOpenNote.
-4. Refresh on index update; edit mode shows source.
-5. Optional later: checkbox persist (explicit follow-up).
+1. Register fence splitter + React list renderer in MarkdownPreview.
+2. Execute query against corpus/tasks; hard cap; invalid → in-place error.
+3. Click → `onOpenNote` / jump line (Inbox/Upcoming patterns).
+4. HTML export: static snapshot list (no live JS).
+5. Optional follow-up: checkbox persist with confirm.
 
 ## Acceptance criteria
 
 - [ ] Updates when index refreshes.
-- [ ] Invalid query in-place error.
-- [ ] No network.
-- [ ] HTML export: static snapshot or link list.
+- [ ] Invalid query in-place error; no network.
+- [ ] Export HTML is a static snapshot or clear link list.
 
 ## Test plan
 
 - [ ] Unit: query fixtures.
-- [ ] Manual: overdue query in note.
-- [ ] Export HTML.
+- [ ] Manual: overdue query in a note; export HTML.
 
-## Risks & open questions
+## Depends / unlocks
 
-- Heavy queries — hard cap + debounce.
+- Search language + rollup shipped — Living queries epic can start when ready.
+- Complements Space-switcher (desk + dashboard note).
 
 ## Ship checklist
 
 - [ ] Implement behind existing Settings / UI patterns
 - [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry under Unreleased / next version
-- [ ] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)
+- [ ] CHANGELOG entry + version bump
+- [ ] Check off DESIDERATA

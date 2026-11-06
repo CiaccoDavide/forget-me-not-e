@@ -9,49 +9,50 @@
 
 ## Job
 
-Light spaced repetition without Anki lock-in.
+Light spaced repetition without Anki lock-in — cards live in notes.
 
 ## Surface
 
-tmn-card fence or Q::/A:: lines; .forgetmenote/srs.json SM-2-ish; Review UI.
+MVP: `tmn-card` fence (JSON or simple front/back) preferred over `Q::`/`A::` (false positives). Queue state in `.forgetmenote/srs.json` (SM-2-ish). Review UI from Library or command palette.
 
 ## Non-goals
 
-- Shared decks
-- OCR
-- Anki sync
+- Shared decks / Anki sync
+- OCR / image cards
+- Cloud SRS
 
 ## Reuse in codebase
 
-- preview fences
-- gitignore meta
-- command palette
+- Preview fence splitters (`tmn-script` pattern)
+- `.forgetmenote/` gitignore meta patterns
+- Command palette / Library chrome
+- Optional Assist recipe later: “Make cards from selection” (after Assist actions)
 
 ## Plan
 
-1. Card extraction from notes.
-2. SRS state file + algorithm MVP.
+1. Extract cards from `tmn-card` fences only (MVP).
+2. SRS state file + SM-2-ish schedule; gitignore by default.
 3. Review mode UI + palette command.
-4. Ensure srs.json gitignored by default.
+4. Document that progress is optional/local.
 
 ## Acceptance criteria
 
-- [ ] Cards plain text in notes.
-- [ ] Progress optional/gitignorable.
-- [ ] Offline review.
+- [ ] Cards are plain text in notes.
+- [ ] Progress file optional/gitignorable.
+- [ ] Fully offline review.
 
 ## Test plan
 
-- [ ] Unit: SM-2 scheduling.
-- [ ] Manual: review queue.
+- [ ] Unit: scheduling.
+- [ ] Manual: review queue across two notes.
 
-## Risks & open questions
+## Depends / unlocks
 
-- Q:: false positives — prefer fenced cards for MVP.
+- Optional product loop; do not block Knowledge graph / Assist trust work.
 
 ## Ship checklist
 
 - [ ] Implement behind existing Settings / UI patterns
 - [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry under Unreleased / next version
-- [ ] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)
+- [ ] CHANGELOG entry + version bump
+- [ ] Check off DESIDERATA

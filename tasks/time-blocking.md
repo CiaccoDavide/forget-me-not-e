@@ -9,48 +9,48 @@
 
 ## Job
 
-Plan the day by dragging time, not typing @event by hand.
+Plan the day by dragging time, not typing `@event` by hand.
 
 ## Surface
 
-Calendar day/week drag empty slot → @event on that day’s daily note; resize/move; 15m snap.
+Calendar **day** view first: drag empty slot → create `@event(YYYY-MM-DD HH:MM-HH:MM Title)` on that day’s daily note; resize/move updates marker; 15m snap. Week view second.
 
 ## Non-goals
 
-- Cloud calendar sync
-- Hard conflict resolution
+- Cloud calendar sync / SaaS conflict API
+- Hard conflict resolution (visual overlap only)
 
 ## Reuse in codebase
 
-- @event parser
-- dailyNotePath
-- Calendar week/day views
+- `@event` parser + calendar month/week/day — [`src/events/`](../src/events/), [`src/calendar/`](../src/calendar/)
+- Daily note open-or-create helpers
+- Needle already creates/edits calendar events — share write path
 
 ## Plan
 
-1. Pointer drag gesture on day/week grid → draft range.
-2. Create/update @event marker in daily note; title prompt.
-3. Move/resize updates marker; snap 15m.
-4. Visual overlap only with tasks.
+1. Day-grid pointer drag → draft range + title prompt.
+2. Write/update `@event` on daily note; open-or-create daily.
+3. Move/resize existing event blocks; snap 15m.
+4. Week view: same gestures once day is solid.
 
 ## Acceptance criteria
 
-- [ ] Valid markers created.
-- [ ] Daily note open-or-create.
+- [ ] Valid markers; daily note open-or-create.
 - [ ] No SaaS dependency.
+- [ ] Day ships before week.
 
 ## Test plan
 
 - [ ] Manual: drag 10:00–11:00 → event on Daily.
-- [ ] Resize persists.
+- [ ] Resize/move persists after reload.
 
-## Risks & open questions
+## Depends / unlocks
 
-- Complex week DnD — ship day view first.
+- Waiting/defer + Focus↔task already shipped; this is the remaining Calendar-depth item.
 
 ## Ship checklist
 
 - [ ] Implement behind existing Settings / UI patterns
 - [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry under Unreleased / next version
-- [ ] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)
+- [ ] CHANGELOG entry + version bump
+- [ ] Check off DESIDERATA

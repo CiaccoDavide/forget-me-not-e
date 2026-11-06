@@ -9,48 +9,49 @@
 
 ## Job
 
-Sync rebase failures become file-level choices.
+Sync rebase failures become file-level choices, not “open Terminal”.
 
 ## Surface
 
-Post-conflict list: Ours / Theirs / Open both / copy path; optional naive non-overlap merge.
+After GitHub sync conflict: list touched paths with Ours / Theirs / Open both / copy path; optional simple merge only for non-overlapping markdown (heuristic, never silent).
 
 ## Non-goals
 
 - Full 3-way merge IDE
-- Rewriting git model
+- Rewriting the git model
+- Auto-resolving binaries
 
 ## Reuse in codebase
 
-- sync conflict guidance
-- github sync
-- disk conflict prompt patterns
+- Gentler conflict UX already guides users — extend into actionable panel
+- GitHub sync commands / status parsing
+- Disk-change conflict prompt patterns (reload vs keep) for “Open both”
+- Note history as recovery after bad pick
 
 ## Plan
 
-1. Parse conflicted paths from sync error/git status.
-2. UI panel with actions calling git checkout --ours/--theirs + write.
-3. Open both in editor or external.
-4. Document hard-merge escape hatch.
+1. Parse conflicted paths from sync error / `git status`.
+2. Panel: Ours / Theirs (`checkout --ours/--theirs` + write), Open both, copy path.
+3. Optional non-overlap markdown merge behind an extra confirm.
+4. Document hard-merge escape hatch in Settings Sync help.
 
 ## Acceptance criteria
 
 - [ ] Common single-file case resolvable in-app.
 - [ ] Escape hatch documented.
-- [ ] Never silent merge.
+- [ ] Never silent merge; binaries → Open/copy only.
 
 ## Test plan
 
-- [ ] Manual: forced conflict fixture.
-- [ ] Ours/Theirs restore.
+- [ ] Manual: forced conflict fixture; Ours/Theirs restore.
 
-## Risks & open questions
+## Depends / unlocks
 
-- Binary files — only offer Open/copy path.
+- Independent of product P2; pairs with offline sync queue (DESIDERATA leftover) later.
 
 ## Ship checklist
 
 - [ ] Implement behind existing Settings / UI patterns
 - [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry under Unreleased / next version
-- [ ] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)
+- [ ] CHANGELOG entry + version bump
+- [ ] Check off DESIDERATA
