@@ -261,7 +261,7 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 - [x] **Space-switcher** — **M** (P2) — accent/icon/⌘⌃1..9 per Perspective; restore folders/filters/mode ([tasks/space-switcher.md](./tasks/space-switcher.md)) — **1.24.0**
 - [x] **OpenDyslexic preview font** — **S** (P3) — Settings choice for markdown preview (local OFL font); editor chrome unchanged ([tasks/open-dyslexic-preview.md](./tasks/open-dyslexic-preview.md)) — **1.25.0**
-- [ ] **Import from Obsidian / Logseq** — **M–L** (P3) — dry-run wizard; non-destructive copy ([tasks/import-obsidian-logseq.md](./tasks/import-obsidian-logseq.md))
+- [x] **Import from Obsidian / Logseq** — **M–L** (P3) — dry-run wizard; non-destructive copy ([tasks/import-obsidian-logseq.md](./tasks/import-obsidian-logseq.md)) — **1.30.0**
 - [ ] **Widget / Lock Screen glance** — **L** (P4) — macOS WidgetKit + local snapshot; packaging spike first ([tasks/widget-glance.md](./tasks/widget-glance.md))
 
 ---
@@ -274,6 +274,6 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 ## Recommended next
 
-**tmn-query shipped (1.29.0).** Next P3: import / flashcards / conflict timeline, ….  
+**Import shipped (1.30.0).** Next P3: flashcards / conflict timeline, ….  
 **Platform leftover (parallel track):** signing / notarization → non-git sync / offline queue → clipper if accepted.  
 **Parked:** encryption, hooks, widgets until a deliberate security/distribution pass.

@@ -68,6 +68,7 @@ import {
   type NoteEntry,
   type NoteTemplateEntry,
 } from "../vault/types";
+import { ImportWizard } from "../import";
 import {
   runVaultHealthCheck,
   uniqueBrokenWikiTargets,
@@ -144,6 +145,7 @@ type SettingsSectionId =
   | "remoteMedia"
   | "backups"
   | "vaultHealth"
+  | "vaultImport"
   | "updates"
   | "capture";
 
@@ -294,6 +296,7 @@ export function SettingsPanel({
   const [releasesRepo, setReleasesRepo] = useState("");
   const [updateBusy, setUpdateBusy] = useState(false);
   const [updateInfo, setUpdateInfo] = useState<GithubReleaseInfo | null>(null);
+  const [importWizardOpen, setImportWizardOpen] = useState(false);
   const [healthBusy, setHealthBusy] = useState(false);
   const [healthReport, setHealthReport] = useState<VaultHealthReport | null>(
     null,
@@ -779,6 +782,19 @@ export function SettingsPanel({
           ],
         },
         {
+          id: "vaultImport" as const,
+          tab: "vault" as const,
+          title: t("import.title"),
+          terms: [
+            t("import.title"),
+            t("import.help"),
+            "obsidian",
+            "logseq",
+            "import",
+            "migrate",
+          ],
+        },
+        {
           id: "vaultHealth" as const,
           tab: "vault" as const,
           title: t("settings.vaultHealth"),
@@ -1019,6 +1035,15 @@ export function SettingsPanel({
   return (
     <div className="editor-pane sync-pane settings-pane">
       {dialog}
+      {importWizardOpen && (
+        <ImportWizard
+          onClose={() => setImportWizardOpen(false)}
+          onImported={async () => {
+            if (onNotesRefresh) await onNotesRefresh();
+            setOkMsg(t("import.refreshDone"));
+          }}
+        />
+      )}
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
           <div className="editor-title">{t("settings.title")}</div>
@@ -3258,6 +3283,30 @@ export function SettingsPanel({
           >
             {t("common.save")}
           </button>
+        </section>
+        )}
+
+        {show("vaultImport") && (
+        <section className="sync-card" data-settings-section="vaultImport">
+          {searching && (
+            <div className="settings-section-tab">
+              {sectionTabLabel("vaultImport")}
+            </div>
+          )}
+          <div className="insight-chart-title">{t("import.title")}</div>
+          <p className="sync-help muted">{t("import.help")}</p>
+          <div
+            className="sync-row"
+            style={{ flexWrap: "wrap", gap: "0.4rem", marginTop: "0.55rem" }}
+          >
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setImportWizardOpen(true)}
+            >
+              {t("import.openWizard")}
+            </button>
+          </div>
         </section>
         )}
 

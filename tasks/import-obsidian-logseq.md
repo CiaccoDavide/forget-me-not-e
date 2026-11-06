@@ -1,6 +1,6 @@
 # Import from Obsidian / Logseq
 
-**Status:** planned  
+**Status:** shipped **1.30.0**  
 **Priority:** P3  
 **Size:** M–L  
 **Category:** Platform feel  
@@ -13,7 +13,7 @@ Bring an existing plain-markdown vault into Forget me not(e) conventions without
 
 ## Surface
 
-One-shot wizard: dry-run map dailies (`YYYY-MM-DD` → `Daily/`) and weeklies if present; leave compatible `[[wiki]]` as-is; report unknowns (Dataview, embeds); non-destructive **copy** into a new folder by default.
+One-shot wizard: dry-run map dailies (`YYYY-MM-DD` → `Daily/`) and weeklies if present; leave compatible `[[wiki]]` as-is; report unknowns (Dataview, embeds); non-destructive **copy** into the open vault by default.
 
 ## Non-goals
 
@@ -37,14 +37,14 @@ One-shot wizard: dry-run map dailies (`YYYY-MM-DD` → `Daily/`) and weeklies if
 
 ## Acceptance criteria
 
-- [ ] Dry-run before write; user confirms.
-- [ ] Wikilinks preserved when compatible.
-- [ ] Source vault untouched in default mode.
+- [x] Dry-run before write; user confirms.
+- [x] Wikilinks preserved when compatible.
+- [x] Source vault untouched in default mode.
 
 ## Test plan
 
-- [ ] Fixture mini Obsidian vault.
-- [ ] Manual Logseq journal path sample.
+- [x] Fixture mini Obsidian vault (`src/import/plan.selftest.ts`).
+- [x] Logseq journal path sample in selftest.
 
 ## Depends / unlocks
 
@@ -52,7 +52,7 @@ One-shot wizard: dry-run map dailies (`YYYY-MM-DD` → `Daily/`) and weeklies if
 
 ## Ship checklist
 
-- [ ] Implement behind existing Settings / UI patterns
-- [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry + version bump
-- [ ] Check off DESIDERATA
+- [x] Implement behind existing Settings / UI patterns
+- [x] i18n keys (en + it minimum; mirror other locales)
+- [x] CHANGELOG entry + version bump
+- [x] Check off DESIDERATA

@@ -149,6 +149,7 @@ pub fn run() {
             commands::check_github_release,
             commands::run_vault_backup,
             commands::list_notes_at,
+            commands::list_files_under,
             commands::read_note_at,
             commands::append_focus_session,
             commands::list_focus_sessions,

@@ -57,6 +57,18 @@ export function readNoteAt(vaultPath: string, path: string): Promise<string> {
   return invoke<string>("read_note_at", { vaultPath, path });
 }
 
+/** List files under `rootPath/relDir` (recursive). Empty if the dir is missing. */
+export function listFilesUnder(
+  rootPath: string,
+  relDir: string,
+): Promise<string[]> {
+  return invoke<string[]>("list_files_under", { rootPath, relDir });
+}
+
+export function importMediaPath(absPath: string): Promise<string> {
+  return invoke<string>("import_media_path", { path: absPath });
+}
+
 export function listMediaWithRemote(): Promise<MediaEntry[]> {
   return invoke<MediaEntry[]>("list_media_with_remote");
 }

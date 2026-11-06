@@ -25,7 +25,6 @@ Also outside this folder (see DESIDERATA top sections): **code signing / notariz
 | Plan | Size | Notes |
 | --- | ---: | --- |
 | [Conflict timeline](./conflict-timeline.md) | L | File-level Ours/Theirs after GitHub rebase fail |
-| [Import from Obsidian / Logseq](./import-obsidian-logseq.md) | M–L | Acquisition wizard; non-destructive copy |
 | [Flashcards from notes](./flashcards-srs.md) | M–L | Optional product loop; fence-first MVP |
 
 ### P4 — parked
@@ -91,6 +90,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | [Task board](./task-board.md) | 1.27.0 | Boards |
 | [Assist actions with confirm](./assist-actions-confirm.md) | 1.28.0 | Assist recipes |
 | [Embed live query blocks](./tmn-query.md) | 1.29.0 | Living queries |
+| [Import from Obsidian / Logseq](./import-obsidian-logseq.md) | 1.30.0 | — |
 | [Inbox note](./inbox-note.md) | 1.8.0 | Daily start |
 | [Morning brief](./morning-brief.md) | 1.8.0 | Daily start |
 | [Context capture](./context-capture.md) | 1.8.0 | Daily start |
@@ -113,7 +113,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | [Encryption at rest](./encryption-at-rest.md) | planned | P4 | L |
 | [Flashcards from notes](./flashcards-srs.md) | planned | P3 | M–L |
 | [Focus ↔ task](./focus-task-link.md) | shipped 1.17 | — | S–M |
-| [Import from Obsidian / Logseq](./import-obsidian-logseq.md) | planned | P3 | M–L |
+| [Import from Obsidian / Logseq](./import-obsidian-logseq.md) | shipped 1.30 | — | M–L |
 | [Inbox note](./inbox-note.md) | shipped 1.8 | — | M |
 | [Map modes](./map-modes.md) | shipped 1.19 | — | S–M |
 | [Morning brief](./morning-brief.md) | shipped 1.8 | — | M |

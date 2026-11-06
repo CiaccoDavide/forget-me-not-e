@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.30.0] — 2026-11-06
+
+### Added
+
+- **Import from Obsidian / Logseq** — Settings → Vault wizard: dry-run path map (journals → `Daily/`, weeklies → `Weekly/`, attachments → `media/`); copy into the open vault after confirm; source folder never modified; Dataview/embeds reported as unknowns
+
+---
+
 ## [1.29.0] — 2026-11-06
 
 ### Added

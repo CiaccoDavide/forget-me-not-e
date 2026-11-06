@@ -599,6 +599,15 @@ pub fn read_note_at(vault_path: String, path: String) -> Result<String, VaultErr
 }
 
 #[tauri::command]
+pub fn list_files_under(root_path: String, rel_dir: String) -> Result<Vec<String>, VaultError> {
+    let root = PathBuf::from(root_path.trim());
+    if !root.is_dir() {
+        return Err(VaultError::Message("Path not found".into()));
+    }
+    vault::list_files_under(&root, &rel_dir)
+}
+
+#[tauri::command]
 pub fn export_notes_html_zip(
     dest: String,
     entries: Vec<vault::HtmlZipEntry>,

@@ -525,6 +525,48 @@ pub fn list_folders(vault: &Path) -> Result<Vec<String>, VaultError> {
     Ok(folders)
 }
 
+/// List non-hidden files under `root/rel_dir` (recursive). Returns vault-relative paths.
+/// Used by Obsidian/Logseq import to discover attachment folders without opening the source vault.
+pub fn list_files_under(root: &Path, rel_dir: &str) -> Result<Vec<String>, VaultError> {
+    let rel = rel_dir.trim().trim_start_matches('/').replace('\\', "/");
+    if rel.is_empty() || rel.contains("..") {
+        return Err(VaultError::Message("Invalid directory".into()));
+    }
+    let dir = root.join(&rel);
+    if !dir.is_dir() {
+        return Ok(Vec::new());
+    }
+    let mut out = Vec::new();
+    collect_files_under(root, &dir, &mut out)?;
+    out.sort_by(|a, b| a.to_lowercase().cmp(&b.to_lowercase()));
+    Ok(out)
+}
+
+fn collect_files_under(root: &Path, dir: &Path, out: &mut Vec<String>) -> Result<(), VaultError> {
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        let path = entry.path();
+        let name = entry.file_name().to_string_lossy().to_string();
+        if name.starts_with('.') {
+            continue;
+        }
+        if path.is_dir() {
+            collect_files_under(root, &path, out)?;
+            continue;
+        }
+        if !path.is_file() {
+            continue;
+        }
+        let rel = path
+            .strip_prefix(root)
+            .map_err(|_| VaultError::Message("Failed to relativize file path".into()))?
+            .to_string_lossy()
+            .replace('\\', "/");
+        out.push(rel);
+    }
+    Ok(())
+}
+
 fn collect_folders(vault: &Path, dir: &Path, out: &mut Vec<String>) -> Result<(), VaultError> {
     for entry in fs::read_dir(dir)? {
         let entry = entry?;
