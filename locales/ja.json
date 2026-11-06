@@ -498,7 +498,16 @@
     "zenMode": "禅モード (⌘⌥Z)",
     "zenTypewriter": "タイプライタースクロール",
     "breadcrumb": "ノートの場所",
-    "breadcrumbVault": "Vault"
+    "breadcrumbVault": "Vault",
+    "noBacklinks": "バックリンクなし",
+    "unlinkedMentions": "未リンクの言及",
+    "unlinkedEmpty": "プレーンテキストの言及なし（最小長あり）",
+    "unlinkedWrap": "wiki で囲む",
+    "unlinkedMinLength": "最小長",
+    "unlinkedConfirmTitle": "wiki リンクで囲みますか？",
+    "unlinkedConfirmBody": "{{name}} 内の言及を [[{{stem}}]] に置き換えます。",
+    "unlinkedWrapped": "言及を wiki リンクにしました",
+    "unlinkedStale": "言及が変わったため更新しませんでした"
   },
   "focus": {
     "pomodoro": "ポモドーロ",

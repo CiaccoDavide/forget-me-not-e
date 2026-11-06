@@ -498,7 +498,16 @@
     "zenMode": "Mode zen (⌘⌥Z)",
     "zenTypewriter": "Défilement machine à écrire",
     "breadcrumb": "Emplacement de la note",
-    "breadcrumbVault": "Coffre"
+    "breadcrumbVault": "Coffre",
+    "noBacklinks": "Aucun backlink",
+    "unlinkedMentions": "Mentions non liées",
+    "unlinkedEmpty": "Aucune mention en texte brut (longueur mini.)",
+    "unlinkedWrap": "Envelopper en wiki",
+    "unlinkedMinLength": "Longueur mini.",
+    "unlinkedConfirmTitle": "Envelopper en lien wiki ?",
+    "unlinkedConfirmBody": "Remplacer la mention dans {{name}} par [[{{stem}}]].",
+    "unlinkedWrapped": "Mention enveloppée en lien wiki",
+    "unlinkedStale": "Mention modifiée — rien envelopé"
   },
   "focus": {
     "pomodoro": "Pomodoro",

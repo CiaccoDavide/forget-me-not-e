@@ -222,11 +222,7 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
 - [x] **Bidirectional create** — **S** — Create & open missing `[[wiki]]` offers “Also link back” (default on); appends `[[Source]]` under `## Links` ([tasks/bidirectional-create.md](./tasks/bidirectional-create.md))
 
 
-- [ ] **Unlinked mentions** — **M**  
-  **Job:** Find places that *talk about* this note without `[[wiki]]`.  
-  **Surface:** Backlinks rail section “Unlinked mentions” — vault text search for note title / stem (case-fold), exclude code fences and the note itself; one-click wrap selection as `[[Note]]` (edit that other file via confirm).  
-  **Perf:** reuse search corpus / incremental index; defer embeddings.  
-  **Done when:** false positives are filterable (min length); edit is undoable via normal save/history.
+- [x] **Unlinked mentions** — **M** (shipped **1.20.0**) — Backlinks rail scans corpus for plain stem mentions; Wrap as `[[Note]]` with confirm; min length filter ([tasks/unlinked-mentions.md](./tasks/unlinked-mentions.md))
 
 - [x] **Map modes** — **S–M** (shipped **1.19.0**) — Insight graph All/Tag/Folder/Open tasks/Wiki-only; persist mode; preserve positions; empty state ([tasks/map-modes.md](./tasks/map-modes.md))
 
@@ -371,4 +367,4 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
 
 ## Recommended next epic
 
-**Map modes shipped (1.19.0).** Next: remaining P2 (Context capture, Unlinked mentions, …) or **signing/notarization**.
+**Unlinked mentions shipped (1.20.0).** Next: remaining P2 (Transclusion, Diff-aware rewrite, …) or **signing/notarization**.

@@ -498,7 +498,16 @@
     "zenMode": "젠 모드 (⌘⌥Z)",
     "zenTypewriter": "타자기 스크롤",
     "breadcrumb": "노트 위치",
-    "breadcrumbVault": "보관소"
+    "breadcrumbVault": "보관소",
+    "noBacklinks": "백링크 없음",
+    "unlinkedMentions": "연결되지 않은 언급",
+    "unlinkedEmpty": "일반 텍스트 언급 없음 (최소 길이 적용)",
+    "unlinkedWrap": "위키로 감싸기",
+    "unlinkedMinLength": "최소 길이",
+    "unlinkedConfirmTitle": "위키 링크로 감쌀까요?",
+    "unlinkedConfirmBody": "{{name}}의 언급을 [[{{stem}}]](으)로 바꿉니다.",
+    "unlinkedWrapped": "언급을 위키 링크로 감쌌습니다",
+    "unlinkedStale": "언급이 바뀌어 감싸지 않음"
   },
   "focus": {
     "pomodoro": "뽀모도로",

@@ -498,7 +498,16 @@
     "zenMode": "Tryb zen (⌘⌥Z)",
     "zenTypewriter": "Przewijanie maszyny do pisania",
     "breadcrumb": "Lokalizacja notatki",
-    "breadcrumbVault": "Skarbiec"
+    "breadcrumbVault": "Skarbiec",
+    "noBacklinks": "Brak backlinków",
+    "unlinkedMentions": "Niepołączone wzmianki",
+    "unlinkedEmpty": "Brak wzmianek w tekście (min. długość)",
+    "unlinkedWrap": "Owiń jako wiki",
+    "unlinkedMinLength": "Min. długość",
+    "unlinkedConfirmTitle": "Owinąć jako link wiki?",
+    "unlinkedConfirmBody": "Zastąp wzmiankę w {{name}} przez [[{{stem}}]].",
+    "unlinkedWrapped": "Wzmianka owinięta jako link wiki",
+    "unlinkedStale": "Wzmianka się zmieniła — nic nie owinięto"
   },
   "focus": {
     "pomodoro": "Pomodoro",

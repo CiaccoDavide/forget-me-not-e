@@ -498,7 +498,16 @@
     "zenMode": "禅模式 (⌘⌥Z)",
     "zenTypewriter": "打字机滚动",
     "breadcrumb": "笔记位置",
-    "breadcrumbVault": "库"
+    "breadcrumbVault": "库",
+    "noBacklinks": "无反向链接",
+    "unlinkedMentions": "未链接提及",
+    "unlinkedEmpty": "无纯文本提及（有最小长度）",
+    "unlinkedWrap": "包成 wiki",
+    "unlinkedMinLength": "最小长度",
+    "unlinkedConfirmTitle": "包成 wiki 链接？",
+    "unlinkedConfirmBody": "将 {{name}} 中的提及替换为 [[{{stem}}]]。",
+    "unlinkedWrapped": "已包成 wiki 链接",
+    "unlinkedStale": "提及已变 — 未包装"
   },
   "focus": {
     "pomodoro": "番茄钟",

@@ -498,7 +498,16 @@
     "zenMode": "وضع الزن (⌘⌥Z)",
     "zenTypewriter": "تمرير الآلة الكاتبة",
     "breadcrumb": "موقع الملاحظة",
-    "breadcrumbVault": "الخزنة"
+    "breadcrumbVault": "الخزنة",
+    "noBacklinks": "لا روابط خلفية",
+    "unlinkedMentions": "إشارات غير مرتبطة",
+    "unlinkedEmpty": "لا إشارات نصية (ينطبق الحد الأدنى للطول)",
+    "unlinkedWrap": "غلّف كويكي",
+    "unlinkedMinLength": "الحد الأدنى",
+    "unlinkedConfirmTitle": "تغليف كرابط ويكي؟",
+    "unlinkedConfirmBody": "استبدل الإشارة في {{name}} بـ [[{{stem}}]].",
+    "unlinkedWrapped": "غُلّفت الإشارة كرابط ويكي",
+    "unlinkedStale": "تغيرت الإشارة — لم يُغلّف شيء"
   },
   "focus": {
     "pomodoro": "Pomodoro",

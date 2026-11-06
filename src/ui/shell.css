@@ -1204,6 +1204,60 @@ html[data-os="macos"] .titlebar-drag {
   font-size: 0.78rem;
 }
 
+.unlinked-mentions-title {
+  margin-top: 0.85rem;
+}
+
+.unlinked-min-length {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.15rem 0.4rem 0.35rem;
+  font-size: 0.68rem;
+}
+
+.unlinked-min-length .field {
+  width: 3.2rem;
+  padding: 0.15rem 0.3rem;
+  font-size: 0.7rem;
+}
+
+.unlinked-mention-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-bottom: 0.35rem;
+}
+
+.unlinked-mention-row .heading-outline-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  text-align: left;
+  width: 100%;
+}
+
+.unlinked-mention-name {
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.unlinked-mention-snip {
+  font-size: 0.68rem;
+  line-height: 1.25;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.unlinked-wrap-btn {
+  align-self: flex-start;
+  margin-left: 0.4rem;
+  font-size: 0.68rem;
+  padding: 0.15rem 0.4rem;
+}
+
 .heading-outline-list {
   list-style: none;
   margin: 0;

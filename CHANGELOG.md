@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.20.0] — 2026-11-06
+
+### Added
+
+- **Unlinked mentions** — Backlinks rail lists plain-text mentions of this note’s stem from the search corpus; Wrap as `[[wiki]]` after confirm (min-length filter; skips fences)
+
+---
+
 ## [1.19.0] — 2026-11-06
 
 ### Added

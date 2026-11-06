@@ -498,7 +498,16 @@
     "zenMode": "Zen-modus (⌘⌥Z)",
     "zenTypewriter": "Typemachine-scrollen",
     "breadcrumb": "Notitielocatie",
-    "breadcrumbVault": "Kluis"
+    "breadcrumbVault": "Kluis",
+    "noBacklinks": "Geen backlinks",
+    "unlinkedMentions": "Niet-gekoppelde vermeldingen",
+    "unlinkedEmpty": "Geen platte-tekstvermeldingen (min. lengte geldt)",
+    "unlinkedWrap": "Als wiki wrappen",
+    "unlinkedMinLength": "Min. lengte",
+    "unlinkedConfirmTitle": "Als wiki-link wrappen?",
+    "unlinkedConfirmBody": "Vervang de vermelding in {{name}} door [[{{stem}}]].",
+    "unlinkedWrapped": "Vermelding als wiki-link gewrapt",
+    "unlinkedStale": "Vermelding gewijzigd — niets gewrapt"
   },
   "focus": {
     "pomodoro": "Pomodoro",

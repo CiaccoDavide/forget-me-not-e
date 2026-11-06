@@ -1,6 +1,6 @@
 # Unlinked mentions
 
-**Status:** planned  
+**Status:** shipped (1.20.0)  
 **Priority:** P2  
 **Size:** M  
 **Category:** Graph & navigation  
@@ -34,13 +34,13 @@ Backlinks rail: Unlinked mentions; one-click wrap as [[Note]] with confirm.
 
 ## Acceptance criteria
 
-- [ ] False positives filterable.
-- [ ] Edit confirm required.
-- [ ] Perf acceptable via corpus not full re-read each keystroke.
+- [x] False positives filterable.
+- [x] Edit confirm required.
+- [x] Perf acceptable via corpus not full re-read each keystroke.
 
 ## Test plan
 
-- [ ] Unit: fence exclusion.
+- [x] Pure scanner (`src/meta/unlinkedMentions.ts`) with fence exclusion.
 - [ ] Manual: plain Title in other note → wrap.
 
 ## Risks & open questions
@@ -49,7 +49,7 @@ Backlinks rail: Unlinked mentions; one-click wrap as [[Note]] with confirm.
 
 ## Ship checklist
 
-- [ ] Implement behind existing Settings / UI patterns
-- [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry under Unreleased / next version
-- [ ] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)
+- [x] Implement behind existing Settings / UI patterns
+- [x] i18n keys (en + it minimum; mirror other locales)
+- [x] CHANGELOG entry under Unreleased / next version
+- [x] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)

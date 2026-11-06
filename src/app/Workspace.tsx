@@ -76,6 +76,8 @@ import {
   appendBacklink,
   notePathToWikiStem,
   wikiTargetToPath,
+  wrapUnlinkedInMarkdown,
+  type UnlinkedHit,
   type VaultCache,
 } from "../meta";
 import type { VaultIndex } from "../meta/types";
@@ -1273,6 +1275,52 @@ export function Workspace({
     }
     return t("tasks.rollupScopeTag", { tag: inboxScope.label });
   }, [inboxScope, t]);
+
+  const handleWrapUnlinked = useCallback(
+    async (hit: UnlinkedHit) => {
+      const stem = activePathRef.current
+        ? notePathToWikiStem(activePathRef.current)
+        : "";
+      if (!stem) return;
+      const ok = await confirm(
+        t("editor.unlinkedConfirmBody", {
+          name: hit.name,
+          stem,
+        }),
+        {
+          title: t("editor.unlinkedConfirmTitle"),
+          confirmLabel: t("editor.unlinkedWrap"),
+        },
+      );
+      if (!ok) return;
+      try {
+        await persist();
+        const body = await localVault.readNote(hit.path);
+        const next = wrapUnlinkedInMarkdown(
+          body,
+          hit.lineIndex,
+          hit.start,
+          hit.end,
+          stem,
+        );
+        if (next == null) {
+          setOkMsg(t("editor.unlinkedStale"));
+          window.setTimeout(() => setOkMsg(null), 2200);
+          return;
+        }
+        ignoreDiskUntilRef.current = Date.now() + 1000;
+        await localVault.writeNote(hit.path, next);
+        await refreshNotes(activePathRef.current, {
+          forcePaths: new Set([hit.path]),
+        });
+        setOkMsg(t("editor.unlinkedWrapped"));
+        window.setTimeout(() => setOkMsg(null), 2200);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [confirm, persist, refreshNotes, t],
+  );
 
   const handleLinkedTaskComplete = useCallback(
     async (info: {
@@ -2873,6 +2921,9 @@ export function Workspace({
           noteTemplates={noteTemplates}
           assistRecipes={assistRecipes}
           corpus={corpus}
+          onWrapUnlinked={(hit) => {
+            void handleWrapUnlinked(hit);
+          }}
           isInboxNote={
             activeNote.path.replace(/\\/g, "/") ===
             inboxPath.replace(/\\/g, "/")

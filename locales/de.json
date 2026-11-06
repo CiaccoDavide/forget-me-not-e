@@ -498,7 +498,16 @@
     "zenMode": "Zen-Modus (⌘⌥Z)",
     "zenTypewriter": "Schreibmaschinen-Scrollen",
     "breadcrumb": "Notizort",
-    "breadcrumbVault": "Tresor"
+    "breadcrumbVault": "Tresor",
+    "noBacklinks": "Keine Backlinks",
+    "unlinkedMentions": "Unverlinkte Erwähnungen",
+    "unlinkedEmpty": "Keine Klartext-Erwähnungen (Mindestlänge gilt)",
+    "unlinkedWrap": "Als Wiki wrappen",
+    "unlinkedMinLength": "Min. Länge",
+    "unlinkedConfirmTitle": "Als Wiki-Link wrappen?",
+    "unlinkedConfirmBody": "Erwähnung in {{name}} durch [[{{stem}}]] ersetzen.",
+    "unlinkedWrapped": "Erwähnung als Wiki-Link gewrappt",
+    "unlinkedStale": "Erwähnung geändert — nichts gewrappt"
   },
   "focus": {
     "pomodoro": "Pomodoro",

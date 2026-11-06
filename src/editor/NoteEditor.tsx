@@ -55,6 +55,10 @@ import { HistoryModal } from "../history/HistoryModal";
 import { modKey } from "../app/shortcuts";
 import { autocompletion, completionKeymap } from "@codemirror/autocomplete";
 import { backlinksFor } from "../meta/backlinks";
+import {
+  unlinkedMentionsFor,
+  type UnlinkedHit,
+} from "../meta/unlinkedMentions";
 import { relatedNotesFor } from "../meta/relatedNotes";
 import { parsePdfLink } from "../pdf/parsePdfLink";
 import { PdfPane } from "../pdf/PdfPane";
@@ -172,6 +176,8 @@ type Props = {
   assistRecipes?: AssistRecipe[];
   /** Live vault search corpus for Assist vault context. */
   corpus?: SearchCorpus | null;
+  /** Wrap a plain mention in another note as [[wiki]] (after confirm in Workspace). */
+  onWrapUnlinked?: (hit: UnlinkedHit) => void;
   /** When true, Note menu exposes File to… for Inbox filing. */
   isInboxNote?: boolean;
   onFileInbox?: (
@@ -224,6 +230,7 @@ export function NoteEditor({
   noteTemplates = [],
   assistRecipes = [],
   corpus = null,
+  onWrapUnlinked,
   isInboxNote = false,
   onFileInbox,
 }: Props) {
@@ -285,6 +292,15 @@ export function NoteEditor({
   const backlinks = useMemo(
     () => backlinksFor(notePath, indexedNotes),
     [notePath, indexedNotes],
+  );
+  const [unlinkedMinLength, setUnlinkedMinLength] = useState(3);
+  const unlinked = useMemo(
+    () =>
+      unlinkedMentionsFor(notePath, corpus, {
+        minLength: unlinkedMinLength,
+        maxHits: 40,
+      }),
+    [notePath, corpus, unlinkedMinLength],
   );
   const related = useMemo(
     () => relatedNotesFor(notePath, indexedNotes, 8),
@@ -2136,7 +2152,14 @@ export function NoteEditor({
             )}
             {backlinksOpen && (
               <>
-                <BacklinksPanel links={backlinks} onOpen={onOpenNote} />
+                <BacklinksPanel
+                  links={backlinks}
+                  unlinked={unlinked}
+                  onOpen={onOpenNote}
+                  onWrapUnlinked={onWrapUnlinked}
+                  minLength={unlinkedMinLength}
+                  onMinLengthChange={setUnlinkedMinLength}
+                />
                 <RelatedNotesPanel related={related} onOpen={onOpenNote} />
               </>
             )}
