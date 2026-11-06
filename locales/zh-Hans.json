@@ -353,7 +353,10 @@
     "linkInEditor": "链接（编辑器中 ⌘K）",
     "repeatNone": "无",
     "focusMarker": "@focus(25m)",
-    "backlinksCount": "反向链接（{{count}}）"
+    "backlinksCount": "反向链接（{{count}}）",
+    "exportHtmlTitle": "将笔记导出为 HTML",
+    "exportDocx": "导出 DOCX…",
+    "exportDocxTitle": "将笔记导出为 DOCX"
   },
   "focus": {
     "pomodoro": "番茄钟",

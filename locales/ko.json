@@ -353,7 +353,10 @@
     "linkInEditor": "링크 (편집기 ⌘K)",
     "repeatNone": "없음",
     "focusMarker": "@focus(25m)",
-    "backlinksCount": "백링크 ({{count}})"
+    "backlinksCount": "백링크 ({{count}})",
+    "exportHtmlTitle": "노트를 HTML로 내보내기",
+    "exportDocx": "DOCX 내보내기…",
+    "exportDocxTitle": "노트를 DOCX로 내보내기"
   },
   "focus": {
     "pomodoro": "뽀모도로",

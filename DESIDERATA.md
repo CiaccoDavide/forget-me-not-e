@@ -62,7 +62,7 @@ Suggested tackle order going forward: **Calendar + time-of-day due + Focus panel
 - [x] **Non-image attachments** — PDF and other files in library / paste path
 - [x] **Safer media delete** — warn when embeds still reference the file
 - [x] **Media library performance** — lazy thumbnails / pagination for large vaults
-- [x] **Export note (HTML / PDF)** — print-friendly or file export from preview
+- [x] **Export note (HTML / PDF / DOCX)** — HTML file, print-to-PDF, and DOCX Save from Note menu
 - [x] **Portable vault zip** — export vault minus `.git` / meta for backup or handoff
 
 ## Time & calendar

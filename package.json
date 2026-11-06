@@ -23,6 +23,7 @@
     "@tauri-apps/plugin-notification": "^2.8.0",
     "@tauri-apps/plugin-opener": "^2",
     "@uiw/react-codemirror": "^4.23.13",
+    "docx": "^9.15.2",
     "geist": "^1.4.2",
     "hast-util-sanitize": "^5.0.2",
     "i18next": "^26.7.2",

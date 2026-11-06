@@ -360,6 +360,21 @@ pub fn write_text_file(path: String, contents: String) -> Result<(), VaultError>
 }
 
 #[tauri::command]
+pub fn write_binary_file(path: String, contents_base64: String) -> Result<(), VaultError> {
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(contents_base64.trim())
+        .map_err(|e| VaultError::Message(format!("Invalid base64 payload: {e}")))?;
+    let dest = PathBuf::from(&path);
+    if let Some(parent) = dest.parent() {
+        if !parent.as_os_str().is_empty() {
+            std::fs::create_dir_all(parent)?;
+        }
+    }
+    std::fs::write(dest, bytes)?;
+    Ok(())
+}
+
+#[tauri::command]
 pub fn read_text_file(path: String) -> Result<String, VaultError> {
     let bytes = std::fs::read(PathBuf::from(&path))?;
     String::from_utf8(bytes).map_err(|e| VaultError::Message(e.to_string()))

@@ -353,7 +353,10 @@
     "linkInEditor": "リンク (⌘K · エディター)",
     "repeatNone": "なし",
     "focusMarker": "@focus(25m)",
-    "backlinksCount": "バックリンク ({{count}})"
+    "backlinksCount": "バックリンク ({{count}})",
+    "exportHtmlTitle": "ノートを HTML で書き出す",
+    "exportDocx": "DOCX を書き出す…",
+    "exportDocxTitle": "ノートを DOCX で書き出す"
   },
   "focus": {
     "pomodoro": "ポモドーロ",

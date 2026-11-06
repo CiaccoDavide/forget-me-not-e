@@ -353,7 +353,10 @@
     "linkInEditor": "Link (⌘K im Editor)",
     "repeatNone": "Keine",
     "focusMarker": "@focus(25m)",
-    "backlinksCount": "Backlinks ({{count}})"
+    "backlinksCount": "Backlinks ({{count}})",
+    "exportHtmlTitle": "Notiz als HTML exportieren",
+    "exportDocx": "DOCX exportieren…",
+    "exportDocxTitle": "Notiz als DOCX exportieren"
   },
   "focus": {
     "pomodoro": "Pomodoro",

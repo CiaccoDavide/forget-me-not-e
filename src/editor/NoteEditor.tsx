@@ -56,7 +56,11 @@ import { ToolbarMenu } from "../ui/ToolbarMenu";
 import { useDialog } from "../ui/useDialog";
 import type { EditorViewMode } from "../vault/types";
 import { BacklinksPanel } from "./BacklinksPanel";
-import { exportNoteAsHtml, printNoteAsPdf } from "./exportNote";
+import {
+  exportNoteAsDocx,
+  exportNoteAsHtml,
+  printNoteAsPdf,
+} from "./exportNote";
 import { applyMarkdownFormat, type FormatKind } from "./formatMarkdown";
 import { HeadingOutline } from "./HeadingOutline";
 import { MarkdownPreview } from "./MarkdownPreview";
@@ -447,6 +451,17 @@ export function NoteEditor({
     setExportBusy(true);
     try {
       await printNoteAsPdf(noteName, contentRef.current);
+    } catch (err) {
+      onError?.(err instanceof Error ? err.message : String(err));
+    } finally {
+      setExportBusy(false);
+    }
+  };
+
+  const runExportDocx = async () => {
+    setExportBusy(true);
+    try {
+      await exportNoteAsDocx(noteName, contentRef.current);
     } catch (err) {
       onError?.(err instanceof Error ? err.message : String(err));
     } finally {
@@ -896,6 +911,12 @@ export function NoteEditor({
                 label: t("editor.exportPdf"),
                 disabled: exportBusy,
                 onSelect: () => void runPrintPdf(),
+              },
+              {
+                id: "docx",
+                label: t("editor.exportDocx"),
+                disabled: exportBusy,
+                onSelect: () => void runExportDocx(),
               },
               {
                 id: "delete",

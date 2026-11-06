@@ -328,7 +328,7 @@
     "setDueDate": "Set due date",
     "optionalDueTime": "Optional due time (with Due)",
     "optionalDueTimeShort": "Optional due time",
-    "setEvent": "Set @event on current line",
+    "setEvent": "Set event",
     "eventEllipsis": "Event…",
     "optionalEventTitle": "Optional event title",
     "optionalEventTime": "Optional event time",
@@ -338,7 +338,10 @@
     "toggleOutline": "Toggle heading outline",
     "backlinks": "Backlinks",
     "exportHtml": "Export HTML",
+    "exportHtmlTitle": "Export note as HTML",
     "exportPdf": "Export PDF",
+    "exportDocx": "Export DOCX…",
+    "exportDocxTitle": "Export note as DOCX",
     "exportNoteHtml": "Export note as HTML",
     "popupBlocked": "Popup blocked — allow popups to print / save as PDF.",
     "addTag": "Add tag",
@@ -353,7 +356,6 @@
     "linkInEditor": "Link (⌘K in editor)",
     "repeatNone": "None",
     "focusMarker": "@focus(25m)",
-    "setEvent": "Set event",
     "backlinksCount": "Backlinks ({{count}})"
   },
   "focus": {
