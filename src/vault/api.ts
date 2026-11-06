@@ -232,3 +232,18 @@ export function readAssistRecipes(): Promise<AssistRecipesFileDto> {
 export function writeAssistRecipes(file: AssistRecipesFileDto): Promise<void> {
   return invoke("write_assist_recipes", { file });
 }
+
+export function readAssistNoteMemory(path: string): Promise<string> {
+  return invoke<string>("read_assist_note_memory", { path });
+}
+
+export function writeAssistNoteMemory(
+  path: string,
+  body: string,
+): Promise<void> {
+  return invoke("write_assist_note_memory", { path, body });
+}
+
+export function clearAssistNoteMemory(path: string): Promise<void> {
+  return invoke("clear_assist_note_memory", { path });
+}

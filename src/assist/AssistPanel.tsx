@@ -14,11 +14,14 @@ import type { SearchCorpus } from "../search/types";
 import { IconBtn } from "../ui/IconBtn";
 import {
   archiveAssistCurrent,
+  clearAssistNoteMemory,
   listAssistThreads,
   readAssistCurrent,
+  readAssistNoteMemory,
   readAssistThread,
   readSettings,
   writeAssistCurrent,
+  writeAssistNoteMemory,
 } from "../vault/api";
 import type { AssistThread, AssistThreadSummary } from "../vault/types";
 import {
@@ -35,6 +38,12 @@ import {
   type AssistStatus,
 } from "./api";
 import { lineDiff } from "./lineDiff";
+import {
+  formatMemoryInject,
+  MEMORY_CAP_BYTES,
+  truncateMemory,
+  utf8ByteLength,
+} from "./noteMemory";
 import {
   injectVaultContextIntoMessages,
   retrieveVaultContext,
@@ -152,10 +161,76 @@ export function AssistPanel({
   const [threads, setThreads] = useState<AssistThreadSummary[]>([]);
   const [threadMenuOpen, setThreadMenuOpen] = useState(false);
   const [reviewedIds, setReviewedIds] = useState<Set<string>>(() => new Set());
+  const [memoryOpen, setMemoryOpen] = useState(false);
+  const [memoryDraft, setMemoryDraft] = useState("");
+  const [memoryTruncated, setMemoryTruncated] = useState(false);
+  const [memoryLoadedPath, setMemoryLoadedPath] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const seedHandled = useRef<string | null>(null);
   const persistEnabledRef = useRef(true);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const memorySaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const memoryDraftRef = useRef("");
+  memoryDraftRef.current = memoryDraft;
+
+  const memoryBytes = useMemo(
+    () => utf8ByteLength(memoryDraft),
+    [memoryDraft],
+  );
+
+  const persistMemory = useCallback(
+    async (path: string, text: string) => {
+      const { text: capped, truncated } = truncateMemory(text);
+      if (truncated) setMemoryTruncated(true);
+      if (capped !== text) setMemoryDraft(capped);
+      try {
+        if (!capped.trim()) {
+          await clearAssistNoteMemory(path);
+        } else {
+          await writeAssistNoteMemory(path, capped);
+        }
+      } catch (e) {
+        onError?.(e instanceof Error ? e.message : String(e));
+      }
+    },
+    [onError],
+  );
+
+  useEffect(() => {
+    if (!activeNotePath) {
+      setMemoryDraft("");
+      setMemoryLoadedPath(null);
+      setMemoryTruncated(false);
+      return;
+    }
+    let cancelled = false;
+    void readAssistNoteMemory(activeNotePath)
+      .then((text) => {
+        if (cancelled) return;
+        setMemoryDraft(text);
+        setMemoryLoadedPath(activeNotePath);
+        setMemoryTruncated(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setMemoryDraft("");
+        setMemoryLoadedPath(activeNotePath);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeNotePath]);
+
+  useEffect(() => {
+    if (!activeNotePath || memoryLoadedPath !== activeNotePath) return;
+    if (memorySaveTimer.current) clearTimeout(memorySaveTimer.current);
+    memorySaveTimer.current = setTimeout(() => {
+      void persistMemory(activeNotePath, memoryDraftRef.current);
+    }, 400);
+    return () => {
+      if (memorySaveTimer.current) clearTimeout(memorySaveTimer.current);
+    };
+  }, [memoryDraft, activeNotePath, memoryLoadedPath, persistMemory]);
 
   const markReviewed = useCallback((id: string) => {
     setReviewedIds((prev) => {
@@ -367,9 +442,13 @@ export function AssistPanel({
             return latestMessages;
           });
         });
+        const memoryBlock = formatMemoryInject(memoryDraftRef.current);
+        const systemWithMemory = memoryBlock
+          ? `${system}\n\n${memoryBlock}`
+          : system;
         const result = await assistComplete({
           messages: payload,
-          system,
+          system: systemWithMemory,
           useWeb,
           maxTokens: 512,
         });
@@ -636,6 +715,83 @@ export function AssistPanel({
         </button>
       )}
       {progress && <p className="assist-progress muted">{progress}</p>}
+
+      <div className="assist-memory">
+        <button
+          type="button"
+          className="assist-memory-toggle"
+          onClick={() => setMemoryOpen((o) => !o)}
+          aria-expanded={memoryOpen}
+        >
+          <BookMarked size={12} aria-hidden /> {t("assist.memoryTitle")}
+          <span className="muted assist-memory-meta">
+            {activeNotePath
+              ? t("assist.memoryBytes", {
+                  used: memoryBytes,
+                  max: MEMORY_CAP_BYTES,
+                })
+              : t("assist.memoryEmptyNote")}
+          </span>
+        </button>
+        {memoryOpen && (
+          <div className="assist-memory-body">
+            {!activeNotePath ? (
+              <p className="muted assist-memory-hint">
+                {t("assist.memoryEmptyNote")}
+              </p>
+            ) : (
+              <>
+                <p className="muted assist-memory-hint">
+                  {t("assist.memoryHelp")}
+                </p>
+                <textarea
+                  className="assist-memory-input"
+                  value={memoryDraft}
+                  rows={4}
+                  disabled={busy}
+                  placeholder={t("assist.memoryHelp")}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    const { text, truncated } = truncateMemory(next);
+                    setMemoryDraft(text);
+                    setMemoryTruncated(truncated);
+                  }}
+                  onBlur={() => {
+                    if (activeNotePath) {
+                      void persistMemory(activeNotePath, memoryDraft);
+                    }
+                  }}
+                />
+                {memoryTruncated && (
+                  <p className="assist-memory-warn muted">
+                    {t("assist.memoryTruncated")}
+                  </p>
+                )}
+                <div className="assist-memory-actions">
+                  <button
+                    type="button"
+                    className="btn"
+                    disabled={busy || !memoryDraft.trim()}
+                    onClick={() => {
+                      setMemoryDraft("");
+                      setMemoryTruncated(false);
+                      if (activeNotePath) {
+                        void clearAssistNoteMemory(activeNotePath).catch((e) =>
+                          onError?.(
+                            e instanceof Error ? e.message : String(e),
+                          ),
+                        );
+                      }
+                    }}
+                  >
+                    {t("assist.memoryClear")}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </div>
 
       <div className="assist-messages" ref={listRef}>
         {messages.length === 0 && (

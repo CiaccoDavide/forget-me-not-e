@@ -390,7 +390,8 @@
     "focusMarkTaskAlways": "Zawsze",
     "focusMarkTaskNever": "Nigdy",
     "focusMarkTaskHelp": "Gdy odliczanie/pomodoro wystartowało z checklisty, zaproponuj odhaczenie i @focus.",
-    "focusMarkTaskSaved": "Zapisano preferencję zadania Focus"
+    "focusMarkTaskSaved": "Zapisano preferencję zadania Focus",
+    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note."
   },
   "vault": {
     "openFolder": "Otwórz folder vault",
@@ -860,7 +861,13 @@
     "replaceNeedsReview": "Focus the diff to enable Replace",
     "discardProposal": "Discard",
     "diffAdd": "Added line",
-    "diffDel": "Removed line"
+    "diffDel": "Removed line",
+    "memoryTitle": "Note memory",
+    "memoryHelp": "Sticky facts for this note only — stored locally, injected into Assist prompts.",
+    "memoryClear": "Clear",
+    "memoryEmptyNote": "Open a note to attach memory",
+    "memoryTruncated": "Trimmed to 4 KB",
+    "memoryBytes": "{{used}} / {{max}} B"
   },
   "lock": {
     "title": "Encrypted block",

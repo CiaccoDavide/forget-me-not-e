@@ -390,7 +390,8 @@
     "vaultHealthMediaTrashed": "{{path}} spostato nel Cestino",
     "vaultHealthTrashExtras": "Cestina duplicati…",
     "vaultHealthTrashExtrasConfirm": "Tenere {{keep}} e spostare {{count}} duplicato/i nel Cestino?\n\n{{list}}",
-    "vaultHealthExtrasTrashed": "Spostati {{count}} duplicato/i nel Cestino; tenuto {{keep}}"
+    "vaultHealthExtrasTrashed": "Spostati {{count}} duplicato/i nel Cestino; tenuto {{keep}}",
+    "assistMemoryHelp": "La memoria nota sta in .forgetmenote/assist-memory/ su questo dispositivo. Non va a un AI cloud e si cancella quando cesti la nota."
   },
   "vault": {
     "openFolder": "Apri cartella vault",
@@ -860,7 +861,13 @@
     "replaceNeedsReview": "Metti a fuoco il diff per abilitare Sostituisci",
     "discardProposal": "Scarta",
     "diffAdd": "Riga aggiunta",
-    "diffDel": "Riga rimossa"
+    "diffDel": "Riga rimossa",
+    "memoryTitle": "Memoria nota",
+    "memoryHelp": "Fatti fissi solo per questa nota — locali, iniettati nei prompt Assist.",
+    "memoryClear": "Cancella",
+    "memoryEmptyNote": "Apri una nota per allegare memoria",
+    "memoryTruncated": "Tagliata a 4 KB",
+    "memoryBytes": "{{used}} / {{max}} B"
   },
   "lock": {
     "title": "Blocco cifrato",

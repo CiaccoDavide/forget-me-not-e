@@ -20,10 +20,9 @@ Also outside this folder (see DESIDERATA top sections): **code signing / notariz
 
 | # | Plan | Size | Why now |
 | --- | ---: | --- | --- |
-| 1 | [Note-scoped Assist memory](./assist-note-memory.md) | M | Sticky local context; recipes + diff trust shipped |
-| 2 | [Space-switcher](./space-switcher.md) | M | Perspectives exist; needs desk chrome + hotkeys |
+| 1 | [Space-switcher](./space-switcher.md) | M | Perspectives exist; needs desk chrome + hotkeys |
 
-**Suggested order:** Assist memory (Assist epic) · Space-switcher independent anytime.
+**Suggested order:** Space-switcher (last open P2 product item).
 
 ### P3 — later
 
@@ -51,8 +50,7 @@ Also outside this folder (see DESIDERATA top sections): **code signing / notariz
 ```text
 Knowledge graph (done through Transclusion 1.21)
 
-Recipes + Diff-aware (done) ──► Assist actions (confirm)
-Assist note memory (parallel OK)
+Recipes + Diff-aware + Memory (done) ──► Assist actions (confirm)
 
 Perspectives (done) ──► Space-switcher
 
@@ -68,7 +66,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | Bundle | Items | Status |
 | --- | --- | --- |
 | Knowledge graph | — | Complete (Transclusion 1.21) |
-| Assist recipes | Assist actions; memory parallel | Recipes + Diff-aware shipped |
+| Assist recipes | Assist actions with confirm | Recipes + Diff-aware + Memory shipped |
 | Living queries | `tmn-query` | Rollup shipped |
 | Calendar depth | Time blocking | Waiting/Focus↔task shipped |
 | Desks | Space-switcher | Perspectives shipped |
@@ -91,6 +89,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | [Unlinked mentions](./unlinked-mentions.md) | 1.20.0 | Knowledge graph |
 | [Transclusion](./transclusion.md) | 1.21.0 | Knowledge graph |
 | [Diff-aware rewrite](./diff-aware-rewrite.md) | 1.22.0 | Assist recipes |
+| [Note-scoped Assist memory](./assist-note-memory.md) | 1.23.0 | Assist recipes |
 | [Inbox note](./inbox-note.md) | 1.8.0 | Daily start |
 | [Morning brief](./morning-brief.md) | 1.8.0 | Daily start |
 | [Context capture](./context-capture.md) | 1.8.0 | Daily start |
@@ -117,7 +116,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | [Inbox note](./inbox-note.md) | shipped 1.8 | — | M |
 | [Map modes](./map-modes.md) | shipped 1.19 | — | S–M |
 | [Morning brief](./morning-brief.md) | shipped 1.8 | — | M |
-| [Note-scoped Assist memory](./assist-note-memory.md) | planned | P2 | M |
+| [Note-scoped Assist memory](./assist-note-memory.md) | shipped 1.23 | — | M |
 | [Offline second-brain recipes](./assist-recipes.md) | shipped 1.12 | — | S–M |
 | [Plugin-lite hooks](./plugin-lite-hooks.md) | planned | P4 | L |
 | [Project rollup](./project-rollup.md) | shipped 1.16 | — | M |

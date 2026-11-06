@@ -441,7 +441,8 @@
     "captureStampHelp": "Dated Capture notes get YAML frontmatter. Inbox appends put the stamp in each ## heading. Frontmost app is macOS best-effort and off by default.",
     "captureSaved": "Capture settings saved",
     "briefShowOnOpen": "Show Morning brief when opening a vault",
-    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day."
+    "briefShowOnOpenHelp": "Dismiss for today from the brief; it returns the next calendar day.",
+    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note."
   },
   "pdf": {
     "toggle": "Toggle PDF pane",
@@ -907,6 +908,12 @@
     "noThreads": "No archived chats yet",
     "persistConversations": "Remember conversations",
     "persistConversationsHelp": "Save Assist chats under this vault’s .forgetmenote/assist/",
+    "memoryTitle": "Note memory",
+    "memoryHelp": "Sticky facts for this note only — stored locally, injected into Assist prompts.",
+    "memoryClear": "Clear",
+    "memoryEmptyNote": "Open a note to attach memory",
+    "memoryTruncated": "Trimmed to 4 KB",
+    "memoryBytes": "{{used}} / {{max}} B",
     "recipes": "Recipes",
     "recipesHelp": "One-click Assist presets. Built-ins are always available in the Assist menu; your recipes are stored in this vault.",
     "recipesBuiltin": "Built-in",

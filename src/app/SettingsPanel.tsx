@@ -1502,6 +1502,9 @@ export function SettingsPanel({
           <p className="sync-help muted" style={{ marginTop: "0.25rem" }}>
             {t("assist.persistConversationsHelp")}
           </p>
+          <p className="sync-help muted" style={{ marginTop: "0.45rem" }}>
+            {t("settings.assistMemoryHelp")}
+          </p>
           <div className="insight-chart-title" style={{ marginTop: "1rem" }}>
             {t("assist.recipes")}
           </div>

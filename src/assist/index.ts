@@ -34,6 +34,12 @@ export {
 } from "./recipes";
 export type { AssistRecipe, AssistRecipeMode, AssistRecipesFile } from "./recipes";
 export {
+  formatMemoryInject,
+  MEMORY_CAP_BYTES,
+  truncateMemory,
+  utf8ByteLength,
+} from "./noteMemory";
+export {
   injectVaultContextIntoMessages,
   retrieveVaultContext,
 } from "./vaultContext";

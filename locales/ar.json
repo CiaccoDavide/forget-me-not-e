@@ -390,7 +390,8 @@
     "focusMarkTaskAlways": "دائمًا",
     "focusMarkTaskNever": "أبدًا",
     "focusMarkTaskHelp": "عند انتهاء مؤقت بدأ من سطر قائمة، اقترح وضع علامة وإضافة @focus.",
-    "focusMarkTaskSaved": "تم حفظ تفضيل مهمة التركيز"
+    "focusMarkTaskSaved": "تم حفظ تفضيل مهمة التركيز",
+    "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note."
   },
   "vault": {
     "openFolder": "فتح مجلد vault",
@@ -860,7 +861,13 @@
     "replaceNeedsReview": "Focus the diff to enable Replace",
     "discardProposal": "Discard",
     "diffAdd": "Added line",
-    "diffDel": "Removed line"
+    "diffDel": "Removed line",
+    "memoryTitle": "Note memory",
+    "memoryHelp": "Sticky facts for this note only — stored locally, injected into Assist prompts.",
+    "memoryClear": "Clear",
+    "memoryEmptyNote": "Open a note to attach memory",
+    "memoryTruncated": "Trimmed to 4 KB",
+    "memoryBytes": "{{used}} / {{max}} B"
   },
   "lock": {
     "title": "Encrypted block",

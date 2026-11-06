@@ -12,6 +12,18 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.23.0] — 2026-11-06
+
+### Added
+
+- **Note-scoped Assist memory** — sticky per-note facts in the Assist rail (`.forgetmenote/assist-memory/`, 4 KB cap); injected into prompts; cleared when the note is trashed
+
+### Changed
+
+- **What's New modal** — structured release notes layout (grouped bullets, sticky dismiss) instead of raw markdown
+
+---
+
 ## [1.22.0] — 2026-11-06
 
 ### Added

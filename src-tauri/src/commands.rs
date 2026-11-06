@@ -1017,3 +1017,31 @@ pub fn delete_assist_thread(
     }
     vault::delete_assist_thread(&vault, &id)
 }
+
+#[tauri::command]
+pub fn read_assist_note_memory(
+    path: String,
+    state: State<'_, AppState>,
+) -> Result<String, VaultError> {
+    let vault = require_vault(&state)?;
+    vault::read_assist_note_memory(&vault, &path)
+}
+
+#[tauri::command]
+pub fn write_assist_note_memory(
+    path: String,
+    body: String,
+    state: State<'_, AppState>,
+) -> Result<(), VaultError> {
+    let vault = require_vault(&state)?;
+    vault::write_assist_note_memory(&vault, &path, &body)
+}
+
+#[tauri::command]
+pub fn clear_assist_note_memory(
+    path: String,
+    state: State<'_, AppState>,
+) -> Result<(), VaultError> {
+    let vault = require_vault(&state)?;
+    vault::clear_assist_note_memory(&vault, &path)
+}

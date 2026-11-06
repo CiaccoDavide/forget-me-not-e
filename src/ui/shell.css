@@ -1080,6 +1080,88 @@ html[data-os="macos"] .titlebar-drag {
   padding: 0 0.2rem;
 }
 
+.assist-memory {
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--hover-fill);
+  overflow: hidden;
+}
+
+.assist-memory-toggle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.55rem;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  padding: 0.4rem 0.5rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.assist-memory-toggle:hover {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.assist-memory-meta {
+  margin-left: auto;
+  font-weight: 500;
+  font-size: 0.68rem;
+  font-family: var(--font-mono);
+}
+
+.assist-memory-body {
+  padding: 0 0.5rem 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.assist-memory-hint {
+  margin: 0.4rem 0 0.35rem;
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.assist-memory-input {
+  width: 100%;
+  resize: vertical;
+  min-height: 4.5rem;
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  padding: 0.4rem 0.45rem;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--panel-solid);
+  color: var(--text);
+}
+
+.assist-memory-input:focus {
+  outline: none;
+  border-color: var(--accent-border);
+}
+
+.assist-memory-warn {
+  margin: 0.3rem 0 0;
+  font-size: 0.68rem;
+}
+
+.assist-memory-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.35rem;
+}
+
+.assist-memory-actions .btn {
+  font-size: 0.68rem;
+  padding: 0.2rem 0.45rem;
+}
+
 .assist-messages {
   flex: 1;
   min-height: 0;

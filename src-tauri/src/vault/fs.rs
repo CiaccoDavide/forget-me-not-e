@@ -1,5 +1,6 @@
 use chrono::Local;
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::fs;
 use std::path::{Component, Path, PathBuf};
 use thiserror::Error;
@@ -15,6 +16,8 @@ pub const ASSIST_DIR: &str = "assist";
 pub const ASSIST_CURRENT_FILE: &str = "current.json";
 pub const ASSIST_THREADS_DIR: &str = "threads";
 pub const ASSIST_RECIPES_FILE: &str = "assist-recipes.json";
+pub const ASSIST_MEMORY_DIR: &str = "assist-memory";
+pub const ASSIST_MEMORY_CAP_BYTES: usize = 4096;
 pub const WELCOME_NOTE: &str = "Welcome.md";
 
 /// One-time rename `.takemenote` → `.forgetmenote` when opening an older vault.
@@ -825,6 +828,9 @@ pub fn trash_path(vault: &Path, relative: &str) -> Result<(), VaultError> {
     let meta_path = dir.join(format!("{id}.json"));
     fs::rename(&path, &blob_path)?;
     fs::write(&meta_path, serde_json::to_string_pretty(&meta)?)?;
+    if cleaned.to_lowercase().ends_with(".md") {
+        let _ = clear_assist_note_memory(vault, &cleaned);
+    }
     Ok(())
 }
 
@@ -1572,5 +1578,111 @@ pub fn write_assist_recipes(vault: &Path, file: &AssistRecipesFile) -> Result<()
         .collect();
     let path = assist_recipes_path(vault);
     fs::write(&path, serde_json::to_string_pretty(&saved)?)?;
+    Ok(())
+}
+
+fn assist_memory_dir(vault: &Path) -> PathBuf {
+    vault.join(META_DIR).join(ASSIST_MEMORY_DIR)
+}
+
+/// First 16 hex chars of SHA-256 of the normalized vault-relative path.
+pub fn assist_memory_key_for_path(note_path: &str) -> String {
+    let cleaned = note_path
+        .trim()
+        .trim_start_matches("./")
+        .replace('\\', "/");
+    let digest = Sha256::digest(cleaned.as_bytes());
+    digest
+        .iter()
+        .take(8)
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
+fn assist_memory_path(vault: &Path, note_path: &str) -> PathBuf {
+    let key = assist_memory_key_for_path(note_path);
+    assist_memory_dir(vault).join(format!("{key}.md"))
+}
+
+fn truncate_utf8_bytes(text: &str, max_bytes: usize) -> String {
+    if text.len() <= max_bytes {
+        return text.to_string();
+    }
+    let mut end = max_bytes;
+    while end > 0 && !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    text[..end].to_string()
+}
+
+fn strip_memory_header(raw: &str) -> String {
+    let mut lines = raw.lines();
+    match lines.next() {
+        Some(first) if first.trim_start().starts_with("<!-- note:") => {
+            lines.collect::<Vec<_>>().join("\n").trim().to_string()
+        }
+        _ => raw.trim().to_string(),
+    }
+}
+
+pub fn read_assist_note_memory(
+    vault: &Path,
+    note_path: &str,
+) -> Result<String, VaultError> {
+    migrate_vault_meta(vault)?;
+    let cleaned = note_path
+        .trim()
+        .trim_start_matches("./")
+        .replace('\\', "/");
+    if cleaned.is_empty() {
+        return Ok(String::new());
+    }
+    let path = assist_memory_path(vault, &cleaned);
+    if !path.exists() {
+        return Ok(String::new());
+    }
+    let raw = fs::read_to_string(&path)?;
+    Ok(strip_memory_header(&raw))
+}
+
+pub fn write_assist_note_memory(
+    vault: &Path,
+    note_path: &str,
+    body: &str,
+) -> Result<(), VaultError> {
+    migrate_vault_meta(vault)?;
+    let cleaned = note_path
+        .trim()
+        .trim_start_matches("./")
+        .replace('\\', "/");
+    if cleaned.is_empty() {
+        return Err(VaultError::Message("Empty note path".into()));
+    }
+    let trimmed = truncate_utf8_bytes(body.trim(), ASSIST_MEMORY_CAP_BYTES);
+    let dir = assist_memory_dir(vault);
+    fs::create_dir_all(&dir)?;
+    let path = assist_memory_path(vault, &cleaned);
+    if trimmed.is_empty() {
+        let _ = fs::remove_file(&path);
+        return Ok(());
+    }
+    let contents = format!("<!-- note: {cleaned} -->\n{trimmed}\n");
+    fs::write(&path, contents)?;
+    Ok(())
+}
+
+pub fn clear_assist_note_memory(vault: &Path, note_path: &str) -> Result<(), VaultError> {
+    migrate_vault_meta(vault)?;
+    let cleaned = note_path
+        .trim()
+        .trim_start_matches("./")
+        .replace('\\', "/");
+    if cleaned.is_empty() {
+        return Ok(());
+    }
+    let path = assist_memory_path(vault, &cleaned);
+    if path.exists() {
+        fs::remove_file(&path)?;
+    }
     Ok(())
 }
