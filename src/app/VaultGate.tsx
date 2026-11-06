@@ -1,6 +1,7 @@
 import { open } from "@tauri-apps/plugin-dialog";
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { BrandMark } from "../ui/BrandMark";
 import { IconBtn } from "../ui/IconBtn";
 import {
@@ -21,6 +22,7 @@ function shortLabel(path: string): string {
 }
 
 export function VaultGate({ onOpened }: Props) {
+  const { t } = useTranslation();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [recent, setRecent] = useState<string[]>([]);
@@ -59,10 +61,10 @@ export function VaultGate({ onOpened }: Props) {
       const selected = await open({
         directory: true,
         multiple: false,
-        title: "Open vault folder",
+        title: t("vault.openFolder"),
       });
       if (!selected || Array.isArray(selected)) {
-        throw new Error("No folder selected");
+        throw new Error(t("vault.noFolderSelected"));
       }
       return openVault(selected);
     });
@@ -72,10 +74,10 @@ export function VaultGate({ onOpened }: Props) {
       const selected = await open({
         directory: true,
         multiple: false,
-        title: "Choose folder for new vault",
+        title: t("vault.chooseNew"),
       });
       if (!selected || Array.isArray(selected)) {
-        throw new Error("No folder selected");
+        throw new Error(t("vault.noFolderSelected"));
       }
       return createVault(selected);
     });
@@ -83,7 +85,7 @@ export function VaultGate({ onOpened }: Props) {
   const handleResume = () =>
     run(async () => {
       const last = await getLastVault();
-      if (!last) throw new Error("No previous vault found");
+      if (!last) throw new Error(t("vault.noPrevious"));
       return openVault(last);
     });
 
@@ -93,15 +95,13 @@ export function VaultGate({ onOpened }: Props) {
         <div>
           <BrandMark size="lg" />
           <p className="vault-gate-lead">
-            Notes are Markdown files on disk. Images live in{" "}
-            <span className="mono">media/</span>. Open a folder or create a new
-            vault to begin.
+            {t("vault.gateLead", { media: "media/" })}
           </p>
         </div>
 
         {recent.length > 0 && (
           <div className="recent-vault-list gate-recent">
-            <div className="insight-chart-title">Recent vaults</div>
+            <div className="insight-chart-title">{t("vault.recentVaults")}</div>
             {recent.map((path) => (
               <div key={path} className="recent-vault-row">
                 <button
@@ -116,7 +116,7 @@ export function VaultGate({ onOpened }: Props) {
                 </button>
                 <IconBtn
                   icon={X}
-                  title="Remove from recent"
+                  title={t("vault.removeRecent")}
                   disabled={busy}
                   onClick={() => {
                     void removeRecentVault(path)
@@ -142,7 +142,7 @@ export function VaultGate({ onOpened }: Props) {
             disabled={busy}
             onClick={handleOpen}
           >
-            Open vault
+            {t("vault.openVault")}
           </button>
           <button
             type="button"
@@ -150,7 +150,7 @@ export function VaultGate({ onOpened }: Props) {
             disabled={busy}
             onClick={handleCreate}
           >
-            Create vault
+            {t("vault.createVault")}
           </button>
           {hasLast && recent.length === 0 && (
             <button
@@ -159,7 +159,7 @@ export function VaultGate({ onOpened }: Props) {
               disabled={busy}
               onClick={handleResume}
             >
-              Resume last vault
+              {t("vault.resumeLastVault")}
             </button>
           )}
         </div>

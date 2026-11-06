@@ -152,8 +152,7 @@ fn find_sidecar(app: &tauri::AppHandle) -> Option<PathBuf> {
 
 fn resolve_sidecar(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     find_sidecar(app).ok_or_else(|| {
-        "whisper-cli sidecar missing — run scripts/fetch-whisper-sidecar.sh or use System dictation"
-            .into()
+        crate::i18n::t("dictation.sidecarMissing")
     })
 }
 
@@ -186,7 +185,10 @@ pub fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, Stri
 
     let _ = app.emit(
         "whisper-model-progress",
-        format!("Downloading {model_name} (~142 MB)…"),
+        crate::i18n::t_vars(
+            "dictation.downloadingModel",
+            &[("name", model_name)],
+        ),
     );
 
     let client = reqwest::blocking::Client::builder()
@@ -232,9 +234,10 @@ pub fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, Stri
         if downloaded.saturating_sub(last_emit) >= 8 * 1024 * 1024 {
             last_emit = downloaded;
             let mb = downloaded as f64 / (1024.0 * 1024.0);
+            let mb_s = format!("{mb:.0}");
             let _ = app.emit(
                 "whisper-model-progress",
-                format!("Downloading model… {mb:.0} MB"),
+                crate::i18n::t_vars("dictation.downloadingProgress", &[("mb", &mb_s)]),
             );
         }
     }
@@ -256,7 +259,7 @@ pub fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, Stri
     }
     fs::rename(&partial, &path).map_err(|e| format!("Could not finalize model: {e}"))?;
 
-    let _ = app.emit("whisper-model-progress", "Model ready.");
+    let _ = app.emit("whisper-model-progress", crate::i18n::t("dictation.modelReady"));
     whisper_status(app)
 }
 
@@ -333,7 +336,7 @@ fn prepare_model(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     let language = stt_language();
     let model = model_path_for(&language)?;
     if !model_ready(&model) {
-        return Err("Whisper model not installed — call ensure_whisper_model first".into());
+        return Err(crate::i18n::t("dictation.modelNotInstalled"));
     }
     Ok(model)
 }
@@ -363,7 +366,7 @@ pub fn transcribe_dictation(
         .map_err(|e| format!("Invalid WAV payload: {e}"))?;
 
     if bytes.len() < 44 {
-        return Err("Audio too short".into());
+        return Err(crate::i18n::t("dictation.audioTooShort"));
     }
 
     let wav_path = unique_tmp_wav()?;
@@ -375,7 +378,7 @@ pub fn transcribe_dictation(
     let raw = result?;
     let text = clean_transcript(&raw);
     if text.is_empty() {
-        return Err("No speech detected".into());
+        return Err(crate::i18n::t("dictation.noSpeech"));
     }
     Ok(text)
 }
@@ -413,7 +416,7 @@ pub fn transcribe_media_path(
     let raw = run_whisper(&app, &model, &full)?;
     let text = clean_transcript(&raw);
     if text.is_empty() {
-        return Err("No speech detected".into());
+        return Err(crate::i18n::t("dictation.noSpeech"));
     }
     Ok(text)
 }

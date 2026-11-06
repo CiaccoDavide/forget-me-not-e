@@ -1,5 +1,7 @@
 use crate::github::{self, AppConfigView};
 use crate::reminders;
+use crate::tray;
+use tauri::{AppHandle, Emitter};
 
 #[tauri::command]
 pub fn get_app_config() -> Result<AppConfigView, String> {
@@ -40,6 +42,15 @@ pub fn set_theme(theme: String) -> Result<(), String> {
 #[tauri::command]
 pub fn set_stt_language(language: String) -> Result<(), String> {
     github::set_stt_language(language)
+}
+
+#[tauri::command]
+pub fn set_ui_locale(app: AppHandle, locale: String) -> Result<(), String> {
+    github::set_ui_locale(locale)?;
+    let normalized = github::get_ui_locale();
+    tray::rebuild_tray(&app)?;
+    let _ = app.emit("ui-locale-changed", &normalized);
+    Ok(())
 }
 
 #[tauri::command]

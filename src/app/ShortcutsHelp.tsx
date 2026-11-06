@@ -1,12 +1,14 @@
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useFocusTrap } from "../ui/useFocusTrap";
-import { APP_SHORTCUTS } from "./shortcuts";
+import { getAppShortcuts } from "./shortcuts";
 
 type Props = {
   onClose: () => void;
 };
 
 export function ShortcutsHelp({ onClose }: Props) {
+  const { t } = useTranslation();
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const panelRef = useRef<HTMLDivElement>(null);
@@ -24,6 +26,8 @@ export function ShortcutsHelp({ onClose }: Props) {
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, []);
+
+  const rows = getAppShortcuts(t);
 
   return (
     <div
@@ -43,7 +47,7 @@ export function ShortcutsHelp({ onClose }: Props) {
       >
         <div className="shortcuts-header">
           <div className="insight-chart-title" id="shortcuts-help-title">
-            Keyboard shortcuts
+            {t("shortcuts.helpTitle")}
           </div>
           <button
             ref={closeBtnRef}
@@ -51,15 +55,13 @@ export function ShortcutsHelp({ onClose }: Props) {
             className="btn btn-ghost"
             onClick={onClose}
           >
-            Close
+            {t("common.close")}
           </button>
         </div>
-        <p className="muted shortcuts-hint">
-          On Windows and Linux, use Ctrl instead of ⌘.
-        </p>
+        <p className="muted shortcuts-hint">{t("shortcuts.ctrlHint")}</p>
         <ul className="shortcuts-list">
-          {APP_SHORTCUTS.map((row) => (
-            <li key={row.keys}>
+          {rows.map((row, i) => (
+            <li key={`${row.keys}-${i}`}>
               <kbd className="shortcut-keys mono">{row.keys}</kbd>
               <span>{row.action}</span>
             </li>

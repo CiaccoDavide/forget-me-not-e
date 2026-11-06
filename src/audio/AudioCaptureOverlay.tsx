@@ -1,5 +1,6 @@
 import { createPortal } from "react-dom";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { AudioMeters } from "./AudioMeters";
 import { formatAudioEmbed, useAudioNote } from "./useAudioNote";
 
@@ -26,24 +27,25 @@ export function AudioCaptureOverlay({
   onError,
   onSavedMedia,
 }: Props) {
+  const { t } = useTranslation();
   const note = useAudioNote();
 
   const phaseLabel = useMemo(() => {
     switch (note.phase) {
       case "recording":
-        return "Recording";
+        return t("common.recording");
       case "saving":
-        return "Saving";
+        return t("common.savingShort");
       case "transcribing":
-        return "Transcribing";
+        return t("common.transcribing");
       case "ready":
-        return "Ready";
+        return t("common.ready");
       case "error":
-        return "Error";
+        return t("common.error");
       default:
-        return "Idle";
+        return t("common.idle");
     }
-  }, [note.phase]);
+  }, [note.phase, t]);
 
   if (!open) return null;
 
@@ -80,13 +82,13 @@ export function AudioCaptureOverlay({
       className="audio-capture-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label="Audio note"
+      aria-label={t("media.audioNote")}
     >
       <div className="audio-capture-backdrop" onClick={handleClose} />
       <div className="audio-capture-panel">
         <header className="audio-capture-header">
           <div className="audio-capture-brand">
-            <span className="audio-capture-title">Audio note</span>
+            <span className="audio-capture-title">{t("media.audioNote")}</span>
             <span
               className={`audio-capture-phase${note.isRecording ? " live" : ""}`}
             >
@@ -109,16 +111,16 @@ export function AudioCaptureOverlay({
 
         <div className="audio-capture-transcript">
           <div className="audio-transcript-label">
-            Transcript
-            {note.isRecording && note.liveEnabled ? " · live" : ""}
+            {note.isRecording && note.liveEnabled
+              ? t("audio.transcriptLive")
+              : t("audio.transcript")}
           </div>
           <div className="audio-transcript-body">
             {note.phase === "error"
               ? note.error
               : note.liveTranscript
                 ? `${note.liveTranscript}${note.livePending ? " …" : ""}`
-                : note.statusMessage ||
-                  "Press Record to capture. Live transcription runs on-device."}
+                : note.statusMessage || t("dictation.pressRecord")}
             {!note.liveTranscript && note.livePending && (
               <span className="audio-transcript-pending"> …</span>
             )}
@@ -133,7 +135,7 @@ export function AudioCaptureOverlay({
               disabled={note.isBusy && note.phase !== "recording"}
               onChange={(e) => note.setLiveEnabled(e.target.checked)}
             />
-            <span>Live transcript</span>
+            <span>{t("audio.liveTranscript")}</span>
           </label>
 
           <div className="audio-capture-actions">
@@ -144,14 +146,14 @@ export function AudioCaptureOverlay({
                   className="btn btn-ghost"
                   onClick={() => handleInsert(false)}
                 >
-                  Insert audio only
+                  {t("audio.insertAudioOnly")}
                 </button>
                 <button
                   type="button"
                   className="btn btn-primary"
                   onClick={() => handleInsert(true)}
                 >
-                  Insert + transcript
+                  {t("audio.insertWithTranscript")}
                 </button>
               </>
             ) : note.isRecording ? (
@@ -160,11 +162,11 @@ export function AudioCaptureOverlay({
                 className="btn btn-primary audio-stop-btn"
                 onClick={() => void handleStop()}
               >
-                Stop
+                {t("common.stop")}
               </button>
             ) : note.phase === "saving" || note.phase === "transcribing" ? (
               <button type="button" className="btn btn-ghost" disabled>
-                {note.statusMessage || "Working…"}
+                {note.statusMessage || t("common.working")}
               </button>
             ) : (
               <button
@@ -172,7 +174,7 @@ export function AudioCaptureOverlay({
                 className="btn btn-primary"
                 onClick={handleStart}
               >
-                Record
+                {t("audio.record")}
               </button>
             )}
             <button
@@ -183,7 +185,7 @@ export function AudioCaptureOverlay({
                 note.phase === "saving" || note.phase === "transcribing"
               }
             >
-              Cancel
+              {t("common.cancel")}
             </button>
           </div>
         </footer>

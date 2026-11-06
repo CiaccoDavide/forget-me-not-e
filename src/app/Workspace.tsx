@@ -17,6 +17,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { NoteEditor } from "../editor/NoteEditor";
 import { dailyNotePath } from "../calendar/dailyNote";
 import { dayKey } from "../calendar/dates";
@@ -142,6 +143,7 @@ export function Workspace({
   onCloseVault,
   onSwitchVault,
 }: Props) {
+  const { t } = useTranslation();
   const { prompt, confirm, dialog } = useDialog();
   const [notes, setNotes] = useState<NoteEntry[]>([]);
   const [folders, setFolders] = useState<string[]>([]);
@@ -458,11 +460,11 @@ export function Workspace({
             diskConflictOpenRef.current = true;
             try {
               const reload = await confirmRef.current(
-                "This note was changed outside the app. Reload from disk and discard your unsaved edits, or keep editing.",
+                t("vault.noteChangedMessage"),
                 {
-                  title: "Note changed on disk",
-                  confirmLabel: "Reload",
-                  cancelLabel: "Keep editing",
+                  title: t("vault.noteChanged"),
+                  confirmLabel: t("common.reload"),
+                  cancelLabel: t("vault.keepEditing"),
                 },
               );
               if (activePathRef.current !== notePath) return;
@@ -620,9 +622,9 @@ export function Workspace({
     const guidance = syncConflictGuidance(raw);
     void (async () => {
       const openFolder = await confirm(guidance, {
-        title: "Sync conflict",
+        title: t("sync.conflict"),
         confirmLabel: revealLabel(),
-        cancelLabel: "Dismiss",
+        cancelLabel: t("common.dismiss"),
       });
       if (!openFolder) return;
       try {
@@ -683,7 +685,7 @@ export function Workspace({
   const activeNote = notes.find((n) => n.path === activePath) ?? null;
 
   const handleNewNote = async () => {
-    const name = await prompt("New note name", "Untitled");
+    const name = await prompt(t("vault.newNoteName"), t("common.untitled"));
     if (!name) return;
     try {
       await persist();
@@ -754,9 +756,9 @@ export function Workspace({
 
   const createWikiNote = async (target: string) => {
     const path = wikiTargetToPath(target);
-    const ok = await confirm(`Create note “${path}” and open it?`, {
-      title: "Missing wiki link",
-      confirmLabel: "Create & open",
+    const ok = await confirm(t("vault.createWikiPrompt", { path }), {
+      title: t("vault.missingWiki"),
+      confirmLabel: t("vault.createAndOpen"),
     });
     if (!ok) return;
     try {
@@ -794,8 +796,8 @@ export function Workspace({
         result = await quickCapture();
       } catch (err) {
         const msg = errMessage(err);
-        if (!msg.includes("Clipboard is empty")) throw err;
-        const snippet = await prompt("Quick capture", "");
+        if (!msg.includes(t("vault.clipboardEmpty"))) throw err;
+        const snippet = await prompt(t("vault.quickCapture"), "");
         if (!snippet?.trim()) return;
         result = await quickCapture(snippet.trim());
       }
@@ -807,7 +809,7 @@ export function Workspace({
       if (fromTray) {
         try {
           sendNotification({
-            title: "Quick capture",
+            title: t("vault.quickCapture"),
             body: result.path,
           });
         } catch {
@@ -819,7 +821,7 @@ export function Workspace({
       setError(msg);
       if (fromTray) {
         try {
-          sendNotification({ title: "Quick capture failed", body: msg });
+          sendNotification({ title: t("vault.quickCaptureFailed"), body: msg });
         } catch {
           /* ignore */
         }
@@ -930,7 +932,10 @@ export function Workspace({
   }, []);
 
   const handleNewFolder = async () => {
-    const name = await prompt("New folder name", "folder");
+    const name = await prompt(
+      t("vault.newFolderName"),
+      t("vault.defaultFolderName"),
+    );
     if (!name) return;
     try {
       const path = joinFolder(selectedFolderPath, name);
@@ -968,7 +973,7 @@ export function Workspace({
 
   const handleRename = async () => {
     if (!activePath) return;
-    const nextName = await prompt("Rename note to", activePath);
+    const nextName = await prompt(t("vault.renameNote"), activePath);
     if (!nextName || nextName === activePath) return;
     try {
       await persist();
@@ -990,7 +995,7 @@ export function Workspace({
         ? activePath.slice(slash + 1).replace(/\.md$/i, "")
         : activePath.replace(/\.md$/i, "");
     const defaultName = joinFolder(folder, `${stem} copy`);
-    const nextName = await prompt("Duplicate note as", defaultName);
+    const nextName = await prompt(t("vault.duplicateNote"), defaultName);
     if (!nextName || !nextName.trim()) return;
     try {
       await persist();
@@ -1008,10 +1013,10 @@ export function Workspace({
 
   const handleDelete = async () => {
     if (!activePath) return;
-    const ok = await confirm(`Move ${activePath} to trash?`, {
-      title: "Move to trash",
+    const ok = await confirm(t("vault.moveToTrashPrompt", { path: activePath }), {
+      title: t("vault.moveToTrash"),
       danger: true,
-      confirmLabel: "Move to trash",
+      confirmLabel: t("vault.moveToTrash"),
     });
     if (!ok) return;
     try {
@@ -1050,27 +1055,43 @@ export function Workspace({
     if (!autoSyncOnSave) return null;
     switch (autoSyncStatus.kind) {
       case "scheduled":
-        return { label: "Soon", pip: "sync-busy" as const, title: "Sync soon…" };
+        return {
+          label: t("common.soon"),
+          pip: "sync-busy" as const,
+          title: t("sync.syncSoon"),
+        };
       case "syncing":
-        return { label: "Sync", pip: "sync-busy" as const, title: "Syncing…" };
+        return {
+          label: t("common.syncShort"),
+          pip: "sync-busy" as const,
+          title: t("sync.syncing"),
+        };
       case "ok":
-        return { label: "Ok", pip: "sync-ok" as const, title: "Synced" };
+        return {
+          label: t("common.syncOkShort"),
+          pip: "sync-ok" as const,
+          title: t("sync.synced"),
+        };
       case "error":
         return {
-          label: "Err",
+          label: t("common.syncErrShort"),
           pip: "sync-error" as const,
           title: autoSyncStatus.message,
         };
       case "idle":
       case "skipped":
-        return { label: "Idle", pip: "" as const, title: "Auto-sync on" };
+        return {
+          label: t("common.idle"),
+          pip: "" as const,
+          title: t("common.autoSyncOn"),
+        };
       default:
         return null;
     }
-  }, [autoSyncOnSave, autoSyncStatus]);
+  }, [autoSyncOnSave, autoSyncStatus, t]);
 
   const handleRenameTag = async (from: string) => {
-    const to = await prompt(`Rename tag “${from}” to`, from);
+    const to = await prompt(t("vault.renameTagPrompt", { from }), from);
     if (!to || to.trim() === from) return;
     try {
       await persist();
@@ -1139,7 +1160,7 @@ export function Workspace({
             <input
               ref={filterInputRef}
               className="field"
-              placeholder="Filter notes"
+              placeholder={t("vault.filterNotes")}
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
             />
@@ -1147,8 +1168,8 @@ export function Workspace({
               icon={FilePlus}
               title={
                 selectedFolderPath
-                  ? `New note in ${selectedFolderPath}`
-                  : "New note"
+                  ? t("vault.newNoteIn", { folder: selectedFolderPath })
+                  : t("vault.newNote")
               }
               onClick={() => void handleNewNote()}
             />
@@ -1156,38 +1177,44 @@ export function Workspace({
               icon={FolderPlus}
               title={
                 selectedFolderPath
-                  ? `New folder in ${selectedFolderPath}`
-                  : "New folder"
+                  ? t("vault.newFolderIn", { folder: selectedFolderPath })
+                  : t("vault.newFolder")
               }
               onClick={() => void handleNewFolder()}
             />
             <ToolbarMenu
-              label="Sort"
+              label={t("search.sort")}
               icon={ArrowUpDown}
-              title={`Sort: ${noteSort === "name" ? "Name" : "Modified"}`}
+              title={`${t("search.sort")}: ${noteSort === "name" ? t("search.sortName") : t("search.sortModified")}`}
               active={false}
               align="right"
               items={[
                 {
                   id: "name",
-                  label: noteSort === "name" ? "✓ Name" : "Name",
+                  label:
+                    noteSort === "name"
+                      ? `✓ ${t("search.sortName")}`
+                      : t("search.sortName"),
                   onSelect: () => handleNoteSortChange("name"),
                 },
                 {
                   id: "modified",
-                  label: noteSort === "modified" ? "✓ Modified" : "Modified",
+                  label:
+                    noteSort === "modified"
+                      ? `✓ ${t("search.sortModified")}`
+                      : t("search.sortModified"),
                   onSelect: () => handleNoteSortChange("modified"),
                 },
               ]}
             />
             {(index.tags.length > 0 || index.categories.length > 0) && (
               <ToolbarMenu
-                label="Filters"
+                label={t("search.filters")}
                 icon={ListFilter}
                 title={
                   tagFilter || categoryFilter
-                    ? "Filters (active)"
-                    : "Filters"
+                    ? t("search.filtersActive")
+                    : t("search.filters")
                 }
                 active={Boolean(tagFilter || categoryFilter)}
                 align="right"
@@ -1246,7 +1273,7 @@ export function Workspace({
                             setCategoryFilter(null);
                           }}
                         >
-                          Clear filters
+                          {t("common.clearFilters")}
                         </button>
                       </div>
                     )}
@@ -1256,12 +1283,12 @@ export function Workspace({
             )}
           </div>
           <div className="mode-nav-row">
-            <div className="mode-segmented" role="group" aria-label="Primary views">
+            <div className="mode-segmented" role="group" aria-label={t("insight.primaryViews")}>
               <button
                 type="button"
                 className={mainMode === "note" ? "active" : ""}
-                title="Notes"
-                aria-label="Notes"
+                title={t("common.notes")}
+                aria-label={t("common.notes")}
                 aria-pressed={mainMode === "note"}
                 onClick={() => setMainMode("note")}
               >
@@ -1270,8 +1297,8 @@ export function Workspace({
               <button
                 type="button"
                 className={mainMode === "calendar" ? "active" : ""}
-                title="Calendar"
-                aria-label="Calendar"
+                title={t("common.calendar")}
+                aria-label={t("common.calendar")}
                 aria-pressed={mainMode === "calendar"}
                 onClick={() => setMainMode("calendar")}
               >
@@ -1280,8 +1307,8 @@ export function Workspace({
               <button
                 type="button"
                 className={mainMode === "focus" ? "active" : ""}
-                title="Focus"
-                aria-label="Focus"
+                title={t("common.focus")}
+                aria-label={t("common.focus")}
                 aria-pressed={mainMode === "focus"}
                 onClick={() => {
                   setFocusLaunch(null);
@@ -1293,8 +1320,8 @@ export function Workspace({
               <button
                 type="button"
                 className={mainMode === "library" ? "active" : ""}
-                title="Library"
-                aria-label="Library"
+                title={t("common.library")}
+                aria-label={t("common.library")}
                 aria-pressed={mainMode === "library"}
                 onClick={() => setMainMode("library")}
               >
@@ -1302,9 +1329,9 @@ export function Workspace({
               </button>
             </div>
             <ToolbarMenu
-              label="More"
+              label={t("common.more")}
               icon={MoreHorizontal}
-              title="More views"
+              title={t("insight.moreViews")}
               active={
                 mainMode === "insight" ||
                 mainMode === "sync" ||
@@ -1313,17 +1340,17 @@ export function Workspace({
               items={[
                 {
                   id: "insight",
-                  label: "Insight",
+                  label: t("insight.title"),
                   onSelect: () => setMainMode("insight"),
                 },
                 {
                   id: "sync",
-                  label: "Sync",
+                  label: t("common.sync"),
                   onSelect: () => setMainMode("sync"),
                 },
                 {
                   id: "settings",
-                  label: "Settings",
+                  label: t("common.settings"),
                   onSelect: () => setMainMode("settings"),
                 },
               ]}
@@ -1335,7 +1362,7 @@ export function Workspace({
                 <button
                   type="button"
                   className="pill active"
-                  title="Clear category filter"
+                  title={t("search.clearCategory")}
                   onClick={() => setCategoryFilter(null)}
                 >
                   {categoryFilter}
@@ -1346,7 +1373,7 @@ export function Workspace({
                 <button
                   type="button"
                   className="pill active"
-                  title="Clear tag filter"
+                  title={t("search.clearTag")}
                   onClick={() => setTagFilter(null)}
                 >
                   #{tagFilter}
@@ -1360,7 +1387,8 @@ export function Workspace({
         <div className="note-list">
           {selectedFolderPath && (
             <div className="tree-context muted">
-              In <span className="mono">{selectedFolderPath}</span>
+              {t("vault.inFolderLabel")}{" "}
+              <span className="mono">{selectedFolderPath}</span>
             </div>
           )}
           <NoteTree
@@ -1389,7 +1417,7 @@ export function Workspace({
           />
           {tree.length === 0 && (
             <div className="sidebar-empty">
-              <span>No notes match.</span>
+              <span>{t("common.noNotesMatch")}</span>
               {(tagFilter || categoryFilter || filter.trim()) && (
                 <button
                   type="button"
@@ -1447,19 +1475,19 @@ export function Workspace({
             />
             <IconBtn
               icon={Trash2}
-              title="Trash"
+              title={t("common.trash")}
               active={mainMode === "trash"}
               aria-pressed={mainMode === "trash"}
               onClick={() => setMainMode("trash")}
             />
             <IconBtn
               icon={ArrowLeftRight}
-              title="Switch vault"
+              title={t("vault.switchVault")}
               onClick={() => setSwitcherOpen(true)}
             />
             <IconBtn
               icon={LogOut}
-              title="Close vault"
+              title={t("vault.closeVault")}
               onClick={handleClose}
             />
           </div>
@@ -1490,7 +1518,7 @@ export function Workspace({
           onClose={() => setMainMode("note")}
           onInsertIntoNote={(next) => {
             if (!activePath) {
-              setError("Open a note before inserting media.");
+              setError(t("media.openNoteFirst"));
               return;
             }
             onContentChange(next);
@@ -1639,16 +1667,14 @@ export function Workspace({
           <div className="editor-empty">
             <div className="editor-empty-inner">
               <BrandMark />
-              <div className="muted">Create a note to start writing.</div>
-              <div className="editor-empty-hint">
-                ⌘N new note · ⌘P quick open
-              </div>
+              <div className="muted">{t("vault.createNoteToStart")}</div>
+              <div className="editor-empty-hint">{t("vault.emptyEditorHint")}</div>
               <button
                 type="button"
                 className="btn btn-primary"
                 onClick={handleNewNote}
               >
-                New note
+                {t("vault.newNote")}
               </button>
             </div>
           </div>
@@ -1738,7 +1764,7 @@ export function Workspace({
             style={{ marginLeft: "0.5rem" }}
             onClick={() => setError(null)}
           >
-            Dismiss
+            {t("common.dismiss")}
           </button>
         </div>
       )}

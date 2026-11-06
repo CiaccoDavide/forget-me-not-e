@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useFocusTrap } from "../ui/useFocusTrap";
 import type { NoteEntry } from "../vault/types";
 import { fuzzyQuickOpen } from "./corpus";
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export function QuickOpen({ notes, onSelect, onClose }: Props) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -66,7 +68,7 @@ export function QuickOpen({ notes, onSelect, onClose }: Props) {
         className="palette-panel"
         role="dialog"
         aria-modal="true"
-        aria-label="Quick open"
+        aria-label={t("search.quickOpen")}
         tabIndex={-1}
       >
         <input
@@ -74,10 +76,10 @@ export function QuickOpen({ notes, onSelect, onClose }: Props) {
           className="field palette-input"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Jump to note…"
+          placeholder={t("tasks.jumpToNoteEllipsis")}
           spellCheck={false}
           aria-autocomplete="list"
-          aria-label="Jump to note"
+          aria-label={t("tasks.jumpToNote")}
         />
         <div className="palette-list">
           {hits.map((hit, i) => (
@@ -93,7 +95,7 @@ export function QuickOpen({ notes, onSelect, onClose }: Props) {
             </button>
           ))}
           {hits.length === 0 && (
-            <div className="palette-empty muted">No matching notes</div>
+            <div className="palette-empty muted">{t("search.noMatchingNotes")}</div>
           )}
         </div>
       </div>

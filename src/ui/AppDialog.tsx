@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useFocusTrap } from "./useFocusTrap";
 
 export type AppDialogState =
@@ -25,6 +26,7 @@ type Props = {
 };
 
 export function AppDialog({ state }: Props) {
+  const { t } = useTranslation();
   const [value, setValue] = useState("");
   const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -119,17 +121,17 @@ export function AppDialog({ state }: Props) {
             />
             <div className="app-dialog-actions">
               <button type="button" className="btn btn-ghost" onClick={cancel}>
-                Cancel
+                {t("common.cancel")}
               </button>
               <button type="submit" className="btn btn-primary">
-                {state.confirmLabel ?? "OK"}
+                {state.confirmLabel ?? t("common.ok")}
               </button>
             </div>
           </form>
         ) : (
           <div className="app-dialog-actions">
             <button type="button" className="btn btn-ghost" onClick={cancel}>
-              {state.cancelLabel ?? "Cancel"}
+              {state.cancelLabel ?? t("common.cancel")}
             </button>
             <button
               type="button"
@@ -137,7 +139,8 @@ export function AppDialog({ state }: Props) {
               className={`btn ${state.danger ? "btn-danger" : "btn-primary"}`}
               onClick={submit}
             >
-              {state.confirmLabel ?? (state.danger ? "Delete" : "Confirm")}
+              {state.confirmLabel ??
+                (state.danger ? t("common.delete") : t("common.confirm"))}
             </button>
           </div>
         )}

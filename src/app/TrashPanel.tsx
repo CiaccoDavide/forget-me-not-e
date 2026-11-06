@@ -1,5 +1,6 @@
 import { ArrowLeft, RotateCcw, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { IconBtn } from "../ui/IconBtn";
 import { useDialog } from "../ui/useDialog";
 import {
@@ -16,6 +17,7 @@ type Props = {
 };
 
 export function TrashPanel({ onClose, onRestored }: Props) {
+  const { t } = useTranslation();
   const { confirm, dialog } = useDialog();
   const [items, setItems] = useState<TrashItem[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -48,11 +50,11 @@ export function TrashPanel({ onClose, onRestored }: Props) {
 
   const handlePurge = async (item: TrashItem) => {
     const ok = await confirm(
-      `Permanently delete “${item.name}”? This cannot be undone.`,
+      t("trash.permanentlyDeleteConfirm", { name: item.name }),
       {
-        title: "Delete forever",
+        title: t("vault.deleteForever"),
         danger: true,
-        confirmLabel: "Delete forever",
+        confirmLabel: t("vault.deleteForever"),
       },
     );
     if (!ok) return;
@@ -71,11 +73,11 @@ export function TrashPanel({ onClose, onRestored }: Props) {
   const handleEmpty = async () => {
     if (items.length === 0) return;
     const ok = await confirm(
-      `Permanently delete all ${items.length} note(s) in trash?`,
+      t("trash.permanentlyDeleteAllConfirm", { count: items.length }),
       {
-        title: "Empty trash",
+        title: t("vault.emptyTrash"),
         danger: true,
-        confirmLabel: "Empty trash",
+        confirmLabel: t("vault.emptyTrash"),
       },
     );
     if (!ok) return;
@@ -96,22 +98,22 @@ export function TrashPanel({ onClose, onRestored }: Props) {
       {dialog}
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
-          <div className="editor-title">Trash</div>
+          <div className="editor-title">{t("common.trash")}</div>
           <span className="muted" style={{ fontSize: "0.8rem" }}>
-            {items.length} item{items.length === 1 ? "" : "s"}
+            {t("trash.itemCount", { count: items.length })}
           </span>
         </div>
         <div className="editor-toolbar-right">
           <IconBtn
             icon={Trash2}
-            title="Empty trash"
+            title={t("vault.emptyTrash")}
             danger
             disabled={busy || items.length === 0}
             onClick={() => void handleEmpty()}
           />
           <IconBtn
             icon={ArrowLeft}
-            title="Back to notes"
+            title={t("common.backToNotes")}
             onClick={onClose}
           />
         </div>
@@ -122,10 +124,8 @@ export function TrashPanel({ onClose, onRestored }: Props) {
       {items.length === 0 ? (
         <div className="editor-empty">
           <div className="editor-empty-inner">
-            <div className="muted">Trash is empty.</div>
-            <div className="editor-empty-hint">
-              Deleted notes land here until you restore or purge them.
-            </div>
+            <div className="muted">{t("trash.trashEmpty")}</div>
+            <div className="editor-empty-hint">{t("trash.trashEmptyHint")}</div>
           </div>
         </div>
       ) : (
@@ -139,13 +139,13 @@ export function TrashPanel({ onClose, onRestored }: Props) {
               <div className="trash-row-actions">
                 <IconBtn
                   icon={RotateCcw}
-                  title="Restore"
+                  title={t("common.restore")}
                   disabled={busy}
                   onClick={() => void handleRestore(item)}
                 />
                 <IconBtn
                   icon={Trash2}
-                  title="Delete forever"
+                  title={t("vault.deleteForever")}
                   danger
                   disabled={busy}
                   onClick={() => void handlePurge(item)}

@@ -1,6 +1,13 @@
 import { invoke } from "@tauri-apps/api/core";
+import {
+  normalizeUiLocale,
+  type UiLocale,
+} from "../i18n/locales";
 import type { AppTheme } from "../vault/types";
 import { normalizeTheme } from "../vault/types";
+
+export type { UiLocale };
+export { normalizeUiLocale };
 
 export type SttLanguage = "en" | "it" | "auto";
 
@@ -27,6 +34,7 @@ export type AppConfig = {
   focusCountdownMinutes: number;
   focusSessionLog: boolean;
   sttLanguage: SttLanguage;
+  uiLocale: UiLocale;
 };
 
 export async function getAppConfig(): Promise<AppConfig> {
@@ -38,6 +46,7 @@ export async function getAppConfig(): Promise<AppConfig> {
       focusCountdownMinutes?: number;
       focusSessionLog?: boolean;
       sttLanguage?: string;
+      uiLocale?: string;
     }
   >("get_app_config");
   return {
@@ -48,6 +57,7 @@ export async function getAppConfig(): Promise<AppConfig> {
     focusCountdownMinutes: raw.focusCountdownMinutes ?? 10,
     focusSessionLog: raw.focusSessionLog !== false,
     sttLanguage: normalizeSttLanguage(raw.sttLanguage),
+    uiLocale: normalizeUiLocale(raw.uiLocale),
   };
 }
 
@@ -118,6 +128,10 @@ export async function setTheme(theme: AppTheme): Promise<void> {
 
 export async function setSttLanguage(language: SttLanguage): Promise<void> {
   await invoke("set_stt_language", { language });
+}
+
+export async function setUiLocale(locale: UiLocale): Promise<void> {
+  await invoke("set_ui_locale", { locale });
 }
 
 export function applyTheme(theme: AppTheme) {

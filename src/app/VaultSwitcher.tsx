@@ -1,5 +1,6 @@
 import { open } from "@tauri-apps/plugin-dialog";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useFocusTrap } from "../ui/useFocusTrap";
 import { getRecentVaults, removeRecentVault } from "../vault/api";
 
@@ -15,6 +16,7 @@ function shortLabel(path: string): string {
 }
 
 export function VaultSwitcher({ currentPath, onSwitch, onClose }: Props) {
+  const { t } = useTranslation();
   const [recent, setRecent] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -52,7 +54,7 @@ export function VaultSwitcher({ currentPath, onSwitch, onClose }: Props) {
       const selected = await open({
         directory: true,
         multiple: false,
-        title: "Open vault folder",
+        title: t("vault.openFolder"),
       });
       if (!selected || Array.isArray(selected)) return;
       onSwitch(selected);
@@ -81,7 +83,7 @@ export function VaultSwitcher({ currentPath, onSwitch, onClose }: Props) {
       >
         <div className="shortcuts-header">
           <div className="insight-chart-title" id="vault-switcher-title">
-            Switch vault
+            {t("vault.switchVault")}
           </div>
           <button
             ref={closeBtnRef}
@@ -89,12 +91,10 @@ export function VaultSwitcher({ currentPath, onSwitch, onClose }: Props) {
             className="btn btn-ghost"
             onClick={onClose}
           >
-            Close
+            {t("common.close")}
           </button>
         </div>
-        <p className="muted shortcuts-hint">
-          Open a recent vault without returning to the welcome screen.
-        </p>
+        <p className="muted shortcuts-hint">{t("vault.switchVaultHint")}</p>
         <div className="recent-vault-list">
           {recent.map((path) => {
             const active = path === currentPath;
@@ -117,7 +117,7 @@ export function VaultSwitcher({ currentPath, onSwitch, onClose }: Props) {
                   <button
                     type="button"
                     className="btn btn-ghost"
-                    title="Remove from recent"
+                    title={t("vault.removeRecent")}
                     disabled={busy}
                     onClick={() => {
                       void removeRecentVault(path)
@@ -135,7 +135,7 @@ export function VaultSwitcher({ currentPath, onSwitch, onClose }: Props) {
           })}
           {recent.length === 0 && (
             <div className="muted" style={{ fontSize: "0.85rem" }}>
-              No recent vaults yet.
+              {t("vault.noRecentVaultsYet")}
             </div>
           )}
         </div>
@@ -146,7 +146,7 @@ export function VaultSwitcher({ currentPath, onSwitch, onClose }: Props) {
           disabled={busy}
           onClick={() => void pickOther()}
         >
-          Browse…
+          {t("common.browse")}
         </button>
         {error && <div className="sync-error" style={{ marginTop: "0.55rem" }}>{error}</div>}
       </div>

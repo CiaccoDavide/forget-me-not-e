@@ -1,4 +1,5 @@
 use crate::github;
+use crate::i18n;
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{TrayIconBuilder, TrayIconEvent},
@@ -7,17 +8,32 @@ use tauri::{
 
 pub const TRAY_ID: &str = "main-tray";
 
+fn build_menu<R: Runtime>(app: &AppHandle<R>) -> Result<Menu<R>, Box<dyn std::error::Error>> {
+    let show = MenuItem::with_id(app, "show", i18n::t("tray.show"), true, None::<&str>)?;
+    let capture = MenuItem::with_id(
+        app,
+        "capture",
+        i18n::t("tray.quickCapture"),
+        true,
+        None::<&str>,
+    )?;
+    let check = MenuItem::with_id(
+        app,
+        "check",
+        i18n::t("tray.checkReminders"),
+        true,
+        None::<&str>,
+    )?;
+    let quit = MenuItem::with_id(app, "quit", i18n::t("tray.quit"), true, None::<&str>)?;
+    Ok(Menu::with_items(app, &[&show, &capture, &check, &quit])?)
+}
+
 pub fn setup_tray<R: Runtime>(app: &AppHandle<R>) -> Result<(), Box<dyn std::error::Error>> {
-    let show = MenuItem::with_id(app, "show", "Show", true, None::<&str>)?;
-    let capture =
-        MenuItem::with_id(app, "capture", "Quick capture", true, None::<&str>)?;
-    let check = MenuItem::with_id(app, "check", "Check reminders now", true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&show, &capture, &check, &quit])?;
+    let menu = build_menu(app)?;
 
     let mut builder = TrayIconBuilder::with_id(TRAY_ID)
         .menu(&menu)
-        .tooltip("Forget me not(e)")
+        .tooltip(i18n::t("tray.tooltip"))
         .on_menu_event(|app, event| match event.id.as_ref() {
             "show" => show_main_window(app),
             "capture" => {
@@ -48,6 +64,18 @@ pub fn setup_tray<R: Runtime>(app: &AppHandle<R>) -> Result<(), Box<dyn std::err
     }
 
     builder.build(app)?;
+    Ok(())
+}
+
+/// Rebuild tray menu/tooltip after UI locale change.
+pub fn rebuild_tray<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
+    let Some(tray) = app.tray_by_id(TRAY_ID) else {
+        return Ok(());
+    };
+    let menu = build_menu(app).map_err(|e| e.to_string())?;
+    tray.set_menu(Some(menu)).map_err(|e| e.to_string())?;
+    tray.set_tooltip(Some(i18n::t("tray.tooltip").as_str()))
+        .map_err(|e| e.to_string())?;
     Ok(())
 }
 

@@ -5,6 +5,7 @@ import {
   sendNotification,
 } from "@tauri-apps/plugin-notification";
 import { dueAlarms, markAlarmFired } from "../alarms/api";
+import { t } from "../i18n";
 import { dueUrgency } from "./parse";
 import { scanVaultTasks, upcomingIncomplete } from "./scan";
 import type { TaskItem } from "./types";
@@ -83,7 +84,7 @@ export async function checkAndNotifyAlarms(): Promise<void> {
     if (alarmNotified.has(alarm.id)) continue;
     alarmNotified.add(alarm.id);
     sendNotification({
-      title: "Alarm",
+      title: t("notifications.alarm"),
       body: `${alarm.label} · ${alarm.at}`,
     });
     try {
@@ -112,8 +113,10 @@ export async function checkAndNotifyTasks(): Promise<void> {
     notified.add(key);
 
     const title =
-      urgency === "overdue" ? "Overdue task" : "Task due soon";
-    const body = `${task.label || "Untitled task"} · ${task.dueIso}${
+      urgency === "overdue"
+        ? t("notifications.overdueTask")
+        : t("notifications.taskDueSoon");
+    const body = `${task.label || t("notifications.untitledTask")} · ${task.dueIso}${
       task.notePath ? ` (${task.notePath})` : ""
     }`;
 

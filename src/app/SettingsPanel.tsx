@@ -2,6 +2,17 @@ import { save } from "@tauri-apps/plugin-dialog";
 import { isPermissionGranted } from "@tauri-apps/plugin-notification";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  ensureWhisperModel,
+  onWhisperModelProgress,
+} from "../dictation/api";
+import {
+  changeUiLocale,
+  UI_LOCALE_LABELS,
+  UI_LOCALES,
+  type UiLocale,
+} from "../i18n";
 import { exportVaultZip } from "../sync/api";
 import { ensureNotificationPermission } from "../tasks/notifications";
 import { IconBtn } from "../ui/IconBtn";
@@ -9,10 +20,6 @@ import {
   DEFAULT_NOTE_TEMPLATE,
   type AppTheme,
 } from "../vault/types";
-import {
-  ensureWhisperModel,
-  onWhisperModelProgress,
-} from "../dictation/api";
 import {
   applyTheme,
   getAppConfig,
@@ -23,6 +30,7 @@ import {
   setRunInBackground,
   setSttLanguage,
   setTheme,
+  setUiLocale,
   type FocusSessionEntry,
   type SttLanguage,
 } from "./config";
@@ -58,6 +66,7 @@ export function SettingsPanel({
   onEditorPrefsChange,
   onOpenNote,
 }: Props) {
+  const { t, i18n } = useTranslation();
   const [error, setError] = useState<string | null>(null);
   const [okMsg, setOkMsg] = useState<string | null>(null);
   const [templateDraft, setTemplateDraft] = useState(noteTemplate);
@@ -71,6 +80,7 @@ export function SettingsPanel({
   const [quietEnd, setQuietEnd] = useState("");
   const [notifGranted, setNotifGranted] = useState<boolean | null>(null);
   const [theme, setThemeState] = useState<AppTheme>("dark");
+  const [uiLocale, setUiLocaleState] = useState<UiLocale>("en");
   const [sttLanguage, setSttLanguageState] = useState<SttLanguage>("en");
   const [sttBusy, setSttBusy] = useState(false);
   const [sttProgress, setSttProgress] = useState<string | null>(null);
@@ -89,6 +99,7 @@ export function SettingsPanel({
         setQuietStart(c.quietHoursStart ?? "");
         setQuietEnd(c.quietHoursEnd ?? "");
         setThemeState(c.theme);
+        setUiLocaleState(c.uiLocale);
         setSttLanguageState(c.sttLanguage);
         setFocusSessionLogState(c.focusSessionLog !== false);
         applyTheme(c.theme);
@@ -130,7 +141,19 @@ export function SettingsPanel({
     applyTheme(next);
     try {
       await setTheme(next);
-      setOkMsg(`Theme: ${next}`);
+      setOkMsg(t("settings.theme", { theme: next }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const changeUiLanguage = async (next: UiLocale) => {
+    setError(null);
+    setUiLocaleState(next);
+    try {
+      await setUiLocale(next);
+      await changeUiLocale(next);
+      setOkMsg(`${t("settings.language")}: ${UI_LOCALE_LABELS[next]}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -145,11 +168,18 @@ export function SettingsPanel({
       await setSttLanguage(next);
       const status = await ensureWhisperModel();
       const label =
-        next === "it" ? "Italian" : next === "auto" ? "Auto" : "English";
+        next === "it"
+          ? t("common.italian")
+          : next === "auto"
+            ? t("common.auto")
+            : t("common.english");
       setOkMsg(
         status.ready
-          ? `Dictation language: ${label} (${status.modelName})`
-          : `Dictation language: ${label} — model not ready`,
+          ? t("settings.dictationLanguageReady", {
+              label,
+              model: status.modelName,
+            })
+          : t("settings.dictationLanguageNotReady", { label }),
       );
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -167,7 +197,7 @@ export function SettingsPanel({
         tabWidth: Number(tabDraft),
         saveDebounceMs: Number(debounceDraft),
       });
-      setOkMsg("Editor prefs saved");
+      setOkMsg(t("settings.editorPrefsSaved"));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -177,7 +207,7 @@ export function SettingsPanel({
     <div className="editor-pane sync-pane">
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
-          <div className="editor-title">Settings</div>
+          <div className="editor-title">{t("settings.title")}</div>
         </div>
         <div className="editor-toolbar-right">
           <IconBtn
@@ -190,8 +220,8 @@ export function SettingsPanel({
 
       <div className="sync-body">
         <section className="sync-card">
-          <div className="insight-chart-title">Appearance</div>
-          <p className="sync-help muted">Theme is app-wide.</p>
+          <div className="insight-chart-title">{t("settings.appearance")}</div>
+          <p className="sync-help muted">{t("settings.appearanceHelp")}</p>
           <div className="sync-row">
             <button
               type="button"
@@ -199,7 +229,7 @@ export function SettingsPanel({
               aria-pressed={theme === "dark"}
               onClick={() => void changeTheme("dark")}
             >
-              Dark
+              {t("common.dark")}
             </button>
             <button
               type="button"
@@ -207,27 +237,42 @@ export function SettingsPanel({
               aria-pressed={theme === "light"}
               onClick={() => void changeTheme("light")}
             >
-              Light
+              {t("common.light")}
             </button>
           </div>
         </section>
 
         <section className="sync-card">
-          <div className="insight-chart-title">On-device dictation</div>
-          <p className="sync-help muted">
-            Whisper language for Dictate and audio transcribe. English uses the
-            smaller English-only model; Italian / Auto download the multilingual
-            base model (~142 MB) on first use. System dictation still follows
-            the OS.
-          </p>
+          <div className="insight-chart-title">{t("settings.language")}</div>
+          <p className="sync-help muted">{t("settings.languageHelp")}</p>
+          <div className="sync-row" style={{ flexWrap: "wrap", gap: "0.4rem" }}>
+            {UI_LOCALES.map((code) => (
+              <button
+                key={code}
+                type="button"
+                className={`btn ${
+                  (uiLocale === code || i18n.language === code) ? "btn-primary" : ""
+                }`}
+                aria-pressed={uiLocale === code}
+                onClick={() => void changeUiLanguage(code)}
+              >
+                {UI_LOCALE_LABELS[code]}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="sync-card">
+          <div className="insight-chart-title">{t("settings.dictation")}</div>
+          <p className="sync-help muted">{t("settings.dictationHelp")}</p>
           <div className="sync-row">
             {(
               [
-                ["en", "English"],
-                ["it", "Italian"],
-                ["auto", "Auto"],
+                ["en", "common.english"],
+                ["it", "common.italian"],
+                ["auto", "common.auto"],
               ] as const
-            ).map(([value, label]) => (
+            ).map(([value, labelKey]) => (
               <button
                 key={value}
                 type="button"
@@ -236,7 +281,7 @@ export function SettingsPanel({
                 disabled={sttBusy}
                 onClick={() => void changeSttLanguage(value)}
               >
-                {label}
+                {t(labelKey)}
               </button>
             ))}
           </div>
@@ -248,13 +293,11 @@ export function SettingsPanel({
         </section>
 
         <section className="sync-card">
-          <div className="insight-chart-title">Editor</div>
-          <p className="sync-help muted">
-            Font size, tab width, and save debounce are per vault.
-          </p>
+          <div className="insight-chart-title">{t("settings.editor")}</div>
+          <p className="sync-help muted">{t("settings.editorHelp")}</p>
           <div className="sync-row" style={{ marginTop: "0.65rem" }}>
             <label className="meta-field" style={{ flex: 1 }}>
-              <span className="meta-label">Font size</span>
+              <span className="meta-label">{t("settings.fontSize")}</span>
               <input
                 className="field"
                 type="number"
@@ -266,7 +309,7 @@ export function SettingsPanel({
               />
             </label>
             <label className="meta-field" style={{ flex: 1 }}>
-              <span className="meta-label">Tab width</span>
+              <span className="meta-label">{t("settings.tabWidth")}</span>
               <input
                 className="field"
                 type="number"
@@ -278,7 +321,7 @@ export function SettingsPanel({
               />
             </label>
             <label className="meta-field" style={{ flex: 1 }}>
-              <span className="meta-label">Save debounce (ms)</span>
+              <span className="meta-label">{t("settings.saveDebounce")}</span>
               <input
                 className="field"
                 type="number"
@@ -296,16 +339,13 @@ export function SettingsPanel({
             style={{ marginTop: "0.55rem" }}
             onClick={() => void saveEditorPrefs()}
           >
-            Save editor prefs
+            {t("settings.saveEditorPrefs")}
           </button>
         </section>
 
         <section className="sync-card">
-          <div className="insight-chart-title">Background</div>
-          <p className="sync-help muted">
-            Tray mode keeps reminders alive when the window is closed. Quit from
-            the tray to exit fully.
-          </p>
+          <div className="insight-chart-title">{t("settings.background")}</div>
+          <p className="sync-help muted">{t("settings.backgroundHelp")}</p>
           <label className="sync-check">
             <input
               type="checkbox"
@@ -315,21 +355,21 @@ export function SettingsPanel({
                 setRunInBackgroundState(enabled);
                 void setRunInBackground(enabled)
                   .then(() =>
-                    setOkMsg(enabled ? "Tray mode on" : "Tray mode off"),
+                    setOkMsg(
+                      enabled
+                        ? t("settings.trayModeOn")
+                        : t("settings.trayModeOff"),
+                    ),
                   )
                   .catch((err) =>
                     setError(err instanceof Error ? err.message : String(err)),
                   );
               }}
             />
-            Keep running in menu bar when closed
+            {t("settings.trayMode")}
           </label>
           <p className="sync-help muted" style={{ marginTop: "0.85rem" }}>
-            After a full Quit, an OS scheduler runs the app every 15 minutes
-            (LaunchAgent / Task Scheduler / systemd user timer) to notify on
-            alarms and overdue / due-soon tasks in recent vaults (
-            <span className="mono">@due(…)</span>). Focus timers are not
-            included.
+            {t("settings.launchAgentHelp")}
           </p>
           <label className="sync-check">
             <input
@@ -342,8 +382,8 @@ export function SettingsPanel({
                   .then(() =>
                     setOkMsg(
                       enabled
-                        ? "Reminders after Quit on"
-                        : "Reminders after Quit off",
+                        ? t("settings.launchAgentOn")
+                        : t("settings.launchAgentOff"),
                     ),
                   )
                   .catch((err) => {
@@ -354,18 +394,16 @@ export function SettingsPanel({
                   });
               }}
             />
-            Reminders after Quit
+            {t("settings.launchAgent")}
           </label>
 
           <p className="sync-help muted" style={{ marginTop: "0.85rem" }}>
-            In-app reminder polling while the window or tray is running. Quiet
-            hours use local time (<span className="mono">HH:MM</span>); leave
-            blank to disable.
+            {t("settings.notificationsHelp")}
           </p>
           {notifGranted === false && (
             <div className="sync-row" style={{ marginBottom: "0.55rem" }}>
               <span className="muted" style={{ fontSize: "0.8rem" }}>
-                Notifications are off for this app.
+                {t("settings.notificationsOff")}
               </span>
               <button
                 type="button"
@@ -375,18 +413,18 @@ export function SettingsPanel({
                     setNotifGranted(ok);
                     setOkMsg(
                       ok
-                        ? "Notification permission granted"
-                        : "Permission still denied",
+                        ? t("settings.permissionGranted")
+                        : t("settings.permissionDenied"),
                     );
                   });
                 }}
               >
-                Enable notifications
+                {t("settings.enableNotifications")}
               </button>
             </div>
           )}
           <label className="meta-field" style={{ display: "block" }}>
-            <span className="meta-label">Poll every (minutes)</span>
+            <span className="meta-label">{t("settings.pollMinutes")}</span>
             <input
               className="field"
               type="number"
@@ -398,7 +436,7 @@ export function SettingsPanel({
           </label>
           <div className="sync-row" style={{ marginTop: "0.45rem" }}>
             <label className="meta-field" style={{ flex: 1 }}>
-              <span className="meta-label">Quiet start</span>
+              <span className="meta-label">{t("settings.quietStart")}</span>
               <input
                 className="field"
                 placeholder="22:00"
@@ -408,7 +446,7 @@ export function SettingsPanel({
               />
             </label>
             <label className="meta-field" style={{ flex: 1 }}>
-              <span className="meta-label">Quiet end</span>
+              <span className="meta-label">{t("settings.quietEnd")}</span>
               <input
                 className="field"
                 placeholder="08:00"
@@ -428,13 +466,13 @@ export function SettingsPanel({
                   quietHoursStart: quietStart.trim() || null,
                   quietHoursEnd: quietEnd.trim() || null,
                 })
-                  .then(() => setOkMsg("Notification prefs saved"))
+                  .then(() => setOkMsg(t("settings.notifPrefsSaved")))
                   .catch((err) =>
                     setError(err instanceof Error ? err.message : String(err)),
                   );
               }}
             >
-              Save notification prefs
+              {t("settings.saveNotifPrefs")}
             </button>
           </div>
 
@@ -449,8 +487,8 @@ export function SettingsPanel({
                   .then(() =>
                     setOkMsg(
                       enabled
-                        ? "Focus session log on"
-                        : "Focus session log off",
+                        ? t("settings.focusLogOn")
+                        : t("settings.focusLogOff"),
                     ),
                   )
                   .catch((err) => {
@@ -461,15 +499,19 @@ export function SettingsPanel({
                   });
               }}
             />
-            Log focus sessions to{" "}
-            <span className="mono">.forgetmenote/sessions.jsonl</span>
+            {t("settings.focusLog")}
           </label>
           {sessions.length > 0 && (
             <div className="session-log-panel">
               <div className="insight-chart-title" style={{ marginTop: "0.85rem" }}>
-                Recent sessions
+                {t("settings.recentSessions")}
                 <span className="muted" style={{ marginLeft: "0.5rem" }}>
-                  {sessions.reduce((n, s) => n + s.minutes, 0)} min total
+                  {t("settings.minTotal", {
+                    count: sessions.reduce(
+                      (n: number, s) => n + s.minutes,
+                      0,
+                    ),
+                  })}
                 </span>
               </div>
               <ul className="session-log-list">
@@ -501,14 +543,11 @@ export function SettingsPanel({
         </section>
 
         <details className="details-block">
-          <summary>Vault &amp; template</summary>
+          <summary>{t("settings.vaultTemplate")}</summary>
           <div className="details-block-body">
             <section>
-              <div className="insight-chart-title">New note template</div>
-              <p className="sync-help muted">
-                Use <span className="mono">{"{{title}}"}</span> for the note
-                name. Clearing and saving restores the default.
-              </p>
+              <div className="insight-chart-title">{t("settings.noteTemplate")}</div>
+              <p className="sync-help muted">{t("settings.noteTemplateHelp")}</p>
               <textarea
                 className="field mono"
                 rows={5}
@@ -517,7 +556,7 @@ export function SettingsPanel({
                 spellCheck={false}
                 placeholder={DEFAULT_NOTE_TEMPLATE}
                 style={{ width: "100%", resize: "vertical" }}
-                aria-label="Note template"
+                aria-label={t("settings.noteTemplate")}
               />
               <button
                 type="button"
@@ -525,28 +564,25 @@ export function SettingsPanel({
                 style={{ marginTop: "0.55rem" }}
                 onClick={() => {
                   onNoteTemplateChange(templateDraft);
-                  setOkMsg("Note template saved");
+                  setOkMsg(t("settings.templateSaved"));
                 }}
               >
-                Save template
+                {t("settings.saveTemplate")}
               </button>
             </section>
             <section>
-              <div className="insight-chart-title">Git author</div>
-              <p className="sync-help muted">
-                Used for vault sync commits (local repo config). Leave blank for
-                the app default.
-              </p>
+              <div className="insight-chart-title">{t("settings.git")}</div>
+              <p className="sync-help muted">{t("settings.gitHelp")}</p>
               <label className="field-label" htmlFor="git-user-name">
-                Name
+                {t("common.name")}
               </label>
               <input
                 id="git-user-name"
                 className="field"
                 value={gitNameDraft}
                 onChange={(e) => setGitNameDraft(e.target.value)}
-                placeholder="Forget me not(e)"
-                aria-label="Git user name"
+                placeholder={t("common.brand")}
+                aria-label={t("settings.gitUserName")}
               />
               <label className="field-label" htmlFor="git-user-email">
                 Email
@@ -557,7 +593,7 @@ export function SettingsPanel({
                 value={gitEmailDraft}
                 onChange={(e) => setGitEmailDraft(e.target.value)}
                 placeholder="forget-me-note@local"
-                aria-label="Git user email"
+                aria-label={t("settings.gitUserEmail")}
               />
               <button
                 type="button"
@@ -565,19 +601,15 @@ export function SettingsPanel({
                 style={{ marginTop: "0.55rem" }}
                 onClick={() => {
                   void onGitIdentityChange(gitNameDraft, gitEmailDraft);
-                  setOkMsg("Git author saved");
+                  setOkMsg(t("settings.gitSaved"));
                 }}
               >
-                Save git author
+                {t("settings.saveGit")}
               </button>
             </section>
             <section>
-              <div className="insight-chart-title">Export</div>
-              <p className="sync-help muted">
-                Zip of notes and media (skips{" "}
-                <span className="mono">.git</span> /{" "}
-                <span className="mono">.forgetmenote</span>).
-              </p>
+              <div className="insight-chart-title">{t("settings.export")}</div>
+              <p className="sync-help muted">{t("settings.exportHelp")}</p>
               <button
                 type="button"
                 className="btn"
@@ -589,13 +621,15 @@ export function SettingsPanel({
                     const dest = await save({
                       title: "Export vault zip",
                       defaultPath: "vault.zip",
-                      filters: [{ name: "Zip archive", extensions: ["zip"] }],
+                      filters: [
+                        { name: t("settings.zipArchive"), extensions: ["zip"] },
+                      ],
                     });
                     if (!dest) return;
                     setExportBusy(true);
                     try {
                       const path = await exportVaultZip(dest);
-                      setOkMsg(`Exported vault to ${path}`);
+                      setOkMsg(`${t("settings.export")}: ${path}`);
                     } catch (err) {
                       setError(
                         err instanceof Error ? err.message : String(err),
@@ -606,7 +640,7 @@ export function SettingsPanel({
                   })();
                 }}
               >
-                Export vault zip…
+                {exportBusy ? t("settings.exportBusy") : t("settings.exportZip")}
               </button>
             </section>
           </div>

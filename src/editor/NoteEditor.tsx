@@ -23,6 +23,7 @@ import {
   Type,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   currentPlatform,
   osDictationHint,
@@ -120,6 +121,7 @@ export function NoteEditor({
   onStartFocus,
   onMediaSaved,
 }: Props) {
+  const { t } = useTranslation();
   const mode = viewMode;
   const { dialog } = useDialog();
   const viewRef = useRef<EditorView | null>(null);
@@ -586,7 +588,11 @@ export function NoteEditor({
     }
   };
 
-  const status = saving ? "Saving…" : dirty ? "Unsaved" : "Saved";
+  const status = saving
+    ? t("common.saving")
+    : dirty
+      ? t("common.unsaved")
+      : t("common.saved");
   const statusClass = saving || dirty ? "dirty" : "saved";
   const formatDisabled = mode === "preview";
 
@@ -602,12 +608,12 @@ export function NoteEditor({
           <span className={`save-status ${statusClass}`}>{status}</span>
         </div>
         <div className="editor-toolbar-right">
-          <div className="segmented" role="group" aria-label="Editor view">
+          <div className="segmented" role="group" aria-label={t("editor.editorView")}>
             <button
               type="button"
               className={`segmented-icon${mode === "edit" ? " active" : ""}`}
-              title="Edit"
-              aria-label="Edit"
+              title={t("common.edit")}
+              aria-label={t("common.edit")}
               aria-pressed={mode === "edit"}
               onClick={() => onViewModeChange("edit")}
             >
@@ -616,8 +622,8 @@ export function NoteEditor({
             <button
               type="button"
               className={`segmented-icon${mode === "split" ? " active" : ""}`}
-              title="Split"
-              aria-label="Split"
+              title={t("editor.split")}
+              aria-label={t("editor.split")}
               aria-pressed={mode === "split"}
               onClick={() => onViewModeChange("split")}
             >
@@ -626,8 +632,8 @@ export function NoteEditor({
             <button
               type="button"
               className={`segmented-icon${mode === "preview" ? " active" : ""}`}
-              title="Preview"
-              aria-label="Preview"
+              title={t("common.preview")}
+              aria-label={t("common.preview")}
               aria-pressed={mode === "preview"}
               onClick={() => onViewModeChange("preview")}
             >
@@ -659,16 +665,16 @@ export function NoteEditor({
             }}
           />
           <ToolbarMenu
-            label="Format"
+            label={t("common.format")}
             icon={Type}
-            title="Format & due date"
+            title={t("editor.formatDue")}
             panel={
               <div className="format-menu-panel">
                 <div className="format-menu-row">
                   <button
                     type="button"
                     className="btn btn-ghost btn-format"
-                    title="Bold (⌘B)"
+                    title={t("editor.bold")}
                     disabled={formatDisabled}
                     onClick={() => applyFormat("bold")}
                   >
@@ -677,7 +683,7 @@ export function NoteEditor({
                   <button
                     type="button"
                     className="btn btn-ghost btn-format"
-                    title="Italic (⌘I)"
+                    title={t("editor.italic")}
                     disabled={formatDisabled}
                     onClick={() => applyFormat("italic")}
                   >
@@ -686,8 +692,8 @@ export function NoteEditor({
                   <button
                     type="button"
                     className="btn btn-ghost btn-format"
-                    title="Link (⌘K in editor)"
-                    aria-label="Link"
+                    title={t("editor.linkInEditor")}
+                    aria-label={t("editor.link")}
                     disabled={formatDisabled}
                     onClick={() => applyFormat("link")}
                   >
@@ -696,8 +702,8 @@ export function NoteEditor({
                   <button
                     type="button"
                     className="btn btn-ghost btn-format"
-                    title="Bullet list (⌘⇧8)"
-                    aria-label="Bullet list"
+                    title={t("editor.bulletList")}
+                    aria-label={t("editor.bulletList")}
                     disabled={formatDisabled}
                     onClick={() => applyFormat("list")}
                   >
@@ -708,8 +714,8 @@ export function NoteEditor({
                   <button
                     type="button"
                     className="btn btn-ghost btn-format"
-                    title="Set @due on current checklist line"
-                    aria-label="Set due date"
+                    title={t("editor.setDue")}
+                    aria-label={t("editor.setDueDate")}
                     disabled={formatDisabled}
                     onClick={() =>
                       dueInputRef.current?.showPicker?.() ??
@@ -722,14 +728,14 @@ export function NoteEditor({
                     ref={dueTimeRef}
                     type="time"
                     className="due-time-input"
-                    title="Optional due time (with Due)"
+                    title={t("editor.optionalDueTime")}
                     disabled={formatDisabled}
-                    aria-label="Optional due time"
+                    aria-label={t("editor.optionalDueTimeShort")}
                   />
                   <select
                     className="due-repeat-select"
-                    title="Repeat"
-                    aria-label="Repeat"
+                    title={t("common.repeat")}
+                    aria-label={t("common.repeat")}
                     disabled={formatDisabled}
                     defaultValue=""
                     onChange={(e) => {
@@ -743,20 +749,20 @@ export function NoteEditor({
                     }}
                   >
                     <option value="" disabled>
-                      Repeat
+                      {t("common.repeat")}
                     </option>
-                    <option value="none">None</option>
-                    <option value="day">Daily</option>
-                    <option value="week">Weekly</option>
-                    <option value="month">Monthly</option>
+                    <option value="none">{t("editor.repeatNone")}</option>
+                    <option value="day">{t("common.daily")}</option>
+                    <option value="week">{t("common.weekly")}</option>
+                    <option value="month">{t("common.monthly")}</option>
                   </select>
                 </div>
                 <div className="format-menu-row">
                   <button
                     type="button"
                     className="btn btn-ghost btn-format"
-                    title="Set @event on current line"
-                    aria-label="Set event"
+                    title={t("editor.setEvent")}
+                    aria-label={t("editor.setEvent")}
                     disabled={formatDisabled}
                     onClick={() =>
                       eventInputRef.current?.showPicker?.() ??
@@ -769,18 +775,18 @@ export function NoteEditor({
                     ref={eventTimeRef}
                     type="time"
                     className="due-time-input"
-                    title="Optional event time"
+                    title={t("editor.optionalEventTime")}
                     disabled={formatDisabled}
-                    aria-label="Optional event time"
+                    aria-label={t("editor.optionalEventTime")}
                   />
                   <input
                     ref={eventTitleRef}
                     type="text"
                     className="event-title-input"
-                    placeholder="Title"
-                    title="Optional event title"
+                    placeholder={t("common.title")}
+                    title={t("editor.optionalEventTitle")}
                     disabled={formatDisabled}
-                    aria-label="Optional event title"
+                    aria-label={t("editor.optionalEventTitle")}
                   />
                 </div>
               </div>
@@ -788,7 +794,7 @@ export function NoteEditor({
           />
           <IconBtn
             icon={ListTree}
-            title="Toggle heading outline"
+            title={t("editor.toggleOutline")}
             active={outlineOpen}
             aria-pressed={outlineOpen}
             onClick={() => setOutlineOpen((open) => !open)}
@@ -797,21 +803,21 @@ export function NoteEditor({
             icon={Link2}
             title={
               backlinks.length > 0
-                ? `Backlinks (${backlinks.length})`
-                : "Backlinks"
+                ? t("editor.backlinksCount", { count: backlinks.length })
+                : t("editor.backlinks")
             }
             active={backlinksOpen}
             aria-pressed={backlinksOpen}
             onClick={() => setBacklinksOpen((open) => !open)}
           />
           <ToolbarMenu
-            label="Insert"
+            label={t("common.insert")}
             icon={Plus}
-            title="Insert"
+            title={t("common.insert")}
             items={[
               {
                 id: "event",
-                label: "Event…",
+                label: t("editor.eventEllipsis"),
                 disabled: formatDisabled,
                 onSelect: () =>
                   eventInputRef.current?.showPicker?.() ??
@@ -819,7 +825,7 @@ export function NoteEditor({
               },
               {
                 id: "focus-marker",
-                label: "@focus(25m)",
+                label: t("editor.focusMarker"),
                 disabled: formatDisabled,
                 onSelect: insertFocusMarker,
               },
@@ -827,31 +833,31 @@ export function NoteEditor({
                 ? [
                     {
                       id: "start-focus",
-                      label: "Start 25m focus",
+                      label: t("focus.start25"),
                       onSelect: () => onStartFocus(25),
                     },
                   ]
                 : []),
               {
                 id: "script",
-                label: "Script block",
+                label: t("editor.scriptBlock"),
                 onSelect: () => insertScript("tmn-script"),
               },
               {
                 id: "three",
-                label: "Three.js block",
+                label: t("editor.threeBlock"),
                 onSelect: () => insertScript("tmn-three"),
               },
               {
                 id: "audio-note",
-                label: "Audio note…",
+                label: t("dictation.audioNote"),
                 onSelect: () => setAudioCaptureOpen(true),
               },
               {
                 id: "dictate-local",
                 label: dictateRecording
-                  ? "Stop on-device dictate…"
-                  : "Dictate (on-device)…",
+                  ? t("dictation.stopDictate")
+                  : t("dictation.dictate"),
                 disabled:
                   dictatePhase === "downloading" ||
                   dictatePhase === "transcribing",
@@ -865,35 +871,35 @@ export function NoteEditor({
               },
               {
                 id: "dictate-os",
-                label: "System dictation…",
+                label: t("dictation.systemDictation"),
                 disabled: dictateBusy,
                 onSelect: startOsDictate,
               },
             ]}
           />
           <ToolbarMenu
-            label="Note"
+            label={t("common.note")}
             icon={FilePen}
-            title="Note actions"
+            title={t("editor.noteActions")}
             items={[
-              { id: "rename", label: "Rename", onSelect: onRename },
-              { id: "duplicate", label: "Duplicate", onSelect: onDuplicate },
+              { id: "rename", label: t("common.rename"), onSelect: onRename },
+              { id: "duplicate", label: t("common.duplicate"), onSelect: onDuplicate },
               { id: "reveal", label: revealLabel, onSelect: onReveal },
               {
                 id: "html",
-                label: "Export HTML",
+                label: t("editor.exportHtml"),
                 disabled: exportBusy,
                 onSelect: () => void runExportHtml(),
               },
               {
                 id: "pdf",
-                label: "Export PDF",
+                label: t("editor.exportPdf"),
                 disabled: exportBusy,
                 onSelect: () => void runPrintPdf(),
               },
               {
                 id: "delete",
-                label: "Delete",
+                label: t("common.delete"),
                 danger: true,
                 onSelect: onDelete,
               },
@@ -914,7 +920,7 @@ export function NoteEditor({
                 ? `${dictateLive}${dictateLivePending ? " …" : ""}`
                 : dictateRecording
                   ? dictateStatus ||
-                    `LIVE · 3s windows · on-device${dictateLivePending ? " …" : ""}`
+                    `${t("dictation.liveOnDevice")}${dictateLivePending ? " …" : ""}`
                   : dictateStatus
                     ? dictateStatus
                     : dictateHint}
@@ -925,7 +931,7 @@ export function NoteEditor({
               className="btn btn-ghost dictate-stop"
               onClick={() => void stopOnDeviceDictate()}
             >
-              Stop
+              {t("common.stop")}
             </button>
           )}
           {(dictatePhase === "downloading" ||
@@ -941,7 +947,7 @@ export function NoteEditor({
               className="btn btn-ghost dictate-stop"
               onClick={() => cancelDictation()}
             >
-              Dismiss
+              {t("common.dismiss")}
             </button>
           )}
         </div>

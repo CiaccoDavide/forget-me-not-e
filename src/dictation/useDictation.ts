@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { t } from "../i18n";
 import {
   onWhisperModelProgress,
   whisperStatus,
@@ -66,7 +67,7 @@ export function useDictation() {
 
   const startRecording = useCallback(async () => {
     setPhase("recording");
-    setStatusMessage("Arming microphone…");
+    setStatusMessage(t("dictation.armingMic"));
     setError(null);
     resetLive();
     try {
@@ -75,9 +76,7 @@ export function useDictation() {
       if (!status.sidecarPresent) {
         setPhase("error");
         setStatusMessage(null);
-        setError(
-          "whisper-cli sidecar missing — use System dictation, or run scripts/fetch-whisper-sidecar.sh",
-        );
+        setError(t("dictation.sidecarMissing"));
         return;
       }
 
@@ -91,7 +90,7 @@ export function useDictation() {
       });
 
       setPhase("recording");
-      setStatusMessage("LIVE · 3s windows · on-device — Stop when done.");
+      setStatusMessage(t("dictation.liveOnDeviceStop"));
     } catch (e) {
       graphRef.current?.cancel();
       graphRef.current = null;
@@ -112,19 +111,19 @@ export function useDictation() {
 
     try {
       setPhase("downloading");
-      setStatusMessage("Finishing live windows…");
+      setStatusMessage(t("dictation.finishingLive"));
       await detachLive();
 
       const wav = await graph.stop();
       if (wav.size < 1000) {
         setPhase("error");
         setStatusMessage(null);
-        setError("Recording too short.");
+        setError(t("dictation.audioTooShort"));
         return null;
       }
 
       setPhase("transcribing");
-      setStatusMessage("Final on-device transcription…");
+      setStatusMessage(t("dictation.finalTranscription"));
       const text = await finalizeLive(wav);
       const fallback = getPartial();
       const out = (text || fallback || "").trim();
@@ -133,7 +132,7 @@ export function useDictation() {
       if (!out) {
         setPhase("error");
         setStatusMessage(null);
-        setError("No speech detected");
+        setError(t("dictation.noSpeech"));
         return null;
       }
 

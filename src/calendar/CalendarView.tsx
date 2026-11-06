@@ -11,6 +11,7 @@ import {
   Upload,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { IconBtn } from "../ui/IconBtn";
 import {
   eventDayKey,
@@ -85,6 +86,16 @@ function entryKey(entry: CalEntry): string {
   return `e:${e.notePath}:${e.lineIndex}:${e.startIso}:${e.title}`;
 }
 
+const WEEKDAY_I18N: Record<string, string> = {
+  Mon: "mon",
+  Tue: "tue",
+  Wed: "wed",
+  Thu: "thu",
+  Fri: "fri",
+  Sat: "sat",
+  Sun: "sun",
+};
+
 function TaskRow({
   task,
   onOpen,
@@ -92,6 +103,7 @@ function TaskRow({
   task: TaskItem;
   onOpen: (task: TaskItem) => void;
 }) {
+  const { t } = useTranslation();
   const urgency = dueUrgency(task.due, undefined, task.dueIso);
   const repeat = recurrenceLabel(task.recurrence);
   const path = task.notePath ?? "";
@@ -106,7 +118,9 @@ function TaskRow({
         {task.dueIso ? formatDueLabel(task.dueIso, urgency) : "—"}
         {repeat ? ` · ${repeat}` : ""}
       </span>
-      <span className="calendar-task-label">{task.label || "Untitled task"}</span>
+      <span className="calendar-task-label">
+        {task.label || t("notifications.untitledTask")}
+      </span>
       <span className="muted mono">{path}</span>
     </button>
   );
@@ -119,6 +133,7 @@ function EventRow({
   event: EventItem;
   onOpen: (event: EventItem) => void;
 }) {
+  const { t } = useTranslation();
   const path = event.notePath ?? "";
   return (
     <button
@@ -129,7 +144,7 @@ function EventRow({
     >
       <span className="event-badge">{formatEventLabel(event)}</span>
       <span className="calendar-task-label">
-        {event.title || "Event"}
+        {event.title || t("common.event")}
       </span>
       <span className="muted mono">{path}</span>
     </button>
@@ -162,6 +177,7 @@ export function CalendarView({
   onImported,
   onError,
 }: Props) {
+  const { t } = useTranslation();
   const [view, setView] = useState<CalendarViewMode>("month");
   const [settingsReady, setSettingsReady] = useState(false);
   const [icsBusy, setIcsBusy] = useState(false);
@@ -382,26 +398,26 @@ export function CalendarView({
   const entryHour = (entry: CalEntry): number | null =>
     entry.kind === "task" ? taskHour(entry.task) : eventHour(entry.event);
 
-  const countLabel = `${datedOpen.length} task${datedOpen.length === 1 ? "" : "s"} · ${events.length} event${events.length === 1 ? "" : "s"}`;
+  const countLabel = `${t("calendar.tasksCount", { count: datedOpen.length })} · ${t("calendar.eventsCount", { count: events.length })}`;
 
   return (
     <div className="editor-pane calendar-pane">
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
-          <div className="editor-title">Calendar</div>
+          <div className="editor-title">{t("calendar.title")}</div>
           <span className="muted" style={{ fontSize: "0.8rem" }}>
             {countLabel}
           </span>
           <div
             className="segmented calendar-view-toggle"
             role="group"
-            aria-label="Calendar view"
+            aria-label={t("calendar.calendarView")}
           >
             {(
               [
-                ["month", "Month", CalendarDays],
-                ["week", "Week", CalendarRange],
-                ["day", "Day", CalendarIcon],
+                ["month", t("common.month"), CalendarDays],
+                ["week", t("common.week"), CalendarRange],
+                ["day", t("common.day"), CalendarIcon],
               ] as const
             ).map(([mode, label, Icon]) => (
               <button
@@ -422,34 +438,34 @@ export function CalendarView({
         <div className="editor-toolbar-right">
           <IconBtn
             icon={Download}
-            title="Export ICS…"
+            title={t("calendar.exportIcs")}
             disabled={icsBusy}
             onClick={() => void runExportIcs()}
           />
           <IconBtn
             icon={Upload}
-            title="Import ICS…"
+            title={t("calendar.importIcs")}
             disabled={icsBusy}
             onClick={() => void runImportIcs()}
           />
           <IconBtn
             icon={ChevronLeft}
-            title="Previous"
+            title={t("common.previous")}
             onClick={goPrev}
           />
           <IconBtn
             icon={CalendarCheck}
-            title="Today"
+            title={t("common.today")}
             onClick={goToday}
           />
           <IconBtn
             icon={ChevronRight}
-            title="Next"
+            title={t("common.next")}
             onClick={goNext}
           />
           <IconBtn
             icon={ArrowLeft}
-            title="Back to notes"
+            title={t("common.backToNotes")}
             onClick={onClose}
           />
         </div>
@@ -463,7 +479,7 @@ export function CalendarView({
             <div className="calendar-grid" role="grid" aria-label={title}>
               {WEEKDAYS.map((d) => (
                 <div key={d} className="calendar-weekday muted">
-                  {d}
+                  {t(`weekdays.${WEEKDAY_I18N[d] ?? "mon"}`)}
                 </div>
               ))}
               {cells.map((date, i) => {
@@ -503,13 +519,13 @@ export function CalendarView({
                 <span>{selectedKey}</span>
                 <IconBtn
                   icon={NotebookPen}
-                  title="Open daily note"
+                  title={t("editor.openDaily")}
                   onClick={() => onOpenDailyNote(selectedKey)}
                 />
                 {onOpenWeeklyNote && (
                   <IconBtn
                     icon={CalendarRange}
-                    title="Open weekly note"
+                    title={t("calendar.openWeeklyNote")}
                     onClick={() =>
                       onOpenWeeklyNote(isoWeekKey(selectedDate))
                     }

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { EventItem } from "../events/types";
 import type { VaultIndex } from "../meta/types";
 import type { TaskItem } from "../tasks/types";
@@ -23,6 +24,7 @@ export function SearchPanel({
   onSelect,
   onClose,
 }: Props) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -82,7 +84,7 @@ export function SearchPanel({
         className="palette-panel palette-panel-wide"
         role="dialog"
         aria-modal="true"
-        aria-label="Search vault"
+        aria-label={t("search.searchVault")}
         tabIndex={-1}
       >
         <input
@@ -90,12 +92,13 @@ export function SearchPanel({
           className="field palette-input"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          aria-label="Search notes, tasks, and events"
-          placeholder="#tag is:task is:event due:soon keyword…"
+          aria-label={t("search.searchNotes")}
+          placeholder={t("search.placeholder")}
           spellCheck={false}
         />
         <p className="muted" style={{ margin: "0 0.85rem 0.35rem", fontSize: "0.72rem" }}>
-          Scopes: <span className="mono">#tag</span>,{" "}
+          {t("search.scopesPrefix")}{" "}
+          <span className="mono">#tag</span>,{" "}
           <span className="mono">is:task</span>,{" "}
           <span className="mono">is:event</span>,{" "}
           <span className="mono">due:overdue|soon|later|none</span>
@@ -120,12 +123,10 @@ export function SearchPanel({
             </button>
           ))}
           {query.trim() && hits.length === 0 && (
-            <div className="palette-empty muted">No matches</div>
+            <div className="palette-empty muted">{t("search.noMatches")}</div>
           )}
           {!query.trim() && (
-            <div className="palette-empty muted">
-              Search notes and tasks with optional scopes
-            </div>
+            <div className="palette-empty muted">{t("search.searchEmptyHint")}</div>
           )}
         </div>
       </div>

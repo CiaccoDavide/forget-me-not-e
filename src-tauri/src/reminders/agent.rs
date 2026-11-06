@@ -1,6 +1,7 @@
 use super::parse::{notify_key, parse_due_tasks, DueUrgency};
 use crate::alarms::{due_alarms_now, is_quiet_hours_now, mark_alarm_fired};
 use crate::github::{app_data_dir, get_recent_vaults, load_config};
+use crate::i18n;
 use crate::vault;
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
@@ -151,7 +152,10 @@ pub fn run() {
     if !quiet {
         if let Ok(due) = due_alarms_now() {
             for alarm in due {
-                send_notification("Alarm", &format!("{} · {}", alarm.label, alarm.at));
+                send_notification(
+                    &i18n::t("notifications.alarm"),
+                    &format!("{} · {}", alarm.label, alarm.at),
+                );
                 let _ = mark_alarm_fired(&alarm.id);
             }
         }
@@ -185,7 +189,7 @@ pub fn run() {
                     } else {
                         marker.label.clone()
                     };
-                    send_notification("Focus complete", &body);
+                    send_notification(&i18n::t("notifications.focusComplete"), &body);
                     dedupe.insert(key);
                     changed = true;
                 }
@@ -208,17 +212,18 @@ pub fn run() {
                     continue;
                 }
                 let title = match task.urgency {
-                    DueUrgency::Overdue => "Overdue task",
-                    DueUrgency::Soon => "Task due soon",
+                    DueUrgency::Overdue => i18n::t("notifications.overdueTask"),
+                    DueUrgency::Soon => i18n::t("notifications.taskDueSoon"),
                     DueUrgency::Later => continue,
                 };
+                let untitled = i18n::t("notifications.untitledTask");
                 let label = if task.label.is_empty() {
-                    "Untitled task"
+                    untitled.as_str()
                 } else {
                     task.label.as_str()
                 };
                 let body = format!("{label} · {} ({})", task.due_iso, task.note_path);
-                send_notification(title, &body);
+                send_notification(&title, &body);
                 dedupe.insert(key);
                 changed = true;
             }

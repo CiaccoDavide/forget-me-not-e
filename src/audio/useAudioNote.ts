@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { t } from "../i18n";
 import { localVault } from "../vault/api";
 import { onWhisperModelProgress, whisperStatus } from "./api";
 import {
@@ -29,7 +30,7 @@ function stampLabel(d = new Date()): string {
   const da = String(d.getDate()).padStart(2, "0");
   const h = String(d.getHours()).padStart(2, "0");
   const mi = String(d.getMinutes()).padStart(2, "0");
-  return `Audio ${y}-${mo}-${da} ${h}:${mi}`;
+  return t("audio.audioStamp", { stamp: `${y}-${mo}-${da} ${h}:${mi}` });
 }
 
 export function formatAudioEmbed(
@@ -110,8 +111,8 @@ export function useAudioNote() {
       if (graphRef.current) {
         setStatusMessage(
           enabled
-            ? "LIVE · 3s windows · on-device"
-            : "Recording (live transcript off)",
+            ? t("dictation.liveOnDevice")
+            : t("dictation.recordingLiveOff"),
         );
       }
     },
@@ -121,12 +122,12 @@ export function useAudioNote() {
   const startRecording = useCallback(async () => {
     reset();
     setPhase("recording");
-    setStatusMessage("Arming microphone…");
+    setStatusMessage(t("dictation.armingMic"));
     try {
       const status = await whisperStatus();
       const wantLive = liveEnabledRef.current;
       if (!status.sidecarPresent && wantLive) {
-        setStatusMessage("Listening (live STT unavailable — sidecar missing)");
+        setStatusMessage(t("dictation.liveUnavailable"));
       }
       const graph = await startCaptureGraph();
       graphRef.current = graph;
@@ -148,11 +149,11 @@ export function useAudioNote() {
         progressUnlisten.current = await onWhisperModelProgress((msg) => {
           setStatusMessage(msg);
         });
-        setStatusMessage("LIVE · 3s windows · on-device");
+        setStatusMessage(t("dictation.liveOnDevice"));
       } else if (!status.sidecarPresent) {
-        setStatusMessage("Recording (live STT unavailable — sidecar missing)");
+        setStatusMessage(t("dictation.recordingUnavailable"));
       } else {
-        setStatusMessage("Recording (live transcript off)");
+        setStatusMessage(t("dictation.recordingLiveOff"));
       }
     } catch (e) {
       setPhase("error");
@@ -176,12 +177,12 @@ export function useAudioNote() {
 
       try {
         setPhase("saving");
-        setStatusMessage("Saving audio…");
+        setStatusMessage(t("dictation.savingAudio"));
         await detachLive();
         const wav = await graph.stop();
         if (wav.size < 1000) {
           setPhase("error");
-          setError("Recording too short.");
+          setError(t("dictation.audioTooShort"));
           setStatusMessage(null);
           return null;
         }
@@ -193,7 +194,7 @@ export function useAudioNote() {
 
         if (wantFinal) {
           setPhase("transcribing");
-          setStatusMessage("Final on-device transcription…");
+          setStatusMessage(t("dictation.finalTranscription"));
           const final = await finalizeLive(wav);
           if (final) {
             transcript = final;
@@ -201,8 +202,8 @@ export function useAudioNote() {
           } else if (!transcript) {
             setStatusMessage(
               liveSttError
-                ? `Audio saved; transcript skipped (${liveSttError})`
-                : "Audio saved; no speech detected",
+                ? t("audio.savedTranscriptSkipped", { error: liveSttError })
+                : t("dictation.audioSavedNoSpeech"),
             );
           }
         }
@@ -214,7 +215,7 @@ export function useAudioNote() {
         };
         setResult(packed);
         setPhase("ready");
-        setStatusMessage("Ready to insert");
+        setStatusMessage(t("dictation.readyToInsert"));
         progressUnlisten.current?.();
         progressUnlisten.current = null;
         return packed;

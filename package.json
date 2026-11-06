@@ -10,7 +10,6 @@
     "tauri": "tauri",
     "fetch-whisper": "bash scripts/fetch-whisper-sidecar.sh"
   },
-
   "dependencies": {
     "@codemirror/commands": "^6.8.1",
     "@codemirror/lang-markdown": "^6.3.3",
@@ -26,9 +25,11 @@
     "@uiw/react-codemirror": "^4.23.13",
     "geist": "^1.4.2",
     "hast-util-sanitize": "^5.0.2",
+    "i18next": "^26.7.2",
     "lucide-react": "^1.69.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
+    "react-i18next": "^17.1.13",
     "rehype-sanitize": "^6.0.0",
     "rehype-stringify": "^10.0.1",
     "remark-gfm": "^4.0.1",

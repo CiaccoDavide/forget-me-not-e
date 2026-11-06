@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useFocusTrap } from "../ui/useFocusTrap";
 import { dueUrgency, formatDueLabel } from "./parse";
 import { filterOpenTasks, type TaskDueFilter } from "./filters";
@@ -10,21 +11,25 @@ type Props = {
   onClose: () => void;
 };
 
-const DUE_FILTERS: { id: TaskDueFilter; label: string }[] = [
-  { id: "all", label: "All open" },
-  { id: "overdue", label: "Overdue" },
-  { id: "soon", label: "Soon" },
-  { id: "dated", label: "Dated" },
-  { id: "undated", label: "No date" },
-];
-
 export function TaskInbox({ tasks, onSelect, onClose }: Props) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [due, setDue] = useState<TaskDueFilter>("all");
   const [active, setActive] = useState(0);
   const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   useFocusTrap(panelRef);
+
+  const dueFilters = useMemo(
+    (): { id: TaskDueFilter; label: string }[] => [
+      { id: "all", label: t("tasks.allOpen") },
+      { id: "overdue", label: t("common.overdue") },
+      { id: "soon", label: t("common.soon") },
+      { id: "dated", label: t("tasks.dated") },
+      { id: "undated", label: t("tasks.noDate") },
+    ],
+    [t],
+  );
 
   const hits = useMemo(
     () => filterOpenTasks(tasks, { due, q: query }),
@@ -79,7 +84,7 @@ export function TaskInbox({ tasks, onSelect, onClose }: Props) {
         className="palette-panel palette-panel-wide"
         role="dialog"
         aria-modal="true"
-        aria-label="Task inbox"
+        aria-label={t("tasks.inbox")}
         tabIndex={-1}
       >
         <input
@@ -87,12 +92,12 @@ export function TaskInbox({ tasks, onSelect, onClose }: Props) {
           className="field palette-input"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          aria-label="Filter open tasks"
-          placeholder="Filter open tasks…"
+          aria-label={t("tasks.filterOpen")}
+          placeholder={t("tasks.filterOpenPlaceholder")}
           spellCheck={false}
         />
         <div className="filter-chips" style={{ padding: "0 0.85rem 0.35rem" }}>
-          {DUE_FILTERS.map((f) => (
+          {dueFilters.map((f) => (
             <button
               key={f.id}
               type="button"
@@ -117,7 +122,7 @@ export function TaskInbox({ tasks, onSelect, onClose }: Props) {
               >
                 <div className="palette-item-row">
                   <span className="palette-item-name">
-                    {task.label || "Untitled task"}
+                    {task.label || t("notifications.untitledTask")}
                   </span>
                   {task.dueIso && (
                     <span
@@ -132,7 +137,7 @@ export function TaskInbox({ tasks, onSelect, onClose }: Props) {
             );
           })}
           {hits.length === 0 && (
-            <div className="palette-empty muted">No open tasks match</div>
+            <div className="palette-empty muted">{t("tasks.noOpenTasksMatch")}</div>
           )}
         </div>
       </div>

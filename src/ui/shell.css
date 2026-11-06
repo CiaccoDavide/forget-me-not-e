@@ -2585,3 +2585,32 @@ html[data-os="macos"] .titlebar-drag {
   gap: 0.45rem;
   margin-top: 0.85rem;
 }
+
+/* Arabic / RTL: mirror chrome that breaks under dir=rtl */
+html[dir="rtl"] .titlebar-drag {
+  left: 0;
+  right: 72px;
+}
+
+html[dir="rtl"] .sidebar {
+  border-right: none;
+  border-left: 1px solid var(--hairline);
+}
+
+html[dir="rtl"] .editor-toolbar-left,
+html[dir="rtl"] .sidebar-toolbar,
+html[dir="rtl"] .sync-row,
+html[dir="rtl"] .app-dialog-actions {
+  flex-direction: row-reverse;
+}
+
+html[dir="rtl"] .shortcut-keys {
+  margin-left: 0;
+  margin-right: 0.65rem;
+}
+
+html[dir="rtl"] .session-log-item .muted,
+html[dir="rtl"] .insight-chart-title .muted {
+  margin-left: 0;
+  margin-right: 0.5rem;
+}

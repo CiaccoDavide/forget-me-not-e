@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronRight, Inbox } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { IconBtn } from "../ui/IconBtn";
 import { dueUrgency, formatDueLabel } from "./parse";
 import { recurrenceLabel } from "./recurrence";
@@ -20,6 +21,7 @@ export function UpcomingStrip({
   onOpenTask,
   onOpenInbox,
 }: Props) {
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const visible = tasks.slice(0, VISIBLE);
   const more = tasks.length - visible.length;
@@ -33,14 +35,16 @@ export function UpcomingStrip({
           className="upcoming-toggle"
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
-          title={expanded ? "Collapse upcoming" : "Expand upcoming"}
+          title={
+            expanded ? t("tasks.collapseUpcoming") : t("tasks.expandUpcoming")
+          }
         >
           {expanded ? (
             <ChevronDown aria-hidden />
           ) : (
             <ChevronRight aria-hidden />
           )}
-          <span className="upcoming-label">Upcoming</span>
+          <span className="upcoming-label">{t("tasks.upcoming")}</span>
           <span className="upcoming-count">{countLabel}</span>
         </button>
         <div className="upcoming-inbox-wrap">
@@ -48,8 +52,8 @@ export function UpcomingStrip({
             icon={Inbox}
             title={
               openCount > 0
-                ? `Task inbox (${openCount}) · ⌘⇧T`
-                : "Task inbox (⌘⇧T)"
+                ? t("tasks.taskInboxCount", { count: openCount })
+                : t("tasks.inboxShortcut")
             }
             onClick={onOpenInbox}
           />
@@ -62,7 +66,7 @@ export function UpcomingStrip({
       </div>
       {expanded &&
         (tasks.length === 0 ? (
-          <div className="upcoming-empty muted">No dated open tasks</div>
+          <div className="upcoming-empty muted">{t("tasks.noDatedOpenTasks")}</div>
         ) : (
           <div className="upcoming-list">
             {visible.map((task) => {
@@ -70,17 +74,14 @@ export function UpcomingStrip({
               const repeat = recurrenceLabel(task.recurrence);
               const path = task.notePath ?? "";
               const key = `${path}:${task.lineIndex}:${task.dueIso}`;
+              const label = task.label || t("common.untitled");
               return (
                 <button
                   key={key}
                   type="button"
                   className="upcoming-item"
                   onClick={() => path && onOpenTask(task)}
-                  title={
-                    path
-                      ? `${task.label || "Untitled"} — ${path}`
-                      : task.label || "Untitled"
-                  }
+                  title={path ? `${label} — ${path}` : label}
                 >
                   <span
                     className={`due-badge${urgency ? ` due-${urgency}` : ""}`}
@@ -91,7 +92,7 @@ export function UpcomingStrip({
                     {repeat ? ` · ${repeat}` : ""}
                   </span>
                   <span className="upcoming-text">
-                    {task.label || "Untitled task"}
+                    {task.label || t("notifications.untitledTask")}
                   </span>
                 </button>
               );
@@ -102,7 +103,7 @@ export function UpcomingStrip({
                 className="upcoming-more muted"
                 onClick={onOpenInbox}
               >
-                +{more} more in inbox
+                {t("tasks.moreInInbox", { count: more })}
               </button>
             )}
           </div>

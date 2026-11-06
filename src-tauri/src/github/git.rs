@@ -233,7 +233,7 @@ where
     let _ = remote;
 
     let branch = current_branch(vault).unwrap_or_else(|| "main".into());
-    progress("Pulling…");
+    progress(&crate::i18n::t("sync.pulling"));
 
     let mut pulled = false;
     let mut pull_skipped = false;
@@ -246,7 +246,7 @@ where
     ) {
         Ok(_) => {
             pulled = true;
-            progress("Pull complete");
+            progress(&crate::i18n::t("sync.pullComplete"));
         }
         Err(err) => {
             let lower = err.to_lowercase();
@@ -258,19 +258,19 @@ where
                 || lower.contains("couldn't find remote")
             {
                 pull_skipped = true;
-                progress("Remote empty or new — skipping pull");
+                progress(&crate::i18n::t("sync.remoteEmpty"));
             } else if lower.contains("conflict") || lower.contains("unmerged") {
                 return Err(format!(
                     "SYNC_CONFLICT: Pull could not rebase onto origin/{branch}.\n{err}"
                 ));
             } else {
                 // Still try to continue for first-push cases
-                progress(&format!("Pull note: {err}"));
+                progress(&crate::i18n::t_vars("sync.pullNote", &[("error", &err)]));
             }
         }
     }
 
-    progress("Staging…");
+    progress(&crate::i18n::t("sync.staging"));
     // Respect `.gitignore` (including user extras); do not force-add ignored paths.
     run_git(vault, &["add", "--all", "--", "."], None)?;
     apply_git_identity(vault);
@@ -278,21 +278,21 @@ where
     let mut committed = false;
     if is_dirty(vault) {
         let msg = format!("forget-me-note: sync {}", Local::now().format("%Y-%m-%d %H:%M"));
-        progress("Committing…");
+        progress(&crate::i18n::t("sync.committing"));
         run_git(vault, &["commit", "-m", &msg], None)?;
         committed = true;
     } else {
-        progress("Nothing to commit");
+        progress(&crate::i18n::t("sync.nothingToCommit"));
     }
 
-    progress("Pushing…");
+    progress(&crate::i18n::t("sync.pushing"));
     match run_git(
         vault,
         &["push", "-u", "origin", &branch],
         Some(token),
     ) {
         Ok(_) => {
-            progress("Push complete");
+            progress(&crate::i18n::t("sync.pushComplete"));
             let message = format_sync_summary(pulled, pull_skipped, committed, true);
             Ok(SyncOutcome {
                 message,
@@ -302,6 +302,6 @@ where
                 pushed: true,
             })
         }
-        Err(err) => Err(format!("Push failed: {err}")),
+        Err(err) => Err(crate::i18n::t_vars("sync.pushFailed", &[("error", &err)])),
     }
 }

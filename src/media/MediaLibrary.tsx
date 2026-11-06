@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { ArrowLeft, Mic, Plus, Trash2, Type, Upload } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   AudioCaptureOverlay,
   ensureWhisperModel,
@@ -98,6 +99,7 @@ export function MediaLibrary({
   onError,
   refreshToken,
 }: Props) {
+  const { t } = useTranslation();
   const { confirm, dialog } = useDialog();
   const [items, setItems] = useState<MediaEntry[]>([]);
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
@@ -175,10 +177,10 @@ export function MediaLibrary({
   const handleImport = async () => {
     const selected = await open({
       multiple: true,
-      title: "Import media",
+      title: t("media.importMedia"),
       filters: [
         {
-          name: "Media",
+          name: t("media.filterDialogName"),
           extensions: [
             "png",
             "jpg",
@@ -228,7 +230,7 @@ export function MediaLibrary({
 
   const handleInsert = (item: MediaEntry) => {
     if (!activeNotePath) {
-      onError("Open a note before inserting media.");
+      onError(t("media.openNoteFirst"));
       return;
     }
     onInsertIntoNote(appendImageMarkdown(noteContent, item.path, item.name));
@@ -236,11 +238,11 @@ export function MediaLibrary({
 
   const handleTranscribe = async (item: MediaEntry) => {
     if (!isTranscribableAudioPath(item.path)) {
-      onError("Use wav, mp3, ogg, or flac for local transcription.");
+      onError(t("dictation.useAudioFormats"));
       return;
     }
     if (!activeNotePath) {
-      onError("Open a note before inserting a transcript.");
+      onError(t("media.openNoteForTranscript"));
       return;
     }
     setTxBusyPath(item.path);
@@ -262,12 +264,15 @@ export function MediaLibrary({
     const refs = usage.get(item.path) ?? 0;
     const msg =
       refs > 0
-        ? `Delete ${item.name}? Referenced in ${refs} note(s).`
-        : `Delete ${item.name}?`;
+        ? t("media.deleteConfirmReferenced", {
+            name: item.name,
+            count: refs,
+          })
+        : t("media.deleteConfirm", { name: item.name });
     const ok = await confirm(msg, {
-      title: "Delete media",
+      title: t("media.deleteMedia"),
       danger: true,
-      confirmLabel: "Delete",
+      confirmLabel: t("common.delete"),
     });
     if (!ok) return;
     try {
@@ -289,15 +294,15 @@ export function MediaLibrary({
     >
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
-          <div className="editor-title">Media library</div>
+          <div className="editor-title">{t("media.libraryTitle")}</div>
           <span className="muted" style={{ fontSize: "0.8rem" }}>
-            {items.length} file{items.length === 1 ? "" : "s"}
+            {t("common.filesCount", { count: items.length })}
           </span>
         </div>
         <div className="editor-toolbar-right">
           <input
             className="field media-search"
-            placeholder="Search media"
+            placeholder={t("media.searchMedia")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -308,7 +313,7 @@ export function MediaLibrary({
             onClick={() => setRecordOpen(true)}
           >
             <Mic size={14} strokeWidth={1.75} aria-hidden />
-            Record
+            {t("media.record")}
           </button>
           <button
             type="button"
@@ -317,11 +322,11 @@ export function MediaLibrary({
             onClick={() => void handleImport()}
           >
             <Upload size={14} strokeWidth={1.75} aria-hidden />
-            Import
+            {t("common.import")}
           </button>
           <IconBtn
             icon={ArrowLeft}
-            title="Back to notes"
+            title={t("common.backToNotes")}
             onClick={onClose}
           />
         </div>
@@ -332,13 +337,13 @@ export function MediaLibrary({
           <div className="editor-empty-inner">
             <div className="muted">
               {items.length === 0
-                ? "No media yet."
-                : "No media matches your search."}
+                ? t("media.noMedia")
+                : t("media.noMatches")}
             </div>
             {items.length === 0 && (
               <>
                 <div className="editor-empty-hint">
-                  Record an audio note, import files, or drop them here.
+                  {t("media.emptyHint")}
                 </div>
                 <div className="media-empty-actions">
                   <button
@@ -347,7 +352,7 @@ export function MediaLibrary({
                     disabled={busy}
                     onClick={() => setRecordOpen(true)}
                   >
-                    Record
+                    {t("media.record")}
                   </button>
                   <button
                     type="button"
@@ -355,7 +360,7 @@ export function MediaLibrary({
                     disabled={busy}
                     onClick={() => void handleImport()}
                   >
-                    Import
+                    {t("common.import")}
                   </button>
                 </div>
               </>
@@ -382,25 +387,25 @@ export function MediaLibrary({
                   <div className="media-card-meta mono">
                     {formatBytes(item.sizeBytes)}
                     {refs > 0 &&
-                      ` · ${refs} note${refs === 1 ? "" : "s"}`}
+                      ` · ${t("common.notesCount", { count: refs })}`}
                   </div>
                   <div className="media-card-actions">
                     <IconBtn
                       icon={Plus}
-                      title="Insert into note"
+                      title={t("media.insertIntoNote")}
                       onClick={() => handleInsert(item)}
                     />
                     {canTx && (
                       <IconBtn
                         icon={Type}
-                        title="Transcribe locally into note"
+                        title={t("media.transcribeLocal")}
                         disabled={txBusyPath === item.path}
                         onClick={() => void handleTranscribe(item)}
                       />
                     )}
                     <IconBtn
                       icon={Trash2}
-                      title="Delete media"
+                      title={t("media.deleteMedia")}
                       danger
                       onClick={() => void handleDelete(item)}
                     />
@@ -417,7 +422,7 @@ export function MediaLibrary({
         onClose={() => setRecordOpen(false)}
         onInsert={(md) => {
           if (!activeNotePath) {
-            onError("Open a note before inserting an audio note.");
+            onError(t("dictation.openNoteForAudio"));
             setRecordOpen(false);
             return;
           }

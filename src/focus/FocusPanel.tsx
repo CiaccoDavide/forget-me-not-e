@@ -7,6 +7,7 @@ import {
   Watch,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   deleteAlarm,
   listAlarms,
@@ -53,6 +54,7 @@ export function FocusPanel({
   linkedNotePath = null,
   autoStartCountdown = false,
 }: Props) {
+  const { t } = useTranslation();
   const [mode, setMode] = useState<Mode>(
     initialMinutes != null ? "countdown" : "pomodoro",
   );
@@ -135,17 +137,17 @@ export function FocusPanel({
 
   const notifyComplete = useCallback(async (title: string, body: string) => {
     if (isQuietHours()) {
-      setStatus("Phase complete (quiet hours — no notification)");
+      setStatus(t("notifications.phaseCompleteQuiet"));
       return;
     }
     const ok = await ensureNotificationPermission();
     if (!ok) {
-      setStatus("Phase complete (notifications blocked)");
+      setStatus(t("notifications.phaseCompleteBlocked"));
       return;
     }
     sendNotification({ title, body });
     setStatus(title);
-  }, []);
+  }, [t]);
 
   const formatTrayLeft = (leftMs: number) => {
     const total = Math.max(0, Math.ceil(leftMs / 1000));
@@ -166,10 +168,10 @@ export function FocusPanel({
       setRunning(true);
       const label =
         next === "break"
-          ? "Focus break"
+          ? t("focus.focusBreak")
           : modeRef.current === "countdown"
-            ? "Countdown"
-            : "Focus";
+            ? t("focus.countdown")
+            : t("focus.focusPhase");
       void setFocusEnd({
         endAtMs: endAt,
         label,
@@ -186,23 +188,32 @@ export function FocusPanel({
           setRunning(false);
           endAtRef.current = null;
           void clearFocusEnd();
-          void setTrayTooltip("Forget me not(e)");
+          void setTrayTooltip(t("common.brand"));
           const m = modeRef.current;
           const p = phaseRef.current;
           if (m === "pomodoro") {
             if (p === "work") {
               void logSession("pomodoro", workMinRef.current);
-              void notifyComplete("Pomodoro complete", "Time for a break.");
+              void notifyComplete(
+                t("notifications.pomodoroComplete"),
+                t("notifications.timeForBreak"),
+              );
               startPhase("break", breakMinRef.current);
             } else if (p === "break") {
-              void notifyComplete("Break over", "Ready for another focus block?");
+              void notifyComplete(
+                t("notifications.breakOver"),
+                t("notifications.readyForFocus"),
+              );
               setPhase("idle");
               phaseRef.current = "idle";
               setDisplayMs(workMinRef.current * 60 * 1000);
             }
           } else if (m === "countdown") {
             void logSession("countdown", countdownMinRef.current);
-            void notifyComplete("Countdown finished", "Timer reached zero.");
+            void notifyComplete(
+              t("notifications.countdownFinished"),
+              t("notifications.timerReachedZero"),
+            );
             setPhase("idle");
             phaseRef.current = "idle";
             setDisplayMs(countdownMinRef.current * 60 * 1000);
@@ -217,7 +228,7 @@ export function FocusPanel({
         }
       }, 200);
     },
-    [logSession, notifyComplete],
+    [logSession, notifyComplete, t],
   );
 
   useEffect(() => {
@@ -244,9 +255,9 @@ export function FocusPanel({
     () => () => {
       clearTick();
       // Keep focus-end marker so the headless agent can notify after Quit.
-      void setTrayTooltip("Forget me not(e)");
+      void setTrayTooltip(t("common.brand"));
     },
-    [],
+    [t],
   );
 
   const resetDisplayForMode = (next: Mode) => {
@@ -257,7 +268,7 @@ export function FocusPanel({
     endAtRef.current = null;
     elapsedRef.current = 0;
     void clearFocusEnd();
-    void setTrayTooltip("Forget me not(e)");
+    void setTrayTooltip(t("common.brand"));
     if (next === "pomodoro") setDisplayMs(workMin * 60 * 1000);
     else if (next === "countdown") setDisplayMs(countdownMin * 60 * 1000);
     else setDisplayMs(0);
@@ -311,18 +322,27 @@ export function FocusPanel({
         endAtRef.current = null;
         if (modeRef.current === "pomodoro" && phaseRef.current === "work") {
           void logSession("pomodoro", workMinRef.current);
-          void notifyComplete("Pomodoro complete", "Time for a break.");
+          void notifyComplete(
+            t("notifications.pomodoroComplete"),
+            t("notifications.timeForBreak"),
+          );
           startPhase("break", breakMinRef.current);
         } else if (
           modeRef.current === "pomodoro" &&
           phaseRef.current === "break"
         ) {
-          void notifyComplete("Break over", "Ready for another focus block?");
+          void notifyComplete(
+            t("notifications.breakOver"),
+            t("notifications.readyForFocus"),
+          );
           setPhase("idle");
           setDisplayMs(workMinRef.current * 60 * 1000);
         } else {
           void logSession("countdown", countdownMinRef.current);
-          void notifyComplete("Countdown finished", "Timer reached zero.");
+          void notifyComplete(
+            t("notifications.countdownFinished"),
+            t("notifications.timerReachedZero"),
+          );
           setPhase("idle");
           setDisplayMs(countdownMinRef.current * 60 * 1000);
         }
@@ -341,7 +361,7 @@ export function FocusPanel({
         breakMinutes: breakMin,
         countdownMinutes: countdownMin,
       });
-      setStatus("Focus prefs saved");
+      setStatus(t("focus.prefsSaved"));
       if (!running && phase === "idle") {
         if (mode === "pomodoro") setDisplayMs(workMin * 60 * 1000);
         if (mode === "countdown") setDisplayMs(countdownMin * 60 * 1000);
@@ -354,21 +374,21 @@ export function FocusPanel({
   const phaseLabel =
     mode === "stopwatch"
       ? running
-        ? "Stopwatch running"
-        : "Stopwatch"
+        ? t("focus.stopwatchRunning")
+        : t("focus.stopwatch")
       : phase === "work"
         ? mode === "pomodoro"
-          ? "Focus"
-          : "Counting down"
+          ? t("focus.focusPhase")
+          : t("focus.countingDown")
         : phase === "break"
-          ? "Break"
-          : "Ready";
+          ? t("focus.break")
+          : t("focus.readyPhase");
 
   return (
     <div className="editor-pane sync-pane focus-pane">
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
-          <div className="editor-title">Focus</div>
+          <div className="editor-title">{t("common.focus")}</div>
           {linkedNotePath && (
             <span className="muted mono" style={{ fontSize: "0.75rem" }}>
               {linkedNotePath}
@@ -378,7 +398,7 @@ export function FocusPanel({
         <div className="editor-toolbar-right">
           <IconBtn
             icon={ArrowLeft}
-            title="Back to notes"
+            title={t("common.backToNotes")}
             onClick={onClose}
           />
         </div>
@@ -388,13 +408,13 @@ export function FocusPanel({
         <div
           className="segmented focus-modes"
           role="tablist"
-          aria-label="Timer mode"
+          aria-label={t("focus.timerMode")}
         >
           {(
             [
-              ["pomodoro", "Pomodoro", Timer],
-              ["countdown", "Countdown", Hourglass],
-              ["stopwatch", "Stopwatch", Watch],
+              ["pomodoro", t("focus.pomodoro"), Timer],
+              ["countdown", t("focus.countdown"), Hourglass],
+              ["stopwatch", t("focus.stopwatch"), Watch],
             ] as const
           ).map(([id, label, Icon]) => (
             <button
@@ -446,15 +466,17 @@ export function FocusPanel({
                 }
               }}
             >
-              {phase !== "idle" && displayMs > 0 ? "Resume" : "Start"}
+              {phase !== "idle" && displayMs > 0
+                ? t("common.resume")
+                : t("common.start")}
             </button>
           ) : (
             <button type="button" className="btn" onClick={onPause}>
-              Pause
+              {t("common.pause")}
             </button>
           )}
           <button type="button" className="btn btn-ghost" onClick={onReset}>
-            Reset
+            {t("common.reset")}
           </button>
         </div>
 
@@ -463,7 +485,7 @@ export function FocusPanel({
             {mode === "pomodoro" && (
               <>
                 <label className="meta-field">
-                  <span className="meta-label">Work (min)</span>
+                  <span className="meta-label">{t("focus.workMinutes")}</span>
                   <input
                     className="field"
                     type="number"
@@ -475,7 +497,7 @@ export function FocusPanel({
                   />
                 </label>
                 <label className="meta-field">
-                  <span className="meta-label">Break (min)</span>
+                  <span className="meta-label">{t("focus.breakMinutes")}</span>
                   <input
                     className="field"
                     type="number"
@@ -490,7 +512,7 @@ export function FocusPanel({
             )}
             {mode === "countdown" && (
               <label className="meta-field">
-                <span className="meta-label">Countdown (min)</span>
+                <span className="meta-label">{t("focus.countdownMinutes")}</span>
                 <input
                   className="field"
                   type="number"
@@ -512,7 +534,7 @@ export function FocusPanel({
             disabled={running}
             onClick={() => void savePrefs()}
           >
-            Save defaults
+            {t("focus.saveDefaults")}
           </button>
         )}
 
@@ -523,11 +545,10 @@ export function FocusPanel({
         )}
 
         <details className="details-block" style={{ marginTop: "1.25rem" }}>
-          <summary>Alarms</summary>
+          <summary>{t("focus.alarms")}</summary>
           <div className="details-block-body">
             <p className="sync-help muted" style={{ margin: 0 }}>
-              Quiet hours / after-Quit: Settings → Background. Session log:
-              Settings → Background.
+              {t("focus.alarmsHelp")}
             </p>
             <div className="sync-row" style={{ gap: "0.45rem" }}>
               <input
@@ -535,18 +556,18 @@ export function FocusPanel({
                 type="date"
                 value={alarmDate}
                 onChange={(e) => setAlarmDate(e.target.value)}
-                aria-label="Alarm date"
+                aria-label={t("focus.alarmDate")}
               />
               <input
                 className="field"
                 type="time"
                 value={alarmTime}
                 onChange={(e) => setAlarmTime(e.target.value)}
-                aria-label="Alarm time"
+                aria-label={t("focus.alarmTime")}
               />
               <input
                 className="field"
-                placeholder="Label"
+                placeholder={t("common.label")}
                 value={alarmLabel}
                 onChange={(e) => setAlarmLabel(e.target.value)}
                 style={{ flex: 1 }}
@@ -556,14 +577,14 @@ export function FocusPanel({
                 className="btn btn-primary"
                 onClick={() => {
                   if (!alarmDate || !alarmTime || !alarmLabel.trim()) {
-                    setStatus("Alarm needs date, time, and label");
+                    setStatus(t("focus.alarmNeedsFields"));
                     return;
                   }
                   const at = `${alarmDate} ${alarmTime}`;
                   void upsertAlarm({ at, label: alarmLabel.trim() })
                     .then(() => {
                       setAlarmLabel("");
-                      setStatus("Alarm scheduled");
+                      setStatus(t("focus.alarmScheduled"));
                       refreshAlarms();
                     })
                     .catch((e) =>
@@ -571,12 +592,12 @@ export function FocusPanel({
                     );
                 }}
               >
-                Add
+                {t("common.add")}
               </button>
             </div>
             <ul className="calendar-task-list">
               {alarms.filter((a) => !a.fired).length === 0 ? (
-                <li className="muted">No upcoming alarms.</li>
+                <li className="muted">{t("focus.noUpcomingAlarms")}</li>
               ) : (
                 alarms
                   .filter((a) => !a.fired)
@@ -590,7 +611,7 @@ export function FocusPanel({
                       <span style={{ flex: 1 }}>{a.label}</span>
                       <IconBtn
                         icon={Trash2}
-                        title="Delete alarm"
+                        title={t("focus.deleteAlarm")}
                         danger
                         onClick={() => {
                           void deleteAlarm(a.id)
@@ -610,8 +631,7 @@ export function FocusPanel({
         </details>
 
         <p className="sync-help muted" style={{ marginTop: "0.85rem" }}>
-          Tray keeps timers alive; full Quit does not. Use Insert → Start 25m or{" "}
-          <span className="mono">@focus(25m)</span>.
+          {t("focus.trayTimersHint", { marker: t("editor.focusMarker") })}
         </p>
       </div>
     </div>

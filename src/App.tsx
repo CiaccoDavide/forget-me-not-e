@@ -1,8 +1,10 @@
+import { listen } from "@tauri-apps/api/event";
 import { useEffect, useState } from "react";
 import { applyTheme, getAppConfig } from "./app/config";
 import { applyPlatformDataset } from "./app/platform";
 import { VaultGate } from "./app/VaultGate";
 import { Workspace } from "./app/Workspace";
+import { changeUiLocale } from "./i18n";
 import { AmbientShader } from "./ui/AmbientShader";
 import { closeVault, openVault } from "./vault/api";
 import "./ui/fonts.css";
@@ -25,12 +27,23 @@ export default function App() {
       try {
         const cfg = await getAppConfig();
         applyTheme(cfg.theme);
+        await changeUiLocale(cfg.uiLocale);
       } catch {
         applyTheme("dark");
       } finally {
         setOsReady(true);
       }
     })();
+  }, []);
+
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    void listen<string>("ui-locale-changed", (ev) => {
+      void changeUiLocale(ev.payload);
+    }).then((un) => {
+      stop = un;
+    });
+    return () => stop?.();
   }, []);
 
   if (!osReady) {

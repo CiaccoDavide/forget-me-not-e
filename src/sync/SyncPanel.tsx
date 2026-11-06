@@ -2,6 +2,7 @@ import { listen } from "@tauri-apps/api/event";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { ArrowLeft } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { revealLabel, revealPath } from "../app/reveal";
 import { IconBtn } from "../ui/IconBtn";
 import { useDialog } from "../ui/useDialog";
@@ -36,6 +37,7 @@ export function SyncPanel({
   onAutoSyncChange,
   autoSyncStatus,
 }: Props) {
+  const { t } = useTranslation();
   const { confirm, dialog } = useDialog();
   const [status, setStatus] = useState<GitHubStatus | null>(null);
   const [clientIdDraft, setClientIdDraft] = useState("");
@@ -84,7 +86,7 @@ export function SyncPanel({
     try {
       await githubSetClientId(clientIdDraft.trim());
       await refresh();
-      setOkMsg("Client ID saved");
+      setOkMsg(t("sync.clientIdSaved"));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -112,7 +114,7 @@ export function SyncPanel({
       setUserCode(null);
       setVerifyUri(null);
       await refresh();
-      setOkMsg("Signed in to GitHub");
+      setOkMsg(t("sync.signedIn"));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -125,7 +127,7 @@ export function SyncPanel({
     try {
       await githubLogout();
       await refresh();
-      setOkMsg("Signed out");
+      setOkMsg(t("sync.signedOut"));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -136,7 +138,7 @@ export function SyncPanel({
     try {
       await githubSetRemote(remoteDraft.trim());
       await refresh();
-      setOkMsg("Remote saved");
+      setOkMsg(t("sync.remoteSaved"));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -152,7 +154,7 @@ export function SyncPanel({
       );
       setRemoteDraft(created.cloneUrl);
       await refresh();
-      setOkMsg(`Created ${created.fullName}`);
+      setOkMsg(t("sync.createdRepo", { name: created.fullName }));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -164,9 +166,9 @@ export function SyncPanel({
     const guidance = syncConflictGuidance(raw);
     setError(guidance);
     const openFolder = await confirm(guidance, {
-      title: "Sync conflict",
+      title: t("sync.conflict"),
       confirmLabel: revealLabel(),
-      cancelLabel: "Dismiss",
+      cancelLabel: t("common.dismiss"),
     });
     if (!openFolder) return;
     try {
@@ -187,7 +189,7 @@ export function SyncPanel({
       const result = await githubSync();
       await refresh();
       setSyncOutcome(result);
-      setOkMsg(result.message || "Synced");
+      setOkMsg(result.message || t("sync.synced"));
     } catch (e) {
       const raw = e instanceof Error ? e.message : String(e);
       if (isSyncConflictError(raw)) {
@@ -205,7 +207,7 @@ export function SyncPanel({
     try {
       const next = await setSyncIgnoreExtras(ignoreDraft);
       setIgnoreDraft(next);
-      setOkMsg("Ignore patterns saved");
+      setOkMsg(t("sync.ignoreSaved"));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -215,17 +217,17 @@ export function SyncPanel({
     <div className="editor-pane sync-pane">
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
-          <div className="editor-title">GitHub sync</div>
+          <div className="editor-title">{t("sync.githubSyncTitle")}</div>
           <span className="muted" style={{ fontSize: "0.8rem" }}>
             {status?.loggedIn
-              ? `Signed in as ${status.login ?? "user"}`
-              : "Not signed in"}
+              ? t("sync.signedInAs", { login: status.login ?? "user" })
+              : t("sync.notSignedIn")}
           </span>
         </div>
         <div className="editor-toolbar-right">
           <IconBtn
             icon={ArrowLeft}
-            title="Back to notes"
+            title={t("common.backToNotes")}
             onClick={onClose}
           />
         </div>
@@ -233,12 +235,14 @@ export function SyncPanel({
 
       <div className="sync-body">
         <section className="sync-card">
-          <div className="insight-chart-title">Sync</div>
+          <div className="insight-chart-title">{t("common.sync")}</div>
           <div className="sync-meta muted mono" style={{ marginBottom: "0.55rem" }}>
-            {status?.loggedIn ? status.login ?? "signed in" : "not signed in"}
+            {status?.loggedIn
+              ? status.login ?? t("sync.signedInMeta")
+              : t("sync.notSignedInMeta")}
             {status?.remote ? ` · ${status.remote}` : ""}
             {status?.branch ? ` · ${status.branch}` : ""}
-            {status?.dirty ? " · dirty" : ""}
+            {status?.dirty ? ` · ${t("sync.dirtyMeta")}` : ""}
           </div>
           <button
             type="button"
@@ -246,11 +250,11 @@ export function SyncPanel({
             disabled={busy || !status?.loggedIn}
             onClick={() => void syncNow()}
           >
-            {busy ? "Working…" : "Sync now"}
+            {busy ? t("common.working") : t("sync.syncNow")}
           </button>
           {syncOutcome && (
             <div className="sync-outcome" role="status">
-              <span className="sync-outcome-label">Last sync</span>
+              <span className="sync-outcome-label">{t("sync.lastSync")}</span>
               <span className="sync-outcome-summary mono">
                 {syncOutcome.message}
               </span>
@@ -269,11 +273,11 @@ export function SyncPanel({
               checked={autoSyncOnSave}
               onChange={(e) => onAutoSyncChange(e.target.checked)}
             />
-            Auto-sync after saves (~3s idle)
+            {t("sync.autoSyncAfterSaves")}
           </label>
           {autoSyncStatus.kind === "syncing" && (
             <div className="muted" style={{ marginTop: "0.45rem", fontSize: "0.8rem" }}>
-              Syncing…
+              {t("sync.syncing")}
             </div>
           )}
           {autoSyncStatus.kind === "ok" && (
@@ -292,13 +296,11 @@ export function SyncPanel({
           className="details-block"
           open={!(status?.loggedIn && status?.remote)}
         >
-          <summary>Connection setup</summary>
+          <summary>{t("sync.connectionSetup")}</summary>
           <div className="details-block-body">
             <section>
-              <div className="insight-chart-title">OAuth Client ID</div>
-              <p className="sync-help muted">
-                GitHub OAuth App with Device Flow. Git on PATH required.
-              </p>
+              <div className="insight-chart-title">{t("sync.oauthClientId")}</div>
+              <p className="sync-help muted">{t("sync.oauthHelp")}</p>
               <div className="sync-row">
                 <input
                   className="field"
@@ -306,20 +308,20 @@ export function SyncPanel({
                   onChange={(e) => setClientIdDraft(e.target.value)}
                   placeholder="Ov23…"
                   spellCheck={false}
-                  aria-label="GitHub OAuth Client ID"
+                  aria-label={t("sync.oauthClientIdAria")}
                 />
                 <button
                   type="button"
                   className="btn"
                   onClick={() => void saveClientId()}
                 >
-                  Save
+                  {t("common.save")}
                 </button>
               </div>
             </section>
 
             <section>
-              <div className="insight-chart-title">Account</div>
+              <div className="insight-chart-title">{t("sync.account")}</div>
               {status?.loggedIn ? (
                 <div className="sync-row">
                   <span>{status.login}</span>
@@ -328,7 +330,7 @@ export function SyncPanel({
                     className="btn btn-ghost"
                     onClick={() => void logout()}
                   >
-                    Sign out
+                    {t("sync.signOut")}
                   </button>
                 </div>
               ) : (
@@ -338,13 +340,14 @@ export function SyncPanel({
                   disabled={busy || !status?.clientIdSet}
                   onClick={() => void startLogin()}
                 >
-                  Sign in with GitHub
+                  {t("sync.signInWithGitHub")}
                 </button>
               )}
               {userCode && (
                 <div className="sync-device">
                   <div>
-                    Enter code <span className="mono">{userCode}</span>
+                    {t("sync.enterCode")}{" "}
+                    <span className="mono">{userCode}</span>
                   </div>
                   {verifyUri && (
                     <button
@@ -352,20 +355,20 @@ export function SyncPanel({
                       className="btn btn-ghost"
                       onClick={() => void openUrl(verifyUri)}
                     >
-                      Open verification page
+                      {t("sync.openVerificationPage")}
                     </button>
                   )}
-                  <div className="muted">Waiting for authorization…</div>
+                  <div className="muted">{t("sync.waitingAuthorization")}</div>
                 </div>
               )}
             </section>
 
             <section>
-              <div className="insight-chart-title">Remote</div>
+              <div className="insight-chart-title">{t("sync.remoteTitle")}</div>
               <div className="sync-meta muted mono">
                 {status?.isRepo
-                  ? "git repo ready"
-                  : "will init on first sync/link"}
+                  ? t("sync.gitRepoReady")
+                  : t("sync.willInitOnFirstSync")}
               </div>
               <div className="sync-row">
                 <input
@@ -375,7 +378,7 @@ export function SyncPanel({
                   placeholder="https://github.com/you/vault.git"
                   spellCheck={false}
                   disabled={!status?.loggedIn}
-                  aria-label="Git remote URL"
+                  aria-label={t("sync.remoteTitle")}
                 />
                 <button
                   type="button"
@@ -383,7 +386,7 @@ export function SyncPanel({
                   disabled={!status?.loggedIn}
                   onClick={() => void setRemote()}
                 >
-                  Set remote
+                  {t("sync.setRemote")}
                 </button>
               </div>
               <div className="sync-row" style={{ marginTop: "0.55rem" }}>
@@ -391,9 +394,9 @@ export function SyncPanel({
                   className="field"
                   value={repoName}
                   onChange={(e) => setRepoName(e.target.value)}
-                  placeholder="new-repo-name"
+                  placeholder={t("sync.newRepoPlaceholder")}
                   disabled={!status?.loggedIn}
-                  aria-label="New repository name"
+                  aria-label={t("sync.newRepoAria")}
                 />
                 <button
                   type="button"
@@ -401,17 +404,14 @@ export function SyncPanel({
                   disabled={busy || !status?.loggedIn}
                   onClick={() => void createRepo()}
                 >
-                  Create private repo
+                  {t("sync.createPrivateRepo")}
                 </button>
               </div>
             </section>
 
             <section>
-              <div className="insight-chart-title">Ignore patterns</div>
-              <p className="sync-help muted">
-                Extra <span className="mono">.gitignore</span> lines beyond{" "}
-                <span className="mono">.forgetmenote/</span>.
-              </p>
+              <div className="insight-chart-title">{t("sync.ignorePatternsTitle")}</div>
+              <p className="sync-help muted">{t("sync.ignorePatternsHelp")}</p>
               <textarea
                 className="field mono"
                 rows={4}
@@ -420,7 +420,7 @@ export function SyncPanel({
                 spellCheck={false}
                 placeholder={"*.tmp\nprivate/\n"}
                 style={{ width: "100%", resize: "vertical" }}
-                aria-label="Extra gitignore patterns"
+                aria-label={t("sync.ignorePatternsAria")}
               />
               <button
                 type="button"
@@ -428,7 +428,7 @@ export function SyncPanel({
                 style={{ marginTop: "0.55rem" }}
                 onClick={() => void saveIgnores()}
               >
-                Save ignore patterns
+                {t("sync.saveIgnorePatterns")}
               </button>
             </section>
           </div>

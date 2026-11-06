@@ -34,6 +34,8 @@ pub struct AppConfig {
     pub focus_session_log: Option<bool>,
     /// On-device Whisper language: "en" (default), "it", or "auto".
     pub stt_language: Option<String>,
+    /// UI locale (BCP-47-ish): en, it, es, fr, de, pt, nl, pl, ja, zh-Hans, ko, ar.
+    pub ui_locale: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -160,6 +162,7 @@ pub struct AppConfigView {
     pub focus_countdown_minutes: u32,
     pub focus_session_log: bool,
     pub stt_language: String,
+    pub ui_locale: String,
 }
 
 pub fn normalize_theme(value: Option<&str>) -> String {
@@ -177,10 +180,32 @@ pub fn normalize_stt_language(value: Option<&str>) -> String {
     }
 }
 
+pub fn normalize_ui_locale(value: Option<&str>) -> String {
+    let raw = value.map(|s| s.trim()).unwrap_or("");
+    let lower = raw.to_ascii_lowercase();
+    match lower.as_str() {
+        "it" | "es" | "fr" | "de" | "pt" | "nl" | "pl" | "ja" | "ko" | "ar" => {
+            lower
+        }
+        "zh" | "zh-cn" | "zh-hans" | "zh_hans" => "zh-Hans".into(),
+        "en" | "" => "en".into(),
+        _ if lower.starts_with("pt") => "pt".into(),
+        _ if lower.starts_with("zh") => "zh-Hans".into(),
+        _ => "en".into(),
+    }
+}
+
 pub fn get_stt_language() -> String {
     load_config()
         .ok()
         .map(|c| normalize_stt_language(c.stt_language.as_deref()))
+        .unwrap_or_else(|| "en".into())
+}
+
+pub fn get_ui_locale() -> String {
+    load_config()
+        .ok()
+        .map(|c| normalize_ui_locale(c.ui_locale.as_deref()))
         .unwrap_or_else(|| "en".into())
 }
 
@@ -205,6 +230,7 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
             .clamp(1, 180),
         focus_session_log: config.focus_session_log.unwrap_or(true),
         stt_language: normalize_stt_language(config.stt_language.as_deref()),
+        ui_locale: normalize_ui_locale(config.ui_locale.as_deref()),
     })
 }
 
@@ -217,6 +243,12 @@ pub fn set_theme(theme: String) -> Result<(), String> {
 pub fn set_stt_language(language: String) -> Result<(), String> {
     let mut config = load_config()?;
     config.stt_language = Some(normalize_stt_language(Some(&language)));
+    save_config(&config)
+}
+
+pub fn set_ui_locale(locale: String) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.ui_locale = Some(normalize_ui_locale(Some(&locale)));
     save_config(&config)
 }
 
