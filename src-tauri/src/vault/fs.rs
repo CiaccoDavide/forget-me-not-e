@@ -150,6 +150,14 @@ fn is_media_ext(path: &Path) -> bool {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
+pub struct NoteTemplateEntry {
+    pub id: String,
+    pub name: String,
+    pub body: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
 pub struct VaultSettings {
     pub last_note: Option<String>,
     /// When true, successful note saves schedule a GitHub sync after a short debounce.
@@ -157,7 +165,12 @@ pub struct VaultSettings {
     /// Preferred note editor chrome: "edit" | "split" | "preview".
     pub editor_view_mode: Option<String>,
     /// Starter body for new notes; `{{title}}` is replaced with the note stem.
+    /// Kept for back-compat; prefer `note_templates` + `default_note_template_id`.
     pub note_template: Option<String>,
+    /// Named note templates.
+    pub note_templates: Option<Vec<NoteTemplateEntry>>,
+    /// Id of the default template in `note_templates`.
+    pub default_note_template_id: Option<String>,
     /// Sidebar note order: "name" | "modified".
     pub note_sort: Option<String>,
     /// Editor font size in px (default 13.5).
@@ -172,6 +185,93 @@ pub struct VaultSettings {
     pub git_user_name: Option<String>,
     /// Local git `user.email` for vault sync commits.
     pub git_user_email: Option<String>,
+    /// Pinned note paths (vault-relative), sidebar order.
+    pub pinned_notes: Option<Vec<String>>,
+}
+
+pub fn resolve_template_body(settings: &VaultSettings, template_key: Option<&str>) -> String {
+    let templates = settings.note_templates.as_deref().unwrap_or(&[]);
+    if let Some(key) = template_key.map(str::trim).filter(|s| !s.is_empty()) {
+        if let Some(found) = templates.iter().find(|t| t.id == key || t.name.eq_ignore_ascii_case(key))
+        {
+            let body = found.body.trim();
+            if !body.is_empty() {
+                return found.body.clone();
+            }
+        }
+    }
+    if let Some(default_id) = settings.default_note_template_id.as_deref() {
+        if let Some(found) = templates.iter().find(|t| t.id == default_id) {
+            let body = found.body.trim();
+            if !body.is_empty() {
+                return found.body.clone();
+            }
+        }
+    }
+    if let Some(first) = templates.first() {
+        let body = first.body.trim();
+        if !body.is_empty() {
+            return first.body.clone();
+        }
+    }
+    settings
+        .note_template
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("# {{title}}\n\n")
+        .to_string()
+}
+
+fn history_dir(vault: &Path, relative: &str) -> Result<PathBuf, VaultError> {
+    let key = relative
+        .replace('\\', "/")
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect::<String>();
+    let dir = vault.join(META_DIR).join("history").join(key);
+    fs::create_dir_all(&dir)?;
+    Ok(dir)
+}
+
+fn snapshot_note_history(vault: &Path, relative: &str, previous: &str) -> Result<(), VaultError> {
+    if previous.is_empty() {
+        return Ok(());
+    }
+    let dir = history_dir(vault, relative)?;
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| format!("{}-{:03}", d.as_secs(), d.subsec_millis()))
+        .unwrap_or_else(|_| "0".into());
+    let path = dir.join(format!("{stamp}.md"));
+    fs::write(path, previous)?;
+    // Keep last 20 snapshots.
+    let mut entries: Vec<_> = fs::read_dir(&dir)?
+        .filter_map(|e| e.ok())
+        .filter(|e| {
+            e.path()
+                .extension()
+                .and_then(|x| x.to_str())
+                .map(|x| x.eq_ignore_ascii_case("md"))
+                .unwrap_or(false)
+        })
+        .collect();
+    entries.sort_by_key(|e| e.file_name());
+    while entries.len() > 20 {
+        if let Some(old) = entries.first() {
+            let _ = fs::remove_file(old.path());
+            entries.remove(0);
+        } else {
+            break;
+        }
+    }
+    Ok(())
 }
 
 fn ensure_inside_vault(vault: &Path, relative: &str) -> Result<PathBuf, VaultError> {
@@ -473,11 +573,22 @@ pub fn write_note(vault: &Path, relative: &str, content: &str) -> Result<(), Vau
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
+    if path.exists() {
+        if let Ok(previous) = fs::read_to_string(&path) {
+            if previous != content {
+                let _ = snapshot_note_history(vault, relative, &previous);
+            }
+        }
+    }
     fs::write(path, content)?;
     Ok(())
 }
 
-pub fn create_note(vault: &Path, relative: &str) -> Result<NoteEntry, VaultError> {
+pub fn create_note(
+    vault: &Path,
+    relative: &str,
+    template_key: Option<&str>,
+) -> Result<NoteEntry, VaultError> {
     let mut rel = relative.trim().to_string();
     if rel.is_empty() {
         return Err(VaultError::Message("Note path is empty".into()));
@@ -497,12 +608,7 @@ pub fn create_note(vault: &Path, relative: &str) -> Result<NoteEntry, VaultError
         .map(|s| s.to_string_lossy().to_string())
         .unwrap_or_else(|| "Untitled".into());
     let settings = read_settings(vault).unwrap_or_default();
-    let template = settings
-        .note_template
-        .as_deref()
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .unwrap_or("# {{title}}\n\n");
+    let template = resolve_template_body(&settings, template_key);
     let body = template.replace("{{title}}", &title);
     fs::write(&path, body)?;
     Ok(NoteEntry {
@@ -515,6 +621,78 @@ pub fn create_note(vault: &Path, relative: &str) -> Result<NoteEntry, VaultError
                 .unwrap_or(0),
         ),
     })
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NoteHistoryEntry {
+    pub id: String,
+    pub saved_at_ms: u64,
+    pub preview: String,
+}
+
+pub fn list_note_history(
+    vault: &Path,
+    relative: &str,
+) -> Result<Vec<NoteHistoryEntry>, VaultError> {
+    let dir = history_dir(vault, relative)?;
+    let mut out = Vec::new();
+    if !dir.exists() {
+        return Ok(out);
+    }
+    let mut entries: Vec<_> = fs::read_dir(&dir)?
+        .filter_map(|e| e.ok())
+        .filter(|e| {
+            e.path()
+                .extension()
+                .and_then(|x| x.to_str())
+                .map(|x| x.eq_ignore_ascii_case("md"))
+                .unwrap_or(false)
+        })
+        .collect();
+    entries.sort_by_key(|e| std::cmp::Reverse(e.file_name()));
+    for e in entries {
+        let name = e.file_name().to_string_lossy().to_string();
+        let body = fs::read_to_string(e.path()).unwrap_or_default();
+        let preview: String = body.chars().take(160).collect();
+        let saved_at_ms = e
+            .metadata()
+            .ok()
+            .and_then(|m| m.modified().ok())
+            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+            .map(|d| d.as_millis() as u64)
+            .unwrap_or(0);
+        out.push(NoteHistoryEntry {
+            id: name.trim_end_matches(".md").to_string(),
+            saved_at_ms,
+            preview,
+        });
+    }
+    Ok(out)
+}
+
+pub fn read_note_history(
+    vault: &Path,
+    relative: &str,
+    snapshot_id: &str,
+) -> Result<String, VaultError> {
+    let dir = history_dir(vault, relative)?;
+    let id = snapshot_id.trim().trim_end_matches(".md");
+    let path = dir.join(format!("{id}.md"));
+    if !path.exists() {
+        return Err(VaultError::Message("History snapshot not found".into()));
+    }
+    Ok(fs::read_to_string(path)?)
+}
+
+pub fn restore_note_history(
+    vault: &Path,
+    relative: &str,
+    snapshot_id: &str,
+) -> Result<String, VaultError> {
+    let body = read_note_history(vault, relative, snapshot_id)?;
+    write_note(vault, relative, &body)?;
+    Ok(body)
 }
 
 pub fn delete_note(vault: &Path, relative: &str) -> Result<(), VaultError> {

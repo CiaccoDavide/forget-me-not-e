@@ -22,14 +22,24 @@ export type EditorViewMode = "edit" | "split" | "preview";
 
 export type CalendarViewMode = "month" | "week" | "day";
 
+export type NoteTemplateEntry = {
+  id: string;
+  name: string;
+  body: string;
+};
+
 export type VaultSettings = {
   lastNote?: string | null;
   /** Default false — schedule GitHub sync after debounced note saves. */
   autoSyncOnSave?: boolean | null;
   /** Default "split". */
   editorViewMode?: EditorViewMode | null;
-  /** Default `# {{title}}\n\n`. `{{title}}` → note stem. */
+  /** Default `# {{title}}\n\n`. `{{title}}` → note stem. Legacy single template. */
   noteTemplate?: string | null;
+  /** Named templates (preferred). */
+  noteTemplates?: NoteTemplateEntry[] | null;
+  /** Default template id within noteTemplates. */
+  defaultNoteTemplateId?: string | null;
   /** Default "modified". */
   noteSort?: NoteSort | null;
   /** Editor font size in px. Default 13.5. */
@@ -44,6 +54,14 @@ export type VaultSettings = {
   gitUserName?: string | null;
   /** Local git author email for vault sync commits. */
   gitUserEmail?: string | null;
+  /** Pinned note paths (vault-relative). */
+  pinnedNotes?: string[] | null;
+};
+
+export type NoteHistoryEntry = {
+  id: string;
+  savedAtMs: number;
+  preview: string;
 };
 
 export type AppTheme = "dark" | "light";
@@ -73,6 +91,30 @@ export type NoteSort = "name" | "modified";
 
 export const DEFAULT_NOTE_TEMPLATE = "# {{title}}\n\n";
 
+export function normalizeNoteTemplates(
+  settings: Pick<
+    VaultSettings,
+    "noteTemplate" | "noteTemplates" | "defaultNoteTemplateId"
+  >,
+): { templates: NoteTemplateEntry[]; defaultId: string } {
+  const existing = (settings.noteTemplates ?? []).filter(
+    (t) => t && typeof t.id === "string" && t.name.trim(),
+  );
+  if (existing.length > 0) {
+    const defaultId =
+      existing.find((t) => t.id === settings.defaultNoteTemplateId)?.id ??
+      existing[0]!.id;
+    return { templates: existing, defaultId };
+  }
+  const body =
+    settings.noteTemplate?.trim() || DEFAULT_NOTE_TEMPLATE;
+  const id = "default";
+  return {
+    templates: [{ id, name: "Default", body }],
+    defaultId: id,
+  };
+}
+
 export function normalizeEditorViewMode(
   value: string | null | undefined,
 ): EditorViewMode {
@@ -93,7 +135,7 @@ export type VaultBackend = {
   listFolders(): Promise<string[]>;
   readNote(path: string): Promise<string>;
   writeNote(path: string, content: string): Promise<void>;
-  createNote(path: string): Promise<NoteEntry>;
+  createNote(path: string, template?: string | null): Promise<NoteEntry>;
   createFolder(path: string): Promise<string>;
   deleteNote(path: string): Promise<void>;
   renameNote(from: string, to: string): Promise<NoteEntry>;

@@ -13,6 +13,7 @@ import {
   ListFilter,
   LogOut,
   MoreHorizontal,
+  Pin,
   Timer,
   Trash2,
 } from "lucide-react";
@@ -118,6 +119,8 @@ import {
   DEFAULT_NOTE_TEMPLATE,
   normalizeEditorViewMode,
   normalizeFontSize,
+  normalizeNoteTemplates,
+  type NoteTemplateEntry,
   normalizeNoteSort,
   normalizeSaveDebounceMs,
   normalizeTabWidth,
@@ -192,6 +195,12 @@ export function Workspace({
   const [mediaRefreshToken, setMediaRefreshToken] = useState(0);
   const [autoSyncOnSave, setAutoSyncOnSave] = useState(false);
   const [noteTemplate, setNoteTemplate] = useState(DEFAULT_NOTE_TEMPLATE);
+  const [noteTemplates, setNoteTemplates] = useState<NoteTemplateEntry[]>([
+    { id: "default", name: "Default", body: DEFAULT_NOTE_TEMPLATE },
+  ]);
+  const [defaultNoteTemplateId, setDefaultNoteTemplateId] =
+    useState("default");
+  const [pinnedNotes, setPinnedNotes] = useState<string[]>([]);
   const [gitUserName, setGitUserName] = useState("");
   const [gitUserEmail, setGitUserEmail] = useState("");
   const [noteSort, setNoteSort] = useState<NoteSort>("modified");
@@ -330,10 +339,53 @@ export function Workspace({
     const next = template.trim() ? template : DEFAULT_NOTE_TEMPLATE;
     setNoteTemplate(next);
     const settings = await readSettings();
+    const normalized = normalizeNoteTemplates(settings);
+    const templates = normalized.templates.map((t) =>
+      t.id === normalized.defaultId ? { ...t, body: next } : t,
+    );
+    setNoteTemplates(templates);
+    setDefaultNoteTemplateId(normalized.defaultId);
     await writeSettings({
       ...settings,
       noteTemplate: next,
+      noteTemplates: templates,
+      defaultNoteTemplateId: normalized.defaultId,
     });
+  }, []);
+
+  const handleNoteTemplatesChange = useCallback(
+    async (templates: NoteTemplateEntry[], defaultId: string) => {
+      const safe =
+        templates.length > 0
+          ? templates
+          : [{ id: "default", name: "Default", body: DEFAULT_NOTE_TEMPLATE }];
+      const def =
+        safe.find((t) => t.id === defaultId)?.id ?? safe[0]!.id;
+      setNoteTemplates(safe);
+      setDefaultNoteTemplateId(def);
+      setNoteTemplate(
+        safe.find((t) => t.id === def)?.body ?? DEFAULT_NOTE_TEMPLATE,
+      );
+      const settings = await readSettings();
+      await writeSettings({
+        ...settings,
+        noteTemplates: safe,
+        defaultNoteTemplateId: def,
+        noteTemplate:
+          safe.find((t) => t.id === def)?.body ?? DEFAULT_NOTE_TEMPLATE,
+      });
+    },
+    [],
+  );
+
+  const togglePinnedNote = useCallback(async (path: string) => {
+    const settings = await readSettings();
+    const current = settings.pinnedNotes ?? [];
+    const next = current.includes(path)
+      ? current.filter((p) => p !== path)
+      : [...current, path];
+    setPinnedNotes(next);
+    await writeSettings({ ...settings, pinnedNotes: next });
   }, []);
 
   const handleGitIdentityChange = useCallback(
@@ -419,8 +471,18 @@ export function Workspace({
           setFontSize(normalizeFontSize(settings.fontSize));
           setTabWidth(normalizeTabWidth(settings.tabWidth));
           setSaveDebounceMs(normalizeSaveDebounceMs(settings.saveDebounceMs));
-          const tmpl = settings.noteTemplate?.trim();
-          setNoteTemplate(tmpl ? settings.noteTemplate! : DEFAULT_NOTE_TEMPLATE);
+          const normalized = normalizeNoteTemplates(settings);
+          setNoteTemplates(normalized.templates);
+          setDefaultNoteTemplateId(normalized.defaultId);
+          const defBody =
+            normalized.templates.find((x) => x.id === normalized.defaultId)
+              ?.body ?? DEFAULT_NOTE_TEMPLATE;
+          setNoteTemplate(defBody);
+          setPinnedNotes(
+            (settings.pinnedNotes ?? []).filter(
+              (p): p is string => typeof p === "string" && p.trim().length > 0,
+            ),
+          );
           setGitUserName(settings.gitUserName?.trim() ?? "");
           setGitUserEmail(settings.gitUserEmail?.trim() ?? "");
         }
@@ -719,10 +781,28 @@ export function Workspace({
   const handleNewNote = async () => {
     const name = await prompt(t("vault.newNoteName"), t("common.untitled"));
     if (!name) return;
+    let templateKey: string | null = defaultNoteTemplateId;
+    if (noteTemplates.length > 1) {
+      const names = noteTemplates.map((t) => t.name).join(", ");
+      const defName =
+        noteTemplates.find((t) => t.id === defaultNoteTemplateId)?.name ??
+        noteTemplates[0]!.name;
+      const picked = await prompt(
+        t("vault.pickTemplate", { names }),
+        defName,
+      );
+      if (picked === null) return;
+      const match = noteTemplates.find(
+        (t) =>
+          t.name.toLowerCase() === picked.trim().toLowerCase() ||
+          t.id === picked.trim(),
+      );
+      templateKey = match?.id ?? defaultNoteTemplateId;
+    }
     try {
       await persist();
       const path = joinFolder(selectedFolderPath, name);
-      const created = await localVault.createNote(path);
+      const created = await localVault.createNote(path, templateKey);
       if (selectedFolderPath) {
         setExpandedFolders((prev) => new Set(prev).add(selectedFolderPath));
       }
@@ -793,10 +873,25 @@ export function Workspace({
       confirmLabel: t("vault.createAndOpen"),
     });
     if (!ok) return;
+    let templateKey: string | null = defaultNoteTemplateId;
+    if (noteTemplates.length > 1) {
+      const names = noteTemplates.map((x) => x.name).join(", ");
+      const defName =
+        noteTemplates.find((x) => x.id === defaultNoteTemplateId)?.name ??
+        noteTemplates[0]!.name;
+      const picked = await prompt(t("vault.pickTemplate", { names }), defName);
+      if (picked === null) return;
+      const match = noteTemplates.find(
+        (x) =>
+          x.name.toLowerCase() === picked.trim().toLowerCase() ||
+          x.id === picked.trim(),
+      );
+      templateKey = match?.id ?? defaultNoteTemplateId;
+    }
     try {
       await persist();
       try {
-        await localVault.createNote(path);
+        await localVault.createNote(path, templateKey);
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         if (!/already exists/i.test(msg)) throw err;
@@ -1499,6 +1594,42 @@ export function Workspace({
         </div>
 
         <div className="note-list">
+          {pinnedNotes.length > 0 && (
+            <div className="pinned-notes">
+              <div className="pinned-notes-title">{t("notes.pinned")}</div>
+              {pinnedNotes.map((path) => {
+                const note = notes.find((n) => n.path === path);
+                if (!note) return null;
+                return (
+                  <div key={path} className="pinned-note-row">
+                    <button
+                      type="button"
+                      className={`pinned-note-btn${activePath === path && mainMode === "note" ? " active" : ""}`}
+                      onClick={() => {
+                        void (async () => {
+                          await persist();
+                          await openNote(path);
+                          setMainMode("note");
+                        })();
+                      }}
+                    >
+                      <Pin size={12} aria-hidden />
+                      <span>{note.name}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost pinned-unpin-btn"
+                      title={t("notes.unpin")}
+                      aria-label={t("notes.unpin")}
+                      onClick={() => void togglePinnedNote(path)}
+                    >
+                      ×
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
           {selectedFolderPath && (
             <div className="tree-context muted">
               {t("vault.inFolderLabel")}{" "}
@@ -1705,6 +1836,11 @@ export function Workspace({
           onNoteTemplateChange={(template) =>
             void handleNoteTemplateChange(template)
           }
+          noteTemplates={noteTemplates}
+          defaultNoteTemplateId={defaultNoteTemplateId}
+          onNoteTemplatesChange={(templates, defaultId) =>
+            void handleNoteTemplatesChange(templates, defaultId)
+          }
           gitUserName={gitUserName}
           gitUserEmail={gitUserEmail}
           onGitIdentityChange={(name, email) =>
@@ -1807,6 +1943,9 @@ export function Workspace({
           onOpenShortcuts={() => setShortcutsOpen(true)}
           holdDictateEnabled={!commandOpen}
           assistOpenRequest={assistOpenRequest}
+          pinned={pinnedNotes.includes(activeNote.path)}
+          onTogglePin={() => void togglePinnedNote(activeNote.path)}
+          noteTemplates={noteTemplates}
         />
       ) : (
         <div className="editor-pane">
@@ -1881,11 +2020,14 @@ export function Workspace({
           }}
           onError={setError}
           handlers={{
-            createNote: async (title) => {
+            createNote: async (title, template) => {
               await persist();
               const name = title?.trim() || t("common.untitled");
               const path = joinFolder(selectedFolderPath, name);
-              const created = await localVault.createNote(path);
+              const created = await localVault.createNote(
+                path,
+                template ?? null,
+              );
               if (selectedFolderPath) {
                 setExpandedFolders((prev) =>
                   new Set(prev).add(selectedFolderPath),

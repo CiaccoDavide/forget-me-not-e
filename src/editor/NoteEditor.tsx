@@ -18,9 +18,11 @@ import {
   Link2,
   List,
   ListTree,
+  MessageSquareText,
   Plus,
   Sparkles,
   SquarePen,
+  Table2,
   Type,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -37,7 +39,9 @@ import {
   type AssistSeed,
 } from "../assist";
 import { useDictation } from "../dictation";
+import { HistoryModal } from "../history/HistoryModal";
 import { modKey } from "../app/shortcuts";
+import { autocompletion, completionKeymap } from "@codemirror/autocomplete";
 import { backlinksFor } from "../meta/backlinks";
 import {
   importMediaFile,
@@ -69,7 +73,10 @@ import {
   exportNoteAsHtml,
   printNoteAsPdf,
 } from "./exportNote";
-import { applyMarkdownFormat, type FormatKind } from "./formatMarkdown";
+import {
+  applyMarkdownFormat,
+  type FormatKind,
+} from "./formatMarkdown";
 import { HeadingOutline } from "./HeadingOutline";
 import { MarkdownPreview } from "./MarkdownPreview";
 import { EditorStatusBar } from "./EditorStatusBar";
@@ -114,6 +121,9 @@ type Props = {
   holdDictateEnabled?: boolean;
   /** External request to open Assist (e.g. ⌘⇧A). */
   assistOpenRequest?: number;
+  pinned?: boolean;
+  onTogglePin?: () => void;
+  noteTemplates?: { id: string; name: string; body: string }[];
 };
 
 export function NoteEditor({
@@ -147,6 +157,9 @@ export function NoteEditor({
   onOpenShortcuts,
   holdDictateEnabled = true,
   assistOpenRequest = 0,
+  pinned = false,
+  onTogglePin,
+  noteTemplates = [],
 }: Props) {
   const { t } = useTranslation();
   const mode = viewMode;
@@ -155,6 +168,7 @@ export function NoteEditor({
   const [audioCaptureOpen, setAudioCaptureOpen] = useState(false);
   const [assistOpen, setAssistOpen] = useState(false);
   const [assistSeed, setAssistSeed] = useState<AssistSeed | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const selectionRangeRef = useRef<{ from: number; to: number } | null>(null);
   const previewPaneRef = useRef<HTMLDivElement | null>(null);
   const dueInputRef = useRef<HTMLInputElement | null>(null);
@@ -408,6 +422,17 @@ export function NoteEditor({
 
   const applyFormatRef = useRef(applyFormat);
   applyFormatRef.current = applyFormat;
+  const slashActionsRef = useRef<{
+    applyFormat: (kind: FormatKind) => boolean;
+    openAssist: (kind: "summarize" | "grammar") => void;
+    insertSnippet: (s: string) => void;
+    templates: { id: string; name: string; body: string }[];
+  }>({
+    applyFormat,
+    openAssist: () => {},
+    insertSnippet: () => {},
+    templates: noteTemplates,
+  });
 
   const extensions = useMemo(
     () => [
@@ -418,7 +443,91 @@ export function NoteEditor({
       indentUnit.of(" ".repeat(Math.max(1, tabWidth))),
       search(),
       highlightSelectionMatches(),
+      autocompletion({
+        override: [
+          (ctx) => {
+            const match = ctx.matchBefore(/(^|\s)\/([\w-]*)$/);
+            if (!match) return null;
+            const slashAt = match.from + match.text.lastIndexOf("/");
+            const typed = ctx.state.sliceDoc(slashAt + 1, ctx.pos).toLowerCase();
+            const actions = slashActionsRef.current;
+            type Opt = {
+              label: string;
+              detail: string;
+              run: () => void;
+            };
+            const opts: Opt[] = [
+              {
+                label: "/due",
+                detail: "Insert @due",
+                run: () =>
+                  actions.insertSnippet("@due(YYYY-MM-DD)"),
+              },
+              {
+                label: "/event",
+                detail: "Insert @event",
+                run: () =>
+                  actions.insertSnippet("@event(YYYY-MM-DD Title)"),
+              },
+              {
+                label: "/focus",
+                detail: "Insert @focus",
+                run: () => actions.insertSnippet("@focus(25m)"),
+              },
+              {
+                label: "/table",
+                detail: "Insert table",
+                run: () => {
+                  actions.applyFormat("table");
+                },
+              },
+              {
+                label: "/callout",
+                detail: "Insert callout",
+                run: () => {
+                  actions.applyFormat("callout");
+                },
+              },
+              {
+                label: "/summarize",
+                detail: "Assist summarize",
+                run: () => actions.openAssist("summarize"),
+              },
+              ...actions.templates.map((tmpl) => ({
+                label: `/template-${tmpl.name.replace(/\s+/g, "-")}`,
+                detail: tmpl.name,
+                run: () =>
+                  actions.insertSnippet(
+                    tmpl.body.replace(/\{\{title\}\}/g, "Title"),
+                  ),
+              })),
+            ].filter(
+              (o) =>
+                !typed ||
+                o.label.toLowerCase().includes(typed) ||
+                o.detail.toLowerCase().includes(typed),
+            );
+            return {
+              from: slashAt,
+              options: opts.map((o) => ({
+                label: o.label,
+                detail: o.detail,
+                apply: (
+                  view: EditorView,
+                  _completion: unknown,
+                  from: number,
+                  to: number,
+                ) => {
+                  view.dispatch({ changes: { from, to, insert: "" } });
+                  o.run();
+                },
+              })),
+            };
+          },
+        ],
+      }),
       keymap.of([
+        ...completionKeymap,
         ...searchKeymap,
         {
           key: "Mod-Enter",
@@ -560,6 +669,13 @@ export function NoteEditor({
     },
     [getSelectionText, onError, t],
   );
+
+  slashActionsRef.current = {
+    applyFormat,
+    openAssist: openAssistWithSelection,
+    insertSnippet,
+    templates: noteTemplates,
+  };
 
   useEffect(() => {
     if (assistOpenRequest > 0) {
@@ -879,6 +995,36 @@ export function NoteEditor({
                   >
                     <List size={14} strokeWidth={1.75} aria-hidden />
                   </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-format"
+                    title={t("editor.insertTable")}
+                    aria-label={t("editor.insertTable")}
+                    disabled={formatDisabled}
+                    onClick={() => applyFormat("table")}
+                  >
+                    <Table2 size={14} strokeWidth={1.75} aria-hidden />
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-format"
+                    title={t("editor.alignTable")}
+                    aria-label={t("editor.alignTable")}
+                    disabled={formatDisabled}
+                    onClick={() => applyFormat("alignTable")}
+                  >
+                    <Columns2 size={14} strokeWidth={1.75} aria-hidden />
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-format"
+                    title={t("editor.insertCallout")}
+                    aria-label={t("editor.insertCallout")}
+                    disabled={formatDisabled}
+                    onClick={() => applyFormat("callout")}
+                  >
+                    <MessageSquareText size={14} strokeWidth={1.75} aria-hidden />
+                  </button>
                 </div>
                 <div className="format-menu-row">
                   <button
@@ -1099,6 +1245,20 @@ export function NoteEditor({
               { id: "rename", label: t("common.rename"), onSelect: onRename },
               { id: "duplicate", label: t("common.duplicate"), onSelect: onDuplicate },
               { id: "reveal", label: revealLabel, onSelect: onReveal },
+              ...(onTogglePin
+                ? [
+                    {
+                      id: "pin",
+                      label: pinned ? t("notes.unpin") : t("notes.pin"),
+                      onSelect: onTogglePin,
+                    },
+                  ]
+                : []),
+              {
+                id: "history",
+                label: t("history.open"),
+                onSelect: () => setHistoryOpen(true),
+              },
               ...(onOpenBoard && hasCanvasFence(content)
                 ? [
                     {
@@ -1273,6 +1433,16 @@ export function NoteEditor({
           onOpenShortcuts={onOpenShortcuts}
         />
       )}
+      <HistoryModal
+        notePath={notePath}
+        open={historyOpen}
+        onClose={() => setHistoryOpen(false)}
+        onRestored={(next) => {
+          onContentChange(next);
+          onSaved();
+        }}
+        onError={onError}
+      />
       {dialog}
     </div>
   );

@@ -36,6 +36,11 @@ export const COMMAND_TOOLS = [
           type: "string",
           description: "Note title or file name without path",
         },
+        template: {
+          type: "string",
+          description:
+            "Optional named template id or name from vault Settings templates",
+        },
       },
       required: [] as string[],
     },
@@ -325,7 +330,10 @@ export type AddCalendarEventArgs = {
 };
 
 export type CommandHandlers = {
-  createNote: (title?: string) => Promise<void> | void;
+  createNote: (
+    title?: string,
+    template?: string | null,
+  ) => Promise<void> | void;
   openNote: (query: string) => Promise<void> | void;
   openDaily: () => Promise<void> | void;
   openWeekly: () => Promise<void> | void;
@@ -387,7 +395,10 @@ export async function executeCommandCalls(
     const args = call.arguments ?? {};
     switch (call.name as CommandToolName) {
       case "create_note":
-        await handlers.createNote(asString(args.title));
+        await handlers.createNote(
+          asString(args.title),
+          asString(args.template) || null,
+        );
         done.push("create_note");
         break;
       case "open_note": {

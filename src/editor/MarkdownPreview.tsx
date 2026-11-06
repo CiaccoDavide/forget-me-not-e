@@ -13,6 +13,7 @@ import {
   formatDueLabel,
   parseDueDate,
 } from "../tasks/parse";
+import { decorateCallouts } from "./callouts";
 import { markdownToHtml, rewriteLocalImageSrcs } from "./markdownHtml";
 
 type NoteRef = { path: string; name: string };
@@ -202,7 +203,8 @@ function MarkdownChunk({
       const withDue = decorateDueMarkers(withMedia);
       const withEvents = decorateEventMarkers(withDue);
       const withFocus = decorateFocusMarkers(withEvents, focusTitle);
-      const decorated = decorateWikiLinks(withFocus, notesRef.current);
+      const withCallouts = decorateCallouts(withFocus);
+      const decorated = decorateWikiLinks(withCallouts, notesRef.current);
       if (!cancelled) {
         setHtml(decorated);
       }

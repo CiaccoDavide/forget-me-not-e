@@ -2,6 +2,7 @@ import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import type {
   MediaEntry,
   NoteEntry,
+  NoteHistoryEntry,
   TrashItem,
   VaultBackend,
   VaultSettings,
@@ -21,7 +22,11 @@ export const localVault: VaultBackend = {
   listFolders: () => invoke<string[]>("list_folders"),
   readNote: (path) => invoke<string>("read_note", { path }),
   writeNote: (path, content) => invoke("write_note", { path, content }),
-  createNote: (path) => invoke<NoteEntry>("create_note", { path }),
+  createNote: (path, template) =>
+    invoke<NoteEntry>("create_note", {
+      path,
+      template: template ?? null,
+    }),
   createFolder: (path) => invoke<string>("create_folder", { path }),
   deleteNote: (path) => invoke("delete_note", { path }),
   renameNote: (from, to) => invoke<NoteEntry>("rename_note", { from, to }),
@@ -98,6 +103,30 @@ export function readSettings(): Promise<VaultSettings> {
 
 export function writeSettings(settings: VaultSettings): Promise<void> {
   return invoke("write_settings", { settings });
+}
+
+export function listNoteHistory(path: string): Promise<NoteHistoryEntry[]> {
+  return invoke<NoteHistoryEntry[]>("list_note_history", { path });
+}
+
+export function readNoteHistory(
+  path: string,
+  snapshotId: string,
+): Promise<string> {
+  return invoke<string>("read_note_history", {
+    path,
+    snapshotId,
+  });
+}
+
+export function restoreNoteHistory(
+  path: string,
+  snapshotId: string,
+): Promise<string> {
+  return invoke<string>("restore_note_history", {
+    path,
+    snapshotId,
+  });
 }
 
 export async function mediaSrc(relativePath: string): Promise<string> {

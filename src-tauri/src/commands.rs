@@ -167,9 +167,42 @@ pub fn write_note(
 }
 
 #[tauri::command]
-pub fn create_note(path: String, state: State<'_, AppState>) -> Result<NoteEntry, VaultError> {
+pub fn create_note(
+    path: String,
+    template: Option<String>,
+    state: State<'_, AppState>,
+) -> Result<NoteEntry, VaultError> {
     let vault = require_vault(&state)?;
-    vault::create_note(&vault, &path)
+    vault::create_note(&vault, &path, template.as_deref())
+}
+
+#[tauri::command]
+pub fn list_note_history(
+    path: String,
+    state: State<'_, AppState>,
+) -> Result<Vec<vault::NoteHistoryEntry>, VaultError> {
+    let vault = require_vault(&state)?;
+    vault::list_note_history(&vault, &path)
+}
+
+#[tauri::command]
+pub fn read_note_history(
+    path: String,
+    snapshot_id: String,
+    state: State<'_, AppState>,
+) -> Result<String, VaultError> {
+    let vault = require_vault(&state)?;
+    vault::read_note_history(&vault, &path, &snapshot_id)
+}
+
+#[tauri::command]
+pub fn restore_note_history(
+    path: String,
+    snapshot_id: String,
+    state: State<'_, AppState>,
+) -> Result<String, VaultError> {
+    let vault = require_vault(&state)?;
+    vault::restore_note_history(&vault, &path, &snapshot_id)
 }
 
 #[derive(Debug, Clone, serde::Serialize)]
@@ -227,12 +260,7 @@ pub fn quick_capture(
 
     let settings = vault::read_settings(&vault).unwrap_or_default();
     let title = format!("Capture {title_time}");
-    let template = settings
-        .note_template
-        .as_deref()
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .unwrap_or("# {{title}}\n\n");
+    let template = vault::resolve_template_body(&settings, None);
     let headed = template.replace("{{title}}", &title);
     let body = if headed.trim_end().is_empty() {
         format!("# {title}\n\n{text}\n")

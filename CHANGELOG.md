@@ -8,6 +8,18 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- Format menu: insert / align GFM tables and Obsidian-style callouts (`> [!note]` / tip / warn / important)
+- Pinned notes in vault settings (sidebar Pinned block)
+- Multiple named note templates (Settings + pick on create / Needle `template`)
+- Editor slash commands (`/due`, `/event`, `/focus`, `/table`, `/callout`, `/template-…`, `/summarize`)
+- Local note version history (snapshots under `.forgetmenote/history/`, restore from Note menu)
+
+---
+
 ## [1.0.0] — 2026-11-06
 
 First stable release. Local-first notes with optional GitHub sync, vault calendar & focus, on-device speech, Needle commands, and Assist chat.

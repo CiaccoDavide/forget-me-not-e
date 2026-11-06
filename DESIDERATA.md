@@ -37,12 +37,12 @@ Suggested tackle order going forward: **Appearance (themes + fonts)** → Assist
 - [x] **Note templates** — configurable starter content beyond `# title`
 - [x] **Native dialogs** — in-app prompt/confirm overlays for note/folder/tag/media flows
 - [x] **LaunchAgent / login-item reminders** — due-task alerts after full Quit (beyond tray)
-- [ ] **Multiple note templates** — named templates (meeting, daily stub, project) pickable on create / Needle
-- [ ] **Pinned notes** — pin to sidebar top or VaultGate favorites
-- [ ] **Note version history (local)** — lightweight snapshots under `.forgetmenote/history/` or git show for dirty notes
-- [ ] **Table editing helpers** — insert / align GFM tables from the Format menu
-- [ ] **Callouts / admonitions** — preview-styled `> [!note]` / tip / warn blocks
-- [ ] **Slash commands in editor** — type `/` for due, event, focus, template, Assist summarize
+- [x] **Multiple note templates** — named templates (meeting, daily stub, project) pickable on create / Needle
+- [x] **Pinned notes** — pin to sidebar top (VaultGate favorites later)
+- [x] **Note version history (local)** — lightweight snapshots under `.forgetmenote/history/`
+- [x] **Table editing helpers** — insert / align GFM tables from the Format menu
+- [x] **Callouts / admonitions** — preview-styled `> [!note]` / tip / warn blocks
+- [x] **Slash commands in editor** — type `/` for due, event, focus, template, Assist summarize
 
 ## Organization & insight
 

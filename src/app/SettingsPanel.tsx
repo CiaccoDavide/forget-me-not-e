@@ -35,6 +35,7 @@ import { IconBtn } from "../ui/IconBtn";
 import {
   DEFAULT_NOTE_TEMPLATE,
   type AppTheme,
+  type NoteTemplateEntry,
 } from "../vault/types";
 import {
   applyTheme,
@@ -55,6 +56,12 @@ type Props = {
   onClose: () => void;
   noteTemplate: string;
   onNoteTemplateChange: (template: string) => void;
+  noteTemplates: NoteTemplateEntry[];
+  defaultNoteTemplateId: string;
+  onNoteTemplatesChange: (
+    templates: NoteTemplateEntry[],
+    defaultId: string,
+  ) => void | Promise<void>;
   gitUserName: string;
   gitUserEmail: string;
   onGitIdentityChange: (name: string, email: string) => void | Promise<void>;
@@ -71,8 +78,11 @@ type Props = {
 
 export function SettingsPanel({
   onClose,
-  noteTemplate,
-  onNoteTemplateChange,
+  noteTemplate: _noteTemplate,
+  onNoteTemplateChange: _onNoteTemplateChange,
+  noteTemplates,
+  defaultNoteTemplateId,
+  onNoteTemplatesChange,
   gitUserName,
   gitUserEmail,
   onGitIdentityChange,
@@ -85,7 +95,14 @@ export function SettingsPanel({
   const { t, i18n } = useTranslation();
   const [error, setError] = useState<string | null>(null);
   const [okMsg, setOkMsg] = useState<string | null>(null);
-  const [templateDraft, setTemplateDraft] = useState(noteTemplate);
+  const [templatesDraft, setTemplatesDraft] =
+    useState<NoteTemplateEntry[]>(noteTemplates);
+  const [defaultTemplateId, setDefaultTemplateId] = useState(
+    defaultNoteTemplateId,
+  );
+  const [selectedTemplateId, setSelectedTemplateId] = useState(
+    defaultNoteTemplateId || noteTemplates[0]?.id || "default",
+  );
   const [gitNameDraft, setGitNameDraft] = useState(gitUserName);
   const [gitEmailDraft, setGitEmailDraft] = useState(gitUserEmail);
   const [sessions, setSessions] = useState<FocusSessionEntry[]>([]);
@@ -185,8 +202,14 @@ export function SettingsPanel({
   }, []);
 
   useEffect(() => {
-    setTemplateDraft(noteTemplate);
-  }, [noteTemplate]);
+    setTemplatesDraft(noteTemplates);
+    setDefaultTemplateId(defaultNoteTemplateId);
+    setSelectedTemplateId((prev) =>
+      noteTemplates.some((t) => t.id === prev)
+        ? prev
+        : defaultNoteTemplateId || noteTemplates[0]?.id || "default",
+    );
+  }, [noteTemplates, defaultNoteTemplateId]);
 
   useEffect(() => {
     setGitNameDraft(gitUserName);
@@ -829,28 +852,139 @@ export function SettingsPanel({
           <summary>{t("settings.vaultTemplate")}</summary>
           <div className="details-block-body">
             <section>
-              <div className="insight-chart-title">{t("settings.noteTemplate")}</div>
-              <p className="sync-help muted">{t("settings.noteTemplateHelp")}</p>
-              <textarea
-                className="field mono"
-                rows={5}
-                value={templateDraft}
-                onChange={(e) => setTemplateDraft(e.target.value)}
-                spellCheck={false}
-                placeholder={DEFAULT_NOTE_TEMPLATE}
-                style={{ width: "100%", resize: "vertical" }}
-                aria-label={t("settings.noteTemplate")}
-              />
+              <div className="insight-chart-title">
+                {t("settings.noteTemplates")}
+              </div>
+              <p className="sync-help muted">
+                {t("settings.noteTemplatesHelp")}
+              </p>
+              <div className="template-list">
+                {templatesDraft.map((tmpl) => (
+                  <div key={tmpl.id} className="template-list-row">
+                    <button
+                      type="button"
+                      className={`btn btn-ghost${selectedTemplateId === tmpl.id ? " btn-primary" : ""}`}
+                      onClick={() => setSelectedTemplateId(tmpl.id)}
+                    >
+                      {tmpl.name}
+                      {tmpl.id === defaultTemplateId
+                        ? ` · ${t("settings.defaultTemplate")}`
+                        : ""}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      disabled={tmpl.id === defaultTemplateId}
+                      title={t("settings.setDefaultTemplate")}
+                      onClick={() => setDefaultTemplateId(tmpl.id)}
+                    >
+                      {t("settings.setDefaultTemplate")}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      disabled={templatesDraft.length <= 1}
+                      title={t("common.delete")}
+                      onClick={() => {
+                        const next = templatesDraft.filter(
+                          (x) => x.id !== tmpl.id,
+                        );
+                        setTemplatesDraft(next);
+                        if (selectedTemplateId === tmpl.id) {
+                          setSelectedTemplateId(next[0]!.id);
+                        }
+                        if (defaultTemplateId === tmpl.id) {
+                          setDefaultTemplateId(next[0]!.id);
+                        }
+                      }}
+                    >
+                      {t("common.delete")}
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="btn"
+                style={{ marginTop: "0.45rem" }}
+                onClick={() => {
+                  const id = `tmpl-${Date.now()}`;
+                  const entry: NoteTemplateEntry = {
+                    id,
+                    name: t("settings.newTemplateName"),
+                    body: DEFAULT_NOTE_TEMPLATE,
+                  };
+                  setTemplatesDraft((prev) => [...prev, entry]);
+                  setSelectedTemplateId(id);
+                }}
+              >
+                {t("settings.addTemplate")}
+              </button>
+              {(() => {
+                const selected =
+                  templatesDraft.find((x) => x.id === selectedTemplateId) ??
+                  templatesDraft[0];
+                if (!selected) return null;
+                return (
+                  <div style={{ marginTop: "0.75rem" }}>
+                    <label className="field-label" htmlFor="tmpl-name">
+                      {t("settings.templateName")}
+                    </label>
+                    <input
+                      id="tmpl-name"
+                      className="field"
+                      value={selected.name}
+                      onChange={(e) => {
+                        const name = e.target.value;
+                        setTemplatesDraft((prev) =>
+                          prev.map((x) =>
+                            x.id === selected.id ? { ...x, name } : x,
+                          ),
+                        );
+                      }}
+                      aria-label={t("settings.templateName")}
+                    />
+                    <label
+                      className="field-label"
+                      htmlFor="tmpl-body"
+                      style={{ marginTop: "0.45rem", display: "block" }}
+                    >
+                      {t("settings.templateBody")}
+                    </label>
+                    <textarea
+                      id="tmpl-body"
+                      className="field mono"
+                      rows={5}
+                      value={selected.body}
+                      onChange={(e) => {
+                        const body = e.target.value;
+                        setTemplatesDraft((prev) =>
+                          prev.map((x) =>
+                            x.id === selected.id ? { ...x, body } : x,
+                          ),
+                        );
+                      }}
+                      spellCheck={false}
+                      placeholder={DEFAULT_NOTE_TEMPLATE}
+                      style={{ width: "100%", resize: "vertical" }}
+                      aria-label={t("settings.templateBody")}
+                    />
+                  </div>
+                );
+              })()}
               <button
                 type="button"
                 className="btn"
                 style={{ marginTop: "0.55rem" }}
                 onClick={() => {
-                  onNoteTemplateChange(templateDraft);
-                  setOkMsg(t("settings.templateSaved"));
+                  void onNoteTemplatesChange(
+                    templatesDraft,
+                    defaultTemplateId,
+                  );
+                  setOkMsg(t("settings.templatesSaved"));
                 }}
               >
-                {t("settings.saveTemplate")}
+                {t("settings.saveTemplates")}
               </button>
             </section>
             <section>

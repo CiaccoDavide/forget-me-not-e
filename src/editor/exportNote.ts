@@ -31,6 +31,7 @@ import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { t } from "../i18n";
+import { decorateCallouts } from "./callouts";
 import { markdownToHtml, rewriteLocalImageSrcs } from "./markdownHtml";
 
 function escapeHtml(text: string): string {
@@ -45,7 +46,8 @@ export async function buildStandaloneNoteHtml(
   title: string,
   markdown: string,
 ): Promise<string> {
-  const body = await rewriteLocalImageSrcs(await markdownToHtml(markdown));
+  const raw = await markdownToHtml(markdown);
+  const body = decorateCallouts(await rewriteLocalImageSrcs(raw));
   const safeTitle = escapeHtml(title || "Note");
   return `<!DOCTYPE html>
 <html lang="en">
@@ -79,6 +81,24 @@ export async function buildStandaloneNoteHtml(
     background: rgba(127, 140, 160, 0.12);
   }
   a { color: #3a6ea5; }
+  .md-callout {
+    margin: 0.75rem 0;
+    padding: 0.65rem 0.85rem;
+    border-radius: 6px;
+    border-left: 3px solid #3a6ea5;
+    background: rgba(58, 110, 165, 0.1);
+  }
+  .md-callout-tip { border-left-color: #3d9a6a; background: rgba(61, 154, 106, 0.12); }
+  .md-callout-warn { border-left-color: #c47a2c; background: rgba(196, 122, 44, 0.12); }
+  .md-callout-important { border-left-color: #b84a6a; background: rgba(184, 74, 106, 0.12); }
+  .md-callout-label {
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 0.35rem;
+    opacity: 0.75;
+  }
   @media print {
     body { max-width: none; padding: 0; background: #fff; color: #000; }
     a { color: inherit; text-decoration: none; }

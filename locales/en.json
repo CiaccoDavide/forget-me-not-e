@@ -251,11 +251,21 @@
     "gitUserEmail": "Git user email",
     "saveGit": "Save git author",
     "gitSaved": "Git author saved",
-    "vaultTemplate": "Vault & template",
+    "vaultTemplate": "Vault & templates",
     "noteTemplate": "New note template",
     "noteTemplateHelp": "Use {{title}} for the note name. Clearing and saving restores the default.",
+    "noteTemplates": "Note templates",
+    "noteTemplatesHelp": "Named starters for ⌘N and Needle. Use {{title}} for the note name. Mark one as default.",
+    "addTemplate": "Add template",
+    "newTemplateName": "New template",
+    "templateName": "Template name",
+    "templateBody": "Template body",
+    "defaultTemplate": "default",
+    "setDefaultTemplate": "Set default",
     "saveTemplate": "Save template",
+    "saveTemplates": "Save templates",
     "templateSaved": "Note template saved",
+    "templatesSaved": "Note templates saved",
     "focusLog": "Log focus sessions to .forgetmenote/sessions.jsonl",
     "focusLogOn": "Focus session log on",
     "focusLogOff": "Focus session log off",
@@ -310,7 +320,8 @@
     "createNoteToStart": "Create a note to start writing.",
     "emptyEditorHint": "⌘N new note · ⌘P quick open",
     "renameTagPrompt": "Rename tag “{{from}}” to",
-    "inFolderLabel": "In"
+    "inFolderLabel": "In",
+    "pickTemplate": "Template ({{names}})"
   },
   "trash": {
     "permanentlyDeleteConfirm": "Permanently delete “{{name}}”? This cannot be undone.",
@@ -362,7 +373,23 @@
     "statusLines": "{{count}} lines",
     "statusWords": "{{count}} words",
     "statusChars": "{{count}} chars",
-    "statusModified": "Modified {{when}}"
+    "statusModified": "Modified {{when}}",
+    "insertTable": "Insert table",
+    "alignTable": "Align table",
+    "insertCallout": "Insert callout"
+  },
+  "notes": {
+    "pinned": "Pinned",
+    "pin": "Pin",
+    "unpin": "Unpin"
+  },
+  "history": {
+    "open": "History…",
+    "title": "Note history",
+    "help": "Local snapshots saved when this note changes. Last 20 versions are kept.",
+    "empty": "No snapshots yet. Edit and save the note to create history.",
+    "restore": "Restore",
+    "restoreConfirm": "Replace the current note with this snapshot?"
   },
   "focus": {
     "pomodoro": "Pomodoro",

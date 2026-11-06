@@ -1392,6 +1392,148 @@ html[data-os="macos"] .titlebar-drag {
   color: var(--text-dim);
 }
 
+.markdown-preview .md-callout {
+  margin: 0.75rem 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: 6px;
+  border-left: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+}
+
+.markdown-preview .md-callout-tip {
+  border-left-color: #3d9a6a;
+  background: color-mix(in srgb, #3d9a6a 12%, var(--panel));
+}
+
+.markdown-preview .md-callout-warn {
+  border-left-color: #c47a2c;
+  background: color-mix(in srgb, #c47a2c 12%, var(--panel));
+}
+
+.markdown-preview .md-callout-important {
+  border-left-color: #b84a6a;
+  background: color-mix(in srgb, #b84a6a 12%, var(--panel));
+}
+
+.markdown-preview .md-callout-label {
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 0.35rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+
+.markdown-preview .md-callout > p:first-of-type {
+  margin-top: 0;
+}
+
+.history-list {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+  max-height: 16rem;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.history-item {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  align-items: flex-start;
+}
+
+.history-preview {
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.pinned-notes {
+  border-bottom: 1px solid var(--line);
+  padding: 0.35rem 0.45rem 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.pinned-note-row {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.pinned-note-row .pinned-note-btn {
+  flex: 1;
+  min-width: 0;
+}
+
+.pinned-unpin-btn {
+  flex-shrink: 0;
+  padding: 0.15rem 0.4rem;
+  font-size: 0.95rem;
+  line-height: 1;
+  opacity: 0.55;
+}
+
+.pinned-unpin-btn:hover {
+  opacity: 1;
+}
+
+.template-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.template-list-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.pinned-notes-title {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  padding: 0.15rem 0.35rem;
+}
+
+.pinned-note-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+  text-align: left;
+  font-size: 0.82rem;
+  padding: 0.3rem 0.4rem;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.pinned-note-btn:hover,
+.pinned-note-btn.active {
+  background: var(--hover);
+}
+
+.pinned-note-btn.active {
+  color: var(--accent);
+}
+
 .markdown-preview table {
   border-collapse: collapse;
   width: 100%;
