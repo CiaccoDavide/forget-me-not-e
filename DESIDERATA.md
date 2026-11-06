@@ -192,7 +192,7 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 | Bundle | Open items | Shipped already |
 | --- | --- | --- |
-| Knowledge graph | Transclusion | Bidirectional, Unlinked, Map modes, Breadcrumb |
+| Knowledge graph | — | Bidirectional, Unlinked, Map modes, Breadcrumb, Transclusion |
 | Assist recipes | Diff-aware rewrite → Assist actions; memory parallel | Recipes 1.12 |
 | Living queries | `tmn-query` | Project rollup 1.16 |
 | Calendar depth | Time blocking | Waiting/defer, Focus↔task |
@@ -209,9 +209,9 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 ### Graph & navigation
 
-**Shipped:** Bidirectional create (1.10) · Breadcrumb + trail (1.18) · Map modes (1.19) · Unlinked mentions (1.20)
+**Shipped:** Bidirectional create (1.10) · Breadcrumb + trail (1.18) · Map modes (1.19) · Unlinked mentions (1.20) · Transclusion (1.21)
 
-- [ ] **Transclusion** — **M** (P2) — `![[Note]]` / `![[Note#Heading]]` in preview + HTML export; depth ≤3; cycle stub; missing → wiki create; corpus bodies ([tasks/transclusion.md](./tasks/transclusion.md))
+- [x] **Transclusion** — **M** (shipped **1.21.0**) — `![[Note]]` / `![[Note#Heading]]` in preview + HTML export; depth ≤3; cycle stub; missing → wiki create ([tasks/transclusion.md](./tasks/transclusion.md))
 
 ---
 
@@ -237,7 +237,7 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 **Shipped:** Readable mode (1.11)
 
-- [ ] **Transclusion** — see Graph (same plan)
+- [x] **Transclusion** — see Graph (1.21.0)
 - [ ] **Embed live query blocks (`tmn-query`)** — **L** (P3) — Search query fence → live preview list; export static snapshot ([tasks/tmn-query.md](./tasks/tmn-query.md))
 - [ ] **Flashcards from notes** — **M–L** (P3) — `tmn-card` fence + local SRS; optional loop ([tasks/flashcards-srs.md](./tasks/flashcards-srs.md))
 
@@ -271,6 +271,6 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 ## Recommended next
 
-**Product P2:** Transclusion (1.21) → Diff-aware rewrite → Assist memory · Space-switcher anytime.  
+**Transclusion shipped (1.21.0).** Next product P2: Diff-aware rewrite → Assist memory · Space-switcher anytime.  
 **Platform leftover (parallel track):** signing / notarization → non-git sync / offline queue → clipper if accepted.  
 **Parked:** encryption, hooks, widgets until a deliberate security/distribution pass.

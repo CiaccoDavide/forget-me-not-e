@@ -507,7 +507,11 @@
     "clearDefer": "Rimuovi defer",
     "readableMode": "Modalità lettura (⌘⇧R)",
     "zenMode": "Modalità zen (⌘⌥Z)",
-    "zenTypewriter": "Scorrimento macchina da scrivere"
+    "zenTypewriter": "Scorrimento macchina da scrivere",
+    "transclusionOpen": "Apri nota incorporata",
+    "transclusionMissing": "Crea nota",
+    "transclusionCycle": "Incorporamento circolare ignorato",
+    "transclusionDepth": "Limite di profondità raggiunto"
   },
   "focus": {
     "pomodoro": "Pomodoro",

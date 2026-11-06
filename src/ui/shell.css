@@ -2063,6 +2063,38 @@ html[data-os="macos"] .titlebar-drag {
   cursor: default;
 }
 
+.markdown-preview .md-transclusion {
+  margin: 0.85rem 0;
+  padding: 0.55rem 0.75rem 0.7rem;
+  border-left: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-radius: 0 6px 6px 0;
+}
+
+.markdown-preview .md-transclusion-title {
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  margin-bottom: 0.45rem;
+  color: var(--text-dim);
+}
+
+.markdown-preview .md-transclusion-body > :first-child {
+  margin-top: 0;
+}
+
+.markdown-preview .md-transclusion-body > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-preview .md-transclusion-stub {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-style: italic;
+  border-left-color: color-mix(in srgb, var(--muted) 50%, transparent);
+  background: var(--hover-fill);
+}
+
 .due-badge {
   display: inline-flex;
   align-items: center;

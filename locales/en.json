@@ -323,7 +323,6 @@
     "focusMarkTaskNever": "Never",
     "focusMarkTaskHelp": "When a countdown or pomodoro was started on a checklist line, offer to check it off and append @focus.",
     "focusMarkTaskSaved": "Focus task preference saved",
-
     "recentSessions": "Recent sessions",
     "minTotal": "{{count}} min total",
     "export": "Export",
@@ -539,7 +538,10 @@
     "unlinkedConfirmBody": "Replace the mention in {{name}} with [[{{stem}}]].",
     "unlinkedWrapped": "Mention wrapped as wiki link",
     "unlinkedStale": "Mention changed — nothing wrapped",
-
+    "transclusionOpen": "Open embedded note",
+    "transclusionMissing": "Create note",
+    "transclusionCycle": "Circular embed skipped",
+    "transclusionDepth": "Embed depth limit reached",
     "exportHtml": "Export HTML",
     "exportHtmlTitle": "Export note as HTML",
     "exportPdf": "Export PDF",

@@ -45,10 +45,18 @@ export async function batchExportHtmlZip(
   notes: NoteEntry[],
   dest: string,
 ): Promise<{ path: string; count: number }> {
+  const bodies = new Map<string, string>();
+  for (const note of notes) {
+    bodies.set(note.path, await localVault.readNote(note.path));
+  }
+  const noteRefs = notes.map((n) => ({ path: n.path, name: n.name }));
   const entries = [];
   for (const note of notes) {
-    const body = await localVault.readNote(note.path);
-    const html = await buildStandaloneNoteHtml(note.name, body);
+    const body = bodies.get(note.path) ?? "";
+    const html = await buildStandaloneNoteHtml(note.name, body, {
+      notes: noteRefs,
+      bodies,
+    });
     entries.push({ name: htmlZipName(note.path), html });
   }
   const path = await exportNotesHtmlZip(dest, entries);

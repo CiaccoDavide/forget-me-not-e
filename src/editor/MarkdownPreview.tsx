@@ -9,7 +9,12 @@ import {
 } from "../crypto/tmnLock";
 import { EVENT_RE, parseEventMatch } from "../events/parse";
 import { FOCUS_RE, parseFocusMs } from "../focus/parse";
+import {
+  bodiesFromCorpus,
+  decorateTransclusions,
+} from "../meta/transclusion";
 import { decorateWikiLinks } from "../meta/wiki";
+import type { SearchCorpus } from "../search/types";
 import { ScriptFrame, splitScriptBlocks } from "../scripts";
 import type { PreviewSegment } from "../scripts";
 import "../canvas/canvasBoard.css";
@@ -31,6 +36,8 @@ type NoteRef = { path: string; name: string };
 type Props = {
   markdown: string;
   notes?: NoteRef[];
+  /** Search corpus — note bodies for `![[transclusion]]`. */
+  corpus?: SearchCorpus | null;
   onToggleTask?: (taskIndex: number) => void;
   onOpenNote?: (path: string) => void;
   /** Create & open a missing `[[wiki]]` target (no silent auto-create). */
@@ -253,16 +260,25 @@ function notesKey(notes: NoteRef[]): string {
 function MarkdownChunk({
   text,
   notes,
+  corpus,
 }: {
   text: string;
   notes: NoteRef[];
+  corpus?: SearchCorpus | null;
 }) {
   const { t } = useTranslation();
   const [html, setHtml] = useState("");
   const notesRef = useRef(notes);
   notesRef.current = notes;
+  const corpusRef = useRef(corpus);
+  corpusRef.current = corpus;
   const notePaths = notesKey(notes);
+  const corpusKey = corpus?.docs.map((d) => d.path).join("\0") ?? "";
   const focusTitle = t("focus.startFocus");
+  const txOpen = t("editor.transclusionOpen");
+  const txMissing = t("editor.transclusionMissing");
+  const txCycle = t("editor.transclusionCycle");
+  const txDepth = t("editor.transclusionDepth");
 
   const chunkRef = useRef<HTMLDivElement | null>(null);
 
@@ -275,7 +291,21 @@ function MarkdownChunk({
       const withEvents = decorateEventMarkers(withDue);
       const withFocus = decorateFocusMarkers(withEvents, focusTitle);
       const withCallouts = decorateCallouts(withFocus);
-      const decorated = decorateWikiLinks(withCallouts, notesRef.current);
+      const bodies = corpusRef.current
+        ? bodiesFromCorpus(corpusRef.current)
+        : new Map<string, string>();
+      const withTx = await decorateTransclusions(withCallouts, {
+        notes: notesRef.current,
+        bodies,
+        renderMarkdown: markdownToHtml,
+        labels: {
+          open: txOpen,
+          missing: txMissing,
+          cycle: txCycle,
+          depth: txDepth,
+        },
+      });
+      const decorated = decorateWikiLinks(withTx, notesRef.current);
       if (!cancelled) {
         setHtml(decorated);
       }
@@ -283,7 +313,7 @@ function MarkdownChunk({
     return () => {
       cancelled = true;
     };
-  }, [text, notePaths, focusTitle]);
+  }, [text, notePaths, corpusKey, focusTitle, txOpen, txMissing, txCycle, txDepth]);
 
   useEffect(() => {
     const el = chunkRef.current;
@@ -371,6 +401,7 @@ function LockCard({
 export function MarkdownPreview({
   markdown,
   notes = [],
+  corpus = null,
   onToggleTask,
   onOpenNote,
   onCreateWiki,
@@ -540,6 +571,7 @@ export function MarkdownPreview({
                 key={`md-${ti}-${li}-${i}-${seg.text.length}`}
                 text={seg.text}
                 notes={notes}
+                corpus={corpus}
               />
             );
           });

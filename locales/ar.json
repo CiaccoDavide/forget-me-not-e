@@ -507,7 +507,11 @@
     "unlinkedConfirmTitle": "تغليف كرابط ويكي؟",
     "unlinkedConfirmBody": "استبدل الإشارة في {{name}} بـ [[{{stem}}]].",
     "unlinkedWrapped": "غُلّفت الإشارة كرابط ويكي",
-    "unlinkedStale": "تغيرت الإشارة — لم يُغلّف شيء"
+    "unlinkedStale": "تغيرت الإشارة — لم يُغلّف شيء",
+    "transclusionOpen": "Open embedded note",
+    "transclusionMissing": "Create note",
+    "transclusionCycle": "Circular embed skipped",
+    "transclusionDepth": "Embed depth limit reached"
   },
   "focus": {
     "pomodoro": "Pomodoro",

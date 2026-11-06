@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.21.0] — 2026-11-06
+
+### Added
+
+- **Transclusion** — Preview and HTML export resolve `![[Note]]` / `![[Note#Heading]]` from the search corpus (depth ≤3, cycle stubs, missing → wiki create)
+
+---
+
 ## [1.20.0] — 2026-11-06
 
 ### Added

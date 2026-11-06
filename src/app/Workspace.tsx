@@ -74,6 +74,7 @@ import {
   renameTagAcrossVault,
   tagKey,
   appendBacklink,
+  bodiesFromCorpus,
   notePathToWikiStem,
   wikiTargetToPath,
   wrapUnlinkedInMarkdown,
@@ -3384,7 +3385,10 @@ export function Workspace({
               );
               if (!note) throw new Error(t("commands.exportNeedsNote"));
               await persist();
-              await printNoteAsPdf(note.name, contentRef.current);
+              await printNoteAsPdf(note.name, contentRef.current, {
+                notes: notesRef.current,
+                bodies: bodiesFromCorpus(corpus),
+              });
             },
             exportHtml: async () => {
               const note = notesRef.current.find(
@@ -3392,7 +3396,10 @@ export function Workspace({
               );
               if (!note) throw new Error(t("commands.exportNeedsNote"));
               await persist();
-              await exportNoteAsHtml(note.name, contentRef.current);
+              await exportNoteAsHtml(note.name, contentRef.current, {
+                notes: notesRef.current,
+                bodies: bodiesFromCorpus(corpus),
+              });
             },
             exportDocx: async () => {
               const note = notesRef.current.find(

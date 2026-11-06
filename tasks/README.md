@@ -20,12 +20,11 @@ Also outside this folder (see DESIDERATA top sections): **code signing / notariz
 
 | # | Plan | Size | Why now |
 | --- | ---: | --- | --- |
-| 1 | [Transclusion](./transclusion.md) | M | Finishes Knowledge graph; preview/export already wiki-aware |
-| 2 | [Diff-aware rewrite](./diff-aware-rewrite.md) | M | Trust gate before Assist mutations |
-| 3 | [Note-scoped Assist memory](./assist-note-memory.md) | M | Sticky local context; recipes already shipped |
-| 4 | [Space-switcher](./space-switcher.md) | M | Perspectives exist; needs desk chrome + hotkeys |
+| 1 | [Diff-aware rewrite](./diff-aware-rewrite.md) | M | Trust gate before Assist mutations |
+| 2 | [Note-scoped Assist memory](./assist-note-memory.md) | M | Sticky local context; recipes already shipped |
+| 3 | [Space-switcher](./space-switcher.md) | M | Perspectives exist; needs desk chrome + hotkeys |
 
-**Suggested order:** Transclusion → Diff-aware rewrite → Assist memory (Assist epic) · Space-switcher independent anytime.
+**Suggested order:** Diff-aware rewrite → Assist memory (Assist epic) · Space-switcher independent anytime.
 
 ### P3 — later
 
@@ -51,7 +50,7 @@ Also outside this folder (see DESIDERATA top sections): **code signing / notariz
 ## Dependency sketch (remaining)
 
 ```text
-Transclusion  (Knowledge graph — Unlinked/Map/Breadcrumb/Bidirectional done)
+Knowledge graph (done through Transclusion 1.21)
 
 Recipes (done) ──► Diff-aware rewrite ──► Assist actions (confirm)
                      └──── Assist note memory (parallel OK)
@@ -69,7 +68,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 
 | Bundle | Items | Status |
 | --- | --- | --- |
-| Knowledge graph | Transclusion | Last open item |
+| Knowledge graph | — | Complete (Transclusion 1.21) |
 | Assist recipes | Diff-aware rewrite → Assist actions; memory parallel | Recipes shipped |
 | Living queries | `tmn-query` | Rollup shipped |
 | Calendar depth | Time blocking | Waiting/Focus↔task shipped |
@@ -91,6 +90,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | [Breadcrumb + trail](./breadcrumb-trail.md) | 1.18.0 | — |
 | [Map modes](./map-modes.md) | 1.19.0 | Knowledge graph |
 | [Unlinked mentions](./unlinked-mentions.md) | 1.20.0 | Knowledge graph |
+| [Transclusion](./transclusion.md) | 1.21.0 | Knowledge graph |
 | [Inbox note](./inbox-note.md) | 1.8.0 | Daily start |
 | [Morning brief](./morning-brief.md) | 1.8.0 | Daily start |
 | [Context capture](./context-capture.md) | 1.8.0 | Daily start |
@@ -124,7 +124,7 @@ Gentler conflict UX (done) ──► Conflict timeline
 | [Readable mode](./readable-mode.md) | shipped 1.11 | — | S |
 | [Space-switcher](./space-switcher.md) | planned | P2 | M |
 | [Time blocking](./time-blocking.md) | planned | P3 | M–L |
-| [Transclusion](./transclusion.md) | planned | P2 | M |
+| [Transclusion](./transclusion.md) | shipped 1.21 | — | M |
 | [Unlinked mentions](./unlinked-mentions.md) | shipped 1.20 | — | M |
 | [Vault doctor auto-fixes](./vault-doctor-fixes.md) | shipped 1.13 | — | S–M |
 | [Voice → structured](./voice-to-structured.md) | shipped 1.15 | — | M |

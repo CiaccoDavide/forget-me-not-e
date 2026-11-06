@@ -507,7 +507,11 @@
     "unlinkedConfirmTitle": "Owinąć jako link wiki?",
     "unlinkedConfirmBody": "Zastąp wzmiankę w {{name}} przez [[{{stem}}]].",
     "unlinkedWrapped": "Wzmianka owinięta jako link wiki",
-    "unlinkedStale": "Wzmianka się zmieniła — nic nie owinięto"
+    "unlinkedStale": "Wzmianka się zmieniła — nic nie owinięto",
+    "transclusionOpen": "Open embedded note",
+    "transclusionMissing": "Create note",
+    "transclusionCycle": "Circular embed skipped",
+    "transclusionDepth": "Embed depth limit reached"
   },
   "focus": {
     "pomodoro": "Pomodoro",

@@ -507,7 +507,11 @@
     "unlinkedConfirmTitle": "위키 링크로 감쌀까요?",
     "unlinkedConfirmBody": "{{name}}의 언급을 [[{{stem}}]](으)로 바꿉니다.",
     "unlinkedWrapped": "언급을 위키 링크로 감쌌습니다",
-    "unlinkedStale": "언급이 바뀌어 감싸지 않음"
+    "unlinkedStale": "언급이 바뀌어 감싸지 않음",
+    "transclusionOpen": "Open embedded note",
+    "transclusionMissing": "Create note",
+    "transclusionCycle": "Circular embed skipped",
+    "transclusionDepth": "Embed depth limit reached"
   },
   "focus": {
     "pomodoro": "뽀모도로",

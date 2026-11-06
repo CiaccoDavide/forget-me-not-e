@@ -93,6 +93,10 @@ export function decorateWikiLinks(
     let match: RegExpExecArray | null;
     let replaced = false;
     while ((match = re.exec(value))) {
+      // Leave `![[…]]` for transclusion decorate (or as literal).
+      if (match.index > 0 && value[match.index - 1] === "!") {
+        continue;
+      }
       replaced = true;
       if (match.index > last) {
         frag.appendChild(doc.createTextNode(value.slice(last, match.index)));
@@ -120,6 +124,7 @@ export function decorateWikiLinks(
       last = match.index + match[0].length;
     }
     if (!replaced) continue;
+    // Include any trailing text and skipped `![[…]]` spans after the last wiki.
     if (last < value.length) {
       frag.appendChild(doc.createTextNode(value.slice(last)));
     }

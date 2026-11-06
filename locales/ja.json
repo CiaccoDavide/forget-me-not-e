@@ -507,7 +507,11 @@
     "unlinkedConfirmTitle": "wiki リンクで囲みますか？",
     "unlinkedConfirmBody": "{{name}} 内の言及を [[{{stem}}]] に置き換えます。",
     "unlinkedWrapped": "言及を wiki リンクにしました",
-    "unlinkedStale": "言及が変わったため更新しませんでした"
+    "unlinkedStale": "言及が変わったため更新しませんでした",
+    "transclusionOpen": "Open embedded note",
+    "transclusionMissing": "Create note",
+    "transclusionCycle": "Circular embed skipped",
+    "transclusionDepth": "Embed depth limit reached"
   },
   "focus": {
     "pomodoro": "ポモドーロ",

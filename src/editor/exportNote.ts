@@ -31,10 +31,17 @@ import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { t } from "../i18n";
+import type { TransclusionBodies } from "../meta/transclusion";
+import { decorateTransclusions } from "../meta/transclusion";
 import katexCss from "katex/dist/katex.min.css?inline";
 import { decorateCallouts } from "./callouts";
 import { markdownToHtml, rewriteLocalImageSrcs } from "./markdownHtml";
 import { renderMermaidInHtml } from "./mermaidRender";
+
+export type StandaloneHtmlOpts = {
+  notes?: { path: string; name: string }[];
+  bodies?: TransclusionBodies;
+};
 
 function escapeHtml(text: string): string {
   return text
@@ -47,10 +54,25 @@ function escapeHtml(text: string): string {
 export async function buildStandaloneNoteHtml(
   title: string,
   markdown: string,
+  opts?: StandaloneHtmlOpts,
 ): Promise<string> {
   const raw = await markdownToHtml(markdown);
   const withMedia = decorateCallouts(await rewriteLocalImageSrcs(raw));
-  const body = await renderMermaidInHtml(withMedia);
+  let withTx = withMedia;
+  if (opts?.notes && opts.bodies) {
+    withTx = await decorateTransclusions(withMedia, {
+      notes: opts.notes,
+      bodies: opts.bodies,
+      renderMarkdown: markdownToHtml,
+      labels: {
+        open: t("editor.transclusionOpen"),
+        missing: t("editor.transclusionMissing"),
+        cycle: t("editor.transclusionCycle"),
+        depth: t("editor.transclusionDepth"),
+      },
+    });
+  }
+  const body = await renderMermaidInHtml(withTx);
   const safeTitle = escapeHtml(title || "Note");
   return `<!DOCTYPE html>
 <html lang="en">
@@ -103,6 +125,29 @@ ${katexCss}
     margin-bottom: 0.35rem;
     opacity: 0.75;
   }
+  .md-transclusion {
+    margin: 0.85rem 0;
+    padding: 0.55rem 0.75rem 0.65rem;
+    border-left: 3px solid #3a6ea5;
+    background: rgba(58, 110, 165, 0.08);
+    border-radius: 0 6px 6px 0;
+  }
+  .md-transclusion-title {
+    font-size: 0.78rem;
+    font-weight: 650;
+    margin-bottom: 0.45rem;
+    opacity: 0.85;
+  }
+  .md-transclusion-title .wiki-link {
+    color: #3a6ea5;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .md-transclusion-stub {
+    font-size: 0.85rem;
+    opacity: 0.7;
+    font-style: italic;
+  }
   .md-mermaid { margin: 1rem 0; overflow: auto; }
   .md-mermaid svg { max-width: 100%; height: auto; }
   @media print {
@@ -124,6 +169,7 @@ ${body}
 export async function exportNoteAsHtml(
   noteName: string,
   markdown: string,
+  opts?: StandaloneHtmlOpts,
 ): Promise<string | null> {
   const stem = noteName.replace(/\.md$/i, "") || "note";
   const dest = await save({
@@ -132,7 +178,7 @@ export async function exportNoteAsHtml(
     filters: [{ name: "HTML", extensions: ["html"] }],
   });
   if (!dest) return null;
-  const html = await buildStandaloneNoteHtml(stem, markdown);
+  const html = await buildStandaloneNoteHtml(stem, markdown, opts);
   await invoke("write_text_file", { path: dest, contents: html });
   return dest;
 }
@@ -140,9 +186,10 @@ export async function exportNoteAsHtml(
 export async function printNoteAsPdf(
   noteName: string,
   markdown: string,
+  opts?: StandaloneHtmlOpts,
 ): Promise<void> {
   const stem = noteName.replace(/\.md$/i, "") || "note";
-  const html = await buildStandaloneNoteHtml(stem, markdown);
+  const html = await buildStandaloneNoteHtml(stem, markdown, opts);
   const blob = new Blob([html], { type: "text/html" });
   const url = URL.createObjectURL(blob);
   const win = window.open(url, "_blank", "noopener,noreferrer");

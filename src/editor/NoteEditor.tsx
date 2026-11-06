@@ -59,6 +59,7 @@ import {
   unlinkedMentionsFor,
   type UnlinkedHit,
 } from "../meta/unlinkedMentions";
+import { bodiesFromCorpus } from "../meta/transclusion";
 import { relatedNotesFor } from "../meta/relatedNotes";
 import { parsePdfLink } from "../pdf/parsePdfLink";
 import { PdfPane } from "../pdf/PdfPane";
@@ -842,10 +843,15 @@ export function NoteEditor({
     [fontSize, tabWidth, spellcheck, zen, zenTypewriter, mode],
   );
 
+  const exportOpts = () => ({
+    notes,
+    bodies: corpus ? bodiesFromCorpus(corpus) : undefined,
+  });
+
   const runExportHtml = async () => {
     setExportBusy(true);
     try {
-      await exportNoteAsHtml(noteName, contentRef.current);
+      await exportNoteAsHtml(noteName, contentRef.current, exportOpts());
     } catch (err) {
       onError?.(err instanceof Error ? err.message : String(err));
     } finally {
@@ -856,7 +862,7 @@ export function NoteEditor({
   const runPrintPdf = async () => {
     setExportBusy(true);
     try {
-      await printNoteAsPdf(noteName, contentRef.current);
+      await printNoteAsPdf(noteName, contentRef.current, exportOpts());
     } catch (err) {
       onError?.(err instanceof Error ? err.message : String(err));
     } finally {
@@ -2114,6 +2120,7 @@ export function NoteEditor({
               <MarkdownPreview
                 markdown={content}
                 notes={notes}
+                corpus={corpus}
                 onToggleTask={onToggleTask}
                 onOpenNote={onOpenNote}
                 onCreateWiki={onCreateWiki}

@@ -4,5 +4,6 @@ export * from "./wiki";
 export * from "./wikiBacklink";
 export * from "./backlinks";
 export * from "./unlinkedMentions";
+export * from "./transclusion";
 export * from "./types";
 export * from "./tagOps";
