@@ -129,6 +129,8 @@ body,
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 button,
@@ -140,6 +142,20 @@ textarea {
 
 button {
   cursor: pointer;
+}
+
+/* Native-app feel: only note content and form fields are selectable. */
+input,
+textarea,
+select,
+[contenteditable="true"],
+.field,
+.cm-editor,
+.cm-editor *,
+.markdown-preview,
+.markdown-preview * {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 ::selection {

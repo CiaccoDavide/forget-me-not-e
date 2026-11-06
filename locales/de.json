@@ -356,7 +356,12 @@
     "backlinksCount": "Backlinks ({{count}})",
     "exportHtmlTitle": "Notiz als HTML exportieren",
     "exportDocx": "DOCX exportieren…",
-    "exportDocxTitle": "Notiz als DOCX exportieren"
+    "exportDocxTitle": "Notiz als DOCX exportieren",
+    "statusBar": "Notizstatus",
+    "statusLines": "{{count}} Zeilen",
+    "statusWords": "{{count}} Wörter",
+    "statusChars": "{{count}} Zeichen",
+    "statusModified": "Geändert {{when}}"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -511,7 +516,8 @@
     "closePalette": "Palette / Hilfe / Suchen-Panel schließen",
     "helpTitle": "Tastenkürzel",
     "ctrlHint": "Unter Windows und Linux Ctrl statt ⌘ verwenden.",
-    "voiceCommand": "Sprach-/NL-Befehl-Overlay (tippen oder sprechen → Needle-Aktionen on-device)"
+    "voiceCommand": "Sprach-/NL-Befehl-Overlay (tippen oder sprechen → Needle-Aktionen on-device)",
+    "footerTipAria": "Tastenkürzel-Tipp — Klick für alle"
   },
   "canvas": {
     "title": "Whiteboard",

@@ -356,7 +356,12 @@
     "backlinksCount": "Backlinks ({{count}})",
     "exportHtmlTitle": "Exportar nota como HTML",
     "exportDocx": "Exportar DOCX…",
-    "exportDocxTitle": "Exportar nota como DOCX"
+    "exportDocxTitle": "Exportar nota como DOCX",
+    "statusBar": "Estado de la nota",
+    "statusLines": "{{count}} líneas",
+    "statusWords": "{{count}} palabras",
+    "statusChars": "{{count}} caracteres",
+    "statusModified": "Modificada {{when}}"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -511,7 +516,8 @@
     "closePalette": "Cerrar paleta / ayuda / panel buscar",
     "helpTitle": "Atajos de teclado",
     "ctrlHint": "En Windows y Linux, usa Ctrl en lugar de ⌘.",
-    "voiceCommand": "Superposición de comando de voz / NL (escribe o habla → acciones Needle en el dispositivo)"
+    "voiceCommand": "Superposición de comando de voz / NL (escribe o habla → acciones Needle en el dispositivo)",
+    "footerTipAria": "Consejo de atajo — clic para ver todos"
   },
   "canvas": {
     "title": "Pizarra",

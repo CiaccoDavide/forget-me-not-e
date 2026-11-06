@@ -356,7 +356,12 @@
     "backlinksCount": "バックリンク ({{count}})",
     "exportHtmlTitle": "ノートを HTML で書き出す",
     "exportDocx": "DOCX を書き出す…",
-    "exportDocxTitle": "ノートを DOCX で書き出す"
+    "exportDocxTitle": "ノートを DOCX で書き出す",
+    "statusBar": "ノートの状態",
+    "statusLines": "{{count}} 行",
+    "statusWords": "{{count}} 語",
+    "statusChars": "{{count}} 文字",
+    "statusModified": "更新 {{when}}"
   },
   "focus": {
     "pomodoro": "ポモドーロ",
@@ -511,7 +516,8 @@
     "closePalette": "パレット / ヘルプ / 検索パネルを閉じる",
     "helpTitle": "キーボードショートカット",
     "ctrlHint": "Windows と Linux では ⌘ の代わりに Ctrl を使用。",
-    "voiceCommand": "音声／自然言語コマンド（入力または発話 → 端末内 Needle 操作）"
+    "voiceCommand": "音声／自然言語コマンド（入力または発話 → 端末内 Needle 操作）",
+    "footerTipAria": "ショートカットのヒント — クリックですべて表示"
   },
   "canvas": {
     "title": "キャンバス",

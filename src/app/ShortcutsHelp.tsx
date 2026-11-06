@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { ShortcutKeys } from "../ui/ShortcutKeys";
 import { useFocusTrap } from "../ui/useFocusTrap";
 import { getAppShortcuts } from "./shortcuts";
 
@@ -39,7 +40,7 @@ export function ShortcutsHelp({ onClose }: Props) {
     >
       <div
         ref={panelRef}
-        className="palette-panel shortcuts-panel"
+        className="palette-panel shortcuts-panel shortcuts-help-panel"
         role="dialog"
         aria-modal="true"
         aria-labelledby="shortcuts-help-title"
@@ -59,14 +60,20 @@ export function ShortcutsHelp({ onClose }: Props) {
           </button>
         </div>
         <p className="muted shortcuts-hint">{t("shortcuts.ctrlHint")}</p>
-        <ul className="shortcuts-list">
-          {rows.map((row, i) => (
-            <li key={`${row.keys}-${i}`}>
-              <kbd className="shortcut-keys mono">{row.keys}</kbd>
-              <span>{row.action}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="shortcuts-table-wrap">
+          <table className="shortcuts-table">
+            <tbody>
+              {rows.map((row, i) => (
+                <tr key={`${row.keys}-${i}`}>
+                  <th scope="row" className="shortcuts-table-keys">
+                    <ShortcutKeys keys={row.keys} />
+                  </th>
+                  <td className="shortcuts-table-desc">{row.action}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

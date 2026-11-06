@@ -356,7 +356,12 @@
     "backlinksCount": "Backlinks ({{count}})",
     "exportHtmlTitle": "Notitie exporteren als HTML",
     "exportDocx": "DOCX exporteren…",
-    "exportDocxTitle": "Notitie exporteren als DOCX"
+    "exportDocxTitle": "Notitie exporteren als DOCX",
+    "statusBar": "Notitiestatus",
+    "statusLines": "{{count}} regels",
+    "statusWords": "{{count}} woorden",
+    "statusChars": "{{count}} tekens",
+    "statusModified": "Gewijzigd {{when}}"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -511,7 +516,8 @@
     "closePalette": "Palet / hulp / zoekpaneel sluiten",
     "helpTitle": "Toetsenbordsneltoetsen",
     "ctrlHint": "Gebruik op Windows en Linux Ctrl in plaats van ⌘.",
-    "voiceCommand": "Spraak-/NL-opdracht-overlay (typen of spreken → Needle-acties on-device)"
+    "voiceCommand": "Spraak-/NL-opdracht-overlay (typen of spreken → Needle-acties on-device)",
+    "footerTipAria": "Sneltoets-tip — klik voor alle"
   },
   "canvas": {
     "title": "Whiteboard",

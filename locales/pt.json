@@ -356,7 +356,12 @@
     "backlinksCount": "Backlinks ({{count}})",
     "exportHtmlTitle": "Exportar nota como HTML",
     "exportDocx": "Exportar DOCX…",
-    "exportDocxTitle": "Exportar nota como DOCX"
+    "exportDocxTitle": "Exportar nota como DOCX",
+    "statusBar": "Estado da nota",
+    "statusLines": "{{count}} linhas",
+    "statusWords": "{{count}} palavras",
+    "statusChars": "{{count}} caracteres",
+    "statusModified": "Modificada {{when}}"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -511,7 +516,8 @@
     "closePalette": "Fechar paleta / ajuda / painel localizar",
     "helpTitle": "Atalhos de teclado",
     "ctrlHint": "No Windows e Linux, use Ctrl em vez de ⌘.",
-    "voiceCommand": "Overlay de comando de voz / NL (escrever ou falar → ações Needle no dispositivo)"
+    "voiceCommand": "Overlay de comando de voz / NL (escrever ou falar → ações Needle no dispositivo)",
+    "footerTipAria": "Dica de atalho — clique para ver todos"
   },
   "canvas": {
     "title": "Quadro",

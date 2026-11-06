@@ -65,6 +65,7 @@ import {
 import { applyMarkdownFormat, type FormatKind } from "./formatMarkdown";
 import { HeadingOutline } from "./HeadingOutline";
 import { MarkdownPreview } from "./MarkdownPreview";
+import { EditorStatusBar } from "./EditorStatusBar";
 import { MetaBar } from "./MetaBar";
 import { parseHeadings } from "./parseHeadings";
 
@@ -99,6 +100,8 @@ type Props = {
   onMediaSaved?: () => void;
   /** Open the full-pane tmn-canvas board editor. */
   onOpenBoard?: () => void;
+  modifiedMs?: number | null;
+  onOpenShortcuts?: () => void;
 };
 
 export function NoteEditor({
@@ -128,6 +131,8 @@ export function NoteEditor({
   onStartFocus,
   onMediaSaved,
   onOpenBoard,
+  modifiedMs = null,
+  onOpenShortcuts,
 }: Props) {
   const { t } = useTranslation();
   const mode = viewMode;
@@ -1065,6 +1070,14 @@ export function NoteEditor({
         onError={onError}
         onSavedMedia={onMediaSaved}
       />
+      {onOpenShortcuts && (
+        <EditorStatusBar
+          notePath={notePath}
+          content={content}
+          modifiedMs={modifiedMs}
+          onOpenShortcuts={onOpenShortcuts}
+        />
+      )}
       {dialog}
     </div>
   );

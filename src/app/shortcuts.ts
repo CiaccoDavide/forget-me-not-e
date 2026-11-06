@@ -36,6 +36,23 @@ export function getAppShortcuts(t: TFunction): ShortcutEntry[] {
   ];
 }
 
+const TIP_SKIP = new Set(["Mic", "OS", "Due", "ICS"]);
+
+/** Keyboard-chord tips for the sidebar footer cycler (subset of help list). */
+export function getShortcutTips(t: TFunction): ShortcutEntry[] {
+  const tips: ShortcutEntry[] = [];
+  let sawModK = false;
+  for (const row of getAppShortcuts(t)) {
+    if (TIP_SKIP.has(row.keys)) continue;
+    if (row.keys === "⌘K") {
+      if (sawModK) continue;
+      sawModK = true;
+    }
+    tips.push(row);
+  }
+  return tips;
+}
+
 export function modKey(e: KeyboardEvent): boolean {
   return e.metaKey || e.ctrlKey;
 }

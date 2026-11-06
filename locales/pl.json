@@ -356,7 +356,12 @@
     "backlinksCount": "Backlinki ({{count}})",
     "exportHtmlTitle": "Eksportuj notatkę jako HTML",
     "exportDocx": "Eksportuj DOCX…",
-    "exportDocxTitle": "Eksportuj notatkę jako DOCX"
+    "exportDocxTitle": "Eksportuj notatkę jako DOCX",
+    "statusBar": "Status notatki",
+    "statusLines": "{{count}} linii",
+    "statusWords": "{{count}} słów",
+    "statusChars": "{{count}} znaków",
+    "statusModified": "Zmieniono {{when}}"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -511,7 +516,8 @@
     "closePalette": "Zamknij paletę / pomoc / panel wyszukiwania",
     "helpTitle": "Skróty klawiaturowe",
     "ctrlHint": "W Windows i Linux użyj Ctrl zamiast ⌘.",
-    "voiceCommand": "Nakładka komend głosowych / NL (wpisz lub mów → lokalne akcje Needle)"
+    "voiceCommand": "Nakładka komend głosowych / NL (wpisz lub mów → lokalne akcje Needle)",
+    "footerTipAria": "Podpowiedź skrótu — kliknij, by zobaczyć wszystkie"
   },
   "canvas": {
     "title": "Tablica",

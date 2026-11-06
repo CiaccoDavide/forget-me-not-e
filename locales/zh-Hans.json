@@ -356,7 +356,12 @@
     "backlinksCount": "反向链接（{{count}}）",
     "exportHtmlTitle": "将笔记导出为 HTML",
     "exportDocx": "导出 DOCX…",
-    "exportDocxTitle": "将笔记导出为 DOCX"
+    "exportDocxTitle": "将笔记导出为 DOCX",
+    "statusBar": "笔记状态",
+    "statusLines": "{{count}} 行",
+    "statusWords": "{{count}} 词",
+    "statusChars": "{{count}} 字符",
+    "statusModified": "修改于 {{when}}"
   },
   "focus": {
     "pomodoro": "番茄钟",
@@ -511,7 +516,8 @@
     "closePalette": "关闭面板 / 帮助 / 查找面板",
     "helpTitle": "键盘快捷键",
     "ctrlHint": "在 Windows 和 Linux 上请用 Ctrl 代替 ⌘。",
-    "voiceCommand": "语音／自然语言命令浮层（输入或说话 → 本地 Needle 操作）"
+    "voiceCommand": "语音／自然语言命令浮层（输入或说话 → 本地 Needle 操作）",
+    "footerTipAria": "快捷键提示 — 点击查看全部"
   },
   "canvas": {
     "title": "画布",

@@ -356,7 +356,12 @@
     "backlinksCount": "Backlinks ({{count}})",
     "exportHtmlTitle": "Exporter la note en HTML",
     "exportDocx": "Exporter DOCX…",
-    "exportDocxTitle": "Exporter la note en DOCX"
+    "exportDocxTitle": "Exporter la note en DOCX",
+    "statusBar": "État de la note",
+    "statusLines": "{{count}} lignes",
+    "statusWords": "{{count}} mots",
+    "statusChars": "{{count}} caractères",
+    "statusModified": "Modifiée {{when}}"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -511,7 +516,8 @@
     "closePalette": "Fermer palette / aide / panneau recherche",
     "helpTitle": "Raccourcis clavier",
     "ctrlHint": "Sur Windows et Linux, utilisez Ctrl au lieu de ⌘.",
-    "voiceCommand": "Overlay commande vocale / NL (écrire ou parler → actions Needle sur l’appareil)"
+    "voiceCommand": "Overlay commande vocale / NL (écrire ou parler → actions Needle sur l’appareil)",
+    "footerTipAria": "Astuce de raccourci — clic pour tout voir"
   },
   "canvas": {
     "title": "Tableau",

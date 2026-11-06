@@ -356,7 +356,12 @@
     "linkInEditor": "Link (⌘K in editor)",
     "repeatNone": "None",
     "focusMarker": "@focus(25m)",
-    "backlinksCount": "Backlinks ({{count}})"
+    "backlinksCount": "Backlinks ({{count}})",
+    "statusBar": "Note status",
+    "statusLines": "{{count}} lines",
+    "statusWords": "{{count}} words",
+    "statusChars": "{{count}} chars",
+    "statusModified": "Modified {{when}}"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -511,7 +516,8 @@
     "closePalette": "Close palette / help / find panel",
     "helpTitle": "Keyboard shortcuts",
     "ctrlHint": "On Windows and Linux, use Ctrl instead of ⌘.",
-    "voiceCommand": "Voice / NL command overlay (type or speak → on-device Needle actions)"
+    "voiceCommand": "Voice / NL command overlay (type or speak → on-device Needle actions)",
+    "footerTipAria": "Keyboard shortcut tip — click to see all"
   },
   "canvas": {
     "title": "Canvas board",

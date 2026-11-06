@@ -1189,7 +1189,37 @@ export function Workspace({
     <div className="app-shell-main">
       <aside className="sidebar">
         <div className="sidebar-header">
-          <BrandMark />
+          <div className="sidebar-brand-row">
+            <BrandMark />
+            <ToolbarMenu
+              label={t("common.more")}
+              icon={MoreHorizontal}
+              title={t("insight.moreViews")}
+              active={
+                mainMode === "insight" ||
+                mainMode === "sync" ||
+                mainMode === "settings"
+              }
+              align="right"
+              items={[
+                {
+                  id: "insight",
+                  label: t("insight.title"),
+                  onSelect: () => setMainMode("insight"),
+                },
+                {
+                  id: "sync",
+                  label: t("common.sync"),
+                  onSelect: () => setMainMode("sync"),
+                },
+                {
+                  id: "settings",
+                  label: t("common.settings"),
+                  onSelect: () => setMainMode("settings"),
+                },
+              ]}
+            />
+          </div>
           <div className="sidebar-toolbar">
             <input
               ref={filterInputRef}
@@ -1316,79 +1346,54 @@ export function Workspace({
               />
             )}
           </div>
-          <div className="mode-nav-row">
-            <div className="mode-segmented" role="group" aria-label={t("insight.primaryViews")}>
-              <button
-                type="button"
-                className={mainMode === "note" ? "active" : ""}
-                title={t("common.notes")}
-                aria-label={t("common.notes")}
-                aria-pressed={mainMode === "note"}
-                onClick={() => setMainMode("note")}
-              >
-                <FileText aria-hidden />
-              </button>
-              <button
-                type="button"
-                className={mainMode === "calendar" ? "active" : ""}
-                title={t("common.calendar")}
-                aria-label={t("common.calendar")}
-                aria-pressed={mainMode === "calendar"}
-                onClick={() => setMainMode("calendar")}
-              >
-                <Calendar aria-hidden />
-              </button>
-              <button
-                type="button"
-                className={mainMode === "focus" ? "active" : ""}
-                title={t("common.focus")}
-                aria-label={t("common.focus")}
-                aria-pressed={mainMode === "focus"}
-                onClick={() => {
-                  setFocusLaunch(null);
-                  setMainMode("focus");
-                }}
-              >
-                <Timer aria-hidden />
-              </button>
-              <button
-                type="button"
-                className={mainMode === "library" ? "active" : ""}
-                title={t("common.library")}
-                aria-label={t("common.library")}
-                aria-pressed={mainMode === "library"}
-                onClick={() => setMainMode("library")}
-              >
-                <Images aria-hidden />
-              </button>
-            </div>
-            <ToolbarMenu
-              label={t("common.more")}
-              icon={MoreHorizontal}
-              title={t("insight.moreViews")}
-              active={
-                mainMode === "insight" ||
-                mainMode === "sync" ||
-                mainMode === "settings"
-              }
-              items={[
-                {
-                  id: "insight",
-                  label: t("insight.title"),
-                  onSelect: () => setMainMode("insight"),
-                },
-                {
-                  id: "sync",
-                  label: t("common.sync"),
-                  onSelect: () => setMainMode("sync"),
-                },
-                {
-                  id: "settings",
-                  label: t("common.settings"),
-                  onSelect: () => setMainMode("settings"),
-                },
-              ]}
-            />
+          <div
+            className="mode-segmented"
+            role="group"
+            aria-label={t("insight.primaryViews")}
+          >
+            <button
+              type="button"
+              className={mainMode === "note" ? "active" : ""}
+              title={t("common.notes")}
+              aria-label={t("common.notes")}
+              aria-pressed={mainMode === "note"}
+              onClick={() => setMainMode("note")}
+            >
+              <FileText aria-hidden />
+            </button>
+            <button
+              type="button"
+              className={mainMode === "calendar" ? "active" : ""}
+              title={t("common.calendar")}
+              aria-label={t("common.calendar")}
+              aria-pressed={mainMode === "calendar"}
+              onClick={() => setMainMode("calendar")}
+            >
+              <Calendar aria-hidden />
+            </button>
+            <button
+              type="button"
+              className={mainMode === "focus" ? "active" : ""}
+              title={t("common.focus")}
+              aria-label={t("common.focus")}
+              aria-pressed={mainMode === "focus"}
+              onClick={() => {
+                setFocusLaunch(null);
+                setMainMode("focus");
+              }}
+            >
+              <Timer aria-hidden />
+            </button>
+            <button
+              type="button"
+              className={mainMode === "library" ? "active" : ""}
+              title={t("common.library")}
+              aria-label={t("common.library")}
+              aria-pressed={mainMode === "library"}
+              onClick={() => setMainMode("library")}
+            >
+              <Images aria-hidden />
+            </button>
           </div>
           {(tagFilter || categoryFilter) && (
             <div className="filter-chips filter-chips-active">
@@ -1717,6 +1722,8 @@ export function Workspace({
             }
             setBoardOpen(true);
           }}
+          modifiedMs={activeNote.modifiedMs}
+          onOpenShortcuts={() => setShortcutsOpen(true)}
         />
       ) : (
         <div className="editor-pane">

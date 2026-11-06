@@ -356,7 +356,12 @@
     "backlinksCount": "Backlinks ({{count}})",
     "exportHtmlTitle": "تصدير الملاحظة كـ HTML",
     "exportDocx": "تصدير DOCX…",
-    "exportDocxTitle": "تصدير الملاحظة كـ DOCX"
+    "exportDocxTitle": "تصدير الملاحظة كـ DOCX",
+    "statusBar": "حالة الملاحظة",
+    "statusLines": "{{count}} أسطر",
+    "statusWords": "{{count}} كلمات",
+    "statusChars": "{{count}} حروف",
+    "statusModified": "عُدّلت {{when}}"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -511,7 +516,8 @@
     "closePalette": "إغلاق اللوحة / المساعدة / لوحة البحث",
     "helpTitle": "اختصارات لوحة المفاتيح",
     "ctrlHint": "في Windows وLinux، استخدم Ctrl بدل ⌘.",
-    "voiceCommand": "طبقة أمر صوتي / لغة طبيعية (اكتب أو تحدّث → إجراءات Needle على الجهاز)"
+    "voiceCommand": "طبقة أمر صوتي / لغة طبيعية (اكتب أو تحدّث → إجراءات Needle على الجهاز)",
+    "footerTipAria": "تلميح اختصار — انقر لعرض الكل"
   },
   "canvas": {
     "title": "لوحة",

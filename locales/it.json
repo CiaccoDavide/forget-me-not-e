@@ -356,7 +356,12 @@
     "backlinksCount": "Backlink ({{count}})",
     "exportHtmlTitle": "Esporta nota come HTML",
     "exportDocx": "Esporta DOCX…",
-    "exportDocxTitle": "Esporta nota come DOCX"
+    "exportDocxTitle": "Esporta nota come DOCX",
+    "statusBar": "Stato nota",
+    "statusLines": "{{count}} righe",
+    "statusWords": "{{count}} parole",
+    "statusChars": "{{count}} caratteri",
+    "statusModified": "Modificata {{when}}"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -511,7 +516,8 @@
     "closePalette": "Chiudi palette / aiuto / pannello trova",
     "helpTitle": "Scorciatoie da tastiera",
     "ctrlHint": "Su Windows e Linux, usa Ctrl al posto di ⌘.",
-    "voiceCommand": "Overlay comandi vocali / NL (scrivi o parla → azioni Needle on-device)"
+    "voiceCommand": "Overlay comandi vocali / NL (scrivi o parla → azioni Needle on-device)",
+    "footerTipAria": "Suggerimento scorciatoia — clic per vedere tutte"
   },
   "canvas": {
     "title": "Lavagna",
