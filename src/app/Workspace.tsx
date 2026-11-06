@@ -250,6 +250,8 @@ export function Workspace({
   const [editorViewMode, setEditorViewMode] =
     useState<EditorViewMode>("split");
   const [readableMode, setReadableMode] = useState(false);
+  const [zenMode, setZenMode] = useState(false);
+  const [zenTypewriter, setZenTypewriter] = useState(true);
   const [assistRecipes, setAssistRecipes] = useState<AssistRecipe[]>([]);
   const [boardOpen, setBoardOpen] = useState(false);
   const [fontSize, setFontSize] = useState(13.5);
@@ -647,6 +649,63 @@ export function Workspace({
     })();
   }, []);
 
+  const handleZenChange = useCallback((enabled: boolean) => {
+    if (enabled) {
+      setZenMode(true);
+      setEditorViewMode((prev) => {
+        if (prev === "split") return "edit";
+        return prev;
+      });
+      void (async () => {
+        try {
+          const settings = await readSettings();
+          const typewriter =
+            settings.zenTypewriter == null
+              ? true
+              : settings.zenTypewriter === true;
+          setZenTypewriter(typewriter);
+          const currentView = normalizeEditorViewMode(settings.editorViewMode);
+          await writeSettings({
+            ...settings,
+            zenMode: true,
+            zenTypewriter: typewriter,
+            editorViewMode: currentView === "split" ? "edit" : currentView,
+          });
+        } catch {
+          /* keep UI even if persist fails */
+        }
+      })();
+      return;
+    }
+    setZenMode(false);
+    void (async () => {
+      try {
+        const settings = await readSettings();
+        await writeSettings({
+          ...settings,
+          zenMode: false,
+        });
+      } catch {
+        /* keep UI even if persist fails */
+      }
+    })();
+  }, []);
+
+  const handleZenTypewriterChange = useCallback((enabled: boolean) => {
+    setZenTypewriter(enabled);
+    void (async () => {
+      try {
+        const settings = await readSettings();
+        await writeSettings({
+          ...settings,
+          zenTypewriter: enabled,
+        });
+      } catch {
+        /* keep UI even if persist fails */
+      }
+    })();
+  }, []);
+
   const refreshAssistRecipes = useCallback(async () => {
     try {
       const user = await loadUserRecipes();
@@ -690,9 +749,18 @@ export function Workspace({
           setAutoSyncEnabled(enabled);
           {
             const readable = settings.readableMode === true;
-            const view = normalizeEditorViewMode(settings.editorViewMode);
+            const zen = settings.zenMode === true;
+            let view = normalizeEditorViewMode(settings.editorViewMode);
+            if (readable) view = "preview";
+            else if (zen && view === "split") view = "edit";
             setReadableMode(readable);
-            setEditorViewMode(readable ? "preview" : view);
+            setZenMode(zen);
+            setZenTypewriter(
+              settings.zenTypewriter == null
+                ? true
+                : settings.zenTypewriter === true,
+            );
+            setEditorViewMode(view);
           }
           setNoteSort(normalizeNoteSort(settings.noteSort));
           setFontSize(normalizeFontSize(settings.fontSize));
@@ -976,6 +1044,10 @@ export function Workspace({
   readableModeRef.current = readableMode;
   const handleReadableChangeRef = useRef<(enabled: boolean) => void>(() => {});
   handleReadableChangeRef.current = handleReadableChange;
+  const zenModeRef = useRef(zenMode);
+  zenModeRef.current = zenMode;
+  const handleZenChangeRef = useRef<(enabled: boolean) => void>(() => {});
+  handleZenChangeRef.current = handleZenChange;
 
   const onContentChange = (value: string) => {
     setContent(value);
@@ -1480,6 +1552,12 @@ export function Workspace({
         handleReadableChangeRef.current(!readableModeRef.current);
         return;
       }
+      if (key === "z" && e.altKey && !e.shiftKey) {
+        e.preventDefault();
+        setMainMode("note");
+        handleZenChangeRef.current(!zenModeRef.current);
+        return;
+      }
       if (key === "k" && !e.shiftKey) {
         // Let CodeMirror handle ⌘K as insert-link when the editor is focused.
         const t = e.target as HTMLElement | null;
@@ -1763,8 +1841,19 @@ export function Workspace({
     }
   };
 
+  useEffect(() => {
+    if (zenMode) {
+      document.documentElement.dataset.zen = "true";
+    } else {
+      delete document.documentElement.dataset.zen;
+    }
+    return () => {
+      delete document.documentElement.dataset.zen;
+    };
+  }, [zenMode]);
+
   return (
-    <div className="app-shell-main">
+    <div className="app-shell-main" data-zen={zenMode ? "true" : undefined}>
       <aside className="sidebar">
         <div className="sidebar-header">
           <div className="sidebar-brand-row">
@@ -2482,6 +2571,10 @@ export function Workspace({
           onViewModeChange={handleViewModeChange}
           readable={readableMode}
           onReadableChange={handleReadableChange}
+          zen={zenMode}
+          onZenChange={handleZenChange}
+          zenTypewriter={zenTypewriter}
+          onZenTypewriterChange={handleZenTypewriterChange}
           onContentChange={onContentChange}
           onSaved={() => {
             setDirty(true);

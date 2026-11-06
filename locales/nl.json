@@ -470,7 +470,9 @@
     "clearWaiting": "Clear waiting",
     "setDefer": "Defer until date",
     "clearDefer": "Clear defer",
-    "readableMode": "Leesmodus (⌘⇧R)"
+    "readableMode": "Leesmodus (⌘⇧R)",
+    "zenMode": "Zen-modus (⌘⌥Z)",
+    "zenTypewriter": "Typemachine-scrollen"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -668,7 +670,7 @@
     "dueRepeat": "Opmaak → Vervaldatum / tijd / Herhalen: @due(YYYY-MM-DD[ HH:MM] every:day|week|month); voltooien schuift herhaling op",
     "ics": "Agenda → Export ICS… / Import ICS… (vault @due + @event; import → Calendar/Imported-*.md)",
     "toggleChecklist": "Checklist op huidige regel wisselen",
-    "closePalette": "Sluit palet / help / zoeken / verlaat leesmodus",
+    "closePalette": "Sluit palet / help / zoeken / verlaat lezen of zen",
     "helpTitle": "Toetsenbordsneltoetsen",
     "ctrlHint": "Gebruik op Windows en Linux Ctrl in plaats van ⌘.",
     "voiceCommand": "Spraak-/NL-opdracht-overlay (typen of spreken → Needle-acties on-device)",
@@ -676,7 +678,8 @@
     "holdDictate": "Ingedrukt houden om te dicteren (loslaten om in te voegen)",
     "holdCommand": "Ingedrukt houden voor spraakopdracht (loslaten om uit te voeren)",
     "assist": "Open local Assist chat (side rail)",
-    "readableMode": "Leesmodus schakelen (alleen voorbeeld; Esc verlaat)"
+    "readableMode": "Leesmodus schakelen (alleen voorbeeld; Esc verlaat)",
+    "zenMode": "Zen-modus schakelen (verbergt chrome; Esc verlaat)"
   },
   "canvas": {
     "title": "Whiteboard",

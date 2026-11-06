@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="version" src="https://img.shields.io/badge/version-1.13.0-7c9cff?style=flat-square" />
+  <img alt="version" src="https://img.shields.io/badge/version-1.14.0-7c9cff?style=flat-square" />
   <img alt="local-first" src="https://img.shields.io/badge/local--first-2ecc71?style=flat-square" />
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-ffc131?style=flat-square" />
   <img alt="React" src="https://img.shields.io/badge/React-19-61dafb?style=flat-square" />

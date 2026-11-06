@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.14.0] — 2026-11-06
+
+### Added
+
+- **Zen / typewriter** — distraction-free writing (`⌘⌥Z` / Esc): hide sidebar and Ambient, center ~42rem column, optional caret-centered typewriter scroll; split forces edit; composes with Readable
+
+---
+
 ## [1.13.0] — 2026-11-06
 
 ### Added

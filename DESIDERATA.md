@@ -358,9 +358,9 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
   **Upgrade:** each Perspective gets accent color, icon, optional global shortcut; ⌘⌃1..9 switch; indicator in sidebar/header. Switching restores folder expand + filters + mainMode if stored.  
   **Done when:** spaces are vault settings JSON; no cloud profiles.
 
-- [ ] **Zen / typewriter** — **S**  
+- [x] **Zen / typewriter** — **S** (shipped **1.14.0**)  
   **Job:** Distraction-free writing.  
-  **Behavior:** hide sidebar, AmbientShader, secondary nav; center editor column; optional typewriter scrolling (caret vertically centered). Shortcut toggle; escape restores.  
+  **Behavior:** hide sidebar, AmbientShader, secondary nav; center editor column; optional typewriter scrolling (caret vertically centered). ⌘⌥Z + Esc.  
   **Compose with:** Readable mode for preview-only.  
   **Done when:** dirty/save/Focus tray still work; doesn’t break split view badly (disable split in Zen or keep source-only).
 
@@ -386,4 +386,4 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
 
 ## Recommended next epic
 
-**Vault doctor shipped (1.13.0).** Next: **P1 leftover** Zen / typewriter, Voice → structured, or **signing/notarization**.
+**Zen / typewriter shipped (1.14.0).** P1 brainstorm wave complete. Next: Voice → structured, P2 items, or **signing/notarization**.

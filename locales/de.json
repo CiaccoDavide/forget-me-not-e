@@ -470,7 +470,9 @@
     "clearWaiting": "Clear waiting",
     "setDefer": "Defer until date",
     "clearDefer": "Clear defer",
-    "readableMode": "Lesemodus (⌘⇧R)"
+    "readableMode": "Lesemodus (⌘⇧R)",
+    "zenMode": "Zen-Modus (⌘⌥Z)",
+    "zenTypewriter": "Schreibmaschinen-Scrollen"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -668,7 +670,7 @@
     "dueRepeat": "Format → Fällig / Zeit / Wiederholen: @due(YYYY-MM-DD[ HH:MM] every:day|week|month); Erledigen rückt Wiederholung vor",
     "ics": "Kalender → Export ICS… / Import ICS… (Vault @due + @event; Import → Calendar/Imported-*.md)",
     "toggleChecklist": "Checklist in aktueller Zeile umschalten",
-    "closePalette": "Palette / Hilfe / Suchfeld schließen / Lesemodus beenden",
+    "closePalette": "Palette / Hilfe / Suchen schließen / Lesen oder Zen beenden",
     "helpTitle": "Tastenkürzel",
     "ctrlHint": "Unter Windows und Linux Ctrl statt ⌘ verwenden.",
     "voiceCommand": "Sprach-/NL-Befehl-Overlay (tippen oder sprechen → Needle-Aktionen on-device)",
@@ -676,7 +678,8 @@
     "holdDictate": "Gedrückt halten zum Diktieren (Loslassen fügt ein)",
     "holdCommand": "Gedrückt halten für Sprachbefehl (Loslassen führt aus)",
     "assist": "Open local Assist chat (side rail)",
-    "readableMode": "Lesemodus umschalten (nur Vorschau; Esc beendet)"
+    "readableMode": "Lesemodus umschalten (nur Vorschau; Esc beendet)",
+    "zenMode": "Zen-Modus umschalten (Chrome ausblenden; Esc beendet)"
   },
   "canvas": {
     "title": "Whiteboard",

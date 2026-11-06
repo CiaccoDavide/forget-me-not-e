@@ -470,7 +470,9 @@
     "clearWaiting": "Clear waiting",
     "setDefer": "Defer until date",
     "clearDefer": "Clear defer",
-    "readableMode": "وضع القراءة (⌘⇧R)"
+    "readableMode": "وضع القراءة (⌘⇧R)",
+    "zenMode": "وضع الزن (⌘⌥Z)",
+    "zenTypewriter": "تمرير الآلة الكاتبة"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -668,7 +670,7 @@
     "dueRepeat": "تنسيق → استحقاق / وقت / تكرار: @due(YYYY-MM-DD[ HH:MM] every:day|week|month); الإكمال يقدّم التكرار",
     "ics": "التقويم → Export ICS… / Import ICS… (vault @due + @event; import → Calendar/Imported-*.md)",
     "toggleChecklist": "تبديل قائمة التحقق في السطر الحالي",
-    "closePalette": "إغلاق اللوحة / المساعدة / البحث / الخروج من القراءة",
+    "closePalette": "إغلاق اللوحة / المساعدة / البحث / الخروج من القراءة أو الزن",
     "helpTitle": "اختصارات لوحة المفاتيح",
     "ctrlHint": "في Windows وLinux، استخدم Ctrl بدل ⌘.",
     "voiceCommand": "طبقة أمر صوتي / لغة طبيعية (اكتب أو تحدّث → إجراءات Needle على الجهاز)",
@@ -676,7 +678,8 @@
     "holdDictate": "استمر بالضغط للإملاء في الملاحظة (اترك للإدراج)",
     "holdCommand": "استمر بالضغط لأمر صوتي (اترك للتشغيل)",
     "assist": "Open local Assist chat (side rail)",
-    "readableMode": "تبديل وضع القراءة (معاينة فقط؛ Esc للخروج)"
+    "readableMode": "تبديل وضع القراءة (معاينة فقط؛ Esc للخروج)",
+    "zenMode": "تبديل وضع الزن (إخفاء الواجهة؛ Esc للخروج)"
   },
   "canvas": {
     "title": "لوحة",

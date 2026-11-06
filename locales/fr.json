@@ -470,7 +470,9 @@
     "clearWaiting": "Clear waiting",
     "setDefer": "Defer until date",
     "clearDefer": "Clear defer",
-    "readableMode": "Mode lecture (⌘⇧R)"
+    "readableMode": "Mode lecture (⌘⇧R)",
+    "zenMode": "Mode zen (⌘⌥Z)",
+    "zenTypewriter": "Défilement machine à écrire"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -668,7 +670,7 @@
     "dueRepeat": "Format → Échéance / heure / Répéter : @due(YYYY-MM-DD[ HH:MM] every:day|week|month) ; cocher avance la répétition",
     "ics": "Calendrier → Export ICS… / Import ICS… (vault @due + @event ; import → Calendar/Imported-*.md)",
     "toggleChecklist": "Basculer la checklist sur la ligne actuelle",
-    "closePalette": "Fermer palette / aide / recherche / quitter le mode lecture",
+    "closePalette": "Fermer palette / aide / recherche / quitter lecture ou zen",
     "helpTitle": "Raccourcis clavier",
     "ctrlHint": "Sur Windows et Linux, utilisez Ctrl au lieu de ⌘.",
     "voiceCommand": "Overlay commande vocale / NL (écrire ou parler → actions Needle sur l’appareil)",
@@ -676,7 +678,8 @@
     "holdDictate": "Maintenir pour dicter dans la note (relâcher pour insérer)",
     "holdCommand": "Maintenir pour commande vocale (relâcher pour exécuter)",
     "assist": "Open local Assist chat (side rail)",
-    "readableMode": "Basculer le mode lecture (aperçu uniquement ; Esc quitte)"
+    "readableMode": "Basculer le mode lecture (aperçu uniquement ; Esc quitte)",
+    "zenMode": "Basculer le mode zen (masque le chrome ; Esc quitte)"
   },
   "canvas": {
     "title": "Tableau",

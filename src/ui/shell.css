@@ -3937,6 +3937,60 @@ html[data-density="compact"] .editor-pane[data-readable="true"] .markdown-previe
   }
 }
 
+/* Zen / typewriter */
+html[data-zen="true"] .ambient-shader {
+  display: none !important;
+}
+
+.app-shell-main[data-zen="true"] .sidebar {
+  display: none;
+}
+
+.editor-pane[data-zen="true"] .meta-bar,
+.editor-pane[data-zen="true"] .save-status-pill,
+.editor-pane[data-zen="true"] .segmented,
+.editor-pane[data-zen="true"] .readable-toggle,
+.editor-pane[data-zen="true"] .editor-toolbar-extras,
+.editor-pane[data-zen="true"] .editor-side-rail,
+.editor-pane[data-zen="true"] .editor-status-bar,
+.editor-pane[data-zen="true"] .dictate-hint,
+.editor-pane[data-zen="true"] .pdf-pane {
+  display: none;
+}
+
+.editor-pane[data-zen="true"] .editor-main,
+.editor-pane[data-zen="true"] .editor-body {
+  justify-content: center;
+}
+
+.editor-pane[data-zen="true"] .editor-source {
+  max-width: 42rem;
+  margin-inline: auto;
+  width: 100%;
+}
+
+.editor-pane[data-zen="true"] .editor-source .cm-content {
+  padding-block: 18vh 30vh;
+}
+
+.editor-pane[data-zen="true"] .editor-preview {
+  border-left: none;
+  max-width: 42rem;
+  margin-inline: auto;
+  width: 100%;
+  padding: 2rem clamp(1.25rem, 4vw, 3rem) 3.5rem;
+}
+
+html[data-density="compact"] .editor-pane[data-zen="true"] .editor-source {
+  max-width: 40rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-pane[data-zen="true"] .editor-source .cm-content {
+    padding-block: 2rem 3rem;
+  }
+}
+
 @media print {
   .sidebar,
   .titlebar,

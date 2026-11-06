@@ -470,7 +470,9 @@
     "clearWaiting": "Rimuovi waiting",
     "setDefer": "Rimanda a data",
     "clearDefer": "Rimuovi defer",
-    "readableMode": "Modalità lettura (⌘⇧R)"
+    "readableMode": "Modalità lettura (⌘⇧R)",
+    "zenMode": "Modalità zen (⌘⌥Z)",
+    "zenTypewriter": "Scorrimento macchina da scrivere"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -668,7 +670,7 @@
     "dueRepeat": "Formato → Scadenza / ora / Ripeti: @due(YYYY-MM-DD[ HH:MM] every:day|week|month); completare avanza la ripetizione",
     "ics": "Calendario → Export ICS… / Import ICS… (vault @due + @event; import → Calendar/Imported-*.md)",
     "toggleChecklist": "Attiva/disattiva checklist sulla riga corrente",
-    "closePalette": "Chiudi palette / aiuto / pannello trova / esci da lettura",
+    "closePalette": "Chiudi palette / aiuto / trova / esci da lettura o zen",
     "helpTitle": "Scorciatoie da tastiera",
     "ctrlHint": "Su Windows e Linux, usa Ctrl al posto di ⌘.",
     "voiceCommand": "Overlay comandi vocali / NL (scrivi o parla → azioni Needle on-device)",
@@ -676,7 +678,8 @@
     "holdDictate": "Tieni premuto per dettare nella nota (rilascia per inserire)",
     "holdCommand": "Tieni premuto per comando vocale (rilascia per eseguire)",
     "assist": "Open local Assist chat (side rail)",
-    "readableMode": "Attiva/disattiva modalità lettura (solo anteprima; Esc esce)"
+    "readableMode": "Attiva/disattiva modalità lettura (solo anteprima; Esc esce)",
+    "zenMode": "Attiva/disattiva modalità zen (nasconde chrome; Esc esce)"
   },
   "canvas": {
     "title": "Lavagna",

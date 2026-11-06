@@ -470,7 +470,9 @@
     "clearWaiting": "Clear waiting",
     "setDefer": "Defer until date",
     "clearDefer": "Clear defer",
-    "readableMode": "阅读模式 (⌘⇧R)"
+    "readableMode": "阅读模式 (⌘⇧R)",
+    "zenMode": "禅模式 (⌘⌥Z)",
+    "zenTypewriter": "打字机滚动"
   },
   "focus": {
     "pomodoro": "番茄钟",
@@ -668,7 +670,7 @@
     "dueRepeat": "格式 → 截止 / 时间 / 重复：@due(YYYY-MM-DD[ HH:MM] every:day|week|month)；完成会推进重复",
     "ics": "日历 → Export ICS… / Import ICS…（vault @due + @event；导入 → Calendar/Imported-*.md）",
     "toggleChecklist": "切换当前行的清单",
-    "closePalette": "关闭面板 / 帮助 / 查找 / 退出阅读模式",
+    "closePalette": "关闭面板 / 帮助 / 查找 / 退出阅读或禅模式",
     "helpTitle": "键盘快捷键",
     "ctrlHint": "在 Windows 和 Linux 上请用 Ctrl 代替 ⌘。",
     "voiceCommand": "语音／自然语言命令浮层（输入或说话 → 本地 Needle 操作）",
@@ -676,7 +678,8 @@
     "holdDictate": "按住向笔记口述（松开插入）",
     "holdCommand": "按住语音命令（松开执行）",
     "assist": "Open local Assist chat (side rail)",
-    "readableMode": "切换阅读模式（仅预览；Esc 退出）"
+    "readableMode": "切换阅读模式（仅预览；Esc 退出）",
+    "zenMode": "切换禅模式（隐藏界面；Esc 退出）"
   },
   "canvas": {
     "title": "画布",

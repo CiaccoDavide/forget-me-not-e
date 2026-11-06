@@ -536,7 +536,9 @@
     "clearWaiting": "Clear waiting",
     "setDefer": "Defer until date",
     "clearDefer": "Clear defer",
-    "readableMode": "Readable mode (⌘⇧R)"
+    "readableMode": "Readable mode (⌘⇧R)",
+    "zenMode": "Zen mode (⌘⌥Z)",
+    "zenTypewriter": "Typewriter scroll"
   },
   "notes": {
     "pinned": "Pinned",
@@ -775,12 +777,13 @@
     "dueRepeat": "Format → Due / time / Repeat: @due(YYYY-MM-DD[ HH:MM] every:day|week|month); complete advances repeat",
     "ics": "Calendar → Export ICS… / Import ICS… (vault @due + @event; import → Calendar/Imported-*.md)",
     "toggleChecklist": "Toggle checklist on current line",
-    "closePalette": "Close palette / help / find panel / exit readable",
+    "closePalette": "Close palette / help / find panel / exit readable or zen",
     "helpTitle": "Keyboard shortcuts",
-    "ctrlHint": "On Windows and Linux, use Ctrl instead of ⌘.",
+    "ctrlHint": "On Windows and Linux, use Ctrl instead of ⌘ (Alt stays Alt).",
     "voiceCommand": "Voice / NL command overlay (type or speak → on-device Needle actions)",
     "assist": "Open local Assist chat (side rail)",
     "readableMode": "Toggle readable mode (preview-only; Esc exits)",
+    "zenMode": "Toggle zen mode (hide chrome; Esc exits)",
     "footerTipAria": "Keyboard shortcut tip — click to see all",
     "holdDictate": "Hold to dictate into the note (release to insert)",
     "holdCommand": "Hold for voice command (release to run)"

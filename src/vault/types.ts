@@ -104,6 +104,10 @@ export type VaultSettings = {
   captureStampFrontApp?: boolean | null;
   /** Preview-only readable mode (default false). */
   readableMode?: boolean | null;
+  /** Distraction-free Zen writing mode (default false). */
+  zenMode?: boolean | null;
+  /** Center caret while typing in Zen (default true when Zen first enabled). */
+  zenTypewriter?: boolean | null;
 };
 
 export type AssistThreadMessage = {

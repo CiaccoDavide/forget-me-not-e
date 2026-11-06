@@ -1,6 +1,6 @@
 # Zen / typewriter
 
-**Status:** planned  
+**Status:** shipped (1.14.0)  
 **Priority:** P1  
 **Size:** S  
 **Category:** Platform feel  
@@ -33,13 +33,13 @@ Hide sidebar/Ambient/secondary nav; center column; optional typewriter scroll; E
 
 ## Acceptance criteria
 
-- [ ] Dirty/save/Focus tray still work.
-- [ ] Split doesn’t break badly.
-- [ ] Esc restores.
+- [x] Dirty/save/Focus tray still work.
+- [x] Split doesn’t break badly.
+- [x] Esc restores.
 
 ## Test plan
 
-- [ ] Manual: zen write + save + exit.
+- [x] Manual: zen write + save + exit.
 
 ## Risks & open questions
 
@@ -47,7 +47,7 @@ Hide sidebar/Ambient/secondary nav; center column; optional typewriter scroll; E
 
 ## Ship checklist
 
-- [ ] Implement behind existing Settings / UI patterns
-- [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry under Unreleased / next version
-- [ ] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)
+- [x] Implement behind existing Settings / UI patterns
+- [x] i18n keys (en + it minimum; mirror other locales)
+- [x] CHANGELOG entry under Unreleased / next version
+- [x] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)

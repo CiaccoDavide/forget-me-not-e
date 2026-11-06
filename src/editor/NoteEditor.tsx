@@ -10,6 +10,7 @@ import { EditorState } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import CodeMirror from "@uiw/react-codemirror";
 import {
+  AlignVerticalJustifyCenter,
   BookOpen,
   CalendarClock,
   CalendarDays,
@@ -17,6 +18,7 @@ import {
   Eye,
   FilePen,
   FileType2,
+  Focus,
   Link2,
   List,
   ListTree,
@@ -114,6 +116,11 @@ type Props = {
   /** Preview-only readable mode. */
   readable?: boolean;
   onReadableChange?: (enabled: boolean) => void;
+  /** Distraction-free Zen writing mode. */
+  zen?: boolean;
+  onZenChange?: (enabled: boolean) => void;
+  zenTypewriter?: boolean;
+  onZenTypewriterChange?: (enabled: boolean) => void;
   onContentChange: (value: string) => void;
   onSaved: () => void;
   onRename: () => void;
@@ -171,6 +178,10 @@ export function NoteEditor({
   onViewModeChange,
   readable = false,
   onReadableChange,
+  zen = false,
+  onZenChange,
+  zenTypewriter = true,
+  onZenTypewriterChange,
   onContentChange,
   onSaved,
   onRename,
@@ -755,6 +766,20 @@ export function NoteEditor({
       EditorView.contentAttributes.of({
         spellcheck: spellcheck ? "true" : "false",
       }),
+      EditorView.updateListener.of((update) => {
+        if (!zen || !zenTypewriter || mode === "preview") return;
+        if (!update.docChanged && !update.selectionSet) return;
+        if (
+          typeof window !== "undefined" &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+          return;
+        }
+        const head = update.state.selection.main.head;
+        update.view.dispatch({
+          effects: EditorView.scrollIntoView(head, { y: "center" }),
+        });
+      }),
       EditorView.theme({
         "&": {
           backgroundColor: "transparent",
@@ -767,7 +792,7 @@ export function NoteEditor({
         },
       }),
     ],
-    [fontSize, tabWidth, spellcheck],
+    [fontSize, tabWidth, spellcheck, zen, zenTypewriter, mode],
   );
 
   const runExportHtml = async () => {
@@ -1166,7 +1191,7 @@ export function NoteEditor({
   const formatDisabled = mode === "preview";
 
   useEffect(() => {
-    if (!readable || !onReadableChange) return;
+    if ((!zen || !onZenChange) && (!readable || !onReadableChange)) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       if (e.defaultPrevented) return;
@@ -1178,13 +1203,23 @@ export function NoteEditor({
       ) {
         return;
       }
-      e.preventDefault();
-      e.stopPropagation();
-      onReadableChange(false);
+      if (zen && onZenChange) {
+        e.preventDefault();
+        e.stopPropagation();
+        onZenChange(false);
+        return;
+      }
+      if (readable && onReadableChange) {
+        e.preventDefault();
+        e.stopPropagation();
+        onReadableChange(false);
+      }
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, [
+    zen,
+    onZenChange,
     readable,
     onReadableChange,
     historyOpen,
@@ -1196,6 +1231,7 @@ export function NoteEditor({
     <div
       className="editor-pane"
       data-readable={readable ? "true" : undefined}
+      data-zen={zen ? "true" : undefined}
       onDragOver={(e) => e.preventDefault()}
       onDrop={onDrop}
     >
@@ -1252,6 +1288,26 @@ export function NoteEditor({
               active={readable}
               aria-pressed={readable}
               onClick={() => onReadableChange(!readable)}
+            />
+          )}
+          {onZenChange && (
+            <IconBtn
+              icon={Focus}
+              className="zen-toggle"
+              title={t("editor.zenMode")}
+              active={zen}
+              aria-pressed={zen}
+              onClick={() => onZenChange(!zen)}
+            />
+          )}
+          {zen && onZenTypewriterChange && (
+            <IconBtn
+              icon={AlignVerticalJustifyCenter}
+              className="zen-typewriter-toggle"
+              title={t("editor.zenTypewriter")}
+              active={zenTypewriter}
+              aria-pressed={zenTypewriter}
+              onClick={() => onZenTypewriterChange(!zenTypewriter)}
             />
           )}
           <div className="editor-toolbar-extras">
