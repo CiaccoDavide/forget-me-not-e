@@ -207,6 +207,12 @@
   },
   "settings": {
     "title": "Settings",
+    "tabGeneral": "General",
+    "tabAi": "AI & voice",
+    "tabSystem": "System",
+    "tabVault": "Vault",
+    "searchPlaceholder": "Search settings…",
+    "searchNoResults": "No settings match that search.",
     "appearance": "Appearance",
     "appearanceHelp": "Theme is app-wide. More palettes and fonts are on the roadmap.",
     "appVersion": "Forget me not(e) {{version}}",

@@ -1,8 +1,8 @@
 import { getVersion } from "@tauri-apps/api/app";
 import { save } from "@tauri-apps/plugin-dialog";
 import { isPermissionGranted } from "@tauri-apps/plugin-notification";
-import { ArrowLeft } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowLeft, Search } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ensureWhisperModel,
@@ -52,6 +52,20 @@ import {
   type SttLanguage,
 } from "./config";
 
+type SettingsTabId = "general" | "ai" | "system" | "vault";
+
+type SettingsSectionId =
+  | "appearance"
+  | "language"
+  | "editor"
+  | "commands"
+  | "assist"
+  | "dictation"
+  | "background"
+  | "templates"
+  | "git"
+  | "export";
+
 type Props = {
   onClose: () => void;
   noteTemplate: string;
@@ -75,6 +89,13 @@ type Props = {
   }) => void | Promise<void>;
   onOpenNote?: (path: string) => void;
 };
+
+const SETTINGS_TABS: { id: SettingsTabId; labelKey: string }[] = [
+  { id: "general", labelKey: "settings.tabGeneral" },
+  { id: "ai", labelKey: "settings.tabAi" },
+  { id: "system", labelKey: "settings.tabSystem" },
+  { id: "vault", labelKey: "settings.tabVault" },
+];
 
 export function SettingsPanel({
   onClose,
@@ -130,6 +151,8 @@ export function SettingsPanel({
   const [fontDraft, setFontDraft] = useState(String(fontSize));
   const [tabDraft, setTabDraft] = useState(String(tabWidth));
   const [debounceDraft, setDebounceDraft] = useState(String(saveDebounceMs));
+  const [activeTab, setActiveTab] = useState<SettingsTabId>("general");
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     void getAppConfig()
@@ -289,6 +312,189 @@ export function SettingsPanel({
     }
   };
 
+  const sectionCatalog = useMemo(
+    () =>
+      [
+        {
+          id: "appearance" as const,
+          tab: "general" as const,
+          title: t("settings.appearance"),
+          terms: [
+            t("settings.appearance"),
+            t("settings.appearanceHelp"),
+            t("common.dark"),
+            t("common.light"),
+            "theme",
+          ],
+        },
+        {
+          id: "language" as const,
+          tab: "general" as const,
+          title: t("settings.language"),
+          terms: [
+            t("settings.language"),
+            t("settings.languageHelp"),
+            ...UI_LOCALES.map((code) => UI_LOCALE_LABELS[code]),
+            "locale",
+            "i18n",
+          ],
+        },
+        {
+          id: "editor" as const,
+          tab: "general" as const,
+          title: t("settings.editor"),
+          terms: [
+            t("settings.editor"),
+            t("settings.editorHelp"),
+            t("settings.fontSize"),
+            t("settings.tabWidth"),
+            t("settings.saveDebounce"),
+          ],
+        },
+        {
+          id: "commands" as const,
+          tab: "ai" as const,
+          title: t("commands.settingsTitle"),
+          terms: [
+            t("commands.settingsTitle"),
+            t("commands.settingsHelp"),
+            "needle",
+            "voice command",
+          ],
+        },
+        {
+          id: "assist" as const,
+          tab: "ai" as const,
+          title: t("assist.settingsTitle"),
+          terms: [
+            t("assist.settingsTitle"),
+            t("assist.settingsHelp"),
+            "assist",
+            "llama",
+            "cactus",
+            "web",
+            "model",
+          ],
+        },
+        {
+          id: "dictation" as const,
+          tab: "ai" as const,
+          title: t("settings.dictation"),
+          terms: [
+            t("settings.dictation"),
+            t("settings.dictationHelp"),
+            "whisper",
+            "stt",
+            "speech",
+          ],
+        },
+        {
+          id: "background" as const,
+          tab: "system" as const,
+          title: t("settings.background"),
+          terms: [
+            t("settings.background"),
+            t("settings.backgroundHelp"),
+            t("settings.trayMode"),
+            t("settings.launchAgent"),
+            t("settings.launchAgentHelp"),
+            t("settings.notifications"),
+            t("settings.notificationsHelp"),
+            t("settings.focusLog"),
+            t("settings.recentSessions"),
+            "quiet",
+            "tray",
+          ],
+        },
+        {
+          id: "templates" as const,
+          tab: "vault" as const,
+          title: t("settings.noteTemplates"),
+          terms: [
+            t("settings.noteTemplates"),
+            t("settings.noteTemplatesHelp"),
+            t("settings.vaultTemplate"),
+            "template",
+          ],
+        },
+        {
+          id: "git" as const,
+          tab: "vault" as const,
+          title: t("settings.git"),
+          terms: [
+            t("settings.git"),
+            t("settings.gitHelp"),
+            t("settings.gitUserName"),
+            t("settings.gitUserEmail"),
+            "author",
+            "commit",
+          ],
+        },
+        {
+          id: "export" as const,
+          tab: "vault" as const,
+          title: t("settings.export"),
+          terms: [
+            t("settings.export"),
+            t("settings.exportHelp"),
+            t("settings.exportZip"),
+            "zip",
+            "backup",
+          ],
+        },
+      ] satisfies {
+        id: SettingsSectionId;
+        tab: SettingsTabId;
+        title: string;
+        terms: string[];
+      }[],
+    [t, i18n.language],
+  );
+
+  const query = searchQuery.trim().toLowerCase();
+  const searching = query.length > 0;
+
+  const visibleSectionIds = useMemo(() => {
+    const ids = new Set<SettingsSectionId>();
+    for (const section of sectionCatalog) {
+      if (searching) {
+        const haystack = section.terms.join(" ").toLowerCase();
+        if (
+          haystack.includes(query) ||
+          section.title.toLowerCase().includes(query)
+        ) {
+          ids.add(section.id);
+        }
+      } else if (section.tab === activeTab) {
+        ids.add(section.id);
+      }
+    }
+    return ids;
+  }, [sectionCatalog, searching, query, activeTab]);
+
+  const tabMatchCounts = useMemo(() => {
+    const counts: Record<SettingsTabId, number> = {
+      general: 0,
+      ai: 0,
+      system: 0,
+      vault: 0,
+    };
+    if (!searching) return counts;
+    for (const section of sectionCatalog) {
+      if (visibleSectionIds.has(section.id)) counts[section.tab] += 1;
+    }
+    return counts;
+  }, [sectionCatalog, searching, visibleSectionIds]);
+
+  const show = (id: SettingsSectionId) => visibleSectionIds.has(id);
+
+  const sectionTabLabel = (id: SettingsSectionId) => {
+    const section = sectionCatalog.find((s) => s.id === id);
+    if (!section) return null;
+    const tab = SETTINGS_TABS.find((x) => x.id === section.tab);
+    return tab ? t(tab.labelKey) : null;
+  };
+
   return (
     <div className="editor-pane sync-pane">
       <div className="editor-toolbar">
@@ -298,14 +504,66 @@ export function SettingsPanel({
         <div className="editor-toolbar-right">
           <IconBtn
             icon={ArrowLeft}
-            title="Back to notes"
+            title={t("common.back")}
             onClick={onClose}
           />
         </div>
       </div>
 
       <div className="sync-body">
-        <section className="sync-card">
+        <div className="settings-chrome">
+          <label className="settings-search">
+            <Search size={14} strokeWidth={1.75} aria-hidden />
+            <input
+              className="field"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t("settings.searchPlaceholder")}
+              aria-label={t("settings.searchPlaceholder")}
+            />
+          </label>
+          <div
+            className="settings-tabs"
+            role="tablist"
+            aria-label={t("settings.title")}
+          >
+            {SETTINGS_TABS.map((tab) => {
+              const count = tabMatchCounts[tab.id];
+              const selected = !searching && activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  className={`btn settings-tab${selected ? " btn-primary" : ""}`}
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    if (searching) setSearchQuery("");
+                  }}
+                >
+                  {t(tab.labelKey)}
+                  {searching && count > 0 ? (
+                    <span className="settings-tab-count">{count}</span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {searching && visibleSectionIds.size === 0 && (
+          <p className="sync-help muted">{t("settings.searchNoResults")}</p>
+        )}
+
+        {show("appearance") && (
+        <section className="sync-card" data-settings-section="appearance">
+          {searching && (
+            <div className="settings-section-tab">
+              {sectionTabLabel("appearance")}
+            </div>
+          )}
           <div className="insight-chart-title">{t("settings.appearance")}</div>
           <p className="sync-help muted">{t("settings.appearanceHelp")}</p>
           <div className="sync-row">
@@ -327,8 +585,15 @@ export function SettingsPanel({
             </button>
           </div>
         </section>
+        )}
 
-        <section className="sync-card">
+        {show("language") && (
+        <section className="sync-card" data-settings-section="language">
+          {searching && (
+            <div className="settings-section-tab">
+              {sectionTabLabel("language")}
+            </div>
+          )}
           <div className="insight-chart-title">{t("settings.language")}</div>
           <p className="sync-help muted">{t("settings.languageHelp")}</p>
           <div className="sync-row" style={{ flexWrap: "wrap", gap: "0.4rem" }}>
@@ -347,8 +612,15 @@ export function SettingsPanel({
             ))}
           </div>
         </section>
+        )}
 
-        <section className="sync-card">
+        {show("commands") && (
+        <section className="sync-card" data-settings-section="commands">
+          {searching && (
+            <div className="settings-section-tab">
+              {sectionTabLabel("commands")}
+            </div>
+          )}
           <div className="insight-chart-title">{t("commands.settingsTitle")}</div>
           <p className="sync-help muted">{t("commands.settingsHelp")}</p>
           <p className="sync-help muted">
@@ -393,8 +665,15 @@ export function SettingsPanel({
             </p>
           )}
         </section>
+        )}
 
-        <section className="sync-card">
+        {show("assist") && (
+        <section className="sync-card" data-settings-section="assist">
+          {searching && (
+            <div className="settings-section-tab">
+              {sectionTabLabel("assist")}
+            </div>
+          )}
           <div className="insight-chart-title">{t("assist.settingsTitle")}</div>
           <p className="sync-help muted">{t("assist.settingsHelp")}</p>
           <p className="sync-help muted">
@@ -567,8 +846,15 @@ export function SettingsPanel({
             </div>
           )}
         </section>
+        )}
 
-        <section className="sync-card">
+        {show("dictation") && (
+        <section className="sync-card" data-settings-section="dictation">
+          {searching && (
+            <div className="settings-section-tab">
+              {sectionTabLabel("dictation")}
+            </div>
+          )}
           <div className="insight-chart-title">{t("settings.dictation")}</div>
           <p className="sync-help muted">{t("settings.dictationHelp")}</p>
           <div className="sync-row">
@@ -597,8 +883,15 @@ export function SettingsPanel({
             </p>
           )}
         </section>
+        )}
 
-        <section className="sync-card">
+        {show("editor") && (
+        <section className="sync-card" data-settings-section="editor">
+          {searching && (
+            <div className="settings-section-tab">
+              {sectionTabLabel("editor")}
+            </div>
+          )}
           <div className="insight-chart-title">{t("settings.editor")}</div>
           <p className="sync-help muted">{t("settings.editorHelp")}</p>
           <div className="sync-row" style={{ marginTop: "0.65rem" }}>
@@ -648,8 +941,15 @@ export function SettingsPanel({
             {t("settings.saveEditorPrefs")}
           </button>
         </section>
+        )}
 
-        <section className="sync-card">
+        {show("background") && (
+        <section className="sync-card" data-settings-section="background">
+          {searching && (
+            <div className="settings-section-tab">
+              {sectionTabLabel("background")}
+            </div>
+          )}
           <div className="insight-chart-title">{t("settings.background")}</div>
           <p className="sync-help muted">{t("settings.backgroundHelp")}</p>
           <label className="sync-check">
@@ -847,11 +1147,15 @@ export function SettingsPanel({
             </div>
           )}
         </section>
+        )}
 
-        <details className="details-block">
-          <summary>{t("settings.vaultTemplate")}</summary>
-          <div className="details-block-body">
-            <section>
+        {show("templates") && (
+        <section className="sync-card" data-settings-section="templates">
+          {searching && (
+            <div className="settings-section-tab">
+              {sectionTabLabel("templates")}
+            </div>
+          )}
               <div className="insight-chart-title">
                 {t("settings.noteTemplates")}
               </div>
@@ -986,8 +1290,16 @@ export function SettingsPanel({
               >
                 {t("settings.saveTemplates")}
               </button>
-            </section>
-            <section>
+        </section>
+        )}
+
+        {show("git") && (
+        <section className="sync-card" data-settings-section="git">
+          {searching && (
+            <div className="settings-section-tab">
+              {sectionTabLabel("git")}
+            </div>
+          )}
               <div className="insight-chart-title">{t("settings.git")}</div>
               <p className="sync-help muted">{t("settings.gitHelp")}</p>
               <label className="field-label" htmlFor="git-user-name">
@@ -1023,8 +1335,16 @@ export function SettingsPanel({
               >
                 {t("settings.saveGit")}
               </button>
-            </section>
-            <section>
+        </section>
+        )}
+
+        {show("export") && (
+        <section className="sync-card" data-settings-section="export">
+          {searching && (
+            <div className="settings-section-tab">
+              {sectionTabLabel("export")}
+            </div>
+          )}
               <div className="insight-chart-title">{t("settings.export")}</div>
               <p className="sync-help muted">{t("settings.exportHelp")}</p>
               <button
@@ -1059,9 +1379,8 @@ export function SettingsPanel({
               >
                 {exportBusy ? t("settings.exportBusy") : t("settings.exportZip")}
               </button>
-            </section>
-          </div>
-        </details>
+        </section>
+        )}
 
         {okMsg && <div className="sync-ok">{okMsg}</div>}
         {error && <div className="sync-error">{error}</div>}

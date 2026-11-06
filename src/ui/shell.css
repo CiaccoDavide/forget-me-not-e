@@ -2331,6 +2331,64 @@ html[data-os="macos"] .titlebar-drag {
   max-width: 44rem;
 }
 
+.settings-chrome {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0.15rem 0 0.45rem;
+  margin: -0.15rem 0 0.1rem;
+  background: color-mix(in srgb, var(--bg, var(--panel)) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.settings-search {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  color: var(--muted);
+}
+
+.settings-search .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.settings-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.settings-tab-count {
+  font-size: 0.68rem;
+  font-family: var(--font-mono);
+  opacity: 0.75;
+  min-width: 1.1rem;
+  text-align: center;
+  border: 1px solid var(--line);
+  padding: 0.05rem 0.28rem;
+  border-radius: 4px;
+}
+
+.settings-section-tab {
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  margin-bottom: 0.35rem;
+}
+
 .sync-card {
   border: 1px solid var(--line);
   border-radius: 10px;
