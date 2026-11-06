@@ -384,7 +384,13 @@
     "vaultHealthMediaTrashed": "已将 {{path}} 移入回收站",
     "vaultHealthTrashExtras": "丢弃重复项…",
     "vaultHealthTrashExtrasConfirm": "保留 {{keep}}，并将 {{count}} 个重复项移入回收站？\n\n{{list}}",
-    "vaultHealthExtrasTrashed": "已将 {{count}} 个重复项移入回收站；保留 {{keep}}"
+    "vaultHealthExtrasTrashed": "已将 {{count}} 个重复项移入回收站；保留 {{keep}}",
+    "focusMarkTaskDone": "Focus 结束时勾选关联任务",
+    "focusMarkTaskAsk": "询问",
+    "focusMarkTaskAlways": "始终",
+    "focusMarkTaskNever": "从不",
+    "focusMarkTaskHelp": "若倒计时/番茄从清单行启动，结束后询问勾选并追加 @focus。",
+    "focusMarkTaskSaved": "已保存 Focus 任务偏好"
   },
   "vault": {
     "openFolder": "打开 vault 文件夹",
@@ -550,7 +556,12 @@
     "lapTotal": "总计",
     "skipPhase": "跳过阶段",
     "cycles": "{{count}} 轮",
-    "cannotDeleteLast": "无法删除唯一的计时器"
+    "cannotDeleteLast": "无法删除唯一的计时器",
+    "markTaskAskTitle": "将任务标为完成？",
+    "markTaskAskBody": "勾选启动此 Focus 的清单行并追加 @focus 会话标记。",
+    "markTaskDone": "标为完成",
+    "markTaskDoneOk": "已标为完成",
+    "markTaskSkipped": "任务行已变 — 无需标记"
   },
   "calendar": {
     "title": "日历",

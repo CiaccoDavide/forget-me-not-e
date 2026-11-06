@@ -26,6 +26,8 @@ export type FocusTimer = {
   /** Stopwatch elapsed when paused / base for resume. */
   elapsedMs: number;
   notePath: string | null;
+  /** 0-based checklist line when Focus was started on a task. */
+  linkedLineIndex: number | null;
   laps: FocusLap[];
   /** Completed pomodoro work cycles in this instance. */
   cycleCount: number;
@@ -47,6 +49,8 @@ export type FocusLaunch = {
   /** Preferred: exact duration in ms. */
   initialMs?: number;
   linkedNotePath?: string | null;
+  /** Checklist line when launched from editor caret on a task. */
+  linkedLineIndex?: number | null;
   /** @deprecated prefer action: "start_countdown" */
   autoStartCountdown?: boolean;
   /** Imperative action applied once Focus is ready. */

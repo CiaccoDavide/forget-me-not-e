@@ -247,11 +247,7 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
 
 - [x] **Project rollup** — **M** (shipped **1.16.0**) — folder/tag open/overdue/next-due badges; badge click opens scoped Inbox ([tasks/project-rollup.md](./tasks/project-rollup.md))
 
-- [ ] **Focus ↔ task** — **S–M**  
-  **Job:** Closing a Focus block can close the work item.  
-  **Flow:** when countdown/pomodoro was started “on this note” (existing link) *and* cursor/selection was a checklist line (or Focus launch carried `lineIndex`), on complete offer “Mark task done” → toggle `- [x]` and append optional `@focus` session stub.  
-  **Prefs:** ask every time / always / never.  
-  **Done when:** never auto-completes without pref; works after Quit only for in-session Focus (agent reminder does not mutate vault).
+- [x] **Focus ↔ task** — **S–M** (shipped **1.17.0**) — note-linked Focus with checklist `lineIndex`; on work complete Ask/Always/Never mark done + `@focus` stub; agent reminder does not mutate vault ([tasks/focus-task-link.md](./tasks/focus-task-link.md))
 
 - [ ] **Time blocking** — **M–L**  
   **Job:** Plan the day by dragging time, not typing `@event` by hand.  
@@ -382,4 +378,4 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
 
 ## Recommended next epic
 
-**Project rollup shipped (1.16.0).** Next: remaining P2 (Focus ↔ task, Breadcrumb, Map modes, …) or **signing/notarization**.
+**Focus ↔ task shipped (1.17.0).** Next: remaining P2 (Breadcrumb, Map modes, …) or **signing/notarization**.

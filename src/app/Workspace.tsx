@@ -50,6 +50,7 @@ import type { EventItem } from "../events/types";
 import {
   FocusPanel,
   getFocusControl,
+  markLinkedTaskDone,
   type FocusLaunch,
 } from "../focus";
 import {
@@ -1231,6 +1232,56 @@ export function Workspace({
     }
     return t("tasks.rollupScopeTag", { tag: inboxScope.label });
   }, [inboxScope, t]);
+
+  const handleLinkedTaskComplete = useCallback(
+    async (info: {
+      notePath: string;
+      lineIndex: number;
+      elapsedMs: number;
+    }) => {
+      try {
+        const cfg = await getAppConfig();
+        if (cfg.focusMarkTaskDone === "never") return;
+        if (cfg.focusMarkTaskDone === "ask") {
+          const ok = await confirm(t("focus.markTaskAskBody"), {
+            title: t("focus.markTaskAskTitle"),
+            confirmLabel: t("focus.markTaskDone"),
+          });
+          if (!ok) return;
+        }
+        if (
+          activePathRef.current === info.notePath &&
+          dirtyRef.current
+        ) {
+          await persist();
+        }
+        const markdown =
+          activePathRef.current === info.notePath
+            ? contentRef.current
+            : await localVault.readNote(info.notePath);
+        const next = markLinkedTaskDone(
+          markdown,
+          info.lineIndex,
+          info.elapsedMs,
+        );
+        if (next == null) {
+          setOkMsg(t("focus.markTaskSkipped"));
+          return;
+        }
+        ignoreDiskUntilRef.current = Date.now() + 1000;
+        await localVault.writeNote(info.notePath, next);
+        if (activePathRef.current === info.notePath) {
+          setContent(next);
+          setDirty(false);
+        }
+        await refreshNotes(info.notePath);
+        setOkMsg(t("focus.markTaskDoneOk"));
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [confirm, persist, refreshNotes, t],
+  );
 
   const handleNewNote = async () => {
     const name = await prompt(t("vault.newNoteName"), t("common.untitled"));
@@ -2594,7 +2645,7 @@ export function Workspace({
         />
       ) : mainMode === "focus" ? (
         <FocusPanel
-          key={`${focusLaunch?.action ?? ""}:${focusLaunch?.linkedNotePath ?? ""}:${focusLaunch?.initialMs ?? focusLaunch?.targetMs ?? focusLaunch?.initialMinutes ?? ""}:${focusLaunch?.kind ?? ""}:${focusLaunch?.label ?? ""}`}
+          key={`${focusLaunch?.action ?? ""}:${focusLaunch?.linkedNotePath ?? ""}:${focusLaunch?.linkedLineIndex ?? ""}:${focusLaunch?.initialMs ?? focusLaunch?.targetMs ?? focusLaunch?.initialMinutes ?? ""}:${focusLaunch?.kind ?? ""}:${focusLaunch?.label ?? ""}`}
           onClose={() => {
             setFocusLaunch(null);
             setMainMode("note");
@@ -2602,6 +2653,7 @@ export function Workspace({
           initialMinutes={focusLaunch?.initialMinutes}
           initialMs={focusLaunch?.initialMs}
           linkedNotePath={focusLaunch?.linkedNotePath}
+          linkedLineIndex={focusLaunch?.linkedLineIndex}
           autoStartCountdown={focusLaunch?.autoStartCountdown}
           action={focusLaunch?.action}
           kind={focusLaunch?.kind}
@@ -2609,6 +2661,9 @@ export function Workspace({
           breakMs={focusLaunch?.breakMs}
           targetMs={focusLaunch?.targetMs}
           label={focusLaunch?.label}
+          onLinkedTaskComplete={(info) => {
+            void handleLinkedTaskComplete(info);
+          }}
         />
       ) : mainMode === "sync" ? (
         <SyncPanel
@@ -2726,10 +2781,11 @@ export function Workspace({
           spellcheck={editorSpellcheck}
           revealLine={revealLine}
           onRevealLineDone={() => setRevealLine(null)}
-          onStartFocus={(ms) => {
+          onStartFocus={(ms, opts) => {
             setFocusLaunch({
               initialMs: ms,
               linkedNotePath: activeNote.path,
+              linkedLineIndex: opts?.lineIndex ?? null,
               autoStartCountdown: true,
             });
             setMainMode("focus");

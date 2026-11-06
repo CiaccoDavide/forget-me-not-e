@@ -384,7 +384,13 @@
     "vaultHealthMediaTrashed": "{{path}} naar de Prullenbak verplaatst",
     "vaultHealthTrashExtras": "Duplicaten weggooien…",
     "vaultHealthTrashExtrasConfirm": "{{keep}} bewaren en {{count}} duplicaat/duplicaten naar de Prullenbak?\n\n{{list}}",
-    "vaultHealthExtrasTrashed": "{{count}} duplicaat/duplicaten naar de Prullenbak; {{keep}} bewaard"
+    "vaultHealthExtrasTrashed": "{{count}} duplicaat/duplicaten naar de Prullenbak; {{keep}} bewaard",
+    "focusMarkTaskDone": "Gekoppelde taak afronden na Focus",
+    "focusMarkTaskAsk": "Vragen",
+    "focusMarkTaskAlways": "Altijd",
+    "focusMarkTaskNever": "Nooit",
+    "focusMarkTaskHelp": "Als een countdown/pomodoro op een checklistregel startte, aanbieden af te vinken en @focus toe te voegen.",
+    "focusMarkTaskSaved": "Focus-taakvoorkeur opgeslagen"
   },
   "vault": {
     "openFolder": "Vault-map openen",
@@ -550,7 +556,12 @@
     "lapTotal": "Totaal",
     "skipPhase": "Fase overslaan",
     "cycles": "{{count}} cycli",
-    "cannotDeleteLast": "De enige timer kan niet worden verwijderd"
+    "cannotDeleteLast": "De enige timer kan niet worden verwijderd",
+    "markTaskAskTitle": "Taak als gedaan markeren?",
+    "markTaskAskBody": "Vink de checklistregel af waarop deze Focus startte en voeg @focus toe.",
+    "markTaskDone": "Markeer als gedaan",
+    "markTaskDoneOk": "Taak gemarkeerd als gedaan",
+    "markTaskSkipped": "Taakregel gewijzigd — niets te markeren"
   },
   "calendar": {
     "title": "Agenda",

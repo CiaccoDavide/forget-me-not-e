@@ -1,7 +1,11 @@
 import type { FocusTimerKind } from "./types";
 
 export type FocusControlApi = {
-  startCountdown: (ms: number, notePath?: string | null) => void;
+  startCountdown: (
+    ms: number,
+    notePath?: string | null,
+    lineIndex?: number | null,
+  ) => void;
   startPomodoro: (workMs?: number, breakMs?: number) => void;
   startStopwatch: () => void;
   pausePrimary: () => void;

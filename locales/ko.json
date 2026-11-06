@@ -384,7 +384,13 @@
     "vaultHealthMediaTrashed": "{{path}}를 휴지통으로 옮김",
     "vaultHealthTrashExtras": "중복 휴지통…",
     "vaultHealthTrashExtrasConfirm": "{{keep}}를 남기고 중복 {{count}}개를 휴지통으로?\n\n{{list}}",
-    "vaultHealthExtrasTrashed": "중복 {{count}}개를 휴지통으로; {{keep}} 유지"
+    "vaultHealthExtrasTrashed": "중복 {{count}}개를 휴지통으로; {{keep}} 유지",
+    "focusMarkTaskDone": "Focus 종료 시 연결된 할 일 완료",
+    "focusMarkTaskAsk": "묻기",
+    "focusMarkTaskAlways": "항상",
+    "focusMarkTaskNever": "안 함",
+    "focusMarkTaskHelp": "체크리스트에서 시작한 타이머가 끝나면 완료 표시와 @focus 추가를 제안합니다.",
+    "focusMarkTaskSaved": "Focus 할 일 설정 저장됨"
   },
   "vault": {
     "openFolder": "vault 폴더 열기",
@@ -550,7 +556,12 @@
     "lapTotal": "합계",
     "skipPhase": "단계 건너뛰기",
     "cycles": "{{count}}회",
-    "cannotDeleteLast": "유일한 타이머는 삭제할 수 없습니다"
+    "cannotDeleteLast": "유일한 타이머는 삭제할 수 없습니다",
+    "markTaskAskTitle": "할 일을 완료할까요?",
+    "markTaskAskBody": "이 Focus를 시작한 체크리스트 행을 완료하고 @focus를 추가합니다.",
+    "markTaskDone": "할 일 완료",
+    "markTaskDoneOk": "할 일을 완료했습니다",
+    "markTaskSkipped": "할 일 행이 바뀌어 표시하지 않음"
   },
   "calendar": {
     "title": "캘린더",

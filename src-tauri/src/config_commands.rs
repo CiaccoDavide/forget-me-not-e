@@ -83,6 +83,11 @@ pub fn set_focus_session_log(enabled: bool) -> Result<(), String> {
 }
 
 #[tauri::command]
+pub fn set_focus_mark_task_done(mode: String) -> Result<(), String> {
+    github::set_focus_mark_task_done(mode)
+}
+
+#[tauri::command]
 pub fn set_focus_sound_prefs(sounds_enabled: bool, ambient_enabled: bool) -> Result<(), String> {
     github::set_focus_sound_prefs(sounds_enabled, ambient_enabled)
 }

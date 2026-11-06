@@ -384,7 +384,13 @@
     "vaultHealthMediaTrashed": "تم نقل {{path}} إلى المهملات",
     "vaultHealthTrashExtras": "إهمال المكررات…",
     "vaultHealthTrashExtrasConfirm": "الإبقاء على {{keep}} ونقل {{count}} مكررًا إلى المهملات؟\n\n{{list}}",
-    "vaultHealthExtrasTrashed": "نُقل {{count}} مكررًا إلى المهملات؛ أُبقي على {{keep}}"
+    "vaultHealthExtrasTrashed": "نُقل {{count}} مكررًا إلى المهملات؛ أُبقي على {{keep}}",
+    "focusMarkTaskDone": "وضع علامة على المهمة المرتبطة عند انتهاء التركيز",
+    "focusMarkTaskAsk": "اسأل",
+    "focusMarkTaskAlways": "دائمًا",
+    "focusMarkTaskNever": "أبدًا",
+    "focusMarkTaskHelp": "عند انتهاء مؤقت بدأ من سطر قائمة، اقترح وضع علامة وإضافة @focus.",
+    "focusMarkTaskSaved": "تم حفظ تفضيل مهمة التركيز"
   },
   "vault": {
     "openFolder": "فتح مجلد vault",
@@ -550,7 +556,12 @@
     "lapTotal": "الإجمالي",
     "skipPhase": "تخطي المرحلة",
     "cycles": "{{count}} دورات",
-    "cannotDeleteLast": "لا يمكن حذف المؤقت الوحيد"
+    "cannotDeleteLast": "لا يمكن حذف المؤقت الوحيد",
+    "markTaskAskTitle": "وضع علامة إنجاز على المهمة؟",
+    "markTaskAskBody": "ضع علامة على سطر القائمة الذي بدأ منه التركيز وأضف @focus.",
+    "markTaskDone": "وضع علامة إنجاز",
+    "markTaskDoneOk": "تم وضع علامة الإنجاز",
+    "markTaskSkipped": "تغيّر سطر المهمة — لا شيء للتعليم"
   },
   "calendar": {
     "title": "التقويم",

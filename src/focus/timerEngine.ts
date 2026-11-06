@@ -38,6 +38,10 @@ export function createTimer(
     endAtMs: null,
     elapsedMs: 0,
     notePath: partial?.notePath ?? null,
+    linkedLineIndex:
+      partial?.linkedLineIndex === undefined
+        ? null
+        : partial.linkedLineIndex,
     laps: [],
     cycleCount: 0,
     isPrimary: partial?.isPrimary ?? false,

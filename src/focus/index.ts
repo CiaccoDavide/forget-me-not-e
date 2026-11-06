@@ -9,3 +9,4 @@ export {
   parseFocusMs,
   setFocusOnLine,
 } from "./parse";
+export { isOpenTaskLine, markLinkedTaskDone } from "./markLinkedTask";

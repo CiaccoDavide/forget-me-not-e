@@ -1,6 +1,6 @@
 # Focus ↔ task
 
-**Status:** planned  
+**Status:** shipped (1.17.0)  
 **Priority:** P2  
 **Size:** S–M  
 **Category:** Tasks & calendar depth  
@@ -34,9 +34,9 @@ On Focus complete for note-linked timer with lineIndex, offer Mark task done; pr
 
 ## Acceptance criteria
 
-- [ ] Never auto without pref.
-- [ ] Agent reminder does not mutate vault.
-- [ ] Works in-session only for mutation.
+- [x] Never auto without pref.
+- [x] Agent reminder does not mutate vault.
+- [x] Works in-session only for mutation.
 
 ## Test plan
 
@@ -49,7 +49,7 @@ On Focus complete for note-linked timer with lineIndex, offer Mark task done; pr
 
 ## Ship checklist
 
-- [ ] Implement behind existing Settings / UI patterns
-- [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry under Unreleased / next version
-- [ ] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)
+- [x] Implement behind existing Settings / UI patterns
+- [x] i18n keys (en + it minimum; mirror other locales)
+- [x] CHANGELOG entry under Unreleased / next version
+- [x] Check off matching bullet in DESIDERATA brainstorm (or move to shipped section)

@@ -384,7 +384,13 @@
     "vaultHealthMediaTrashed": "{{path}} déplacé vers la Corbeille",
     "vaultHealthTrashExtras": "Corbeille les doublons…",
     "vaultHealthTrashExtrasConfirm": "Garder {{keep}} et déplacer {{count}} doublon(s) vers la Corbeille ?\n\n{{list}}",
-    "vaultHealthExtrasTrashed": "{{count}} doublon(s) vers la Corbeille ; {{keep}} conservé"
+    "vaultHealthExtrasTrashed": "{{count}} doublon(s) vers la Corbeille ; {{keep}} conservé",
+    "focusMarkTaskDone": "Cocher la tâche liée à la fin du Focus",
+    "focusMarkTaskAsk": "Demander",
+    "focusMarkTaskAlways": "Toujours",
+    "focusMarkTaskNever": "Jamais",
+    "focusMarkTaskHelp": "Si un compte à rebours ou pomodoro a démarré sur une checklist, proposer de cocher et d’ajouter @focus.",
+    "focusMarkTaskSaved": "Préférence tâche Focus enregistrée"
   },
   "vault": {
     "openFolder": "Ouvrir le dossier vault",
@@ -550,7 +556,12 @@
     "lapTotal": "Total",
     "skipPhase": "Passer la phase",
     "cycles": "{{count}} cycles",
-    "cannotDeleteLast": "Impossible de supprimer le seul minuteur"
+    "cannotDeleteLast": "Impossible de supprimer le seul minuteur",
+    "markTaskAskTitle": "Marquer la tâche comme faite ?",
+    "markTaskAskBody": "Cocher la ligne checklist d’où ce Focus a démarré et ajouter un marqueur @focus.",
+    "markTaskDone": "Marquer fait",
+    "markTaskDoneOk": "Tâche marquée comme faite",
+    "markTaskSkipped": "Ligne de tâche modifiée — rien à marquer"
   },
   "calendar": {
     "title": "Calendrier",

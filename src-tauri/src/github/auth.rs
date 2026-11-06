@@ -38,6 +38,8 @@ pub struct AppConfig {
     pub focus_countdown_minutes: Option<u32>,
     /// When true (default), append completed focus blocks to `.forgetmenote/sessions.jsonl`.
     pub focus_session_log: Option<bool>,
+    /// When a note-linked Focus ends on a checklist: "ask" | "always" | "never" (default ask).
+    pub focus_mark_task_done: Option<String>,
     /// In-app start/end chimes for Focus timers (default true).
     pub focus_sounds_enabled: Option<bool>,
     /// Soft ambient bed while a Focus timer runs (default false).
@@ -210,6 +212,7 @@ pub struct AppConfigView {
     pub focus_break_minutes: u32,
     pub focus_countdown_minutes: u32,
     pub focus_session_log: bool,
+    pub focus_mark_task_done: String,
     pub focus_sounds_enabled: bool,
     pub focus_ambient_enabled: bool,
     pub stt_language: String,
@@ -369,6 +372,9 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
             .unwrap_or(10)
             .clamp(1, 180),
         focus_session_log: config.focus_session_log.unwrap_or(true),
+        focus_mark_task_done: normalize_focus_mark_task_done(
+            config.focus_mark_task_done.as_deref(),
+        ),
         focus_sounds_enabled: config.focus_sounds_enabled.unwrap_or(true),
         focus_ambient_enabled: config.focus_ambient_enabled.unwrap_or(false),
         stt_language: normalize_stt_language(config.stt_language.as_deref()),
@@ -513,6 +519,20 @@ pub fn set_focus_prefs(
 pub fn set_focus_session_log(enabled: bool) -> Result<(), String> {
     let mut config = load_config()?;
     config.focus_session_log = Some(enabled);
+    save_config(&config)
+}
+
+fn normalize_focus_mark_task_done(value: Option<&str>) -> String {
+    match value.map(|s| s.trim().to_ascii_lowercase()).as_deref() {
+        Some("always") => "always".into(),
+        Some("never") => "never".into(),
+        _ => "ask".into(),
+    }
+}
+
+pub fn set_focus_mark_task_done(mode: String) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.focus_mark_task_done = Some(normalize_focus_mark_task_done(Some(&mode)));
     save_config(&config)
 }
 

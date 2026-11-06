@@ -81,6 +81,16 @@ export function normalizeSttWhisperSize(
   return "base";
 }
 
+export type FocusMarkTaskDone = "ask" | "always" | "never";
+
+export function normalizeFocusMarkTaskDone(
+  value: string | null | undefined,
+): FocusMarkTaskDone {
+  const v = value?.trim().toLowerCase();
+  if (v === "always" || v === "never") return v;
+  return "ask";
+}
+
 export type AppConfig = {
   clientId: string | null;
   runInBackground: boolean;
@@ -97,6 +107,8 @@ export type AppConfig = {
   focusBreakMinutes: number;
   focusCountdownMinutes: number;
   focusSessionLog: boolean;
+  /** When a note-linked Focus block ends on a checklist line. */
+  focusMarkTaskDone: FocusMarkTaskDone;
   focusSoundsEnabled: boolean;
   focusAmbientEnabled: boolean;
   sttLanguage: SttLanguage;
@@ -139,6 +151,7 @@ export async function getAppConfig(): Promise<AppConfig> {
     focusBreakMinutes?: number;
     focusCountdownMinutes?: number;
     focusSessionLog?: boolean;
+    focusMarkTaskDone?: string;
     focusSoundsEnabled?: boolean;
     focusAmbientEnabled?: boolean;
     sttLanguage?: string;
@@ -179,6 +192,7 @@ export async function getAppConfig(): Promise<AppConfig> {
     focusBreakMinutes: raw.focusBreakMinutes ?? 5,
     focusCountdownMinutes: raw.focusCountdownMinutes ?? 10,
     focusSessionLog: raw.focusSessionLog !== false,
+    focusMarkTaskDone: normalizeFocusMarkTaskDone(raw.focusMarkTaskDone),
     focusSoundsEnabled: raw.focusSoundsEnabled !== false,
     focusAmbientEnabled: raw.focusAmbientEnabled === true,
     sttLanguage: normalizeSttLanguage(raw.sttLanguage),
@@ -253,6 +267,12 @@ export async function setFocusPrefs(opts: {
 
 export async function setFocusSessionLog(enabled: boolean): Promise<void> {
   await invoke("set_focus_session_log", { enabled });
+}
+
+export async function setFocusMarkTaskDone(
+  mode: FocusMarkTaskDone,
+): Promise<void> {
+  await invoke("set_focus_mark_task_done", { mode });
 }
 
 export async function setFocusSoundPrefs(opts: {

@@ -384,7 +384,13 @@
     "vaultHealthMediaTrashed": "{{path}} in den Papierkorb verschoben",
     "vaultHealthTrashExtras": "Duplikate löschen…",
     "vaultHealthTrashExtrasConfirm": "{{keep}} behalten und {{count}} Duplikat(e) in den Papierkorb?\n\n{{list}}",
-    "vaultHealthExtrasTrashed": "{{count}} Duplikat(e) in den Papierkorb; {{keep}} behalten"
+    "vaultHealthExtrasTrashed": "{{count}} Duplikat(e) in den Papierkorb; {{keep}} behalten",
+    "focusMarkTaskDone": "Verknüpfte Aufgabe bei Focus-Ende abhaken",
+    "focusMarkTaskAsk": "Fragen",
+    "focusMarkTaskAlways": "Immer",
+    "focusMarkTaskNever": "Nie",
+    "focusMarkTaskHelp": "Wenn Countdown/Pomodoro auf einer Checkliste gestartet wurde, Abhaken und @focus anbieten.",
+    "focusMarkTaskSaved": "Focus-Aufgaben-Einstellung gespeichert"
   },
   "vault": {
     "openFolder": "Vault-Ordner öffnen",
@@ -550,7 +556,12 @@
     "lapTotal": "Gesamt",
     "skipPhase": "Phase überspringen",
     "cycles": "{{count}} Zyklen",
-    "cannotDeleteLast": "Der einzige Timer kann nicht gelöscht werden"
+    "cannotDeleteLast": "Der einzige Timer kann nicht gelöscht werden",
+    "markTaskAskTitle": "Aufgabe als erledigt markieren?",
+    "markTaskAskBody": "Checklistenzeile abhaken, auf der dieser Focus gestartet wurde, und @focus anhängen.",
+    "markTaskDone": "Aufgabe erledigen",
+    "markTaskDoneOk": "Aufgabe erledigt",
+    "markTaskSkipped": "Aufgabenzeile geändert — nichts zu markieren"
   },
   "calendar": {
     "title": "Kalender",

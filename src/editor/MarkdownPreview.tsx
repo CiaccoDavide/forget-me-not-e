@@ -36,7 +36,10 @@ type Props = {
   /** Create & open a missing `[[wiki]]` target (no silent auto-create). */
   onCreateWiki?: (target: string) => void;
   /** Duration in milliseconds. */
-  onStartFocus?: (ms: number) => void;
+  onStartFocus?: (
+    ms: number,
+    opts?: { lineIndex?: number | null },
+  ) => void;
   onOpenBoard?: () => void;
 };
 

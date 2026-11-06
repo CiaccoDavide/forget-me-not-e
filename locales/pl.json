@@ -384,7 +384,13 @@
     "vaultHealthMediaTrashed": "Przeniesiono {{path}} do Kosza",
     "vaultHealthTrashExtras": "Wyrzuć duplikaty…",
     "vaultHealthTrashExtrasConfirm": "Zachować {{keep}} i przenieść {{count}} duplikat(y) do Kosza?\n\n{{list}}",
-    "vaultHealthExtrasTrashed": "Przeniesiono {{count}} duplikat(y) do Kosza; zachowano {{keep}}"
+    "vaultHealthExtrasTrashed": "Przeniesiono {{count}} duplikat(y) do Kosza; zachowano {{keep}}",
+    "focusMarkTaskDone": "Oznacz powiązane zadanie po Focus",
+    "focusMarkTaskAsk": "Pytaj",
+    "focusMarkTaskAlways": "Zawsze",
+    "focusMarkTaskNever": "Nigdy",
+    "focusMarkTaskHelp": "Gdy odliczanie/pomodoro wystartowało z checklisty, zaproponuj odhaczenie i @focus.",
+    "focusMarkTaskSaved": "Zapisano preferencję zadania Focus"
   },
   "vault": {
     "openFolder": "Otwórz folder vault",
@@ -550,7 +556,12 @@
     "lapTotal": "Razem",
     "skipPhase": "Pomiń fazę",
     "cycles": "{{count}} cykli",
-    "cannotDeleteLast": "Nie można usunąć jedynego timera"
+    "cannotDeleteLast": "Nie można usunąć jedynego timera",
+    "markTaskAskTitle": "Oznaczyć zadanie jako wykonane?",
+    "markTaskAskBody": "Odhacz wiersz checklisty, z którego wystartował Focus, i dodaj @focus.",
+    "markTaskDone": "Oznacz jako wykonane",
+    "markTaskDoneOk": "Zadanie oznaczone jako wykonane",
+    "markTaskSkipped": "Wiersz zadania się zmienił — nic do oznaczenia"
   },
   "calendar": {
     "title": "Kalendarz",

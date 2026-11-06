@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.17.0] — 2026-11-06
+
+### Added
+
+- **Focus ↔ task** — start Focus from a checklist line; on work/countdown complete Ask / Always / Never mark the task done and append `@focus`; Quit agent reminder still notify-only
+
+---
+
 ## [1.16.0] — 2026-11-06
 
 ### Added

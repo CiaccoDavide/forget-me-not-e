@@ -55,8 +55,16 @@ import {
 
 export type { FocusLaunch } from "./types";
 
+export type LinkedTaskCompleteInfo = {
+  notePath: string;
+  lineIndex: number;
+  elapsedMs: number;
+};
+
 type Props = {
   onClose: () => void;
+  /** Fired in-session when a work/countdown phase ends on a linked checklist line. */
+  onLinkedTaskComplete?: (info: LinkedTaskCompleteInfo) => void;
 } & FocusLaunch;
 
 function launchMs(opts: FocusLaunch): number | null {
@@ -100,6 +108,7 @@ export function FocusPanel({
   initialMinutes,
   initialMs,
   linkedNotePath = null,
+  linkedLineIndex = null,
   autoStartCountdown = false,
   action,
   kind: launchKind,
@@ -107,6 +116,7 @@ export function FocusPanel({
   breakMs: launchBreakMs,
   targetMs: launchTargetMs,
   label: launchLabel = null,
+  onLinkedTaskComplete,
 }: Props) {
   const { t } = useTranslation();
   const defaultsRef = useRef<FocusDefaults>({ ...DEFAULT_FOCUS });
@@ -228,6 +238,7 @@ export function FocusPanel({
                   kind: "countdown",
                   targetMs: ms,
                   notePath: linkedNotePath,
+                  linkedLineIndex: linkedLineIndex ?? null,
                   isPrimary: true,
                   label: linkedNotePath
                     ? linkedNotePath.split(/[/\\]/).pop() ?? ""
@@ -238,6 +249,8 @@ export function FocusPanel({
             : createTimer(
                 {
                   kind: "pomodoro",
+                  notePath: linkedNotePath,
+                  linkedLineIndex: linkedLineIndex ?? null,
                   isPrimary: true,
                   label: t("focus.pomodoro"),
                 },
@@ -257,7 +270,7 @@ export function FocusPanel({
     return () => {
       cancelled = true;
     };
-  }, [initialMinutes, initialMs, linkedNotePath, t]);
+  }, [initialMinutes, initialMs, linkedNotePath, linkedLineIndex, t]);
 
   const logSession = useCallback(async (modeName: string, minutes: number, notePath: string | null) => {
     if (!sessionLogRef.current) return;
@@ -286,6 +299,25 @@ export function FocusPanel({
     [maybeEndChime, t],
   );
 
+  const offerLinkedTask = useCallback(
+    (timer: FocusTimer, elapsedMs: number) => {
+      if (
+        !onLinkedTaskComplete ||
+        !timer.notePath ||
+        timer.linkedLineIndex == null ||
+        timer.linkedLineIndex < 0
+      ) {
+        return;
+      }
+      onLinkedTaskComplete({
+        notePath: timer.notePath,
+        lineIndex: timer.linkedLineIndex,
+        elapsedMs,
+      });
+    },
+    [onLinkedTaskComplete],
+  );
+
   const handlePhaseComplete = useCallback(
     (timer: FocusTimer): FocusTimer => {
       if (timer.kind === "pomodoro") {
@@ -299,6 +331,7 @@ export function FocusPanel({
             t("notifications.pomodoroComplete"),
             t("notifications.timeForBreak"),
           );
+          offerLinkedTask(timer, timer.workMs);
           const next = startTimedPhase(
             { ...timer, cycleCount: timer.cycleCount + 1 },
             "break",
@@ -326,11 +359,12 @@ export function FocusPanel({
           t("notifications.countdownFinished"),
           t("notifications.timerReachedZero"),
         );
+        offerLinkedTask(timer, timer.targetMs);
         return resetTimer(timer);
       }
       return timer;
     },
-    [logSession, notifyComplete, t],
+    [logSession, notifyComplete, offerLinkedTask, t],
   );
 
   // Global tick for all running timers (~30fps so stopwatch ms stay smooth)
@@ -418,31 +452,39 @@ export function FocusPanel({
   );
 
   const apiStartCountdown = useCallback(
-    (ms: number, notePath?: string | null) => {
+    (ms: number, notePath?: string | null, lineIndex?: number | null) => {
       const dur = Math.max(1000, ms);
       const now = Date.now();
       maybeStartChime();
       updateTimers((prev) =>
-        prev.map((tm) =>
-          tm.isPrimary
-            ? startTimedPhase(
-                {
-                  ...resetTimer({
-                    ...tm,
-                    kind: "countdown",
-                    targetMs: dur,
-                    notePath: notePath ?? tm.notePath,
-                  }),
-                  kind: "countdown",
-                  targetMs: dur,
-                  notePath: notePath ?? tm.notePath,
-                  displayMs: dur,
-                },
-                "work",
-                now,
-              )
-            : tm,
-        ),
+        prev.map((tm) => {
+          if (!tm.isPrimary) return tm;
+          const nextPath = notePath !== undefined ? notePath : tm.notePath;
+          const nextLine =
+            notePath !== undefined
+              ? (lineIndex ?? null)
+              : lineIndex !== undefined
+                ? lineIndex
+                : tm.linkedLineIndex;
+          return startTimedPhase(
+            {
+              ...resetTimer({
+                ...tm,
+                kind: "countdown",
+                targetMs: dur,
+                notePath: nextPath,
+                linkedLineIndex: nextLine,
+              }),
+              kind: "countdown",
+              targetMs: dur,
+              notePath: nextPath,
+              linkedLineIndex: nextLine,
+              displayMs: dur,
+            },
+            "work",
+            now,
+          );
+        }),
       );
     },
     [maybeStartChime, updateTimers],
@@ -614,6 +656,7 @@ export function FocusPanel({
         apiStartCountdown(
           ms ?? defaultsRef.current.countdownMs,
           linkedNotePath,
+          linkedLineIndex ?? null,
         );
         break;
       case "start_pomodoro":
@@ -649,6 +692,7 @@ export function FocusPanel({
     initialMinutes,
     initialMs,
     linkedNotePath,
+    linkedLineIndex,
     launchKind,
     launchWorkMs,
     launchBreakMs,
@@ -839,6 +883,7 @@ export function FocusPanel({
                       : t("focus.timerN", { n: prev.length + 1 }),
                     isPrimary: false,
                     notePath: src.notePath,
+                    linkedLineIndex: src.linkedLineIndex,
                     kind: src.kind,
                     workMs: src.workMs,
                     breakMs: src.breakMs,

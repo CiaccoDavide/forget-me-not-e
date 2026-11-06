@@ -148,7 +148,10 @@ type Props = {
   onRevealLineDone?: () => void;
   /** Open Focus panel with a countdown linked to this note. */
   /** Start focus countdown; duration in milliseconds. */
-  onStartFocus?: (ms: number) => void;
+  onStartFocus?: (
+    ms: number,
+    opts?: { lineIndex?: number | null },
+  ) => void;
   /** Bump media library after an audio note is saved. */
   onMediaSaved?: () => void;
   /** Open the full-pane tmn-canvas board editor. */
@@ -529,6 +532,16 @@ export function NoteEditor({
     });
     onContentChangeRef.current(next);
     view.focus();
+  }, []);
+
+  /** Cursor line when it is an open GFM task; otherwise null. */
+  const focusTaskLineIndex = useCallback((): number | null => {
+    const view = viewRef.current;
+    if (!view) return null;
+    const line = view.state.doc.lineAt(view.state.selection.main.head);
+    const match = line.text.match(TASK_LINE_RE);
+    if (!match || match[2].toLowerCase() === "x") return null;
+    return line.number - 1;
   }, []);
 
   const applyFormat = useCallback((kind: FormatKind) => {
@@ -1766,7 +1779,10 @@ export function NoteEditor({
                     {
                       id: "start-focus",
                       label: t("focus.start25"),
-                      onSelect: () => onStartFocus(25 * 60_000),
+                      onSelect: () =>
+                        onStartFocus(25 * 60_000, {
+                          lineIndex: focusTaskLineIndex(),
+                        }),
                     },
                   ]
                 : []),

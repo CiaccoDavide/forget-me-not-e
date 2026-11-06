@@ -384,7 +384,13 @@
     "vaultHealthMediaTrashed": "{{path}} をゴミ箱に移しました",
     "vaultHealthTrashExtras": "重複をゴミ箱へ…",
     "vaultHealthTrashExtrasConfirm": "{{keep}} を残し、重複 {{count}} 件をゴミ箱へ移しますか？\n\n{{list}}",
-    "vaultHealthExtrasTrashed": "重複 {{count}} 件をゴミ箱へ。残したのは {{keep}}"
+    "vaultHealthExtrasTrashed": "重複 {{count}} 件をゴミ箱へ。残したのは {{keep}}",
+    "focusMarkTaskDone": "Focus 終了時にリンクしたタスクを完了",
+    "focusMarkTaskAsk": "確認",
+    "focusMarkTaskAlways": "常に",
+    "focusMarkTaskNever": "しない",
+    "focusMarkTaskHelp": "チェックリスト行から開始したタイマー終了時、完了と @focus 追加を提案します。",
+    "focusMarkTaskSaved": "Focus タスク設定を保存しました"
   },
   "vault": {
     "openFolder": "vault フォルダを開く",
@@ -550,7 +556,12 @@
     "lapTotal": "合計",
     "skipPhase": "フェーズをスキップ",
     "cycles": "{{count}} サイクル",
-    "cannotDeleteLast": "唯一のタイマーは削除できません"
+    "cannotDeleteLast": "唯一のタイマーは削除できません",
+    "markTaskAskTitle": "タスクを完了にしますか？",
+    "markTaskAskBody": "この Focus を開始したチェックリスト行を完了にし、@focus を付けます。",
+    "markTaskDone": "タスクを完了",
+    "markTaskDoneOk": "タスクを完了しました",
+    "markTaskSkipped": "タスク行が変わったため更新しませんでした"
   },
   "calendar": {
     "title": "カレンダー",

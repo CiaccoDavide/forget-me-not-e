@@ -384,7 +384,13 @@
     "vaultHealthMediaTrashed": "{{path}} movido para o Lixo",
     "vaultHealthTrashExtras": "Eliminar duplicados…",
     "vaultHealthTrashExtrasConfirm": "Manter {{keep}} e mover {{count}} duplicado(s) para o Lixo?\n\n{{list}}",
-    "vaultHealthExtrasTrashed": "Movidos {{count}} duplicado(s) para o Lixo; manteve-se {{keep}}"
+    "vaultHealthExtrasTrashed": "Movidos {{count}} duplicado(s) para o Lixo; manteve-se {{keep}}",
+    "focusMarkTaskDone": "Marcar tarefa ligada ao terminar o Focus",
+    "focusMarkTaskAsk": "Perguntar",
+    "focusMarkTaskAlways": "Sempre",
+    "focusMarkTaskNever": "Nunca",
+    "focusMarkTaskHelp": "Se um countdown/pomodoro começou numa checklist, oferecer marcar e acrescentar @focus.",
+    "focusMarkTaskSaved": "Preferência de tarefa Focus guardada"
   },
   "vault": {
     "openFolder": "Abrir pasta do vault",
@@ -550,7 +556,12 @@
     "lapTotal": "Total",
     "skipPhase": "Saltar fase",
     "cycles": "{{count}} ciclos",
-    "cannotDeleteLast": "Não é possível eliminar o único temporizador"
+    "cannotDeleteLast": "Não é possível eliminar o único temporizador",
+    "markTaskAskTitle": "Marcar a tarefa como feita?",
+    "markTaskAskBody": "Marque a linha de checklist onde este Focus começou e acrescente @focus.",
+    "markTaskDone": "Marcar como feita",
+    "markTaskDoneOk": "Tarefa marcada como feita",
+    "markTaskSkipped": "Linha da tarefa mudou — nada a marcar"
   },
   "calendar": {
     "title": "Calendário",

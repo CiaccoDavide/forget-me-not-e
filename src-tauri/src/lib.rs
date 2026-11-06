@@ -134,6 +134,7 @@ pub fn run() {
             config_commands::set_ui_locale,
             config_commands::set_focus_prefs,
             config_commands::set_focus_session_log,
+            config_commands::set_focus_mark_task_done,
             config_commands::set_focus_sound_prefs,
             config_commands::set_ui_density,
             config_commands::set_custom_css_path,

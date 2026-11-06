@@ -88,8 +88,11 @@ import {
   setBackupPrefs,
   setCustomCssPath,
   setEditorSpellcheck,
+  setFocusMarkTaskDone,
   setFocusSessionLog,
   setFocusSoundPrefs,
+  type FocusMarkTaskDone,
+  normalizeFocusMarkTaskDone,
   setBriefPrefs,
   setGithubReleasesRepo,
   setLaunchAgentReminders,
@@ -246,6 +249,8 @@ export function SettingsPanel({
   const [recipesBusy, setRecipesBusy] = useState(false);
   const [appVersion, setAppVersion] = useState<string | null>(null);
   const [focusSessionLog, setFocusSessionLogState] = useState(true);
+  const [focusMarkTaskDone, setFocusMarkTaskDoneState] =
+    useState<FocusMarkTaskDone>("ask");
   const [focusSoundsEnabled, setFocusSoundsEnabled] = useState(true);
   const [focusAmbientEnabled, setFocusAmbientEnabled] = useState(false);
   const [exportBusy, setExportBusy] = useState(false);
@@ -316,6 +321,9 @@ export function SettingsPanel({
         setEditorSpellcheckState(c.editorSpellcheck !== false);
         setReleasesRepo(c.githubReleasesRepo ?? "");
         setFocusSessionLogState(c.focusSessionLog !== false);
+        setFocusMarkTaskDoneState(
+          normalizeFocusMarkTaskDone(c.focusMarkTaskDone),
+        );
         applyAppearance({
           theme: c.theme,
           uiFont: c.uiFont,
@@ -2208,6 +2216,48 @@ export function SettingsPanel({
             />
             {t("settings.focusLog")}
           </label>
+          <div className="settings-field" style={{ marginTop: "0.75rem" }}>
+            <div className="muted" style={{ marginBottom: "0.35rem" }}>
+              {t("settings.focusMarkTaskDone")}
+            </div>
+            <div
+              className="segmented"
+              role="group"
+              aria-label={t("settings.focusMarkTaskDone")}
+            >
+              {(
+                [
+                  ["ask", "settings.focusMarkTaskAsk"],
+                  ["always", "settings.focusMarkTaskAlways"],
+                  ["never", "settings.focusMarkTaskNever"],
+                ] as const
+              ).map(([mode, labelKey]) => (
+                <button
+                  key={mode}
+                  type="button"
+                  className={focusMarkTaskDone === mode ? "active" : ""}
+                  aria-pressed={focusMarkTaskDone === mode}
+                  onClick={() => {
+                    const prev = focusMarkTaskDone;
+                    setFocusMarkTaskDoneState(mode);
+                    void setFocusMarkTaskDone(mode)
+                      .then(() => setOkMsg(t("settings.focusMarkTaskSaved")))
+                      .catch((err) => {
+                        setFocusMarkTaskDoneState(prev);
+                        setError(
+                          err instanceof Error ? err.message : String(err),
+                        );
+                      });
+                  }}
+                >
+                  {t(labelKey)}
+                </button>
+              ))}
+            </div>
+            <p className="muted" style={{ marginTop: "0.35rem", fontSize: "0.75rem" }}>
+              {t("settings.focusMarkTaskHelp")}
+            </p>
+          </div>
           <label className="sync-check" style={{ marginTop: "0.55rem" }}>
             <input
               type="checkbox"
