@@ -208,7 +208,7 @@
   "settings": {
     "title": "设置",
     "appearance": "外观",
-    "appearanceHelp": "主题适用于整个应用。",
+    "appearanceHelp": "Theme is app-wide. More palettes and fonts are on the roadmap.",
     "language": "语言",
     "languageHelp": "应用界面语言。与本机听写语言分开设置。",
     "theme": "主题：{{theme}}",
@@ -264,7 +264,8 @@
     "exportHelp": "笔记与媒体的 zip（跳过 .git / .forgetmenote）。",
     "exportZip": "导出 vault zip",
     "exportBusy": "导出中…",
-    "zipArchive": "Zip 归档"
+    "zipArchive": "Zip 归档",
+    "appVersion": "Forget me not(e) {{version}}"
   },
   "vault": {
     "openFolder": "打开 vault 文件夹",

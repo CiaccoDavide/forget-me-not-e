@@ -208,7 +208,7 @@
   "settings": {
     "title": "Instellingen",
     "appearance": "Weergave",
-    "appearanceHelp": "Thema geldt app-breed.",
+    "appearanceHelp": "Theme is app-wide. More palettes and fonts are on the roadmap.",
     "language": "Taal",
     "languageHelp": "Taal van de interface. Los van on-device dicteertaal.",
     "theme": "Thema: {{theme}}",
@@ -264,7 +264,8 @@
     "exportHelp": "Zip van notities en media (slaat .git / .forgetmenote over).",
     "exportZip": "Vault-zip exporteren",
     "exportBusy": "Exporteren…",
-    "zipArchive": "Zip-archief"
+    "zipArchive": "Zip-archief",
+    "appVersion": "Forget me not(e) {{version}}"
   },
   "vault": {
     "openFolder": "Vault-map openen",

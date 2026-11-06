@@ -208,7 +208,8 @@
   "settings": {
     "title": "Settings",
     "appearance": "Appearance",
-    "appearanceHelp": "Theme is app-wide.",
+    "appearanceHelp": "Theme is app-wide. More palettes and fonts are on the roadmap.",
+    "appVersion": "Forget me not(e) {{version}}",
     "language": "Language",
     "languageHelp": "App interface language. Separate from on-device dictation language.",
     "theme": "Theme: {{theme}}",

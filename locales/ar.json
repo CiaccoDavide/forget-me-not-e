@@ -208,7 +208,7 @@
   "settings": {
     "title": "الإعدادات",
     "appearance": "المظهر",
-    "appearanceHelp": "السمة على مستوى التطبيق.",
+    "appearanceHelp": "Theme is app-wide. More palettes and fonts are on the roadmap.",
     "language": "اللغة",
     "languageHelp": "لغة واجهة التطبيق. منفصلة عن لغة الإملاء على الجهاز.",
     "theme": "السمة: {{theme}}",
@@ -264,7 +264,8 @@
     "exportHelp": "Zip للملاحظات والوسائط (يتخطى .git / .forgetmenote).",
     "exportZip": "تصدير zip للـ vault",
     "exportBusy": "جارٍ التصدير…",
-    "zipArchive": "أرشيف zip"
+    "zipArchive": "أرشيف zip",
+    "appVersion": "Forget me not(e) {{version}}"
   },
   "vault": {
     "openFolder": "فتح مجلد vault",

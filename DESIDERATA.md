@@ -4,7 +4,7 @@ Living backlog of features beyond the local-vault MVP. Keep this list updated as
 
 **Local-first principles:** the vault (markdown / frontmatter / files) is the source of truth; remotes (GitHub, later S3/FTP/WebDAV) are content transport only — no required cloud AI, calendar SaaS, or speech SaaS for core flows. New “works after Quit” features should be multiplatform (macOS / Windows / Linux), not macOS-only.
 
-Suggested tackle order going forward: **Calendar + time-of-day due + Focus panel** → capture/voice → cross-platform headless reminders → remaining sync/signing/scale items.
+Suggested tackle order going forward: **Appearance (themes + fonts)** → Assist polish / more tiny models → remote media + publish → signing/notarization.
 
 ## Sync & storage
 
@@ -15,6 +15,8 @@ Suggested tackle order going forward: **Calendar + time-of-day due + Focus panel
 - [x] **Gentler conflict UX** — guide users when pull-rebase fails instead of only “resolve manually in the vault folder”
 - [x] **Selective sync / ignore patterns** — UI or config for what `git add` stages beyond `.forgetmenote/`
 - [ ] **Non-git sync backends** — optional folder sync / WebDAV / cloud folder for users who don’t want GitHub
+- [ ] **Offline sync queue** — when GitHub is unreachable, queue commits/pushes and retry with clear status
+- [ ] **Vault health check** — detect broken wiki targets, orphan media, duplicate daily notes; one-click report
 
 ## Notes & editing
 
@@ -35,6 +37,12 @@ Suggested tackle order going forward: **Calendar + time-of-day due + Focus panel
 - [x] **Note templates** — configurable starter content beyond `# title`
 - [x] **Native dialogs** — in-app prompt/confirm overlays for note/folder/tag/media flows
 - [x] **LaunchAgent / login-item reminders** — due-task alerts after full Quit (beyond tray)
+- [ ] **Multiple note templates** — named templates (meeting, daily stub, project) pickable on create / Needle
+- [ ] **Pinned notes** — pin to sidebar top or VaultGate favorites
+- [ ] **Note version history (local)** — lightweight snapshots under `.forgetmenote/history/` or git show for dirty notes
+- [ ] **Table editing helpers** — insert / align GFM tables from the Format menu
+- [ ] **Callouts / admonitions** — preview-styled `> [!note]` / tip / warn blocks
+- [ ] **Slash commands in editor** — type `/` for due, event, focus, template, Assist summarize
 
 ## Organization & insight
 
@@ -53,6 +61,10 @@ Suggested tackle order going forward: **Calendar + time-of-day due + Focus panel
 - [x] **Notification prefs** — quiet hours, poll interval, permission nudge in UI
 - [x] **Scoped / unified search** — tags + text + tasks in one query language
 - [x] **Incremental vault index** — avoid full re-read of every note on each refresh
+- [ ] **Saved searches** — named query presets in the sidebar (e.g. “overdue work”)
+- [ ] **Workspaces / perspectives** — filter set + open folders remembered as a named layout
+- [ ] **Heatmap / streak Insight** — daily-note or focus-session activity calendar
+- [ ] **Related notes suggestions** — local embedding or tag/wiki proximity (on-device only)
 
 ## Rich & runnable content
 
@@ -64,6 +76,9 @@ Suggested tackle order going forward: **Calendar + time-of-day due + Focus panel
 - [x] **Media library performance** — lazy thumbnails / pagination for large vaults
 - [x] **Export note (HTML / PDF / DOCX)** — HTML file, print-to-PDF, and DOCX Save from Note menu
 - [x] **Portable vault zip** — export vault minus `.git` / meta for backup or handoff
+- [ ] **Math / diagrams in preview** — KaTeX / Mermaid fences rendered locally
+- [ ] **PDF annotation notes** — open PDF beside a linked markdown annotation note
+- [ ] **Batch export** — folder or tag → zip of HTML/PDF
 
 ## Time & calendar
 
@@ -77,6 +92,9 @@ Vault-derived calendar; no cloud calendar as system of record.
 - [x] **ICS import/export** — Calendar Export/Import ICS (VEVENT/VTODO); simple `FREQ=DAILY|WEEKLY|MONTHLY` ↔ `every:*`; import → `Calendar/Imported-*.md`
 - [x] **Daily notes** — `Daily/YYYY-MM-DD.md` open-or-create from calendar + ⌘⇧D (today); uses vault note template
 - [x] **Weekly notes** — `Weekly/YYYY-Www.md` (ISO week); calendar week control + ⌘⇧W
+- [ ] **Needle edit/delete calendar events** — update or remove existing `@event` markers via NL
+- [ ] **Agenda / timeline print** — day or week agenda export (HTML/PDF)
+- [ ] **Natural-language dates in editor** — “tomorrow 3pm” → `@due` / `@event` helper (local parsing)
 
 ## Focus & timers
 
@@ -90,6 +108,9 @@ Local UI + OS notifications / tray; prefs in app config.
 - [x] **Link timers to notes** — “start 25m on this note” / `@focus(25m)` helper that opens Focus panel
 - [x] **Multi-timer Focus** — several named instances (pomodoro / countdown / stopwatch); one primary owns tray + `focus-end` after-Quit
 - [x] **Custom H:M:S + presets** — per-timer durations, ±1m nudges, quick presets; stopwatch laps/splits; pomodoro skip phase / cycle count
+- [ ] **Focus sounds / ambient beds** — optional local audio cues on start/end (muteable)
+- [ ] **Needle control of named non-primary timers** — pause/reset by timer label
+- [ ] **Focus stats in Insight** — weekly focus minutes from `sessions.jsonl`
 
 ## Capture & voice
 
@@ -103,6 +124,25 @@ OS-first; never require cloud STT.
 - [x] **Live listen HUD** — compact near-realtime transcript + meters/spectrogram for note dictation and command mic
 - [x] **Hold-to-talk** — ⌘L note dictation (release inserts); ⌘⇧L Needle command (release runs / confirms via confidence gate)
 - [x] **Local Assist chat** — side rail (⌘⇧A); cactus-engine tiny model (LFM2-VL 450M) by default; optional Advanced llama.cpp/GGUF; Use web injects search snippets; copyable replies; Assist → Summarize / Grammar with Copy / Insert below / Replace
+- [ ] **Assist streaming tokens** — live token UI instead of wait-for-complete
+- [ ] **Assist model catalog** — pick among more cactus / GGUF tiny models in Settings (phone-scale first)
+- [ ] **Assist vault RAG (local)** — retrieve relevant note chunks into the prompt (on-device embeddings)
+- [ ] **Assist conversation persistence** — optional save threads under `.forgetmenote/assist/`
+- [ ] **More Whisper languages / model sizes** — tiny / small / larger ggml; broader STT locale set
+- [ ] **Global quick-capture hotkey** — OS-level shortcut that works while the app is hidden to tray
+
+## Appearance & theming
+
+Settings-selectable look; keep semantic CSS variables so chrome stays coherent.
+
+- [x] **Light theme** — warm paper vault surfaces; semantic tokens (sidebar/editor/hover/scrim); no dark-glass leftovers
+- [x] **Dark theme** — default dark vault chrome
+- [ ] **Theme + palette presets** — curated sets beyond light/dark (e.g. midnight ink, forest, chalk, high-contrast); each maps accent / bg / panel / muted / line
+- [ ] **Editor / UI font picker** — Settings choose UI font + editor monospace/serif stacks (bundled or system fonts; avoid generic AI-default stacks as the only options)
+- [ ] **Accent color override** — user accent while keeping the selected palette’s neutrals
+- [ ] **Custom CSS / theme import** — advanced: load a small CSS variables file from the vault or app data
+- [ ] **CodeMirror theme sync** — editor syntax colors follow the active app theme/palette
+- [ ] **Density / typography scale** — comfortable vs compact chrome; preview line-height
 
 ## Vault-native extras
 
@@ -113,6 +153,8 @@ Still local; remotes only if the user uploads exported bytes.
 - [ ] **Publish static site (local)** — export vault or folder to static HTML; upload remains user’s S3/FTP
 - [ ] **Encrypted note blocks** — optional passphrase-encrypted fenced sections; keys never leave device
 - [ ] **Read-later / web clipper** — deferred; browser extension → local vault only if accepted as a local companion
+- [ ] **Periodic local backups** — scheduled zip copies to a user-chosen folder (separate from GitHub sync)
+- [ ] **Multi-vault search** — optional search across MRU vaults without opening each
 
 ## Platform & polish
 
@@ -125,7 +167,6 @@ Still local; remotes only if the user uploads exported bytes.
 - [ ] **Code signing / notarization** — signed macOS/Windows installers for real distribution
 - [x] **Dedicated Settings view** — editor prefs, notifications, tray/LaunchAgent, focus session log viewer, vault export, git author
 - [x] **Editor prefs** — font size, tab width, save debounce, default view mode
-- [x] **Light theme** — warm paper vault surfaces; semantic tokens (sidebar/editor/hover/scrim); no dark-glass leftovers
 - [x] **Git author identity** — Settings name/email → local repo `user.name` / `user.email` on sync commit
 - [x] **Event Format controls** — date + time + title parity with Due (no chained prompts)
 - [x] **Reduced motion** — respect `prefers-reduced-motion` for AmbientShader
@@ -133,6 +174,12 @@ Still local; remotes only if the user uploads exported bytes.
 - [x] **Virtualized note list** — flatten expanded tree + `@tanstack/react-virtual` windowing in sidebar NoteTree
 - [x] **Preview debounce** — avoid re-running the full markdown pipeline every keystroke
 - [x] **Cross-platform headless reminders** — same `--reminders-agent` binary; macOS LaunchAgent + Windows Task Scheduler + Linux systemd user timer; alarms + `@due` + focus-end
+- [x] **App version + changelog** — semver in package/Tauri; [CHANGELOG.md](./CHANGELOG.md); version visible in Settings
+- [ ] **In-app What’s New** — first launch after upgrade shows changelog highlights
+- [ ] **Update checker** — optional check of GitHub Releases (user-triggered; no forced telemetry)
+- [ ] **Spellcheck** — OS / editor spellcheck with locale matching UI language
+- [ ] **Tablet / touch layout** — larger hit targets when pointer is coarse
+- [ ] **Windows / Linux tray parity polish** — icon states for focus running / overdue count
 
 ## Out of core (unless optional later)
 
@@ -142,4 +189,4 @@ Still local; remotes only if the user uploads exported bytes.
 
 ## Recommended next epic
 
-Polish backlog + light theme shipped. Next: remote media backends, publish static site, or signing/notarization.
+**Appearance:** theme/palette presets + font picker in Settings (then accent override). After that: Assist model catalog / streaming, or remote media + publish static site, then signing/notarization.

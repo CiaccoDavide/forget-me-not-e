@@ -1,6 +1,45 @@
-# Forget me not(e)
+<p align="center">
+  <img src="src-tauri/icons/128x128.png" alt="Forget me not(e) icon" width="96" height="96" />
+</p>
 
-Local-first markdown note app built with Tauri 2 + React.
+<h1 align="center">Forget me not(e)</h1>
+
+<p align="center">
+  <strong>Local-first</strong> markdown notes for macOS, Windows, and Linux — vault on disk, optional GitHub sync, on-device voice &amp; Assist.
+</p>
+
+<p align="center">
+  <img alt="version" src="https://img.shields.io/badge/version-0.2.0-7c9cff?style=flat-square" />
+  <img alt="local-first" src="https://img.shields.io/badge/local--first-2ecc71?style=flat-square" />
+  <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-ffc131?style=flat-square" />
+  <img alt="React" src="https://img.shields.io/badge/React-19-61dafb?style=flat-square" />
+  <img alt="license" src="https://img.shields.io/badge/license-see_repo-9b59b6?style=flat-square" />
+</p>
+
+<p align="center">
+  <a href="./CHANGELOG.md">Changelog</a>
+  ·
+  <a href="./DESIDERATA.md">Desiderata</a>
+</p>
+
+---
+
+## At a glance
+
+| | |
+| :--- | :--- |
+| <img src="https://img.shields.io/badge/Vault-1abc9c?style=flat-square" alt="Vault" /> | Plain `.md` tree, folders, soft trash, templates, wiki links, tags |
+| <img src="https://img.shields.io/badge/Time-e67e22?style=flat-square" alt="Time" /> | `@due` / `@event`, calendar, daily & weekly notes, ICS, reminders after Quit |
+| <img src="https://img.shields.io/badge/Focus-e74c3c?style=flat-square" alt="Focus" /> | Multi-timer pomodoro / countdown / stopwatch, tray + alarms |
+| <img src="https://img.shields.io/badge/Voice-9b59b6?style=flat-square" alt="Voice" /> | Whisper dictation, Needle NL commands (`⌘⇧K`), hold-to-talk |
+| <img src="https://img.shields.io/badge/Assist-3498db?style=flat-square" alt="Assist" /> | On-device chat (`⌘⇧A`), summarize / grammar, optional web snippets |
+| <img src="https://img.shields.io/badge/Sync-34495e?style=flat-square" alt="Sync" /> | GitHub Device Flow; optional auto-sync; data under `~/.forgetmenote-app/` |
+
+```diff
++ Local markdown is the source of truth
++ Speech & Assist run on-device (no cloud STT / LLM required)
+- Cloud calendars / SaaS collaboration are out of core
+```
 
 ## Vault layout
 
@@ -9,61 +48,77 @@ vault/
   Welcome.md
   Projects/
     Idea.md
+  Daily/
+  Weekly/
   media/
   .forgetmenote/
     settings.json
 ```
 
-Notes are plain `.md` files in a folder tree (sidebar expand/collapse; drag a note onto a folder or **Vault root** to move it; **+** / **+/** for note/folder under the selected folder). Images paste/drop into `media/` and embed with relative paths.
+Notes are plain `.md` files. Sidebar expand/collapse; drag a note onto a folder or **Vault root** to move it; **+** / **+/** for note/folder. Images paste/drop into `media/` with relative embeds.
 
-Preview can run sandboxed `tmn-script` (canvas) and `tmn-three` (Three.js via CDN) fenced blocks — see the **Script** / **Three** toolbar actions. `[[Wiki links]]` in preview open the matching note when it exists.
-
-Future ideas and deferred work live in [DESIDERATA.md](./DESIDERATA.md).
+Preview can run sandboxed `tmn-script` / `tmn-three` fences and `tmn-canvas` boards. `[[Wiki links]]` open (or create) notes from preview.
 
 ## GitHub sync
 
-Requires **Git** on your PATH.
+Requires **Git** on your `PATH`.
 
-1. On GitHub → **Settings → Developer settings → OAuth Apps → New OAuth App**
+1. GitHub → **Settings → Developer settings → OAuth Apps → New OAuth App**
 2. Homepage URL can be `http://localhost`
 3. Enable **Device Flow**
-4. Copy the **Client ID** into the app (**Sync** → OAuth Client ID → Save)
-5. **Sign in with GitHub**, then set a remote URL or **Create private repo**
-6. Click **Sync now** (pull → commit if dirty → push). `.forgetmenote/` is gitignored.
-7. Optional: enable **Auto-sync after saves** — after a note is written, idle ~3s then runs the same pull/commit/push (coalesced while typing). Stored per vault in `.forgetmenote/settings.json`.
+4. Paste the **Client ID** in-app (**Sync** → OAuth Client ID → Save)
+5. **Sign in with GitHub**, set a remote or **Create private repo**
+6. **Sync now** (pull → commit if dirty → push). `.forgetmenote/` is gitignored.
+7. Optional: **Auto-sync after saves** (~3s idle coalesce) — per vault in `.forgetmenote/settings.json`
 
-Tokens and recent vault paths are stored only under `~/.forgetmenote-app/`, never inside the vault. The welcome screen lists recent vaults; use **Switch** in the sidebar to change vaults without going back through welcome.
+Tokens and recent vault paths live only under `~/.forgetmenote-app/`, never inside the vault.
 
 ## Background reminders
 
-Closing the main window **hides to the menu bar / system tray** by default so overdue and due-soon task notifications keep working. Use the tray menu (**Show**, **Check reminders now**, **Quit**) to restore the window or fully exit.
+Closing the main window **hides to the tray** by default so due-task scans continue. Tray: **Show**, **Check reminders now**, **Quit**.
 
-Toggle this under **Sync → Background → Keep running in menu bar when closed** (`runInBackground` in `~/.forgetmenote-app/config.json`). When off, closing the window quits the app as usual.
+**Settings → Background → Keep running in menu bar when closed** (`runInBackground` in `~/.forgetmenote-app/config.json`).
 
-Enable **Reminders after Quit** in the same Background section to install an OS scheduler that runs the app binary with `--reminders-agent` every 15 minutes:
+**Reminders after Quit** installs an OS scheduler (`--reminders-agent` every 15 minutes):
 
 - **macOS** — LaunchAgent `com.forgetmenote.reminders`
-- **Windows** — Task Scheduler task `ForgetMeNoteReminders`
+- **Windows** — Task Scheduler `ForgetMeNoteReminders`
 - **Linux** — systemd user timer `forgetmenote-reminders.timer`
-
-It scans recent vaults for overdue / due-soon `@due` tasks and app alarms, then shows system notifications even after a full Quit. Focus timers are not covered. Disable the toggle to unload and remove the scheduler.
 
 ## Develop
 
 ```bash
 npm install
+npm run fetch-whisper   # host whisper-cli sidecar (once)
 npm run tauri dev
 ```
 
-**Shortcuts** (Ctrl instead of ⌘ on Windows/Linux): **⌘N** new note, **⌘⇧N** quick capture (vault template), **⌘⇧D** today’s daily note (`Daily/YYYY-MM-DD.md`), **⌘⇧W** this week’s note (`Weekly/YYYY-Www.md`), **⌘S** save, **⌘F** focus filter, **⌘P** quick open, **⌘⇧F** search (`#tag`, `is:task`, `is:event`, `due:soon`, …), **⌘⇧T** task inbox, **⌘K** cheatsheet (outside editor) / link (in editor), **⌘B**/**⌘I**/**⌘⇧8** format, **Due** / **Repeat** / **Event** in Format, **⌘↵** toggle checklist. Missing `[[wiki]]` → Create & open. Paste/drop into focused editor → `media/`. Calendar: ICS Export/Import (simple RRULE ↔ `every:*`); daily/weekly notes. Settings: UI language (12 locales), light paper theme, on-device dictation language (English / Italian / Auto), git author, focus session log. Focus tray countdown + after-Quit complete alert. **Insert → Audio note…** (also Media library → Record) opens a local capture overlay with level meters and spectrogram; saves WAV under `media/` and can run live + final on-device Whisper transcription. Library **Transcribe** works on wav/mp3/ogg/flac. **Insert → Dictate (on-device)…** and audio notes show a **live on-device transcript** (~3s Whisper windows) via the same whisper.cpp sidecar (first use downloads `ggml-base.en` or multilingual `ggml-base` ~142 MB into `~/.forgetmenote-app/models/` per Settings language; audio never leaves the machine). **Insert → System dictation…** uses OS voice typing (macOS Fn×2, Windows Win+H, Linux desktop IME) and follows the OS language.
-
-Before `tauri dev` / `tauri build`, fetch the host whisper sidecar once:
+Optional Assist / Needle runtimes (downloaded from Settings on first use, or):
 
 ```bash
-npm run fetch-whisper
+npm run fetch-cactus    # Needle 3 + Whistle
+npm run fetch-assist    # cactus-engine chat model
+npm run fetch-llama     # optional llama-cli for Advanced Assist
 ```
 
-**Microphone:** allow **Forget me not(e)** under System Settings → Privacy & Security → Microphone. If you run `tauri dev` from Cursor or Terminal, also enable mic for that host app, then restart. After a denied prompt: `tccutil reset Microphone com.davidecondense.forgetmenote`.
+### Shortcuts
+
+| Keys | Action |
+| :---: | :--- |
+| `⌘N` | New note |
+| `⌘⇧N` | Quick capture |
+| `⌘⇧D` / `⌘⇧W` | Daily / weekly note |
+| `⌘S` | Save |
+| `⌘P` / `⌘⇧F` / `⌘⇧T` | Quick open / search / task inbox |
+| `⌘⇧K` / `⌘⇧A` | Needle commands / Assist rail |
+| `⌘L` / `⌘⇧L` | Hold dictate / hold command |
+| `⌘K` | Cheatsheet (outside editor) / link (in editor) |
+| `⌘B` `⌘I` `⌘⇧8` | Bold / italic / list |
+| `⌘↵` | Toggle checklist |
+
+Use **Ctrl** instead of **⌘** on Windows/Linux. Full list: in-app **⌘K** (outside the editor) or the status-bar shortcuts tip.
+
+**Microphone:** allow **Forget me not(e)** (and the host terminal/Cursor when using `tauri dev`) under System Settings → Privacy & Security → Microphone. Reset: `tccutil reset Microphone com.davidecondense.forgetmenote`.
 
 ## Build installers
 
@@ -72,14 +127,18 @@ npm install
 npm run tauri build
 ```
 
-Produces platform bundles under `src-tauri/target/release/bundle/` (macOS `.app`/`.dmg`, Windows NSIS/MSI, Linux `.deb`/AppImage when those toolchains are available). Builds are **unsigned** — Apple notarization and Windows Authenticode are not configured.
+Bundles land in `src-tauri/target/release/bundle/` (`.app`/`.dmg`, NSIS/MSI, `.deb`/AppImage). Builds are **unsigned**.
 
-**Linux system packages** (Debian/Ubuntu) before building:
+**Linux (Debian/Ubuntu) deps:**
 
 ```bash
 sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
 ```
 
-macOS uses an overlay title bar (`src-tauri/tauri.macos.conf.json`); Windows and Linux use a normal decorated window.
+**CI:** push a `v*` tag (or run **Release** via `workflow_dispatch`) — see [`.github/workflows/release.yml`](.github/workflows/release.yml).
 
-**CI:** push a `v*` tag (or run **Release** via `workflow_dispatch`) to build macOS (arm64 + x64), Windows, and Linux with [`.github/workflows/release.yml`](.github/workflows/release.yml) and attach unsigned artifacts to a draft GitHub Release.
+## Versioning
+
+Current app version: **0.2.0** (`package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`).
+
+See **[CHANGELOG.md](./CHANGELOG.md)** for release notes. Future ideas live in **[DESIDERATA.md](./DESIDERATA.md)** (next epic: theme palettes + font picker).

@@ -1,3 +1,4 @@
+import { getVersion } from "@tauri-apps/api/app";
 import { save } from "@tauri-apps/plugin-dialog";
 import { isPermissionGranted } from "@tauri-apps/plugin-notification";
 import { ArrowLeft } from "lucide-react";
@@ -106,6 +107,7 @@ export function SettingsPanel({
   const [assistBusy, setAssistBusy] = useState(false);
   const [assistProgress, setAssistProgress] = useState<string | null>(null);
   const [assistAdvancedOpen, setAssistAdvancedOpen] = useState(false);
+  const [appVersion, setAppVersion] = useState<string | null>(null);
   const [focusSessionLog, setFocusSessionLogState] = useState(true);
   const [exportBusy, setExportBusy] = useState(false);
   const [fontDraft, setFontDraft] = useState(String(fontSize));
@@ -133,6 +135,9 @@ export function SettingsPanel({
     void listFocusSessions(40)
       .then(setSessions)
       .catch(() => setSessions([]));
+    void getVersion()
+      .then(setAppVersion)
+      .catch(() => setAppVersion(null));
   }, []);
 
   useEffect(() => {
@@ -926,6 +931,12 @@ export function SettingsPanel({
 
         {okMsg && <div className="sync-ok">{okMsg}</div>}
         {error && <div className="sync-error">{error}</div>}
+
+        <p className="sync-help muted" style={{ marginTop: "1.25rem" }}>
+          {t("settings.appVersion", {
+            version: appVersion ?? "0.2.0",
+          })}
+        </p>
       </div>
     </div>
   );

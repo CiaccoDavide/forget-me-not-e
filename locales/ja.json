@@ -208,7 +208,7 @@
   "settings": {
     "title": "設定",
     "appearance": "外観",
-    "appearanceHelp": "テーマはアプリ全体に適用されます。",
+    "appearanceHelp": "Theme is app-wide. More palettes and fonts are on the roadmap.",
     "language": "言語",
     "languageHelp": "アプリの表示言語。オンデバイス音声入力の言語とは別です。",
     "theme": "テーマ: {{theme}}",
@@ -264,7 +264,8 @@
     "exportHelp": "ノートとメディアの zip（.git / .forgetmenote をスキップ）。",
     "exportZip": "vault zip をエクスポート",
     "exportBusy": "エクスポート中…",
-    "zipArchive": "Zip アーカイブ"
+    "zipArchive": "Zip アーカイブ",
+    "appVersion": "Forget me not(e) {{version}}"
   },
   "vault": {
     "openFolder": "vault フォルダを開く",

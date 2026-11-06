@@ -208,7 +208,7 @@
   "settings": {
     "title": "설정",
     "appearance": "모양",
-    "appearanceHelp": "테마는 앱 전체에 적용됩니다.",
+    "appearanceHelp": "Theme is app-wide. More palettes and fonts are on the roadmap.",
     "language": "언어",
     "languageHelp": "앱 UI 언어. 기기 내 받아쓰기 언어와 별개입니다.",
     "theme": "테마: {{theme}}",
@@ -264,7 +264,8 @@
     "exportHelp": "노트 및 미디어 zip (.git / .forgetmenote 건너뜀).",
     "exportZip": "vault zip 내보내기",
     "exportBusy": "내보내는 중…",
-    "zipArchive": "Zip 아카이브"
+    "zipArchive": "Zip 아카이브",
+    "appVersion": "Forget me not(e) {{version}}"
   },
   "vault": {
     "openFolder": "vault 폴더 열기",

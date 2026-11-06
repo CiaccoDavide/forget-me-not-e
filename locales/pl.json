@@ -208,7 +208,7 @@
   "settings": {
     "title": "Ustawienia",
     "appearance": "Wygląd",
-    "appearanceHelp": "Motyw obowiązuje w całej aplikacji.",
+    "appearanceHelp": "Theme is app-wide. More palettes and fonts are on the roadmap.",
     "language": "Język",
     "languageHelp": "Język interfejsu. Osobno od języka dyktowania on-device.",
     "theme": "Motyw: {{theme}}",
@@ -264,7 +264,8 @@
     "exportHelp": "Zip notatek i mediów (pomija .git / .forgetmenote).",
     "exportZip": "Eksportuj zip vault",
     "exportBusy": "Eksportowanie…",
-    "zipArchive": "Archiwum zip"
+    "zipArchive": "Archiwum zip",
+    "appVersion": "Forget me not(e) {{version}}"
   },
   "vault": {
     "openFolder": "Otwórz folder vault",
