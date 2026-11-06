@@ -225,7 +225,22 @@ pub fn quick_capture(
         }
     }
 
-    let body = format!("# Capture {title_time}\n\n{text}\n");
+    let settings = vault::read_settings(&vault).unwrap_or_default();
+    let title = format!("Capture {title_time}");
+    let template = settings
+        .note_template
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("# {{title}}\n\n");
+    let headed = template.replace("{{title}}", &title);
+    let body = if headed.trim_end().is_empty() {
+        format!("# {title}\n\n{text}\n")
+    } else if headed.ends_with('\n') {
+        format!("{headed}{text}\n")
+    } else {
+        format!("{headed}\n\n{text}\n")
+    };
     vault::write_note(&vault, &rel, &body)?;
     Ok(QuickCaptureResult { path: rel })
 }
@@ -416,6 +431,48 @@ pub fn append_focus_session(
 ) -> Result<(), VaultError> {
     let vault = require_vault(&state)?;
     vault::append_focus_session(&vault, &mode, minutes, note_path.as_deref())
+}
+
+#[tauri::command]
+pub fn list_focus_sessions(
+    limit: Option<usize>,
+    state: State<'_, AppState>,
+) -> Result<Vec<vault::FocusSessionEntry>, VaultError> {
+    let vault = require_vault(&state)?;
+    vault::list_focus_sessions(&vault, limit.unwrap_or(100))
+}
+
+#[tauri::command]
+pub fn set_focus_end(
+    end_at_ms: i64,
+    label: String,
+    note_path: Option<String>,
+    state: State<'_, AppState>,
+) -> Result<(), VaultError> {
+    let vault = require_vault(&state)?;
+    vault::write_focus_end(
+        &vault,
+        &vault::FocusEndMarker {
+            end_at_ms,
+            label,
+            note_path,
+        },
+    )
+}
+
+#[tauri::command]
+pub fn clear_focus_end(state: State<'_, AppState>) -> Result<(), VaultError> {
+    let vault = require_vault(&state)?;
+    vault::clear_focus_end(&vault)
+}
+
+#[tauri::command]
+pub fn set_tray_tooltip(app: tauri::AppHandle, tooltip: String) -> Result<(), String> {
+    if let Some(tray) = app.tray_by_id(crate::tray::TRAY_ID) {
+        tray.set_tooltip(Some(tooltip.as_str()))
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
 }
 
 #[tauri::command]

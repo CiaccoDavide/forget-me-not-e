@@ -21,6 +21,10 @@ import { NoteEditor } from "../editor/NoteEditor";
 import { dailyNotePath } from "../calendar/dailyNote";
 import { dayKey } from "../calendar/dates";
 import { CalendarView } from "../calendar/CalendarView";
+import {
+  weeklyNotePath,
+  weeklyNotePathForDate,
+} from "../calendar/weeklyNote";
 import type { EventItem } from "../events/types";
 import { FocusPanel, type FocusLaunch } from "../focus/FocusPanel";
 import { InsightView } from "../insight/InsightView";
@@ -34,6 +38,7 @@ import {
   patchVaultData,
   renameTagAcrossVault,
   tagKey,
+  wikiTargetToPath,
   type VaultCache,
 } from "../meta";
 import type { VaultIndex } from "../meta/types";
@@ -58,6 +63,7 @@ import {
   checkAndNotifyTasks,
   resetNotificationDedupe,
   setQuietHours,
+  startNotificationOpenListener,
   startTaskNotificationLoop,
 } from "../tasks/notifications";
 import { openTasks } from "../tasks/filters";
@@ -163,6 +169,8 @@ export function Workspace({
   const [mediaRefreshToken, setMediaRefreshToken] = useState(0);
   const [autoSyncOnSave, setAutoSyncOnSave] = useState(false);
   const [noteTemplate, setNoteTemplate] = useState(DEFAULT_NOTE_TEMPLATE);
+  const [gitUserName, setGitUserName] = useState("");
+  const [gitUserEmail, setGitUserEmail] = useState("");
   const [noteSort, setNoteSort] = useState<NoteSort>("modified");
   const [editorViewMode, setEditorViewMode] =
     useState<EditorViewMode>("split");
@@ -295,6 +303,22 @@ export function Workspace({
     });
   }, []);
 
+  const handleGitIdentityChange = useCallback(
+    async (name: string, email: string) => {
+      const nextName = name.trim();
+      const nextEmail = email.trim();
+      setGitUserName(nextName);
+      setGitUserEmail(nextEmail);
+      const settings = await readSettings();
+      await writeSettings({
+        ...settings,
+        gitUserName: nextName || null,
+        gitUserEmail: nextEmail || null,
+      });
+    },
+    [],
+  );
+
   const handleNoteSortChange = useCallback((sort: NoteSort) => {
     setNoteSort(sort);
     void (async () => {
@@ -364,6 +388,8 @@ export function Workspace({
           setSaveDebounceMs(normalizeSaveDebounceMs(settings.saveDebounceMs));
           const tmpl = settings.noteTemplate?.trim();
           setNoteTemplate(tmpl ? settings.noteTemplate! : DEFAULT_NOTE_TEMPLATE);
+          setGitUserName(settings.gitUserName?.trim() ?? "");
+          setGitUserEmail(settings.gitUserEmail?.trim() ?? "");
         }
         const preferred = await refreshNotes(settings.lastNote ?? null);
         if (!cancelled && preferred) {
@@ -539,8 +565,26 @@ export function Workspace({
 
   const persistRef = useRef(persist);
   persistRef.current = persist;
+  const openNoteRef = useRef(openNote);
+  openNoteRef.current = openNote;
   const handleNewNoteRef = useRef<() => void>(() => {});
   const handleQuickCaptureRef = useRef<(fromTray?: boolean) => void>(() => {});
+
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    void startNotificationOpenListener((target) => {
+      void (async () => {
+        await focusMainWindow();
+        await persistRef.current();
+        await openNoteRef.current(target.notePath, {
+          line: target.lineIndex ?? undefined,
+        });
+      })();
+    }).then((fn) => {
+      stop = fn;
+    });
+    return () => stop?.();
+  }, [focusMainWindow]);
   const handleDailyNoteRef = useRef<(day?: string) => void>(() => {});
 
   const onContentChange = (value: string) => {
@@ -684,6 +728,59 @@ export function Workspace({
     void openOrCreateDailyNote(day ?? dayKey(new Date()));
   };
 
+  const openOrCreateWeeklyNote = async (weekKey?: string) => {
+    const path = weekKey
+      ? weeklyNotePath(weekKey)
+      : weeklyNotePathForDate(new Date());
+    try {
+      await persist();
+      const exists = notesRef.current.some((n) => n.path === path);
+      if (!exists) {
+        try {
+          await localVault.createNote(path);
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          if (!/already exists/i.test(msg)) throw err;
+        }
+      }
+      setExpandedFolders((prev) => new Set(prev).add("Weekly"));
+      await refreshNotes(path);
+      await openNote(path);
+      setMainMode("note");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const createWikiNote = async (target: string) => {
+    const path = wikiTargetToPath(target);
+    const ok = await confirm(`Create note “${path}” and open it?`, {
+      title: "Missing wiki link",
+      confirmLabel: "Create & open",
+    });
+    if (!ok) return;
+    try {
+      await persist();
+      try {
+        await localVault.createNote(path);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (!/already exists/i.test(msg)) throw err;
+      }
+      const folder = path.includes("/")
+        ? path.slice(0, path.lastIndexOf("/"))
+        : "";
+      if (folder) {
+        setExpandedFolders((prev) => new Set(prev).add(folder));
+      }
+      await refreshNotes(path);
+      await openNote(path);
+      setMainMode("note");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  };
+
   const handleQuickCapture = async (fromTray = false) => {
     await focusMainWindow();
     setQuickOpenOpen(false);
@@ -764,6 +861,15 @@ export function Workspace({
         setShortcutsOpen(false);
         setInboxOpen(false);
         handleDailyNoteRef.current();
+        return;
+      }
+      if (key === "w" && e.shiftKey) {
+        e.preventDefault();
+        setQuickOpenOpen(false);
+        setSearchOpen(false);
+        setShortcutsOpen(false);
+        setInboxOpen(false);
+        void openOrCreateWeeklyNote();
         return;
       }
       if (key === "n" && !e.shiftKey) {
@@ -1406,6 +1512,9 @@ export function Workspace({
           onOpenDailyNote={(key) => {
             void openOrCreateDailyNote(key);
           }}
+          onOpenWeeklyNote={(weekKey) => {
+            void openOrCreateWeeklyNote(weekKey);
+          }}
           onOpenTask={(task) => {
             void (async () => {
               if (!task.notePath) return;
@@ -1448,10 +1557,22 @@ export function Workspace({
           onNoteTemplateChange={(template) =>
             void handleNoteTemplateChange(template)
           }
+          gitUserName={gitUserName}
+          gitUserEmail={gitUserEmail}
+          onGitIdentityChange={(name, email) =>
+            void handleGitIdentityChange(name, email)
+          }
           fontSize={fontSize}
           tabWidth={tabWidth}
           saveDebounceMs={saveDebounceMs}
           onEditorPrefsChange={handleEditorPrefsChange}
+          onOpenNote={(path) => {
+            void (async () => {
+              await persist();
+              await openNote(path);
+              setMainMode("note");
+            })();
+          }}
         />
       ) : mainMode === "trash" ? (
         <TrashPanel
@@ -1492,6 +1613,9 @@ export function Workspace({
               await persist();
               await openNote(path);
             })();
+          }}
+          onCreateWiki={(target) => {
+            void createWikiNote(target);
           }}
           onError={setError}
           dirty={dirty}
@@ -1550,6 +1674,7 @@ export function Workspace({
           corpus={corpus}
           index={index}
           tasks={allTasks}
+          events={allEvents}
           onClose={() => setSearchOpen(false)}
           onSelect={(path, lineIndex) => {
             setSearchOpen(false);

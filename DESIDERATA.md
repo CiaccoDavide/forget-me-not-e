@@ -22,9 +22,9 @@ Suggested tackle order going forward: **Calendar + time-of-day due + Focus panel
 - [x] **Time-sensitive tasks** — due dates via `@due(YYYY-MM-DD)` on checklist items; upcoming strip in the sidebar
 - [x] **Expiration notifications (in-session)** — OS notifications for overdue / due-within-24h while the app is open
 - [x] **Background notifications (tray)** — close-to-tray keeps the process alive so due-task scans continue; Quit from tray exits fully; headless OS scheduler covers alerts after full Quit
-- [x] **Full-text search** — ⌘⇧F vault-wide body search with snippets; jump to match line in the note
+- [x] **Full-text search** — ⌘⇧F vault-wide body search with snippets; `#tag` / `is:task` / `is:event` / `due:`; jump to match line
 - [x] **Quick open (⌘P)** — fuzzy note switcher by title/path
-- [x] **Clickable `[[wiki]]` in preview** — resolve with graph helper; open note on click; missing links styled, no auto-create
+- [x] **Clickable `[[wiki]]` in preview** — resolve with graph helper; open note on click; missing → Create & open (confirm; vault template)
 - [x] **Keyboard shortcut layer** — ⌘N / ⌘S / ⌘F / ⌘P / ⌘⇧F / ⌘K (+ cheatsheet overlay; Ctrl on Win/Linux)
 - [x] **Markdown formatting helpers** — ⌘B / ⌘I / ⌘K (in editor) / ⌘⇧8 + compact B/I/Link/List toolbar
 - [x] **Editor find/replace UI** — expose CodeMirror search beyond defaults
@@ -74,15 +74,18 @@ Vault-derived calendar; no cloud calendar as system of record.
 - [x] **Inline events** — light `@event(...)` for meetings/blocks that are not tasks (frontmatter `events:` deferred)
 - [x] **Week / day calendar views** — Month | Week | Day over dated tasks and `@event` items
 - [x] **Recurrence (local)** — shorthand `@due(... every:day|week|month)`; expand in Calendar/Upcoming; advance on complete; Format → Repeat
-- [x] **ICS import/export** — Calendar Export/Import ICS (VEVENT/VTODO); import → `Calendar/Imported-*.md` `@event` lines; no OAuth
-- [x] **Daily notes** — `Daily/YYYY-MM-DD.md` open-or-create from calendar + ⌘⇧D (today); uses vault note template (weekly/periodic deferred)
+- [x] **ICS import/export** — Calendar Export/Import ICS (VEVENT/VTODO); simple `FREQ=DAILY|WEEKLY|MONTHLY` ↔ `every:*`; import → `Calendar/Imported-*.md`
+- [x] **Daily notes** — `Daily/YYYY-MM-DD.md` open-or-create from calendar + ⌘⇧D (today); uses vault note template
+- [x] **Weekly notes** — `Weekly/YYYY-Www.md` (ISO week); calendar week control + ⌘⇧W
 
 ## Focus & timers
 
 Local UI + OS notifications / tray; prefs in app config.
 
-- [x] **Focus panel** — pomodoro (work/break cycles), stopwatch, countdown; tray/menu badge while running; OS notification on complete
-- [x] **Session log** — optional append of completed focus blocks to `.forgetmenote/sessions.jsonl`
+- [x] **Focus panel** — pomodoro (work/break cycles), stopwatch, countdown; tray tooltip countdown while running; OS notification on complete
+- [x] **Session log** — optional append to `.forgetmenote/sessions.jsonl` + Settings recent-sessions viewer
+- [x] **Focus after Quit** — persist phase end; headless `--reminders-agent` fires “Focus complete”
+- [x] **Notification → open note** — in-app task notification click opens note/line (desktop best-effort)
 - [x] **Alarms / one-shot reminders** — app-global `alarms.json`; in-app + quiet hours; after-Quit via OS scheduler (LaunchAgent / Task Scheduler / systemd)
 - [x] **Link timers to notes** — “start 25m on this note” / `@focus(25m)` helper that opens Focus panel
 
@@ -91,7 +94,7 @@ Local UI + OS notifications / tray; prefs in app config.
 OS-first; never require cloud STT.
 
 - [x] **Dictation into editor** — Insert → Dictate (on-device)… (whisper.cpp sidecar + local `ggml-base.en`, record-then-transcribe) and System dictation… (OS voice typing; Win+H best-effort); no cloud STT
-- [x] **Quick capture** — tray menu + ⌘⇧N; clipboard (or snippet prompt) → `Capture/YYYY-MM-DD-HHmmss.md`
+- [x] **Quick capture** — tray menu + ⌘⇧N; clipboard (or snippet prompt) → `Capture/…` using vault note template
 - [x] **Audio notes** — Insert / Library capture overlay (meters + spectrogram); save WAV to `media/`; optional live + final on-device Whisper; library Transcribe for wav/mp3/ogg/flac; playback in library/preview
 - [x] **Screenshot / paste image polish** — focused paste/drop → `media/` with MIME→ext + alt; library insert shares helper
 
@@ -114,14 +117,16 @@ Still local; remotes only if the user uploads exported bytes.
 - [x] **UX declutter Round 3** — lucide icons for chrome; two-row vault footer; collapsible Upcoming + inbox badge; icon mode nav + editor view modes
 - [x] **UX declutter Round 4** — NoteTree/MetaBar icons; Focus mode segmented; Calendar Today; format Link/List/Due icons; Trash/Media/VaultGate icon actions; empty-state polish
 - [ ] **Code signing / notarization** — signed macOS/Windows installers for real distribution
-- [x] **Dedicated Settings view** — editor prefs, notifications, tray/LaunchAgent, focus session log, vault export (git identity UI still deferred)
+- [x] **Dedicated Settings view** — editor prefs, notifications, tray/LaunchAgent, focus session log viewer, vault export, git author
 - [x] **Editor prefs** — font size, tab width, save debounce, default view mode
-- [x] **Light theme** — user preference beyond the single dark token set
+- [x] **Light theme** — warm paper vault surfaces; semantic tokens (sidebar/editor/hover/scrim); no dark-glass leftovers
+- [x] **Git author identity** — Settings name/email → local repo `user.name` / `user.email` on sync commit
+- [x] **Event Format controls** — date + time + title parity with Due (no chained prompts)
 - [x] **Reduced motion** — respect `prefers-reduced-motion` for AmbientShader
 - [x] **Accessibility pass** — labels, focus management, accessible dialogs
 - [x] **Virtualized note list** — flatten expanded tree + `@tanstack/react-virtual` windowing in sidebar NoteTree
 - [x] **Preview debounce** — avoid re-running the full markdown pipeline every keystroke
-- [x] **Cross-platform headless reminders** — same `--reminders-agent` binary; macOS LaunchAgent + Windows Task Scheduler + Linux systemd user timer; alarms + `@due` (Focus timers after Quit still deferred)
+- [x] **Cross-platform headless reminders** — same `--reminders-agent` binary; macOS LaunchAgent + Windows Task Scheduler + Linux systemd user timer; alarms + `@due` + focus-end
 
 ## Out of core (unless optional later)
 
@@ -131,4 +136,4 @@ Still local; remotes only if the user uploads exported bytes.
 
 ## Recommended next epic
 
-Paste polish, local recurrence, and ICS import/export shipped. Next: remote media backends, publish static site, or signing/notarization.
+Polish backlog + light theme shipped. Next: remote media backends, publish static site, or signing/notarization.

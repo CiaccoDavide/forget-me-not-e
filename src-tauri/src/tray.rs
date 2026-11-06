@@ -5,7 +5,7 @@ use tauri::{
     AppHandle, Emitter, Manager, Runtime, WindowEvent,
 };
 
-const TRAY_ID: &str = "main-tray";
+pub const TRAY_ID: &str = "main-tray";
 
 pub fn setup_tray<R: Runtime>(app: &AppHandle<R>) -> Result<(), Box<dyn std::error::Error>> {
     let show = MenuItem::with_id(app, "show", "Show", true, None::<&str>)?;

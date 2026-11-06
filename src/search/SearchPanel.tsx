@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { EventItem } from "../events/types";
 import type { VaultIndex } from "../meta/types";
 import type { TaskItem } from "../tasks/types";
 import { useFocusTrap } from "../ui/useFocusTrap";
@@ -9,6 +10,7 @@ type Props = {
   corpus: SearchCorpus;
   index: VaultIndex;
   tasks: TaskItem[];
+  events?: EventItem[];
   onSelect: (path: string, lineIndex: number) => void;
   onClose: () => void;
 };
@@ -17,6 +19,7 @@ export function SearchPanel({
   corpus,
   index,
   tasks,
+  events = [],
   onSelect,
   onClose,
 }: Props) {
@@ -27,8 +30,8 @@ export function SearchPanel({
   useFocusTrap(panelRef);
 
   const hits = useMemo(
-    () => searchUnified(corpus, index, tasks, query),
-    [corpus, index, tasks, query],
+    () => searchUnified(corpus, index, tasks, query, 80, events),
+    [corpus, index, tasks, events, query],
   );
 
   useEffect(() => {
@@ -87,13 +90,14 @@ export function SearchPanel({
           className="field palette-input"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          aria-label="Search notes and tasks"
-          placeholder="#tag is:task due:soon keyword…"
+          aria-label="Search notes, tasks, and events"
+          placeholder="#tag is:task is:event due:soon keyword…"
           spellCheck={false}
         />
         <p className="muted" style={{ margin: "0 0.85rem 0.35rem", fontSize: "0.72rem" }}>
           Scopes: <span className="mono">#tag</span>,{" "}
           <span className="mono">is:task</span>,{" "}
+          <span className="mono">is:event</span>,{" "}
           <span className="mono">due:overdue|soon|later|none</span>
         </p>
         <div className="palette-list">

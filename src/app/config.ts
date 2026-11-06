@@ -65,6 +65,39 @@ export async function appendFocusSession(opts: {
   });
 }
 
+export type FocusSessionEntry = {
+  ts: string;
+  mode: string;
+  minutes: number;
+  notePath?: string | null;
+};
+
+export async function listFocusSessions(
+  limit = 80,
+): Promise<FocusSessionEntry[]> {
+  return invoke<FocusSessionEntry[]>("list_focus_sessions", { limit });
+}
+
+export async function setFocusEnd(opts: {
+  endAtMs: number;
+  label: string;
+  notePath?: string | null;
+}): Promise<void> {
+  await invoke("set_focus_end", {
+    endAtMs: opts.endAtMs,
+    label: opts.label,
+    notePath: opts.notePath ?? null,
+  });
+}
+
+export async function clearFocusEnd(): Promise<void> {
+  await invoke("clear_focus_end");
+}
+
+export async function setTrayTooltip(tooltip: string): Promise<void> {
+  await invoke("set_tray_tooltip", { tooltip });
+}
+
 export async function setTheme(theme: AppTheme): Promise<void> {
   await invoke("set_theme", { theme });
 }

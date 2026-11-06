@@ -1,3 +1,5 @@
+import type { RecurrenceFreq } from "../tasks/types";
+
 export type EventItem = {
   /** 0-based line index in the markdown source. */
   lineIndex: number;
@@ -7,5 +9,6 @@ export type EventItem = {
   startIso: string;
   /** Optional title after the datetime. */
   title: string;
+  recurrence: RecurrenceFreq | null;
   notePath?: string;
 };

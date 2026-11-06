@@ -1,3 +1,4 @@
+import type { EventItem } from "../events/types";
 import { tagKey } from "../meta/frontmatter";
 import type { VaultIndex } from "../meta/types";
 import { dueUrgency } from "../tasks/parse";
@@ -82,16 +83,23 @@ export function searchCorpus(
   return hits.slice(0, limit);
 }
 
-/** Unified note-body + task search with `#tag` / `is:task` / `due:` scopes. */
+/** Unified note-body + task/event search with `#tag` / `is:task` / `is:event` / `due:` scopes. */
 export function searchUnified(
   corpus: SearchCorpus,
   index: VaultIndex,
   tasks: TaskItem[],
   rawQuery: string,
   limit = 80,
+  events: EventItem[] = [],
 ): SearchHit[] {
   const parsed = parseSearchQuery(rawQuery);
-  if (!parsed.text && !parsed.tag && !parsed.isTask && !parsed.due) {
+  if (
+    !parsed.text &&
+    !parsed.tag &&
+    !parsed.isTask &&
+    !parsed.isEvent &&
+    !parsed.due
+  ) {
     return [];
   }
 
@@ -104,7 +112,7 @@ export function searchUnified(
     return Boolean(note?.tagKeys.includes(wantTag));
   };
 
-  if (!parsed.isTask && parsed.due !== "none") {
+  if (!parsed.isTask && !parsed.isEvent && parsed.due !== "none") {
     if (parsed.text) {
       for (const hit of searchCorpus(corpus, parsed.text, limit * 2)) {
         if (!noteMatchesTag(hit.path)) continue;
@@ -127,8 +135,8 @@ export function searchUnified(
   const includeTasks =
     parsed.isTask ||
     parsed.due != null ||
-    (!parsed.text && wantTag != null) ||
-    Boolean(parsed.text);
+    (!parsed.isEvent && !parsed.text && wantTag != null) ||
+    (!parsed.isEvent && Boolean(parsed.text));
 
   if (includeTasks) {
     for (const task of tasks) {
@@ -147,10 +155,6 @@ export function searchUnified(
         if (!hay.includes(parsed.text.toLowerCase())) continue;
       }
 
-      if (!parsed.isTask && !parsed.due && parsed.text && !wantTag) {
-        // Text-only search already covers body lines; still add task label hits.
-      }
-
       hits.push({
         path,
         name: task.label || "Untitled task",
@@ -159,6 +163,30 @@ export function searchUnified(
           ? `${task.label} · ${task.dueIso}`
           : task.label || path,
         score: parsed.isTask || parsed.due ? 180 : 90,
+      });
+    }
+  }
+
+  const includeEvents =
+    parsed.isEvent ||
+    (!parsed.isTask && !parsed.due && Boolean(parsed.text)) ||
+    (!parsed.isTask && !parsed.due && !parsed.text && wantTag != null);
+
+  if (includeEvents) {
+    for (const event of events) {
+      const path = event.notePath ?? "";
+      if (!path || !noteMatchesTag(path)) continue;
+      if (parsed.text) {
+        const hay = `${event.title} ${event.startIso} ${path}`.toLowerCase();
+        if (!hay.includes(parsed.text.toLowerCase())) continue;
+      }
+      const label = event.title || "Untitled event";
+      hits.push({
+        path,
+        name: label,
+        lineIndex: event.lineIndex,
+        snippet: `${label} · ${event.startIso}`,
+        score: parsed.isEvent ? 185 : 88,
       });
     }
   }

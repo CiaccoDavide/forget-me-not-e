@@ -46,6 +46,7 @@ import {
   exportVaultIcs,
   importIcsToVault,
 } from "./ics";
+import { isoWeekKey } from "./weeklyNote";
 
 type Props = {
   tasks: TaskItem[];
@@ -53,6 +54,7 @@ type Props = {
   onOpenTask: (task: TaskItem) => void;
   onOpenEvent: (event: EventItem) => void;
   onOpenDailyNote: (dayKey: string) => void;
+  onOpenWeeklyNote?: (weekKey: string) => void;
   onClose: () => void;
   onImported?: () => void;
   onError?: (message: string) => void;
@@ -155,6 +157,7 @@ export function CalendarView({
   onOpenTask,
   onOpenEvent,
   onOpenDailyNote,
+  onOpenWeeklyNote,
   onClose,
   onImported,
   onError,
@@ -503,6 +506,15 @@ export function CalendarView({
                   title="Open daily note"
                   onClick={() => onOpenDailyNote(selectedKey)}
                 />
+                {onOpenWeeklyNote && (
+                  <IconBtn
+                    icon={CalendarRange}
+                    title="Open weekly note"
+                    onClick={() =>
+                      onOpenWeeklyNote(isoWeekKey(selectedDate))
+                    }
+                  />
+                )}
                 <IconBtn
                   icon={CalendarIcon}
                   title="Open day view"

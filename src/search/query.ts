@@ -4,17 +4,19 @@ export type ParsedSearchQuery = {
   text: string;
   tag: string | null;
   isTask: boolean;
+  isEvent: boolean;
   due: DueQuery | null;
 };
 
 /**
- * Mini-language: `#tag` / `tag:x`, `is:task`, `due:overdue|soon|later|none`,
- * remaining tokens = body/label text (AND).
+ * Mini-language: `#tag` / `tag:x`, `is:task`, `is:event`,
+ * `due:overdue|soon|later|none`, remaining tokens = body/label text (AND).
  */
 export function parseSearchQuery(raw: string): ParsedSearchQuery {
   const tokens = raw.trim().split(/\s+/).filter(Boolean);
   let tag: string | null = null;
   let isTask = false;
+  let isEvent = false;
   let due: DueQuery | null = null;
   const textParts: string[] = [];
 
@@ -22,6 +24,10 @@ export function parseSearchQuery(raw: string): ParsedSearchQuery {
     const lower = tok.toLowerCase();
     if (lower === "is:task") {
       isTask = true;
+      continue;
+    }
+    if (lower === "is:event") {
+      isEvent = true;
       continue;
     }
     if (lower.startsWith("due:")) {
@@ -46,6 +52,7 @@ export function parseSearchQuery(raw: string): ParsedSearchQuery {
     text: textParts.join(" ").trim(),
     tag,
     isTask,
+    isEvent,
     due,
   };
 }

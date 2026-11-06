@@ -118,18 +118,30 @@ pub fn set_sync_ignore_extras(vault: &Path, extras: &str) -> Result<String, Stri
     get_sync_ignore_extras(vault)
 }
 
+pub fn apply_git_identity(vault: &Path) {
+    let settings = crate::vault::read_settings(vault).unwrap_or_default();
+    let name = settings
+        .git_user_name
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("Forget me not(e)");
+    let email = settings
+        .git_user_email
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("forget-me-note@local");
+    let _ = run_git(vault, &["config", "user.name", name], None);
+    let _ = run_git(vault, &["config", "user.email", email], None);
+}
+
 pub fn ensure_repo(vault: &Path) -> Result<(), String> {
     ensure_gitignore(vault)?;
     if !is_repo(vault) {
         run_git(vault, &["init", "-b", "main"], None)?;
-        // Identity fallback for commit if user has none (local to this repo)
-        let _ = run_git(
-            vault,
-            &["config", "user.email", "forget-me-note@local"],
-            None,
-        );
-        let _ = run_git(vault, &["config", "user.name", "Forget me not(e)"], None);
     }
+    apply_git_identity(vault);
     Ok(())
 }
 
@@ -261,6 +273,7 @@ where
     progress("Staging…");
     // Respect `.gitignore` (including user extras); do not force-add ignored paths.
     run_git(vault, &["add", "--all", "--", "."], None)?;
+    apply_git_identity(vault);
 
     let mut committed = false;
     if is_dirty(vault) {

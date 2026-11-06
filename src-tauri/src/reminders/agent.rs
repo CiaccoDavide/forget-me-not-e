@@ -168,11 +168,31 @@ pub fn run() {
     let mut dedupe = load_dedupe();
     let mut changed = false;
 
+    let now_ms = chrono::Local::now().timestamp_millis();
+
     for vault_path in vaults {
         let vault = Path::new(&vault_path);
         if !vault.is_dir() {
             continue;
         }
+
+        if let Ok(Some(marker)) = vault::read_focus_end(vault) {
+            if marker.end_at_ms <= now_ms {
+                let key = format!("focus-end|{}|{}", vault_path, marker.end_at_ms);
+                if !dedupe.contains(&key) {
+                    let body = if let Some(path) = marker.note_path.as_deref() {
+                        format!("{} ({path})", marker.label)
+                    } else {
+                        marker.label.clone()
+                    };
+                    send_notification("Focus complete", &body);
+                    dedupe.insert(key);
+                    changed = true;
+                }
+                let _ = vault::clear_focus_end(vault);
+            }
+        }
+
         let notes = match vault::list_notes(vault) {
             Ok(n) => n,
             Err(_) => continue,

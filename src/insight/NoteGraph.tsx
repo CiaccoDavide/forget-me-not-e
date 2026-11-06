@@ -20,23 +20,34 @@ type Props = {
 
 const MAX_NODES = 200;
 
-const PALETTE = [
-  "#8eb4d8",
-  "#7faf96",
-  "#d4b06a",
-  "#c97a7a",
-  "#9a8fd4",
-  "#6eb0c4",
-  "#c4a07e",
-];
+function cssVar(name: string, fallback: string): string {
+  if (typeof document === "undefined") return fallback;
+  const v = getComputedStyle(document.documentElement)
+    .getPropertyValue(name)
+    .trim();
+  return v || fallback;
+}
+
+function graphPalette(): string[] {
+  return [
+    cssVar("--accent", "#2f5f8a"),
+    cssVar("--ok", "#2a6b4e"),
+    cssVar("--warn", "#9a6b20"),
+    cssVar("--danger", "#a63d3d"),
+    cssVar("--text-dim", "#4a453c"),
+    cssVar("--muted", "#6e675c"),
+    cssVar("--accent-border", "#3a6ea5"),
+  ];
+}
 
 function colorForCategory(category: string | null): string {
-  if (!category) return "#6f7a8c";
+  if (!category) return cssVar("--muted", "#6e675c");
   let hash = 0;
   for (let i = 0; i < category.length; i += 1) {
     hash = (hash * 31 + category.charCodeAt(i)) | 0;
   }
-  return PALETTE[Math.abs(hash) % PALETTE.length];
+  const palette = graphPalette();
+  return palette[Math.abs(hash) % palette.length];
 }
 
 export function NoteGraph({ notes, edges, activePath, onOpenNote }: Props) {

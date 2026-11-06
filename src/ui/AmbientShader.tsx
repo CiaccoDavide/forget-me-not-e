@@ -94,17 +94,27 @@ export function AmbientShader() {
     if (reduceMotion || lightTheme) {
       const paintStatic = () => {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(window.innerWidth * dpr);
-        canvas.height = Math.floor(window.innerHeight * dpr);
+        const cssW = window.innerWidth;
+        const cssH = window.innerHeight;
+        canvas.width = Math.floor(cssW * dpr);
+        canvas.height = Math.floor(cssH * dpr);
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const styles = getComputedStyle(document.documentElement);
         const fill =
-          getComputedStyle(document.documentElement)
-            .getPropertyValue("--ambient-fill")
-            .trim() || (lightTheme ? "#e8ecf2" : "#0c0e12");
-        ctx.fillStyle = fill;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+          styles.getPropertyValue("--ambient-fill").trim() ||
+          (lightTheme ? "#ebe4d8" : "#0c0e12");
+        if (lightTheme) {
+          const grad = ctx.createLinearGradient(0, 0, cssW * 0.2, cssH);
+          grad.addColorStop(0, "#f7f2e9");
+          grad.addColorStop(0.45, fill);
+          grad.addColorStop(1, "#e4ddd0");
+          ctx.fillStyle = grad;
+        } else {
+          ctx.fillStyle = fill;
+        }
+        ctx.fillRect(0, 0, cssW, cssH);
       };
       paintStatic();
       window.addEventListener("resize", paintStatic);

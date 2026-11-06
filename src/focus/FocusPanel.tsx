@@ -15,8 +15,11 @@ import {
 } from "../alarms/api";
 import {
   appendFocusSession,
+  clearFocusEnd,
   getAppConfig,
+  setFocusEnd,
   setFocusPrefs,
+  setTrayTooltip,
 } from "../app/config";
 import {
   ensureNotificationPermission,
@@ -144,6 +147,13 @@ export function FocusPanel({
     setStatus(title);
   }, []);
 
+  const formatTrayLeft = (leftMs: number) => {
+    const total = Math.max(0, Math.ceil(leftMs / 1000));
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return `${m}:${String(s).padStart(2, "0")}`;
+  };
+
   const startPhase = useCallback(
     (next: Phase, minutes: number) => {
       clearTick();
@@ -151,8 +161,21 @@ export function FocusPanel({
       phaseRef.current = next;
       const ms = minutes * 60 * 1000;
       setDisplayMs(ms);
-      endAtRef.current = Date.now() + ms;
+      const endAt = Date.now() + ms;
+      endAtRef.current = endAt;
       setRunning(true);
+      const label =
+        next === "break"
+          ? "Focus break"
+          : modeRef.current === "countdown"
+            ? "Countdown"
+            : "Focus";
+      void setFocusEnd({
+        endAtMs: endAt,
+        label,
+        notePath: linkedRef.current,
+      });
+      void setTrayTooltip(`${label} ${formatTrayLeft(ms)}`);
       tickRef.current = window.setInterval(() => {
         const end = endAtRef.current;
         if (end == null) return;
@@ -162,6 +185,8 @@ export function FocusPanel({
           setDisplayMs(0);
           setRunning(false);
           endAtRef.current = null;
+          void clearFocusEnd();
+          void setTrayTooltip("Forget me not(e)");
           const m = modeRef.current;
           const p = phaseRef.current;
           if (m === "pomodoro") {
@@ -184,6 +209,11 @@ export function FocusPanel({
           }
         } else {
           setDisplayMs(left);
+          if (Math.floor(left / 1000) % 5 === 0) {
+            void setTrayTooltip(
+              `${label} ${formatTrayLeft(left)}`,
+            );
+          }
         }
       }, 200);
     },
@@ -210,7 +240,14 @@ export function FocusPanel({
     return () => clearTick();
   }, [mode, running]);
 
-  useEffect(() => () => clearTick(), []);
+  useEffect(
+    () => () => {
+      clearTick();
+      // Keep focus-end marker so the headless agent can notify after Quit.
+      void setTrayTooltip("Forget me not(e)");
+    },
+    [],
+  );
 
   const resetDisplayForMode = (next: Mode) => {
     clearTick();
@@ -219,6 +256,8 @@ export function FocusPanel({
     phaseRef.current = "idle";
     endAtRef.current = null;
     elapsedRef.current = 0;
+    void clearFocusEnd();
+    void setTrayTooltip("Forget me not(e)");
     if (next === "pomodoro") setDisplayMs(workMin * 60 * 1000);
     else if (next === "countdown") setDisplayMs(countdownMin * 60 * 1000);
     else setDisplayMs(0);

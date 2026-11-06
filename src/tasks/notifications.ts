@@ -1,5 +1,6 @@
 import {
   isPermissionGranted,
+  onAction,
   requestPermission,
   sendNotification,
 } from "@tauri-apps/plugin-notification";
@@ -13,6 +14,11 @@ const alarmNotified = new Set<string>();
 
 let quietHoursStart: string | null = null;
 let quietHoursEnd: string | null = null;
+
+export type NotificationOpenTarget = {
+  notePath: string;
+  lineIndex: number | null;
+};
 
 function notifyKey(task: TaskItem): string {
   return `${task.notePath ?? ""}|${task.lineIndex}|${task.dueIso ?? ""}`;
@@ -111,7 +117,16 @@ export async function checkAndNotifyTasks(): Promise<void> {
       task.notePath ? ` (${task.notePath})` : ""
     }`;
 
-    sendNotification({ title, body });
+    sendNotification({
+      title,
+      body,
+      extra: task.notePath
+        ? {
+            notePath: task.notePath,
+            lineIndex: String(task.lineIndex),
+          }
+        : undefined,
+    });
   }
 }
 
@@ -128,6 +143,31 @@ export function startTaskNotificationLoop(
   return () => {
     cancelled = true;
     window.clearInterval(id);
+  };
+}
+
+/** Listen for notification clicks that carry a note target. */
+export async function startNotificationOpenListener(
+  onOpen: (target: NotificationOpenTarget) => void,
+): Promise<() => void> {
+  const listener = await onAction((event) => {
+    const notification = event.notification;
+    if (!notification) return;
+    const extra = notification.extra ?? {};
+    const notePath = extra.notePath;
+    if (typeof notePath !== "string" || !notePath.trim()) return;
+    const rawLine = extra.lineIndex;
+    const lineIndex =
+      typeof rawLine === "string" || typeof rawLine === "number"
+        ? Number(rawLine)
+        : NaN;
+    onOpen({
+      notePath,
+      lineIndex: Number.isFinite(lineIndex) ? lineIndex : null,
+    });
+  });
+  return () => {
+    void listener.unregister();
   };
 }
 

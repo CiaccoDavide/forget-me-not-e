@@ -8,6 +8,7 @@ export const APP_SHORTCUTS: ShortcutEntry[] = [
   { keys: "⌘N", action: "New note" },
   { keys: "⌘⇧N", action: "Quick capture (clipboard → Capture/ note; tray menu too)" },
   { keys: "⌘⇧D", action: "Open today’s daily note (Daily/YYYY-MM-DD.md)" },
+  { keys: "⌘⇧W", action: "Open this week’s note (Weekly/YYYY-Www.md)" },
   {
     keys: "Mic",
     action:
@@ -30,7 +31,7 @@ export const APP_SHORTCUTS: ShortcutEntry[] = [
   { keys: "⌘⇧G", action: "Find previous (in editor)" },
   { keys: "⌘⌥G", action: "Go to line (in editor)" },
   { keys: "⌘P", action: "Quick open note" },
-  { keys: "⌘⇧F", action: "Search notes/tasks (#tag is:task due:…)" },
+  { keys: "⌘⇧F", action: "Search notes/tasks/events (#tag is:task is:event due:…)" },
   { keys: "⌘⇧T", action: "Task inbox (all open tasks)" },
   { keys: "⌘K", action: "Shortcuts help (outside editor)" },
   { keys: "⌘B", action: "Bold (in editor)" },

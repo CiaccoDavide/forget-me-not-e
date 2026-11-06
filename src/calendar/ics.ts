@@ -59,6 +59,28 @@ function uidFor(notePath: string, lineIndex: number, suffix = ""): string {
   return `${base}@forgetmenote.local`;
 }
 
+function rruleFor(recurrence: TaskItem["recurrence"]): string | null {
+  if (recurrence === "day") return "RRULE:FREQ=DAILY";
+  if (recurrence === "week") return "RRULE:FREQ=WEEKLY";
+  if (recurrence === "month") return "RRULE:FREQ=MONTHLY";
+  return null;
+}
+
+function parseSimpleRrule(
+  value: string,
+): "day" | "week" | "month" | null {
+  const upper = value.toUpperCase().replace(/\s+/g, "");
+  if (!upper.startsWith("FREQ=")) return null;
+  // Reject complex rules (BYDAY, INTERVAL≠1, COUNT, UNTIL, etc.)
+  if (/BYDAY|BYMONTH|BYMONTHDAY|INTERVAL=[2-9]|COUNT=|UNTIL=/.test(upper)) {
+    return null;
+  }
+  if (upper.includes("FREQ=DAILY")) return "day";
+  if (upper.includes("FREQ=WEEKLY")) return "week";
+  if (upper.includes("FREQ=MONTHLY")) return "month";
+  return null;
+}
+
 function veventFromTask(task: TaskItem): string[] {
   if (!task.dueIso) return [];
   const stamp = formatStampUtc();
@@ -75,6 +97,8 @@ function veventFromTask(task: TaskItem): string[] {
   } else {
     lines.push(`DTSTART;VALUE=DATE:${formatDateOnly(task.dueIso)}`);
   }
+  const rrule = rruleFor(task.recurrence);
+  if (rrule) lines.push(rrule);
   lines.push("END:VEVENT");
   return lines;
 }
@@ -95,6 +119,8 @@ function vtodoFromTask(task: TaskItem): string[] {
   } else {
     lines.push(`DUE;VALUE=DATE:${formatDateOnly(task.dueIso)}`);
   }
+  const rrule = rruleFor(task.recurrence);
+  if (rrule) lines.push(rrule);
   if (task.checked) lines.push("STATUS:COMPLETED");
   else lines.push("STATUS:NEEDS-ACTION");
   lines.push("END:VTODO");
@@ -116,6 +142,8 @@ function veventFromEvent(event: EventItem): string[] {
   } else {
     lines.push(`DTSTART;VALUE=DATE:${formatDateOnly(event.startIso)}`);
   }
+  const rrule = rruleFor(event.recurrence);
+  if (rrule) lines.push(rrule);
   lines.push("END:VEVENT");
   return lines;
 }
@@ -152,14 +180,19 @@ export async function exportVaultIcs(horizonDays = 365): Promise<string | null> 
   end.setDate(end.getDate() + horizonDays);
   end.setHours(23, 59, 59, 999);
 
-  const expanded: TaskItem[] = [];
+  // Recurring tasks export once with RRULE; non-recurring expand / include as-is.
+  const exported: TaskItem[] = [];
   for (const task of tasks) {
     if (task.checked || !task.dueIso) continue;
-    if (!task.recurrence && task.due && task.due.getTime() < start.getTime()) {
-      expanded.push(task);
+    if (task.recurrence) {
+      exported.push(task);
       continue;
     }
-    expanded.push(...expandInRange(task, start, end));
+    if (task.due && task.due.getTime() < start.getTime()) {
+      exported.push(task);
+      continue;
+    }
+    exported.push(...expandInRange(task, start, end));
   }
 
   const notes = await localVault.listNotes();
@@ -183,7 +216,7 @@ export async function exportVaultIcs(horizonDays = 365): Promise<string | null> 
     filters: [{ name: "iCalendar", extensions: ["ics"] }],
   });
   if (!dest) return null;
-  const ics = buildIcsCalendar(expanded, inRange, { asTodos: true });
+  const ics = buildIcsCalendar(exported, inRange, { asTodos: true });
   await invoke("write_text_file", { path: dest, contents: ics });
   return dest;
 }
@@ -195,7 +228,9 @@ function dayKeyLocal(d: Date): string {
 type ParsedVEvent = {
   summary: string;
   startIso: string;
-  hasRrule: boolean;
+  /** Mapped from simple FREQ=DAILY|WEEKLY|MONTHLY; complex rules stay notes. */
+  every: "day" | "week" | "month" | null;
+  hasComplexRrule: boolean;
 };
 
 function unfoldIcs(raw: string): string[] {
@@ -237,19 +272,22 @@ export function parseIcsEvents(raw: string): ParsedVEvent[] {
   let inEvent = false;
   let summary = "";
   let startIso: string | null = null;
-  let hasRrule = false;
+  let every: "day" | "week" | "month" | null = null;
+  let hasComplexRrule = false;
 
   const flush = () => {
     if (startIso) {
       out.push({
         summary: summary.trim() || "Imported event",
         startIso,
-        hasRrule,
+        every,
+        hasComplexRrule,
       });
     }
     summary = "";
     startIso = null;
-    hasRrule = false;
+    every = null;
+    hasComplexRrule = false;
   };
 
   for (const line of lines) {
@@ -258,7 +296,8 @@ export function parseIcsEvents(raw: string): ParsedVEvent[] {
       inEvent = true;
       summary = "";
       startIso = null;
-      hasRrule = false;
+      every = null;
+      hasComplexRrule = false;
       continue;
     }
     if (upper === "END:VEVENT") {
@@ -280,7 +319,9 @@ export function parseIcsEvents(raw: string): ParsedVEvent[] {
       const parsed = parseIcsDateValue(value, params);
       if (parsed) startIso = parsed;
     } else if (name === "RRULE") {
-      hasRrule = true;
+      const mapped = parseSimpleRrule(value);
+      if (mapped) every = mapped;
+      else hasComplexRrule = true;
     }
   }
   return out;
@@ -290,20 +331,21 @@ export function icsEventsToMarkdown(events: ParsedVEvent[], importedOn: string):
   const lines = [
     `# Imported ${importedOn}`,
     "",
-    "Imported from `.ics`. Recurring `RRULE` values are noted but not expanded.",
+    "Imported from `.ics`. Simple `FREQ=DAILY|WEEKLY|MONTHLY` maps to `every:*`; other RRULEs are noted.",
     "",
   ];
   let skippedRrule = 0;
   for (const event of events) {
     const title = event.summary.replace(/[)\n\r]/g, " ").trim();
-    lines.push(
-      title
-        ? `- @event(${event.startIso} ${title})`
-        : `- @event(${event.startIso})`,
-    );
-    if (event.hasRrule) {
+    const everyPart = event.every ? ` every:${event.every}` : "";
+    if (title) {
+      lines.push(`- @event(${event.startIso}${everyPart} ${title})`);
+    } else {
+      lines.push(`- @event(${event.startIso}${everyPart})`);
+    }
+    if (event.hasComplexRrule) {
       skippedRrule += 1;
-      lines.push(`  - note: RRULE ignored for “${title || "event"}”`);
+      lines.push(`  - note: complex RRULE ignored for “${title || "event"}”`);
     }
   }
   if (skippedRrule === 0) {

@@ -19,6 +19,8 @@ type Props = {
   notes?: NoteRef[];
   onToggleTask?: (taskIndex: number) => void;
   onOpenNote?: (path: string) => void;
+  /** Create & open a missing `[[wiki]]` target (no silent auto-create). */
+  onCreateWiki?: (target: string) => void;
   onStartFocus?: (minutes: number) => void;
 };
 
@@ -217,6 +219,7 @@ export function MarkdownPreview({
   notes = [],
   onToggleTask,
   onOpenNote,
+  onCreateWiki,
   onStartFocus,
 }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -232,9 +235,11 @@ export function MarkdownPreview({
 
   const onToggleTaskRef = useRef(onToggleTask);
   const onOpenNoteRef = useRef(onOpenNote);
+  const onCreateWikiRef = useRef(onCreateWiki);
   const onStartFocusRef = useRef(onStartFocus);
   onToggleTaskRef.current = onToggleTask;
   onOpenNoteRef.current = onOpenNote;
+  onCreateWikiRef.current = onCreateWiki;
   onStartFocusRef.current = onStartFocus;
 
   useEffect(() => {
@@ -253,6 +258,18 @@ export function MarkdownPreview({
           event.preventDefault();
           event.stopPropagation();
           openNote(path);
+          return;
+        }
+      }
+
+      const missing = target.closest(".wiki-missing") as HTMLElement | null;
+      const createWiki = onCreateWikiRef.current;
+      if (missing && root.contains(missing) && createWiki) {
+        const wikiTarget = missing.getAttribute("data-wiki-target");
+        if (wikiTarget) {
+          event.preventDefault();
+          event.stopPropagation();
+          createWiki(wikiTarget);
           return;
         }
       }
@@ -290,12 +307,22 @@ export function MarkdownPreview({
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Enter" && event.key !== " ") return;
       const target = event.target as HTMLElement | null;
+      if (!target || !root.contains(target)) return;
       const openNote = onOpenNoteRef.current;
-      if (!target?.classList.contains("wiki-link") || !openNote) return;
-      const path = target.getAttribute("data-wiki-path");
-      if (!path || !root.contains(target)) return;
-      event.preventDefault();
-      openNote(path);
+      if (target.classList.contains("wiki-link") && openNote) {
+        const path = target.getAttribute("data-wiki-path");
+        if (!path) return;
+        event.preventDefault();
+        openNote(path);
+        return;
+      }
+      const createWiki = onCreateWikiRef.current;
+      if (target.classList.contains("wiki-missing") && createWiki) {
+        const wikiTarget = target.getAttribute("data-wiki-target");
+        if (!wikiTarget) return;
+        event.preventDefault();
+        createWiki(wikiTarget);
+      }
     };
 
     root.addEventListener("click", onClick);

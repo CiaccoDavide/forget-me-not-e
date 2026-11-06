@@ -168,6 +168,10 @@ pub struct VaultSettings {
     pub save_debounce_ms: Option<u32>,
     /// Calendar chrome: "month" | "week" | "day".
     pub calendar_view: Option<String>,
+    /// Local git `user.name` for vault sync commits.
+    pub git_user_name: Option<String>,
+    /// Local git `user.email` for vault sync commits.
+    pub git_user_email: Option<String>,
 }
 
 fn ensure_inside_vault(vault: &Path, relative: &str) -> Result<PathBuf, VaultError> {
@@ -269,6 +273,76 @@ pub fn append_focus_session(
         .open(path)?;
     file.write_all(line.as_bytes())?;
     Ok(())
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FocusSessionEntry {
+    pub ts: String,
+    pub mode: String,
+    pub minutes: u32,
+    pub note_path: Option<String>,
+}
+
+/// Read focus session log (newest last; returns up to `limit` most recent).
+pub fn list_focus_sessions(vault: &Path, limit: usize) -> Result<Vec<FocusSessionEntry>, VaultError> {
+    migrate_vault_meta(vault)?;
+    let path = vault.join(META_DIR).join(SESSIONS_FILE);
+    if !path.exists() {
+        return Ok(Vec::new());
+    }
+    let raw = fs::read_to_string(&path)?;
+    let mut entries: Vec<FocusSessionEntry> = Vec::new();
+    for line in raw.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        if let Ok(entry) = serde_json::from_str::<FocusSessionEntry>(trimmed) {
+            entries.push(entry);
+        }
+    }
+    if entries.len() > limit {
+        let start = entries.len() - limit;
+        entries = entries.split_off(start);
+    }
+    Ok(entries)
+}
+
+const FOCUS_END_FILE: &str = "focus-end.json";
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FocusEndMarker {
+    pub end_at_ms: i64,
+    pub label: String,
+    pub note_path: Option<String>,
+}
+
+pub fn write_focus_end(vault: &Path, marker: &FocusEndMarker) -> Result<(), VaultError> {
+    migrate_vault_meta(vault)?;
+    fs::create_dir_all(vault.join(META_DIR))?;
+    let path = vault.join(META_DIR).join(FOCUS_END_FILE);
+    let raw = serde_json::to_string_pretty(marker)?;
+    fs::write(path, raw)?;
+    Ok(())
+}
+
+pub fn clear_focus_end(vault: &Path) -> Result<(), VaultError> {
+    let path = vault.join(META_DIR).join(FOCUS_END_FILE);
+    if path.exists() {
+        fs::remove_file(path)?;
+    }
+    Ok(())
+}
+
+pub fn read_focus_end(vault: &Path) -> Result<Option<FocusEndMarker>, VaultError> {
+    let path = vault.join(META_DIR).join(FOCUS_END_FILE);
+    if !path.exists() {
+        return Ok(None);
+    }
+    let raw = fs::read_to_string(path)?;
+    Ok(serde_json::from_str(&raw).ok())
 }
 
 pub fn list_notes(vault: &Path) -> Result<Vec<NoteEntry>, VaultError> {

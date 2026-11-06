@@ -12,17 +12,22 @@ import {
 import {
   applyTheme,
   getAppConfig,
+  listFocusSessions,
   setFocusSessionLog,
   setLaunchAgentReminders,
   setNotificationPrefs,
   setRunInBackground,
   setTheme,
+  type FocusSessionEntry,
 } from "./config";
 
 type Props = {
   onClose: () => void;
   noteTemplate: string;
   onNoteTemplateChange: (template: string) => void;
+  gitUserName: string;
+  gitUserEmail: string;
+  onGitIdentityChange: (name: string, email: string) => void | Promise<void>;
   fontSize: number;
   tabWidth: number;
   saveDebounceMs: number;
@@ -31,20 +36,28 @@ type Props = {
     tabWidth: number;
     saveDebounceMs: number;
   }) => void | Promise<void>;
+  onOpenNote?: (path: string) => void;
 };
 
 export function SettingsPanel({
   onClose,
   noteTemplate,
   onNoteTemplateChange,
+  gitUserName,
+  gitUserEmail,
+  onGitIdentityChange,
   fontSize,
   tabWidth,
   saveDebounceMs,
   onEditorPrefsChange,
+  onOpenNote,
 }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [okMsg, setOkMsg] = useState<string | null>(null);
   const [templateDraft, setTemplateDraft] = useState(noteTemplate);
+  const [gitNameDraft, setGitNameDraft] = useState(gitUserName);
+  const [gitEmailDraft, setGitEmailDraft] = useState(gitUserEmail);
+  const [sessions, setSessions] = useState<FocusSessionEntry[]>([]);
   const [runInBackground, setRunInBackgroundState] = useState(true);
   const [launchAgentReminders, setLaunchAgentRemindersState] = useState(false);
   const [pollMinutes, setPollMinutes] = useState(3);
@@ -74,11 +87,19 @@ export function SettingsPanel({
     void isPermissionGranted()
       .then(setNotifGranted)
       .catch(() => setNotifGranted(false));
+    void listFocusSessions(40)
+      .then(setSessions)
+      .catch(() => setSessions([]));
   }, []);
 
   useEffect(() => {
     setTemplateDraft(noteTemplate);
   }, [noteTemplate]);
+
+  useEffect(() => {
+    setGitNameDraft(gitUserName);
+    setGitEmailDraft(gitUserEmail);
+  }, [gitUserName, gitUserEmail]);
 
   useEffect(() => {
     setFontDraft(String(fontSize));
@@ -363,6 +384,40 @@ export function SettingsPanel({
             Log focus sessions to{" "}
             <span className="mono">.forgetmenote/sessions.jsonl</span>
           </label>
+          {sessions.length > 0 && (
+            <div className="session-log-panel">
+              <div className="insight-chart-title" style={{ marginTop: "0.85rem" }}>
+                Recent sessions
+                <span className="muted" style={{ marginLeft: "0.5rem" }}>
+                  {sessions.reduce((n, s) => n + s.minutes, 0)} min total
+                </span>
+              </div>
+              <ul className="session-log-list">
+                {[...sessions].reverse().map((s, i) => (
+                  <li key={`${s.ts}:${i}`} className="session-log-item">
+                    <span className="mono muted">{s.ts.slice(0, 16)}</span>
+                    <span>
+                      {s.mode} · {s.minutes}m
+                    </span>
+                    {s.notePath ? (
+                      onOpenNote ? (
+                        <button
+                          type="button"
+                          className="btn btn-ghost"
+                          style={{ padding: "0.1rem 0.35rem", fontSize: "0.75rem" }}
+                          onClick={() => onOpenNote(s.notePath!)}
+                        >
+                          {s.notePath}
+                        </button>
+                      ) : (
+                        <span className="mono muted">{s.notePath}</span>
+                      )
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
 
         <details className="details-block">
@@ -394,6 +449,46 @@ export function SettingsPanel({
                 }}
               >
                 Save template
+              </button>
+            </section>
+            <section>
+              <div className="insight-chart-title">Git author</div>
+              <p className="sync-help muted">
+                Used for vault sync commits (local repo config). Leave blank for
+                the app default.
+              </p>
+              <label className="field-label" htmlFor="git-user-name">
+                Name
+              </label>
+              <input
+                id="git-user-name"
+                className="field"
+                value={gitNameDraft}
+                onChange={(e) => setGitNameDraft(e.target.value)}
+                placeholder="Forget me not(e)"
+                aria-label="Git user name"
+              />
+              <label className="field-label" htmlFor="git-user-email">
+                Email
+              </label>
+              <input
+                id="git-user-email"
+                className="field"
+                value={gitEmailDraft}
+                onChange={(e) => setGitEmailDraft(e.target.value)}
+                placeholder="forget-me-note@local"
+                aria-label="Git user email"
+              />
+              <button
+                type="button"
+                className="btn"
+                style={{ marginTop: "0.55rem" }}
+                onClick={() => {
+                  void onGitIdentityChange(gitNameDraft, gitEmailDraft);
+                  setOkMsg("Git author saved");
+                }}
+              >
+                Save git author
               </button>
             </section>
             <section>

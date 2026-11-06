@@ -40,6 +40,10 @@ export type VaultSettings = {
   saveDebounceMs?: number | null;
   /** Default "month". */
   calendarView?: CalendarViewMode | null;
+  /** Local git author name for vault sync commits. */
+  gitUserName?: string | null;
+  /** Local git author email for vault sync commits. */
+  gitUserEmail?: string | null;
 };
 
 export type AppTheme = "dark" | "light";

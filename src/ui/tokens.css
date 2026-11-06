@@ -14,6 +14,8 @@ html[data-theme="dark"] {
   --danger: #c97a7a;
   --danger-soft: rgba(201, 122, 122, 0.14);
   --ok: #7faf96;
+  --warn: #d4b06a;
+  --warn-soft: rgba(212, 176, 106, 0.12);
   --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
   --radius: 10px;
   --sidebar-width: 240px;
@@ -23,25 +25,83 @@ html[data-theme="dark"] {
   --font-mono: "Geist Mono", ui-monospace, monospace;
   --editor-font-size: 13.5px;
   --ambient-fill: #0c0e12;
+
+  --surface-sidebar: rgba(10, 12, 16, 0.55);
+  --surface-editor: rgba(8, 10, 14, 0.35);
+  --surface-toolbar: rgba(12, 14, 18, 0.4);
+  --surface-inset: rgba(0, 0, 0, 0.22);
+  --surface-chip: rgba(255, 255, 255, 0.05);
+  --hover-fill: rgba(255, 255, 255, 0.03);
+  --hover-fill-strong: rgba(255, 255, 255, 0.06);
+  --scrim: rgba(6, 8, 12, 0.55);
+  --accent-fill: rgba(142, 180, 216, 0.18);
+  --accent-fill-strong: rgba(142, 180, 216, 0.28);
+  --accent-border: rgba(142, 180, 216, 0.4);
+  --accent-border-soft: rgba(142, 180, 216, 0.22);
+  --code-bg: rgba(0, 0, 0, 0.35);
+  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.28);
+  --hairline: rgba(180, 198, 220, 0.08);
+  --cm-active-line: rgba(142, 180, 216, 0.05);
+  --cm-search-match: rgba(142, 180, 216, 0.28);
+  --cm-search-selected: rgba(142, 180, 216, 0.5);
+  --cm-selection-match: rgba(142, 180, 216, 0.16);
+  --graph-edge: rgba(180, 198, 220, 0.18);
+  --graph-node-stroke: rgba(12, 14, 18, 0.8);
+  --ambient-gradient: radial-gradient(
+    120% 80% at 12% 0%,
+    rgba(142, 180, 216, 0.08),
+    transparent 55%
+  );
 }
 
 html[data-theme="light"] {
-  --bg: #eef1f6;
-  --bg-elevated: #f7f9fc;
-  --panel: rgba(255, 255, 255, 0.82);
-  --panel-solid: #ffffff;
-  --line: rgba(40, 55, 75, 0.12);
-  --line-strong: rgba(40, 55, 75, 0.22);
-  --text: #1a2230;
-  --text-dim: #4a5568;
-  --muted: #7a8699;
-  --accent: #3a6ea5;
-  --accent-soft: rgba(58, 110, 165, 0.12);
-  --danger: #b54a4a;
-  --danger-soft: rgba(181, 74, 74, 0.12);
-  --ok: #2f7a58;
-  --shadow: 0 18px 50px rgba(30, 40, 60, 0.12);
-  --ambient-fill: #e8ecf2;
+  /* Warm paper vault — not flat blue-gray SaaS */
+  --bg: #f3efe6;
+  --bg-elevated: #faf7f1;
+  --panel: rgba(255, 252, 247, 0.92);
+  --panel-solid: #fffcf7;
+  --line: rgba(55, 48, 40, 0.14);
+  --line-strong: rgba(55, 48, 40, 0.26);
+  --text: #1c1915;
+  --text-dim: #4a453c;
+  --muted: #6e675c;
+  --accent: #2f5f8a;
+  --accent-soft: rgba(47, 95, 138, 0.12);
+  --danger: #a63d3d;
+  --danger-soft: rgba(166, 61, 61, 0.12);
+  --ok: #2a6b4e;
+  --warn: #9a6b20;
+  --warn-soft: rgba(154, 107, 32, 0.12);
+  --shadow: 0 16px 40px rgba(40, 32, 20, 0.1);
+  --ambient-fill: #ebe4d8;
+
+  --surface-sidebar: #f7f2e9;
+  --surface-editor: #fffcf7;
+  --surface-toolbar: #f5f0e7;
+  --surface-inset: rgba(40, 32, 20, 0.06);
+  --surface-chip: rgba(40, 32, 20, 0.06);
+  --hover-fill: rgba(47, 95, 138, 0.06);
+  --hover-fill-strong: rgba(47, 95, 138, 0.1);
+  --scrim: rgba(40, 32, 20, 0.35);
+  --accent-fill: rgba(47, 95, 138, 0.14);
+  --accent-fill-strong: rgba(47, 95, 138, 0.24);
+  --accent-border: rgba(47, 95, 138, 0.45);
+  --accent-border-soft: rgba(47, 95, 138, 0.28);
+  --code-bg: rgba(40, 32, 20, 0.06);
+  --shadow-popover: 0 10px 28px rgba(40, 32, 20, 0.12);
+  --hairline: rgba(55, 48, 40, 0.1);
+  --cm-active-line: rgba(47, 95, 138, 0.06);
+  --cm-search-match: rgba(47, 95, 138, 0.22);
+  --cm-search-selected: rgba(47, 95, 138, 0.4);
+  --cm-selection-match: rgba(47, 95, 138, 0.12);
+  --graph-edge: rgba(55, 48, 40, 0.18);
+  --graph-node-stroke: rgba(255, 252, 247, 0.9);
+  --ambient-gradient: linear-gradient(
+    165deg,
+    #f7f2e9 0%,
+    #ebe4d8 42%,
+    #e4ddd0 100%
+  );
 }
 
 html[data-os="macos"] {
@@ -106,7 +166,7 @@ button {
 
 .cm-activeLineGutter,
 .cm-activeLine {
-  background: rgba(142, 180, 216, 0.05) !important;
+  background: var(--cm-active-line) !important;
 }
 
 .cm-content {
@@ -164,13 +224,13 @@ button {
 }
 
 .cm-searchMatch {
-  background: rgba(142, 180, 216, 0.28);
+  background: var(--cm-search-match);
 }
 
 .cm-searchMatch-selected {
-  background: rgba(142, 180, 216, 0.5);
+  background: var(--cm-search-selected);
 }
 
 .cm-selectionMatch {
-  background: rgba(142, 180, 216, 0.16);
+  background: var(--cm-selection-match);
 }

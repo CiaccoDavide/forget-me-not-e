@@ -19,6 +19,15 @@ export function parseWikiLinks(body: string): string[] {
   return targets;
 }
 
+/** Suggested vault-relative path for a missing wiki target. */
+export function wikiTargetToPath(target: string): string {
+  let cleaned = target.trim().replace(/\\/g, "/").replace(/^\/+/, "");
+  cleaned = cleaned.replace(/\.\./g, "").replace(/\/+/g, "/");
+  if (!cleaned) cleaned = "Untitled";
+  if (!cleaned.toLowerCase().endsWith(".md")) cleaned = `${cleaned}.md`;
+  return cleaned;
+}
+
 export function resolveWikiTarget(
   target: string,
   notes: { path: string; name: string }[],
@@ -101,7 +110,10 @@ export function decorateWikiLinks(
         span.title = resolved;
       } else {
         span.className = "wiki-missing";
-        span.title = `Missing note: ${target}`;
+        span.setAttribute("data-wiki-target", target);
+        span.setAttribute("role", "link");
+        span.setAttribute("tabindex", "0");
+        span.title = `Create note: ${target}`;
       }
       span.textContent = label;
       frag.appendChild(span);

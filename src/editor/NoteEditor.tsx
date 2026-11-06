@@ -10,6 +10,7 @@ import { EditorView, keymap } from "@codemirror/view";
 import CodeMirror from "@uiw/react-codemirror";
 import {
   CalendarClock,
+  CalendarDays,
   Columns2,
   Eye,
   FilePen,
@@ -76,6 +77,7 @@ type Props = {
   revealLabel: string;
   onDelete: () => void;
   onOpenNote: (path: string) => void;
+  onCreateWiki?: (target: string) => void;
   onError?: (message: string) => void;
   dirty: boolean;
   saving: boolean;
@@ -106,6 +108,7 @@ export function NoteEditor({
   revealLabel,
   onDelete,
   onOpenNote,
+  onCreateWiki,
   onError,
   dirty,
   saving,
@@ -117,13 +120,15 @@ export function NoteEditor({
   onMediaSaved,
 }: Props) {
   const mode = viewMode;
-  const { prompt, dialog } = useDialog();
+  const { dialog } = useDialog();
   const viewRef = useRef<EditorView | null>(null);
   const [audioCaptureOpen, setAudioCaptureOpen] = useState(false);
   const previewPaneRef = useRef<HTMLDivElement | null>(null);
   const dueInputRef = useRef<HTMLInputElement | null>(null);
   const dueTimeRef = useRef<HTMLInputElement | null>(null);
   const eventInputRef = useRef<HTMLInputElement | null>(null);
+  const eventTimeRef = useRef<HTMLInputElement | null>(null);
+  const eventTitleRef = useRef<HTMLInputElement | null>(null);
   const [editorEpoch, setEditorEpoch] = useState(0);
   const [outlineOpen, setOutlineOpen] = useState(false);
   const [backlinksOpen, setBacklinksOpen] = useState(false);
@@ -305,33 +310,28 @@ export function NoteEditor({
     view.focus();
   }, []);
 
-  const applyEventFromPicker = useCallback(
-    async (datePart: string) => {
-      const view = viewRef.current;
-      if (!view) return;
-      const timePart = await prompt("Event time (HH:MM, optional)", "");
-      if (timePart === null) return;
-      const iso = composeDueIso(datePart, timePart.trim() || null);
-      if (!iso) return;
-      const title = await prompt("Event title (optional)", "");
-      if (title === null) return;
-      const line = view.state.doc.lineAt(view.state.selection.main.head);
-      const lineIndex = line.number - 1;
-      const next = setEventOnLine(
-        view.state.doc.toString(),
-        lineIndex,
-        iso,
-        title.trim() || null,
-      );
-      if (next === view.state.doc.toString()) return;
-      view.dispatch({
-        changes: { from: 0, to: view.state.doc.length, insert: next },
-      });
-      onContentChangeRef.current(next);
-      view.focus();
-    },
-    [prompt],
-  );
+  const applyEventFromPicker = useCallback((datePart: string) => {
+    const view = viewRef.current;
+    if (!view) return;
+    const timePart = eventTimeRef.current?.value?.trim() || null;
+    const iso = composeDueIso(datePart, timePart);
+    if (!iso) return;
+    const title = eventTitleRef.current?.value?.trim() || null;
+    const line = view.state.doc.lineAt(view.state.selection.main.head);
+    const lineIndex = line.number - 1;
+    const next = setEventOnLine(
+      view.state.doc.toString(),
+      lineIndex,
+      iso,
+      title,
+    );
+    if (next === view.state.doc.toString()) return;
+    view.dispatch({
+      changes: { from: 0, to: view.state.doc.length, insert: next },
+    });
+    onContentChangeRef.current(next);
+    view.focus();
+  }, []);
 
   const insertFocusMarker = useCallback(() => {
     const view = viewRef.current;
@@ -652,7 +652,7 @@ export function NoteEditor({
             aria-hidden
             onChange={(e) => {
               const v = e.target.value;
-              if (v) void applyEventFromPicker(v);
+              if (v) applyEventFromPicker(v);
               e.target.value = "";
             }}
           />
@@ -748,6 +748,38 @@ export function NoteEditor({
                     <option value="week">Weekly</option>
                     <option value="month">Monthly</option>
                   </select>
+                </div>
+                <div className="format-menu-row">
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-format"
+                    title="Set @event on current line"
+                    aria-label="Set event"
+                    disabled={formatDisabled}
+                    onClick={() =>
+                      eventInputRef.current?.showPicker?.() ??
+                      eventInputRef.current?.click()
+                    }
+                  >
+                    <CalendarDays size={14} strokeWidth={1.75} aria-hidden />
+                  </button>
+                  <input
+                    ref={eventTimeRef}
+                    type="time"
+                    className="due-time-input"
+                    title="Optional event time"
+                    disabled={formatDisabled}
+                    aria-label="Optional event time"
+                  />
+                  <input
+                    ref={eventTitleRef}
+                    type="text"
+                    className="event-title-input"
+                    placeholder="Title"
+                    title="Optional event title"
+                    disabled={formatDisabled}
+                    aria-label="Optional event title"
+                  />
                 </div>
               </div>
             }
@@ -944,6 +976,7 @@ export function NoteEditor({
                 notes={notes}
                 onToggleTask={onToggleTask}
                 onOpenNote={onOpenNote}
+                onCreateWiki={onCreateWiki}
                 onStartFocus={onStartFocus}
               />
             </div>
