@@ -220,7 +220,7 @@
     "saveEditorPrefs": "Salva preferenze editor",
     "editorPrefsSaved": "Preferenze editor salvate",
     "dictation": "Dettatura on-device",
-    "dictationHelp": "Lingua Whisper per Dettatura e trascrizione audio. L'inglese usa il modello solo inglese più piccolo; Italiano / Auto scaricano il modello base multilingue (~142 MB) al primo uso. La dettatura di sistema segue il SO.",
+    "dictationHelp": "Whisper language and model size for Dictate and audio transcribe. English uses the smaller English-only ggml; other languages and Auto download the multilingual model for the selected size (tiny ~75 MB, base ~142 MB, small ~466 MB). System dictation still follows the OS.",
     "dictationLanguageReady": "Lingua dettatura: {{label}} ({{model}})",
     "dictationLanguageNotReady": "Lingua dettatura: {{label}} — modello non pronto",
     "background": "In background",
@@ -265,7 +265,14 @@
     "exportZip": "Esporta zip vault",
     "exportBusy": "Esportazione…",
     "zipArchive": "Archivio zip",
-    "appVersion": "Forget me not(e) {{version}}"
+    "appVersion": "Forget me not(e) {{version}}",
+    "dictationLanguage": "Speech language",
+    "dictationModelSize": "Whisper model size",
+    "whisperSize": {
+      "tiny": "Tiny",
+      "base": "Base",
+      "small": "Small"
+    }
   },
   "vault": {
     "openFolder": "Apri cartella vault",

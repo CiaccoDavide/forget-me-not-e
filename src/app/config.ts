@@ -24,15 +24,61 @@ export {
   normalizeAccentColor,
 } from "./appearance";
 
-export type SttLanguage = "en" | "it" | "auto";
+export const STT_LANGUAGES = [
+  "en",
+  "it",
+  "es",
+  "fr",
+  "de",
+  "pt",
+  "nl",
+  "pl",
+  "ja",
+  "ko",
+  "zh",
+  "ar",
+  "auto",
+] as const;
+
+export type SttLanguage = (typeof STT_LANGUAGES)[number];
 
 export function normalizeSttLanguage(
   value: string | null | undefined,
 ): SttLanguage {
   const v = value?.trim().toLowerCase();
   if (v === "it" || v === "italian") return "it";
+  if (v === "es" || v === "spanish") return "es";
+  if (v === "fr" || v === "french") return "fr";
+  if (v === "de" || v === "german") return "de";
+  if (v === "pt" || v === "portuguese") return "pt";
+  if (v === "nl" || v === "dutch") return "nl";
+  if (v === "pl" || v === "polish") return "pl";
+  if (v === "ja" || v === "japanese") return "ja";
+  if (v === "ko" || v === "korean") return "ko";
+  if (
+    v === "zh" ||
+    v === "zh-cn" ||
+    v === "zh-hans" ||
+    v === "zh_hans" ||
+    v === "chinese"
+  ) {
+    return "zh";
+  }
+  if (v === "ar" || v === "arabic") return "ar";
   if (v === "auto") return "auto";
   return "en";
+}
+
+export const STT_WHISPER_SIZES = ["tiny", "base", "small"] as const;
+export type SttWhisperSize = (typeof STT_WHISPER_SIZES)[number];
+
+export function normalizeSttWhisperSize(
+  value: string | null | undefined,
+): SttWhisperSize {
+  const v = value?.trim().toLowerCase();
+  if (v === "tiny") return "tiny";
+  if (v === "small") return "small";
+  return "base";
 }
 
 export type AppConfig = {
@@ -52,6 +98,7 @@ export type AppConfig = {
   focusCountdownMinutes: number;
   focusSessionLog: boolean;
   sttLanguage: SttLanguage;
+  sttWhisperSize: SttWhisperSize;
   uiLocale: UiLocale;
   assistBackend: "cactus" | "llama" | string;
   assistModelId: string;
@@ -71,6 +118,7 @@ export async function getAppConfig(): Promise<AppConfig> {
     focusCountdownMinutes?: number;
     focusSessionLog?: boolean;
     sttLanguage?: string;
+    sttWhisperSize?: string;
     uiLocale?: string;
     assistBackend?: string;
     assistModelId?: string;
@@ -96,6 +144,7 @@ export async function getAppConfig(): Promise<AppConfig> {
     focusCountdownMinutes: raw.focusCountdownMinutes ?? 10,
     focusSessionLog: raw.focusSessionLog !== false,
     sttLanguage: normalizeSttLanguage(raw.sttLanguage),
+    sttWhisperSize: normalizeSttWhisperSize(raw.sttWhisperSize),
     uiLocale: normalizeUiLocale(raw.uiLocale),
     assistBackend: raw.assistBackend === "llama" ? "llama" : "cactus",
     assistModelId: raw.assistModelId ?? "LiquidAI/LFM2-VL-450M",
@@ -187,6 +236,10 @@ export async function setAppearance(opts: {
 
 export async function setSttLanguage(language: SttLanguage): Promise<void> {
   await invoke("set_stt_language", { language });
+}
+
+export async function setSttWhisperSize(size: SttWhisperSize): Promise<void> {
+  await invoke("set_stt_whisper_size", { size });
 }
 
 export async function setUiLocale(locale: UiLocale): Promise<void> {

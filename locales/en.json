@@ -250,7 +250,7 @@
     "saveEditorPrefs": "Save editor prefs",
     "editorPrefsSaved": "Editor prefs saved",
     "dictation": "On-device dictation",
-    "dictationHelp": "Whisper language for Dictate and audio transcribe. English uses the smaller English-only model; Italian / Auto download the multilingual base model (~142 MB) on first use. System dictation still follows the OS.",
+    "dictationHelp": "Whisper language and model size for Dictate and audio transcribe. English uses the smaller English-only ggml; other languages and Auto download the multilingual model for the selected size (tiny ~75 MB, base ~142 MB, small ~466 MB). System dictation still follows the OS.",
     "dictationLanguageReady": "Dictation language: {{label}} ({{model}})",
     "dictationLanguageNotReady": "Dictation language: {{label}} — model not ready",
     "background": "Background",
@@ -316,7 +316,14 @@
     "batchPickTag": "Choose a tag…",
     "batchExportRun": "Export HTML zip…",
     "batchExportDone": "Exported {{count}} notes → {{path}}",
-    "batchEmpty": "No notes match that selection."
+    "batchEmpty": "No notes match that selection.",
+    "dictationLanguage": "Speech language",
+    "dictationModelSize": "Whisper model size",
+    "whisperSize": {
+      "tiny": "Tiny",
+      "base": "Base",
+      "small": "Small"
+    }
   },
   "pdf": {
     "toggle": "Toggle PDF pane",

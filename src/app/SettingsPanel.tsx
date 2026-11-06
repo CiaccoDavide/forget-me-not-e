@@ -64,12 +64,22 @@ import {
   setNotificationPrefs,
   setRunInBackground,
   setSttLanguage,
+  setSttWhisperSize,
   setUiLocale,
+  STT_LANGUAGES,
+  STT_WHISPER_SIZES,
   type FocusSessionEntry,
   type SttLanguage,
+  type SttWhisperSize,
 } from "./config";
 
 type SettingsTabId = "general" | "ai" | "system" | "vault";
+
+function sttLanguageLabel(lang: SttLanguage, autoLabel: string): string {
+  if (lang === "auto") return autoLabel;
+  if (lang === "zh") return UI_LOCALE_LABELS["zh-Hans"];
+  return UI_LOCALE_LABELS[lang as UiLocale] ?? lang;
+}
 
 type SettingsSectionId =
   | "appearance"
@@ -163,6 +173,8 @@ export function SettingsPanel({
   const [accentDraft, setAccentDraft] = useState("#8eb4d8");
   const [uiLocale, setUiLocaleState] = useState<UiLocale>("en");
   const [sttLanguage, setSttLanguageState] = useState<SttLanguage>("en");
+  const [sttWhisperSize, setSttWhisperSizeState] =
+    useState<SttWhisperSize>("base");
   const [sttBusy, setSttBusy] = useState(false);
   const [sttProgress, setSttProgress] = useState<string | null>(null);
   const [needle, setNeedle] = useState<NeedleStatus | null>(null);
@@ -205,6 +217,7 @@ export function SettingsPanel({
         setAccentDraft(c.accentColor ?? "#8eb4d8");
         setUiLocaleState(c.uiLocale);
         setSttLanguageState(c.sttLanguage);
+        setSttWhisperSizeState(c.sttWhisperSize);
         setFocusSessionLogState(c.focusSessionLog !== false);
         applyAppearance({
           theme: c.theme,
@@ -330,6 +343,18 @@ export function SettingsPanel({
     }
   };
 
+  const finishSttEnsure = async (label: string) => {
+    const status = await ensureWhisperModel();
+    setOkMsg(
+      status.ready
+        ? t("settings.dictationLanguageReady", {
+            label,
+            model: status.modelName,
+          })
+        : t("settings.dictationLanguageNotReady", { label }),
+    );
+  };
+
   const changeSttLanguage = async (next: SttLanguage) => {
     setError(null);
     setSttBusy(true);
@@ -337,21 +362,23 @@ export function SettingsPanel({
     setSttLanguageState(next);
     try {
       await setSttLanguage(next);
-      const status = await ensureWhisperModel();
-      const label =
-        next === "it"
-          ? t("common.italian")
-          : next === "auto"
-            ? t("common.auto")
-            : t("common.english");
-      setOkMsg(
-        status.ready
-          ? t("settings.dictationLanguageReady", {
-              label,
-              model: status.modelName,
-            })
-          : t("settings.dictationLanguageNotReady", { label }),
-      );
+      await finishSttEnsure(sttLanguageLabel(next, t("common.auto")));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setSttBusy(false);
+      setSttProgress(null);
+    }
+  };
+
+  const changeSttWhisperSize = async (next: SttWhisperSize) => {
+    setError(null);
+    setSttBusy(true);
+    setSttProgress(null);
+    setSttWhisperSizeState(next);
+    try {
+      await setSttWhisperSize(next);
+      await finishSttEnsure(t(`settings.whisperSize.${next}`));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -454,9 +481,14 @@ export function SettingsPanel({
           terms: [
             t("settings.dictation"),
             t("settings.dictationHelp"),
+            t("settings.dictationLanguage"),
+            t("settings.dictationModelSize"),
             "whisper",
             "stt",
             "speech",
+            "tiny",
+            "base",
+            "small",
           ],
         },
         {
@@ -1184,23 +1216,37 @@ export function SettingsPanel({
           )}
           <div className="insight-chart-title">{t("settings.dictation")}</div>
           <p className="sync-help muted">{t("settings.dictationHelp")}</p>
-          <div className="sync-row">
-            {(
-              [
-                ["en", "common.english"],
-                ["it", "common.italian"],
-                ["auto", "common.auto"],
-              ] as const
-            ).map(([value, labelKey]) => (
+          <label className="meta-field" style={{ display: "block", marginTop: "0.55rem" }}>
+            <span className="meta-label">{t("settings.dictationLanguage")}</span>
+            <select
+              className="field"
+              value={sttLanguage}
+              disabled={sttBusy}
+              onChange={(e) =>
+                void changeSttLanguage(e.target.value as SttLanguage)
+              }
+            >
+              {STT_LANGUAGES.map((value) => (
+                <option key={value} value={value}>
+                  {sttLanguageLabel(value, t("common.auto"))}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="meta-label" style={{ marginTop: "0.65rem" }}>
+            {t("settings.dictationModelSize")}
+          </p>
+          <div className="sync-row" style={{ flexWrap: "wrap", gap: "0.4rem" }}>
+            {STT_WHISPER_SIZES.map((value) => (
               <button
                 key={value}
                 type="button"
-                className={`btn ${sttLanguage === value ? "btn-primary" : ""}`}
-                aria-pressed={sttLanguage === value}
+                className={`btn ${sttWhisperSize === value ? "btn-primary" : ""}`}
+                aria-pressed={sttWhisperSize === value}
                 disabled={sttBusy}
-                onClick={() => void changeSttLanguage(value)}
+                onClick={() => void changeSttWhisperSize(value)}
               >
-                {t(labelKey)}
+                {t(`settings.whisperSize.${value}`)}
               </button>
             ))}
           </div>

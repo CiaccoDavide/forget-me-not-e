@@ -55,6 +55,11 @@ pub fn set_stt_language(language: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+pub fn set_stt_whisper_size(size: String) -> Result<(), String> {
+    github::set_stt_whisper_size(size)
+}
+
+#[tauri::command]
 pub fn set_ui_locale(app: AppHandle, locale: String) -> Result<(), String> {
     github::set_ui_locale(locale)?;
     let normalized = github::get_ui_locale();

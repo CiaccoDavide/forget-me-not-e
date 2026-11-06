@@ -220,7 +220,7 @@
     "saveEditorPrefs": "حفظ تفضيلات المحرر",
     "editorPrefsSaved": "تم حفظ تفضيلات المحرر",
     "dictation": "إملاء على الجهاز",
-    "dictationHelp": "لغة Whisper للإملاء ونسخ الصوت. الإنجليزية تستخدم نموذجًا إنجليزيًا أصغر؛ الإيطالية / تلقائي تنزّل النموذج متعدد اللغات (~142 MB) عند أول استخدام. إملاء النظام يتبع OS.",
+    "dictationHelp": "Whisper language and model size for Dictate and audio transcribe. English uses the smaller English-only ggml; other languages and Auto download the multilingual model for the selected size (tiny ~75 MB, base ~142 MB, small ~466 MB). System dictation still follows the OS.",
     "dictationLanguageReady": "لغة الإملاء: {{label}} ({{model}})",
     "dictationLanguageNotReady": "لغة الإملاء: {{label}} — النموذج غير جاهز",
     "background": "الخلفية",
@@ -265,7 +265,14 @@
     "exportZip": "تصدير zip للـ vault",
     "exportBusy": "جارٍ التصدير…",
     "zipArchive": "أرشيف zip",
-    "appVersion": "Forget me not(e) {{version}}"
+    "appVersion": "Forget me not(e) {{version}}",
+    "dictationLanguage": "Speech language",
+    "dictationModelSize": "Whisper model size",
+    "whisperSize": {
+      "tiny": "Tiny",
+      "base": "Base",
+      "small": "Small"
+    }
   },
   "vault": {
     "openFolder": "فتح مجلد vault",

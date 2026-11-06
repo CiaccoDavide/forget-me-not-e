@@ -220,7 +220,7 @@
     "saveEditorPrefs": "편집기 환경설정 저장",
     "editorPrefsSaved": "편집기 환경설정 저장됨",
     "dictation": "기기 내 받아쓰기",
-    "dictationHelp": "받아쓰기 및 오디오 전사용 Whisper 언어. 영어는 더 작은 영어 전용 모델. 이탈리아어 / 자동은 첫 사용 시 다국어 base 모델 (~142 MB) 다운로드. 시스템 받아쓰기는 OS를 따릅니다.",
+    "dictationHelp": "Whisper language and model size for Dictate and audio transcribe. English uses the smaller English-only ggml; other languages and Auto download the multilingual model for the selected size (tiny ~75 MB, base ~142 MB, small ~466 MB). System dictation still follows the OS.",
     "dictationLanguageReady": "받아쓰기 언어: {{label}} ({{model}})",
     "dictationLanguageNotReady": "받아쓰기 언어: {{label}} — 모델 미준비",
     "background": "백그라운드",
@@ -265,7 +265,14 @@
     "exportZip": "vault zip 내보내기",
     "exportBusy": "내보내는 중…",
     "zipArchive": "Zip 아카이브",
-    "appVersion": "Forget me not(e) {{version}}"
+    "appVersion": "Forget me not(e) {{version}}",
+    "dictationLanguage": "Speech language",
+    "dictationModelSize": "Whisper model size",
+    "whisperSize": {
+      "tiny": "Tiny",
+      "base": "Base",
+      "small": "Small"
+    }
   },
   "vault": {
     "openFolder": "vault 폴더 열기",

@@ -7,6 +7,7 @@ export type WhisperStatus = {
   sidecarPresent: boolean;
   modelPresent: boolean;
   language: string;
+  size: string;
   modelName: string;
 };
 

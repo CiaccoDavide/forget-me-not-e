@@ -220,7 +220,7 @@
     "saveEditorPrefs": "保存编辑器偏好",
     "editorPrefsSaved": "编辑器偏好已保存",
     "dictation": "本机听写",
-    "dictationHelp": "听写与音频转写的 Whisper 语言。英语使用较小的仅英语模型；意大利语 / 自动在首次使用时下载多语言 base 模型（约 142 MB）。系统听写仍跟随操作系统。",
+    "dictationHelp": "Whisper language and model size for Dictate and audio transcribe. English uses the smaller English-only ggml; other languages and Auto download the multilingual model for the selected size (tiny ~75 MB, base ~142 MB, small ~466 MB). System dictation still follows the OS.",
     "dictationLanguageReady": "听写语言：{{label}}（{{model}}）",
     "dictationLanguageNotReady": "听写语言：{{label}} — 模型未就绪",
     "background": "后台",
@@ -265,7 +265,14 @@
     "exportZip": "导出 vault zip",
     "exportBusy": "导出中…",
     "zipArchive": "Zip 归档",
-    "appVersion": "Forget me not(e) {{version}}"
+    "appVersion": "Forget me not(e) {{version}}",
+    "dictationLanguage": "Speech language",
+    "dictationModelSize": "Whisper model size",
+    "whisperSize": {
+      "tiny": "Tiny",
+      "base": "Base",
+      "small": "Small"
+    }
   },
   "vault": {
     "openFolder": "打开 vault 文件夹",

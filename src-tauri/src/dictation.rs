@@ -9,16 +9,50 @@ use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{Emitter, Manager};
 
-/// Hugging Face ggml weights (~142–148 MB).
-const MODEL_URL_EN: &str =
-    "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin";
-const MODEL_URL_MULTI: &str =
-    "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin";
-const MODEL_NAME_EN: &str = "ggml-base.en.bin";
-const MODEL_NAME_MULTI: &str = "ggml-base.bin";
-/// Accept downloads in this approximate range (bytes).
-const MODEL_MIN_BYTES: u64 = 100_000_000;
-const MODEL_MAX_BYTES: u64 = 200_000_000;
+const HF_BASE: &str = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/";
+
+#[derive(Debug, Clone, Copy)]
+struct ModelVariant {
+    filename: &'static str,
+    min_bytes: u64,
+    max_bytes: u64,
+}
+
+/// Per-size HF ggml bounds (generous around published sizes).
+fn variant_for(size: &str, english_only: bool) -> ModelVariant {
+    match (size, english_only) {
+        ("tiny", true) => ModelVariant {
+            filename: "ggml-tiny.en.bin",
+            min_bytes: 40_000_000,
+            max_bytes: 120_000_000,
+        },
+        ("tiny", false) => ModelVariant {
+            filename: "ggml-tiny.bin",
+            min_bytes: 40_000_000,
+            max_bytes: 120_000_000,
+        },
+        ("small", true) => ModelVariant {
+            filename: "ggml-small.en.bin",
+            min_bytes: 300_000_000,
+            max_bytes: 600_000_000,
+        },
+        ("small", false) => ModelVariant {
+            filename: "ggml-small.bin",
+            min_bytes: 300_000_000,
+            max_bytes: 600_000_000,
+        },
+        (_, true) => ModelVariant {
+            filename: "ggml-base.en.bin",
+            min_bytes: 100_000_000,
+            max_bytes: 200_000_000,
+        },
+        (_, false) => ModelVariant {
+            filename: "ggml-base.bin",
+            min_bytes: 100_000_000,
+            max_bytes: 200_000_000,
+        },
+    }
+}
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -27,9 +61,11 @@ pub struct WhisperStatus {
     pub model_path: Option<String>,
     pub sidecar_present: bool,
     pub model_present: bool,
-    /// Normalized STT language: en | it | auto.
+    /// Normalized STT language (en, it, es, …, auto).
     pub language: String,
-    /// Filename of the model required for the current language.
+    /// Normalized Whisper size: tiny | base | small.
+    pub size: String,
+    /// Filename of the model required for the current language + size.
     pub model_name: String,
 }
 
@@ -37,13 +73,40 @@ fn stt_language() -> String {
     crate::github::get_stt_language()
 }
 
-fn model_spec(language: &str) -> (&'static str, &'static str, &'static str) {
-    // (filename, download URL, whisper -l flag)
-    match language {
-        "it" => (MODEL_NAME_MULTI, MODEL_URL_MULTI, "it"),
-        "auto" => (MODEL_NAME_MULTI, MODEL_URL_MULTI, "auto"),
-        _ => (MODEL_NAME_EN, MODEL_URL_EN, "en"),
-    }
+fn stt_size() -> String {
+    crate::github::get_stt_whisper_size()
+}
+
+/// (filename, download URL, whisper -l flag, min_bytes, max_bytes)
+fn model_spec(
+    language: &str,
+    size: &str,
+) -> (String, String, &'static str, u64, u64) {
+    let english_only = language == "en";
+    let lang_flag: &'static str = match language {
+        "it" => "it",
+        "es" => "es",
+        "fr" => "fr",
+        "de" => "de",
+        "pt" => "pt",
+        "nl" => "nl",
+        "pl" => "pl",
+        "ja" => "ja",
+        "ko" => "ko",
+        "zh" => "zh",
+        "ar" => "ar",
+        "auto" => "auto",
+        _ => "en",
+    };
+    let v = variant_for(size, english_only);
+    let url = format!("{HF_BASE}{}", v.filename);
+    (
+        v.filename.to_string(),
+        url,
+        lang_flag,
+        v.min_bytes,
+        v.max_bytes,
+    )
 }
 
 fn models_dir() -> Result<PathBuf, String> {
@@ -58,16 +121,16 @@ fn tmp_dir() -> Result<PathBuf, String> {
     Ok(dir)
 }
 
-fn model_path_for(language: &str) -> Result<PathBuf, String> {
-    let (name, _, _) = model_spec(language);
+fn model_path_for(language: &str, size: &str) -> Result<PathBuf, String> {
+    let (name, _, _, _, _) = model_spec(language, size);
     Ok(models_dir()?.join(name))
 }
 
-fn model_ready(path: &Path) -> bool {
+fn model_ready(path: &Path, min_bytes: u64, max_bytes: u64) -> bool {
     match fs::metadata(path) {
         Ok(meta) => {
             let len = meta.len();
-            len >= MODEL_MIN_BYTES && len <= MODEL_MAX_BYTES
+            len >= min_bytes && len <= max_bytes
         }
         Err(_) => false,
     }
@@ -159,9 +222,10 @@ fn resolve_sidecar(app: &tauri::AppHandle) -> Result<PathBuf, String> {
 #[tauri::command]
 pub fn whisper_status(app: tauri::AppHandle) -> Result<WhisperStatus, String> {
     let language = stt_language();
-    let (model_name, _, _) = model_spec(&language);
-    let path = model_path_for(&language)?;
-    let model_present = model_ready(&path);
+    let size = stt_size();
+    let (model_name, _, _, min_bytes, max_bytes) = model_spec(&language, &size);
+    let path = model_path_for(&language, &size)?;
+    let model_present = model_ready(&path, min_bytes, max_bytes);
     let sidecar_present = find_sidecar(&app).is_some();
     Ok(WhisperStatus {
         ready: model_present && sidecar_present,
@@ -169,7 +233,8 @@ pub fn whisper_status(app: tauri::AppHandle) -> Result<WhisperStatus, String> {
         sidecar_present,
         model_present,
         language,
-        model_name: model_name.to_string(),
+        size,
+        model_name,
     })
 }
 
@@ -177,9 +242,10 @@ pub fn whisper_status(app: tauri::AppHandle) -> Result<WhisperStatus, String> {
 pub fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, String> {
     let _ = resolve_sidecar(&app)?;
     let language = stt_language();
-    let (model_name, model_url, _) = model_spec(&language);
-    let path = model_path_for(&language)?;
-    if model_ready(&path) {
+    let size = stt_size();
+    let (model_name, model_url, _, min_bytes, max_bytes) = model_spec(&language, &size);
+    let path = model_path_for(&language, &size)?;
+    if model_ready(&path, min_bytes, max_bytes) {
         return whisper_status(app);
     }
 
@@ -187,7 +253,7 @@ pub fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, Stri
         "whisper-model-progress",
         crate::i18n::t_vars(
             "dictation.downloadingModel",
-            &[("name", model_name)],
+            &[("name", &model_name)],
         ),
     );
 
@@ -197,7 +263,7 @@ pub fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, Stri
         .map_err(|e| format!("HTTP client error: {e}"))?;
 
     let mut response = client
-        .get(model_url)
+        .get(&model_url)
         .header("User-Agent", "forget-me-note/0.1")
         .send()
         .map_err(|e| format!("Model download failed: {e}"))?;
@@ -247,7 +313,7 @@ pub fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, Stri
     let len = fs::metadata(&partial)
         .map_err(|e| format!("Could not stat download: {e}"))?
         .len();
-    if len < MODEL_MIN_BYTES || len > MODEL_MAX_BYTES {
+    if len < min_bytes || len > max_bytes {
         let _ = fs::remove_file(&partial);
         return Err(format!(
             "Downloaded model has unexpected size ({len} bytes)"
@@ -278,7 +344,8 @@ fn run_whisper(
 ) -> Result<String, String> {
     let bin = resolve_sidecar(app)?;
     let language = stt_language();
-    let (_, _, lang_flag) = model_spec(&language);
+    let size = stt_size();
+    let (_, _, lang_flag, _, _) = model_spec(&language, &size);
     let output = Command::new(&bin)
         .args([
             "-m",
@@ -334,8 +401,10 @@ fn clean_transcript(raw: &str) -> String {
 fn prepare_model(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     let _ = resolve_sidecar(app)?;
     let language = stt_language();
-    let model = model_path_for(&language)?;
-    if !model_ready(&model) {
+    let size = stt_size();
+    let (_, _, _, min_bytes, max_bytes) = model_spec(&language, &size);
+    let model = model_path_for(&language, &size)?;
+    if !model_ready(&model, min_bytes, max_bytes) {
         return Err(crate::i18n::t("dictation.modelNotInstalled"));
     }
     Ok(model)

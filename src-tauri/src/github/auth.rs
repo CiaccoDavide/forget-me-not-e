@@ -38,8 +38,10 @@ pub struct AppConfig {
     pub focus_countdown_minutes: Option<u32>,
     /// When true (default), append completed focus blocks to `.forgetmenote/sessions.jsonl`.
     pub focus_session_log: Option<bool>,
-    /// On-device Whisper language: "en" (default), "it", or "auto".
+    /// On-device Whisper language: en (default), it, es, fr, de, pt, nl, pl, ja, ko, zh, ar, or auto.
     pub stt_language: Option<String>,
+    /// Whisper ggml size: "tiny" | "base" (default) | "small".
+    pub stt_whisper_size: Option<String>,
     /// UI locale (BCP-47-ish): en, it, es, fr, de, pt, nl, pl, ja, zh-Hans, ko, ar.
     pub ui_locale: Option<String>,
     /// Assist chat backend: "cactus" (default) or "llama".
@@ -181,6 +183,7 @@ pub struct AppConfigView {
     pub focus_countdown_minutes: u32,
     pub focus_session_log: bool,
     pub stt_language: String,
+    pub stt_whisper_size: String,
     pub ui_locale: String,
     pub assist_backend: String,
     pub assist_model_id: String,
@@ -239,10 +242,29 @@ pub fn normalize_accent_color(value: Option<&str>) -> Option<String> {
 }
 
 pub fn normalize_stt_language(value: Option<&str>) -> String {
-    match value.map(|s| s.trim().to_ascii_lowercase()).as_deref() {
-        Some("it") | Some("italian") => "it".into(),
-        Some("auto") => "auto".into(),
+    let raw = value.map(|s| s.trim().to_ascii_lowercase()).unwrap_or_default();
+    match raw.as_str() {
+        "it" | "italian" => "it".into(),
+        "es" | "spanish" => "es".into(),
+        "fr" | "french" => "fr".into(),
+        "de" | "german" => "de".into(),
+        "pt" | "portuguese" => "pt".into(),
+        "nl" | "dutch" => "nl".into(),
+        "pl" | "polish" => "pl".into(),
+        "ja" | "japanese" => "ja".into(),
+        "ko" | "korean" => "ko".into(),
+        "zh" | "zh-cn" | "zh-hans" | "zh_hans" | "chinese" => "zh".into(),
+        "ar" | "arabic" => "ar".into(),
+        "auto" => "auto".into(),
         _ => "en".into(),
+    }
+}
+
+pub fn normalize_stt_whisper_size(value: Option<&str>) -> String {
+    match value.map(|s| s.trim().to_ascii_lowercase()).as_deref() {
+        Some("tiny") => "tiny".into(),
+        Some("small") => "small".into(),
+        _ => "base".into(),
     }
 }
 
@@ -266,6 +288,13 @@ pub fn get_stt_language() -> String {
         .ok()
         .map(|c| normalize_stt_language(c.stt_language.as_deref()))
         .unwrap_or_else(|| "en".into())
+}
+
+pub fn get_stt_whisper_size() -> String {
+    load_config()
+        .ok()
+        .map(|c| normalize_stt_whisper_size(c.stt_whisper_size.as_deref()))
+        .unwrap_or_else(|| "base".into())
 }
 
 pub fn get_ui_locale() -> String {
@@ -299,6 +328,7 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
             .clamp(1, 180),
         focus_session_log: config.focus_session_log.unwrap_or(true),
         stt_language: normalize_stt_language(config.stt_language.as_deref()),
+        stt_whisper_size: normalize_stt_whisper_size(config.stt_whisper_size.as_deref()),
         ui_locale: normalize_ui_locale(config.ui_locale.as_deref()),
         assist_backend: {
             let llama_on = config.assist_llama_enabled.unwrap_or(false);
@@ -343,6 +373,12 @@ pub fn set_appearance(
 pub fn set_stt_language(language: String) -> Result<(), String> {
     let mut config = load_config()?;
     config.stt_language = Some(normalize_stt_language(Some(&language)));
+    save_config(&config)
+}
+
+pub fn set_stt_whisper_size(size: String) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.stt_whisper_size = Some(normalize_stt_whisper_size(Some(&size)));
     save_config(&config)
 }
 

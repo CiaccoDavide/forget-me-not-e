@@ -220,7 +220,7 @@
     "saveEditorPrefs": "エディター設定を保存",
     "editorPrefsSaved": "エディター設定を保存しました",
     "dictation": "オンデバイス音声入力",
-    "dictationHelp": "音声入力と音声文字起こしの Whisper 言語。英語は小さい英語専用モデル。イタリア語 / 自動は初回に多言語 base モデル (~142 MB) をダウンロード。システム音声入力は OS に従います。",
+    "dictationHelp": "Whisper language and model size for Dictate and audio transcribe. English uses the smaller English-only ggml; other languages and Auto download the multilingual model for the selected size (tiny ~75 MB, base ~142 MB, small ~466 MB). System dictation still follows the OS.",
     "dictationLanguageReady": "音声入力言語: {{label}} ({{model}})",
     "dictationLanguageNotReady": "音声入力言語: {{label}} — モデル未準備",
     "background": "バックグラウンド",
@@ -265,7 +265,14 @@
     "exportZip": "vault zip をエクスポート",
     "exportBusy": "エクスポート中…",
     "zipArchive": "Zip アーカイブ",
-    "appVersion": "Forget me not(e) {{version}}"
+    "appVersion": "Forget me not(e) {{version}}",
+    "dictationLanguage": "Speech language",
+    "dictationModelSize": "Whisper model size",
+    "whisperSize": {
+      "tiny": "Tiny",
+      "base": "Base",
+      "small": "Small"
+    }
   },
   "vault": {
     "openFolder": "vault フォルダを開く",

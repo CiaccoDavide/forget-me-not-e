@@ -128,7 +128,7 @@ OS-first; never require cloud STT.
 - [x] **Assist model catalog** — pick among more cactus / GGUF tiny models in Settings (phone-scale first)
 - [x] **Assist vault RAG (local)** — retrieve relevant note chunks into the prompt (keyword retrieval over vault index; embeddings deferred)
 - [x] **Assist conversation persistence** — optional save threads under `.forgetmenote/assist/`
-- [ ] **More Whisper languages / model sizes** — tiny / small / larger ggml; broader STT locale set
+- [x] **More Whisper languages / model sizes** — tiny / small / larger ggml; broader STT locale set
 - [ ] **Global quick-capture hotkey** — OS-level shortcut that works while the app is hidden to tray
 
 ## Appearance & theming

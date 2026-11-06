@@ -33,6 +33,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Assist model catalog in Settings (LFM2-VL / Qwen3 cactus + SmolLM2 360M/135M GGUF) with download-on-select
 - Assist vault context (keyword RAG over local notes; Use vault toggle; embeddings deferred)
 - Assist conversation persistence (`.forgetmenote/assist/` current + archived threads; New chat / Threads; Settings opt-out)
+- Whisper STT: tiny/base/small ggml sizes + broader speech languages (UI-locale set + Auto) in Settings
 
 ### Changed
 
