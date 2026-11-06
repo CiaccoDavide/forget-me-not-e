@@ -980,5 +980,14 @@
     "settingsHelp": "Lokalne kolumny i karty w .forgetmenote/boards/.",
     "completeToDone": "Przenieś kartę do Done po odhaczeniu powiązanego zadania",
     "completeToDoneHelp": "Wymaga kolumny o nazwie Done. Domyślnie wyłączone."
+  },
+  "query": {
+    "title": "Zapytanie na żywo",
+    "empty": "(puste zapytanie)",
+    "invalid": "Wpisz zapytanie (np. is:task due:overdue).",
+    "noMatches": "Brak wyników.",
+    "loading": "Oczekiwanie na indeks skarbca…",
+    "capped": "Pierwsze {{count}} wyników.",
+    "open": "Otwórz"
   }
 }

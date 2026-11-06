@@ -980,5 +980,14 @@
     "settingsHelp": "Colonne e card locali nel vault sotto .forgetmenote/boards/.",
     "completeToDone": "Sposta la card in Done quando l’attività collegata è spuntata",
     "completeToDoneHelp": "Serve una colonna chiamata Done. Disattivo di default."
+  },
+  "query": {
+    "title": "Query live",
+    "empty": "(query vuota)",
+    "invalid": "Inserisci una query di ricerca (es. is:task due:overdue).",
+    "noMatches": "Nessun risultato.",
+    "loading": "In attesa dell’indice del vault…",
+    "capped": "Mostrati i primi {{count}} risultati.",
+    "open": "Apri"
   }
 }

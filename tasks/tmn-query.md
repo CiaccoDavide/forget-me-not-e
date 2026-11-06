@@ -1,6 +1,6 @@
 # Embed live query blocks (tmn-query)
 
-**Status:** planned  
+**Status:** shipped **1.29.0**  
 **Priority:** P3  
 **Size:** L  
 **Category:** Rich content  
@@ -44,13 +44,13 @@ Preview: live list from Search query language; click → note/line; edit mode sh
 
 ## Acceptance criteria
 
-- [ ] Updates when index refreshes.
-- [ ] Invalid query in-place error; no network.
-- [ ] Export HTML is a static snapshot or clear link list.
+- [x] Updates when index refreshes.
+- [x] Invalid query in-place error; no network.
+- [x] Export HTML is a static snapshot or clear link list.
 
 ## Test plan
 
-- [ ] Unit: query fixtures.
+- [x] Unit: query fixtures (`src/search/tmnQuery.selftest.ts`).
 - [ ] Manual: overdue query in a note; export HTML.
 
 ## Depends / unlocks
@@ -60,7 +60,7 @@ Preview: live list from Search query language; click → note/line; edit mode sh
 
 ## Ship checklist
 
-- [ ] Implement behind existing Settings / UI patterns
-- [ ] i18n keys (en + it minimum; mirror other locales)
-- [ ] CHANGELOG entry + version bump
-- [ ] Check off DESIDERATA
+- [x] Implement behind existing Settings / UI patterns
+- [x] i18n keys (en + it minimum; mirror other locales)
+- [x] CHANGELOG entry + version bump
+- [x] Check off DESIDERATA

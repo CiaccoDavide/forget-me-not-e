@@ -31,8 +31,13 @@ import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { t } from "../i18n";
+import type { EventItem } from "../events/types";
+import type { VaultIndex } from "../meta/types";
 import type { TransclusionBodies } from "../meta/transclusion";
 import { decorateTransclusions } from "../meta/transclusion";
+import type { SearchCorpus } from "../search/types";
+import { expandTmnQueryFences } from "../search/tmnQuery";
+import type { TaskItem } from "../tasks/types";
 import katexCss from "katex/dist/katex.min.css?inline";
 import { decorateCallouts } from "./callouts";
 import { markdownToHtml, rewriteLocalImageSrcs } from "./markdownHtml";
@@ -41,6 +46,10 @@ import { renderMermaidInHtml } from "./mermaidRender";
 export type StandaloneHtmlOpts = {
   notes?: { path: string; name: string }[];
   bodies?: TransclusionBodies;
+  corpus?: SearchCorpus;
+  index?: VaultIndex;
+  tasks?: TaskItem[];
+  events?: EventItem[];
 };
 
 function escapeHtml(text: string): string {
@@ -56,7 +65,16 @@ export async function buildStandaloneNoteHtml(
   markdown: string,
   opts?: StandaloneHtmlOpts,
 ): Promise<string> {
-  const raw = await markdownToHtml(markdown);
+  let source = markdown;
+  if (opts?.corpus && opts.index && opts.tasks) {
+    source = expandTmnQueryFences(source, {
+      corpus: opts.corpus,
+      index: opts.index,
+      tasks: opts.tasks,
+      events: opts.events,
+    });
+  }
+  const raw = await markdownToHtml(source);
   const withMedia = decorateCallouts(await rewriteLocalImageSrcs(raw));
   let withTx = withMedia;
   if (opts?.notes && opts.bodies) {

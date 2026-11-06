@@ -980,5 +980,14 @@
     "settingsHelp": "Lokale kolommen en kaarten onder .forgetmenote/boards/.",
     "completeToDone": "Kaart naar Done verplaatsen als gekoppelde taak is afgevinkt",
     "completeToDoneHelp": "Vereist een kolom genaamd Done. Standaard uit."
+  },
+  "query": {
+    "title": "Live query",
+    "empty": "(lege query)",
+    "invalid": "Voer een zoekquery in (bijv. is:task due:overdue).",
+    "noMatches": "Geen resultaten.",
+    "loading": "Wachten op vault-index…",
+    "capped": "Eerste {{count}} resultaten.",
+    "open": "Openen"
   }
 }

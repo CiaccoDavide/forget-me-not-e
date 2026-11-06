@@ -980,5 +980,14 @@
     "settingsHelp": "Colonnes et cartes locales sous .forgetmenote/boards/.",
     "completeToDone": "Déplacer la carte vers Done quand la tâche liée est cochée",
     "completeToDoneHelp": "Nécessite une colonne nommée Done. Désactivé par défaut."
+  },
+  "query": {
+    "title": "Requête live",
+    "empty": "(requête vide)",
+    "invalid": "Saisissez une requête (ex. is:task due:overdue).",
+    "noMatches": "Aucun résultat.",
+    "loading": "En attente de l’index du coffre…",
+    "capped": "Affichage des {{count}} premiers résultats.",
+    "open": "Ouvrir"
   }
 }

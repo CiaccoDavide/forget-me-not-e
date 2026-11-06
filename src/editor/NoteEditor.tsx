@@ -73,7 +73,8 @@ import {
   markdownForRemoteVideoUrl,
   remoteVideoEmbed,
 } from "../media/videoEmbed";
-import type { IndexedNote } from "../meta/types";
+import type { EventItem } from "../events/types";
+import type { IndexedNote, VaultIndex } from "../meta/types";
 import { canvasFenceStub, hasCanvasFence } from "../canvas";
 import { scriptStub, type ScriptKind } from "../scripts";
 import {
@@ -96,7 +97,7 @@ import {
   toggleTaskAt,
   toggleTaskAtCursorLine,
 } from "../tasks/parse";
-import type { RecurrenceFreq } from "../tasks/types";
+import type { RecurrenceFreq, TaskItem } from "../tasks/types";
 import { IconBtn } from "../ui/IconBtn";
 import { ToolbarMenu } from "../ui/ToolbarMenu";
 import { useDialog } from "../ui/useDialog";
@@ -143,7 +144,10 @@ type Props = {
   onReveal: () => void;
   revealLabel: string;
   onDelete: () => void;
-  onOpenNote: (path: string) => void;
+  onOpenNote: (path: string, opts?: { line?: number }) => void;
+  vaultIndex?: VaultIndex | null;
+  tasks?: TaskItem[];
+  events?: EventItem[];
   onCreateWiki?: (target: string) => void;
   onError?: (message: string) => void;
   dirty: boolean;
@@ -213,6 +217,9 @@ export function NoteEditor({
   revealLabel,
   onDelete,
   onOpenNote,
+  vaultIndex = null,
+  tasks = [],
+  events = [],
   onSelectFolder,
   onCreateWiki,
   onError,
@@ -852,6 +859,10 @@ export function NoteEditor({
   const exportOpts = () => ({
     notes,
     bodies: corpus ? bodiesFromCorpus(corpus) : undefined,
+    corpus: corpus ?? undefined,
+    index: vaultIndex ?? undefined,
+    tasks,
+    events,
   });
 
   const runExportHtml = async () => {
@@ -2127,6 +2138,9 @@ export function NoteEditor({
                 markdown={content}
                 notes={notes}
                 corpus={corpus}
+                vaultIndex={vaultIndex}
+                tasks={tasks}
+                events={events}
                 onToggleTask={onToggleTask}
                 onOpenNote={onOpenNote}
                 onCreateWiki={onCreateWiki}

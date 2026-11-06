@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.29.0] — 2026-11-06
+
+### Added
+
+- **Live query blocks (`tmn-query`)** — Fence a Search query in a note; preview shows a live hit list (cap 80) from the vault index/tasks; click opens note/line; HTML export expands to a static markdown snapshot (read-only, no checkbox persist)
+
+---
+
 ## [1.28.0] — 2026-11-06
 
 ### Added

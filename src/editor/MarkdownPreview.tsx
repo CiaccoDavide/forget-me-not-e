@@ -14,9 +14,14 @@ import {
   decorateTransclusions,
 } from "../meta/transclusion";
 import { decorateWikiLinks } from "../meta/wiki";
+import type { EventItem } from "../events/types";
+import type { VaultIndex } from "../meta/types";
+import { QueryBlock } from "../search/QueryBlock";
+import { splitQueryBlocks } from "../search/tmnQuery";
 import type { SearchCorpus } from "../search/types";
 import { ScriptFrame, splitScriptBlocks } from "../scripts";
 import type { PreviewSegment } from "../scripts";
+import type { TaskItem } from "../tasks/types";
 import "../canvas/canvasBoard.css";
 import {
   DEFER_RE,
@@ -38,8 +43,11 @@ type Props = {
   notes?: NoteRef[];
   /** Search corpus — note bodies for `![[transclusion]]`. */
   corpus?: SearchCorpus | null;
+  vaultIndex?: VaultIndex | null;
+  tasks?: TaskItem[];
+  events?: EventItem[];
   onToggleTask?: (taskIndex: number) => void;
-  onOpenNote?: (path: string) => void;
+  onOpenNote?: (path: string, opts?: { line?: number }) => void;
   /** Create & open a missing `[[wiki]]` target (no silent auto-create). */
   onCreateWiki?: (target: string) => void;
   /** Duration in milliseconds. */
@@ -403,6 +411,9 @@ export function MarkdownPreview({
   markdown,
   notes = [],
   corpus = null,
+  vaultIndex = null,
+  tasks = [],
+  events = [],
   onToggleTask,
   onOpenNote,
   onCreateWiki,
@@ -555,26 +566,42 @@ export function MarkdownPreview({
               />
             );
           }
-          const segments = splitScriptBlocks(lockSeg.text);
-          return segments.map((seg: PreviewSegment, i) => {
-            if (seg.type === "script") {
+          const querySegs = splitQueryBlocks(lockSeg.text);
+          return querySegs.map((qSeg, qi) => {
+            if (qSeg.type === "query") {
               return (
-                <ScriptFrame
-                  key={seg.id}
-                  kind={seg.kind}
-                  code={seg.code}
-                  height={seg.height}
+                <QueryBlock
+                  key={qSeg.id}
+                  query={qSeg.query}
+                  corpus={corpus}
+                  vaultIndex={vaultIndex}
+                  tasks={tasks}
+                  events={events}
+                  onOpenNote={onOpenNote}
                 />
               );
             }
-            return (
-              <MarkdownChunk
-                key={`md-${ti}-${li}-${i}-${seg.text.length}`}
-                text={seg.text}
-                notes={notes}
-                corpus={corpus}
-              />
-            );
+            const segments = splitScriptBlocks(qSeg.text);
+            return segments.map((seg: PreviewSegment, i) => {
+              if (seg.type === "script") {
+                return (
+                  <ScriptFrame
+                    key={seg.id}
+                    kind={seg.kind}
+                    code={seg.code}
+                    height={seg.height}
+                  />
+                );
+              }
+              return (
+                <MarkdownChunk
+                  key={`md-${ti}-${li}-${qi}-${i}-${seg.text.length}`}
+                  text={seg.text}
+                  notes={notes}
+                  corpus={corpus}
+                />
+              );
+            });
           });
         });
       })}

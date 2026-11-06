@@ -980,5 +980,14 @@
     "settingsHelp": "Lokale Spalten und Karten unter .forgetmenote/boards/.",
     "completeToDone": "Karte nach Done verschieben, wenn verknüpfte Aufgabe erledigt ist",
     "completeToDoneHelp": "Benötigt eine Spalte namens Done. Standardmäßig aus."
+  },
+  "query": {
+    "title": "Live-Abfrage",
+    "empty": "(leere Abfrage)",
+    "invalid": "Suchabfrage eingeben (z. B. is:task due:overdue).",
+    "noMatches": "Keine Treffer.",
+    "loading": "Warte auf Vault-Index…",
+    "capped": "Erste {{count}} Ergebnisse.",
+    "open": "Öffnen"
   }
 }

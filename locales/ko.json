@@ -980,5 +980,14 @@
     "settingsHelp": ".forgetmenote/boards/에 저장되는 로컬 열과 카드.",
     "completeToDone": "연결된 작업 완료 시 카드를 Done으로 이동",
     "completeToDoneHelp": "Done이라는 열이 필요합니다. 기본값은 끔."
+  },
+  "query": {
+    "title": "라이브 쿼리",
+    "empty": "(빈 쿼리)",
+    "invalid": "검색 쿼리를 입력하세요 (예: is:task due:overdue).",
+    "noMatches": "결과 없음.",
+    "loading": "볼트 인덱스 대기 중…",
+    "capped": "처음 {{count}}개 결과 표시.",
+    "open": "열기"
   }
 }

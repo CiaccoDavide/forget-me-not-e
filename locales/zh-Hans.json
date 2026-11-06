@@ -980,5 +980,14 @@
     "settingsHelp": "本地列与卡片保存在 .forgetmenote/boards/。",
     "completeToDone": "关联任务勾选后将卡片移到 Done",
     "completeToDoneHelp": "需要名为 Done 的列。默认关闭。"
+  },
+  "query": {
+    "title": "实时查询",
+    "empty": "（空查询）",
+    "invalid": "请输入搜索查询（例如 is:task due:overdue）。",
+    "noMatches": "无匹配。",
+    "loading": "正在等待库索引…",
+    "capped": "显示前 {{count}} 条结果。",
+    "open": "打开"
   }
 }

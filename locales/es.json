@@ -980,5 +980,14 @@
     "settingsHelp": "Columnas y tarjetas locales en .forgetmenote/boards/.",
     "completeToDone": "Mover tarjeta a Done al marcar la tarea vinculada",
     "completeToDoneHelp": "Requiere una columna llamada Done. Desactivado por defecto."
+  },
+  "query": {
+    "title": "Consulta en vivo",
+    "empty": "(consulta vacía)",
+    "invalid": "Introduce una consulta (p. ej. is:task due:overdue).",
+    "noMatches": "Sin coincidencias.",
+    "loading": "Esperando el índice del vault…",
+    "capped": "Mostrando los primeros {{count}} resultados.",
+    "open": "Abrir"
   }
 }

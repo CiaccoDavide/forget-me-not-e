@@ -1092,5 +1092,14 @@
     "settingsHelp": "Local columns and cards stored in the vault under .forgetmenote/boards/.",
     "completeToDone": "Move card to Done when linked task is checked",
     "completeToDoneHelp": "Requires a column titled Done. Off by default."
+  },
+  "query": {
+    "title": "Live query",
+    "empty": "(empty query)",
+    "invalid": "Enter a search query (e.g. is:task due:overdue).",
+    "noMatches": "No matches.",
+    "loading": "Waiting for vault index…",
+    "capped": "Showing first {{count}} results.",
+    "open": "Open"
   }
 }

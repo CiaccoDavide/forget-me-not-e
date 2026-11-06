@@ -194,7 +194,7 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 | --- | --- | --- |
 | Knowledge graph | — | Bidirectional, Unlinked, Map modes, Breadcrumb, Transclusion |
 | Assist recipes | Assist actions with confirm | Recipes 1.12 · Diff-aware 1.22 · Memory 1.23 |
-| Living queries | `tmn-query` | Project rollup 1.16 |
+| Living queries | `tmn-query` **1.29** | Project rollup 1.16 |
 | Calendar depth | — | Waiting/defer, Focus↔task, Time blocking 1.26 |
 | Boards | Task board | — |
 | Desks | — | Perspectives + Space-switcher 1.24 |
@@ -240,7 +240,7 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 **Shipped:** Readable mode (1.11)
 
 - [x] **Transclusion** — see Graph (1.21.0)
-- [ ] **Embed live query blocks (`tmn-query`)** — **L** (P3) — Search query fence → live preview list; export static snapshot ([tasks/tmn-query.md](./tasks/tmn-query.md))
+- [x] **Embed live query blocks (`tmn-query`)** — **L** (P3) — Search query fence → live preview list; export static snapshot ([tasks/tmn-query.md](./tasks/tmn-query.md)) — **1.29.0**
 - [ ] **Flashcards from notes** — **M–L** (P3) — `tmn-card` fence + local SRS; optional loop ([tasks/flashcards-srs.md](./tasks/flashcards-srs.md))
 
 ---
@@ -274,6 +274,6 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 ## Recommended next
 
-**Assist actions shipped (1.28.0).** Next P3: tmn-query / import / flashcards / conflict timeline, ….  
+**tmn-query shipped (1.29.0).** Next P3: import / flashcards / conflict timeline, ….  
 **Platform leftover (parallel track):** signing / notarization → non-git sync / offline queue → clipper if accepted.  
 **Parked:** encryption, hooks, widgets until a deliberate security/distribution pass.

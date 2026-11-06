@@ -980,5 +980,14 @@
     "settingsHelp": "保管庫の .forgetmenote/boards/ に保存されるローカルな列とカード。",
     "completeToDone": "リンクしたタスク完了時にカードを Done へ移動",
     "completeToDoneHelp": "Done という列が必要です。既定はオフ。"
+  },
+  "query": {
+    "title": "ライブクエリ",
+    "empty": "（空のクエリ）",
+    "invalid": "検索クエリを入力（例: is:task due:overdue）。",
+    "noMatches": "一致なし。",
+    "loading": "ボルト索引を待機中…",
+    "capped": "最初の {{count}} 件を表示。",
+    "open": "開く"
   }
 }

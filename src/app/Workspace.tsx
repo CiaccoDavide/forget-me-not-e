@@ -3272,12 +3272,15 @@ export function Workspace({
           onReveal={() => void handleRevealNote()}
           revealLabel={showInFolderLabel}
           onDelete={handleDelete}
-          onOpenNote={(path) => {
+          onOpenNote={(path, opts) => {
             void (async () => {
               await persist();
-              await openNote(path);
+              await openNote(path, { line: opts?.line });
             })();
           }}
+          vaultIndex={index}
+          tasks={allTasks}
+          events={allEvents}
           onCreateWiki={(target) => {
             void createWikiNote(target);
           }}
@@ -3831,6 +3834,10 @@ export function Workspace({
               await printNoteAsPdf(note.name, contentRef.current, {
                 notes: notesRef.current,
                 bodies: bodiesFromCorpus(corpus),
+                corpus,
+                index,
+                tasks: allTasks,
+                events: allEvents,
               });
             },
             exportHtml: async () => {
@@ -3842,6 +3849,10 @@ export function Workspace({
               await exportNoteAsHtml(note.name, contentRef.current, {
                 notes: notesRef.current,
                 bodies: bodiesFromCorpus(corpus),
+                corpus,
+                index,
+                tasks: allTasks,
+                events: allEvents,
               });
             },
             exportDocx: async () => {

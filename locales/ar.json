@@ -980,5 +980,14 @@
     "settingsHelp": "أعمدة وبطاقات محلية في .forgetmenote/boards/.",
     "completeToDone": "نقل البطاقة إلى Done عند تحديد المهمة المرتبطة",
     "completeToDoneHelp": "يتطلب عمودًا باسم Done. معطّل افتراضيًا."
+  },
+  "query": {
+    "title": "استعلام مباشر",
+    "empty": "(استعلام فارغ)",
+    "invalid": "أدخل استعلام بحث (مثل is:task due:overdue).",
+    "noMatches": "لا نتائج.",
+    "loading": "في انتظار فهرس الخزنة…",
+    "capped": "عرض أول {{count}} نتيجة.",
+    "open": "فتح"
   }
 }
