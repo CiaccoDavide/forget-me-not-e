@@ -995,6 +995,8 @@
     "downloadRuntime": "Download Needle runtime",
     "refuse": "Can't do that here.",
     "confirmTitle": "Confirm this action?",
+    "autoAllow": "Auto-allow commands (except deletions)",
+    "autoAllowHelp": "Skip confirmation for mid-confidence Needle actions. Deleting calendar events still asks first.",
     "ran": "Done: {{actions}}",
     "noteNotFound": "No note matching “{{query}}”.",
     "settingsTitle": "Voice commands",

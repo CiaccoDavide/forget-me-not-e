@@ -794,6 +794,8 @@
     "downloadRuntime": "Needle-Runtime laden",
     "refuse": "Das geht hier nicht.",
     "confirmTitle": "Aktion bestätigen?",
+    "autoAllow": "Befehle automatisch erlauben (außer Löschen)",
+    "autoAllowHelp": "Bestätigung für Needle-Aktionen mit mittlerer Sicherheit überspringen. Das Löschen von Kalenderterminen fragt weiterhin nach.",
     "ran": "Erledigt: {{actions}}",
     "noteNotFound": "Keine Notiz für „{{query}}“.",
     "settingsTitle": "Sprachbefehle",

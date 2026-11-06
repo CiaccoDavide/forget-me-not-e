@@ -794,6 +794,8 @@
     "downloadRuntime": "Needle ランタイムをダウンロード",
     "refuse": "ここではできません。",
     "confirmTitle": "この操作を実行しますか？",
+    "autoAllow": "コマンドを自動許可（削除を除く）",
+    "autoAllowHelp": "中程度の確信度の Needle 操作では確認を省略します。カレンダー予定の削除は引き続き確認します。",
     "ran": "完了: {{actions}}",
     "noteNotFound": "「{{query}}」に一致するノートがありません。",
     "settingsTitle": "音声コマンド",

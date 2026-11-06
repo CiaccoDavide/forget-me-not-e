@@ -794,6 +794,8 @@
     "downloadRuntime": "Télécharger le runtime Needle",
     "refuse": "Impossible ici.",
     "confirmTitle": "Confirmer cette action ?",
+    "autoAllow": "Autoriser automatiquement les commandes (sauf suppressions)",
+    "autoAllowHelp": "Passer la confirmation pour les actions Needle à confiance moyenne. La suppression d’événements calendrier demande toujours confirmation.",
     "ran": "Fait : {{actions}}",
     "noteNotFound": "Aucune note pour « {{query}} ».",
     "settingsTitle": "Commandes vocales",

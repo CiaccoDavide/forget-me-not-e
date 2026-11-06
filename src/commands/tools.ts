@@ -700,6 +700,17 @@ export function buildCommandSystemFacts(opts: {
   return parts.join("; ");
 }
 
+/** Destructive Needle tools that always require confirmation. */
+export function isDestructiveCommand(name: string): boolean {
+  return name.startsWith("delete_");
+}
+
+export function callsIncludeDestructive(
+  calls: { name: string }[],
+): boolean {
+  return calls.some((c) => isDestructiveCommand(c.name));
+}
+
 /** Map UI locale to Whistle language codes. */
 export function whistleLanguage(
   uiLocale: string,

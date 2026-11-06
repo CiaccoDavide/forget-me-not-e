@@ -92,6 +92,8 @@ pub struct AppConfig {
     pub brief_show_on_open: Option<bool>,
     /// Local calendar day (`YYYY-MM-DD`) the brief was dismissed for.
     pub brief_dismissed_day: Option<String>,
+    /// Auto-run Needle mid-confidence commands without confirm (never deletions).
+    pub needle_auto_allow: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -247,6 +249,7 @@ pub struct AppConfigView {
     pub github_releases_repo: Option<String>,
     pub brief_show_on_open: bool,
     pub brief_dismissed_day: Option<String>,
+    pub needle_auto_allow: bool,
 }
 
 pub fn normalize_theme(value: Option<&str>) -> String {
@@ -465,6 +468,7 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .map(|s| s.to_string()),
+        needle_auto_allow: config.needle_auto_allow.unwrap_or(false),
     })
 }
 
@@ -626,6 +630,12 @@ pub fn set_github_releases_repo(repo: Option<String>) -> Result<(), String> {
     config.github_releases_repo = repo
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty());
+    save_config(&config)
+}
+
+pub fn set_needle_auto_allow(enabled: bool) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.needle_auto_allow = Some(enabled);
     save_config(&config)
 }
 

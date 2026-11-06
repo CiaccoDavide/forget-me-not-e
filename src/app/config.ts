@@ -146,6 +146,8 @@ export type AppConfig = {
   githubReleasesRepo: string | null;
   briefShowOnOpen: boolean;
   briefDismissedDay: string | null;
+  /** Auto-run Needle mid-confidence commands; deletions still confirm. */
+  needleAutoAllow: boolean;
   insightMapMode: InsightMapMode;
   insightMapTag: string | null;
   insightMapFolder: string | null;
@@ -193,6 +195,7 @@ export async function getAppConfig(): Promise<AppConfig> {
     githubReleasesRepo?: string | null;
     briefShowOnOpen?: boolean;
     briefDismissedDay?: string | null;
+    needleAutoAllow?: boolean;
     insightMapMode?: string;
     insightMapTag?: string | null;
     insightMapFolder?: string | null;
@@ -249,6 +252,7 @@ export async function getAppConfig(): Promise<AppConfig> {
     briefDismissedDay: raw.briefDismissedDay?.trim()
       ? raw.briefDismissedDay.trim()
       : null,
+    needleAutoAllow: raw.needleAutoAllow === true,
     insightMapMode: normalizeInsightMapMode(raw.insightMapMode),
     insightMapTag: raw.insightMapTag?.trim()
       ? raw.insightMapTag.trim()
@@ -283,6 +287,10 @@ export async function setBackupPrefs(opts: {
     intervalHours: opts.intervalHours,
     retain: opts.retain,
   });
+}
+
+export async function setNeedleAutoAllow(enabled: boolean): Promise<void> {
+  await invoke("set_needle_auto_allow", { enabled });
 }
 
 export async function runVaultBackup(opts?: {

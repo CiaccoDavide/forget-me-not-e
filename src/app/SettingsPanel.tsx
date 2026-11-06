@@ -2,7 +2,12 @@ import { getVersion } from "@tauri-apps/api/app";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { isPermissionGranted } from "@tauri-apps/plugin-notification";
 import { ArrowLeft, Search } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type CSSProperties,
+} from "react";
 import { useTranslation } from "react-i18next";
 import {
   ensureWhisperModel,
@@ -89,6 +94,7 @@ import {
   setAppearance,
   setBackupPrefs,
   setCustomCssPath,
+  setNeedleAutoAllow,
   setEditorSpellcheck,
   setFocusMarkTaskDone,
   setFocusSessionLog,
@@ -239,6 +245,7 @@ export function SettingsPanel({
   const [needle, setNeedle] = useState<NeedleStatus | null>(null);
   const [needleBusy, setNeedleBusy] = useState(false);
   const [needleProgress, setNeedleProgress] = useState<string | null>(null);
+  const [needleAutoAllow, setNeedleAutoAllowState] = useState(false);
   const [assist, setAssist] = useState<AssistStatus | null>(null);
   const [assistCatalogEntries, setAssistCatalogEntries] = useState<
     AssistCatalogEntry[]
@@ -340,6 +347,7 @@ export function SettingsPanel({
         void applyCustomCss(c.customCssPath);
         setFocusSoundsEnabled(c.focusSoundsEnabled !== false);
         setFocusAmbientEnabled(c.focusAmbientEnabled === true);
+        setNeedleAutoAllowState(c.needleAutoAllow === true);
       })
       .catch(() => {});
     void isPermissionGranted()
@@ -601,8 +609,11 @@ export function SettingsPanel({
           terms: [
             t("commands.settingsTitle"),
             t("commands.settingsHelp"),
+            t("commands.autoAllow"),
+            t("commands.autoAllowHelp"),
             "needle",
             "voice command",
+            "auto-allow",
           ],
         },
         {
@@ -984,7 +995,7 @@ export function SettingsPanel({
   };
 
   return (
-    <div className="editor-pane sync-pane">
+    <div className="editor-pane sync-pane settings-pane">
       {dialog}
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
@@ -999,49 +1010,49 @@ export function SettingsPanel({
         </div>
       </div>
 
-      <div className="sync-body">
-        <div className="settings-chrome">
-          <label className="settings-search">
-            <Search size={14} strokeWidth={1.75} aria-hidden />
-            <input
-              className="field"
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t("settings.searchPlaceholder")}
-              aria-label={t("settings.searchPlaceholder")}
-            />
-          </label>
-          <div
-            className="settings-tabs"
-            role="tablist"
-            aria-label={t("settings.title")}
-          >
-            {SETTINGS_TABS.map((tab) => {
-              const count = tabMatchCounts[tab.id];
-              const selected = !searching && activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  className={`btn settings-tab${selected ? " btn-primary" : ""}`}
-                  onClick={() => {
-                    setActiveTab(tab.id);
-                    if (searching) setSearchQuery("");
-                  }}
-                >
-                  {t(tab.labelKey)}
-                  {searching && count > 0 ? (
-                    <span className="settings-tab-count">{count}</span>
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
+      <div className="settings-chrome">
+        <label className="settings-search">
+          <Search size={14} strokeWidth={1.75} aria-hidden />
+          <input
+            className="field"
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={t("settings.searchPlaceholder")}
+            aria-label={t("settings.searchPlaceholder")}
+          />
+        </label>
+        <div
+          className="settings-tabs"
+          role="tablist"
+          aria-label={t("settings.title")}
+        >
+          {SETTINGS_TABS.map((tab) => {
+            const count = tabMatchCounts[tab.id];
+            const selected = !searching && activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                className={`btn settings-tab${selected ? " btn-primary" : ""}`}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  if (searching) setSearchQuery("");
+                }}
+              >
+                {t(tab.labelKey)}
+                {searching && count > 0 ? (
+                  <span className="settings-tab-count">{count}</span>
+                ) : null}
+              </button>
+            );
+          })}
         </div>
+      </div>
 
+      <div className="sync-body">
         {searching && visibleSectionIds.size === 0 && (
           <p className="sync-help muted">{t("settings.searchNoResults")}</p>
         )}
@@ -1075,9 +1086,12 @@ export function SettingsPanel({
               >
                 <span
                   className="theme-preset-swatch"
-                  style={{
-                    background: `linear-gradient(135deg, ${preset.swatch[0]} 45%, ${preset.swatch[1]} 45%)`,
-                  }}
+                  style={
+                    {
+                      "--swatch-a": preset.swatch[0],
+                      "--swatch-b": preset.swatch[1],
+                    } as CSSProperties
+                  }
                   aria-hidden
                 />
                 <span>{t(preset.labelKey)}</span>
@@ -1398,6 +1412,25 @@ export function SettingsPanel({
               {needleProgress}
             </p>
           )}
+          <label className="sync-check" style={{ marginTop: "0.75rem" }}>
+            <input
+              type="checkbox"
+              checked={needleAutoAllow}
+              onChange={(e) => {
+                const on = e.target.checked;
+                setNeedleAutoAllowState(on);
+                void setNeedleAutoAllow(on).catch((err) =>
+                  setError(err instanceof Error ? err.message : String(err)),
+                );
+              }}
+            />
+            <span>
+              {t("commands.autoAllow")}
+              <span className="muted" style={{ display: "block", marginTop: "0.2rem" }}>
+                {t("commands.autoAllowHelp")}
+              </span>
+            </span>
+          </label>
         </section>
         )}
 

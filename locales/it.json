@@ -794,6 +794,8 @@
     "downloadRuntime": "Scarica runtime Needle",
     "refuse": "Non posso farlo qui.",
     "confirmTitle": "Confermare questa azione?",
+    "autoAllow": "Consenti automaticamente i comandi (tranne le eliminazioni)",
+    "autoAllowHelp": "Salta la conferma per le azioni Needle a media confidenza. Eliminare eventi del calendario chiede ancora conferma.",
     "ran": "Fatto: {{actions}}",
     "noteNotFound": "Nessuna nota per “{{query}}”.",
     "settingsTitle": "Comandi vocali",

@@ -16,6 +16,7 @@ import {
 } from "../audio/captureGraph";
 import { useLiveStt } from "../audio/useLiveStt";
 import { blobToBase64 } from "../audio/wav";
+import { getAppConfig, setNeedleAutoAllow } from "../app/config";
 import { useFocusTrap } from "../ui/useFocusTrap";
 import {
   ensureNeedleRuntime,
@@ -26,6 +27,7 @@ import {
 } from "./api";
 import {
   buildCommandSystemFacts,
+  callsIncludeDestructive,
   COMMAND_KEYWORDS,
   COMMAND_TOOLS,
   executeCommandCalls,
@@ -101,9 +103,35 @@ export const CommandOverlay = forwardRef<CommandOverlayHandle, Props>(
       reasoning?: string | null;
       confidence?: number | null;
     } | null>(null);
+    const [autoAllow, setAutoAllow] = useState(false);
+    const autoAllowRef = useRef(false);
+    autoAllowRef.current = autoAllow;
     const cancelListenOnEsc = useRef(false);
 
     useFocusTrap(panelRef, true);
+
+    useEffect(() => {
+      let cancelled = false;
+      void getAppConfig()
+        .then((cfg) => {
+          if (!cancelled) setAutoAllow(cfg.needleAutoAllow);
+        })
+        .catch(() => {
+          /* keep default false */
+        });
+      return () => {
+        cancelled = true;
+      };
+    }, []);
+
+    const persistAutoAllow = useCallback(async (enabled: boolean) => {
+      setAutoAllow(enabled);
+      try {
+        await setNeedleAutoAllow(enabled);
+      } catch (e) {
+        onError?.(e instanceof Error ? e.message : String(e));
+      }
+    }, [onError]);
 
     const clearLevelTick = useCallback(() => {
       if (levelTimer.current != null) {
@@ -252,6 +280,13 @@ export const CommandOverlay = forwardRef<CommandOverlayHandle, Props>(
             (calls.length > 0 && confidence != null && confidence >= MID) ||
             suppressed.length > 0
           ) {
+            if (
+              autoAllowRef.current &&
+              !callsIncludeDestructive(effective)
+            ) {
+              await runCalls(effective);
+              return;
+            }
             setPending({
               calls: effective,
               reasoning: result.reasoning,
@@ -465,6 +500,17 @@ export const CommandOverlay = forwardRef<CommandOverlayHandle, Props>(
                   </li>
                 ))}
               </ul>
+              <label className="command-auto-allow">
+                <input
+                  type="checkbox"
+                  checked={autoAllow}
+                  disabled={busy}
+                  onChange={(e) => {
+                    void persistAutoAllow(e.target.checked);
+                  }}
+                />
+                <span>{t("commands.autoAllow")}</span>
+              </label>
               <div className="command-overlay-actions">
                 <button
                   type="button"

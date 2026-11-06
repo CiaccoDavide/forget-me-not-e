@@ -794,6 +794,8 @@
     "downloadRuntime": "Pobierz runtime Needle",
     "refuse": "Nie mogę tego zrobić tutaj.",
     "confirmTitle": "Potwierdzić tę akcję?",
+    "autoAllow": "Automatycznie zezwalaj na polecenia (oprócz usuwania)",
+    "autoAllowHelp": "Pomijaj potwierdzenie dla działań Needle ze średnią pewnością. Usuwanie wydarzeń kalendarza nadal wymaga potwierdzenia.",
     "ran": "Gotowe: {{actions}}",
     "noteNotFound": "Brak notatki dla „{{query}}”.",
     "settingsTitle": "Komendy głosowe",

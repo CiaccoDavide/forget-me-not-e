@@ -794,6 +794,8 @@
     "downloadRuntime": "Needle-runtime downloaden",
     "refuse": "Dat kan hier niet.",
     "confirmTitle": "Deze actie bevestigen?",
+    "autoAllow": "Opdrachten automatisch toestaan (behalve verwijderen)",
+    "autoAllowHelp": "Bevestiging overslaan voor Needle-acties met gemiddeld vertrouwen. Kalendergebeurtenissen verwijderen vraagt nog steeds om bevestiging.",
     "ran": "Klaar: {{actions}}",
     "noteNotFound": "Geen notitie voor “{{query}}”.",
     "settingsTitle": "Spraakopdrachten",

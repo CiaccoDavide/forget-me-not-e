@@ -794,6 +794,8 @@
     "downloadRuntime": "Needle 런타임 다운로드",
     "refuse": "여기에서는 할 수 없습니다.",
     "confirmTitle": "이 작업을 확인할까요?",
+    "autoAllow": "명령 자동 허용(삭제 제외)",
+    "autoAllowHelp": "중간 신뢰도의 Needle 작업은 확인을 건너뜁니다. 캘린더 일정 삭제는 계속 확인합니다.",
     "ran": "완료: {{actions}}",
     "noteNotFound": "“{{query}}”와 일치하는 노트가 없습니다.",
     "settingsTitle": "음성 명령",

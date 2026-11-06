@@ -794,6 +794,8 @@
     "downloadRuntime": "下载 Needle 运行时",
     "refuse": "这里做不到。",
     "confirmTitle": "确认执行此操作？",
+    "autoAllow": "自动允许命令（删除除外）",
+    "autoAllowHelp": "对中等置信度的 Needle 操作跳过确认。删除日历事件仍会先询问。",
     "ran": "完成：{{actions}}",
     "noteNotFound": "没有匹配“{{query}}”的笔记。",
     "settingsTitle": "语音命令",

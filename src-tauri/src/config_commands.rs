@@ -128,6 +128,11 @@ pub fn set_github_releases_repo(repo: Option<String>) -> Result<(), String> {
 }
 
 #[tauri::command]
+pub fn set_needle_auto_allow(enabled: bool) -> Result<(), String> {
+    github::set_needle_auto_allow(enabled)
+}
+
+#[tauri::command]
 pub fn set_brief_prefs(
     show_on_open: bool,
     dismissed_day: Option<String>,
