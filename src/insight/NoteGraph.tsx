@@ -5,7 +5,6 @@ import {
   setInsightMapPrefs,
 } from "../app/config";
 import type { GraphEdge, IndexedNote, TagStat } from "../meta/types";
-// GraphEdge used via Props.edges
 import { openTasks } from "../tasks/filters";
 import type { TaskItem } from "../tasks/types";
 import {
