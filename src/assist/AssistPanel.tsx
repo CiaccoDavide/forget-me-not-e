@@ -1,8 +1,26 @@
-import { BookMarked, Copy, Globe, Send, Sparkles, X } from "lucide-react";
+import {
+  BookMarked,
+  Copy,
+  Globe,
+  History,
+  Plus,
+  Send,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { SearchCorpus } from "../search/types";
 import { IconBtn } from "../ui/IconBtn";
+import {
+  archiveAssistCurrent,
+  listAssistThreads,
+  readAssistCurrent,
+  readAssistThread,
+  readSettings,
+  writeAssistCurrent,
+} from "../vault/api";
+import type { AssistThread, AssistThreadSummary } from "../vault/types";
 import {
   assistComplete,
   assistStatus,
@@ -61,6 +79,45 @@ function nextId() {
   return `m${msgSeq}`;
 }
 
+function toPersistMessages(messages: UiMessage[]) {
+  return messages
+    .filter((m) => !m.error && !m.streaming)
+    .map((m) => ({
+      role: m.role,
+      content: m.content,
+      selectionAction: m.selectionAction ? true : undefined,
+    }));
+}
+
+function fromPersistMessages(
+  messages: AssistThread["messages"],
+): UiMessage[] {
+  return messages
+    .filter((m) => m.role === "user" || m.role === "assistant")
+    .map((m) => ({
+      id: nextId(),
+      role: m.role as "user" | "assistant",
+      content: m.content,
+      selectionAction: m.selectionAction === true,
+    }));
+}
+
+function buildThread(
+  messages: UiMessage[],
+  draft: string,
+  useWeb: boolean,
+  useVault: boolean,
+): AssistThread {
+  return {
+    version: 1,
+    updatedAt: new Date().toISOString(),
+    useWeb,
+    useVault,
+    draft,
+    messages: toPersistMessages(messages),
+  };
+}
+
 export function AssistPanel({
   onClose,
   seed = null,
@@ -80,21 +137,99 @@ export function AssistPanel({
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
   const [installing, setInstalling] = useState(false);
+  const [persistEnabled, setPersistEnabled] = useState(true);
+  const [hydrated, setHydrated] = useState(false);
+  const [threads, setThreads] = useState<AssistThreadSummary[]>([]);
+  const [threadMenuOpen, setThreadMenuOpen] = useState(false);
   const listRef = useRef<HTMLDivElement | null>(null);
   const seedHandled = useRef<string | null>(null);
+  const persistEnabledRef = useRef(true);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const refreshStatus = useCallback(async () => {
     try {
       const s = await assistStatus();
       setStatus(s);
-      setUseWeb(s.webEnabled);
+      return s;
     } catch (e) {
       onError?.(e instanceof Error ? e.message : String(e));
+      return null;
     }
   }, [onError]);
 
+  const refreshThreads = useCallback(async () => {
+    if (!persistEnabledRef.current) {
+      setThreads([]);
+      return;
+    }
+    try {
+      setThreads(await listAssistThreads(30));
+    } catch {
+      setThreads([]);
+    }
+  }, []);
+
+  const flushSave = useCallback(
+    async (
+      nextMessages: UiMessage[],
+      nextDraft: string,
+      nextUseWeb: boolean,
+      nextUseVault: boolean,
+    ) => {
+      if (!persistEnabledRef.current || !hydrated) return;
+      try {
+        await writeAssistCurrent(
+          buildThread(nextMessages, nextDraft, nextUseWeb, nextUseVault),
+        );
+      } catch (e) {
+        onError?.(e instanceof Error ? e.message : String(e));
+      }
+    },
+    [hydrated, onError],
+  );
+
+  const applyThread = useCallback((thread: AssistThread) => {
+    setMessages(fromPersistMessages(thread.messages ?? []));
+    setDraft(thread.draft ?? "");
+    setUseWeb(thread.useWeb === true);
+    setUseVault(thread.useVault !== false);
+    setVaultHint(null);
+  }, []);
+
   useEffect(() => {
-    void refreshStatus();
+    let cancelled = false;
+    void (async () => {
+      const s = await refreshStatus();
+      let persist = true;
+      try {
+        const settings = await readSettings();
+        persist = settings.assistPersistConversations !== false;
+      } catch {
+        persist = true;
+      }
+      if (cancelled) return;
+      persistEnabledRef.current = persist;
+      setPersistEnabled(persist);
+
+      let restored = false;
+      if (persist) {
+        try {
+          const current = await readAssistCurrent();
+          if (cancelled) return;
+          if (current) {
+            applyThread(current);
+            restored = true;
+          }
+          await refreshThreads();
+        } catch (e) {
+          onError?.(e instanceof Error ? e.message : String(e));
+        }
+      }
+      if (!restored && s) {
+        setUseWeb(s.webEnabled);
+      }
+      if (!cancelled) setHydrated(true);
+    })();
     let unsub1: (() => void) | undefined;
     let unsub2: (() => void) | undefined;
     void onAssistRuntimeProgress((m) => setProgress(m)).then((u) => {
@@ -104,10 +239,31 @@ export function AssistPanel({
       unsub2 = u;
     });
     return () => {
+      cancelled = true;
       unsub1?.();
       unsub2?.();
+      if (saveTimer.current) clearTimeout(saveTimer.current);
     };
-  }, [refreshStatus]);
+  }, [applyThread, onError, refreshStatus, refreshThreads]);
+
+  useEffect(() => {
+    if (!persistEnabled || !hydrated) return;
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      void flushSave(messages, draft, useWeb, useVault);
+    }, 400);
+    return () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+    };
+  }, [
+    messages,
+    draft,
+    useWeb,
+    useVault,
+    persistEnabled,
+    hydrated,
+    flushSave,
+  ]);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
@@ -125,16 +281,20 @@ export function AssistPanel({
       const streamId = nextId();
       let gotToken = false;
       let unsubToken: (() => void) | undefined;
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: streamId,
-          role: "assistant",
-          content: "",
-          selectionAction: opts?.selectionAction,
-          streaming: true,
-        },
-      ]);
+      let latestMessages: UiMessage[] = [];
+      setMessages((prev) => {
+        latestMessages = [
+          ...prev,
+          {
+            id: streamId,
+            role: "assistant",
+            content: "",
+            selectionAction: opts?.selectionAction,
+            streaming: true,
+          },
+        ];
+        return latestMessages;
+      });
       try {
         let s = status ?? (await assistStatus());
         if (!s.ready) {
@@ -167,13 +327,14 @@ export function AssistPanel({
         }
         unsubToken = await onAssistToken((token) => {
           gotToken = true;
-          setMessages((prev) =>
-            prev.map((m) =>
+          setMessages((prev) => {
+            latestMessages = prev.map((m) =>
               m.id === streamId
                 ? { ...m, content: m.content + token, streaming: true }
                 : m,
-            ),
-          );
+            );
+            return latestMessages;
+          });
         });
         const result = await assistComplete({
           messages: payload,
@@ -183,21 +344,20 @@ export function AssistPanel({
         });
         const finalText =
           result.text.trim() ||
-          (gotToken
-            ? ""
-            : t("assist.emptyReply"));
-        setMessages((prev) =>
-          prev.map((m) => {
+          (gotToken ? "" : t("assist.emptyReply"));
+        setMessages((prev) => {
+          latestMessages = prev.map((m) => {
             if (m.id !== streamId) return m;
             const content =
               finalText || m.content.trim() || t("assist.emptyReply");
             return { ...m, content, streaming: false };
-          }),
-        );
+          });
+          return latestMessages;
+        });
       } catch (e) {
         const msg = e instanceof Error ? e.message : String(e);
-        setMessages((prev) =>
-          prev.map((m) =>
+        setMessages((prev) => {
+          latestMessages = prev.map((m) =>
             m.id === streamId
               ? {
                   ...m,
@@ -206,8 +366,9 @@ export function AssistPanel({
                   streaming: false,
                 }
               : m,
-          ),
-        );
+          );
+          return latestMessages;
+        });
         onError?.(msg);
       } finally {
         unsubToken?.();
@@ -215,11 +376,14 @@ export function AssistPanel({
         setInstalling(false);
         setProgress(null);
         void refreshStatus();
+        void flushSave(latestMessages, draft, useWeb, useVault);
       }
     },
     [
       activeNotePath,
       corpus,
+      draft,
+      flushSave,
       onError,
       refreshStatus,
       status,
@@ -230,7 +394,7 @@ export function AssistPanel({
   );
 
   useEffect(() => {
-    if (!seed) return;
+    if (!seed || !hydrated) return;
     const key =
       seed.kind === "chat"
         ? `chat:${seed.prompt ?? ""}`
@@ -245,7 +409,12 @@ export function AssistPanel({
           : t("assist.grammarPrompt");
       const userContent = `${label}\n\n---\n${seed.selection}\n---`;
       setMessages([
-        { id: nextId(), role: "user", content: userContent, selectionAction: true },
+        {
+          id: nextId(),
+          role: "user",
+          content: userContent,
+          selectionAction: true,
+        },
       ]);
       void runCompletion(
         [{ role: "user", content: userContent }],
@@ -258,7 +427,7 @@ export function AssistPanel({
       void runCompletion([{ role: "user", content: prompt }], SYSTEM_CHAT);
     }
     onSeedConsumed?.();
-  }, [seed, onSeedConsumed, runCompletion, t]);
+  }, [seed, onSeedConsumed, runCompletion, t, hydrated]);
 
   const send = () => {
     const text = draft.trim();
@@ -285,13 +454,103 @@ export function AssistPanel({
     }
   };
 
+  const newChat = async () => {
+    if (busy) return;
+    try {
+      if (persistEnabled) {
+        await flushSave(messages, draft, useWeb, useVault);
+        await archiveAssistCurrent();
+        await refreshThreads();
+      }
+      setMessages([]);
+      setDraft("");
+      setVaultHint(null);
+      setThreadMenuOpen(false);
+    } catch (e) {
+      onError?.(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const resumeThread = async (id: string) => {
+    if (busy || !persistEnabled) return;
+    try {
+      await flushSave(messages, draft, useWeb, useVault);
+      await archiveAssistCurrent();
+      const thread = await readAssistThread(id);
+      applyThread(thread);
+      await writeAssistCurrent({
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        title: thread.title ?? undefined,
+        useWeb: thread.useWeb === true,
+        useVault: thread.useVault !== false,
+        draft: thread.draft ?? "",
+        messages: (thread.messages ?? []).map((m) => ({
+          role: m.role,
+          content: m.content,
+          selectionAction: m.selectionAction ? true : undefined,
+        })),
+      });
+      await refreshThreads();
+      setThreadMenuOpen(false);
+    } catch (e) {
+      onError?.(e instanceof Error ? e.message : String(e));
+    }
+  };
+
   return (
     <div className="assist-panel heading-outline">
       <div className="assist-panel-header">
         <div className="heading-outline-title">
           <Sparkles size={12} aria-hidden /> {t("assist.title")}
         </div>
-        <IconBtn icon={X} title={t("common.close")} onClick={onClose} />
+        <div className="assist-panel-actions">
+          {persistEnabled && (
+            <>
+              <IconBtn
+                icon={Plus}
+                title={t("assist.newChat")}
+                onClick={() => void newChat()}
+                disabled={busy}
+              />
+              <div className="assist-threads-wrap">
+                <IconBtn
+                  icon={History}
+                  title={t("assist.threads")}
+                  onClick={() => {
+                    setThreadMenuOpen((o) => !o);
+                    void refreshThreads();
+                  }}
+                  disabled={busy}
+                />
+                {threadMenuOpen && (
+                  <div className="assist-threads-menu">
+                    {threads.length === 0 ? (
+                      <p className="muted">{t("assist.noThreads")}</p>
+                    ) : (
+                      threads.map((th) => (
+                        <button
+                          key={th.id}
+                          type="button"
+                          className="assist-threads-item"
+                          onClick={() => void resumeThread(th.id)}
+                        >
+                          <span className="assist-threads-title">
+                            {th.title || t("assist.threads")}
+                          </span>
+                          <span className="muted assist-threads-meta">
+                            {th.messageCount}
+                          </span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+          <IconBtn icon={X} title={t("common.close")} onClick={onClose} />
+        </div>
       </div>
       <p className="assist-meta muted">
         {status

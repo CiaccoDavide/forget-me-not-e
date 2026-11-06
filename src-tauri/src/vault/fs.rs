@@ -11,6 +11,9 @@ pub const LEGACY_META_DIR: &str = ".takemenote";
 pub const TRASH_DIR: &str = "trash";
 pub const SETTINGS_FILE: &str = "settings.json";
 pub const SESSIONS_FILE: &str = "sessions.jsonl";
+pub const ASSIST_DIR: &str = "assist";
+pub const ASSIST_CURRENT_FILE: &str = "current.json";
+pub const ASSIST_THREADS_DIR: &str = "threads";
 pub const WELCOME_NOTE: &str = "Welcome.md";
 
 /// One-time rename `.takemenote` → `.forgetmenote` when opening an older vault.
@@ -213,6 +216,8 @@ pub struct VaultSettings {
     pub perspectives: Option<Vec<Perspective>>,
     /// Last applied perspective id.
     pub active_perspective_id: Option<String>,
+    /// When true (default), Assist chat auto-saves under `.forgetmenote/assist/`.
+    pub assist_persist_conversations: Option<bool>,
 }
 
 pub fn resolve_template_body(settings: &VaultSettings, template_key: Option<&str>) -> String {
@@ -1117,4 +1122,280 @@ pub fn export_notes_html_zip(dest: &Path, entries: &[HtmlZipEntry]) -> Result<St
     zip.finish()
         .map_err(|e| VaultError::Message(format!("Zip finish failed: {e}")))?;
     Ok(dest.display().to_string())
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AssistThreadMessage {
+    pub role: String,
+    pub content: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub selection_action: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AssistThread {
+    pub version: u32,
+    pub updated_at: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub use_web: bool,
+    #[serde(default = "default_true")]
+    pub use_vault: bool,
+    #[serde(default)]
+    pub draft: String,
+    #[serde(default)]
+    pub messages: Vec<AssistThreadMessage>,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AssistThreadSummary {
+    pub id: String,
+    pub title: String,
+    pub updated_at: String,
+    pub message_count: usize,
+}
+
+fn assist_root(vault: &Path) -> PathBuf {
+    vault.join(META_DIR).join(ASSIST_DIR)
+}
+
+fn assist_current_path(vault: &Path) -> PathBuf {
+    assist_root(vault).join(ASSIST_CURRENT_FILE)
+}
+
+fn assist_threads_dir(vault: &Path) -> PathBuf {
+    assist_root(vault).join(ASSIST_THREADS_DIR)
+}
+
+fn ensure_assist_dirs(vault: &Path) -> Result<(), VaultError> {
+    migrate_vault_meta(vault)?;
+    fs::create_dir_all(assist_threads_dir(vault))?;
+    Ok(())
+}
+
+fn sanitize_thread_slug(title: &str) -> String {
+    let mut out = String::new();
+    for ch in title.chars().take(40) {
+        if ch.is_ascii_alphanumeric() {
+            out.push(ch.to_ascii_lowercase());
+        } else if ch == ' ' || ch == '-' || ch == '_' {
+            if !out.ends_with('-') {
+                out.push('-');
+            }
+        }
+    }
+    let trimmed = out.trim_matches('-').to_string();
+    if trimmed.is_empty() {
+        "chat".into()
+    } else {
+        trimmed
+    }
+}
+
+fn thread_title_from(thread: &AssistThread) -> String {
+    if let Some(t) = thread
+        .title
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        return t.chars().take(80).collect();
+    }
+    thread
+        .messages
+        .iter()
+        .find(|m| m.role == "user")
+        .map(|m| {
+            m.content
+                .lines()
+                .next()
+                .unwrap_or("")
+                .trim()
+                .chars()
+                .take(80)
+                .collect::<String>()
+        })
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "Chat".into())
+}
+
+fn is_safe_thread_id(id: &str) -> bool {
+    !id.is_empty()
+        && !id.contains("..")
+        && !id.contains('/')
+        && !id.contains('\\')
+        && id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.')
+}
+
+pub fn assist_persist_enabled(vault: &Path) -> bool {
+    read_settings(vault)
+        .ok()
+        .and_then(|s| s.assist_persist_conversations)
+        .unwrap_or(true)
+}
+
+pub fn read_assist_current(vault: &Path) -> Result<Option<AssistThread>, VaultError> {
+    ensure_assist_dirs(vault)?;
+    let path = assist_current_path(vault);
+    if !path.exists() {
+        return Ok(None);
+    }
+    let raw = fs::read_to_string(&path)?;
+    if raw.trim().is_empty() {
+        return Ok(None);
+    }
+    let thread: AssistThread = serde_json::from_str(&raw)?;
+    Ok(Some(thread))
+}
+
+pub fn write_assist_current(vault: &Path, thread: &AssistThread) -> Result<(), VaultError> {
+    ensure_assist_dirs(vault)?;
+    let mut saved = thread.clone();
+    saved.version = 1;
+    if saved.updated_at.trim().is_empty() {
+        saved.updated_at = Local::now().to_rfc3339();
+    }
+    if saved
+        .title
+        .as_deref()
+        .map(str::trim)
+        .unwrap_or("")
+        .is_empty()
+    {
+        saved.title = Some(thread_title_from(&saved));
+    }
+    // Empty transcript → remove current so reopen stays empty.
+    if saved.messages.is_empty() && saved.draft.trim().is_empty() {
+        let path = assist_current_path(vault);
+        if path.exists() {
+            fs::remove_file(path)?;
+        }
+        return Ok(());
+    }
+    let path = assist_current_path(vault);
+    let raw = serde_json::to_string_pretty(&saved)?;
+    fs::write(path, raw)?;
+    Ok(())
+}
+
+pub fn list_assist_threads(
+    vault: &Path,
+    limit: usize,
+) -> Result<Vec<AssistThreadSummary>, VaultError> {
+    ensure_assist_dirs(vault)?;
+    let dir = assist_threads_dir(vault);
+    let mut out: Vec<(u64, AssistThreadSummary)> = Vec::new();
+    if dir.is_dir() {
+        for entry in fs::read_dir(&dir)? {
+            let entry = entry?;
+            let path = entry.path();
+            if path.extension().and_then(|e| e.to_str()) != Some("json") {
+                continue;
+            }
+            let id = path
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or("")
+                .to_string();
+            if !is_safe_thread_id(&id) {
+                continue;
+            }
+            let raw = match fs::read_to_string(&path) {
+                Ok(r) => r,
+                Err(_) => continue,
+            };
+            let thread: AssistThread = match serde_json::from_str(&raw) {
+                Ok(t) => t,
+                Err(_) => continue,
+            };
+            let mtime = entry
+                .metadata()
+                .ok()
+                .and_then(|m| m.modified().ok())
+                .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                .map(|d| d.as_millis() as u64)
+                .unwrap_or(0);
+            out.push((
+                mtime,
+                AssistThreadSummary {
+                    id,
+                    title: thread_title_from(&thread),
+                    updated_at: thread.updated_at,
+                    message_count: thread.messages.len(),
+                },
+            ));
+        }
+    }
+    out.sort_by(|a, b| b.0.cmp(&a.0));
+    let cap = if limit == 0 { 30 } else { limit.min(50) };
+    Ok(out.into_iter().take(cap).map(|(_, s)| s).collect())
+}
+
+pub fn read_assist_thread(vault: &Path, id: &str) -> Result<AssistThread, VaultError> {
+    ensure_assist_dirs(vault)?;
+    if !is_safe_thread_id(id) {
+        return Err(VaultError::Message("Invalid assist thread id".into()));
+    }
+    let path = assist_threads_dir(vault).join(format!("{id}.json"));
+    if !path.exists() {
+        return Err(VaultError::Message("Assist thread not found".into()));
+    }
+    let raw = fs::read_to_string(path)?;
+    Ok(serde_json::from_str(&raw)?)
+}
+
+/// Archive non-empty current thread into `threads/`, then clear current.
+pub fn archive_assist_current(vault: &Path) -> Result<Option<String>, VaultError> {
+    ensure_assist_dirs(vault)?;
+    let Some(mut thread) = read_assist_current(vault)? else {
+        return Ok(None);
+    };
+    if thread.messages.is_empty() && thread.draft.trim().is_empty() {
+        let path = assist_current_path(vault);
+        if path.exists() {
+            fs::remove_file(path)?;
+        }
+        return Ok(None);
+    }
+    thread.updated_at = Local::now().to_rfc3339();
+    let title = thread_title_from(&thread);
+    thread.title = Some(title.clone());
+    let stamp = Local::now().format("%Y%m%dT%H%M%S").to_string();
+    let slug = sanitize_thread_slug(&title);
+    let mut id = format!("{stamp}-{slug}");
+    let threads = assist_threads_dir(vault);
+    let mut n = 0u32;
+    while threads.join(format!("{id}.json")).exists() {
+        n += 1;
+        id = format!("{stamp}-{slug}-{n}");
+    }
+    let dest = threads.join(format!("{id}.json"));
+    fs::write(&dest, serde_json::to_string_pretty(&thread)?)?;
+    let current = assist_current_path(vault);
+    if current.exists() {
+        fs::remove_file(current)?;
+    }
+    Ok(Some(id))
+}
+
+pub fn delete_assist_thread(vault: &Path, id: &str) -> Result<(), VaultError> {
+    ensure_assist_dirs(vault)?;
+    if !is_safe_thread_id(id) {
+        return Err(VaultError::Message("Invalid assist thread id".into()));
+    }
+    let path = assist_threads_dir(vault).join(format!("{id}.json"));
+    if path.exists() {
+        fs::remove_file(path)?;
+    }
+    Ok(())
 }

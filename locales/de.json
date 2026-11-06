@@ -637,6 +637,11 @@
     "advancedHelp": "Optional llama.cpp / GGUF path for a broader tiny-model zoo. Heavier download; enable only if you want it.",
     "enableLlama": "Enable llama.cpp backend",
     "backendCactus": "Cactus",
-    "backendLlama": "llama.cpp"
+    "backendLlama": "llama.cpp",
+    "newChat": "Neuer Chat",
+    "threads": "Unterhaltungen",
+    "noThreads": "Keine archivierten Chats",
+    "persistConversations": "Unterhaltungen merken",
+    "persistConversationsHelp": "Assist-Chats unter .forgetmenote/assist/ dieses Vaults speichern"
   }
 }

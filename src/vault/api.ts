@@ -1,5 +1,7 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import type {
+  AssistThread,
+  AssistThreadSummary,
   MediaEntry,
   NoteEntry,
   NoteHistoryEntry,
@@ -144,4 +146,32 @@ export function quickCapture(
   return invoke<QuickCaptureResult>("quick_capture", {
     snippet: snippet ?? null,
   });
+}
+
+export function readAssistCurrent(): Promise<AssistThread | null> {
+  return invoke<AssistThread | null>("read_assist_current");
+}
+
+export function writeAssistCurrent(thread: AssistThread): Promise<void> {
+  return invoke("write_assist_current", { thread });
+}
+
+export function listAssistThreads(
+  limit?: number,
+): Promise<AssistThreadSummary[]> {
+  return invoke<AssistThreadSummary[]>("list_assist_threads", {
+    limit: limit ?? null,
+  });
+}
+
+export function readAssistThread(id: string): Promise<AssistThread> {
+  return invoke<AssistThread>("read_assist_thread", { id });
+}
+
+export function archiveAssistCurrent(): Promise<string | null> {
+  return invoke<string | null>("archive_assist_current");
+}
+
+export function deleteAssistThread(id: string): Promise<void> {
+  return invoke("delete_assist_thread", { id });
 }

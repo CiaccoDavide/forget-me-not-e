@@ -40,6 +40,7 @@ import type { VaultIndex } from "../meta/types";
 import { exportVaultZip } from "../sync/api";
 import { ensureNotificationPermission } from "../tasks/notifications";
 import { IconBtn } from "../ui/IconBtn";
+import { readSettings, writeSettings } from "../vault/api";
 import {
   DEFAULT_NOTE_TEMPLATE,
   type NoteEntry,
@@ -174,6 +175,8 @@ export function SettingsPanel({
   const [assistBusy, setAssistBusy] = useState(false);
   const [assistProgress, setAssistProgress] = useState<string | null>(null);
   const [assistAdvancedOpen, setAssistAdvancedOpen] = useState(false);
+  const [assistPersistConversations, setAssistPersistConversations] =
+    useState(true);
   const [appVersion, setAppVersion] = useState<string | null>(null);
   const [focusSessionLog, setFocusSessionLogState] = useState(true);
   const [exportBusy, setExportBusy] = useState(false);
@@ -253,6 +256,11 @@ export function SettingsPanel({
     void assistCatalog()
       .then(setAssistCatalogEntries)
       .catch(() => setAssistCatalogEntries([]));
+    void readSettings()
+      .then((s) =>
+        setAssistPersistConversations(s.assistPersistConversations !== false),
+      )
+      .catch(() => setAssistPersistConversations(true));
     let stop1: (() => void) | undefined;
     let stop2: (() => void) | undefined;
     void onAssistRuntimeProgress((msg) => setAssistProgress(msg)).then(
@@ -968,6 +976,30 @@ export function SettingsPanel({
               {t("assist.useWebDefault")}
             </label>
           </div>
+          <label
+            className="assist-web-toggle"
+            style={{ display: "inline-flex", marginTop: "0.55rem" }}
+          >
+            <input
+              type="checkbox"
+              checked={assistPersistConversations}
+              onChange={(e) => {
+                const next = e.target.checked;
+                setAssistPersistConversations(next);
+                void readSettings()
+                  .then((s) =>
+                    writeSettings({ ...s, assistPersistConversations: next }),
+                  )
+                  .catch((err) =>
+                    setError(err instanceof Error ? err.message : String(err)),
+                  );
+              }}
+            />
+            {t("assist.persistConversations")}
+          </label>
+          <p className="sync-help muted" style={{ marginTop: "0.25rem" }}>
+            {t("assist.persistConversationsHelp")}
+          </p>
           {assistProgress && (
             <p className="sync-help muted" style={{ marginTop: "0.5rem" }}>
               {assistProgress}

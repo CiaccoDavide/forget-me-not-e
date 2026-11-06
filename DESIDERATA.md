@@ -127,7 +127,7 @@ OS-first; never require cloud STT.
 - [x] **Assist streaming tokens** — live token UI instead of wait-for-complete
 - [x] **Assist model catalog** — pick among more cactus / GGUF tiny models in Settings (phone-scale first)
 - [x] **Assist vault RAG (local)** — retrieve relevant note chunks into the prompt (keyword retrieval over vault index; embeddings deferred)
-- [ ] **Assist conversation persistence** — optional save threads under `.forgetmenote/assist/`
+- [x] **Assist conversation persistence** — optional save threads under `.forgetmenote/assist/`
 - [ ] **More Whisper languages / model sizes** — tiny / small / larger ggml; broader STT locale set
 - [ ] **Global quick-capture hotkey** — OS-level shortcut that works while the app is hidden to tray
 

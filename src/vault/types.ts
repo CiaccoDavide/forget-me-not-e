@@ -78,6 +78,31 @@ export type VaultSettings = {
   perspectives?: Perspective[] | null;
   /** Last applied perspective id. */
   activePerspectiveId?: string | null;
+  /** Default true — auto-save Assist chats under `.forgetmenote/assist/`. */
+  assistPersistConversations?: boolean | null;
+};
+
+export type AssistThreadMessage = {
+  role: string;
+  content: string;
+  selectionAction?: boolean | null;
+};
+
+export type AssistThread = {
+  version: number;
+  updatedAt: string;
+  title?: string | null;
+  useWeb: boolean;
+  useVault: boolean;
+  draft: string;
+  messages: AssistThreadMessage[];
+};
+
+export type AssistThreadSummary = {
+  id: string;
+  title: string;
+  updatedAt: string;
+  messageCount: number;
 };
 
 export type NoteHistoryEntry = {

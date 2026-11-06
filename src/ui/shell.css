@@ -933,6 +933,68 @@ html[data-os="macos"] .titlebar-drag {
   gap: 0.35rem;
 }
 
+.assist-panel-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  position: relative;
+}
+
+.assist-threads-wrap {
+  position: relative;
+}
+
+.assist-threads-menu {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  z-index: 5;
+  min-width: 11rem;
+  max-width: 16rem;
+  max-height: 14rem;
+  overflow: auto;
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 18%, transparent);
+}
+
+.assist-threads-menu > .muted {
+  margin: 0.25rem 0.35rem;
+  font-size: 0.72rem;
+}
+
+.assist-threads-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  padding: 0.35rem 0.4rem;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+.assist-threads-item:hover {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.assist-threads-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.assist-threads-meta {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+}
+
 .assist-meta,
 .assist-progress,
 .assist-empty,

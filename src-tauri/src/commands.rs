@@ -554,3 +554,75 @@ pub fn mark_alarm_fired(id: String) -> Result<(), String> {
 pub fn due_alarms() -> Result<Vec<crate::alarms::Alarm>, String> {
     crate::alarms::due_alarms_now()
 }
+
+#[tauri::command]
+pub fn read_assist_current(
+    state: State<'_, AppState>,
+) -> Result<Option<vault::AssistThread>, VaultError> {
+    let vault = require_vault(&state)?;
+    if !vault::assist_persist_enabled(&vault) {
+        return Ok(None);
+    }
+    vault::read_assist_current(&vault)
+}
+
+#[tauri::command]
+pub fn write_assist_current(
+    thread: vault::AssistThread,
+    state: State<'_, AppState>,
+) -> Result<(), VaultError> {
+    let vault = require_vault(&state)?;
+    if !vault::assist_persist_enabled(&vault) {
+        return Ok(());
+    }
+    vault::write_assist_current(&vault, &thread)
+}
+
+#[tauri::command]
+pub fn list_assist_threads(
+    limit: Option<usize>,
+    state: State<'_, AppState>,
+) -> Result<Vec<vault::AssistThreadSummary>, VaultError> {
+    let vault = require_vault(&state)?;
+    if !vault::assist_persist_enabled(&vault) {
+        return Ok(Vec::new());
+    }
+    vault::list_assist_threads(&vault, limit.unwrap_or(30))
+}
+
+#[tauri::command]
+pub fn read_assist_thread(
+    id: String,
+    state: State<'_, AppState>,
+) -> Result<vault::AssistThread, VaultError> {
+    let vault = require_vault(&state)?;
+    if !vault::assist_persist_enabled(&vault) {
+        return Err(VaultError::Message(
+            "Assist conversation persistence is disabled".into(),
+        ));
+    }
+    vault::read_assist_thread(&vault, &id)
+}
+
+#[tauri::command]
+pub fn archive_assist_current(
+    state: State<'_, AppState>,
+) -> Result<Option<String>, VaultError> {
+    let vault = require_vault(&state)?;
+    if !vault::assist_persist_enabled(&vault) {
+        return Ok(None);
+    }
+    vault::archive_assist_current(&vault)
+}
+
+#[tauri::command]
+pub fn delete_assist_thread(
+    id: String,
+    state: State<'_, AppState>,
+) -> Result<(), VaultError> {
+    let vault = require_vault(&state)?;
+    if !vault::assist_persist_enabled(&vault) {
+        return Ok(());
+    }
+    vault::delete_assist_thread(&vault, &id)
+}
