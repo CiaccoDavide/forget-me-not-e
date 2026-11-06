@@ -23,6 +23,9 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Saved searches and named perspectives (sidebar layouts) in vault settings
 - Insight activity heatmap + streak from Daily notes and focus sessions
 - Related notes (wiki / backlink / shared-tag proximity) beside Backlinks
+- KaTeX math and Mermaid diagrams in preview + HTML export
+- PDF annotation pane (`pdf:` frontmatter / first `.pdf` link)
+- Batch HTML zip export by folder, tag, or all notes (Settings → Vault)
 
 ### Changed
 

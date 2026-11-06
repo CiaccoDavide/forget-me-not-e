@@ -15,6 +15,7 @@ import {
   Columns2,
   Eye,
   FilePen,
+  FileType2,
   Link2,
   List,
   ListTree,
@@ -44,6 +45,8 @@ import { modKey } from "../app/shortcuts";
 import { autocompletion, completionKeymap } from "@codemirror/autocomplete";
 import { backlinksFor } from "../meta/backlinks";
 import { relatedNotesFor } from "../meta/relatedNotes";
+import { parsePdfLink } from "../pdf/parsePdfLink";
+import { PdfPane } from "../pdf/PdfPane";
 import {
   importMediaFile,
   isEditorDropFile,
@@ -181,6 +184,11 @@ export function NoteEditor({
   const [editorEpoch, setEditorEpoch] = useState(0);
   const [outlineOpen, setOutlineOpen] = useState(false);
   const [backlinksOpen, setBacklinksOpen] = useState(false);
+  const [pdfOpen, setPdfOpen] = useState(false);
+  const pdfPath = useMemo(() => parsePdfLink(content), [content]);
+  useEffect(() => {
+    if (!pdfPath) setPdfOpen(false);
+  }, [pdfPath]);
   const [dictateHint, setDictateHint] = useState<string | null>(null);
   const [exportBusy, setExportBusy] = useState(false);
   const dictateHintTimer = useRef<number | null>(null);
@@ -1159,6 +1167,15 @@ export function NoteEditor({
             aria-pressed={backlinksOpen}
             onClick={() => setBacklinksOpen((open) => !open)}
           />
+          {pdfPath && (
+            <IconBtn
+              icon={FileType2}
+              title={t("pdf.toggle")}
+              active={pdfOpen}
+              aria-pressed={pdfOpen}
+              onClick={() => setPdfOpen((open) => !open)}
+            />
+          )}
           <IconBtn
             icon={Sparkles}
             title={t("assist.open")}
@@ -1357,7 +1374,7 @@ export function NoteEditor({
 
       <MetaBar content={content} onContentChange={onContentChange} />
 
-      <div className="editor-main">
+      <div className={`editor-main${pdfOpen && pdfPath ? " with-pdf" : ""}`}>
         <div className={`editor-body ${mode === "split" ? "split" : ""}`}>
           {mode !== "preview" && (
             <div className="editor-source">
@@ -1393,6 +1410,9 @@ export function NoteEditor({
             </div>
           )}
         </div>
+        {pdfOpen && pdfPath && (
+          <PdfPane pdfPath={pdfPath} onClose={() => setPdfOpen(false)} />
+        )}
         {(outlineOpen || backlinksOpen || assistOpen) && (
           <div
             className={`editor-side-rail${assistOpen ? " editor-side-rail-assist" : ""}`}

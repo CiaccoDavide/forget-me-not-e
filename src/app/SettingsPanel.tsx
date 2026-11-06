@@ -29,11 +29,18 @@ import {
   UI_LOCALES,
   type UiLocale,
 } from "../i18n";
+import {
+  batchExportHtmlZip,
+  resolveBatchNotes,
+  type BatchExportScope,
+} from "../editor/batchExport";
+import type { VaultIndex } from "../meta/types";
 import { exportVaultZip } from "../sync/api";
 import { ensureNotificationPermission } from "../tasks/notifications";
 import { IconBtn } from "../ui/IconBtn";
 import {
   DEFAULT_NOTE_TEMPLATE,
+  type NoteEntry,
   type NoteTemplateEntry,
 } from "../vault/types";
 import {
@@ -95,6 +102,9 @@ type Props = {
     saveDebounceMs: number;
   }) => void | Promise<void>;
   onOpenNote?: (path: string) => void;
+  notes?: NoteEntry[];
+  folders?: string[];
+  vaultIndex?: VaultIndex;
 };
 
 const SETTINGS_TABS: { id: SettingsTabId; labelKey: string }[] = [
@@ -119,6 +129,9 @@ export function SettingsPanel({
   saveDebounceMs,
   onEditorPrefsChange,
   onOpenNote,
+  notes = [],
+  folders = [],
+  vaultIndex,
 }: Props) {
   const { t, i18n } = useTranslation();
   const [error, setError] = useState<string | null>(null);
@@ -159,6 +172,10 @@ export function SettingsPanel({
   const [appVersion, setAppVersion] = useState<string | null>(null);
   const [focusSessionLog, setFocusSessionLogState] = useState(true);
   const [exportBusy, setExportBusy] = useState(false);
+  const [batchBusy, setBatchBusy] = useState(false);
+  const [batchMode, setBatchMode] = useState<"folder" | "tag" | "all">("folder");
+  const [batchFolder, setBatchFolder] = useState("");
+  const [batchTag, setBatchTag] = useState("");
   const [fontDraft, setFontDraft] = useState(String(fontSize));
   const [tabDraft, setTabDraft] = useState(String(tabWidth));
   const [debounceDraft, setDebounceDraft] = useState(String(saveDebounceMs));
@@ -476,8 +493,13 @@ export function SettingsPanel({
             t("settings.export"),
             t("settings.exportHelp"),
             t("settings.exportZip"),
+            t("settings.batchExport"),
+            t("settings.batchExportHelp"),
             "zip",
             "backup",
+            "html",
+            "folder",
+            "tag",
           ],
         },
       ] satisfies {
@@ -1533,6 +1555,121 @@ export function SettingsPanel({
                 }}
               >
                 {exportBusy ? t("settings.exportBusy") : t("settings.exportZip")}
+              </button>
+
+              <div className="insight-chart-title" style={{ marginTop: "1rem" }}>
+                {t("settings.batchExport")}
+              </div>
+              <p className="sync-help muted">{t("settings.batchExportHelp")}</p>
+              <div className="sync-row" style={{ flexWrap: "wrap", gap: "0.4rem" }}>
+                {(
+                  [
+                    ["folder", "settings.batchByFolder"],
+                    ["tag", "settings.batchByTag"],
+                    ["all", "settings.batchAllNotes"],
+                  ] as const
+                ).map(([value, labelKey]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={`btn ${batchMode === value ? "btn-primary" : ""}`}
+                    aria-pressed={batchMode === value}
+                    onClick={() => setBatchMode(value)}
+                  >
+                    {t(labelKey)}
+                  </button>
+                ))}
+              </div>
+              {batchMode === "folder" && (
+                <label className="meta-field" style={{ display: "block", marginTop: "0.55rem" }}>
+                  <span className="meta-label">{t("settings.batchFolder")}</span>
+                  <select
+                    className="field"
+                    value={batchFolder}
+                    onChange={(e) => setBatchFolder(e.target.value)}
+                  >
+                    <option value="">{t("settings.batchRootFolder")}</option>
+                    {folders.map((f) => (
+                      <option key={f} value={f}>
+                        {f}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {batchMode === "tag" && (
+                <label className="meta-field" style={{ display: "block", marginTop: "0.55rem" }}>
+                  <span className="meta-label">{t("settings.batchTag")}</span>
+                  <select
+                    className="field"
+                    value={batchTag}
+                    onChange={(e) => setBatchTag(e.target.value)}
+                  >
+                    <option value="">{t("settings.batchPickTag")}</option>
+                    {(vaultIndex?.tags ?? []).map((tag) => (
+                      <option key={tag.key} value={tag.label}>
+                        #{tag.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <button
+                type="button"
+                className="btn"
+                style={{ marginTop: "0.55rem" }}
+                disabled={
+                  batchBusy ||
+                  notes.length === 0 ||
+                  (batchMode === "tag" && !batchTag) ||
+                  !vaultIndex
+                }
+                onClick={() => {
+                  void (async () => {
+                    if (!vaultIndex) return;
+                    setError(null);
+                    setOkMsg(null);
+                    const scope: BatchExportScope =
+                      batchMode === "all"
+                        ? { kind: "all" }
+                        : batchMode === "tag"
+                          ? { kind: "tag", tag: batchTag }
+                          : { kind: "folder", folder: batchFolder };
+                    const selected = resolveBatchNotes(notes, vaultIndex, scope);
+                    if (selected.length === 0) {
+                      setError(t("settings.batchEmpty"));
+                      return;
+                    }
+                    const dest = await save({
+                      title: t("settings.batchExport"),
+                      defaultPath: "notes-html.zip",
+                      filters: [
+                        { name: t("settings.zipArchive"), extensions: ["zip"] },
+                      ],
+                    });
+                    if (!dest) return;
+                    setBatchBusy(true);
+                    try {
+                      const { path, count } = await batchExportHtmlZip(
+                        selected,
+                        dest,
+                      );
+                      setOkMsg(
+                        t("settings.batchExportDone", { count, path }),
+                      );
+                    } catch (err) {
+                      setError(
+                        err instanceof Error ? err.message : String(err),
+                      );
+                    } finally {
+                      setBatchBusy(false);
+                    }
+                  })();
+                }}
+              >
+                {batchBusy
+                  ? t("settings.exportBusy")
+                  : t("settings.batchExportRun")}
               </button>
         </section>
         )}

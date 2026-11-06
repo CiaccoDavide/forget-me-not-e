@@ -76,9 +76,9 @@ Suggested tackle order going forward: **Assist polish / more tiny models** → r
 - [x] **Media library performance** — lazy thumbnails / pagination for large vaults
 - [x] **Export note (HTML / PDF / DOCX)** — HTML file, print-to-PDF, and DOCX Save from Note menu
 - [x] **Portable vault zip** — export vault minus `.git` / meta for backup or handoff
-- [ ] **Math / diagrams in preview** — KaTeX / Mermaid fences rendered locally
-- [ ] **PDF annotation notes** — open PDF beside a linked markdown annotation note
-- [ ] **Batch export** — folder or tag → zip of HTML/PDF
+- [x] **Math / diagrams in preview** — KaTeX + Mermaid fences in preview and HTML export
+- [x] **PDF annotation notes** — PDF pane beside note via frontmatter `pdf:` (annotations stay markdown)
+- [x] **Batch export** — folder / tag / all → zip of standalone HTML
 
 ## Time & calendar
 

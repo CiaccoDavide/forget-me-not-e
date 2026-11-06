@@ -31,8 +31,10 @@ import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { t } from "../i18n";
+import katexCss from "katex/dist/katex.min.css?inline";
 import { decorateCallouts } from "./callouts";
 import { markdownToHtml, rewriteLocalImageSrcs } from "./markdownHtml";
+import { renderMermaidInHtml } from "./mermaidRender";
 
 function escapeHtml(text: string): string {
   return text
@@ -47,7 +49,8 @@ export async function buildStandaloneNoteHtml(
   markdown: string,
 ): Promise<string> {
   const raw = await markdownToHtml(markdown);
-  const body = decorateCallouts(await rewriteLocalImageSrcs(raw));
+  const withMedia = decorateCallouts(await rewriteLocalImageSrcs(raw));
+  const body = await renderMermaidInHtml(withMedia);
   const safeTitle = escapeHtml(title || "Note");
   return `<!DOCTYPE html>
 <html lang="en">
@@ -56,6 +59,7 @@ export async function buildStandaloneNoteHtml(
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${safeTitle}</title>
 <style>
+${katexCss}
   :root { color-scheme: light dark; }
   body {
     margin: 0 auto;
@@ -99,6 +103,8 @@ export async function buildStandaloneNoteHtml(
     margin-bottom: 0.35rem;
     opacity: 0.75;
   }
+  .md-mermaid { margin: 1rem 0; overflow: auto; }
+  .md-mermaid svg { max-width: 100%; height: auto; }
   @media print {
     body { max-width: none; padding: 0; background: #fff; color: #000; }
     a { color: inherit; text-decoration: none; }

@@ -1,11 +1,14 @@
 import { defaultSchema, type Schema } from "hast-util-sanitize";
+import rehypeKatex from "rehype-katex";
 import rehypeSanitize from "rehype-sanitize";
 import rehypeStringify from "rehype-stringify";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 import { mediaSrc } from "../vault/api";
+import { promoteMermaidBlocks } from "./mermaidRender";
 
 export const sanitizeSchema: Schema = {
   ...defaultSchema,
@@ -15,22 +18,59 @@ export const sanitizeSchema: Schema = {
     "span",
     "audio",
     "source",
+    "math",
+    "semantics",
+    "mrow",
+    "mi",
+    "mo",
+    "mn",
+    "msup",
+    "msub",
+    "msubsup",
+    "mfrac",
+    "msqrt",
+    "mroot",
+    "mtable",
+    "mtr",
+    "mtd",
+    "mspace",
+    "mtext",
+    "annotation",
+    "annotation-xml",
   ],
   attributes: {
     ...defaultSchema.attributes,
     input: ["type", "checked", "disabled", "className", "class"],
-    span: ["className", "class", "title"],
-    li: [...(defaultSchema.attributes?.li ?? []), "className", "class"],
-    ul: [...(defaultSchema.attributes?.ul ?? []), "className", "class"],
-    audio: [
-      "src",
-      "controls",
-      "preload",
+    span: [
       "className",
       "class",
+      "title",
+      "style",
+      "aria-hidden",
+      ...(defaultSchema.attributes?.span ?? []),
     ],
+    div: [
+      ...(defaultSchema.attributes?.div ?? []),
+      "className",
+      "class",
+      "style",
+      "dataMermaid",
+      "data-mermaid",
+    ],
+    li: [...(defaultSchema.attributes?.li ?? []), "className", "class"],
+    ul: [...(defaultSchema.attributes?.ul ?? []), "className", "class"],
+    code: [...(defaultSchema.attributes?.code ?? []), "className", "class"],
+    pre: [...(defaultSchema.attributes?.pre ?? []), "className", "class"],
+    audio: ["src", "controls", "preload", "className", "class"],
     source: ["src", "type"],
-    div: [...(defaultSchema.attributes?.div ?? []), "className", "class"],
+    math: ["xmlns", "display"],
+    annotation: ["encoding"],
+    "*": [
+      ...((defaultSchema.attributes?.["*"] as string[] | undefined) ?? []),
+      "className",
+      "class",
+      "style",
+    ],
   },
 };
 
@@ -39,11 +79,13 @@ export async function markdownToHtml(markdown: string): Promise<string> {
   const file = await unified()
     .use(remarkParse)
     .use(remarkGfm)
+    .use(remarkMath)
     .use(remarkRehype)
+    .use(rehypeKatex, { strict: "ignore" })
     .use(rehypeSanitize, sanitizeSchema)
     .use(rehypeStringify)
     .process(markdown);
-  return String(file);
+  return promoteMermaidBlocks(String(file));
 }
 
 const AUDIO_HREF_RE = /\.(wav|mp3|ogg|flac)(?:#.*)?$/i;

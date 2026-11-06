@@ -15,6 +15,8 @@ import {
 } from "../tasks/parse";
 import { decorateCallouts } from "./callouts";
 import { markdownToHtml, rewriteLocalImageSrcs } from "./markdownHtml";
+import { renderMermaidInElement } from "./mermaidRender";
+import "katex/dist/katex.min.css";
 
 type NoteRef = { path: string; name: string };
 
@@ -195,6 +197,8 @@ function MarkdownChunk({
   const notePaths = notesKey(notes);
   const focusTitle = t("focus.startFocus");
 
+  const chunkRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -214,9 +218,16 @@ function MarkdownChunk({
     };
   }, [text, notePaths, focusTitle]);
 
+  useEffect(() => {
+    const el = chunkRef.current;
+    if (!el || !html) return;
+    void renderMermaidInElement(el);
+  }, [html]);
+
   if (!html) return null;
   return (
     <div
+      ref={chunkRef}
       className="markdown-chunk"
       dangerouslySetInnerHTML={{ __html: html }}
     />

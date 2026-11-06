@@ -1075,3 +1075,46 @@ pub fn export_vault_zip(vault: &Path, dest: &Path) -> Result<String, VaultError>
         .map_err(|e| VaultError::Message(format!("Zip finish failed: {e}")))?;
     Ok(dest.display().to_string())
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HtmlZipEntry {
+    /// Path inside the zip (e.g. `Daily/2026-01-01.html`).
+    pub name: String,
+    pub html: String,
+}
+
+/// Zip pre-rendered HTML note exports (batch export).
+pub fn export_notes_html_zip(dest: &Path, entries: &[HtmlZipEntry]) -> Result<String, VaultError> {
+    if entries.is_empty() {
+        return Err(VaultError::Message("No notes to export".into()));
+    }
+    if let Some(parent) = dest.parent() {
+        if !parent.as_os_str().is_empty() {
+            fs::create_dir_all(parent)?;
+        }
+    }
+    let file = fs::File::create(dest).map_err(|e| {
+        VaultError::Message(format!("Cannot create zip {}: {e}", dest.display()))
+    })?;
+    let mut zip = zip::ZipWriter::new(file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+    for entry in entries {
+        let mut name = entry.name.replace('\\', "/").trim_start_matches('/').to_string();
+        if name.is_empty() || name.contains("..") {
+            continue;
+        }
+        if !name.to_lowercase().ends_with(".html") {
+            name.push_str(".html");
+        }
+        zip.start_file(&name, options)
+            .map_err(|e| VaultError::Message(format!("Zip entry failed: {e}")))?;
+        use std::io::Write;
+        zip.write_all(entry.html.as_bytes())
+            .map_err(|e| VaultError::Message(format!("Zip write failed: {e}")))?;
+    }
+    zip.finish()
+        .map_err(|e| VaultError::Message(format!("Zip finish failed: {e}")))?;
+    Ok(dest.display().to_string())
+}

@@ -376,6 +376,14 @@ pub fn export_vault_zip(dest: String, state: State<'_, AppState>) -> Result<Stri
 }
 
 #[tauri::command]
+pub fn export_notes_html_zip(
+    dest: String,
+    entries: Vec<vault::HtmlZipEntry>,
+) -> Result<String, VaultError> {
+    vault::export_notes_html_zip(PathBuf::from(dest).as_path(), &entries)
+}
+
+#[tauri::command]
 pub fn write_text_file(path: String, contents: String) -> Result<(), VaultError> {
     let dest = PathBuf::from(&path);
     if let Some(parent) = dest.parent() {

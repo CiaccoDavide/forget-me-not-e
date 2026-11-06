@@ -82,6 +82,7 @@ pub fn run() {
             commands::import_media_path,
             commands::delete_media,
             commands::export_vault_zip,
+            commands::export_notes_html_zip,
             commands::write_text_file,
             commands::write_binary_file,
             commands::read_text_file,

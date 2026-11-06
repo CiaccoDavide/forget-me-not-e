@@ -93,6 +93,15 @@ export function exportVaultZip(dest: string): Promise<string> {
   return invoke("export_vault_zip", { dest });
 }
 
+export type HtmlZipEntry = { name: string; html: string };
+
+export function exportNotesHtmlZip(
+  dest: string,
+  entries: HtmlZipEntry[],
+): Promise<string> {
+  return invoke("export_notes_html_zip", { dest, entries });
+}
+
 export function getSyncIgnoreExtras(): Promise<string> {
   return invoke("get_sync_ignore_extras");
 }

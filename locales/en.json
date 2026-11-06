@@ -304,7 +304,26 @@
     "exportHelp": "Zip of notes and media (skips .git / .forgetmenote).",
     "exportZip": "Export vault zip",
     "exportBusy": "Exporting…",
-    "zipArchive": "Zip archive"
+    "zipArchive": "Zip archive",
+    "batchExport": "Batch export HTML",
+    "batchExportHelp": "Zip standalone HTML for notes in a folder, with a tag, or the whole vault.",
+    "batchByFolder": "Folder",
+    "batchByTag": "Tag",
+    "batchAllNotes": "All notes",
+    "batchFolder": "Folder",
+    "batchRootFolder": "Vault root (no subfolder)",
+    "batchTag": "Tag",
+    "batchPickTag": "Choose a tag…",
+    "batchExportRun": "Export HTML zip…",
+    "batchExportDone": "Exported {{count}} notes → {{path}}",
+    "batchEmpty": "No notes match that selection."
+  },
+  "pdf": {
+    "toggle": "Toggle PDF pane",
+    "paneTitle": "PDF",
+    "hide": "Hide PDF",
+    "loading": "Loading PDF…",
+    "annotateHint": "Write annotations in this note while viewing the PDF. Link with frontmatter pdf: media/….pdf"
   },
   "vault": {
     "openFolder": "Open vault folder",

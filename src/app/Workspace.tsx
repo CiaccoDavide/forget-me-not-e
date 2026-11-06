@@ -2074,6 +2074,9 @@ export function Workspace({
               setMainMode("note");
             })();
           }}
+          notes={notes}
+          folders={folders}
+          vaultIndex={index}
         />
       ) : mainMode === "trash" ? (
         <TrashPanel
