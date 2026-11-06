@@ -102,6 +102,7 @@ OS-first; never require cloud STT.
 - [x] **Voice / NL commands** — ⌘⇧K overlay (type or mic); on-device Whistle STT + Needle 3 tool-calling; high-confidence vault actions (create/open note, daily/weekly, capture, search, modes, focus start/pause/resume/reset/add timer, calendar `@event` on daily note, sync, export PDF/HTML/DOCX); Settings download runtime; Whisper stays for note dictation
 - [x] **Live listen HUD** — compact near-realtime transcript + meters/spectrogram for note dictation and command mic
 - [x] **Hold-to-talk** — ⌘L note dictation (release inserts); ⌘⇧L Needle command (release runs / confirms via confidence gate)
+- [x] **Local Assist chat** — side rail (⌘⇧A); cactus-engine tiny model (LFM2-VL 450M) by default; optional Advanced llama.cpp/GGUF; Use web injects search snippets; copyable replies; Assist → Summarize / Grammar with Copy / Insert below / Replace
 
 ## Vault-native extras
 

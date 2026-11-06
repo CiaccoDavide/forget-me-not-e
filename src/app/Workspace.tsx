@@ -209,6 +209,7 @@ export function Workspace({
   const [inboxOpen, setInboxOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [assistOpenRequest, setAssistOpenRequest] = useState(0);
   const [commandPtt, setCommandPtt] = useState(false);
   const commandOverlayRef = useRef<CommandOverlayHandle | null>(null);
   const commandPttHeld = useRef(false);
@@ -964,6 +965,16 @@ export function Workspace({
         setInboxOpen(false);
         setCommandPtt(false);
         setCommandOpen((open) => !open);
+        return;
+      }
+      if (key === "a" && e.shiftKey) {
+        e.preventDefault();
+        setQuickOpenOpen(false);
+        setSearchOpen(false);
+        setShortcutsOpen(false);
+        setCommandOpen(false);
+        setMainMode("note");
+        setAssistOpenRequest((n) => n + 1);
         return;
       }
       if (key === "k" && !e.shiftKey) {
@@ -1795,6 +1806,7 @@ export function Workspace({
           modifiedMs={activeNote.modifiedMs}
           onOpenShortcuts={() => setShortcutsOpen(true)}
           holdDictateEnabled={!commandOpen}
+          assistOpenRequest={assistOpenRequest}
         />
       ) : (
         <div className="editor-pane">

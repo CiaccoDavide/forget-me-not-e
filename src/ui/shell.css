@@ -829,6 +829,117 @@ html[data-os="macos"] .titlebar-drag {
   background: var(--panel);
 }
 
+.editor-side-rail.editor-side-rail-assist {
+  width: min(22rem, 42vw);
+}
+
+.assist-panel {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.55rem 0.45rem 0.75rem;
+  overflow: hidden;
+}
+
+.assist-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.assist-panel-header .heading-outline-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.assist-meta,
+.assist-progress,
+.assist-empty,
+.assist-thinking {
+  font-size: 0.72rem;
+  margin: 0;
+  padding: 0 0.2rem;
+}
+
+.assist-messages {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.15rem 0.1rem;
+}
+
+.assist-bubble {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 80%, var(--bg));
+  padding: 0.45rem 0.5rem;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.assist-bubble.assist-user {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+}
+
+.assist-bubble.assist-error {
+  border-color: color-mix(in srgb, #c44 50%, var(--line));
+  color: color-mix(in srgb, #c44 70%, var(--text));
+}
+
+.assist-bubble-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+}
+
+.assist-bubble-actions .btn {
+  font-size: 0.68rem;
+  padding: 0.2rem 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.assist-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.45rem;
+}
+
+.assist-composer textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 4rem;
+  font: inherit;
+  font-size: 0.82rem;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 0.4rem 0.45rem;
+}
+
+.assist-web-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+  user-select: none;
+}
+
 .editor-side-rail .heading-outline {
   width: 100%;
   border-left: none;

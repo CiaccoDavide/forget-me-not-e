@@ -36,6 +36,16 @@ pub struct AppConfig {
     pub stt_language: Option<String>,
     /// UI locale (BCP-47-ish): en, it, es, fr, de, pt, nl, pl, ja, zh-Hans, ko, ar.
     pub ui_locale: Option<String>,
+    /// Assist chat backend: "cactus" (default) or "llama".
+    pub assist_backend: Option<String>,
+    /// Cactus chat model id (HF-style), e.g. LiquidAI/LFM2-VL-450M.
+    pub assist_model_id: Option<String>,
+    /// Prefill Assist "Use web" toggle.
+    pub assist_web_enabled: Option<bool>,
+    /// When true, Advanced Settings unlocks llama.cpp backend.
+    pub assist_llama_enabled: Option<bool>,
+    /// GGUF filename under models/llm/ for llama backend.
+    pub assist_llama_model: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -163,6 +173,11 @@ pub struct AppConfigView {
     pub focus_session_log: bool,
     pub stt_language: String,
     pub ui_locale: String,
+    pub assist_backend: String,
+    pub assist_model_id: String,
+    pub assist_web_enabled: bool,
+    pub assist_llama_enabled: bool,
+    pub assist_llama_model: String,
 }
 
 pub fn normalize_theme(value: Option<&str>) -> String {
@@ -231,6 +246,23 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
         focus_session_log: config.focus_session_log.unwrap_or(true),
         stt_language: normalize_stt_language(config.stt_language.as_deref()),
         ui_locale: normalize_ui_locale(config.ui_locale.as_deref()),
+        assist_backend: {
+            let llama_on = config.assist_llama_enabled.unwrap_or(false);
+            match config.assist_backend.as_deref() {
+                Some("llama") if llama_on => "llama".into(),
+                _ => "cactus".into(),
+            }
+        },
+        assist_model_id: config
+            .assist_model_id
+            .clone()
+            .unwrap_or_else(|| "LiquidAI/LFM2-VL-450M".into()),
+        assist_web_enabled: config.assist_web_enabled.unwrap_or(false),
+        assist_llama_enabled: config.assist_llama_enabled.unwrap_or(false),
+        assist_llama_model: config
+            .assist_llama_model
+            .clone()
+            .unwrap_or_else(|| "smollm2-360m-instruct-q4_k_m.gguf".into()),
     })
 }
 

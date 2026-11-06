@@ -1,0 +1,105 @@
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+
+export type AssistBackend = "cactus" | "llama";
+
+export type AssistStatus = {
+  ready: boolean;
+  backend: AssistBackend | string;
+  cactusReady: boolean;
+  llamaReady: boolean;
+  llamaEnabled: boolean;
+  modelId: string;
+  cactusBundle: string | null;
+  llamaModelPath: string | null;
+  llamaSidecarPresent: boolean;
+  webEnabled: boolean;
+  assistDir: string;
+};
+
+export type AssistChatMessage = {
+  role: "system" | "user" | "assistant" | string;
+  content: string;
+};
+
+export type AssistCompleteResult = {
+  text: string;
+  backend: string;
+  modelId: string;
+  webContext?: string | null;
+};
+
+export function assistStatus(): Promise<AssistStatus> {
+  return invoke<AssistStatus>("assist_status");
+}
+
+export function ensureAssistCactus(): Promise<AssistStatus> {
+  return invoke<AssistStatus>("ensure_assist_cactus");
+}
+
+export function ensureAssistLlama(): Promise<AssistStatus> {
+  return invoke<AssistStatus>("ensure_assist_llama");
+}
+
+export function assistSetPrefs(opts: {
+  backend?: AssistBackend | string | null;
+  modelId?: string | null;
+  webEnabled?: boolean | null;
+  llamaEnabled?: boolean | null;
+  llamaModel?: string | null;
+}): Promise<AssistStatus> {
+  return invoke<AssistStatus>("assist_set_prefs", {
+    backend: opts.backend ?? null,
+    modelId: opts.modelId ?? null,
+    webEnabled: opts.webEnabled ?? null,
+    llamaEnabled: opts.llamaEnabled ?? null,
+    llamaModel: opts.llamaModel ?? null,
+  });
+}
+
+export function assistComplete(opts: {
+  messages: AssistChatMessage[];
+  system?: string | null;
+  maxTokens?: number;
+  useWeb?: boolean;
+}): Promise<AssistCompleteResult> {
+  return invoke<AssistCompleteResult>("assist_complete", {
+    request: {
+      messages: opts.messages,
+      system: opts.system ?? null,
+      maxTokens: opts.maxTokens ?? null,
+      useWeb: opts.useWeb ?? null,
+    },
+  });
+}
+
+export async function onAssistRuntimeProgress(
+  handler: (message: string) => void,
+): Promise<() => void> {
+  const un = await listen<string>("assist-runtime-progress", (ev) => {
+    handler(ev.payload);
+  });
+  return () => {
+    void un();
+  };
+}
+
+export async function onAssistModelProgress(
+  handler: (message: string) => void,
+): Promise<() => void> {
+  const un = await listen<string>("assist-model-progress", (ev) => {
+    handler(ev.payload);
+  });
+  return () => {
+    void un();
+  };
+}
+
+export const SYSTEM_CHAT =
+  "You are a concise helpful assistant inside a local notes app. Prefer short clear answers. When web context is provided, use it and mention uncertainty. Do not invent tool calls or XML.";
+
+export const SYSTEM_SUMMARIZE =
+  "Summarize the user's selected note text. Preserve the source language. Prefer short bullets or one short paragraph. Output only the summary.";
+
+export const SYSTEM_GRAMMAR =
+  "Fix grammar, spelling, and clarity of the user's selected note text. Preserve meaning and language. Output only the corrected text with no commentary.";

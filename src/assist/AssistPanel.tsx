@@ -1,0 +1,331 @@
+import { Copy, Globe, Send, Sparkles, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { IconBtn } from "../ui/IconBtn";
+import {
+  assistComplete,
+  assistStatus,
+  ensureAssistCactus,
+  onAssistModelProgress,
+  onAssistRuntimeProgress,
+  SYSTEM_CHAT,
+  SYSTEM_GRAMMAR,
+  SYSTEM_SUMMARIZE,
+  type AssistChatMessage,
+  type AssistStatus,
+} from "./api";
+
+export type AssistSeed =
+  | {
+      kind: "chat";
+      prompt?: string;
+    }
+  | {
+      kind: "summarize" | "grammar";
+      selection: string;
+    };
+
+export type AssistSelectionActions = {
+  replaceSelection: (text: string) => void;
+  insertBelow: (text: string) => void;
+};
+
+type UiMessage = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  selectionAction?: boolean;
+  error?: boolean;
+};
+
+type Props = {
+  onClose: () => void;
+  seed?: AssistSeed | null;
+  onSeedConsumed?: () => void;
+  selectionActions?: AssistSelectionActions | null;
+  onError?: (message: string) => void;
+};
+
+let msgSeq = 0;
+function nextId() {
+  msgSeq += 1;
+  return `m${msgSeq}`;
+}
+
+export function AssistPanel({
+  onClose,
+  seed = null,
+  onSeedConsumed,
+  selectionActions = null,
+  onError,
+}: Props) {
+  const { t } = useTranslation();
+  const [status, setStatus] = useState<AssistStatus | null>(null);
+  const [messages, setMessages] = useState<UiMessage[]>([]);
+  const [draft, setDraft] = useState("");
+  const [useWeb, setUseWeb] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<string | null>(null);
+  const [installing, setInstalling] = useState(false);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const seedHandled = useRef<string | null>(null);
+
+  const refreshStatus = useCallback(async () => {
+    try {
+      const s = await assistStatus();
+      setStatus(s);
+      setUseWeb(s.webEnabled);
+    } catch (e) {
+      onError?.(e instanceof Error ? e.message : String(e));
+    }
+  }, [onError]);
+
+  useEffect(() => {
+    void refreshStatus();
+    let unsub1: (() => void) | undefined;
+    let unsub2: (() => void) | undefined;
+    void onAssistRuntimeProgress((m) => setProgress(m)).then((u) => {
+      unsub1 = u;
+    });
+    void onAssistModelProgress((m) => setProgress(m)).then((u) => {
+      unsub2 = u;
+    });
+    return () => {
+      unsub1?.();
+      unsub2?.();
+    };
+  }, [refreshStatus]);
+
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
+  }, [messages, busy]);
+
+  const runCompletion = useCallback(
+    async (
+      history: AssistChatMessage[],
+      system: string,
+      opts?: { selectionAction?: boolean },
+    ) => {
+      setBusy(true);
+      setProgress(null);
+      try {
+        let s = status ?? (await assistStatus());
+        if (!s.ready) {
+          if (s.backend === "llama") {
+            throw new Error(t("assist.llamaMissing"));
+          }
+          setInstalling(true);
+          s = await ensureAssistCactus();
+          setStatus(s);
+          setInstalling(false);
+          if (!s.ready) throw new Error(t("assist.modelMissing"));
+        }
+        const result = await assistComplete({
+          messages: history,
+          system,
+          useWeb,
+          maxTokens: 512,
+        });
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: nextId(),
+            role: "assistant",
+            content: result.text.trim() || t("assist.emptyReply"),
+            selectionAction: opts?.selectionAction,
+          },
+        ]);
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: nextId(),
+            role: "assistant",
+            content: msg,
+            error: true,
+          },
+        ]);
+        onError?.(msg);
+      } finally {
+        setBusy(false);
+        setInstalling(false);
+        setProgress(null);
+        void refreshStatus();
+      }
+    },
+    [onError, refreshStatus, status, t, useWeb],
+  );
+
+  useEffect(() => {
+    if (!seed) return;
+    const key =
+      seed.kind === "chat"
+        ? `chat:${seed.prompt ?? ""}`
+        : `${seed.kind}:${seed.selection.slice(0, 80)}`;
+    if (seedHandled.current === key) return;
+    seedHandled.current = key;
+
+    if (seed.kind === "summarize" || seed.kind === "grammar") {
+      const label =
+        seed.kind === "summarize"
+          ? t("assist.summarizePrompt")
+          : t("assist.grammarPrompt");
+      const userContent = `${label}\n\n---\n${seed.selection}\n---`;
+      setMessages([
+        { id: nextId(), role: "user", content: userContent, selectionAction: true },
+      ]);
+      void runCompletion(
+        [{ role: "user", content: userContent }],
+        seed.kind === "summarize" ? SYSTEM_SUMMARIZE : SYSTEM_GRAMMAR,
+        { selectionAction: true },
+      );
+    } else if (seed.kind === "chat" && seed.prompt?.trim()) {
+      const prompt = seed.prompt.trim();
+      setMessages([{ id: nextId(), role: "user", content: prompt }]);
+      void runCompletion([{ role: "user", content: prompt }], SYSTEM_CHAT);
+    }
+    onSeedConsumed?.();
+  }, [seed, onSeedConsumed, runCompletion, t]);
+
+  const send = () => {
+    const text = draft.trim();
+    if (!text || busy) return;
+    setDraft("");
+    const nextHistory: AssistChatMessage[] = [
+      ...messages
+        .filter((m) => !m.error)
+        .map((m) => ({ role: m.role, content: m.content })),
+      { role: "user", content: text },
+    ];
+    setMessages((prev) => [
+      ...prev,
+      { id: nextId(), role: "user", content: text },
+    ]);
+    void runCompletion(nextHistory, SYSTEM_CHAT);
+  };
+
+  const copyText = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      onError?.(t("assist.copyFailed"));
+    }
+  };
+
+  return (
+    <div className="assist-panel heading-outline">
+      <div className="assist-panel-header">
+        <div className="heading-outline-title">
+          <Sparkles size={12} aria-hidden /> {t("assist.title")}
+        </div>
+        <IconBtn icon={X} title={t("common.close")} onClick={onClose} />
+      </div>
+      <p className="assist-meta muted">
+        {status
+          ? t("assist.backendBadge", {
+              backend: status.backend,
+              model: status.modelId.split("/").pop() ?? status.modelId,
+            })
+          : t("assist.loading")}
+      </p>
+      {!status?.ready && (
+        <button
+          type="button"
+          className="btn"
+          disabled={installing || busy}
+          onClick={() => {
+            setInstalling(true);
+            void ensureAssistCactus()
+              .then((s) => setStatus(s))
+              .catch((e) =>
+                onError?.(e instanceof Error ? e.message : String(e)),
+              )
+              .finally(() => setInstalling(false));
+          }}
+        >
+          {installing ? t("assist.installing") : t("assist.downloadModel")}
+        </button>
+      )}
+      {progress && <p className="assist-progress muted">{progress}</p>}
+
+      <div className="assist-messages" ref={listRef}>
+        {messages.length === 0 && (
+          <p className="muted assist-empty">{t("assist.empty")}</p>
+        )}
+        {messages.map((m) => (
+          <div
+            key={m.id}
+            className={`assist-bubble assist-${m.role}${m.error ? " assist-error" : ""}`}
+          >
+            <div className="assist-bubble-text">{m.content}</div>
+            {m.role === "assistant" && !m.error && (
+              <div className="assist-bubble-actions">
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => void copyText(m.content)}
+                >
+                  <Copy size={12} aria-hidden /> {t("assist.copy")}
+                </button>
+                {m.selectionAction && selectionActions && (
+                  <>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => selectionActions.insertBelow(m.content)}
+                    >
+                      {t("assist.insertBelow")}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() =>
+                        selectionActions.replaceSelection(m.content)
+                      }
+                    >
+                      {t("assist.replaceSelection")}
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        ))}
+        {busy && <p className="muted assist-thinking">{t("assist.thinking")}</p>}
+      </div>
+
+      <div className="assist-composer">
+        <label className="assist-web-toggle">
+          <input
+            type="checkbox"
+            checked={useWeb}
+            onChange={(e) => setUseWeb(e.target.checked)}
+          />
+          <Globe size={12} aria-hidden /> {t("assist.useWeb")}
+        </label>
+        <textarea
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          rows={3}
+          placeholder={t("assist.placeholder")}
+          disabled={busy}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              send();
+            }
+          }}
+        />
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={busy || !draft.trim()}
+          onClick={send}
+        >
+          <Send size={14} aria-hidden /> {t("assist.send")}
+        </button>
+      </div>
+    </div>
+  );
+}

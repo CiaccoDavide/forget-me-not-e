@@ -19,6 +19,7 @@ import {
   List,
   ListTree,
   Plus,
+  Sparkles,
   SquarePen,
   Type,
 } from "lucide-react";
@@ -31,6 +32,10 @@ import {
 } from "../app/platform";
 import { AudioCaptureOverlay } from "../audio";
 import { LiveListenHud } from "../audio/LiveListenHud";
+import {
+  AssistPanel,
+  type AssistSeed,
+} from "../assist";
 import { useDictation } from "../dictation";
 import { modKey } from "../app/shortcuts";
 import { backlinksFor } from "../meta/backlinks";
@@ -107,6 +112,8 @@ type Props = {
   onOpenShortcuts?: () => void;
   /** When false, hold-⌘L push-to-talk is disabled (e.g. command overlay open). */
   holdDictateEnabled?: boolean;
+  /** External request to open Assist (e.g. ⌘⇧A). */
+  assistOpenRequest?: number;
 };
 
 export function NoteEditor({
@@ -139,12 +146,16 @@ export function NoteEditor({
   modifiedMs = null,
   onOpenShortcuts,
   holdDictateEnabled = true,
+  assistOpenRequest = 0,
 }: Props) {
   const { t } = useTranslation();
   const mode = viewMode;
   const { dialog } = useDialog();
   const viewRef = useRef<EditorView | null>(null);
   const [audioCaptureOpen, setAudioCaptureOpen] = useState(false);
+  const [assistOpen, setAssistOpen] = useState(false);
+  const [assistSeed, setAssistSeed] = useState<AssistSeed | null>(null);
+  const selectionRangeRef = useRef<{ from: number; to: number } | null>(null);
   const previewPaneRef = useRef<HTMLDivElement | null>(null);
   const dueInputRef = useRef<HTMLInputElement | null>(null);
   const dueTimeRef = useRef<HTMLInputElement | null>(null);
@@ -503,6 +514,58 @@ export function NoteEditor({
     },
     [onContentChange],
   );
+
+  const getSelectionText = useCallback(() => {
+    const view = viewRef.current;
+    if (!view) return "";
+    const { from, to } = view.state.selection.main;
+    selectionRangeRef.current = { from, to };
+    return view.state.doc.sliceString(from, to);
+  }, []);
+
+  const replaceSelection = useCallback((text: string) => {
+    const view = viewRef.current;
+    if (!view) return;
+    const range = selectionRangeRef.current ?? view.state.selection.main;
+    const { from, to } = range;
+    view.dispatch({
+      changes: { from, to, insert: text },
+      selection: { anchor: from + text.length },
+    });
+    selectionRangeRef.current = { from, to: from + text.length };
+  }, []);
+
+  const insertBelowSelection = useCallback((text: string) => {
+    const view = viewRef.current;
+    if (!view) return;
+    const range = selectionRangeRef.current ?? view.state.selection.main;
+    const line = view.state.doc.lineAt(range.to);
+    const insertAt = line.to;
+    const block = `\n\n${text.trim()}\n`;
+    view.dispatch({
+      changes: { from: insertAt, to: insertAt, insert: block },
+      selection: { anchor: insertAt + block.length },
+    });
+  }, []);
+
+  const openAssistWithSelection = useCallback(
+    (kind: "summarize" | "grammar") => {
+      const selected = getSelectionText().trim();
+      if (!selected) {
+        onError?.(t("assist.needsSelection"));
+        return;
+      }
+      setAssistSeed({ kind, selection: selected });
+      setAssistOpen(true);
+    },
+    [getSelectionText, onError, t],
+  );
+
+  useEffect(() => {
+    if (assistOpenRequest > 0) {
+      setAssistOpen(true);
+    }
+  }, [assistOpenRequest]);
 
   const focusEditorSoon = useCallback(() => {
     const focusEditor = () => {
@@ -899,6 +962,33 @@ export function NoteEditor({
               </div>
             }
           />
+          <ToolbarMenu
+            label={t("assist.menu")}
+            icon={Sparkles}
+            title={t("assist.menuTitle")}
+            items={[
+              {
+                id: "assist-open",
+                label: t("assist.open"),
+                onSelect: () => {
+                  setAssistSeed(null);
+                  setAssistOpen(true);
+                },
+              },
+              {
+                id: "assist-summarize",
+                label: t("assist.summarize"),
+                disabled: formatDisabled,
+                onSelect: () => openAssistWithSelection("summarize"),
+              },
+              {
+                id: "assist-grammar",
+                label: t("assist.grammar"),
+                disabled: formatDisabled,
+                onSelect: () => openAssistWithSelection("grammar"),
+              },
+            ]}
+          />
           <IconBtn
             icon={ListTree}
             title={t("editor.toggleOutline")}
@@ -916,6 +1006,18 @@ export function NoteEditor({
             active={backlinksOpen}
             aria-pressed={backlinksOpen}
             onClick={() => setBacklinksOpen((open) => !open)}
+          />
+          <IconBtn
+            icon={Sparkles}
+            title={t("assist.open")}
+            active={assistOpen}
+            aria-pressed={assistOpen}
+            onClick={() =>
+              setAssistOpen((open) => {
+                if (open) setAssistSeed(null);
+                return !open;
+              })
+            }
           />
           <ToolbarMenu
             label={t("common.insert")}
@@ -1125,8 +1227,25 @@ export function NoteEditor({
             </div>
           )}
         </div>
-        {(outlineOpen || backlinksOpen) && (
-          <div className="editor-side-rail">
+        {(outlineOpen || backlinksOpen || assistOpen) && (
+          <div
+            className={`editor-side-rail${assistOpen ? " editor-side-rail-assist" : ""}`}
+          >
+            {assistOpen && (
+              <AssistPanel
+                onClose={() => {
+                  setAssistOpen(false);
+                  setAssistSeed(null);
+                }}
+                seed={assistSeed}
+                onSeedConsumed={() => setAssistSeed(null)}
+                selectionActions={{
+                  replaceSelection,
+                  insertBelow: insertBelowSelection,
+                }}
+                onError={onError}
+              />
+            )}
             {outlineOpen && (
               <HeadingOutline headings={headings} onJump={jumpToHeading} />
             )}

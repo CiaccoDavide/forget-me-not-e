@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "tauri": "tauri",
     "fetch-whisper": "bash scripts/fetch-whisper-sidecar.sh",
-    "fetch-cactus": "bash scripts/fetch-cactus-runtime.sh"
+    "fetch-cactus": "bash scripts/fetch-cactus-runtime.sh",
+    "fetch-assist": "bash scripts/fetch-assist-runtime.sh",
+    "fetch-llama": "bash scripts/fetch-llama-sidecar.sh"
   },
   "dependencies": {
     "@codemirror/commands": "^6.8.1",

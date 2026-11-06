@@ -8,6 +8,15 @@ import {
   onWhisperModelProgress,
 } from "../dictation/api";
 import {
+  assistSetPrefs,
+  assistStatus,
+  ensureAssistCactus,
+  ensureAssistLlama,
+  onAssistModelProgress,
+  onAssistRuntimeProgress,
+  type AssistStatus,
+} from "../assist";
+import {
   ensureNeedleRuntime,
   needleStatus,
   onNeedleRuntimeProgress,
@@ -93,6 +102,10 @@ export function SettingsPanel({
   const [needle, setNeedle] = useState<NeedleStatus | null>(null);
   const [needleBusy, setNeedleBusy] = useState(false);
   const [needleProgress, setNeedleProgress] = useState<string | null>(null);
+  const [assist, setAssist] = useState<AssistStatus | null>(null);
+  const [assistBusy, setAssistBusy] = useState(false);
+  const [assistProgress, setAssistProgress] = useState<string | null>(null);
+  const [assistAdvancedOpen, setAssistAdvancedOpen] = useState(false);
   const [focusSessionLog, setFocusSessionLogState] = useState(true);
   const [exportBusy, setExportBusy] = useState(false);
   const [fontDraft, setFontDraft] = useState(String(fontSize));
@@ -141,6 +154,29 @@ export function SettingsPanel({
       },
     );
     return () => stop?.();
+  }, []);
+
+  useEffect(() => {
+    void assistStatus()
+      .then((s) => {
+        setAssist(s);
+        if (s.llamaEnabled) setAssistAdvancedOpen(true);
+      })
+      .catch(() => setAssist(null));
+    let stop1: (() => void) | undefined;
+    let stop2: (() => void) | undefined;
+    void onAssistRuntimeProgress((msg) => setAssistProgress(msg)).then(
+      (fn) => {
+        stop1 = fn;
+      },
+    );
+    void onAssistModelProgress((msg) => setAssistProgress(msg)).then((fn) => {
+      stop2 = fn;
+    });
+    return () => {
+      stop1?.();
+      stop2?.();
+    };
   }, []);
 
   useEffect(() => {
@@ -327,6 +363,180 @@ export function SettingsPanel({
             <p className="sync-help muted" style={{ marginTop: "0.5rem" }}>
               {needleProgress}
             </p>
+          )}
+        </section>
+
+        <section className="sync-card">
+          <div className="insight-chart-title">{t("assist.settingsTitle")}</div>
+          <p className="sync-help muted">{t("assist.settingsHelp")}</p>
+          <p className="sync-help muted">
+            {assist?.cactusReady
+              ? t("assist.cactusReady")
+              : t("assist.cactusMissing")}
+          </p>
+          <p className="sync-help muted">
+            {t("assist.backendBadge", {
+              backend: assist?.backend ?? "cactus",
+              model: (assist?.modelId ?? "LiquidAI/LFM2-VL-450M")
+                .split("/")
+                .pop(),
+            })}
+          </p>
+          <div className="sync-row" style={{ flexWrap: "wrap", gap: "0.4rem" }}>
+            <button
+              type="button"
+              className="btn"
+              disabled={assistBusy}
+              onClick={() => {
+                setAssistBusy(true);
+                setAssistProgress(null);
+                void ensureAssistCactus()
+                  .then((s) => {
+                    setAssist(s);
+                    setOkMsg(
+                      s.cactusReady
+                        ? t("assist.cactusReady")
+                        : t("assist.cactusMissing"),
+                    );
+                  })
+                  .catch((e) =>
+                    setError(e instanceof Error ? e.message : String(e)),
+                  )
+                  .finally(() => {
+                    setAssistBusy(false);
+                    setAssistProgress(null);
+                  });
+              }}
+            >
+              {assistBusy ? t("assist.installing") : t("assist.downloadModel")}
+            </button>
+            <label className="assist-web-toggle" style={{ marginLeft: "0.25rem" }}>
+              <input
+                type="checkbox"
+                checked={assist?.webEnabled === true}
+                onChange={(e) => {
+                  const next = e.target.checked;
+                  void assistSetPrefs({ webEnabled: next })
+                    .then(setAssist)
+                    .catch((err) =>
+                      setError(err instanceof Error ? err.message : String(err)),
+                    );
+                }}
+              />
+              {t("assist.useWebDefault")}
+            </label>
+          </div>
+          {assistProgress && (
+            <p className="sync-help muted" style={{ marginTop: "0.5rem" }}>
+              {assistProgress}
+            </p>
+          )}
+          <button
+            type="button"
+            className="btn btn-ghost"
+            style={{ marginTop: "0.65rem" }}
+            onClick={() => setAssistAdvancedOpen((o) => !o)}
+          >
+            {assistAdvancedOpen
+              ? t("assist.hideAdvanced")
+              : t("assist.showAdvanced")}
+          </button>
+          {assistAdvancedOpen && (
+            <div style={{ marginTop: "0.65rem" }}>
+              <p className="sync-help muted">{t("assist.advancedHelp")}</p>
+              <label className="assist-web-toggle">
+                <input
+                  type="checkbox"
+                  checked={assist?.llamaEnabled === true}
+                  onChange={(e) => {
+                    const next = e.target.checked;
+                    void assistSetPrefs({
+                      llamaEnabled: next,
+                      backend: next ? assist?.backend : "cactus",
+                    })
+                      .then(setAssist)
+                      .catch((err) =>
+                        setError(
+                          err instanceof Error ? err.message : String(err),
+                        ),
+                      );
+                  }}
+                />
+                {t("assist.enableLlama")}
+              </label>
+              {assist?.llamaEnabled && (
+                <>
+                  <div
+                    className="sync-row"
+                    style={{ marginTop: "0.5rem", flexWrap: "wrap", gap: "0.4rem" }}
+                  >
+                    {(
+                      [
+                        ["cactus", "assist.backendCactus"],
+                        ["llama", "assist.backendLlama"],
+                      ] as const
+                    ).map(([value, labelKey]) => (
+                      <button
+                        key={value}
+                        type="button"
+                        className={`btn ${assist.backend === value ? "btn-primary" : ""}`}
+                        aria-pressed={assist.backend === value}
+                        onClick={() => {
+                          void assistSetPrefs({ backend: value })
+                            .then(setAssist)
+                            .catch((err) =>
+                              setError(
+                                err instanceof Error
+                                  ? err.message
+                                  : String(err),
+                              ),
+                            );
+                        }}
+                      >
+                        {t(labelKey)}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="sync-help muted" style={{ marginTop: "0.4rem" }}>
+                    {assist.llamaReady
+                      ? t("assist.llamaReady")
+                      : t("assist.llamaMissing")}
+                  </p>
+                  <button
+                    type="button"
+                    className="btn"
+                    disabled={assistBusy}
+                    style={{ marginTop: "0.4rem" }}
+                    onClick={() => {
+                      setAssistBusy(true);
+                      setAssistProgress(null);
+                      void ensureAssistLlama()
+                        .then((s) => {
+                          setAssist(s);
+                          setOkMsg(
+                            s.llamaReady
+                              ? t("assist.llamaReady")
+                              : t("assist.llamaMissing"),
+                          );
+                        })
+                        .catch((e) =>
+                          setError(
+                            e instanceof Error ? e.message : String(e),
+                          ),
+                        )
+                        .finally(() => {
+                          setAssistBusy(false);
+                          setAssistProgress(null);
+                        });
+                    }}
+                  >
+                    {assistBusy
+                      ? t("assist.installing")
+                      : t("assist.downloadLlama")}
+                  </button>
+                </>
+              )}
+            </div>
           )}
         </section>
 

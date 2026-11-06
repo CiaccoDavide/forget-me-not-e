@@ -35,6 +35,11 @@ export type AppConfig = {
   focusSessionLog: boolean;
   sttLanguage: SttLanguage;
   uiLocale: UiLocale;
+  assistBackend: "cactus" | "llama" | string;
+  assistModelId: string;
+  assistWebEnabled: boolean;
+  assistLlamaEnabled: boolean;
+  assistLlamaModel: string;
 };
 
 export async function getAppConfig(): Promise<AppConfig> {
@@ -47,6 +52,11 @@ export async function getAppConfig(): Promise<AppConfig> {
       focusSessionLog?: boolean;
       sttLanguage?: string;
       uiLocale?: string;
+      assistBackend?: string;
+      assistModelId?: string;
+      assistWebEnabled?: boolean;
+      assistLlamaEnabled?: boolean;
+      assistLlamaModel?: string;
     }
   >("get_app_config");
   return {
@@ -58,6 +68,12 @@ export async function getAppConfig(): Promise<AppConfig> {
     focusSessionLog: raw.focusSessionLog !== false,
     sttLanguage: normalizeSttLanguage(raw.sttLanguage),
     uiLocale: normalizeUiLocale(raw.uiLocale),
+    assistBackend: raw.assistBackend === "llama" ? "llama" : "cactus",
+    assistModelId: raw.assistModelId ?? "LiquidAI/LFM2-VL-450M",
+    assistWebEnabled: raw.assistWebEnabled === true,
+    assistLlamaEnabled: raw.assistLlamaEnabled === true,
+    assistLlamaModel:
+      raw.assistLlamaModel ?? "smollm2-360m-instruct-q4_k_m.gguf",
   };
 }
 

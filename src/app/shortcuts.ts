@@ -24,6 +24,7 @@ export function getAppShortcuts(t: TFunction): ShortcutEntry[] {
     { keys: "⌘⇧F", action: t("shortcuts.search") },
     { keys: "⌘⇧T", action: t("shortcuts.taskInbox") },
     { keys: "⌘⇧K", action: t("shortcuts.voiceCommand") },
+    { keys: "⌘⇧A", action: t("shortcuts.assist") },
     { keys: "⌘L", action: t("shortcuts.holdDictate") },
     { keys: "⌘⇧L", action: t("shortcuts.holdCommand") },
     { keys: "⌘K", action: t("shortcuts.shortcutsHelp") },

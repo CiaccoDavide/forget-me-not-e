@@ -1,4 +1,5 @@
 mod alarms;
+mod assist;
 mod commands;
 mod config_commands;
 mod dictation;
@@ -50,6 +51,11 @@ pub fn run() {
             needle::ensure_needle_runtime,
             needle::needle_transcribe,
             needle::needle_complete,
+            assist::assist_status,
+            assist::ensure_assist_cactus,
+            assist::ensure_assist_llama,
+            assist::assist_set_prefs,
+            assist::assist_complete,
             commands::get_vault_path,
             commands::open_vault,
             commands::create_vault,
