@@ -2,6 +2,7 @@ import { ChevronDown, ChevronRight, Inbox } from "lucide-react";
 import { useState } from "react";
 import { IconBtn } from "../ui/IconBtn";
 import { dueUrgency, formatDueLabel } from "./parse";
+import { recurrenceLabel } from "./recurrence";
 import type { TaskItem } from "./types";
 
 type Props = {
@@ -66,6 +67,7 @@ export function UpcomingStrip({
           <div className="upcoming-list">
             {visible.map((task) => {
               const urgency = dueUrgency(task.due, undefined, task.dueIso);
+              const repeat = recurrenceLabel(task.recurrence);
               const path = task.notePath ?? "";
               const key = `${path}:${task.lineIndex}:${task.dueIso}`;
               return (
@@ -86,6 +88,7 @@ export function UpcomingStrip({
                     {task.dueIso
                       ? formatDueLabel(task.dueIso, urgency)
                       : "—"}
+                    {repeat ? ` · ${repeat}` : ""}
                   </span>
                   <span className="upcoming-text">
                     {task.label || "Untitled task"}

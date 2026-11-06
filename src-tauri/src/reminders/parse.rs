@@ -1,10 +1,17 @@
-use chrono::{Local, NaiveDate, NaiveDateTime, NaiveTime};
+use chrono::{Datelike, Duration, Local, NaiveDate, NaiveDateTime, NaiveTime};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DueUrgency {
     Overdue,
     Soon,
     Later,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Recurrence {
+    Day,
+    Week,
+    Month,
 }
 
 #[derive(Debug, Clone)]
@@ -16,7 +23,7 @@ pub struct TaskHit {
     pub urgency: DueUrgency,
 }
 
-/// GFM task lines with `@due(YYYY-MM-DD)` or `@due(YYYY-MM-DD HH:MM)` — mirrors `src/tasks/parse.ts`.
+/// GFM task lines with `@due(YYYY-MM-DD[ HH:MM][ every:day|week|month])` — mirrors `src/tasks/parse.ts`.
 pub fn parse_due_tasks(markdown: &str, note_path: &str) -> Vec<TaskHit> {
     let mut out = Vec::new();
     let now = Local::now();
@@ -28,7 +35,10 @@ pub fn parse_due_tasks(markdown: &str, note_path: &str) -> Vec<TaskHit> {
         if checked {
             continue;
         }
-        let Some(due_iso) = extract_due(text) else {
+        let Some((raw_due, recurrence)) = extract_due(text) else {
+            continue;
+        };
+        let Some(due_iso) = effective_due_iso(&raw_due, recurrence, now) else {
             continue;
         };
         let Some(deadline) = due_deadline_local(&due_iso) else {
@@ -75,19 +85,115 @@ fn match_task_line(line: &str) -> Option<(bool, &str)> {
     Some((checked, text))
 }
 
-fn extract_due(text: &str) -> Option<String> {
+fn extract_due(text: &str) -> Option<(String, Option<Recurrence>)> {
     let lower = text.to_ascii_lowercase();
     let idx = lower.find("@due(")?;
     let after = &text[idx + 5..];
     let end = after.find(')')?;
     let raw = after[..end].trim().replace('T', " ");
-    if NaiveDate::parse_from_str(&raw, "%Y-%m-%d").is_ok() {
-        return Some(raw);
+    let parts: Vec<&str> = raw.split_whitespace().collect();
+    if parts.is_empty() {
+        return None;
     }
-    if NaiveDateTime::parse_from_str(&raw, "%Y-%m-%d %H:%M").is_ok() {
-        return Some(raw);
+    let date_part = parts[0];
+    let mut time_part: Option<&str> = None;
+    let mut recurrence: Option<Recurrence> = None;
+    for part in parts.iter().skip(1) {
+        let lower_part = part.to_ascii_lowercase();
+        if lower_part.starts_with("every:") {
+            recurrence = match lower_part.as_str() {
+                "every:day" => Some(Recurrence::Day),
+                "every:week" => Some(Recurrence::Week),
+                "every:month" => Some(Recurrence::Month),
+                _ => None,
+            };
+        } else if part.contains(':') && time_part.is_none() {
+            time_part = Some(part);
+        }
     }
-    None
+
+    let due_iso = if let Some(t) = time_part {
+        format!("{date_part} {t}")
+    } else {
+        date_part.to_string()
+    };
+
+    if time_part.is_some() {
+        NaiveDateTime::parse_from_str(&due_iso, "%Y-%m-%d %H:%M").ok()?;
+    } else {
+        NaiveDate::parse_from_str(&due_iso, "%Y-%m-%d").ok()?;
+    }
+    Some((due_iso, recurrence))
+}
+
+fn next_occurrence_once(due_iso: &str, freq: Recurrence) -> Option<String> {
+    let has_time = due_iso.contains(' ');
+    let naive = if has_time {
+        NaiveDateTime::parse_from_str(due_iso, "%Y-%m-%d %H:%M").ok()?
+    } else {
+        let date = NaiveDate::parse_from_str(due_iso, "%Y-%m-%d").ok()?;
+        date.and_hms_opt(0, 0, 0)?
+    };
+
+    let next = match freq {
+        Recurrence::Day => naive + Duration::days(1),
+        Recurrence::Week => naive + Duration::days(7),
+        Recurrence::Month => {
+            let mut y = naive.year();
+            let mut m = naive.month() as i32 + 1;
+            if m > 12 {
+                m = 1;
+                y += 1;
+            }
+            let day = naive.day();
+            let last = last_day_of_month(y, m as u32);
+            let d = day.min(last);
+            NaiveDate::from_ymd_opt(y, m as u32, d)?.and_time(naive.time())
+        }
+    };
+
+    if has_time {
+        Some(next.format("%Y-%m-%d %H:%M").to_string())
+    } else {
+        Some(next.format("%Y-%m-%d").to_string())
+    }
+}
+
+fn last_day_of_month(year: i32, month: u32) -> u32 {
+    let (ny, nm) = if month == 12 {
+        (year + 1, 1)
+    } else {
+        (year, month + 1)
+    };
+    NaiveDate::from_ymd_opt(ny, nm, 1)
+        .unwrap()
+        .pred_opt()
+        .unwrap()
+        .day()
+}
+
+/// For recurring tasks, use the next occurrence from now when the stored due is past.
+fn effective_due_iso(
+    due_iso: &str,
+    recurrence: Option<Recurrence>,
+    now: chrono::DateTime<Local>,
+) -> Option<String> {
+    let Some(freq) = recurrence else {
+        return Some(due_iso.to_string());
+    };
+    let deadline = due_deadline_local(due_iso)?;
+    if deadline >= now {
+        return Some(due_iso.to_string());
+    }
+    let mut iso = due_iso.to_string();
+    for _ in 0..400 {
+        iso = next_occurrence_once(&iso, freq)?;
+        let next_deadline = due_deadline_local(&iso)?;
+        if next_deadline >= now {
+            return Some(iso);
+        }
+    }
+    Some(iso)
 }
 
 fn due_deadline_local(due_iso: &str) -> Option<chrono::DateTime<Local>> {
@@ -172,5 +278,20 @@ mod tests {
             strip_due("Call @due(2020-01-01 14:30) soon"),
             "Call soon"
         );
+        assert_eq!(
+            strip_due("Standup @due(2020-01-01 every:week)"),
+            "Standup"
+        );
+    }
+
+    #[test]
+    fn recurring_uses_next_occurrence() {
+        let md = "- [ ] Standup @due(2020-01-01 every:week)\n";
+        let hits = parse_due_tasks(md, "a.md");
+        // Should not stay on 2020-01-01; either empty (later) or a near-future soon/overdue.
+        for hit in &hits {
+            assert_ne!(hit.due_iso, "2020-01-01");
+            assert!(hit.due_iso.len() >= 10);
+        }
     }
 }

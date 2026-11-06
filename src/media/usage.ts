@@ -41,16 +41,4 @@ export function isAudioMediaPath(path: string): boolean {
   return AUDIO_EXT_RE.test(path);
 }
 
-export function appendImageMarkdown(
-  content: string,
-  relativePath: string,
-  alt: string,
-): string {
-  const snippet = isImageMediaPath(relativePath)
-    ? `![${alt}](${relativePath})`
-    : `[${alt}](${relativePath})`;
-  if (!content.trim()) return `${snippet}\n`;
-  const needsGap = !content.endsWith("\n\n");
-  const prefix = content.endsWith("\n") ? (needsGap ? "\n" : "") : "\n\n";
-  return `${content}${prefix}${snippet}\n`;
-}
+export { appendMediaMarkdown as appendImageMarkdown } from "./embed";

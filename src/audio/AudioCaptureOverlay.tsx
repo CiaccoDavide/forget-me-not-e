@@ -31,17 +31,17 @@ export function AudioCaptureOverlay({
   const phaseLabel = useMemo(() => {
     switch (note.phase) {
       case "recording":
-        return "REC";
+        return "Recording";
       case "saving":
-        return "SAVE";
+        return "Saving";
       case "transcribing":
-        return "STT";
+        return "Transcribing";
       case "ready":
-        return "READY";
+        return "Ready";
       case "error":
-        return "ERR";
+        return "Error";
       default:
-        return "IDLE";
+        return "Idle";
     }
   }, [note.phase]);
 
@@ -76,9 +76,14 @@ export function AudioCaptureOverlay({
   };
 
   return createPortal(
-    <div className="audio-capture-overlay" role="dialog" aria-modal="true" aria-label="Audio note">
+    <div
+      className="audio-capture-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Audio note"
+    >
       <div className="audio-capture-backdrop" onClick={handleClose} />
-      <div className="audio-capture-panel hud-frame">
+      <div className="audio-capture-panel">
         <header className="audio-capture-header">
           <div className="audio-capture-brand">
             <span className="audio-capture-title">Audio note</span>
@@ -90,12 +95,9 @@ export function AudioCaptureOverlay({
           </div>
           <div className="audio-capture-meta mono">
             <span>{formatElapsed(note.elapsedMs)}</span>
-            <span>
-              {note.sampleRate
-                ? `${Math.round(note.sampleRate / 1000)} kHz → 16 kHz`
-                : "— kHz"}
-            </span>
-            <span>local</span>
+            {note.sampleRate > 0 && (
+              <span>{Math.round(note.sampleRate / 1000)} → 16 kHz</span>
+            )}
           </div>
         </header>
 
@@ -106,9 +108,9 @@ export function AudioCaptureOverlay({
         />
 
         <div className="audio-capture-transcript">
-          <div className="audio-meter-label">
+          <div className="audio-transcript-label">
             Transcript
-            {note.isRecording && note.liveEnabled ? " · LIVE · 3s" : ""}
+            {note.isRecording && note.liveEnabled ? " · live" : ""}
           </div>
           <div className="audio-transcript-body">
             {note.phase === "error"
@@ -116,7 +118,7 @@ export function AudioCaptureOverlay({
               : note.liveTranscript
                 ? `${note.liveTranscript}${note.livePending ? " …" : ""}`
                 : note.statusMessage ||
-                  "Start recording. Live STT runs on-device in ~3s windows."}
+                  "Press Record to capture. Live transcription runs on-device."}
             {!note.liveTranscript && note.livePending && (
               <span className="audio-transcript-pending"> …</span>
             )}
@@ -177,7 +179,9 @@ export function AudioCaptureOverlay({
               type="button"
               className="btn btn-ghost"
               onClick={handleClose}
-              disabled={note.phase === "saving" || note.phase === "transcribing"}
+              disabled={
+                note.phase === "saving" || note.phase === "transcribing"
+              }
             >
               Cancel
             </button>

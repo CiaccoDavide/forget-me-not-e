@@ -73,8 +73,8 @@ Vault-derived calendar; no cloud calendar as system of record.
 - [x] **Due date + time** — extend `@due(YYYY-MM-DD)` with optional time (`@due(YYYY-MM-DD HH:MM)` or ISO); Upcoming / Inbox / notifications honor time-of-day
 - [x] **Inline events** — light `@event(...)` for meetings/blocks that are not tasks (frontmatter `events:` deferred)
 - [x] **Week / day calendar views** — Month | Week | Day over dated tasks and `@event` items
-- [ ] **Recurrence (local)** — simple RRULE-ish or shorthand (`@due(... every:week)`); expand in-app, store compactly in markdown
-- [ ] **ICS import/export** — optional `.ics` in vault or one-shot export; no Google/Outlook OAuth in v1
+- [x] **Recurrence (local)** — shorthand `@due(... every:day|week|month)`; expand in Calendar/Upcoming; advance on complete; Format → Repeat
+- [x] **ICS import/export** — Calendar Export/Import ICS (VEVENT/VTODO); import → `Calendar/Imported-*.md` `@event` lines; no OAuth
 - [x] **Daily notes** — `Daily/YYYY-MM-DD.md` open-or-create from calendar + ⌘⇧D (today); uses vault note template (weekly/periodic deferred)
 
 ## Focus & timers
@@ -93,7 +93,7 @@ OS-first; never require cloud STT.
 - [x] **Dictation into editor** — Insert → Dictate (on-device)… (whisper.cpp sidecar + local `ggml-base.en`, record-then-transcribe) and System dictation… (OS voice typing; Win+H best-effort); no cloud STT
 - [x] **Quick capture** — tray menu + ⌘⇧N; clipboard (or snippet prompt) → `Capture/YYYY-MM-DD-HHmmss.md`
 - [x] **Audio notes** — Insert / Library capture overlay (meters + spectrogram); save WAV to `media/`; optional live + final on-device Whisper; library Transcribe for wav/mp3/ogg/flac; playback in library/preview
-- [ ] **Screenshot / paste image polish** — tighten paste-to-`media/` + insert path
+- [x] **Screenshot / paste image polish** — focused paste/drop → `media/` with MIME→ext + alt; library insert shares helper
 
 ## Vault-native extras
 
@@ -131,4 +131,4 @@ Still local; remotes only if the user uploads exported bytes.
 
 ## Recommended next epic
 
-**Dictation (OS-first)** shipped. Next: audio notes, recurrence, or ICS import/export.
+Paste polish, local recurrence, and ICS import/export shipped. Next: remote media backends, publish static site, or signing/notarization.

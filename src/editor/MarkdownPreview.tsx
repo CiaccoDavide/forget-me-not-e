@@ -44,13 +44,22 @@ function decorateDueMarkers(html: string): string {
       if (match.index > last) {
         frag.appendChild(doc.createTextNode(value.slice(last, match.index)));
       }
-      const iso = match[1];
+      const iso = match[1].replace("T", " ");
+      const every = match[2]?.toLowerCase() ?? null;
       const due = parseDueDate(`@due(${iso})`);
       const urgency = dueUrgency(due, undefined, iso);
       const badge = doc.createElement("span");
       badge.className = `due-badge${urgency ? ` due-${urgency}` : ""}`;
-      badge.textContent = formatDueLabel(iso.replace("T", " "), urgency);
-      badge.title = `@due(${iso})`;
+      const repeat =
+        every === "day"
+          ? " · daily"
+          : every === "week"
+            ? " · weekly"
+            : every === "month"
+              ? " · monthly"
+              : "";
+      badge.textContent = `${formatDueLabel(iso, urgency)}${repeat}`;
+      badge.title = match[0];
       frag.appendChild(badge);
       last = match.index + match[0].length;
     }

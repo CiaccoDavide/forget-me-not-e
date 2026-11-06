@@ -37,6 +37,15 @@ export const APP_SHORTCUTS: ShortcutEntry[] = [
   { keys: "⌘I", action: "Italic (in editor)" },
   { keys: "⌘K", action: "Insert link (in editor)" },
   { keys: "⌘⇧8", action: "Bullet list (in editor)" },
+  {
+    keys: "Due",
+    action:
+      "Format → Due / time / Repeat: @due(YYYY-MM-DD[ HH:MM] every:day|week|month); complete advances repeat",
+  },
+  {
+    keys: "ICS",
+    action: "Calendar → Export ICS… / Import ICS… (vault @due + @event; import → Calendar/Imported-*.md)",
+  },
   { keys: "⌘↵", action: "Toggle checklist on current line" },
   { keys: "Esc", action: "Close palette / help / find panel" },
 ];

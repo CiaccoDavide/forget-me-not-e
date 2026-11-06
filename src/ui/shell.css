@@ -932,6 +932,16 @@ html[data-os="macos"] .titlebar-drag {
   font-size: 0.75rem;
 }
 
+.due-repeat-select {
+  max-width: 5.75rem;
+  padding: 0.2rem 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 0.75rem;
+}
+
 .btn-format em {
   font-style: italic;
 }

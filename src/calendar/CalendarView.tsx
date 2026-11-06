@@ -6,7 +6,9 @@ import {
   CalendarRange,
   ChevronLeft,
   ChevronRight,
+  Download,
   NotebookPen,
+  Upload,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { IconBtn } from "../ui/IconBtn";
@@ -18,6 +20,10 @@ import {
 } from "../events/parse";
 import type { EventItem } from "../events/types";
 import { dueHasTime, dueUrgency, formatDueLabel } from "../tasks/parse";
+import {
+  expandInRange,
+  recurrenceLabel,
+} from "../tasks/recurrence";
 import type { TaskItem } from "../tasks/types";
 import { readSettings, writeSettings } from "../vault/api";
 import {
@@ -36,6 +42,10 @@ import {
   weekDays,
   WEEKDAYS,
 } from "./dates";
+import {
+  exportVaultIcs,
+  importIcsToVault,
+} from "./ics";
 
 type Props = {
   tasks: TaskItem[];
@@ -44,6 +54,8 @@ type Props = {
   onOpenEvent: (event: EventItem) => void;
   onOpenDailyNote: (dayKey: string) => void;
   onClose: () => void;
+  onImported?: () => void;
+  onError?: (message: string) => void;
 };
 
 type CalEntry =
@@ -79,6 +91,7 @@ function TaskRow({
   onOpen: (task: TaskItem) => void;
 }) {
   const urgency = dueUrgency(task.due, undefined, task.dueIso);
+  const repeat = recurrenceLabel(task.recurrence);
   const path = task.notePath ?? "";
   return (
     <button
@@ -89,6 +102,7 @@ function TaskRow({
     >
       <span className={`due-badge${urgency ? ` due-${urgency}` : ""}`}>
         {task.dueIso ? formatDueLabel(task.dueIso, urgency) : "—"}
+        {repeat ? ` · ${repeat}` : ""}
       </span>
       <span className="calendar-task-label">{task.label || "Untitled task"}</span>
       <span className="muted mono">{path}</span>
@@ -142,9 +156,12 @@ export function CalendarView({
   onOpenEvent,
   onOpenDailyNote,
   onClose,
+  onImported,
+  onError,
 }: Props) {
   const [view, setView] = useState<CalendarViewMode>("month");
   const [settingsReady, setSettingsReady] = useState(false);
+  const [icsBusy, setIcsBusy] = useState(false);
   const [selectedKey, setSelectedKey] = useState(() => dayKey(new Date()));
   const selectedDate = useMemo(() => parseDayKey(selectedKey), [selectedKey]);
   const [monthCursor, setMonthCursor] = useState(() =>
@@ -181,10 +198,81 @@ export function CalendarView({
     })();
   };
 
-  const datedOpen = useMemo(
-    () => tasks.filter((t) => !t.checked && t.due && t.dueIso),
-    [tasks],
-  );
+  const weekStart = useMemo(() => startOfWeek(selectedDate), [selectedDate]);
+  const week = useMemo(() => weekDays(weekStart), [weekStart]);
+  const cells = useMemo(() => monthCells(monthCursor), [monthCursor]);
+  const todayKey = dayKey(new Date());
+
+  const expandRange = useMemo(() => {
+    if (view === "month") {
+      const first = cells[0] ?? monthCursor;
+      const last = cells[cells.length - 1] ?? monthCursor;
+      const start = new Date(
+        first.getFullYear(),
+        first.getMonth(),
+        first.getDate(),
+      );
+      const end = new Date(
+        last.getFullYear(),
+        last.getMonth(),
+        last.getDate(),
+        23,
+        59,
+        59,
+        999,
+      );
+      return { start, end };
+    }
+    if (view === "week") {
+      const start = new Date(
+        week[0].getFullYear(),
+        week[0].getMonth(),
+        week[0].getDate(),
+      );
+      const end = new Date(
+        week[6].getFullYear(),
+        week[6].getMonth(),
+        week[6].getDate(),
+        23,
+        59,
+        59,
+        999,
+      );
+      return { start, end };
+    }
+    const start = new Date(
+      selectedDate.getFullYear(),
+      selectedDate.getMonth(),
+      selectedDate.getDate(),
+    );
+    const end = new Date(
+      selectedDate.getFullYear(),
+      selectedDate.getMonth(),
+      selectedDate.getDate(),
+      23,
+      59,
+      59,
+      999,
+    );
+    return { start, end };
+  }, [view, cells, monthCursor, week, selectedDate]);
+
+  const datedOpen = useMemo(() => {
+    const out: TaskItem[] = [];
+    for (const task of tasks) {
+      if (task.checked || !task.dueIso || !task.due) continue;
+      if (
+        !task.recurrence &&
+        task.due.getTime() < expandRange.start.getTime()
+      ) {
+        // Keep overdue non-recurring on their stored day (outside expand).
+        out.push(task);
+        continue;
+      }
+      out.push(...expandInRange(task, expandRange.start, expandRange.end));
+    }
+    return out;
+  }, [tasks, expandRange]);
 
   const byDay = useMemo(() => {
     const map = new Map<string, CalEntry[]>();
@@ -211,11 +299,30 @@ export function CalendarView({
     return map;
   }, [datedOpen, events]);
 
-  const weekStart = useMemo(() => startOfWeek(selectedDate), [selectedDate]);
-  const week = useMemo(() => weekDays(weekStart), [weekStart]);
-  const cells = useMemo(() => monthCells(monthCursor), [monthCursor]);
   const selectedEntries = byDay.get(selectedKey) ?? [];
-  const todayKey = dayKey(new Date());
+
+  const runExportIcs = async () => {
+    setIcsBusy(true);
+    try {
+      await exportVaultIcs(365);
+    } catch (err) {
+      onError?.(err instanceof Error ? err.message : String(err));
+    } finally {
+      setIcsBusy(false);
+    }
+  };
+
+  const runImportIcs = async () => {
+    setIcsBusy(true);
+    try {
+      const path = await importIcsToVault();
+      if (path) onImported?.();
+    } catch (err) {
+      onError?.(err instanceof Error ? err.message : String(err));
+    } finally {
+      setIcsBusy(false);
+    }
+  };
 
   const dayAllDay = useMemo(
     () =>
@@ -310,6 +417,18 @@ export function CalendarView({
           </div>
         </div>
         <div className="editor-toolbar-right">
+          <IconBtn
+            icon={Download}
+            title="Export ICS…"
+            disabled={icsBusy}
+            onClick={() => void runExportIcs()}
+          />
+          <IconBtn
+            icon={Upload}
+            title="Import ICS…"
+            disabled={icsBusy}
+            onClick={() => void runImportIcs()}
+          />
           <IconBtn
             icon={ChevronLeft}
             title="Previous"

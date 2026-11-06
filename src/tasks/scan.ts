@@ -1,5 +1,6 @@
 import { localVault } from "../vault/api";
 import { parseTasks } from "./parse";
+import { expandForHorizon } from "./recurrence";
 import type { TaskItem } from "./types";
 
 export async function scanVaultTasks(): Promise<TaskItem[]> {
@@ -19,12 +20,5 @@ export async function scanVaultTasks(): Promise<TaskItem[]> {
 }
 
 export function upcomingIncomplete(tasks: TaskItem[]): TaskItem[] {
-  return tasks
-    .filter((t) => !t.checked && t.due && t.dueIso)
-    .sort((a, b) => {
-      const at = a.due!.getTime();
-      const bt = b.due!.getTime();
-      if (at !== bt) return at - bt;
-      return (a.notePath ?? "").localeCompare(b.notePath ?? "");
-    });
+  return expandForHorizon(tasks, 14);
 }

@@ -68,6 +68,7 @@ pub fn run() {
             commands::delete_media,
             commands::export_vault_zip,
             commands::write_text_file,
+            commands::read_text_file,
             commands::resolve_media_path,
             commands::read_settings,
             commands::write_settings,

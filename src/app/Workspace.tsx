@@ -1396,6 +1396,13 @@ export function Workspace({
           tasks={allTasks}
           events={allEvents}
           onClose={() => setMainMode("note")}
+          onError={setError}
+          onImported={() => {
+            void (async () => {
+              await refreshNotes();
+              await refreshUpcoming();
+            })();
+          }}
           onOpenDailyNote={(key) => {
             void openOrCreateDailyNote(key);
           }}

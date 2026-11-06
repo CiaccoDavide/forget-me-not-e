@@ -29,22 +29,28 @@ import {
 import { AudioCaptureOverlay } from "../audio";
 import { useDictation } from "../dictation";
 import { backlinksFor } from "../meta/backlinks";
-import { isImageMediaPath } from "../media/usage";
+import {
+  importMediaFile,
+  isEditorDropFile,
+} from "../media/embed";
 import type { IndexedNote } from "../meta/types";
 import { scriptStub, type ScriptKind } from "../scripts";
 import { setEventOnLine } from "../events/parse";
 import { setFocusOnLine } from "../focus/parse";
 import {
   composeDueIso,
+  parseDueIso,
+  parseRecurrence,
   setDueOnLine,
+  setRecurrenceOnLine,
   TASK_LINE_RE,
   toggleTaskAt,
   toggleTaskAtCursorLine,
 } from "../tasks/parse";
+import type { RecurrenceFreq } from "../tasks/types";
 import { IconBtn } from "../ui/IconBtn";
 import { ToolbarMenu } from "../ui/ToolbarMenu";
 import { useDialog } from "../ui/useDialog";
-import { localVault } from "../vault/api";
 import type { EditorViewMode } from "../vault/types";
 import { BacklinksPanel } from "./BacklinksPanel";
 import { exportNoteAsHtml, printNoteAsPdf } from "./exportNote";
@@ -266,11 +272,38 @@ export function NoteEditor({
   const applyDueFromPicker = useCallback(
     (datePart: string) => {
       const timePart = dueTimeRef.current?.value?.trim() || null;
-      const iso = composeDueIso(datePart, timePart);
+      const view = viewRef.current;
+      const lineText = view
+        ? view.state.doc.lineAt(view.state.selection.main.head).text
+        : "";
+      const existing = TASK_LINE_RE.test(lineText)
+        ? parseRecurrence(lineText)
+        : null;
+      const iso = composeDueIso(datePart, timePart, existing);
       if (iso) applyDueDate(iso);
     },
     [applyDueDate],
   );
+
+  const applyRecurrence = useCallback((freq: RecurrenceFreq | null) => {
+    const view = viewRef.current;
+    if (!view) return;
+    const line = view.state.doc.lineAt(view.state.selection.main.head);
+    const lineIndex = line.number - 1;
+    if (!TASK_LINE_RE.test(line.text)) return;
+    if (!parseDueIso(line.text) && freq) return;
+    const next = setRecurrenceOnLine(
+      view.state.doc.toString(),
+      lineIndex,
+      freq,
+    );
+    if (next === view.state.doc.toString()) return;
+    view.dispatch({
+      changes: { from: 0, to: view.state.doc.length, insert: next },
+    });
+    onContentChangeRef.current(next);
+    view.focus();
+  }, []);
 
   const applyEventFromPicker = useCallback(
     async (datePart: string) => {
@@ -504,45 +537,48 @@ export function NoteEditor({
 
   const insertMediaFile = useCallback(
     async (file: File) => {
-      const buffer = new Uint8Array(await file.arrayBuffer());
-      const relative = await localVault.importMedia(buffer, file.name);
-      const snippet = isImageMediaPath(relative)
-        ? `![${file.name}](${relative})`
-        : `[${file.name}](${relative})`;
-      insertSnippet(snippet.endsWith("\n") ? snippet : `${snippet}\n`);
-      onSaved();
-      onMediaSaved?.();
+      try {
+        const { markdown } = await importMediaFile(file);
+        insertSnippet(markdown);
+        onSaved();
+        onMediaSaved?.();
+      } catch (err) {
+        onError?.(err instanceof Error ? err.message : String(err));
+      }
     },
-    [insertSnippet, onMediaSaved, onSaved],
+    [insertSnippet, onError, onMediaSaved, onSaved],
   );
 
   useEffect(() => {
     const onPaste = (event: ClipboardEvent) => {
+      if (mode === "preview") return;
+      const view = viewRef.current;
+      if (!view?.hasFocus) return;
       const items = event.clipboardData?.items;
       if (!items) return;
+      const files: File[] = [];
       for (let i = 0; i < items.length; i += 1) {
         const item = items[i];
-        if (item.type.startsWith("image/")) {
-          const file = item.getAsFile();
-          if (!file) continue;
-          event.preventDefault();
-          void insertMediaFile(file);
-          break;
-        }
+        if (!item.type.startsWith("image/")) continue;
+        const file = item.getAsFile();
+        if (file) files.push(file);
       }
+      if (files.length === 0) return;
+      event.preventDefault();
+      void (async () => {
+        for (const file of files) {
+          await insertMediaFile(file);
+        }
+      })();
     };
     window.addEventListener("paste", onPaste);
     return () => window.removeEventListener("paste", onPaste);
-  }, [insertMediaFile]);
+  }, [insertMediaFile, mode]);
 
   const onDrop = async (event: React.DragEvent) => {
     event.preventDefault();
-    const files = Array.from(event.dataTransfer.files).filter(
-      (f) =>
-        f.type.startsWith("image/") ||
-        f.type.startsWith("audio/") ||
-        /\.(wav|mp3|ogg|flac|m4a)$/i.test(f.name),
-    );
+    if (mode === "preview") return;
+    const files = Array.from(event.dataTransfer.files).filter(isEditorDropFile);
     for (const file of files) {
       await insertMediaFile(file);
     }
@@ -688,6 +724,30 @@ export function NoteEditor({
                     disabled={formatDisabled}
                     aria-label="Optional due time"
                   />
+                  <select
+                    className="due-repeat-select"
+                    title="Repeat"
+                    aria-label="Repeat"
+                    disabled={formatDisabled}
+                    defaultValue=""
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      applyRecurrence(
+                        v === "day" || v === "week" || v === "month"
+                          ? v
+                          : null,
+                      );
+                      e.target.value = "";
+                    }}
+                  >
+                    <option value="" disabled>
+                      Repeat
+                    </option>
+                    <option value="none">None</option>
+                    <option value="day">Daily</option>
+                    <option value="week">Weekly</option>
+                    <option value="month">Monthly</option>
+                  </select>
                 </div>
               </div>
             }
