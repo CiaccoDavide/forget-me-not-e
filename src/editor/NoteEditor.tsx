@@ -70,8 +70,10 @@ import {
   composeDueIso,
   parseDueIso,
   parseRecurrence,
+  setDeferOnLine,
   setDueOnLine,
   setRecurrenceOnLine,
+  setWaitingOnLine,
   TASK_LINE_RE,
   toggleTaskAt,
   toggleTaskAtCursorLine,
@@ -362,6 +364,36 @@ export function NoteEditor({
     view.focus();
   }, []);
 
+  const applyWaiting = useCallback((name: string | null) => {
+    const view = viewRef.current;
+    if (!view) return;
+    const line = view.state.doc.lineAt(view.state.selection.main.head);
+    const lineIndex = line.number - 1;
+    if (!TASK_LINE_RE.test(line.text)) return;
+    const next = setWaitingOnLine(view.state.doc.toString(), lineIndex, name);
+    if (next === view.state.doc.toString()) return;
+    view.dispatch({
+      changes: { from: 0, to: view.state.doc.length, insert: next },
+    });
+    onContentChangeRef.current(next);
+    view.focus();
+  }, []);
+
+  const applyDeferDate = useCallback((iso: string | null) => {
+    const view = viewRef.current;
+    if (!view) return;
+    const line = view.state.doc.lineAt(view.state.selection.main.head);
+    const lineIndex = line.number - 1;
+    if (!TASK_LINE_RE.test(line.text)) return;
+    const next = setDeferOnLine(view.state.doc.toString(), lineIndex, iso);
+    if (next === view.state.doc.toString()) return;
+    view.dispatch({
+      changes: { from: 0, to: view.state.doc.length, insert: next },
+    });
+    onContentChangeRef.current(next);
+    view.focus();
+  }, []);
+
   const applyDueFromPicker = useCallback(
     (datePart: string) => {
       const timePart = dueTimeRef.current?.value?.trim() || null;
@@ -511,8 +543,9 @@ export function NoteEditor({
         override: [
           (ctx) => {
             const match =
-              ctx.matchBefore(/(^|\s)\/((?:due|event)(?:\s+[^\n]*)?|[\w-]*)$/i) ??
-              ctx.matchBefore(/(^|\s)\/([\w-]*)$/);
+              ctx.matchBefore(
+                /(^|\s)\/((?:due|event|waiting|defer)(?:\s+[^\n]*)?|[\w-]*)$/i,
+              ) ?? ctx.matchBefore(/(^|\s)\/([\w-]*)$/);
             if (!match) return null;
             const slashAt = match.from + match.text.lastIndexOf("/");
             const typedRaw = ctx.state.sliceDoc(slashAt + 1, ctx.pos);
@@ -533,6 +566,29 @@ export function NoteEditor({
                   label: `/due ${dueNl[1].trim()}`,
                   detail: `→ @due(${iso})`,
                   run: () => actions.insertSnippet(`@due(${iso})`),
+                });
+              }
+            }
+            const waitingNl = typedRaw.match(/^waiting\s+(.+)$/i);
+            if (waitingNl) {
+              const name = waitingNl[1].trim();
+              if (name) {
+                opts.push({
+                  label: `/waiting ${name}`,
+                  detail: `→ @waiting(${name})`,
+                  run: () => actions.insertSnippet(`@waiting(${name})`),
+                });
+              }
+            }
+            const deferNl = typedRaw.match(/^defer\s+(.+)$/i);
+            if (deferNl) {
+              const parsed = parseNaturalDate(deferNl[1]);
+              if (parsed) {
+                const iso = naturalDateToIso(parsed);
+                opts.push({
+                  label: `/defer ${deferNl[1].trim()}`,
+                  detail: `→ @defer(${iso})`,
+                  run: () => actions.insertSnippet(`@defer(${iso})`),
                 });
               }
             }
@@ -573,6 +629,18 @@ export function NoteEditor({
                 detail: "Insert @due",
                 run: () =>
                   actions.insertSnippet("@due(YYYY-MM-DD)"),
+              },
+              {
+                label: "/waiting",
+                detail: "Insert @waiting",
+                run: () =>
+                  actions.insertSnippet("@waiting(Name)"),
+              },
+              {
+                label: "/defer",
+                detail: "Insert @defer",
+                run: () =>
+                  actions.insertSnippet("@defer(YYYY-MM-DD)"),
               },
               {
                 label: "/event",
@@ -1275,6 +1343,59 @@ export function NoteEditor({
                       if (applyNaturalDuePhrase(v)) e.currentTarget.value = "";
                     }}
                   />
+                </div>
+                <div className="format-menu-row">
+                  <input
+                    type="text"
+                    className="event-title-input"
+                    style={{ flex: 1, minWidth: "8rem" }}
+                    placeholder={t("editor.waitingFor")}
+                    title={t("editor.waitingForHelp")}
+                    disabled={formatDisabled}
+                    aria-label={t("editor.waitingFor")}
+                    onKeyDown={(e) => {
+                      if (e.key !== "Enter") return;
+                      e.preventDefault();
+                      const el = e.currentTarget;
+                      const name = el.value.trim();
+                      if (!name) return;
+                      applyWaiting(name);
+                      el.value = "";
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-format"
+                    title={t("editor.clearWaiting")}
+                    aria-label={t("editor.clearWaiting")}
+                    disabled={formatDisabled}
+                    onClick={() => applyWaiting(null)}
+                  >
+                    ×
+                  </button>
+                  <input
+                    type="date"
+                    className="due-time-input"
+                    title={t("editor.setDefer")}
+                    disabled={formatDisabled}
+                    aria-label={t("editor.setDefer")}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      if (!v) return;
+                      applyDeferDate(v);
+                      e.target.value = "";
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-format"
+                    title={t("editor.clearDefer")}
+                    aria-label={t("editor.clearDefer")}
+                    disabled={formatDisabled}
+                    onClick={() => applyDeferDate(null)}
+                  >
+                    ×
+                  </button>
                 </div>
                 <div className="format-menu-row">
                   <button

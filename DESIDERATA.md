@@ -245,12 +245,7 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
 
 ### Tasks & calendar depth
 
-- [ ] **Waiting-for / deferred** — **M**  
-  **Job:** Park work without lying with `@due`.  
-  **Syntax (vault-native):** on checklist lines, `@waiting(Name)` and/or `@defer(YYYY-MM-DD)`; optional time later. Parser feeds TaskInbox filters + Upcoming (defer promotes to “due-ish” on date; waiting is a separate filter).  
-  **UX:** Format menu / slash command helpers; Inbox chips Waiting · Deferred · Overdue.  
-  **Non-goals:** email chasing; CRM.  
-  **Done when:** markers round-trip in markdown; notifications ignore `@waiting` unless also `@due`.
+- [x] **Waiting-for / deferred** — **M** — `@waiting(Name)` / `@defer(YYYY-MM-DD)` on checklists; Inbox chips; Upcoming for defer; waiting-only skipped for notifications ([tasks/waiting-deferred.md](./tasks/waiting-deferred.md))
 
 - [ ] **Project rollup** — **M**  
   **Job:** See project health without opening every note.  
@@ -393,4 +388,4 @@ Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local
 
 ## Recommended next epic
 
-**Daily start shipped (1.8.0).** Next: remaining Category 1 Voice → structured, or **P1 leftovers** (Waiting/defer, Bidirectional create, Readable, Assist recipes, Vault doctor, Zen), or **signing/notarization**.
+**Waiting/deferred shipped (1.9.0).** Next: **P1 leftovers** (Bidirectional create, Readable, Assist recipes, Vault doctor, Zen), Voice → structured, or **signing/notarization**.

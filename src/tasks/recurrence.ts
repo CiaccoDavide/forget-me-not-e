@@ -177,16 +177,36 @@ export function expandForHorizon(
 
   const out: TaskItem[] = [];
   for (const task of tasks) {
-    if (task.checked || !task.dueIso) continue;
-    if (!task.recurrence && task.due && task.due.getTime() < start.getTime()) {
-      out.push(task);
+    if (task.checked) continue;
+
+    // Waiting-only (no due, no defer): stay out of Upcoming.
+    if (task.waitingFor && !task.dueIso && !task.deferIso) continue;
+
+    if (task.dueIso) {
+      if (!task.recurrence && task.due && task.due.getTime() < start.getTime()) {
+        out.push(task);
+        continue;
+      }
+      out.push(...expandInRange(task, start, end));
       continue;
     }
-    out.push(...expandInRange(task, start, end));
+
+    // Defer-only: list when defer deadline is overdue or within horizon.
+    if (task.deferIso && task.defer) {
+      const deferAt = task.defer.getTime();
+      if (deferAt <= end.getTime()) {
+        out.push({
+          ...task,
+          // Surface using defer as the sort/display datetime when no @due.
+          due: task.defer,
+          dueIso: task.deferIso,
+        });
+      }
+    }
   }
   return out.sort((a, b) => {
-    const at = a.due!.getTime();
-    const bt = b.due!.getTime();
+    const at = a.due?.getTime() ?? Number.POSITIVE_INFINITY;
+    const bt = b.due?.getTime() ?? Number.POSITIVE_INFINITY;
     if (at !== bt) return at - bt;
     return (a.notePath ?? "").localeCompare(b.notePath ?? "");
   });

@@ -449,7 +449,12 @@
     "statusLines": "{{count}} líneas",
     "statusWords": "{{count}} palabras",
     "statusChars": "{{count}} caracteres",
-    "statusModified": "Modificada {{when}}"
+    "statusModified": "Modificada {{when}}",
+    "waitingFor": "Waiting for…",
+    "waitingForHelp": "Park this checklist line with @waiting(Name). Enter to apply.",
+    "clearWaiting": "Clear waiting",
+    "setDefer": "Defer until date",
+    "clearDefer": "Clear defer"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -545,7 +550,11 @@
     "upcoming": "Próximas",
     "noDatedOpenTasks": "No hay tareas abiertas con fecha",
     "moreInInbox": "+{{count}} más en bandeja",
-    "taskInboxCount": "Bandeja de tareas ({{count}}) · ⌘⇧T"
+    "taskInboxCount": "Bandeja de tareas ({{count}}) · ⌘⇧T",
+    "waiting": "Waiting",
+    "deferred": "Deferred",
+    "waitingFor": "Waiting {{name}}",
+    "deferUntil": "Defer {{iso}}"
   },
   "search": {
     "quickOpen": "Apertura rápida",

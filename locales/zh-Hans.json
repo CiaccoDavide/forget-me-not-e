@@ -449,7 +449,12 @@
     "statusLines": "{{count}} 行",
     "statusWords": "{{count}} 词",
     "statusChars": "{{count}} 字符",
-    "statusModified": "修改于 {{when}}"
+    "statusModified": "修改于 {{when}}",
+    "waitingFor": "Waiting for…",
+    "waitingForHelp": "Park this checklist line with @waiting(Name). Enter to apply.",
+    "clearWaiting": "Clear waiting",
+    "setDefer": "Defer until date",
+    "clearDefer": "Clear defer"
   },
   "focus": {
     "pomodoro": "番茄钟",
@@ -545,7 +550,11 @@
     "upcoming": "即将到来",
     "noDatedOpenTasks": "没有带日期的未完成任务",
     "moreInInbox": "收件箱中还有 {{count}} 个",
-    "taskInboxCount": "任务收件箱（{{count}}）· ⌘⇧T"
+    "taskInboxCount": "任务收件箱（{{count}}）· ⌘⇧T",
+    "waiting": "Waiting",
+    "deferred": "Deferred",
+    "waitingFor": "Waiting {{name}}",
+    "deferUntil": "Defer {{iso}}"
   },
   "search": {
     "quickOpen": "快速打开",

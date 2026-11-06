@@ -105,6 +105,9 @@ export async function checkAndNotifyTasks(): Promise<void> {
 
   const upcoming = upcomingIncomplete(await scanVaultTasks());
   for (const task of upcoming) {
+    // Waiting/defer alone never notify; only real @due drives alerts.
+    if (task.waitingFor && !task.dueIso) continue;
+    if (!task.dueIso) continue;
     const urgency = dueUrgency(task.due, undefined, task.dueIso);
     if (urgency !== "overdue" && urgency !== "soon") continue;
 

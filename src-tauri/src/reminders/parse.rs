@@ -85,6 +85,7 @@ fn match_task_line(line: &str) -> Option<(bool, &str)> {
     Some((checked, text))
 }
 
+/// Only `@due(...)` drives after-Quit reminders. `@waiting` / `@defer` are UI-only.
 fn extract_due(text: &str) -> Option<(String, Option<Recurrence>)> {
     let lower = text.to_ascii_lowercase();
     let idx = lower.find("@due(")?;

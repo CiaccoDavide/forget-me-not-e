@@ -6,7 +6,9 @@ export type TaskDueFilter =
   | "overdue"
   | "soon"
   | "dated"
-  | "undated";
+  | "undated"
+  | "waiting"
+  | "deferred";
 
 export function openTasks(tasks: TaskItem[]): TaskItem[] {
   return tasks.filter((t) => !t.checked);
@@ -22,6 +24,8 @@ export function filterOpenTasks(
     .filter((t) => {
       if (due === "dated" && !t.dueIso) return false;
       if (due === "undated" && t.dueIso) return false;
+      if (due === "waiting" && !t.waitingFor) return false;
+      if (due === "deferred" && !t.deferIso) return false;
       if (due === "overdue") {
         return dueUrgency(t.due, undefined, t.dueIso) === "overdue";
       }
@@ -29,14 +33,21 @@ export function filterOpenTasks(
         return dueUrgency(t.due, undefined, t.dueIso) === "soon";
       }
       if (q) {
-        const hay = `${t.label} ${t.notePath ?? ""} ${t.dueIso ?? ""}`.toLowerCase();
+        const hay =
+          `${t.label} ${t.notePath ?? ""} ${t.dueIso ?? ""} ${t.waitingFor ?? ""} ${t.deferIso ?? ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     })
     .sort((a, b) => {
-      const ad = a.due?.getTime() ?? Number.POSITIVE_INFINITY;
-      const bd = b.due?.getTime() ?? Number.POSITIVE_INFINITY;
+      const ad =
+        a.due?.getTime() ??
+        a.defer?.getTime() ??
+        Number.POSITIVE_INFINITY;
+      const bd =
+        b.due?.getTime() ??
+        b.defer?.getTime() ??
+        Number.POSITIVE_INFINITY;
       if (ad !== bd) return ad - bd;
       return (a.notePath ?? "").localeCompare(b.notePath ?? "");
     });

@@ -27,6 +27,8 @@ export function TaskInbox({ tasks, onSelect, onClose }: Props) {
       { id: "soon", label: t("common.soon") },
       { id: "dated", label: t("tasks.dated") },
       { id: "undated", label: t("tasks.noDate") },
+      { id: "waiting", label: t("tasks.waiting") },
+      { id: "deferred", label: t("tasks.deferred") },
     ],
     [t],
   );
@@ -124,6 +126,16 @@ export function TaskInbox({ tasks, onSelect, onClose }: Props) {
                   <span className="palette-item-name">
                     {task.label || t("notifications.untitledTask")}
                   </span>
+                  {task.waitingFor && (
+                    <span className="due-badge due-later">
+                      {t("tasks.waitingFor", { name: task.waitingFor })}
+                    </span>
+                  )}
+                  {task.deferIso && (
+                    <span className="due-badge due-later">
+                      {t("tasks.deferUntil", { iso: task.deferIso })}
+                    </span>
+                  )}
                   {task.dueIso && (
                     <span
                       className={`due-badge${urgency ? ` due-${urgency}` : ""}`}

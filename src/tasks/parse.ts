@@ -10,6 +10,11 @@ export const TASK_LINE_RE = /^(\s*[-*+]\s+)\[([ xX])\](\s+)(.*)$/;
 /** Captures date/time and optional `every:day|week|month` inside `@due(...)`. */
 export const DUE_RE =
   /@due\((\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?)(?:\s+every:(day|week|month))?\)/i;
+/** `@waiting(Name)` — park without a fake due date. */
+export const WAITING_RE = /@waiting\(([^)\n]+)\)/i;
+/** `@defer(YYYY-MM-DD[ HH:MM])` — surface again on/after this instant. */
+export const DEFER_RE =
+  /@defer\((\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?)\)/i;
 
 export function parseDueIso(text: string): string | null {
   const match = text.match(DUE_RE);
@@ -57,8 +62,42 @@ export function dueDeadline(due: Date, dueIso?: string | null): Date {
   return endOfDueDay(due);
 }
 
-export function stripDueMarker(text: string): string {
+export function parseWaitingFor(text: string): string | null {
+  const match = text.match(WAITING_RE);
+  const name = match?.[1]?.trim();
+  return name ? name : null;
+}
+
+export function parseDeferIso(text: string): string | null {
+  const match = text.match(DEFER_RE);
+  if (!match) return null;
+  return match[1].replace("T", " ");
+}
+
+export function parseDeferDate(text: string): Date | null {
+  const iso = parseDeferIso(text);
+  if (!iso) return null;
+  return dueIsoToDate(iso);
+}
+
+/** Remove only `@due(...)` (preserve waiting/defer). */
+export function stripDueOnly(text: string): string {
   return text.replace(DUE_RE, "").replace(/\s{2,}/g, " ").trim();
+}
+
+/** Display label: strip due, waiting, and defer markers. */
+export function stripDueMarker(text: string): string {
+  return text
+    .replace(DUE_RE, "")
+    .replace(WAITING_RE, "")
+    .replace(DEFER_RE, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+/** Alias for stripping all parking markers. */
+export function stripTaskMarkers(text: string): string {
+  return stripDueMarker(text);
 }
 
 export function endOfDueDay(due: Date): Date {
@@ -164,6 +203,9 @@ export function parseTasks(markdown: string, notePath?: string): TaskItem[] {
     const dueIso = parseDueIso(text);
     const due = parseDueDate(text);
     const recurrence = parseRecurrence(text);
+    const waitingFor = parseWaitingFor(text);
+    const deferIso = parseDeferIso(text);
+    const defer = parseDeferDate(text);
 
     tasks.push({
       taskIndex,
@@ -175,6 +217,9 @@ export function parseTasks(markdown: string, notePath?: string): TaskItem[] {
       due,
       dueIso,
       recurrence,
+      waitingFor,
+      deferIso,
+      defer,
       notePath,
     });
     taskIndex += 1;
@@ -270,7 +315,7 @@ export function setDueOnLine(
   const body = match[4] ?? "";
   let nextBody: string;
   if (iso == null || !iso.trim()) {
-    nextBody = stripDueMarker(body);
+    nextBody = stripDueOnly(body);
   } else if (DUE_RE.test(body)) {
     nextBody = body.replace(DUE_RE, `@due(${iso})`);
   } else {
@@ -296,4 +341,58 @@ export function setRecurrenceOnLine(
   if (!dueIso) return markdown;
   const payload = recurrence ? `${dueIso} every:${recurrence}` : dueIso;
   return setDueOnLine(markdown, lineIndex, payload);
+}
+
+/** Insert, replace, or remove `@waiting(...)` on a GFM task line. */
+export function setWaitingOnLine(
+  markdown: string,
+  lineIndex: number,
+  name: string | null,
+): string {
+  const lines = markdown.split("\n");
+  if (lineIndex < 0 || lineIndex >= lines.length) return markdown;
+  const match = lines[lineIndex].match(TASK_LINE_RE);
+  if (!match) return markdown;
+  const body = match[4] ?? "";
+  const cleaned = name?.trim() ?? "";
+  let nextBody: string;
+  if (!cleaned) {
+    nextBody = body.replace(WAITING_RE, "").replace(/\s{2,}/g, " ").trim();
+  } else if (WAITING_RE.test(body)) {
+    nextBody = body.replace(WAITING_RE, `@waiting(${cleaned})`);
+  } else {
+    const trimmed = body.trimEnd();
+    nextBody = trimmed
+      ? `${trimmed} @waiting(${cleaned})`
+      : `@waiting(${cleaned})`;
+  }
+  lines[lineIndex] = `${match[1]}[${match[2]}]${match[3]}${nextBody}`;
+  return lines.join("\n");
+}
+
+/** Insert, replace, or remove `@defer(...)` on a GFM task line. */
+export function setDeferOnLine(
+  markdown: string,
+  lineIndex: number,
+  iso: string | null,
+): string {
+  const lines = markdown.split("\n");
+  if (lineIndex < 0 || lineIndex >= lines.length) return markdown;
+  const match = lines[lineIndex].match(TASK_LINE_RE);
+  if (!match) return markdown;
+  const body = match[4] ?? "";
+  const cleaned = iso?.trim().replace("T", " ") ?? "";
+  let nextBody: string;
+  if (!cleaned) {
+    nextBody = body.replace(DEFER_RE, "").replace(/\s{2,}/g, " ").trim();
+  } else if (DEFER_RE.test(body)) {
+    nextBody = body.replace(DEFER_RE, `@defer(${cleaned})`);
+  } else {
+    const trimmed = body.trimEnd();
+    nextBody = trimmed
+      ? `${trimmed} @defer(${cleaned})`
+      : `@defer(${cleaned})`;
+  }
+  lines[lineIndex] = `${match[1]}[${match[2]}]${match[3]}${nextBody}`;
+  return lines.join("\n");
 }

@@ -1,6 +1,6 @@
 # Waiting-for / deferred
 
-**Status:** planned  
+**Status:** shipped (1.9.0)  
 **Priority:** P1  
 **Size:** M  
 **Category:** Tasks & calendar depth  

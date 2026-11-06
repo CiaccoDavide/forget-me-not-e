@@ -12,6 +12,14 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ---
 
+## [1.9.0] — 2026-11-06
+
+### Added
+
+- **Waiting / deferred tasks** — `@waiting(Name)` and `@defer(YYYY-MM-DD)` on checklist lines; Inbox chips; Format + slash helpers; defer surfaces in Upcoming; waiting-only never notifies
+
+---
+
 ## [1.8.0] — 2026-11-06
 
 ### Added

@@ -14,7 +14,9 @@ import { ScriptFrame, splitScriptBlocks } from "../scripts";
 import type { PreviewSegment } from "../scripts";
 import "../canvas/canvasBoard.css";
 import {
+  DEFER_RE,
   DUE_RE,
+  WAITING_RE,
   dueUrgency,
   formatDueLabel,
   parseDueDate,
@@ -38,7 +40,7 @@ type Props = {
   onOpenBoard?: () => void;
 };
 
-function decorateDueMarkers(html: string): string {
+function decorateTaskMarkers(html: string): string {
   const doc = new DOMParser().parseFromString(html, "text/html");
   const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
   const textNodes: Text[] = [];
@@ -48,36 +50,92 @@ function decorateDueMarkers(html: string): string {
     node = walker.nextNode();
   }
 
+  type Hit = {
+    index: number;
+    length: number;
+    raw: string;
+    kind: "due" | "waiting" | "defer";
+    iso?: string;
+    every?: string | null;
+    name?: string;
+  };
+
   for (const textNode of textNodes) {
     const value = textNode.nodeValue ?? "";
-    if (!DUE_RE.test(value)) continue;
+    if (
+      !DUE_RE.test(value) &&
+      !WAITING_RE.test(value) &&
+      !DEFER_RE.test(value)
+    ) {
+      continue;
+    }
+
+    const hits: Hit[] = [];
+    const dueRe = new RegExp(DUE_RE.source, "gi");
+    let match: RegExpExecArray | null;
+    while ((match = dueRe.exec(value))) {
+      hits.push({
+        index: match.index,
+        length: match[0].length,
+        raw: match[0],
+        kind: "due",
+        iso: match[1].replace("T", " "),
+        every: match[2]?.toLowerCase() ?? null,
+      });
+    }
+    const waitRe = new RegExp(WAITING_RE.source, "gi");
+    while ((match = waitRe.exec(value))) {
+      hits.push({
+        index: match.index,
+        length: match[0].length,
+        raw: match[0],
+        kind: "waiting",
+        name: match[1].trim(),
+      });
+    }
+    const deferRe = new RegExp(DEFER_RE.source, "gi");
+    while ((match = deferRe.exec(value))) {
+      hits.push({
+        index: match.index,
+        length: match[0].length,
+        raw: match[0],
+        kind: "defer",
+        iso: match[1].replace("T", " "),
+      });
+    }
+    hits.sort((a, b) => a.index - b.index);
 
     const frag = doc.createDocumentFragment();
     let last = 0;
-    const re = new RegExp(DUE_RE.source, "gi");
-    let match: RegExpExecArray | null;
-    while ((match = re.exec(value))) {
-      if (match.index > last) {
-        frag.appendChild(doc.createTextNode(value.slice(last, match.index)));
+    for (const hit of hits) {
+      if (hit.index < last) continue;
+      if (hit.index > last) {
+        frag.appendChild(doc.createTextNode(value.slice(last, hit.index)));
       }
-      const iso = match[1].replace("T", " ");
-      const every = match[2]?.toLowerCase() ?? null;
-      const due = parseDueDate(`@due(${iso})`);
-      const urgency = dueUrgency(due, undefined, iso);
       const badge = doc.createElement("span");
-      badge.className = `due-badge${urgency ? ` due-${urgency}` : ""}`;
-      const repeat =
-        every === "day"
-          ? " · daily"
-          : every === "week"
-            ? " · weekly"
-            : every === "month"
-              ? " · monthly"
-              : "";
-      badge.textContent = `${formatDueLabel(iso, urgency)}${repeat}`;
-      badge.title = match[0];
+      badge.title = hit.raw;
+      if (hit.kind === "due" && hit.iso) {
+        const due = parseDueDate(`@due(${hit.iso})`);
+        const urgency = dueUrgency(due, undefined, hit.iso);
+        badge.className = `due-badge${urgency ? ` due-${urgency}` : ""}`;
+        const repeat =
+          hit.every === "day"
+            ? " · daily"
+            : hit.every === "week"
+              ? " · weekly"
+              : hit.every === "month"
+                ? " · monthly"
+                : "";
+        badge.textContent = `${formatDueLabel(hit.iso, urgency)}${repeat}`;
+      } else if (hit.kind === "waiting") {
+        badge.className = "due-badge due-later";
+        badge.textContent = `Waiting ${hit.name ?? ""}`.trim();
+      } else {
+        badge.className = "due-badge due-later";
+        badge.textContent = `Defer ${hit.iso ?? ""}`.trim();
+      }
       frag.appendChild(badge);
-      last = match.index + match[0].length;
+      last = hit.index + hit.length;
     }
     if (last < value.length) {
       frag.appendChild(doc.createTextNode(value.slice(last)));
@@ -210,7 +268,7 @@ function MarkdownChunk({
     (async () => {
       const raw = await markdownToHtml(text);
       const withMedia = await rewriteLocalImageSrcs(raw);
-      const withDue = decorateDueMarkers(withMedia);
+      const withDue = decorateTaskMarkers(withMedia);
       const withEvents = decorateEventMarkers(withDue);
       const withFocus = decorateFocusMarkers(withEvents, focusTitle);
       const withCallouts = decorateCallouts(withFocus);

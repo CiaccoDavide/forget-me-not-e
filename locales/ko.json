@@ -449,7 +449,12 @@
     "statusLines": "{{count}}줄",
     "statusWords": "{{count}}단어",
     "statusChars": "{{count}}자",
-    "statusModified": "수정 {{when}}"
+    "statusModified": "수정 {{when}}",
+    "waitingFor": "Waiting for…",
+    "waitingForHelp": "Park this checklist line with @waiting(Name). Enter to apply.",
+    "clearWaiting": "Clear waiting",
+    "setDefer": "Defer until date",
+    "clearDefer": "Clear defer"
   },
   "focus": {
     "pomodoro": "뽀모도로",
@@ -545,7 +550,11 @@
     "upcoming": "예정",
     "noDatedOpenTasks": "날짜 있는 미완료 할 일 없음",
     "moreInInbox": "받은편지함에 {{count}}개 더",
-    "taskInboxCount": "할 일 받은편지함 ({{count}}) · ⌘⇧T"
+    "taskInboxCount": "할 일 받은편지함 ({{count}}) · ⌘⇧T",
+    "waiting": "Waiting",
+    "deferred": "Deferred",
+    "waitingFor": "Waiting {{name}}",
+    "deferUntil": "Defer {{iso}}"
   },
   "search": {
     "quickOpen": "빠른 열기",

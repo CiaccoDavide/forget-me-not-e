@@ -449,7 +449,12 @@
     "statusLines": "{{count}} righe",
     "statusWords": "{{count}} parole",
     "statusChars": "{{count}} caratteri",
-    "statusModified": "Modificata {{when}}"
+    "statusModified": "Modificata {{when}}",
+    "waitingFor": "In attesa di…",
+    "waitingForHelp": "Parcheggia la riga con @waiting(Name). Invio per applicare.",
+    "clearWaiting": "Rimuovi waiting",
+    "setDefer": "Rimanda a data",
+    "clearDefer": "Rimuovi defer"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -545,7 +550,11 @@
     "upcoming": "In arrivo",
     "noDatedOpenTasks": "Nessuna attività aperta con data",
     "moreInInbox": "+{{count}} altre in inbox",
-    "taskInboxCount": "Inbox attività ({{count}}) · ⌘⇧T"
+    "taskInboxCount": "Inbox attività ({{count}}) · ⌘⇧T",
+    "waiting": "In attesa",
+    "deferred": "Rimandate",
+    "waitingFor": "In attesa di {{name}}",
+    "deferUntil": "Rimanda {{iso}}"
   },
   "search": {
     "quickOpen": "Apertura rapida",

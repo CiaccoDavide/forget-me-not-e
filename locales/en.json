@@ -515,7 +515,12 @@
     "statusModified": "Modified {{when}}",
     "insertTable": "Insert table",
     "alignTable": "Align table",
-    "insertCallout": "Insert callout"
+    "insertCallout": "Insert callout",
+    "waitingFor": "Waiting for…",
+    "waitingForHelp": "Park this checklist line with @waiting(Name). Enter to apply.",
+    "clearWaiting": "Clear waiting",
+    "setDefer": "Defer until date",
+    "clearDefer": "Clear defer"
   },
   "notes": {
     "pinned": "Pinned",
@@ -639,7 +644,11 @@
     "upcoming": "Upcoming",
     "noDatedOpenTasks": "No dated open tasks",
     "moreInInbox": "+{{count}} more in inbox",
-    "taskInboxCount": "Task inbox ({{count}}) · ⌘⇧T"
+    "taskInboxCount": "Task inbox ({{count}}) · ⌘⇧T",
+    "waiting": "Waiting",
+    "deferred": "Deferred",
+    "waitingFor": "Waiting {{name}}",
+    "deferUntil": "Defer {{iso}}"
   },
   "search": {
     "quickOpen": "Quick open",

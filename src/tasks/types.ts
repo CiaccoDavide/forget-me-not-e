@@ -23,5 +23,10 @@ export type TaskItem = {
   dueIso: string | null;
   /** Local recurrence shorthand from `@due(... every:day|week|month)`. */
   recurrence: RecurrenceFreq | null;
+  /** `@waiting(Name)` person/thing parked for. */
+  waitingFor: string | null;
+  /** `@defer(YYYY-MM-DD[ HH:MM])` park-until datetime. */
+  deferIso: string | null;
+  defer: Date | null;
   notePath?: string;
 };

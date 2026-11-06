@@ -449,7 +449,12 @@
     "statusLines": "{{count}} regels",
     "statusWords": "{{count}} woorden",
     "statusChars": "{{count}} tekens",
-    "statusModified": "Gewijzigd {{when}}"
+    "statusModified": "Gewijzigd {{when}}",
+    "waitingFor": "Waiting for…",
+    "waitingForHelp": "Park this checklist line with @waiting(Name). Enter to apply.",
+    "clearWaiting": "Clear waiting",
+    "setDefer": "Defer until date",
+    "clearDefer": "Clear defer"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -545,7 +550,11 @@
     "upcoming": "Aankomend",
     "noDatedOpenTasks": "Geen gedateerde open taken",
     "moreInInbox": "+{{count}} meer in inbox",
-    "taskInboxCount": "Taken-inbox ({{count}}) · ⌘⇧T"
+    "taskInboxCount": "Taken-inbox ({{count}}) · ⌘⇧T",
+    "waiting": "Waiting",
+    "deferred": "Deferred",
+    "waitingFor": "Waiting {{name}}",
+    "deferUntil": "Defer {{iso}}"
   },
   "search": {
     "quickOpen": "Snel openen",

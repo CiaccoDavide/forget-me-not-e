@@ -449,7 +449,12 @@
     "statusLines": "{{count}} 行",
     "statusWords": "{{count}} 語",
     "statusChars": "{{count}} 文字",
-    "statusModified": "更新 {{when}}"
+    "statusModified": "更新 {{when}}",
+    "waitingFor": "Waiting for…",
+    "waitingForHelp": "Park this checklist line with @waiting(Name). Enter to apply.",
+    "clearWaiting": "Clear waiting",
+    "setDefer": "Defer until date",
+    "clearDefer": "Clear defer"
   },
   "focus": {
     "pomodoro": "ポモドーロ",
@@ -545,7 +550,11 @@
     "upcoming": "予定",
     "noDatedOpenTasks": "日付付きの未完了タスクがありません",
     "moreInInbox": "受信箱にあと {{count}} 件",
-    "taskInboxCount": "タスク受信箱 ({{count}}) · ⌘⇧T"
+    "taskInboxCount": "タスク受信箱 ({{count}}) · ⌘⇧T",
+    "waiting": "Waiting",
+    "deferred": "Deferred",
+    "waitingFor": "Waiting {{name}}",
+    "deferUntil": "Defer {{iso}}"
   },
   "search": {
     "quickOpen": "クイックオープン",
