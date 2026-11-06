@@ -619,7 +619,7 @@ export function NoteEditor({
     : dirty
       ? t("common.unsaved")
       : t("common.saved");
-  const statusClass = saving || dirty ? "dirty" : "saved";
+  const statusKind = saving ? "saving" : dirty ? "dirty" : "saved";
   const formatDisabled = mode === "preview";
 
   return (
@@ -631,9 +631,16 @@ export function NoteEditor({
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
           <div className="editor-title">{noteName}</div>
-          <span className={`save-status ${statusClass}`}>{status}</span>
         </div>
         <div className="editor-toolbar-right">
+          <span
+            className={`save-status-pill save-status-pill--${statusKind}`}
+            role="status"
+            aria-live="polite"
+          >
+            <span className="save-status-dot" aria-hidden />
+            <span className="save-status-label">{status}</span>
+          </span>
           <div className="segmented" role="group" aria-label={t("editor.editorView")}>
             <button
               type="button"

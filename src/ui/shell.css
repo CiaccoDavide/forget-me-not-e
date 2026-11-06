@@ -898,6 +898,8 @@ html[data-os="macos"] .titlebar-drag {
   align-items: center;
   gap: 0.1rem;
   position: relative;
+  min-width: 0;
+  flex: 1;
 }
 
 .btn-format {
@@ -997,20 +999,95 @@ html[data-os="macos"] .titlebar-drag {
   white-space: nowrap;
 }
 
-.save-status {
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
+.save-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  margin-inline-end: 0.35rem;
+  padding: 0.18rem 0.55rem 0.18rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 0.68rem;
+  font-weight: 520;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--muted);
-  font-family: var(--font-mono);
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    color 0.25s ease,
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    opacity 0.25s ease;
 }
 
-.save-status.dirty {
-  color: var(--accent);
+.save-status-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
 }
 
-.save-status.saved {
+.save-status-label {
+  transform: translateY(0.02em);
+}
+
+.save-status-pill--saved {
   color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  border-color: color-mix(in srgb, var(--ok) 28%, transparent);
+}
+
+.save-status-pill--dirty {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border-soft);
+}
+
+.save-status-pill--saving {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.save-status-pill--saving .save-status-dot {
+  animation: save-status-pulse 1s ease-in-out infinite;
+}
+
+.save-status-pill--saved {
+  animation: save-status-settle 0.55s ease-out;
+}
+
+@keyframes save-status-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes save-status-settle {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .save-status-pill--saving .save-status-dot,
+  .save-status-pill--saved {
+    animation: none;
+  }
 }
 
 .dictate-hint {
