@@ -881,7 +881,9 @@
   "whatsNew": {
     "title": "What's new in {{version}}",
     "help": "Highlights since your last launch. Dismiss to hide until the next upgrade.",
-    "gotIt": "Got it"
+    "gotIt": "Got it",
+    "kicker": "Release notes",
+    "helpMulti": "{{count}} releases since your last launch. Dismiss to hide until the next upgrade."
   },
   "inbox": {
     "fileToDaily": "File to today’s daily…",

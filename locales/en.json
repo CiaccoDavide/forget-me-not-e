@@ -994,8 +994,10 @@
     "defaultSecret": ""
   },
   "whatsNew": {
+    "kicker": "Release notes",
     "title": "What's new in {{version}}",
     "help": "Highlights since your last launch. Dismiss to hide until the next upgrade.",
+    "helpMulti": "{{count}} releases since your last launch. Dismiss to hide until the next upgrade.",
     "gotIt": "Got it"
   },
   "inbox": {

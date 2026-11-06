@@ -6,6 +6,50 @@ export type ChangelogSection = {
   body: string;
 };
 
+export type ChangelogGroup = {
+  title: string;
+  items: string[];
+};
+
+/** Split a section body into `### Heading` groups of bullet items. */
+export function parseChangelogBody(body: string): ChangelogGroup[] {
+  const lines = body.replace(/\r\n/g, "\n").split("\n");
+  const groups: ChangelogGroup[] = [];
+  let current: ChangelogGroup | null = null;
+
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    const heading = line.match(/^###\s+(.+?)\s*$/);
+    if (heading) {
+      current = { title: heading[1]!.trim(), items: [] };
+      groups.push(current);
+      continue;
+    }
+    const bullet = line.match(/^[-*]\s+(.+)$/);
+    if (bullet) {
+      if (!current) {
+        current = { title: "", items: [] };
+        groups.push(current);
+      }
+      current.items.push(bullet[1]!.trim());
+      continue;
+    }
+    if (!line.trim()) continue;
+    if (!current) {
+      current = { title: "", items: [] };
+      groups.push(current);
+    }
+    if (current.items.length > 0) {
+      const last = current.items.length - 1;
+      current.items[last] = `${current.items[last]} ${line.trim()}`;
+    } else {
+      current.items.push(line.trim());
+    }
+  }
+
+  return groups.filter((g) => g.items.length > 0);
+}
+
 export function parseChangelog(md: string): ChangelogSection[] {
   const sections: ChangelogSection[] = [];
   const re = /^## \[([^\]]+)\](?:\s+[—–-]\s+(\d{4}-\d{2}-\d{2}))?\s*$/gm;

@@ -881,7 +881,9 @@
   "whatsNew": {
     "title": "Novità in {{version}}",
     "help": "Punti salienti dall’ultimo avvio. Chiudi per nascondere fino al prossimo upgrade.",
-    "gotIt": "Ok"
+    "gotIt": "Ok",
+    "kicker": "Note di rilascio",
+    "helpMulti": "{{count}} rilasci dall’ultimo avvio. Chiudi per nascondere fino al prossimo aggiornamento."
   },
   "inbox": {
     "fileToDaily": "Archivia nel daily di oggi…",
