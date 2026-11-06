@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { splitCanvasBlocks } from "../canvas";
+import {
+  decryptLockEnvelope,
+  isEmptyLockEnvelope,
+  splitLockBlocks,
+  type LockEnvelope,
+} from "../crypto/tmnLock";
 import { EVENT_RE, parseEventMatch } from "../events/parse";
 import { FOCUS_RE, parseFocusMs } from "../focus/parse";
 import { decorateWikiLinks } from "../meta/wiki";
@@ -234,6 +240,73 @@ function MarkdownChunk({
   );
 }
 
+function LockCard({
+  envelope,
+}: {
+  envelope: LockEnvelope | null;
+}) {
+  const { t } = useTranslation();
+  const [plain, setPlain] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  if (!envelope || isEmptyLockEnvelope(envelope)) {
+    return (
+      <div className="lock-preview-card">
+        <div className="insight-chart-title">{t("lock.title")}</div>
+        <p className="muted" style={{ margin: "0.35rem 0 0" }}>
+          {t("lock.emptyHint")}
+        </p>
+      </div>
+    );
+  }
+
+  if (plain !== null) {
+    return (
+      <div className="lock-preview-card lock-unlocked">
+        <div className="sync-row" style={{ justifyContent: "space-between" }}>
+          <div className="insight-chart-title">{t("lock.unlocked")}</div>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => setPlain(null)}
+          >
+            {t("lock.lockAgain")}
+          </button>
+        </div>
+        <pre className="lock-plain">{plain}</pre>
+      </div>
+    );
+  }
+
+  return (
+    <div className="lock-preview-card">
+      <div className="insight-chart-title">{t("lock.title")}</div>
+      <p className="muted" style={{ margin: "0.35rem 0 0.55rem" }}>
+        {t("lock.lockedHint")}
+      </p>
+      {err && <p className="sync-error">{err}</p>}
+      <button
+        type="button"
+        className="btn btn-primary"
+        disabled={busy}
+        onClick={() => {
+          const pass = window.prompt(t("lock.passphrasePrompt"));
+          if (!pass) return;
+          setBusy(true);
+          setErr(null);
+          void decryptLockEnvelope(envelope, pass)
+            .then((text) => setPlain(text))
+            .catch(() => setErr(t("lock.decryptFailed")))
+            .finally(() => setBusy(false));
+        }}
+      >
+        {busy ? t("lock.unlocking") : t("lock.unlock")}
+      </button>
+    </div>
+  );
+}
+
 export function MarkdownPreview({
   markdown,
   notes = [],
@@ -379,25 +452,36 @@ export function MarkdownPreview({
             </div>
           );
         }
-        const segments = splitScriptBlocks(top.text);
-        return segments.map((seg: PreviewSegment, i) => {
-          if (seg.type === "script") {
+        const lockSegs = splitLockBlocks(top.text);
+        return lockSegs.map((lockSeg, li) => {
+          if (lockSeg.kind === "lock") {
             return (
-              <ScriptFrame
-                key={seg.id}
-                kind={seg.kind}
-                code={seg.code}
-                height={seg.height}
+              <LockCard
+                key={`lock-${ti}-${li}`}
+                envelope={lockSeg.envelope}
               />
             );
           }
-          return (
-            <MarkdownChunk
-              key={`md-${ti}-${i}-${seg.text.length}`}
-              text={seg.text}
-              notes={notes}
-            />
-          );
+          const segments = splitScriptBlocks(lockSeg.text);
+          return segments.map((seg: PreviewSegment, i) => {
+            if (seg.type === "script") {
+              return (
+                <ScriptFrame
+                  key={seg.id}
+                  kind={seg.kind}
+                  code={seg.code}
+                  height={seg.height}
+                />
+              );
+            }
+            return (
+              <MarkdownChunk
+                key={`md-${ti}-${li}-${i}-${seg.text.length}`}
+                text={seg.text}
+                notes={notes}
+              />
+            );
+          });
         });
       })}
     </div>

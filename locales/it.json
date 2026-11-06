@@ -289,7 +289,20 @@
     "remoteMediaAwsOk": "AWS CLI found",
     "remoteMediaAwsMissing": "AWS CLI not found on PATH",
     "remoteMediaConfigured": "bucket configured",
-    "remoteMediaNotConfigured": "bucket not set"
+    "remoteMediaNotConfigured": "bucket not set",
+    "backups": "Backup locali",
+    "backupsHelp": "Mentre l'app è aperta (anche in tray), scrive zip con timestamp del vault in una cartella a scelta e conserva gli ultimi N. Separato dalla sync GitHub.",
+    "backupsEnable": "Abilita backup periodici",
+    "backupsFolder": "Cartella backup",
+    "backupsPickFolder": "Scegli cartella…",
+    "backupsInterval": "Intervallo (ore)",
+    "backupsRetain": "Conserva gli ultimi N zip",
+    "backupsLast": "Ultimo backup: {{when}}",
+    "backupsSave": "Salva impostazioni backup",
+    "backupsSaved": "Impostazioni backup salvate",
+    "backupsNow": "Esegui backup ora",
+    "backupsBusy": "Backup in corso…",
+    "backupsDone": "Backup scritto → {{path}}"
   },
   "vault": {
     "openFolder": "Apri cartella vault",
@@ -499,7 +512,9 @@
     "scopesPrefix": "Ambiti:",
     "noMatches": "Nessuna corrispondenza",
     "searchEmptyHint": "Cerca note e attività con ambiti opzionali",
-    "noMatchingNotes": "Nessuna nota corrispondente"
+    "noMatchingNotes": "Nessuna nota corrispondente",
+    "includeRecentVaults": "Includi vault recenti",
+    "scanningRecent": "Scansione vault recenti…"
   },
   "media": {
     "title": "Media",
@@ -671,5 +686,21 @@
     "noThreads": "Nessuna chat archiviata",
     "persistConversations": "Ricorda le conversazioni",
     "persistConversationsHelp": "Salva le chat Assist in .forgetmenote/assist/ di questo vault"
+  },
+  "lock": {
+    "title": "Blocco cifrato",
+    "emptyHint": "Blocco vuoto — cifra testo da Inserisci → Cifra selezione.",
+    "lockedHint": "Cifrato con passphrase su questo dispositivo. Sblocca solo per questa anteprima. Se perdi la passphrase, il testo è irrecuperabile.",
+    "unlocked": "Sbloccato",
+    "lockAgain": "Blocca di nuovo",
+    "unlock": "Sblocca",
+    "unlocking": "Sblocco…",
+    "passphrasePrompt": "Passphrase",
+    "passphraseConfirm": "Conferma passphrase",
+    "passphraseMismatch": "Le passphrase non coincidono",
+    "decryptFailed": "Passphrase errata o blocco danneggiato",
+    "encryptSelection": "Cifra selezione…",
+    "encryptPromptBody": "Testo da cifrare",
+    "defaultSecret": ""
   }
 }

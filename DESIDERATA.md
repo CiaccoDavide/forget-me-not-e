@@ -151,10 +151,10 @@ Still local; remotes only if the user uploads exported bytes.
 - [x] **Canvas / whiteboard note type** — `tmn-canvas` fence (JSON); full-pane board with freehand, snap grid, sticky nodes/edges (React Flow)
 - [x] **Backlinks panel** — invert indexed `wikiPaths` into a per-note side rail (toolbar toggle next to outline)
 - [x] **Publish static site (local)** — export vault or folder to static HTML; upload remains user’s S3/FTP
-- [ ] **Encrypted note blocks** — optional passphrase-encrypted fenced sections; keys never leave device
+- [x] **Encrypted note blocks** — optional passphrase-encrypted `tmn-lock` fences (PBKDF2 + AES-GCM); unlock in preview; keys never leave device / never persisted
 - [ ] **Read-later / web clipper** — deferred; browser extension → local vault only if accepted as a local companion
-- [ ] **Periodic local backups** — scheduled zip copies to a user-chosen folder (separate from GitHub sync)
-- [ ] **Multi-vault search** — optional search across MRU vaults without opening each
+- [x] **Periodic local backups** — scheduled zip copies to a user-chosen folder while the app runs (Settings → Vault; retain last N)
+- [x] **Multi-vault search** — optional search across MRU vaults without opening each (Search panel toggle)
 
 ## Platform & polish
 

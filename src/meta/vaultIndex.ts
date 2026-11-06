@@ -1,3 +1,4 @@
+import { stripLockFencesForIndex } from "../crypto/tmnLock";
 import {
   assembleCorpus,
   emptySearchCorpus,
@@ -52,7 +53,7 @@ export function indexNote(
   markdown: string,
   allEntries: NoteEntry[],
 ): IndexedNote {
-  const { meta, body } = parseFrontmatter(markdown);
+  const { meta, body } = parseFrontmatter(stripLockFencesForIndex(markdown));
   const wikiTargets = parseWikiLinks(body);
   const wikiPaths = wikiTargets
     .map((t) => resolveWikiTarget(t, allEntries))

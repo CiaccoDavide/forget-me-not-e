@@ -375,6 +375,75 @@ pub fn export_vault_zip(dest: String, state: State<'_, AppState>) -> Result<Stri
     vault::export_vault_zip(&vault, PathBuf::from(dest).as_path())
 }
 
+/// Write a timestamped vault zip into the configured (or given) backup folder and prune old ones.
+#[tauri::command]
+pub fn run_vault_backup(
+    folder: Option<String>,
+    retain: Option<u32>,
+    state: State<'_, AppState>,
+) -> Result<String, VaultError> {
+    let vault = require_vault(&state)?;
+    let view = crate::github::get_app_config_view().map_err(VaultError::Message)?;
+    let dest_dir = folder
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|s| s.to_string())
+        .or(view.backup_folder.clone())
+        .ok_or_else(|| VaultError::Message("Backup folder not configured".into()))?;
+    let retain_n = retain.unwrap_or(view.backup_retain).clamp(1, 50) as usize;
+
+    let dest_root = PathBuf::from(&dest_dir);
+    std::fs::create_dir_all(&dest_root)?;
+    let stamp = chrono::Local::now().format("%Y%m%d-%H%M%S");
+    let dest = dest_root.join(format!("vault-{stamp}.zip"));
+    let written = vault::export_vault_zip(&vault, &dest)?;
+
+    // Prune oldest vault-*.zip beyond retain.
+    let mut zips: Vec<(std::time::SystemTime, PathBuf)> = Vec::new();
+    if let Ok(entries) = std::fs::read_dir(&dest_root) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            let name = entry.file_name().to_string_lossy().to_string();
+            if !name.starts_with("vault-") || !name.ends_with(".zip") {
+                continue;
+            }
+            let modified = entry
+                .metadata()
+                .ok()
+                .and_then(|m| m.modified().ok())
+                .unwrap_or(std::time::SystemTime::UNIX_EPOCH);
+            zips.push((modified, path));
+        }
+    }
+    zips.sort_by(|a, b| b.0.cmp(&a.0));
+    for (_, path) in zips.into_iter().skip(retain_n) {
+        let _ = std::fs::remove_file(path);
+    }
+
+    let now_ms = chrono::Local::now().timestamp_millis();
+    let _ = crate::github::mark_backup_completed(now_ms);
+    Ok(written)
+}
+
+#[tauri::command]
+pub fn list_notes_at(vault_path: String) -> Result<Vec<NoteEntry>, VaultError> {
+    let root = PathBuf::from(vault_path.trim());
+    if !root.is_dir() {
+        return Err(VaultError::Message("Vault path not found".into()));
+    }
+    vault::list_notes(&root)
+}
+
+#[tauri::command]
+pub fn read_note_at(vault_path: String, path: String) -> Result<String, VaultError> {
+    let root = PathBuf::from(vault_path.trim());
+    if !root.is_dir() {
+        return Err(VaultError::Message("Vault path not found".into()));
+    }
+    vault::read_note(&root, &path)
+}
+
 #[tauri::command]
 pub fn export_notes_html_zip(
     dest: String,

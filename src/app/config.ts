@@ -105,6 +105,11 @@ export type AppConfig = {
   assistWebEnabled: boolean;
   assistLlamaEnabled: boolean;
   assistLlamaModel: string;
+  backupEnabled: boolean;
+  backupFolder: string | null;
+  backupIntervalHours: number;
+  backupRetain: number;
+  backupLastAtMs: number | null;
 };
 
 export async function getAppConfig(): Promise<AppConfig> {
@@ -125,6 +130,11 @@ export async function getAppConfig(): Promise<AppConfig> {
     assistWebEnabled?: boolean;
     assistLlamaEnabled?: boolean;
     assistLlamaModel?: string;
+    backupEnabled?: boolean;
+    backupFolder?: string | null;
+    backupIntervalHours?: number;
+    backupRetain?: number;
+    backupLastAtMs?: number | null;
     clientId: string | null;
     runInBackground: boolean;
     launchAgentReminders: boolean;
@@ -152,7 +162,40 @@ export async function getAppConfig(): Promise<AppConfig> {
     assistLlamaEnabled: raw.assistLlamaEnabled === true,
     assistLlamaModel:
       raw.assistLlamaModel ?? "smollm2-360m-instruct-q4_k_m.gguf",
+    backupEnabled: raw.backupEnabled === true,
+    backupFolder: raw.backupFolder?.trim() ? raw.backupFolder : null,
+    backupIntervalHours: Math.min(
+      168,
+      Math.max(1, raw.backupIntervalHours ?? 24),
+    ),
+    backupRetain: Math.min(50, Math.max(1, raw.backupRetain ?? 7)),
+    backupLastAtMs:
+      typeof raw.backupLastAtMs === "number" ? raw.backupLastAtMs : null,
   };
+}
+
+export async function setBackupPrefs(opts: {
+  enabled: boolean;
+  folder: string | null;
+  intervalHours: number;
+  retain: number;
+}): Promise<void> {
+  await invoke("set_backup_prefs", {
+    enabled: opts.enabled,
+    folder: opts.folder,
+    intervalHours: opts.intervalHours,
+    retain: opts.retain,
+  });
+}
+
+export async function runVaultBackup(opts?: {
+  folder?: string | null;
+  retain?: number;
+}): Promise<string> {
+  return invoke<string>("run_vault_backup", {
+    folder: opts?.folder ?? null,
+    retain: opts?.retain ?? null,
+  });
 }
 
 export async function setFocusPrefs(opts: {

@@ -88,6 +88,7 @@ import {
 import { SyncPanel } from "../sync/SyncPanel";
 import { getAppConfig } from "./config";
 import { SettingsPanel } from "./SettingsPanel";
+import { useVaultBackupScheduler } from "./useVaultBackupScheduler";
 import {
   checkAndNotifyTasks,
   resetNotificationDedupe,
@@ -177,6 +178,7 @@ export function Workspace({
 }: Props) {
   const { t } = useTranslation();
   const { prompt, confirm, dialog } = useDialog();
+  useVaultBackupScheduler(Boolean(vaultPath));
   const [notes, setNotes] = useState<NoteEntry[]>([]);
   const [folders, setFolders] = useState<string[]>([]);
   const [index, setIndex] = useState<VaultIndex>(emptyVaultIndex);
@@ -605,8 +607,37 @@ export function Workspace({
           setGitUserEmail(settings.gitUserEmail?.trim() ?? "");
         }
         const preferred = await refreshNotes(settings.lastNote ?? null);
-        if (!cancelled && preferred) {
-          await openNote(preferred);
+        if (!cancelled) {
+          let pending: { vault?: string; path?: string; line?: number } | null =
+            null;
+          try {
+            const raw = sessionStorage.getItem("fmn-pending-note");
+            if (raw) {
+              pending = JSON.parse(raw) as {
+                vault?: string;
+                path?: string;
+                line?: number;
+              };
+              sessionStorage.removeItem("fmn-pending-note");
+            }
+          } catch {
+            sessionStorage.removeItem("fmn-pending-note");
+          }
+          const pendingVault = pending?.vault
+            ?.replace(/\\/g, "/")
+            .replace(/\/$/, "");
+          const here = vaultPath.replace(/\\/g, "/").replace(/\/$/, "");
+          if (
+            pending?.path &&
+            (!pendingVault || pendingVault === here)
+          ) {
+            await openNote(pending.path, {
+              line:
+                typeof pending.line === "number" ? pending.line : undefined,
+            });
+          } else if (preferred) {
+            await openNote(preferred);
+          }
         }
         if (!cancelled) await refreshUpcoming();
       } catch (err) {
@@ -619,7 +650,7 @@ export function Workspace({
       cancelled = true;
       cancelAutoSync();
     };
-  }, [openNote, refreshNotes, refreshUpcoming]);
+  }, [openNote, refreshNotes, refreshUpcoming, vaultPath]);
 
   useEffect(() => {
     let debounce: number | null = null;
@@ -2210,6 +2241,7 @@ export function Workspace({
           index={index}
           tasks={allTasks}
           events={allEvents}
+          currentVaultPath={vaultPath}
           initialQuery={searchInitialQuery}
           onQueryChange={setLastSearchQuery}
           onSaveSearch={(q) => void saveSearchPreset(q)}
@@ -2217,10 +2249,27 @@ export function Workspace({
             setSearchOpen(false);
             setSearchInitialQuery("");
           }}
-          onSelect={(path, lineIndex) => {
+          onSelect={(path, lineIndex, hitVault) => {
             setSearchOpen(false);
             setSearchInitialQuery("");
             void (async () => {
+              const foreign =
+                hitVault &&
+                hitVault.replace(/\\/g, "/").replace(/\/$/, "") !==
+                  vaultPath.replace(/\\/g, "/").replace(/\/$/, "");
+              if (foreign && hitVault) {
+                sessionStorage.setItem(
+                  "fmn-pending-note",
+                  JSON.stringify({
+                    vault: hitVault,
+                    path,
+                    line: lineIndex,
+                  }),
+                );
+                await persist();
+                onSwitchVault(hitVault);
+                return;
+              }
               await persist();
               await openNote(path, { line: lineIndex });
             })();

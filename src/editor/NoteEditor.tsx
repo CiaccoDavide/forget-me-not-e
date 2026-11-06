@@ -176,7 +176,7 @@ export function NoteEditor({
 }: Props) {
   const { t } = useTranslation();
   const mode = viewMode;
-  const { dialog } = useDialog();
+  const { dialog, prompt } = useDialog();
   const viewRef = useRef<EditorView | null>(null);
   const [audioCaptureOpen, setAudioCaptureOpen] = useState(false);
   const [assistOpen, setAssistOpen] = useState(false);
@@ -916,6 +916,45 @@ export function NoteEditor({
     [insertSnippet],
   );
 
+  const encryptSelection = useCallback(async () => {
+    const view = viewRef.current;
+    if (!view) return;
+    const { from, to } = view.state.selection.main;
+    const selected = view.state.doc.sliceString(from, to).trim();
+    const body =
+      selected ||
+      (await prompt(t("lock.encryptPromptBody"), t("lock.defaultSecret"))) ||
+      "";
+    if (!body.trim()) return;
+    const pass = await prompt(t("lock.passphrasePrompt"), "");
+    if (!pass) return;
+    const pass2 = await prompt(t("lock.passphraseConfirm"), "");
+    if (pass2 !== pass) {
+      onError?.(t("lock.passphraseMismatch"));
+      return;
+    }
+    try {
+      const { encryptLockBlock } = await import("../crypto/tmnLock");
+      const fence = await encryptLockBlock(body.trim(), pass);
+      const insert = from === to ? `\n${fence}\n` : fence;
+      const next =
+        view.state.doc.sliceString(0, from) +
+        insert +
+        view.state.doc.sliceString(to);
+      view.dispatch({
+        changes: { from: 0, to: view.state.doc.length, insert: next },
+        selection: {
+          anchor: from + insert.length,
+          head: from + insert.length,
+        },
+      });
+      onContentChangeRef.current(next);
+      view.focus();
+    } catch (err) {
+      onError?.(err instanceof Error ? err.message : String(err));
+    }
+  }, [onError, prompt, t]);
+
   const insertMediaFile = useCallback(
     async (file: File) => {
       try {
@@ -1348,6 +1387,12 @@ export function NoteEditor({
                 id: "canvas",
                 label: t("canvas.insertBoard"),
                 onSelect: insertCanvas,
+              },
+              {
+                id: "encrypt",
+                label: t("lock.encryptSelection"),
+                disabled: formatDisabled,
+                onSelect: () => void encryptSelection(),
               },
               {
                 id: "script",

@@ -54,6 +54,16 @@ pub struct AppConfig {
     pub assist_llama_enabled: Option<bool>,
     /// GGUF filename under models/llm/ for llama backend.
     pub assist_llama_model: Option<String>,
+    /// Periodic local vault zip backups (while app runs).
+    pub backup_enabled: Option<bool>,
+    /// Absolute folder for backup zips.
+    pub backup_folder: Option<String>,
+    /// Hours between automatic backups (default 24).
+    pub backup_interval_hours: Option<u32>,
+    /// Keep at most this many `vault-*.zip` files (default 7).
+    pub backup_retain: Option<u32>,
+    /// Last successful backup time (unix ms).
+    pub backup_last_at_ms: Option<i64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -190,6 +200,11 @@ pub struct AppConfigView {
     pub assist_web_enabled: bool,
     pub assist_llama_enabled: bool,
     pub assist_llama_model: String,
+    pub backup_enabled: bool,
+    pub backup_folder: Option<String>,
+    pub backup_interval_hours: u32,
+    pub backup_retain: u32,
+    pub backup_last_at_ms: Option<i64>,
 }
 
 pub fn normalize_theme(value: Option<&str>) -> String {
@@ -347,7 +362,39 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
             .assist_llama_model
             .clone()
             .unwrap_or_else(|| "smollm2-360m-instruct-q4_k_m.gguf".into()),
+        backup_enabled: config.backup_enabled.unwrap_or(false),
+        backup_folder: config
+            .backup_folder
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_string()),
+        backup_interval_hours: config.backup_interval_hours.unwrap_or(24).clamp(1, 168),
+        backup_retain: config.backup_retain.unwrap_or(7).clamp(1, 50),
+        backup_last_at_ms: config.backup_last_at_ms,
     })
+}
+
+pub fn set_backup_prefs(
+    enabled: bool,
+    folder: Option<String>,
+    interval_hours: u32,
+    retain: u32,
+) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.backup_enabled = Some(enabled);
+    config.backup_folder = folder
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
+    config.backup_interval_hours = Some(interval_hours.clamp(1, 168));
+    config.backup_retain = Some(retain.clamp(1, 50));
+    save_config(&config)
+}
+
+pub fn mark_backup_completed(at_ms: i64) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.backup_last_at_ms = Some(at_ms);
+    save_config(&config)
 }
 
 pub fn set_theme(theme: String) -> Result<(), String> {

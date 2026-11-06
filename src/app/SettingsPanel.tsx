@@ -64,7 +64,9 @@ import {
   applyAppearance,
   getAppConfig,
   listFocusSessions,
+  runVaultBackup,
   setAppearance,
+  setBackupPrefs,
   setFocusSessionLog,
   setLaunchAgentReminders,
   setNotificationPrefs,
@@ -98,7 +100,8 @@ type SettingsSectionId =
   | "templates"
   | "git"
   | "export"
-  | "remoteMedia";
+  | "remoteMedia"
+  | "backups";
 
 type Props = {
   onClose: () => void;
@@ -210,6 +213,12 @@ export function SettingsPanel({
   const [s3UrlBase, setS3UrlBase] = useState("");
   const [s3Status, setS3Status] = useState<MediaRemoteStatus | null>(null);
   const [s3Busy, setS3Busy] = useState(false);
+  const [backupEnabled, setBackupEnabled] = useState(false);
+  const [backupFolder, setBackupFolder] = useState("");
+  const [backupIntervalHours, setBackupIntervalHours] = useState(24);
+  const [backupRetain, setBackupRetain] = useState(7);
+  const [backupLastAtMs, setBackupLastAtMs] = useState<number | null>(null);
+  const [backupBusy, setBackupBusy] = useState(false);
   const [fontDraft, setFontDraft] = useState(String(fontSize));
   const [tabDraft, setTabDraft] = useState(String(tabWidth));
   const [debounceDraft, setDebounceDraft] = useState(String(saveDebounceMs));
@@ -232,6 +241,11 @@ export function SettingsPanel({
         setUiLocaleState(c.uiLocale);
         setSttLanguageState(c.sttLanguage);
         setSttWhisperSizeState(c.sttWhisperSize);
+        setBackupEnabled(c.backupEnabled);
+        setBackupFolder(c.backupFolder ?? "");
+        setBackupIntervalHours(c.backupIntervalHours);
+        setBackupRetain(c.backupRetain);
+        setBackupLastAtMs(c.backupLastAtMs);
         setFocusSessionLogState(c.focusSessionLog !== false);
         applyAppearance({
           theme: c.theme,
@@ -586,6 +600,18 @@ export function SettingsPanel({
             "aws",
             "media",
             "upload",
+          ],
+        },
+        {
+          id: "backups" as const,
+          tab: "vault" as const,
+          title: t("settings.backups"),
+          terms: [
+            t("settings.backups"),
+            t("settings.backupsHelp"),
+            "backup",
+            "zip",
+            "schedule",
           ],
         },
       ] satisfies {
@@ -2061,6 +2087,157 @@ export function SettingsPanel({
           >
             {s3Busy ? t("common.saving") : t("settings.remoteMediaSave")}
           </button>
+        </section>
+        )}
+
+        {show("backups") && (
+        <section className="sync-card" data-settings-section="backups">
+          {searching && (
+            <div className="settings-section-tab">
+              {sectionTabLabel("backups")}
+            </div>
+          )}
+          <div className="insight-chart-title">{t("settings.backups")}</div>
+          <p className="sync-help muted">{t("settings.backupsHelp")}</p>
+          <label className="assist-web-toggle" style={{ marginTop: "0.55rem" }}>
+            <input
+              type="checkbox"
+              checked={backupEnabled}
+              onChange={(e) => setBackupEnabled(e.target.checked)}
+            />
+            {t("settings.backupsEnable")}
+          </label>
+          <label className="meta-field" style={{ display: "block", marginTop: "0.55rem" }}>
+            <span className="meta-label">{t("settings.backupsFolder")}</span>
+            <div className="sync-row" style={{ gap: "0.4rem", flexWrap: "wrap" }}>
+              <input
+                className="field"
+                style={{ flex: 1, minWidth: "12rem" }}
+                value={backupFolder}
+                onChange={(e) => setBackupFolder(e.target.value)}
+                placeholder="/path/to/backups"
+                spellCheck={false}
+              />
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  void (async () => {
+                    const dest = await open({
+                      directory: true,
+                      multiple: false,
+                      title: t("settings.backupsPickFolder"),
+                    });
+                    if (!dest || Array.isArray(dest)) return;
+                    setBackupFolder(dest);
+                  })();
+                }}
+              >
+                {t("settings.backupsPickFolder")}
+              </button>
+            </div>
+          </label>
+          <label className="meta-field" style={{ display: "block", marginTop: "0.45rem" }}>
+            <span className="meta-label">{t("settings.backupsInterval")}</span>
+            <input
+              className="field"
+              type="number"
+              min={1}
+              max={168}
+              value={backupIntervalHours}
+              onChange={(e) =>
+                setBackupIntervalHours(
+                  Math.min(168, Math.max(1, Number(e.target.value) || 24)),
+                )
+              }
+            />
+          </label>
+          <label className="meta-field" style={{ display: "block", marginTop: "0.45rem" }}>
+            <span className="meta-label">{t("settings.backupsRetain")}</span>
+            <input
+              className="field"
+              type="number"
+              min={1}
+              max={50}
+              value={backupRetain}
+              onChange={(e) =>
+                setBackupRetain(
+                  Math.min(50, Math.max(1, Number(e.target.value) || 7)),
+                )
+              }
+            />
+          </label>
+          {backupLastAtMs != null && (
+            <p className="sync-help muted" style={{ marginTop: "0.45rem" }}>
+              {t("settings.backupsLast", {
+                when: new Date(backupLastAtMs).toLocaleString(),
+              })}
+            </p>
+          )}
+          <div className="sync-row" style={{ marginTop: "0.65rem", gap: "0.4rem", flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className="btn"
+              disabled={backupBusy}
+              onClick={() => {
+                setBackupBusy(true);
+                setError(null);
+                void setBackupPrefs({
+                  enabled: backupEnabled,
+                  folder: backupFolder.trim() || null,
+                  intervalHours: backupIntervalHours,
+                  retain: backupRetain,
+                })
+                  .then(() => getAppConfig())
+                  .then((c) => {
+                    setBackupEnabled(c.backupEnabled);
+                    setBackupFolder(c.backupFolder ?? "");
+                    setBackupIntervalHours(c.backupIntervalHours);
+                    setBackupRetain(c.backupRetain);
+                    setBackupLastAtMs(c.backupLastAtMs);
+                    setOkMsg(t("settings.backupsSaved"));
+                  })
+                  .catch((err) =>
+                    setError(err instanceof Error ? err.message : String(err)),
+                  )
+                  .finally(() => setBackupBusy(false));
+              }}
+            >
+              {backupBusy ? t("common.saving") : t("settings.backupsSave")}
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={backupBusy || !backupFolder.trim()}
+              onClick={() => {
+                setBackupBusy(true);
+                setError(null);
+                void (async () => {
+                  try {
+                    await setBackupPrefs({
+                      enabled: backupEnabled,
+                      folder: backupFolder.trim() || null,
+                      intervalHours: backupIntervalHours,
+                      retain: backupRetain,
+                    });
+                    const path = await runVaultBackup({
+                      folder: backupFolder.trim() || null,
+                      retain: backupRetain,
+                    });
+                    const c = await getAppConfig();
+                    setBackupLastAtMs(c.backupLastAtMs);
+                    setOkMsg(t("settings.backupsDone", { path }));
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : String(err));
+                  } finally {
+                    setBackupBusy(false);
+                  }
+                })();
+              }}
+            >
+              {backupBusy ? t("settings.backupsBusy") : t("settings.backupsNow")}
+            </button>
+          </div>
         </section>
         )}
 

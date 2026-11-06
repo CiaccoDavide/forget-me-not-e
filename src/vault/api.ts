@@ -49,6 +49,14 @@ export function listMedia(): Promise<MediaEntry[]> {
   return localVault.listMedia();
 }
 
+export function listNotesAt(vaultPath: string): Promise<NoteEntry[]> {
+  return invoke<NoteEntry[]>("list_notes_at", { vaultPath });
+}
+
+export function readNoteAt(vaultPath: string, path: string): Promise<string> {
+  return invoke<string>("read_note_at", { vaultPath, path });
+}
+
 export function listMediaWithRemote(): Promise<MediaEntry[]> {
   return invoke<MediaEntry[]>("list_media_with_remote");
 }

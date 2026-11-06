@@ -3,6 +3,7 @@ import { tagKey } from "../meta/frontmatter";
 import type { VaultIndex } from "../meta/types";
 import { dueUrgency } from "../tasks/parse";
 import type { TaskItem } from "../tasks/types";
+import { stripLockFencesForIndex } from "../crypto/tmnLock";
 import type { NoteEntry } from "../vault/types";
 import { parseSearchQuery } from "./query";
 import type { QuickOpenHit, SearchCorpus, SearchDoc, SearchHit } from "./types";
@@ -15,7 +16,7 @@ export function searchDocFromMarkdown(entry: NoteEntry, markdown: string): Searc
   return {
     path: entry.path,
     name: entry.name,
-    lines: markdown.split("\n"),
+    lines: stripLockFencesForIndex(markdown).split("\n"),
   };
 }
 

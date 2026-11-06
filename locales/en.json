@@ -340,7 +340,20 @@
     "remoteMediaAwsOk": "AWS CLI found",
     "remoteMediaAwsMissing": "AWS CLI not found on PATH",
     "remoteMediaConfigured": "bucket configured",
-    "remoteMediaNotConfigured": "bucket not set"
+    "remoteMediaNotConfigured": "bucket not set",
+    "backups": "Local backups",
+    "backupsHelp": "While the app runs (including in the tray), write timestamped vault zips to a folder you choose and keep the last N copies. Separate from GitHub sync.",
+    "backupsEnable": "Enable periodic backups",
+    "backupsFolder": "Backup folder",
+    "backupsPickFolder": "Choose folder…",
+    "backupsInterval": "Interval (hours)",
+    "backupsRetain": "Keep last N zips",
+    "backupsLast": "Last backup: {{when}}",
+    "backupsSave": "Save backup settings",
+    "backupsSaved": "Backup settings saved",
+    "backupsNow": "Back up now",
+    "backupsBusy": "Backing up…",
+    "backupsDone": "Backup written → {{path}}"
   },
   "pdf": {
     "toggle": "Toggle PDF pane",
@@ -600,7 +613,9 @@
     "saveSearch": "Save search",
     "saveSearchName": "Name for this search",
     "saveSearchQuery": "Search query",
-    "searchSaved": "Search saved"
+    "searchSaved": "Search saved",
+    "includeRecentVaults": "Include recent vaults",
+    "scanningRecent": "Scanning recent vaults…"
   },
   "media": {
     "title": "Media",
@@ -786,5 +801,21 @@
     "eventNotFound": "No calendar event matching “{{title}}”.",
     "eventAmbiguous": "{{count}} events match “{{title}}” — include a date to disambiguate.",
     "focusUnavailable": "Focus panel is not ready yet."
+  },
+  "lock": {
+    "title": "Encrypted block",
+    "emptyHint": "Empty lock fence — encrypt text via Insert → Encrypt selection.",
+    "lockedHint": "Passphrase-encrypted on this device. Unlock for this preview session only. Losing the passphrase permanently loses the plaintext.",
+    "unlocked": "Unlocked",
+    "lockAgain": "Lock again",
+    "unlock": "Unlock",
+    "unlocking": "Unlocking…",
+    "passphrasePrompt": "Passphrase",
+    "passphraseConfirm": "Confirm passphrase",
+    "passphraseMismatch": "Passphrases do not match",
+    "decryptFailed": "Wrong passphrase or corrupt block",
+    "encryptSelection": "Encrypt selection…",
+    "encryptPromptBody": "Text to encrypt",
+    "defaultSecret": ""
   }
 }

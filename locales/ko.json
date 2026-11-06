@@ -289,7 +289,20 @@
     "remoteMediaAwsOk": "AWS CLI found",
     "remoteMediaAwsMissing": "AWS CLI not found on PATH",
     "remoteMediaConfigured": "bucket configured",
-    "remoteMediaNotConfigured": "bucket not set"
+    "remoteMediaNotConfigured": "bucket not set",
+    "backups": "Local backups",
+    "backupsHelp": "While the app runs (including in the tray), write timestamped vault zips to a folder you choose and keep the last N copies. Separate from GitHub sync.",
+    "backupsEnable": "Enable periodic backups",
+    "backupsFolder": "Backup folder",
+    "backupsPickFolder": "Choose folder…",
+    "backupsInterval": "Interval (hours)",
+    "backupsRetain": "Keep last N zips",
+    "backupsLast": "Last backup: {{when}}",
+    "backupsSave": "Save backup settings",
+    "backupsSaved": "Backup settings saved",
+    "backupsNow": "Back up now",
+    "backupsBusy": "Backing up…",
+    "backupsDone": "Backup written → {{path}}"
   },
   "vault": {
     "openFolder": "vault 폴더 열기",
@@ -499,7 +512,9 @@
     "scopesPrefix": "범위:",
     "noMatches": "일치 없음",
     "searchEmptyHint": "선택적 범위로 노트와 할 일 검색",
-    "noMatchingNotes": "일치하는 노트 없음"
+    "noMatchingNotes": "일치하는 노트 없음",
+    "includeRecentVaults": "Include recent vaults",
+    "scanningRecent": "Scanning recent vaults…"
   },
   "media": {
     "title": "미디어",
@@ -671,5 +686,21 @@
     "noThreads": "No archived chats yet",
     "persistConversations": "Remember conversations",
     "persistConversationsHelp": "Save Assist chats under this vault’s .forgetmenote/assist/"
+  },
+  "lock": {
+    "title": "Encrypted block",
+    "emptyHint": "Empty lock fence — encrypt text via Insert → Encrypt selection.",
+    "lockedHint": "Passphrase-encrypted on this device. Unlock for this preview session only. Losing the passphrase permanently loses the plaintext.",
+    "unlocked": "Unlocked",
+    "lockAgain": "Lock again",
+    "unlock": "Unlock",
+    "unlocking": "Unlocking…",
+    "passphrasePrompt": "Passphrase",
+    "passphraseConfirm": "Confirm passphrase",
+    "passphraseMismatch": "Passphrases do not match",
+    "decryptFailed": "Wrong passphrase or corrupt block",
+    "encryptSelection": "Encrypt selection…",
+    "encryptPromptBody": "Text to encrypt",
+    "defaultSecret": ""
   }
 }

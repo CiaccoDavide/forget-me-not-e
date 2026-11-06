@@ -37,6 +37,9 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Global quick-capture hotkey (`⌘⇧N` / Ctrl+Shift+N) while the app runs, including hidden to tray
 - Publish static site: HTML folder export with index + relative wiki/media links (Settings → Vault)
 - Remote media via AWS CLI S3 upload + URL map; Media Library upload / remote link badges
+- Periodic local vault backups (Settings → Vault): folder, interval, retain N zips, Back up now; timer while app runs
+- Multi-vault search: optional scan of recent vaults with vault-name badges (Search panel)
+- Encrypted note blocks (`tmn-lock` fences via Insert → Encrypt selection); preview Unlock; excluded from index/search
 
 ### Changed
 

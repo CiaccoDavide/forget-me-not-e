@@ -81,3 +81,13 @@ pub fn set_focus_prefs(
 pub fn set_focus_session_log(enabled: bool) -> Result<(), String> {
     github::set_focus_session_log(enabled)
 }
+
+#[tauri::command]
+pub fn set_backup_prefs(
+    enabled: bool,
+    folder: Option<String>,
+    interval_hours: u32,
+    retain: u32,
+) -> Result<(), String> {
+    github::set_backup_prefs(enabled, folder, interval_hours, retain)
+}
