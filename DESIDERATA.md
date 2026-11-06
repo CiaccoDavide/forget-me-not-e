@@ -182,6 +182,225 @@ Still local; remotes only if the user uploads exported bytes.
 - [x] **Tablet / touch layout** — larger hit targets when `pointer: coarse`
 - [x] **Windows / Linux tray parity polish** — tray tooltip shows overdue count (Focus still owns countdown tooltip while running)
 
+## Brainstorm — next product layers
+
+Ideas from a post-1.7.0 brainstorm, expanded into task-ready briefs. Still local-first; none replace signing / non-git sync / offline queue / clipper leftovers above.
+
+**Implementation plans:** one markdown plan per item lives in [`tasks/`](./tasks/) (see [`tasks/README.md`](./tasks/README.md) for the index and suggested ship order).
+
+**How to promote:** pick a category or a **bundle** below → open the matching `tasks/*.md` plan → leave unchecked here until shipped (then `[x]` + CHANGELOG). Size: **S** ≤1 day, **M** few days, **L** multi-week / platform surface.
+
+**Suggested bundles**
+
+| Bundle | Items | Why |
+| --- | --- | --- |
+| Daily start | Morning brief + Inbox note | One ritual surface for capture → review |
+| Living queries | `tmn-query` + Project rollup | Vault as dashboard without leaving markdown |
+| Knowledge graph | Transclusion + Unlinked mentions + Bidirectional create | Wiki depth without a second graph DB |
+| Assist recipes | Recipes + gated Assist actions + Diff-aware rewrite | Safer on-device writing loop |
+| Calendar depth | Waiting/defer + Time blocking + Focus↔task | Time system beyond `@due` alone |
+
+---
+
+### Capture & daily rhythm
+
+- [ ] **Morning brief** — **M**  
+  **Job:** Open the app and see “what matters today” without hunting Inbox / Calendar / Upcoming.  
+  **Surface:** Dedicated main-mode pane (or first-run-of-day modal) fed by the existing vault index — not a cloud digest.  
+  **Include:** overdue open tasks; today’s `@event`s; pinned notes; link to yesterday’s + today’s daily notes (create if missing); optional “Suggest 3 priorities” Assist call that **only** proposes markdown the user can Insert (no silent writes).  
+  **Prefs:** quiet hours respected for Assist; dismiss-for-today; optional LaunchAgent “open brief” is out of scope.  
+  **Done when:** cold open → brief in ≤1s on a mid-size vault index; every row deep-links to note/line; works offline.
+
+- [ ] **Inbox note** — **M**  
+  **Job:** Frictionless dump target; filing is a separate deliberate step.  
+  **Vault:** default `Inbox.md` at vault root (path override in vault settings); Quick Capture / tray / ⌘⇧N append here when “capture to Inbox” is on (else keep `Capture/…` dated files).  
+  **File to…:** select one or more checklist / heading blocks → move to folder, Daily/today, or chosen note (append + optional `[[Inbox]]` backlink); leave a stub or delete from Inbox.  
+  **Non-goals:** Gmail-style labels; multi-inbox.  
+  **Done when:** capture never asks for a title; filing never loses body text; path is plain markdown.
+
+- [ ] **Context capture** — **S–M**  
+  **Job:** Later recall *how* a scrap arrived.  
+  **Shape:** on tray / global hotkey capture, write YAML frontmatter when creating/appending: `source: tray|hotkey|clipboard`, `capturedAt: ISO`, optional `frontApp` / window title **only** if OS APIs allow without extra entitlements spam (degrade gracefully).  
+  **Privacy:** Settings toggle default off for window title; never upload context off-device.  
+  **Done when:** captures remain readable plain `.md`; toggle clearly documented.
+
+- [ ] **Voice → structured** — **M**  
+  **Job:** Dictation yields actionable markdown, not only a paragraph blob.  
+  **Flow:** after Whisper insert (or audio-note final transcript), optional “Extract…” runs Needle-style local tool pass: propose title, `#tags`, `@due` / `@event` lines; user confirms Insert / Replace selection.  
+  **Reuse:** confidence gate + confirm UI from Needle; Whisper stays STT-only.  
+  **Non-goals:** always-on post-process; cloud LLM.  
+  **Done when:** works with STT language prefs; cancel leaves original transcript untouched.
+
+---
+
+### Graph & navigation
+
+- [ ] **Bidirectional create** — **S**  
+  **Job:** New `[[X]]` can become a real two-way link without opening X.  
+  **Flow:** Create & open (or create stub) offers checkbox “Also add `[[ThisNote]]` under Backlinks / at end of X”. Append a short section `## Links` or a single wiki line; skip if X already links back.  
+  **Done when:** no duplicate backlinks; works for missing→create and existing targets.
+
+- [ ] **Unlinked mentions** — **M**  
+  **Job:** Find places that *talk about* this note without `[[wiki]]`.  
+  **Surface:** Backlinks rail section “Unlinked mentions” — vault text search for note title / stem (case-fold), exclude code fences and the note itself; one-click wrap selection as `[[Note]]` (edit that other file via confirm).  
+  **Perf:** reuse search corpus / incremental index; defer embeddings.  
+  **Done when:** false positives are filterable (min length); edit is undoable via normal save/history.
+
+- [ ] **Map modes** — **S–M**  
+  **Job:** Insight graph usable on large vaults.  
+  **Modes:** All · Tag (chip) · Folder prefix · Open tasks only (notes that contain open checklists) · Wiki-only (ignore tag edges). Persist last mode in app config.  
+  **Done when:** filter updates without full layout thrash; empty state explains “no edges”.
+
+- [ ] **Breadcrumb + trail** — **S**  
+  **Job:** Navigate history like a browser, not only wiki clicks.  
+  **Behavior:** stack of recently opened note paths (cap ~50); ⌘[ / ⌘] (Ctrl on Win/Linux) back/forward; optional crumb of folder path under editor title.  
+  **Non-goals:** full macOS swipe; cross-vault trail.  
+  **Done when:** trail survives view-mode switches; doesn’t fight CodeMirror undo.
+
+---
+
+### Tasks & calendar depth
+
+- [ ] **Waiting-for / deferred** — **M**  
+  **Job:** Park work without lying with `@due`.  
+  **Syntax (vault-native):** on checklist lines, `@waiting(Name)` and/or `@defer(YYYY-MM-DD)`; optional time later. Parser feeds TaskInbox filters + Upcoming (defer promotes to “due-ish” on date; waiting is a separate filter).  
+  **UX:** Format menu / slash command helpers; Inbox chips Waiting · Deferred · Overdue.  
+  **Non-goals:** email chasing; CRM.  
+  **Done when:** markers round-trip in markdown; notifications ignore `@waiting` unless also `@due`.
+
+- [ ] **Project rollup** — **M**  
+  **Job:** See project health without opening every note.  
+  **Surface:** sidebar under a folder or tag chip — open-task count, overdue count, next `@due`; click opens Inbox scoped to that folder/tag. Optional one-line rollup in folder tree badges.  
+  **Data:** derive from vault index / tasks scan (no new DB).  
+  **Done when:** updates after save; cheap on virtualized tree.
+
+- [ ] **Focus ↔ task** — **S–M**  
+  **Job:** Closing a Focus block can close the work item.  
+  **Flow:** when countdown/pomodoro was started “on this note” (existing link) *and* cursor/selection was a checklist line (or Focus launch carried `lineIndex`), on complete offer “Mark task done” → toggle `- [x]` and append optional `@focus` session stub.  
+  **Prefs:** ask every time / always / never.  
+  **Done when:** never auto-completes without pref; works after Quit only for in-session Focus (agent reminder does not mutate vault).
+
+- [ ] **Time blocking** — **M–L**  
+  **Job:** Plan the day by dragging time, not typing `@event` by hand.  
+  **Surface:** Calendar day/week empty-slot drag → create `@event(YYYY-MM-DD HH:MM-HH:MM Title)` on today’s (or that day’s) daily note; resize/move updates the marker. Snap to 15m.  
+  **Reuse:** existing `@event` parser + daily note helpers.  
+  **Done when:** drag creates valid markers; conflict with all-day tasks is visual only (no calendar SaaS).
+
+---
+
+### Assist & Needle
+
+- [ ] **Assist actions with confirm** — **L**  
+  **Job:** Assist can *propose* vault mutations like Needle, not only chat text.  
+  **Shape:** tool schemas subset (create/append note, add checklist/`@due`, open daily); each tool requires explicit confirm UI + confidence; no silent multi-file writes.  
+  **Safety:** same allowlist spirit as Needle; disable in Settings; log actions to `.forgetmenote/assist/` optional.  
+  **Done when:** “weekly review” recipe can create a note only after confirm; Refuse path is clear.
+
+- [ ] **Note-scoped Assist memory** — **M**  
+  **Job:** Sticky facts Assist shouldn’t re-ask every time.  
+  **Vault:** prefer frontmatter `assistMemory: |` multiline or sibling `.forgetmenote/assist-memory/<note-hash>.md`; show in Assist rail; user-editable; injected into prompts with clear size cap.  
+  **Done when:** memory never syncs as “AI cloud”; deleting the note (or file) clears memory.
+
+- [ ] **Diff-aware rewrite** — **M**  
+  **Job:** Grammar / summarize / rewrite never blind-Replace.  
+  **UX:** side-by-side or inline diff (added/removed lines); actions Copy · Insert below · Replace · Discard; Replace disabled until user focuses diff.  
+  **Done when:** works for selection and whole-note; large diffs stay scrollable.
+
+- [ ] **Offline “second brain” recipes** — **S–M**  
+  **Job:** One-click workflows without retyping prompts.  
+  **Shape:** Settings / Assist menu presets — shipped defaults (Weekly review, Meeting → actions, ELI5, Critique) + user-defined title+prompt; optional bind to gated tools when Assist actions exist. Store under app config or `.forgetmenote/assist-recipes.json`.  
+  **Done when:** recipes work fully offline; export/import as JSON.
+
+---
+
+### Rich content
+
+- [ ] **Embed live query blocks (`tmn-query`)** — **L**  
+  **Job:** Dashboards that stay markdown.  
+  **Fence:**
+  ````markdown
+  ```tmn-query
+  is:task due:overdue tag:#work
+  ```
+  ````
+  Preview renders a live list from the same query language as Search (`is:task`, `due:`, `#tag`, etc.); click → open note/line; edit mode shows fence source.  
+  **Rules:** read-only in preview (no checkbox toggle unless we explicitly wire persist); cap results; sandboxed like other fences (no network).  
+  **Done when:** query updates when vault index refreshes; invalid query shows error in-place.
+
+- [ ] **Flashcards from notes** — **M–L**  
+  **Job:** Light spaced repetition without Anki lock-in.  
+  **Vault:** `tmn-card` fence JSON or `Q::` / `A::` lines; queue state in `.forgetmenote/srs.json` (SM-2-ish). Review mode UI from Library or ⌘ palette.  
+  **Non-goals:** shared decks; images OCR.  
+  **Done when:** cards are plain text in notes; progress file is optional/gitignorable like other meta.
+
+- [ ] **Readable mode** — **S**  
+  **Job:** Long-form reading without chrome noise.  
+  **Surface:** preview-only “Readable” toggle — wider measure clamp, softer type scale, hide sidebar/toolbars (complement Zen); print CSS aligned.  
+  **Done when:** one key/toggle exit; respects reduced motion / density prefs.
+
+- [ ] **Transclusion** — **M**  
+  **Job:** Compose notes by reference.  
+  **Syntax:** `![[Note]]` or `![[Note#Heading]]` in preview (and HTML export); resolve via wiki helper; missing → same create affordance as wiki; circular includes depth-capped.  
+  **Edit:** source remains the wiki-style link text (no proprietary binary). Nested transclusion depth ≤3.  
+  **Done when:** export HTML inlines or links clearly; editor source stays portable to Obsidian-ish vaults.
+
+---
+
+### Vault ops & trust
+
+- [ ] **Conflict timeline** — **L**  
+  **Job:** Sync rebase failures become file-level choices.  
+  **Surface:** after GitHub sync conflict, list touched paths with Ours / Theirs / Open both / copy path; optional simple merge for non-overlapping markdown (heuristic, never silent).  
+  **Reuse:** existing conflict guidance; no rewrite of git model.  
+  **Done when:** user can resolve without Terminal for the common single-file case; documented escape hatch for hard merges.
+
+- [ ] **Vault “doctor” auto-fixes** — **S–M**  
+  **Job:** Health check becomes actionable.  
+  **Actions (confirm each):** create stub notes for broken `[[wiki]]`; reveal orphan media; move orphans to Trash; open duplicate dailies side-by-side. Batch “Fix all stubs” with undo via Trash for deletes only.  
+  **Done when:** every destructive action confirms; report refreshes after fixes.
+
+- [ ] **Encryption at rest option** — **L**  
+  **Job:** Protect a vault (or folder) on shared machines.  
+  **Shape:** passphrase → unlock session; prefer encrypting a vault-adjacent container or folder via existing `tmn-lock` primitives / age-like box — **not** half-encrypting random files mid-edit. Clear UX: locked vault won’t index/sync until unlocked.  
+  **Hard requirement:** keys never leave device; sync of ciphertext only if user unlocks-then-syncs plaintext policy is documented.  
+  **Non-goals:** collaborative E2E; recovery without passphrase.  
+  **Done when:** threat model written in-app; forgotten passphrase = data loss acknowledged.
+
+- [ ] **Plugin-lite hooks** — **L**  
+  **Job:** Power users automate without a plugin marketplace.  
+  **Shape:** `.forgetmenote/hooks/` scripts (`on-save`, `on-sync`) run in a tight sandbox (no raw FS outside vault, timeout, no network by default) or as declarative JSON rewrite rules first (safer MVP).  
+  **MVP preference:** declarative rules before arbitrary JS.  
+  **Done when:** failure surfaces in UI; hooks can’t exfiltrate; documented examples.
+
+---
+
+### Platform feel
+
+- [ ] **Space-switcher** — **M**  
+  **Job:** Perspectives feel like separate desks.  
+  **Upgrade:** each Perspective gets accent color, icon, optional global shortcut; ⌘⌃1..9 switch; indicator in sidebar/header. Switching restores folder expand + filters + mainMode if stored.  
+  **Done when:** spaces are vault settings JSON; no cloud profiles.
+
+- [ ] **Zen / typewriter** — **S**  
+  **Job:** Distraction-free writing.  
+  **Behavior:** hide sidebar, AmbientShader, secondary nav; center editor column; optional typewriter scrolling (caret vertically centered). Shortcut toggle; escape restores.  
+  **Compose with:** Readable mode for preview-only.  
+  **Done when:** dirty/save/Focus tray still work; doesn’t break split view badly (disable split in Zen or keep source-only).
+
+- [ ] **Widget / Lock Screen glance** — **L**  
+  **Job:** Today’s top items outside the main window.  
+  **Platform:** start with macOS WidgetKit / best-effort; Windows/Linux later or skip. Data from a tiny local snapshot file the app refreshes (overdue count + next 3 titles) — **no network**.  
+  **Done when:** widget fails soft if app hasn’t run; privacy = local only.
+
+- [ ] **Import from Obsidian / Logseq** — **M–L**  
+  **Job:** Bring an existing plain-markdown vault into Forget me not(e) conventions.  
+  **Importer:** one-shot wizard — map daily note path (`YYYY-MM-DD` → `Daily/`), weekly if present; leave wikilinks as-is when compatible; report unknowns (dataview blocks, embeds). Non-destructive copy into new folder preferred over in-place mutate.  
+  **Done when:** dry-run summary; user confirms; README / DESIDERATA link from wizard.
+
+---
+
+**Ship note:** prefer bundles over scattershot singles. First product-facing epic after leftovers is likely **Daily start** or **Living queries**; platform L-items (widgets, encryption, hooks) wait for a deliberate security/distribution pass.
+
 ## Out of core (unless optional later)
 
 - Cloud calendars as system of record (Google/Outlook sync)
@@ -190,4 +409,4 @@ Still local; remotes only if the user uploads exported bytes.
 
 ## Recommended next epic
 
-**Code signing / notarization** for real distribution. Alternates: non-git sync / WebDAV, offline sync queue, or the deferred web clipper.
+**Code signing / notarization** for real distribution. Alternates: non-git sync / WebDAV, offline sync queue, or the deferred web clipper. Or promote a brainstorm epic from **Brainstorm — next product layers** above.
