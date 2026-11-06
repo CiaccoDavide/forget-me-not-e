@@ -420,7 +420,8 @@
     "lapSplit": "جزئي",
     "lapTotal": "الإجمالي",
     "skipPhase": "تخطي المرحلة",
-    "cycles": "{{count}} دورات"
+    "cycles": "{{count}} دورات",
+    "cannotDeleteLast": "لا يمكن حذف المؤقت الوحيد"
   },
   "calendar": {
     "title": "التقويم",
@@ -590,6 +591,10 @@
     "noteNotFound": "لا توجد ملاحظة تطابق “{{query}}”.",
     "settingsTitle": "أوامر صوتية",
     "settingsHelp": "⌘⇧K يفتح طبقة الأوامر. Needle 3 وWhistle على الجهاز (منفصل عن Whisper للإملاء).",
-    "exportNeedsNote": "افتح ملاحظة أولاً لتصديرها."
+    "exportNeedsNote": "افتح ملاحظة أولاً لتصديرها.",
+    "eventNeedsTitle": "حدث التقويم يحتاج إلى عنوان.",
+    "eventBadDate": "تاريخ الحدث غير صالح (YYYY-MM-DD).",
+    "eventBadTime": "وقت الحدث غير صالح (HH:MM).",
+    "focusUnavailable": "لوحة التركيز غير جاهزة بعد."
   }
 }

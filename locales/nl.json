@@ -420,7 +420,8 @@
     "lapSplit": "Split",
     "lapTotal": "Totaal",
     "skipPhase": "Fase overslaan",
-    "cycles": "{{count}} cycli"
+    "cycles": "{{count}} cycli",
+    "cannotDeleteLast": "De enige timer kan niet worden verwijderd"
   },
   "calendar": {
     "title": "Agenda",
@@ -590,6 +591,10 @@
     "noteNotFound": "Geen notitie voor “{{query}}”.",
     "settingsTitle": "Spraakopdrachten",
     "settingsHelp": "⌘⇧K opent het opdracht-overlay. Needle 3 + Whistle on-device (apart van Whisper-dictee).",
-    "exportNeedsNote": "Open eerst een notitie om te exporteren."
+    "exportNeedsNote": "Open eerst een notitie om te exporteren.",
+    "eventNeedsTitle": "Agenda-afspraak heeft een titel nodig.",
+    "eventBadDate": "Ongeldige afspraakdatum (gebruik JJJJ-MM-DD).",
+    "eventBadTime": "Ongeldige afspraaktijd (gebruik UU:MM).",
+    "focusUnavailable": "Focus-paneel is nog niet klaar."
   }
 }

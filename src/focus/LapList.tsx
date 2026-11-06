@@ -37,8 +37,12 @@ export function LapList({ laps, onClear }: Props) {
               return (
                 <tr key={`${lap.atMs}-${n}`}>
                   <td className="mono">{n}</td>
-                  <td className="mono">{formatMs(lap.splitMs, { alwaysHours: true })}</td>
-                  <td className="mono">{formatMs(lap.totalMs, { alwaysHours: true })}</td>
+                  <td className="mono">
+                    {formatMs(lap.splitMs, { alwaysHours: true, showMs: true })}
+                  </td>
+                  <td className="mono">
+                    {formatMs(lap.totalMs, { alwaysHours: true, showMs: true })}
+                  </td>
                 </tr>
               );
             })}

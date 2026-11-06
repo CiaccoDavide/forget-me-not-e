@@ -145,7 +145,11 @@ export function TimerStage({
             />
           </svg>
         )}
-        <div className="focus-display mono">{formatMs(timer.displayMs)}</div>
+        <div className="focus-display mono">
+          {formatMs(timer.displayMs, {
+            showMs: timer.kind === "stopwatch",
+          })}
+        </div>
       </div>
 
       <div className="focus-phase">

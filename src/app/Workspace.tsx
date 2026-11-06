@@ -41,7 +41,14 @@ import {
   weeklyNotePathForDate,
 } from "../calendar/weeklyNote";
 import type { EventItem } from "../events/types";
-import { FocusPanel, type FocusLaunch } from "../focus/FocusPanel";
+import {
+  FocusPanel,
+  getFocusControl,
+  type FocusLaunch,
+} from "../focus";
+import { composeEventMarker } from "../events/parse";
+import { dueIsoToDate } from "../tasks/parse";
+import { durationMsFromArgs } from "../commands/tools";
 import { InsightView } from "../insight/InsightView";
 import { MediaLibrary } from "../media/MediaLibrary";
 import { BrandMark } from "../ui/BrandMark";
@@ -1658,7 +1665,7 @@ export function Workspace({
         />
       ) : mainMode === "focus" ? (
         <FocusPanel
-          key={`${focusLaunch?.linkedNotePath ?? ""}:${focusLaunch?.initialMs ?? focusLaunch?.initialMinutes ?? ""}:${focusLaunch?.autoStartCountdown ? "1" : "0"}`}
+          key={`${focusLaunch?.action ?? ""}:${focusLaunch?.linkedNotePath ?? ""}:${focusLaunch?.initialMs ?? focusLaunch?.targetMs ?? focusLaunch?.initialMinutes ?? ""}:${focusLaunch?.kind ?? ""}`}
           onClose={() => {
             setFocusLaunch(null);
             setMainMode("note");
@@ -1667,6 +1674,11 @@ export function Workspace({
           initialMs={focusLaunch?.initialMs}
           linkedNotePath={focusLaunch?.linkedNotePath}
           autoStartCountdown={focusLaunch?.autoStartCountdown}
+          action={focusLaunch?.action}
+          kind={focusLaunch?.kind}
+          workMs={focusLaunch?.workMs}
+          breakMs={focusLaunch?.breakMs}
+          targetMs={focusLaunch?.targetMs}
         />
       ) : mainMode === "sync" ? (
         <SyncPanel
@@ -1917,13 +1929,136 @@ export function Workspace({
             openSettings: () => setMainMode("settings"),
             openLibrary: () => setMainMode("library"),
             openSync: () => setMainMode("sync"),
-            startFocus: (minutes) => {
-              setFocusLaunch({
-                initialMs: (minutes ?? 25) * 60_000,
-                linkedNotePath: activePathRef.current,
-                autoStartCountdown: true,
+            startFocus: (args) => {
+              const kind = args?.kind ?? "countdown";
+              const ms = durationMsFromArgs({
+                minutes: args?.minutes,
+                seconds: args?.seconds,
+                defaultMinutes: 25,
               });
+              const breakMs =
+                args?.breakMinutes != null
+                  ? args.breakMinutes * 60_000
+                  : undefined;
+              const api = getFocusControl();
               setMainMode("focus");
+              if (api) {
+                if (kind === "pomodoro") api.startPomodoro(ms, breakMs);
+                else if (kind === "stopwatch") api.startStopwatch();
+                else api.startCountdown(ms, activePathRef.current);
+                return;
+              }
+              setFocusLaunch({
+                action:
+                  kind === "pomodoro"
+                    ? "start_pomodoro"
+                    : kind === "stopwatch"
+                      ? "start_stopwatch"
+                      : "start_countdown",
+                kind,
+                initialMs: ms,
+                targetMs: ms,
+                workMs: ms,
+                breakMs,
+                linkedNotePath: activePathRef.current,
+                autoStartCountdown: kind === "countdown",
+              });
+            },
+            pauseFocus: () => {
+              const api = getFocusControl();
+              setMainMode("focus");
+              if (api) {
+                api.pausePrimary();
+                return;
+              }
+              setFocusLaunch({ action: "pause_primary" });
+            },
+            resumeFocus: () => {
+              const api = getFocusControl();
+              setMainMode("focus");
+              if (api) {
+                api.resumePrimary();
+                return;
+              }
+              setFocusLaunch({ action: "resume_primary" });
+            },
+            resetFocus: () => {
+              const api = getFocusControl();
+              setMainMode("focus");
+              if (api) {
+                api.resetPrimary();
+                return;
+              }
+              setFocusLaunch({ action: "reset_primary" });
+            },
+            addFocusTimer: (args) => {
+              const kind = args?.kind ?? "countdown";
+              const ms =
+                args?.minutes != null
+                  ? durationMsFromArgs({
+                      minutes: args.minutes,
+                      defaultMinutes: 25,
+                    })
+                  : undefined;
+              const api = getFocusControl();
+              setMainMode("focus");
+              if (api) {
+                api.addTimer(kind, { targetMs: ms, workMs: ms });
+                return;
+              }
+              setFocusLaunch({
+                action: "add_timer",
+                kind,
+                targetMs: ms,
+                workMs: ms,
+              });
+            },
+            addCalendarEvent: async ({ title, date, time, recurrence }) => {
+              const trimmed = title.trim();
+              if (!trimmed) throw new Error(t("commands.eventNeedsTitle"));
+              let day = dayKey(new Date());
+              if (date != null && String(date).trim()) {
+                const raw = String(date).trim();
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(raw) || !dueIsoToDate(raw)) {
+                  throw new Error(t("commands.eventBadDate"));
+                }
+                day = raw;
+              }
+              let startIso = day;
+              if (time) {
+                if (!/^\d{1,2}:\d{2}$/.test(time.trim())) {
+                  throw new Error(t("commands.eventBadTime"));
+                }
+                const [hh, mm] = time.trim().split(":");
+                startIso = `${day} ${String(Number(hh)).padStart(2, "0")}:${mm}`;
+                if (!dueIsoToDate(startIso)) {
+                  throw new Error(t("commands.eventBadTime"));
+                }
+              }
+              const path = dailyNotePath(day);
+              await persist();
+              const exists = notesRef.current.some((n) => n.path === path);
+              if (!exists) {
+                try {
+                  await localVault.createNote(path);
+                } catch (err) {
+                  const msg = err instanceof Error ? err.message : String(err);
+                  if (!/already exists/i.test(msg)) throw err;
+                }
+              }
+              const current = await localVault.readNote(path);
+              const marker = composeEventMarker(
+                startIso,
+                trimmed,
+                recurrence ?? null,
+              );
+              const next = current.trimEnd()
+                ? `${current.trimEnd()}\n- ${marker}\n`
+                : `- ${marker}\n`;
+              await localVault.writeNote(path, next);
+              setExpandedFolders((prev) => new Set(prev).add("Daily"));
+              await refreshNotes(path);
+              setMainMode("calendar");
             },
             syncNow: async () => {
               await persist();

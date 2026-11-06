@@ -70,6 +70,15 @@ html[data-os="macos"] .titlebar-drag {
   color: var(--accent);
 }
 
+.btn:disabled,
+.btn:disabled:hover {
+  opacity: 0.35;
+  cursor: not-allowed;
+  border-color: var(--line);
+  color: var(--muted);
+  background: transparent;
+}
+
 .btn-primary {
   background: var(--accent-soft);
   border-color: var(--accent-border);

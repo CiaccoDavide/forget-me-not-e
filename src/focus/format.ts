@@ -1,13 +1,19 @@
-/** Format milliseconds as H:MM:SS or M:SS when under 1h. */
-export function formatMs(ms: number, opts?: { alwaysHours?: boolean }): string {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  const h = Math.floor(total / 3600);
-  const m = Math.floor((total % 3600) / 60);
-  const s = total % 60;
-  if (h > 0 || opts?.alwaysHours) {
-    return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-  }
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+/** Format milliseconds as H:MM:SS or M:SS when under 1h; optional .mmm for stopwatch. */
+export function formatMs(
+  ms: number,
+  opts?: { alwaysHours?: boolean; showMs?: boolean },
+): string {
+  const clamped = Math.max(0, ms);
+  const totalSec = Math.floor(clamped / 1000);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  const frac = String(Math.floor(clamped % 1000)).padStart(3, "0");
+  const core =
+    h > 0 || opts?.alwaysHours
+      ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
+      : `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  return opts?.showMs ? `${core}.${frac}` : core;
 }
 
 export function formatTrayLeft(ms: number): string {

@@ -420,7 +420,8 @@
     "lapSplit": "スプリット",
     "lapTotal": "合計",
     "skipPhase": "フェーズをスキップ",
-    "cycles": "{{count}} サイクル"
+    "cycles": "{{count}} サイクル",
+    "cannotDeleteLast": "唯一のタイマーは削除できません"
   },
   "calendar": {
     "title": "カレンダー",
@@ -590,6 +591,10 @@
     "noteNotFound": "「{{query}}」に一致するノートがありません。",
     "settingsTitle": "音声コマンド",
     "settingsHelp": "⌘⇧K でコマンドオーバーレイ。端末内 Needle 3 + Whistle（ノート口述の Whisper とは別）。",
-    "exportNeedsNote": "書き出す前にノートを開いてください。"
+    "exportNeedsNote": "書き出す前にノートを開いてください。",
+    "eventNeedsTitle": "カレンダー予定にはタイトルが必要です。",
+    "eventBadDate": "予定の日付が無効です（YYYY-MM-DD）。",
+    "eventBadTime": "予定の時刻が無効です（HH:MM）。",
+    "focusUnavailable": "フォーカスパネルの準備ができていません。"
   }
 }

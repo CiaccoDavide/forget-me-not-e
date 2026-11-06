@@ -36,11 +36,13 @@ import {
   tickTimed,
   withKind,
 } from "./timerEngine";
+import { registerFocusControl } from "./focusController";
 import {
   DEFAULT_FOCUS,
   FOCUS_PRESETS,
   type FocusDefaults,
   type FocusLaunch,
+  type FocusLaunchAction,
   type FocusTimer,
   type FocusTimerKind,
 } from "./types";
@@ -52,6 +54,9 @@ type Props = {
 } & FocusLaunch;
 
 function launchMs(opts: FocusLaunch): number | null {
+  if (opts.targetMs != null && Number.isFinite(opts.targetMs)) {
+    return Math.max(1000, opts.targetMs);
+  }
   if (opts.initialMs != null && Number.isFinite(opts.initialMs)) {
     return Math.max(1000, opts.initialMs);
   }
@@ -61,12 +66,23 @@ function launchMs(opts: FocusLaunch): number | null {
   return null;
 }
 
+function resolveLaunchAction(opts: FocusLaunch): FocusLaunchAction | null {
+  if (opts.action) return opts.action;
+  if (opts.autoStartCountdown) return "start_countdown";
+  return null;
+}
+
 export function FocusPanel({
   onClose,
   initialMinutes,
   initialMs,
   linkedNotePath = null,
   autoStartCountdown = false,
+  action,
+  kind: launchKind,
+  workMs: launchWorkMs,
+  breakMs: launchBreakMs,
+  targetMs: launchTargetMs,
 }: Props) {
   const { t } = useTranslation();
   const defaultsRef = useRef<FocusDefaults>({ ...DEFAULT_FOCUS });
@@ -278,7 +294,7 @@ export function FocusPanel({
     [logSession, notifyComplete, t],
   );
 
-  // Global tick for all running timers
+  // Global tick for all running timers (~30fps so stopwatch ms stay smooth)
   useEffect(() => {
     if (!ready) return;
     const id = window.setInterval(() => {
@@ -332,33 +348,206 @@ export function FocusPanel({
           }
         }
       }
-    }, 200);
+    }, 32);
     return () => window.clearInterval(id);
   }, [ready, handlePhaseComplete, syncPrimaryOs, t]);
 
-  useEffect(() => {
-    if (!ready || !autoStartCountdown || autoStartedRef.current) return;
-    const ms = launchMs({ initialMinutes, initialMs });
-    if (ms == null) return;
-    autoStartedRef.current = true;
+  const mapPrimary = useCallback(
+    (fn: (tm: FocusTimer) => FocusTimer, syncOs = true) => {
+      updateTimers(
+        (prev) => prev.map((tm) => (tm.isPrimary ? fn(tm) : tm)),
+        syncOs,
+      );
+    },
+    [updateTimers],
+  );
+
+  const apiStartCountdown = useCallback(
+    (ms: number, notePath?: string | null) => {
+      const dur = Math.max(1000, ms);
+      const now = Date.now();
+      updateTimers((prev) =>
+        prev.map((tm) =>
+          tm.isPrimary
+            ? startTimedPhase(
+                {
+                  ...resetTimer({
+                    ...tm,
+                    kind: "countdown",
+                    targetMs: dur,
+                    notePath: notePath ?? tm.notePath,
+                  }),
+                  kind: "countdown",
+                  targetMs: dur,
+                  notePath: notePath ?? tm.notePath,
+                  displayMs: dur,
+                },
+                "work",
+                now,
+              )
+            : tm,
+        ),
+      );
+    },
+    [updateTimers],
+  );
+
+  const apiStartPomodoro = useCallback(
+    (workMs?: number, breakMs?: number) => {
+      const now = Date.now();
+      const defaults = defaultsRef.current;
+      updateTimers((prev) =>
+        prev.map((tm) => {
+          if (!tm.isPrimary) return tm;
+          const next = applyDuration(
+            { ...tm, kind: "pomodoro" },
+            {
+              workMs: workMs ?? tm.workMs ?? defaults.workMs,
+              breakMs: breakMs ?? tm.breakMs ?? defaults.breakMs,
+            },
+          );
+          return startTimedPhase({ ...next, kind: "pomodoro" }, "work", now);
+        }),
+      );
+    },
+    [updateTimers],
+  );
+
+  const apiStartStopwatch = useCallback(() => {
+    const now = Date.now();
     updateTimers((prev) =>
       prev.map((tm) =>
         tm.isPrimary
-          ? startTimedPhase(
-              { ...tm, kind: "countdown", targetMs: ms, notePath: linkedNotePath },
-              "work",
-              Date.now(),
+          ? startStopwatch(
+              { ...resetTimer({ ...tm, kind: "stopwatch" }), kind: "stopwatch" },
+              now,
             )
           : tm,
       ),
     );
+  }, [updateTimers]);
+
+  const apiPausePrimary = useCallback(() => {
+    mapPrimary((tm) => pauseTimer(tm, Date.now()));
+  }, [mapPrimary]);
+
+  const apiResumePrimary = useCallback(() => {
+    mapPrimary((tm) => resumeTimer(tm, Date.now()));
+  }, [mapPrimary]);
+
+  const apiResetPrimary = useCallback(() => {
+    mapPrimary((tm) => resetTimer(tm));
+  }, [mapPrimary]);
+
+  const apiAddTimer = useCallback(
+    (
+      kind: FocusTimerKind,
+      opts?: { targetMs?: number; workMs?: number; breakMs?: number },
+    ) => {
+      updateTimers((prev) => {
+        const tm = createTimer(
+          {
+            kind,
+            targetMs: opts?.targetMs,
+            workMs: opts?.workMs,
+            breakMs: opts?.breakMs,
+            label: t("focus.timerN", { n: prev.length + 1 }),
+            isPrimary: false,
+          },
+          defaultsRef.current,
+        );
+        setSelectedId(tm.id);
+        return [...prev, tm];
+      }, false);
+    },
+    [t, updateTimers],
+  );
+
+  useEffect(() => {
+    if (!ready) return;
+    return registerFocusControl({
+      startCountdown: apiStartCountdown,
+      startPomodoro: apiStartPomodoro,
+      startStopwatch: apiStartStopwatch,
+      pausePrimary: apiPausePrimary,
+      resumePrimary: apiResumePrimary,
+      resetPrimary: apiResetPrimary,
+      addTimer: apiAddTimer,
+    });
   }, [
     ready,
+    apiStartCountdown,
+    apiStartPomodoro,
+    apiStartStopwatch,
+    apiPausePrimary,
+    apiResumePrimary,
+    apiResetPrimary,
+    apiAddTimer,
+  ]);
+
+  useEffect(() => {
+    if (!ready || autoStartedRef.current) return;
+    const launchAction = resolveLaunchAction({
+      action,
+      autoStartCountdown,
+    });
+    if (!launchAction) return;
+    autoStartedRef.current = true;
+    const ms = launchMs({
+      initialMinutes,
+      initialMs,
+      targetMs: launchTargetMs,
+    });
+    switch (launchAction) {
+      case "start_countdown":
+        apiStartCountdown(
+          ms ?? defaultsRef.current.countdownMs,
+          linkedNotePath,
+        );
+        break;
+      case "start_pomodoro":
+        apiStartPomodoro(launchWorkMs, launchBreakMs);
+        break;
+      case "start_stopwatch":
+        apiStartStopwatch();
+        break;
+      case "pause_primary":
+        apiPausePrimary();
+        break;
+      case "resume_primary":
+        apiResumePrimary();
+        break;
+      case "reset_primary":
+        apiResetPrimary();
+        break;
+      case "add_timer":
+        apiAddTimer(launchKind ?? "countdown", {
+          targetMs: ms ?? undefined,
+          workMs: launchWorkMs,
+          breakMs: launchBreakMs,
+        });
+        break;
+      default:
+        break;
+    }
+  }, [
+    ready,
+    action,
     autoStartCountdown,
     initialMinutes,
     initialMs,
     linkedNotePath,
-    updateTimers,
+    launchKind,
+    launchWorkMs,
+    launchBreakMs,
+    launchTargetMs,
+    apiStartCountdown,
+    apiStartPomodoro,
+    apiStartStopwatch,
+    apiPausePrimary,
+    apiResumePrimary,
+    apiResetPrimary,
+    apiAddTimer,
   ]);
 
   useEffect(

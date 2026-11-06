@@ -14,6 +14,11 @@ export type CommandToolName =
   | "open_library"
   | "open_sync"
   | "start_focus"
+  | "pause_focus"
+  | "resume_focus"
+  | "reset_focus"
+  | "add_focus_timer"
+  | "add_calendar_event"
   | "sync_now"
   | "export_pdf"
   | "export_html"
@@ -23,7 +28,7 @@ export const COMMAND_TOOLS = [
   {
     name: "create_note",
     description:
-      "Create a new empty markdown note and open it. Optional title becomes the file name. Do not use for export, print, save-as PDF/HTML/DOCX, search, or opening an existing note.",
+      "Create a new empty markdown note and open it. Optional title becomes the file name. Do not use for export, print, save-as PDF/HTML/DOCX, calendar events, search, timers, or opening an existing note.",
     parameters: {
       type: "object",
       properties: {
@@ -104,9 +109,10 @@ export const COMMAND_TOOLS = [
   },
   {
     name: "open_focus",
-    description: "Open the focus / pomodoro panel.",
+    description:
+      "Open the Focus panel only. Do not start, pause, or reset timers—use start_focus / pause_focus / resume_focus / reset_focus for that.",
     parameters: { type: "object", properties: {}, required: [] as string[] },
-    triggers: [String.raw`\b(focus|pomodoro|timer)\b`],
+    triggers: [String.raw`\b(open|show)\b.*\bfocus\b`],
   },
   {
     name: "open_settings",
@@ -128,20 +134,115 @@ export const COMMAND_TOOLS = [
   },
   {
     name: "start_focus",
-    description: "Start a focus countdown linked to the current context.",
+    description:
+      "Open Focus and start the primary timer. kind defaults to countdown. Use for start/run a timer, pomodoro, or stopwatch—not merely opening Focus.",
     parameters: {
       type: "object",
       properties: {
+        kind: {
+          type: "string",
+          enum: ["countdown", "pomodoro", "stopwatch"],
+          description: "Timer type to start",
+          default: "countdown",
+        },
         minutes: {
           type: "integer",
-          description: "Focus length in minutes",
+          description: "Duration in minutes (countdown work length / pomodoro work)",
           minimum: 1,
           maximum: 180,
           default: 25,
         },
+        seconds: {
+          type: "integer",
+          description: "Extra seconds added to minutes (optional)",
+          minimum: 0,
+          maximum: 59,
+        },
+        break_minutes: {
+          type: "integer",
+          description: "Pomodoro break length in minutes",
+          minimum: 1,
+          maximum: 60,
+        },
       },
       required: [] as string[],
     },
+    triggers: [
+      String.raw`\b(start|begin|run)\b.*\b(focus|timer|pomodoro|countdown|stopwatch)\b`,
+    ],
+  },
+  {
+    name: "pause_focus",
+    description: "Pause the primary Focus timer if it is running.",
+    parameters: { type: "object", properties: {}, required: [] as string[] },
+    triggers: [String.raw`\bpause\b.*\b(focus|timer|pomodoro|countdown|stopwatch)\b`],
+  },
+  {
+    name: "resume_focus",
+    description: "Resume the primary Focus timer if it is paused mid-phase.",
+    parameters: { type: "object", properties: {}, required: [] as string[] },
+    triggers: [String.raw`\bresume\b.*\b(focus|timer|pomodoro|countdown|stopwatch)\b`],
+  },
+  {
+    name: "reset_focus",
+    description: "Reset the primary Focus timer to idle (stop and clear).",
+    parameters: { type: "object", properties: {}, required: [] as string[] },
+    triggers: [
+      String.raw`\b(reset|stop|cancel)\b.*\b(focus|timer|pomodoro|countdown|stopwatch)\b`,
+    ],
+  },
+  {
+    name: "add_focus_timer",
+    description:
+      "Add another timer instance in Focus without replacing the primary. Optional kind and minutes.",
+    parameters: {
+      type: "object",
+      properties: {
+        kind: {
+          type: "string",
+          enum: ["countdown", "pomodoro", "stopwatch"],
+          default: "countdown",
+        },
+        minutes: {
+          type: "integer",
+          minimum: 1,
+          maximum: 180,
+        },
+      },
+      required: [] as string[],
+    },
+    triggers: [String.raw`\b(add|new)\b.*\b(timer|countdown|pomodoro|stopwatch)\b`],
+  },
+  {
+    name: "add_calendar_event",
+    description:
+      "Add a calendar event by writing an @event marker into that day's daily note. Use for scheduling meetings/appointments—not for creating empty notes.",
+    parameters: {
+      type: "object",
+      properties: {
+        title: {
+          type: "string",
+          description: "Event title",
+        },
+        date: {
+          type: "string",
+          description: "Event date YYYY-MM-DD (local). Defaults to today if omitted.",
+        },
+        time: {
+          type: "string",
+          description: "Optional local time HH:MM",
+        },
+        recurrence: {
+          type: "string",
+          enum: ["day", "week", "month"],
+          description: "Optional repeat",
+        },
+      },
+      required: ["title"],
+    },
+    triggers: [
+      String.raw`\b(add|create|schedule)\b.*\b(event|meeting|appointment|calendar)\b`,
+    ],
   },
   {
     name: "sync_now",
@@ -187,12 +288,41 @@ export const COMMAND_KEYWORDS = [
   "sync",
   "timer",
   "pomodoro",
+  "stopwatch",
+  "pause",
+  "resume",
+  "reset",
   "export",
   "pdf",
   "html",
   "docx",
   "print",
+  "event",
+  "meeting",
+  "appointment",
+  "schedule",
 ];
+
+export type FocusKindArg = "countdown" | "pomodoro" | "stopwatch";
+
+export type StartFocusArgs = {
+  kind?: FocusKindArg;
+  minutes?: number;
+  seconds?: number;
+  breakMinutes?: number;
+};
+
+export type AddFocusTimerArgs = {
+  kind?: FocusKindArg;
+  minutes?: number;
+};
+
+export type AddCalendarEventArgs = {
+  title: string;
+  date?: string;
+  time?: string;
+  recurrence?: "day" | "week" | "month";
+};
 
 export type CommandHandlers = {
   createNote: (title?: string) => Promise<void> | void;
@@ -207,7 +337,12 @@ export type CommandHandlers = {
   openSettings: () => void;
   openLibrary: () => void;
   openSync: () => void;
-  startFocus: (minutes?: number) => void;
+  startFocus: (args?: StartFocusArgs) => void;
+  pauseFocus: () => void;
+  resumeFocus: () => void;
+  resetFocus: () => void;
+  addFocusTimer: (args?: AddFocusTimerArgs) => void;
+  addCalendarEvent: (args: AddCalendarEventArgs) => Promise<void> | void;
   syncNow: () => Promise<void> | void;
   exportPdf: () => Promise<void> | void;
   exportHtml: () => Promise<void> | void;
@@ -222,6 +357,25 @@ export function asMinutes(v: unknown, fallback = 25): number {
   const n = typeof v === "number" ? v : Number(v);
   if (!Number.isFinite(n)) return fallback;
   return Math.min(180, Math.max(1, Math.round(n)));
+}
+
+export function asFocusKind(v: unknown): FocusKindArg {
+  if (v === "pomodoro" || v === "stopwatch" || v === "countdown") return v;
+  return "countdown";
+}
+
+export function durationMsFromArgs(args: {
+  minutes?: unknown;
+  seconds?: unknown;
+  defaultMinutes?: number;
+}): number {
+  const minutes = asMinutes(args.minutes, args.defaultMinutes ?? 25);
+  const secRaw =
+    typeof args.seconds === "number" ? args.seconds : Number(args.seconds);
+  const seconds = Number.isFinite(secRaw)
+    ? Math.min(59, Math.max(0, Math.round(secRaw)))
+    : 0;
+  return minutes * 60_000 + seconds * 1000;
 }
 
 export async function executeCommandCalls(
@@ -287,9 +441,58 @@ export async function executeCommandCalls(
         done.push("open_sync");
         break;
       case "start_focus":
-        handlers.startFocus(asMinutes(args.minutes));
+        handlers.startFocus({
+          kind: asFocusKind(args.kind),
+          minutes: asMinutes(args.minutes, 25),
+          seconds:
+            typeof args.seconds === "number"
+              ? args.seconds
+              : Number(args.seconds) || undefined,
+          breakMinutes:
+            args.break_minutes != null
+              ? asMinutes(args.break_minutes, 5)
+              : undefined,
+        });
         done.push("start_focus");
         break;
+      case "pause_focus":
+        handlers.pauseFocus();
+        done.push("pause_focus");
+        break;
+      case "resume_focus":
+        handlers.resumeFocus();
+        done.push("resume_focus");
+        break;
+      case "reset_focus":
+        handlers.resetFocus();
+        done.push("reset_focus");
+        break;
+      case "add_focus_timer":
+        handlers.addFocusTimer({
+          kind: asFocusKind(args.kind),
+          minutes:
+            args.minutes != null ? asMinutes(args.minutes, 25) : undefined,
+        });
+        done.push("add_focus_timer");
+        break;
+      case "add_calendar_event": {
+        const title = asString(args.title);
+        if (!title) throw new Error("add_calendar_event requires title");
+        const recurrence = args.recurrence;
+        await handlers.addCalendarEvent({
+          title,
+          date: asString(args.date),
+          time: asString(args.time),
+          recurrence:
+            recurrence === "day" ||
+            recurrence === "week" ||
+            recurrence === "month"
+              ? recurrence
+              : undefined,
+        });
+        done.push("add_calendar_event");
+        break;
+      }
       case "sync_now":
         await handlers.syncNow();
         done.push("sync_now");

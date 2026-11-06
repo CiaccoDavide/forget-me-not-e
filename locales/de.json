@@ -420,7 +420,8 @@
     "lapSplit": "Split",
     "lapTotal": "Gesamt",
     "skipPhase": "Phase überspringen",
-    "cycles": "{{count}} Zyklen"
+    "cycles": "{{count}} Zyklen",
+    "cannotDeleteLast": "Der einzige Timer kann nicht gelöscht werden"
   },
   "calendar": {
     "title": "Kalender",
@@ -590,6 +591,10 @@
     "noteNotFound": "Keine Notiz für „{{query}}“.",
     "settingsTitle": "Sprachbefehle",
     "settingsHelp": "⌘⇧K öffnet das Befehls-Overlay. Needle 3 + Whistle on-device (getrennt von Whisper-Diktat).",
-    "exportNeedsNote": "Öffne zuerst eine Notiz zum Exportieren."
+    "exportNeedsNote": "Öffne zuerst eine Notiz zum Exportieren.",
+    "eventNeedsTitle": "Kalenderereignis braucht einen Titel.",
+    "eventBadDate": "Ungültiges Ereignisdatum (YYYY-MM-DD).",
+    "eventBadTime": "Ungültige Ereigniszeit (HH:MM).",
+    "focusUnavailable": "Focus-Bereich ist noch nicht bereit."
   }
 }

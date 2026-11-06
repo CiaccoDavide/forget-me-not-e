@@ -420,7 +420,8 @@
     "lapSplit": "分段",
     "lapTotal": "总计",
     "skipPhase": "跳过阶段",
-    "cycles": "{{count}} 轮"
+    "cycles": "{{count}} 轮",
+    "cannotDeleteLast": "无法删除唯一的计时器"
   },
   "calendar": {
     "title": "日历",
@@ -590,6 +591,10 @@
     "noteNotFound": "没有匹配“{{query}}”的笔记。",
     "settingsTitle": "语音命令",
     "settingsHelp": "⌘⇧K 打开命令浮层。本地 Needle 3 + Whistle（与笔记口述 Whisper 分开）。",
-    "exportNeedsNote": "请先打开笔记再导出。"
+    "exportNeedsNote": "请先打开笔记再导出。",
+    "eventNeedsTitle": "日历事件需要标题。",
+    "eventBadDate": "事件日期无效（YYYY-MM-DD）。",
+    "eventBadTime": "事件时间无效（HH:MM）。",
+    "focusUnavailable": "专注面板尚未就绪。"
   }
 }

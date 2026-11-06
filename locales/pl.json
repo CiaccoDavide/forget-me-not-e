@@ -420,7 +420,8 @@
     "lapSplit": "Split",
     "lapTotal": "Razem",
     "skipPhase": "Pomiń fazę",
-    "cycles": "{{count}} cykli"
+    "cycles": "{{count}} cykli",
+    "cannotDeleteLast": "Nie można usunąć jedynego timera"
   },
   "calendar": {
     "title": "Kalendarz",
@@ -590,6 +591,10 @@
     "noteNotFound": "Brak notatki dla „{{query}}”.",
     "settingsTitle": "Komendy głosowe",
     "settingsHelp": "⌘⇧K otwiera nakładkę poleceń. Needle 3 + Whistle lokalnie (osobno od Whisper do dyktowania).",
-    "exportNeedsNote": "Najpierw otwórz notatkę, by ją wyeksportować."
+    "exportNeedsNote": "Najpierw otwórz notatkę, by ją wyeksportować.",
+    "eventNeedsTitle": "Wydarzenie w kalendarzu wymaga tytułu.",
+    "eventBadDate": "Nieprawidłowa data wydarzenia (YYYY-MM-DD).",
+    "eventBadTime": "Nieprawidłowa godzina wydarzenia (HH:MM).",
+    "focusUnavailable": "Panel Focus nie jest jeszcze gotowy."
   }
 }

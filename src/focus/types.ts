@@ -32,13 +32,29 @@ export type FocusTimer = {
   isPrimary: boolean;
 };
 
+export type FocusLaunchAction =
+  | "start_countdown"
+  | "start_pomodoro"
+  | "start_stopwatch"
+  | "pause_primary"
+  | "resume_primary"
+  | "reset_primary"
+  | "add_timer";
+
 export type FocusLaunch = {
   /** Legacy minute launch (converted to ms). */
   initialMinutes?: number;
   /** Preferred: exact duration in ms. */
   initialMs?: number;
   linkedNotePath?: string | null;
+  /** @deprecated prefer action: "start_countdown" */
   autoStartCountdown?: boolean;
+  /** Imperative action applied once Focus is ready. */
+  action?: FocusLaunchAction;
+  kind?: FocusTimerKind;
+  workMs?: number;
+  breakMs?: number;
+  targetMs?: number;
 };
 
 export type FocusDefaults = {

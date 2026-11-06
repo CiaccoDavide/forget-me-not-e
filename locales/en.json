@@ -420,7 +420,8 @@
     "lapSplit": "Split",
     "lapTotal": "Total",
     "skipPhase": "Skip phase",
-    "cycles": "{{count}} cycles"
+    "cycles": "{{count}} cycles",
+    "cannotDeleteLast": "Can't delete the only timer"
   },
   "calendar": {
     "title": "Calendar",
@@ -590,6 +591,10 @@
     "noteNotFound": "No note matching “{{query}}”.",
     "settingsTitle": "Voice commands",
     "settingsHelp": "⌘⇧K opens the command overlay. Uses on-device Needle 3 + Whistle (separate from note dictation Whisper).",
-    "exportNeedsNote": "Open a note first to export it."
+    "exportNeedsNote": "Open a note first to export it.",
+    "eventNeedsTitle": "Calendar event needs a title.",
+    "eventBadDate": "Invalid event date (use YYYY-MM-DD).",
+    "eventBadTime": "Invalid event time (use HH:MM).",
+    "focusUnavailable": "Focus panel is not ready yet."
   }
 }

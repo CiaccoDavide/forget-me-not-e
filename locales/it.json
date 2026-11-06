@@ -420,7 +420,8 @@
     "lapSplit": "Parziale",
     "lapTotal": "Totale",
     "skipPhase": "Salta fase",
-    "cycles": "{{count}} cicli"
+    "cycles": "{{count}} cicli",
+    "cannotDeleteLast": "Non puoi eliminare l’unico timer"
   },
   "calendar": {
     "title": "Calendario",
@@ -590,6 +591,10 @@
     "noteNotFound": "Nessuna nota per “{{query}}”.",
     "settingsTitle": "Comandi vocali",
     "settingsHelp": "⌘⇧K apre l’overlay comandi. Needle 3 + Whistle on-device (separato da Whisper per la dettatura).",
-    "exportNeedsNote": "Apri una nota prima di esportarla."
+    "exportNeedsNote": "Apri una nota prima di esportarla.",
+    "eventNeedsTitle": "L’evento del calendario richiede un titolo.",
+    "eventBadDate": "Data evento non valida (usa YYYY-MM-DD).",
+    "eventBadTime": "Ora evento non valida (usa HH:MM).",
+    "focusUnavailable": "Il pannello Focus non è ancora pronto."
   }
 }

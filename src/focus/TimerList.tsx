@@ -68,7 +68,11 @@ export function TimerList({
                 </span>
                 <span className="focus-timer-item-meta muted">
                   <span>{kindLabel(t, timer.kind)}</span>
-                  <span className="mono">{formatMs(timer.displayMs)}</span>
+                  <span className="mono">
+                    {formatMs(timer.displayMs, {
+                      showMs: timer.kind === "stopwatch",
+                    })}
+                  </span>
                 </span>
               </button>
               <div className="focus-timer-item-actions">
@@ -85,10 +89,17 @@ export function TimerList({
                 />
                 <IconBtn
                   icon={Trash2}
-                  title={t("common.delete")}
+                  title={
+                    timers.length <= 1
+                      ? t("focus.cannotDeleteLast")
+                      : t("common.delete")
+                  }
                   danger
                   disabled={timers.length <= 1}
-                  onClick={() => onDelete(timer.id)}
+                  onClick={() => {
+                    if (timers.length <= 1) return;
+                    onDelete(timer.id);
+                  }}
                 />
               </div>
             </li>

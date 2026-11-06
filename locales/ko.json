@@ -420,7 +420,8 @@
     "lapSplit": "스플릿",
     "lapTotal": "합계",
     "skipPhase": "단계 건너뛰기",
-    "cycles": "{{count}}회"
+    "cycles": "{{count}}회",
+    "cannotDeleteLast": "유일한 타이머는 삭제할 수 없습니다"
   },
   "calendar": {
     "title": "캘린더",
@@ -590,6 +591,10 @@
     "noteNotFound": "“{{query}}”와 일치하는 노트가 없습니다.",
     "settingsTitle": "음성 명령",
     "settingsHelp": "⌘⇧K로 명령 오버레이. 온디바이스 Needle 3 + Whistle(노트 받아쓰기 Whisper와 별개).",
-    "exportNeedsNote": "내보내려면 먼저 노트를 여세요."
+    "exportNeedsNote": "내보내려면 먼저 노트를 여세요.",
+    "eventNeedsTitle": "캘린더 일정에는 제목이 필요합니다.",
+    "eventBadDate": "일정 날짜가 잘못되었습니다(YYYY-MM-DD).",
+    "eventBadTime": "일정 시간이 잘못되었습니다(HH:MM).",
+    "focusUnavailable": "포커스 패널이 아직 준비되지 않았습니다."
   }
 }
