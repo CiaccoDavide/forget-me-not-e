@@ -166,6 +166,24 @@ pub fn current_branch(vault: &Path) -> Option<String> {
     run_git(vault, &["rev-parse", "--abbrev-ref", "HEAD"], None).ok()
 }
 
+/// Whether the index differs from HEAD (true for a repo with no commits yet).
+fn has_staged_changes(vault: &Path) -> Result<bool, String> {
+    if run_git(vault, &["rev-parse", "--verify", "-q", "HEAD"], None).is_err() {
+        // Unborn branch: anything staged is new.
+        return Ok(!run_git(vault, &["ls-files"], None)?.is_empty());
+    }
+    let out = Command::new("git")
+        .args(["diff", "--cached", "--quiet"])
+        .current_dir(vault)
+        .status()
+        .map_err(|e| e.to_string())?;
+    match out.code() {
+        Some(0) => Ok(false),
+        Some(1) => Ok(true),
+        _ => Err("git diff --cached failed".to_string()),
+    }
+}
+
 pub fn is_dirty(vault: &Path) -> bool {
     run_git(vault, &["status", "--porcelain"], None)
         .map(|s| !s.is_empty())
@@ -232,57 +250,66 @@ where
     })?;
     let _ = remote;
 
+    // Never stage or commit while a rebase is open or files are unmerged:
+    // that is how conflict markers used to reach the remote (#41, ADR-0004).
+    if rebase_in_progress(vault) || !list_unmerged_paths(vault)?.is_empty() {
+        return Err(format!(
+            "SYNC_CONFLICT: {}",
+            crate::i18n::t("sync.rebaseInProgress")
+        ));
+    }
     let branch = current_branch(vault).unwrap_or_else(|| "main".into());
-    progress(&crate::i18n::t("sync.pulling"));
-
-    let mut pulled = false;
-    let mut pull_skipped = false;
-
-    // Pull may fail if remote empty — that's OK for first push
-    match run_git(
-        vault,
-        &["pull", "--rebase", "--autostash", "origin", &branch],
-        Some(token),
-    ) {
-        Ok(_) => {
-            pulled = true;
-            progress(&crate::i18n::t("sync.pullComplete"));
-        }
-        Err(err) => {
-            let lower = err.to_lowercase();
-            if lower.contains("couldn't find remote ref")
-                || lower.contains("no tracking information")
-                || lower.contains("origin does not appear")
-                || lower.contains("ref does not exist")
-                || lower.contains("few commits")
-                || lower.contains("couldn't find remote")
-            {
-                pull_skipped = true;
-                progress(&crate::i18n::t("sync.remoteEmpty"));
-            } else if lower.contains("conflict") || lower.contains("unmerged") {
-                return Err(format!(
-                    "SYNC_CONFLICT: Pull could not rebase onto origin/{branch}.\n{err}"
-                ));
-            } else {
-                // Still try to continue for first-push cases
-                progress(&crate::i18n::t_vars("sync.pullNote", &[("error", &err)]));
-            }
-        }
+    if branch == "HEAD" {
+        return Err(crate::i18n::t("sync.detachedHead"));
     }
 
+    // Commit local work first, so the pull below is a plain rebase of our
+    // commit (conflicts land in the Conflict timeline, never in a stash pop).
     progress(&crate::i18n::t("sync.staging"));
     // Respect `.gitignore` (including user extras); do not force-add ignored paths.
     run_git(vault, &["add", "--all", "--", "."], None)?;
     apply_git_identity(vault);
 
     let mut committed = false;
-    if is_dirty(vault) {
+    if has_staged_changes(vault)? {
         let msg = format!("forget-me-note: sync {}", Local::now().format("%Y-%m-%d %H:%M"));
         progress(&crate::i18n::t("sync.committing"));
         run_git(vault, &["commit", "-m", &msg], None)?;
         committed = true;
     } else {
         progress(&crate::i18n::t("sync.nothingToCommit"));
+    }
+
+    progress(&crate::i18n::t("sync.pulling"));
+    let mut pulled = false;
+    let mut pull_skipped = false;
+    match run_git(vault, &["pull", "--rebase", "origin", &branch], Some(token)) {
+        Ok(_) => {
+            pulled = true;
+            progress(&crate::i18n::t("sync.pullComplete"));
+        }
+        Err(err) => {
+            let lower = err.to_lowercase();
+            if rebase_in_progress(vault)
+                || lower.contains("conflict")
+                || lower.contains("unmerged")
+            {
+                return Err(format!(
+                    "SYNC_CONFLICT: Pull could not rebase onto origin/{branch}.\n{err}"
+                ));
+            } else if lower.contains("couldn't find remote ref")
+                || lower.contains("no tracking information")
+                || lower.contains("ref does not exist")
+                || lower.contains("few commits")
+                || lower.contains("couldn't find remote")
+            {
+                // Remote is empty or the branch is new: first push.
+                pull_skipped = true;
+                progress(&crate::i18n::t("sync.remoteEmpty"));
+            } else {
+                return Err(crate::i18n::t_vars("sync.pullFailed", &[("error", &err)]));
+            }
+        }
     }
 
     progress(&crate::i18n::t("sync.pushing"));
@@ -445,4 +472,95 @@ pub fn git_add_path(vault: &Path, path: &str) -> Result<(), String> {
     }
     run_git(vault, &["add", "--", &rel], None)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    //! Sync safety (#41), against a real local bare remote.
+    use super::*;
+    use std::path::PathBuf;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    static N: AtomicUsize = AtomicUsize::new(0);
+
+    fn tmp(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "fmn-sync-{}-{}-{name}",
+            std::process::id(),
+            N.fetch_add(1, Ordering::SeqCst)
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    fn git(dir: &Path, args: &[&str]) -> String {
+        run_git(dir, args, None).unwrap_or_else(|e| panic!("git {args:?}: {e}"))
+    }
+
+    fn sync(dir: &Path) -> Result<SyncOutcome, String> {
+        sync_vault(dir, "test-token", |_| {})
+    }
+
+    /// Bare remote + clone `a` with one synced note + clone `b` of it.
+    fn two_clones() -> (PathBuf, PathBuf) {
+        let root = tmp("pair");
+        let remote = root.join("remote.git");
+        fs::create_dir_all(&remote).unwrap();
+        git(&remote, &["init", "--bare", "-b", "main"]);
+        let a = root.join("a");
+        fs::create_dir_all(&a).unwrap();
+        git(&a, &["init", "-b", "main"]);
+        git(&a, &["remote", "add", "origin", remote.to_str().unwrap()]);
+        fs::write(a.join("note.md"), "base\n").unwrap();
+        sync(&a).expect("first sync from a");
+        git(&root, &["clone", "-q", remote.to_str().unwrap(), "b"]);
+        (a, root.join("b"))
+    }
+
+    fn committed_markers(dir: &Path) -> bool {
+        let revs = git(dir, &["rev-list", "--all"]);
+        revs.lines()
+            .any(|rev| run_git(dir, &["grep", "-q", "<<<<<<<", rev], None).is_ok())
+    }
+
+    #[test]
+    fn conflicting_edits_report_conflict_without_committing_markers() {
+        let (a, b) = two_clones();
+        fs::write(a.join("note.md"), "from a\n").unwrap();
+        sync(&a).expect("sync a");
+        fs::write(b.join("note.md"), "from b\n").unwrap();
+
+        let err = sync(&b).expect_err("b must hit a conflict");
+        assert!(err.starts_with("SYNC_CONFLICT:"), "got: {err}");
+        assert!(!committed_markers(&b), "conflict markers were committed");
+
+        // Retrying (e.g. auto-sync on the next save) must not commit markers either.
+        let again = sync(&b).expect_err("sync during a conflict is refused");
+        assert!(again.starts_with("SYNC_CONFLICT:"), "got: {again}");
+        assert!(!committed_markers(&b), "markers committed on retry");
+    }
+
+    #[test]
+    fn local_edits_are_committed_and_rebased_onto_remote() {
+        let (a, b) = two_clones();
+        fs::write(a.join("other.md"), "a\n").unwrap();
+        sync(&a).expect("sync a");
+        fs::write(b.join("note.md"), "edited in b\n").unwrap();
+        let out = sync(&b).expect("non-overlapping sync succeeds");
+        assert!(out.committed && out.pushed);
+        assert_eq!(fs::read_to_string(b.join("other.md")).unwrap(), "a\n");
+        assert!(!rebase_in_progress(&b));
+    }
+
+    #[test]
+    fn refuses_to_sync_on_detached_head() {
+        let (a, _b) = two_clones();
+        let head = git(&a, &["rev-parse", "HEAD"]);
+        git(&a, &["checkout", "-q", "--detach", &head]);
+        fs::write(a.join("note.md"), "detached edit\n").unwrap();
+        let err = sync(&a).expect_err("detached HEAD refused");
+        assert!(!err.starts_with("SYNC_CONFLICT:"), "got: {err}");
+        assert_eq!(git(&a, &["rev-parse", "HEAD"]), head, "nothing committed");
+    }
 }
