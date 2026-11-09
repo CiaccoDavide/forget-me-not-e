@@ -465,7 +465,35 @@ pub fn read_settings(vault: &Path) -> Result<VaultSettings, VaultError> {
     Ok(crate::atomic::read_json_or_recover(&settings_path(vault))?)
 }
 
+/// Serializes settings read-merge-write so concurrent updates can't drop
+/// each other's keys (#48).
+static SETTINGS_LOCK: parking_lot::Mutex<()> = parking_lot::Mutex::new(());
+
+/// Merge `patch` (top-level camelCase keys) into the stored settings and write
+/// them back atomically, under a lock. Returns the merged settings.
+pub fn patch_settings(vault: &Path, patch: &serde_json::Value) -> Result<VaultSettings, VaultError> {
+    let patch = patch
+        .as_object()
+        .ok_or_else(|| VaultError::Message("Settings patch must be an object".into()))?;
+    let _guard = SETTINGS_LOCK.lock();
+    let current = read_settings(vault)?;
+    let mut merged = serde_json::to_value(&current)?;
+    if let Some(obj) = merged.as_object_mut() {
+        for (k, v) in patch {
+            obj.insert(k.clone(), v.clone());
+        }
+    }
+    let next: VaultSettings = serde_json::from_value(merged)?;
+    write_settings_unlocked(vault, &next)?;
+    Ok(next)
+}
+
 pub fn write_settings(vault: &Path, settings: &VaultSettings) -> Result<(), VaultError> {
+    let _guard = SETTINGS_LOCK.lock();
+    write_settings_unlocked(vault, settings)
+}
+
+fn write_settings_unlocked(vault: &Path, settings: &VaultSettings) -> Result<(), VaultError> {
     migrate_vault_meta(vault)?;
     fs::create_dir_all(vault.join(META_DIR))?;
     let raw = serde_json::to_string_pretty(settings)?;
@@ -2172,5 +2200,46 @@ mod history_tests {
         let h = list_note_history(&v, "notes/x.md").unwrap();
         assert_eq!(h.len(), 1);
         assert_eq!(read_note_history(&v, "notes/x.md", &h[0].id).unwrap(), "old snapshot");
+    }
+}
+
+#[cfg(test)]
+mod patch_settings_tests {
+    use super::*;
+
+    #[test]
+    fn concurrent_patches_to_different_keys_all_survive() {
+        let vault = std::env::temp_dir().join(format!("fmn-patch-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&vault);
+        fs::create_dir_all(vault.join(META_DIR)).unwrap();
+        let handles: Vec<_> = (0..16)
+            .map(|i| {
+                let v = vault.clone();
+                std::thread::spawn(move || {
+                    let patch = if i % 2 == 0 {
+                        serde_json::json!({ "autoSyncOnSave": true })
+                    } else {
+                        serde_json::json!({ "pinnedNotes": [format!("n{i}.md")] })
+                    };
+                    patch_settings(&v, &patch).unwrap();
+                })
+            })
+            .collect();
+        for h in handles {
+            h.join().unwrap();
+        }
+        let s = serde_json::to_value(read_settings(&vault).unwrap()).unwrap();
+        assert_eq!(s["autoSyncOnSave"], serde_json::json!(true));
+        assert_eq!(s["pinnedNotes"].as_array().map(|a| a.len()), Some(1));
+    }
+
+    #[test]
+    fn patch_rejects_unknown_shapes_without_writing() {
+        let vault = std::env::temp_dir().join(format!("fmn-patch-bad-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&vault);
+        fs::create_dir_all(vault.join(META_DIR)).unwrap();
+        assert!(patch_settings(&vault, &serde_json::json!(["not", "an", "object"])).is_err());
+        assert!(patch_settings(&vault, &serde_json::json!({ "pinnedNotes": 42 })).is_err());
+        assert!(!settings_path(&vault).exists());
     }
 }

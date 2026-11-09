@@ -60,7 +60,7 @@ import {
   mediaRemoteStatus,
   readSettings,
   trashPath,
-  writeSettings,
+  patchSettings,
 } from "../vault/api";
 import {
   DEFAULT_NOTE_TEMPLATE,
@@ -1497,10 +1497,7 @@ export function SettingsPanel({
               onChange={(e) => {
                 const on = e.target.checked;
                 setBoardCompleteToDoneState(on);
-                void readSettings()
-                  .then((s) =>
-                    writeSettings({ ...s, boardCompleteToDone: on }),
-                  )
+                void patchSettings({ boardCompleteToDone: on })
                   .catch((err) =>
                     setError(err instanceof Error ? err.message : String(err)),
                   );
@@ -1642,10 +1639,7 @@ export function SettingsPanel({
               onChange={(e) => {
                 const next = e.target.checked;
                 setAssistPersistConversations(next);
-                void readSettings()
-                  .then((s) =>
-                    writeSettings({ ...s, assistPersistConversations: next }),
-                  )
+                void patchSettings({ assistPersistConversations: next })
                   .catch((err) =>
                     setError(err instanceof Error ? err.message : String(err)),
                   );
@@ -3011,16 +3005,12 @@ export function SettingsPanel({
             onClick={() => {
               setS3Busy(true);
               setError(null);
-              void readSettings()
-                .then((s) =>
-                  writeSettings({
-                    ...s,
+              void patchSettings({
                     mediaS3Bucket: s3Bucket.trim() || null,
                     mediaS3Prefix: s3Prefix.trim() || "media/",
                     mediaS3Region: s3Region.trim() || null,
                     mediaUrlBase: s3UrlBase.trim() || null,
-                  }),
-                )
+                  })
                 .then(() => mediaRemoteStatus())
                 .then((st) => {
                   setS3Status(st);
@@ -3258,9 +3248,7 @@ export function SettingsPanel({
             onClick={() => {
               void (async () => {
                 try {
-                  const s = await readSettings();
-                  await writeSettings({
-                    ...s,
+                  await patchSettings({
                     inboxPath: inboxPathDraft.trim() || "Inbox.md",
                     captureToInbox,
                     inboxFileBacklink,

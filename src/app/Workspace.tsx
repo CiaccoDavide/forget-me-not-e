@@ -182,7 +182,7 @@ import {
   quickCapture,
   readSettings,
   recoveredFiles,
-  writeSettings,
+  patchSettings,
   type QuickCaptureResult,
 } from "../vault/api";
 import {
@@ -356,6 +356,7 @@ export function Workspace({
   const saveDebounceMsRef = useRef(saveDebounceMs);
   /** Last text this app wrote per note path; disk echoes of it are ignored (#46). */
   const lastWrittenRef = useRef(new Map<string, string>());
+  const lastNoteTimerRef = useRef<number | null>(null);
   /** Replace the editor with what's on disk (refs updated synchronously). */
   const showDiskText = (text: string) => {
     contentRef.current = text;
@@ -569,11 +570,14 @@ export function Workspace({
         navStackRef.current = next;
         navIndexRef.current = next.length - 1;
       }
-      const settings = await readSettings();
-      await writeSettings({
-        ...settings,
-        lastNote: path,
-      });
+      // Debounced: clicking through notes shouldn't rewrite settings each time (#48).
+      if (lastNoteTimerRef.current) window.clearTimeout(lastNoteTimerRef.current);
+      lastNoteTimerRef.current = window.setTimeout(() => {
+        lastNoteTimerRef.current = null;
+        void patchSettings({ lastNote: path }).catch(() => {
+          /* best effort: only restores the last open note */
+        });
+      }, 1500);
     },
     [],
   );
@@ -597,9 +601,7 @@ export function Workspace({
   const handleAutoSyncChange = useCallback(async (enabled: boolean) => {
     setAutoSyncOnSave(enabled);
     setAutoSyncEnabled(enabled);
-    const settings = await readSettings();
-    await writeSettings({
-      ...settings,
+    await patchSettings({
       autoSyncOnSave: enabled,
     });
   }, []);
@@ -614,8 +616,7 @@ export function Workspace({
     );
     setNoteTemplates(templates);
     setDefaultNoteTemplateId(normalized.defaultId);
-    await writeSettings({
-      ...settings,
+    await patchSettings({
       noteTemplate: next,
       noteTemplates: templates,
       defaultNoteTemplateId: normalized.defaultId,
@@ -635,9 +636,7 @@ export function Workspace({
       setNoteTemplate(
         safe.find((t) => t.id === def)?.body ?? DEFAULT_NOTE_TEMPLATE,
       );
-      const settings = await readSettings();
-      await writeSettings({
-        ...settings,
+      await patchSettings({
         noteTemplates: safe,
         defaultNoteTemplateId: def,
         noteTemplate:
@@ -654,22 +653,19 @@ export function Workspace({
       ? current.filter((p) => p !== path)
       : [...current, path];
     setPinnedNotes(next);
-    await writeSettings({ ...settings, pinnedNotes: next });
+    await patchSettings({ pinnedNotes: next });
   }, []);
 
   const persistSavedSearches = useCallback(async (next: SavedSearch[]) => {
     setSavedSearches(next);
-    const settings = await readSettings();
-    await writeSettings({ ...settings, savedSearches: next });
+    await patchSettings({ savedSearches: next });
   }, []);
 
   const persistPerspectives = useCallback(
     async (next: Perspective[], activeId: string | null) => {
       setPerspectives(next);
       setActivePerspectiveId(activeId);
-      const settings = await readSettings();
-      await writeSettings({
-        ...settings,
+      await patchSettings({
         perspectives: next,
         activePerspectiveId: activeId,
       });
@@ -803,9 +799,7 @@ export function Workspace({
       const nextEmail = email.trim();
       setGitUserName(nextName);
       setGitUserEmail(nextEmail);
-      const settings = await readSettings();
-      await writeSettings({
-        ...settings,
+      await patchSettings({
         gitUserName: nextName || null,
         gitUserEmail: nextEmail || null,
       });
@@ -817,9 +811,7 @@ export function Workspace({
     setNoteSort(sort);
     void (async () => {
       try {
-        const settings = await readSettings();
-        await writeSettings({
-          ...settings,
+        await patchSettings({
           noteSort: sort,
         });
       } catch {
@@ -835,9 +827,7 @@ export function Workspace({
     }
     void (async () => {
       try {
-        const settings = await readSettings();
-        await writeSettings({
-          ...settings,
+        await patchSettings({
           editorViewMode: mode,
           ...(mode !== "preview" ? { readableMode: false } : {}),
         });
@@ -853,9 +843,7 @@ export function Workspace({
       setReadableMode(true);
       void (async () => {
         try {
-          const settings = await readSettings();
-          await writeSettings({
-            ...settings,
+          await patchSettings({
             editorViewMode: "preview",
             readableMode: true,
           });
@@ -868,9 +856,7 @@ export function Workspace({
     setReadableMode(false);
     void (async () => {
       try {
-        const settings = await readSettings();
-        await writeSettings({
-          ...settings,
+        await patchSettings({
           readableMode: false,
         });
       } catch {
@@ -895,8 +881,7 @@ export function Workspace({
               : settings.zenTypewriter === true;
           setZenTypewriter(typewriter);
           const currentView = normalizeEditorViewMode(settings.editorViewMode);
-          await writeSettings({
-            ...settings,
+          await patchSettings({
             zenMode: true,
             zenTypewriter: typewriter,
             editorViewMode: currentView === "split" ? "edit" : currentView,
@@ -910,9 +895,7 @@ export function Workspace({
     setZenMode(false);
     void (async () => {
       try {
-        const settings = await readSettings();
-        await writeSettings({
-          ...settings,
+        await patchSettings({
           zenMode: false,
         });
       } catch {
@@ -925,9 +908,7 @@ export function Workspace({
     setZenTypewriter(enabled);
     void (async () => {
       try {
-        const settings = await readSettings();
-        await writeSettings({
-          ...settings,
+        await patchSettings({
           zenTypewriter: enabled,
         });
       } catch {
@@ -957,9 +938,7 @@ export function Workspace({
       setFontSize(nextFont);
       setTabWidth(nextTab);
       setSaveDebounceMs(nextDebounce);
-      const settings = await readSettings();
-      await writeSettings({
-        ...settings,
+      await patchSettings({
         fontSize: nextFont,
         tabWidth: nextTab,
         saveDebounceMs: nextDebounce,

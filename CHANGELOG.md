@@ -20,6 +20,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Git, the AWS CLI, Whisper, Needle and Assist runtimes could hang forever or deadlock on noisy output. They now run with timeouts, stderr is read separately, the process and its "Still running…" ticker are always cleaned up, and SSH remotes fail fast instead of waiting on a hidden prompt (#44).
 - A sync flooded the app with thousands of file events, and a change landing right after a save could be missed. The watcher now ignores `.git/` and `.forgetmenote/`, sends one batch per burst, and the open note is reloaded whenever disk differs from what the app last wrote (#46).
 - Note history only covered the last few seconds of typing. Snapshots are now taken at most every 5 minutes (and always before a restore), 50 are kept, notes with similar paths no longer share history, and renaming a note keeps its history (#47).
+- Changing two settings at about the same time could silently undo one of them, and every note click rewrote `settings.json`. Settings changes now update only their own keys under a lock, and remembering the last open note is debounced (#48).
 
 ---
 

@@ -32,7 +32,7 @@ import {
   recurrenceLabel,
 } from "../tasks/recurrence";
 import type { TaskItem } from "../tasks/types";
-import { readSettings, writeSettings } from "../vault/api";
+import { patchSettings, readSettings } from "../vault/api";
 import {
   agendaRangeForView,
   exportAgendaHtml,
@@ -216,8 +216,7 @@ export function CalendarView({
     setView(next);
     void (async () => {
       try {
-        const settings = await readSettings();
-        await writeSettings({ ...settings, calendarView: next });
+        await patchSettings({ calendarView: next });
       } catch {
         /* keep UI mode */
       }

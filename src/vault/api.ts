@@ -145,6 +145,14 @@ export function readSettings(): Promise<VaultSettings> {
   return invoke<VaultSettings>("read_settings");
 }
 
+/**
+ * Update only the given top-level settings keys; the backend merges them under
+ * a lock so concurrent updates never drop each other's changes (#48).
+ */
+export function patchSettings(patch: Partial<VaultSettings>): Promise<VaultSettings> {
+  return invoke<VaultSettings>("patch_settings", { patch });
+}
+
 export function writeSettings(settings: VaultSettings): Promise<void> {
   return invoke("write_settings", { settings });
 }

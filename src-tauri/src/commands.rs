@@ -800,6 +800,16 @@ pub fn read_settings(state: State<'_, AppState>) -> Result<VaultSettings, VaultE
     vault::read_settings(&vault)
 }
 
+/// Merge top-level keys into vault settings under a lock (#48).
+#[tauri::command]
+pub fn patch_settings(
+    patch: serde_json::Value,
+    state: State<'_, AppState>,
+) -> Result<VaultSettings, VaultError> {
+    let vault = require_vault(&state)?;
+    vault::patch_settings(&vault, &patch)
+}
+
 #[tauri::command]
 pub fn write_settings(
     settings: VaultSettings,

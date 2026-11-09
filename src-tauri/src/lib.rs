@@ -124,6 +124,7 @@ pub fn run() {
             commands::resolve_media_path,
             commands::read_settings,
             commands::write_settings,
+            commands::patch_settings,
             commands::get_last_vault,
             commands::set_last_vault,
             commands::get_recent_vaults,
