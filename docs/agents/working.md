@@ -44,11 +44,10 @@ Per release (only when asked): bump the **same** version in `package.json`, `src
 
 ## Tests
 
-- Prefer `*.selftest.ts` next to the module, run with:  
-  `npx --yes vite-node src/path/to/file.selftest.ts`  
-  Find them all with `git ls-files '*.selftest.ts'`.
-- `npx tsc --noEmit` before ship.  
-- No Vitest project config yet — don’t assume `npm test`.
+- Prefer `*.selftest.ts` next to the module (plain asserts, no framework).
+- `npm test` runs them all (`scripts/run-selftests.mjs`); one file: `npx vite-node src/path/to/file.selftest.ts`.
+- `npm run test:rust` runs `cargo test` (Rust tests live in `#[cfg(test)]` modules; sync tests use a local bare git repo).
+- `npx tsc --noEmit` before ship.
 
 ## Do not
 

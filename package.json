@@ -11,7 +11,9 @@
     "fetch-whisper": "bash scripts/fetch-whisper-sidecar.sh",
     "fetch-cactus": "bash scripts/fetch-cactus-runtime.sh",
     "fetch-assist": "bash scripts/fetch-assist-runtime.sh",
-    "fetch-llama": "bash scripts/fetch-llama-sidecar.sh"
+    "fetch-llama": "bash scripts/fetch-llama-sidecar.sh",
+    "test": "node scripts/run-selftests.mjs",
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
@@ -56,6 +58,7 @@
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^6.0.2",
     "typescript": "~5.8.3",
-    "vite": "^8.0.16"
+    "vite": "^8.0.16",
+    "vite-node": "^6.0.0"
   }
 }

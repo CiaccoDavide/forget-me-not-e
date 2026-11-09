@@ -2552,3 +2552,34 @@ mod path_safety_tests {
         assert_eq!(fs::read_to_string(v.join("ok.md")).unwrap(), "fine");
     }
 }
+
+#[cfg(test)]
+mod trash_tests {
+    //! Trash round trip (#55).
+    use super::*;
+
+    #[test]
+    fn trash_restore_and_purge() {
+        let v = std::env::temp_dir().join(format!("fmn-trash-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&v);
+        fs::create_dir_all(v.join(META_DIR)).unwrap();
+        fs::create_dir_all(v.join("Projects")).unwrap();
+        fs::write(v.join("Projects/plan.md"), "keep me").unwrap();
+
+        trash_path(&v, "Projects/plan.md").unwrap();
+        assert!(!v.join("Projects/plan.md").exists(), "moved out of the vault tree");
+        let items = list_trash(&v).unwrap();
+        assert_eq!(items.len(), 1);
+
+        let restored = restore_note(&v, &items[0].id).unwrap();
+        assert_eq!(restored.path, "Projects/plan.md");
+        assert_eq!(fs::read_to_string(v.join("Projects/plan.md")).unwrap(), "keep me");
+        assert!(list_trash(&v).unwrap().is_empty());
+
+        trash_path(&v, "Projects/plan.md").unwrap();
+        let id = list_trash(&v).unwrap()[0].id.clone();
+        purge_trash_note(&v, &id).unwrap();
+        assert!(list_trash(&v).unwrap().is_empty());
+        assert!(!v.join("Projects/plan.md").exists());
+    }
+}

@@ -188,12 +188,34 @@ export function splitDuePayload(payload: string): {
   return { dueIso, recurrence };
 }
 
+/**
+ * Line numbers of task lines, skipping fenced code blocks (``` / ~~~) —
+ * the preview doesn't render those as checkboxes, so task numbering must
+ * skip them too or a click toggles the wrong line (#55).
+ */
+export function taskLineIndices(lines: readonly string[]): number[] {
+  const out: number[] = [];
+  let fence: { char: string; len: number } | null = null;
+  for (let i = 0; i < lines.length; i += 1) {
+    const f = lines[i].match(/^ {0,3}(`{3,}|~{3,})/);
+    if (f) {
+      const char = f[1][0];
+      const len = f[1].length;
+      if (!fence) fence = { char, len };
+      else if (fence.char === char && len >= fence.len) fence = null;
+      continue;
+    }
+    if (!fence && TASK_LINE_RE.test(lines[i])) out.push(i);
+  }
+  return out;
+}
+
 export function parseTasks(markdown: string, notePath?: string): TaskItem[] {
   const lines = markdown.split("\n");
   const tasks: TaskItem[] = [];
   let taskIndex = 0;
 
-  for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+  for (const lineIndex of taskLineIndices(lines)) {
     const line = lines[lineIndex];
     const match = line.match(TASK_LINE_RE);
     if (!match) continue;
@@ -245,7 +267,7 @@ export function toggleTaskAt(markdown: string, taskIndex: number): string {
   const lines = markdown.split("\n");
   let seen = 0;
 
-  for (let i = 0; i < lines.length; i += 1) {
+  for (const i of taskLineIndices(lines)) {
     const match = lines[i].match(TASK_LINE_RE);
     if (!match) continue;
     if (seen === taskIndex) {
@@ -294,8 +316,7 @@ export function taskIndexAtLine(
 ): number | null {
   const lines = markdown.split("\n");
   let seen = 0;
-  for (let i = 0; i < lines.length; i += 1) {
-    if (!TASK_LINE_RE.test(lines[i])) continue;
+  for (const i of taskLineIndices(lines)) {
     if (i === lineIndex) return seen;
     seen += 1;
   }

@@ -43,8 +43,8 @@ Done when the plan is posted and every open question has an answer.
 - Fix with the smallest change that meets the issue's acceptance criteria. Follow `docs/agents/working.md` (i18n in all 12 locales, fence/mode recipes).
 - Verify:
   - `npx tsc --noEmit`
-  - every `src/**/*.selftest.ts` via `npx --yes vite-node <file>`
-  - `cargo check` and `cargo test` in `src-tauri/` when Rust changed
+  - `npm test` (all selftests)
+  - `npm run test:rust` and `cargo check` in `src-tauri/` when Rust changed
 - Add one line under `## [Unreleased]` in `CHANGELOG.md` (`### Fixed` for bugs, `### Added` / `### Changed` otherwise) ending in `(#<n>)`. Don't bump versions; releases are cut separately.
 
 Done when every acceptance criterion in the issue is either met by a passing check or listed as needing a manual check in the running app.
