@@ -22,6 +22,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Note history only covered the last few seconds of typing. Snapshots are now taken at most every 5 minutes (and always before a restore), 50 are kept, notes with similar paths no longer share history, and renaming a note keeps its history (#47).
 - Changing two settings at about the same time could silently undo one of them, and every note click rewrote `settings.json`. Settings changes now update only their own keys under a lock, and remembering the last open note is debounced (#48).
 - A rendering error in one block or panel (e.g. a malformed diagram) blanked the whole window. The preview, each main panel and the app now show a recovery card instead, after saving pending edits (#49).
+- Periodic backups left out flashcard progress, boards, history, trash and settings, could include earlier backups when the backup folder was inside the vault, and a failed run left a partial zip that pushed out good ones. Backups now include app data, skip the backup folder and symlinks, and only appear once complete. Exporting a vault zip for sharing still leaves app data out (#50).
 
 ---
 

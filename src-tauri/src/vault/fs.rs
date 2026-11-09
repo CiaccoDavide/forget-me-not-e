@@ -1260,36 +1260,56 @@ pub fn resolve_vault_file(vault: &Path, relative: &str) -> Result<PathBuf, Vault
     ensure_inside_vault(vault, relative)
 }
 
-fn zip_skip_name(name: &str) -> bool {
-    matches!(
-        name,
-        ".git" | ".forgetmenote" | ".takemenote" | "node_modules" | ".DS_Store" | "Thumbs.db"
-    )
+fn zip_skip_name(name: &str, include_meta: bool) -> bool {
+    match name {
+        ".git" | "node_modules" | ".DS_Store" | "Thumbs.db" => true,
+        ".forgetmenote" | ".takemenote" => !include_meta,
+        // In-flight atomic writes and partial zips are never content.
+        _ => (name.starts_with('.') && name.contains(".tmp-")) || name.ends_with(".partial"),
+    }
+}
+
+struct ZipWalk<'a> {
+    vault: &'a Path,
+    include_meta: bool,
+    /// Canonical folder to leave out (the backup destination, if inside the vault).
+    skip_dir: Option<PathBuf>,
+    options: zip::write::SimpleFileOptions,
 }
 
 fn add_dir_to_zip(
     zip: &mut zip::ZipWriter<fs::File>,
-    vault: &Path,
+    walk: &ZipWalk,
     dir: &Path,
-    options: zip::write::SimpleFileOptions,
 ) -> Result<(), VaultError> {
     for entry in fs::read_dir(dir)? {
         let entry = entry?;
         let path = entry.path();
         let name = entry.file_name().to_string_lossy().to_string();
-        if zip_skip_name(&name) {
+        if zip_skip_name(&name, walk.include_meta) {
             continue;
         }
-        if path.is_dir() {
-            add_dir_to_zip(zip, vault, &path, options)?;
+        // file_type() does not follow symlinks: links are skipped, so a link
+        // back up the tree can't recurse forever (#50).
+        let kind = entry.file_type()?;
+        if kind.is_symlink() {
+            continue;
+        }
+        if kind.is_dir() {
+            if let Some(skip) = &walk.skip_dir {
+                if fs::canonicalize(&path).map(|c| &c == skip).unwrap_or(false) {
+                    continue;
+                }
+            }
+            add_dir_to_zip(zip, walk, &path)?;
             continue;
         }
         let rel = path
-            .strip_prefix(vault)
+            .strip_prefix(walk.vault)
             .map_err(|_| VaultError::Message("Failed to relativize zip path".into()))?
             .to_string_lossy()
             .replace('\\', "/");
-        zip.start_file(rel, options)
+        zip.start_file(rel, walk.options)
             .map_err(|e| VaultError::Message(format!("Zip write failed: {e}")))?;
         let mut file = fs::File::open(&path)?;
         std::io::copy(&mut file, zip)?;
@@ -1297,23 +1317,52 @@ fn add_dir_to_zip(
     Ok(())
 }
 
-/// Export vault contents to a zip, excluding `.git`, `.forgetmenote`, and common junk.
-pub fn export_vault_zip(vault: &Path, dest: &Path) -> Result<String, VaultError> {
-    if let Some(parent) = dest.parent() {
-        if !parent.as_os_str().is_empty() {
-            fs::create_dir_all(parent)?;
-        }
+/// Zip the vault into `dest` via `dest.partial`, renamed only on success.
+fn write_vault_zip(vault: &Path, dest: &Path, include_meta: bool) -> Result<String, VaultError> {
+    let parent = dest.parent().filter(|p| !p.as_os_str().is_empty());
+    if let Some(parent) = parent {
+        fs::create_dir_all(parent)?;
     }
-    let file = fs::File::create(dest).map_err(|e| {
-        VaultError::Message(format!("Cannot create zip {}: {e}", dest.display()))
-    })?;
-    let mut zip = zip::ZipWriter::new(file);
-    let options = zip::write::SimpleFileOptions::default()
-        .compression_method(zip::CompressionMethod::Deflated);
-    add_dir_to_zip(&mut zip, vault, vault, options)?;
-    zip.finish()
-        .map_err(|e| VaultError::Message(format!("Zip finish failed: {e}")))?;
-    Ok(dest.display().to_string())
+    let skip_dir = parent.and_then(|p| fs::canonicalize(p).ok());
+    let partial = dest.with_file_name(format!(
+        "{}.partial",
+        dest.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
+    ));
+    let result = (|| {
+        let file = fs::File::create(&partial).map_err(|e| {
+            VaultError::Message(format!("Cannot create zip {}: {e}", dest.display()))
+        })?;
+        let mut zip = zip::ZipWriter::new(file);
+        let walk = ZipWalk {
+            vault,
+            include_meta,
+            skip_dir,
+            options: zip::write::SimpleFileOptions::default()
+                .compression_method(zip::CompressionMethod::Deflated),
+        };
+        add_dir_to_zip(&mut zip, &walk, vault)?;
+        let file = zip
+            .finish()
+            .map_err(|e| VaultError::Message(format!("Zip finish failed: {e}")))?;
+        file.sync_all()?;
+        fs::rename(&partial, dest)?;
+        Ok(dest.display().to_string())
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(&partial);
+    }
+    result
+}
+
+/// Export vault notes to a zip for sharing: excludes `.git` and app meta.
+pub fn export_vault_zip(vault: &Path, dest: &Path) -> Result<String, VaultError> {
+    write_vault_zip(vault, dest, false)
+}
+
+/// Full backup: notes plus app meta (SRS, boards, history, trash, settings),
+/// excluding `.git` and the backup folder itself (#50).
+pub fn backup_vault_zip(vault: &Path, dest: &Path) -> Result<String, VaultError> {
+    write_vault_zip(vault, dest, true)
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -2241,5 +2290,102 @@ mod patch_settings_tests {
         assert!(patch_settings(&vault, &serde_json::json!(["not", "an", "object"])).is_err());
         assert!(patch_settings(&vault, &serde_json::json!({ "pinnedNotes": 42 })).is_err());
         assert!(!settings_path(&vault).exists());
+    }
+}
+
+#[cfg(test)]
+mod backup_tests {
+    //! Vault backups (#50).
+    use super::*;
+    use std::io::Read;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    static N: AtomicUsize = AtomicUsize::new(0);
+
+    fn vault() -> PathBuf {
+        let v = std::env::temp_dir().join(format!(
+            "fmn-backup-{}-{}",
+            std::process::id(),
+            N.fetch_add(1, Ordering::SeqCst)
+        ));
+        let _ = fs::remove_dir_all(&v);
+        fs::create_dir_all(v.join(META_DIR).join("boards")).unwrap();
+        fs::create_dir_all(v.join(".git")).unwrap();
+        fs::write(v.join("note.md"), "hello").unwrap();
+        fs::write(v.join(META_DIR).join("srs.json"), "{}").unwrap();
+        fs::write(v.join(".git").join("HEAD"), "ref").unwrap();
+        v
+    }
+
+    fn names(zip_path: &Path) -> Vec<String> {
+        let mut a = zip::ZipArchive::new(fs::File::open(zip_path).unwrap()).unwrap();
+        let mut out: Vec<String> = (0..a.len())
+            .map(|i| {
+                let mut f = a.by_index(i).unwrap();
+                let mut s = String::new();
+                let _ = f.read_to_string(&mut s);
+                f.name().to_string()
+            })
+            .collect();
+        out.sort();
+        out
+    }
+
+    #[test]
+    fn backup_includes_app_meta_but_not_git() {
+        let v = vault();
+        let dest = std::env::temp_dir().join(format!("fmn-b-out-{}-1.zip", std::process::id()));
+        backup_vault_zip(&v, &dest).unwrap();
+        let n = names(&dest);
+        assert!(n.contains(&"note.md".to_string()), "{n:?}");
+        assert!(n.contains(&format!("{META_DIR}/srs.json")), "{n:?}");
+        assert!(!n.iter().any(|x| x.starts_with(".git/")), "{n:?}");
+    }
+
+    #[test]
+    fn plain_export_still_excludes_app_meta() {
+        let v = vault();
+        let dest = std::env::temp_dir().join(format!("fmn-b-out-{}-2.zip", std::process::id()));
+        export_vault_zip(&v, &dest).unwrap();
+        assert!(!names(&dest).iter().any(|x| x.starts_with(META_DIR)));
+    }
+
+    #[test]
+    fn backup_folder_inside_vault_is_not_included() {
+        let v = vault();
+        let backups = v.join("Backups");
+        fs::create_dir_all(&backups).unwrap();
+        fs::write(backups.join("vault-old.zip"), "old zip").unwrap();
+        let dest = backups.join("vault-new.zip");
+        backup_vault_zip(&v, &dest).unwrap();
+        let n = names(&dest);
+        assert!(!n.iter().any(|x| x.starts_with("Backups/")), "{n:?}");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn symlink_loops_are_not_followed() {
+        let v = vault();
+        std::os::unix::fs::symlink(&v, v.join("loop")).unwrap();
+        let dest = std::env::temp_dir().join(format!("fmn-b-out-{}-3.zip", std::process::id()));
+        backup_vault_zip(&v, &dest).unwrap();
+        assert!(!names(&dest).iter().any(|x| x.starts_with("loop/")));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn failed_backup_leaves_no_zip_or_partial() {
+        use std::os::unix::fs::PermissionsExt;
+        let v = vault();
+        let secret = v.join("locked.md");
+        fs::write(&secret, "x").unwrap();
+        fs::set_permissions(&secret, fs::Permissions::from_mode(0o000)).unwrap();
+        let out_dir = std::env::temp_dir().join(format!("fmn-b-fail-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&out_dir);
+        fs::create_dir_all(&out_dir).unwrap();
+        let res = backup_vault_zip(&v, &out_dir.join("vault-x.zip"));
+        fs::set_permissions(&secret, fs::Permissions::from_mode(0o600)).unwrap();
+        assert!(res.is_err());
+        assert_eq!(fs::read_dir(&out_dir).unwrap().count(), 0, "no zip, no partial");
     }
 }

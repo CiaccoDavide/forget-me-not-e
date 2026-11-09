@@ -551,7 +551,7 @@ pub fn run_vault_backup(
     std::fs::create_dir_all(&dest_root)?;
     let stamp = chrono::Local::now().format("%Y%m%d-%H%M%S");
     let dest = dest_root.join(format!("vault-{stamp}.zip"));
-    let written = vault::export_vault_zip(&vault, &dest)?;
+    let written = vault::backup_vault_zip(&vault, &dest)?;
 
     // Prune oldest vault-*.zip beyond retain.
     let mut zips: Vec<(std::time::SystemTime, PathBuf)> = Vec::new();
