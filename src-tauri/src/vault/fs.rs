@@ -1082,6 +1082,25 @@ pub fn empty_trash(vault: &Path) -> Result<(), VaultError> {
     Ok(())
 }
 
+/// Whether two existing paths are the same file on disk.
+fn same_file(a: &Path, b: &Path) -> bool {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        match (fs::metadata(a), fs::metadata(b)) {
+            (Ok(x), Ok(y)) => x.dev() == y.dev() && x.ino() == y.ino(),
+            _ => false,
+        }
+    }
+    #[cfg(not(unix))]
+    {
+        match (fs::canonicalize(a), fs::canonicalize(b)) {
+            (Ok(x), Ok(y)) => x == y,
+            _ => false,
+        }
+    }
+}
+
 pub fn rename_note(vault: &Path, from: &str, to: &str) -> Result<NoteEntry, VaultError> {
     let mut to_rel = to.trim().to_string();
     if !to_rel.to_lowercase().ends_with(".md") {
@@ -1092,13 +1111,36 @@ pub fn rename_note(vault: &Path, from: &str, to: &str) -> Result<NoteEntry, Vaul
     if !from_path.exists() {
         return Err(VaultError::Message(format!("Note not found: {from}")));
     }
-    if to_path.exists() {
+    // On case-insensitive filesystems `Note.md` "exists" when renaming
+    // `note.md` → `Note.md`: it's the same file, not a clash (#52).
+    let case_only = to_path.exists() && same_file(&from_path, &to_path);
+    if to_path.exists() && !case_only {
         return Err(VaultError::Message(format!("Note already exists: {to_rel}")));
     }
     if let Some(parent) = to_path.parent() {
         fs::create_dir_all(parent)?;
     }
-    fs::rename(&from_path, &to_path)?;
+    if case_only {
+        // Go through a temp name: some filesystems ignore a case-only rename.
+        let tmp = from_path.with_file_name(format!(
+            ".{}.rename-{}",
+            from_path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
+            std::process::id()
+        ));
+        // `to_path` may come back canonicalized to the on-disk (old) case,
+        // so use the requested file name for the final step.
+        let requested = Path::new(&to_rel)
+            .file_name()
+            .map(|n| to_path.with_file_name(n))
+            .unwrap_or_else(|| to_path.clone());
+        fs::rename(&from_path, &tmp)?;
+        if let Err(e) = fs::rename(&tmp, &requested) {
+            let _ = fs::rename(&tmp, &from_path);
+            return Err(e.into());
+        }
+    } else {
+        fs::rename(&from_path, &to_path)?;
+    }
     let _ = move_note_history(vault, from, &to_rel);
     let name = to_path
         .file_stem()
@@ -2387,5 +2429,47 @@ mod backup_tests {
         fs::set_permissions(&secret, fs::Permissions::from_mode(0o600)).unwrap();
         assert!(res.is_err());
         assert_eq!(fs::read_dir(&out_dir).unwrap().count(), 0, "no zip, no partial");
+    }
+}
+
+#[cfg(test)]
+mod rename_tests {
+    //! Case-only rename (#52).
+    use super::*;
+
+    fn vault(name: &str) -> PathBuf {
+        let v = std::env::temp_dir().join(format!("fmn-rename-{}-{name}", std::process::id()));
+        let _ = fs::remove_dir_all(&v);
+        fs::create_dir_all(v.join(META_DIR)).unwrap();
+        v
+    }
+
+    fn listed(v: &Path) -> Vec<String> {
+        let mut n: Vec<String> = fs::read_dir(v)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .filter(|n| n.ends_with(".md"))
+            .collect();
+        n.sort();
+        n
+    }
+
+    #[test]
+    fn case_only_rename_works() {
+        let v = vault("case");
+        fs::write(v.join("note.md"), "body").unwrap();
+        let entry = rename_note(&v, "note.md", "Note.md").expect("case-only rename");
+        assert_eq!(entry.path, "Note.md");
+        assert_eq!(listed(&v), vec!["Note.md".to_string()]);
+        assert_eq!(fs::read_to_string(v.join("Note.md")).unwrap(), "body");
+    }
+
+    #[test]
+    fn renaming_onto_a_different_existing_note_is_refused() {
+        let v = vault("clash");
+        fs::write(v.join("a.md"), "a").unwrap();
+        fs::write(v.join("b.md"), "b").unwrap();
+        assert!(rename_note(&v, "a.md", "b.md").is_err());
+        assert_eq!(fs::read_to_string(v.join("b.md")).unwrap(), "b");
     }
 }
