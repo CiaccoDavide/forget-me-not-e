@@ -15,17 +15,21 @@ Feature briefs lived as `tasks/*.md` with a hand-maintained `tasks/README.md` qu
 - Triage state uses the labels in `docs/agents/triage-labels.md`; `P4` marks parked work.
 - `DESIDERATA.md` stays as the vision / brainstorm map; unchecked items link to their issue.
 
-Ship loop:
+Per issue (the `issue-loop` skill, `.claude/skills/issue-loop/`):
 
-1. Pick an issue (or create one, via `to-spec` / `to-tickets`).
-2. Implement.
-3. Bump the **same** semver in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and the `forget-me-note` entry in `src-tauri/Cargo.lock`.
-4. Add the `## [X.Y.Z]` section to `CHANGELOG.md`.
-5. Close the issue with `Shipped in X.Y.Z`; tick the DESIDERATA item if there is one.
-6. Commit (never force-push `main`).
+1. Pick an available issue, plan, ask the user only when unsure.
+2. Implement and verify.
+3. Add a line under `## [Unreleased]` in `CHANGELOG.md` ending in `(#n)`.
+4. Commit on `main` with `Fixes #n`, push (never force-push), confirm the issue closed.
+
+Per release (cut separately, when the user asks):
+
+1. Bump the **same** semver in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and the `forget-me-note` entry in `src-tauri/Cargo.lock`.
+2. Rename `## [Unreleased]` to `## [X.Y.Z] — <date>` and start a fresh `[Unreleased]`.
+3. Tick DESIDERATA items that shipped.
 
 ## Consequences
 
 - No `tasks/` folder or other parallel backlog files in the repo.
 - Git history keeps the original briefs (deleted in the migration commit).
-- “Shipped” means version + CHANGELOG + closed issue, not only code.
+- An issue is done when its fix is on `main`, listed under `[Unreleased]`, and the issue is closed. A release groups those under a version.

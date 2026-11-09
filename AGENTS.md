@@ -18,7 +18,7 @@ Operational detail lives in `docs/agents/working.md`. Do **not** treat chat tran
 - **Source of truth:** the user’s vault is plain markdown on disk. Remotes (GitHub, etc.) are transport only.  
 - **App meta:** `.forgetmenote/` inside the vault (settings, boards, SRS, Assist, history, …) — excluded from normal sync staging.  
 - **i18n:** new UI keys go in all **12** locale files under `locales/` (`en`, `it`, `de`, `fr`, `es`, `pt`, `nl`, `pl`, `ja`, `ko`, `zh-Hans`, `ar`). Known gap: 106 keys exist only in `en.json` (English fallback hides them), tracked in #35.  
-- **Ship ritual:** bump version in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and `src-tauri/Cargo.lock` (package entry); add CHANGELOG section; close the GitHub issue (and tick DESIDERATA if listed); commit. See ADR-0006.  
+- **Working issues:** use the `issue-loop` skill: one issue at a time, `[Unreleased]` CHANGELOG line, commit on `main` with `Fixes #n`, push. Version bumps happen only when cutting a release. See ADR-0006.  
 - **Tests:** small `*.selftest.ts` files run with `npx --yes vite-node <file>` (vite-node isn't a dependency; no Vitest suite yet).
 
 ## Agent skills

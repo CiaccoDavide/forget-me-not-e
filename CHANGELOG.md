@@ -10,6 +10,10 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ## [Unreleased]
 
+### Fixed
+
+- Edits typed while a note was being saved could be marked as saved and lost; saves are now serialized and only mark the note clean when the editor matches what was written (#39).
+
 ---
 
 ## [1.32.0] — 2026-11-06

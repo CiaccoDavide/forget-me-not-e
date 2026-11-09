@@ -97,4 +97,4 @@ Preview split order (see ADR-0002): **canvas → lock → query → card → scr
 
 - **Local-first:** core flows must work without cloud AI, SaaS calendars, or required speech SaaS.  
 - **Never silent merge** on Git conflicts; user confirms file-level choices.  
-- **Ship through GitHub issue → versioned CHANGELOG → close issue** (ADR-0006).
+- **Issue loop:** one GitHub issue at a time → `[Unreleased]` CHANGELOG line → commit on `main` → issue closed; versions are cut separately (ADR-0006).
