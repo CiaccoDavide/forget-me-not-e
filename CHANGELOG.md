@@ -24,6 +24,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - A rendering error in one block or panel (e.g. a malformed diagram) blanked the whole window. The preview, each main panel and the app now show a recovery card instead, after saving pending edits (#49).
 - Periodic backups left out flashcard progress, boards, history, trash and settings, could include earlier backups when the backup folder was inside the vault, and a failed run left a partial zip that pushed out good ones. Backups now include app data, skip the backup folder and symlinks, and only appear once complete. Exporting a vault zip for sharing still leaves app data out (#50).
 - Renaming a note only by letter case (`note.md` → `Note.md`) failed with "already exists" on macOS and Windows (#52).
+- Hardened vault path checks: a symlinked folder pointing outside the vault is caught even for new files, checks fail closed if the vault path can't be resolved, and notes can no longer be written as non-Markdown files or inside `.git/` or app data (#53).
 
 ---
 

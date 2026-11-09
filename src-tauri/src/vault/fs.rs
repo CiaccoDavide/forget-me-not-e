@@ -413,26 +413,53 @@ fn ensure_inside_vault(vault: &Path, relative: &str) -> Result<PathBuf, VaultErr
             return Err(VaultError::Message("Path escapes vault".into()));
         }
     }
-    let full = vault.join(rel);
-    let canonical_vault = vault
-        .canonicalize()
-        .unwrap_or_else(|_| vault.to_path_buf());
-    if let Ok(canonical_full) = full.canonicalize() {
-        if !canonical_full.starts_with(&canonical_vault) {
-            return Err(VaultError::Message("Path escapes vault".into()));
-        }
-        return Ok(canonical_full);
-    }
-    // File may not exist yet — validate parent stays inside vault.
-    if let Some(parent) = full.parent() {
-        if parent.exists() {
-            let canonical_parent = parent.canonicalize()?;
-            if !canonical_parent.starts_with(&canonical_vault) {
-                return Err(VaultError::Message("Path escapes vault".into()));
+    // Fail closed: without a canonical vault root we can't check anything (#53).
+    let canonical_vault = vault.canonicalize()?;
+    let full = canonical_vault.join(rel);
+    // Canonicalize the nearest existing ancestor (resolves symlinks), so a
+    // symlinked folder pointing outside the vault is caught even when the
+    // rest of the path doesn't exist yet.
+    let mut existing = full.as_path();
+    let mut rest: Vec<&std::ffi::OsStr> = Vec::new();
+    while !existing.exists() {
+        match (existing.file_name(), existing.parent()) {
+            (Some(name), Some(parent)) => {
+                rest.push(name);
+                existing = parent;
             }
+            _ => return Err(VaultError::Message("Path escapes vault".into())),
         }
     }
-    Ok(full)
+    let mut resolved = existing.canonicalize()?;
+    if !resolved.starts_with(&canonical_vault) {
+        return Err(VaultError::Message("Path escapes vault".into()));
+    }
+    for name in rest.into_iter().rev() {
+        resolved.push(name);
+    }
+    Ok(resolved)
+}
+
+/// Note paths: inside the vault, `.md`, and never under git internals or
+/// app meta — a stray write to `.git/hooks/*` would run on the next commit (#53).
+fn ensure_note_path(vault: &Path, relative: &str) -> Result<PathBuf, VaultError> {
+    let rel = Path::new(relative);
+    let blocked = rel.components().any(|c| {
+        let s = c.as_os_str();
+        s == ".git" || s == META_DIR || s == ".takemenote"
+    });
+    if blocked {
+        return Err(VaultError::Message(format!("Not a note location: {relative}")));
+    }
+    let is_md = rel
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(|e| e.eq_ignore_ascii_case("md"))
+        .unwrap_or(false);
+    if !is_md {
+        return Err(VaultError::Message(format!("Notes must be .md files: {relative}")));
+    }
+    ensure_inside_vault(vault, relative)
 }
 
 pub fn init_vault_structure(vault: &Path) -> Result<(), VaultError> {
@@ -772,7 +799,7 @@ fn write_note_inner(
     content: &str,
     force_snapshot: bool,
 ) -> Result<(), VaultError> {
-    let path = ensure_inside_vault(vault, relative)?;
+    let path = ensure_note_path(vault, relative)?;
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
@@ -799,7 +826,7 @@ pub fn create_note(
     if !rel.to_lowercase().ends_with(".md") {
         rel.push_str(".md");
     }
-    let path = ensure_inside_vault(vault, &rel)?;
+    let path = ensure_note_path(vault, &rel)?;
     if path.exists() {
         return Err(VaultError::Message(format!("Note already exists: {rel}")));
     }
@@ -1107,7 +1134,7 @@ pub fn rename_note(vault: &Path, from: &str, to: &str) -> Result<NoteEntry, Vaul
         to_rel.push_str(".md");
     }
     let from_path = ensure_inside_vault(vault, from)?;
-    let to_path = ensure_inside_vault(vault, &to_rel)?;
+    let to_path = ensure_note_path(vault, &to_rel)?;
     if !from_path.exists() {
         return Err(VaultError::Message(format!("Note not found: {from}")));
     }
@@ -1167,7 +1194,7 @@ pub fn duplicate_note(vault: &Path, from: &str, to: &str) -> Result<NoteEntry, V
         to_rel.push_str(".md");
     }
     let from_path = ensure_inside_vault(vault, from)?;
-    let to_path = ensure_inside_vault(vault, &to_rel)?;
+    let to_path = ensure_note_path(vault, &to_rel)?;
     if !from_path.exists() {
         return Err(VaultError::Message(format!("Note not found: {from}")));
     }
@@ -2471,5 +2498,57 @@ mod rename_tests {
         fs::write(v.join("b.md"), "b").unwrap();
         assert!(rename_note(&v, "a.md", "b.md").is_err());
         assert_eq!(fs::read_to_string(v.join("b.md")).unwrap(), "b");
+    }
+}
+
+#[cfg(test)]
+mod path_safety_tests {
+    //! Vault path safety (#53).
+    use super::*;
+
+    fn vault(name: &str) -> PathBuf {
+        let v = std::env::temp_dir().join(format!("fmn-paths-{}-{name}", std::process::id()));
+        let _ = fs::remove_dir_all(&v);
+        fs::create_dir_all(v.join(".git").join("hooks")).unwrap();
+        fs::create_dir_all(v.join(META_DIR)).unwrap();
+        v
+    }
+
+    #[test]
+    fn parent_dir_and_absolute_paths_are_rejected() {
+        let v = vault("parent");
+        assert!(write_note(&v, "../escape.md", "x").is_err());
+        assert!(write_note(&v, "/tmp/abs.md", "x").is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn symlinked_parent_outside_the_vault_is_rejected_even_if_missing_below() {
+        let v = vault("symlink");
+        let outside = std::env::temp_dir().join(format!("fmn-outside-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&outside);
+        fs::create_dir_all(&outside).unwrap();
+        std::os::unix::fs::symlink(&outside, v.join("link")).unwrap();
+        assert!(write_note(&v, "link/sub/new.md", "x").is_err());
+        assert!(!outside.join("sub").exists(), "nothing created outside the vault");
+    }
+
+    #[test]
+    fn notes_cannot_be_written_into_git_or_app_meta() {
+        let v = vault("meta");
+        assert!(write_note(&v, ".git/hooks/pre-commit.md", "x").is_err());
+        assert!(write_note(&v, ".git/hooks/pre-commit", "#!/bin/sh").is_err());
+        assert!(write_note(&v, ".forgetmenote/settings.md", "x").is_err());
+        assert!(create_note(&v, ".git/x", None).is_err());
+        assert!(!v.join(".git/hooks/pre-commit").exists());
+    }
+
+    #[test]
+    fn notes_must_be_markdown() {
+        let v = vault("ext");
+        assert!(write_note(&v, "script.sh", "x").is_err());
+        write_note(&v, "ok.md", "fine").unwrap();
+        write_note(&v, "Folder/Nested.MD", "fine").unwrap();
+        assert_eq!(fs::read_to_string(v.join("ok.md")).unwrap(), "fine");
     }
 }
