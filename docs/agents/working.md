@@ -47,7 +47,7 @@ Per release (only when asked): bump the **same** version in `package.json`, `src
 - Prefer `*.selftest.ts` next to the module (plain asserts, no framework).
 - `npm test` runs them all (`scripts/run-selftests.mjs`); one file: `npx vite-node src/path/to/file.selftest.ts`.
 - `npm run test:rust` runs `cargo test` (Rust tests live in `#[cfg(test)]` modules; sync tests use a local bare git repo).
-- `npx tsc --noEmit` before ship.
+- `npm run typecheck` and `npm run lint` before ship; CI (`.github/workflows/ci.yml`) runs these plus tests, build, `cargo fmt --check`, `cargo clippy -D warnings` on every push to `main`.
 
 ## Do not
 

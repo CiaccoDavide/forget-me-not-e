@@ -327,7 +327,7 @@ export function AssistPanel({
     let cancelled = false;
     void (async () => {
       const s = await refreshStatus();
-      let persist = true;
+      let persist: boolean;
       try {
         const settings = await readSettings();
         persist = settings.assistPersistConversations !== false;

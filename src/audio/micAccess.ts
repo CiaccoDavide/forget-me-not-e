@@ -44,7 +44,7 @@ export async function getMicrophoneStream(): Promise<MediaStream> {
         } catch {
           /* optional */
         }
-        throw new Error(MIC_DENIED_HINT);
+        throw new Error(MIC_DENIED_HINT, { cause: second });
       }
       throw second instanceof Error ? second : new Error(String(second));
     }

@@ -33,6 +33,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 - Large vaults: re-indexing after a save no longer re-parses every note or scans the note list per link (5,000 notes: ~5.8 s → ~15 ms in the selftest), and opening a vault reads notes in batches (#45).
 - Typing no longer re-renders the note tree and upcoming-tasks sidebar on every keystroke (#51).
+- CI now runs on every push and pull request: typecheck, ESLint (React hooks rules), selftests, build, `cargo fmt --check`, `cargo clippy -D warnings` and `cargo test`. The Rust code was formatted once with `cargo fmt` (#56).
 
 ---
 

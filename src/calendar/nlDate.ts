@@ -199,7 +199,7 @@ export function parseNaturalDate(
   }
 
   // D/M/YYYY or D-M-YYYY
-  m = text.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})\b/);
+  m = text.match(/\b(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4})\b/);
   if (m) {
     const d = Number(m[1]);
     const mo = Number(m[2]);

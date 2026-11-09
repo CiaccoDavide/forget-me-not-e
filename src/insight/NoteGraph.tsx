@@ -240,7 +240,7 @@ export function NoteGraph({
           const b = nodes[j];
           let dx = a.x - b.x;
           let dy = a.y - b.y;
-          let dist = Math.hypot(dx, dy) || 0.01;
+          const dist = Math.hypot(dx, dy) || 0.01;
           const force = 800 / (dist * dist);
           dx = (dx / dist) * force;
           dy = (dy / dist) * force;

@@ -525,7 +525,7 @@ export function Workspace({
 
   const handleBoardSetCardDue = useCallback(
     async (card: TaskBoardCard, dueIso: string | null) => {
-      let nextCard: TaskBoardCard = {
+      const nextCard: TaskBoardCard = {
         ...card,
         dueIso: dueIso ?? undefined,
       };
@@ -3460,7 +3460,7 @@ export function Workspace({
             appendToNote: async (path, markdown) => {
               const cleaned = path.trim().replace(/\\/g, "/");
               if (!cleaned) throw new Error(t("assist.actionsBadPath"));
-              let body = "";
+              let body: string;
               try {
                 body = await localVault.readNote(cleaned);
               } catch {
@@ -3486,7 +3486,7 @@ export function Workspace({
               let line = `- [ ] ${text}`;
               const due = dueIso?.trim();
               if (due) line += ` @due(${due})`;
-              let body = "";
+              let body: string;
               try {
                 body = await localVault.readNote(cleaned);
               } catch {
@@ -3810,7 +3810,7 @@ export function Workspace({
                   throw new Error(t("commands.eventBadDate"));
                 }
               }
-              let matches = preferExactTitle(
+              const matches = preferExactTitle(
                 findCalendarEvents(
                   eventsRef.current,
                   trimmed,

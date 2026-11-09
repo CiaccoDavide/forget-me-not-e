@@ -53,7 +53,7 @@ export async function runVaultHealthCheck(
       seenDaily.set(day, arr);
     }
 
-    let body = "";
+    let body: string;
     try {
       body = await localVault.readNote(note.path);
     } catch {

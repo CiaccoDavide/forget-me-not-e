@@ -41,7 +41,7 @@ function makeSnippet(line: string, start: number, end: number): string {
   if (line.length <= max) return line.trim();
   const mid = Math.floor((start + end) / 2);
   let from = Math.max(0, mid - Math.floor(max / 2));
-  let to = Math.min(line.length, from + max);
+  const to = Math.min(line.length, from + max);
   from = Math.max(0, to - max);
   let snip = line.slice(from, to).trim();
   if (from > 0) snip = `…${snip}`;
