@@ -1340,7 +1340,8 @@ export function NoteEditor({
       if (historyOpen || assistOpen || audioCaptureOpen) return;
       if (
         document.querySelector(
-          ".palette-overlay, .audio-capture-overlay, .app-dialog-panel",
+          // An open toolbar menu handles its own Escape first (#66).
+          ".palette-overlay, .audio-capture-overlay, .app-dialog-panel, .menu-popover",
         )
       ) {
         return;
