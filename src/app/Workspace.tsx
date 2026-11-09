@@ -195,6 +195,7 @@ import { createSaveCoordinator, type SaveCoordinator } from "./saveCoordinator";
 import { registerQuitFlush } from "./flushOnQuit";
 import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { useStableCallback } from "./useStableCallback";
+import { perspectiveSlotFromKey } from "./slotShortcut";
 import { diskChangeAction, mergeChangedPaths } from "./diskChange";
 import {
   buildNoteTree,
@@ -1972,18 +1973,14 @@ export function Workspace({
         Boolean(target?.closest?.("input, textarea, select, [contenteditable=true]")) &&
         !target?.closest?.(".cm-editor");
 
-      const digit = e.code.match(/^Digit([1-9])$/);
-      if (digit && !inField) {
-        const macSlot = e.metaKey && e.ctrlKey && !e.altKey && !e.shiftKey;
-        const winSlot = e.ctrlKey && e.altKey && !e.metaKey && !e.shiftKey;
-        if (macSlot || winSlot) {
+      const slot = inField ? null : perspectiveSlotFromKey(e);
+      if (slot != null) {
+        // Only swallow the key when a Perspective is bound to this slot;
+        // otherwise it may be a character the user is typing (#57).
+        const hit = findPerspectiveBySlot(perspectivesRef.current, slot);
+        if (hit) {
           e.preventDefault();
-          const slot = Number(digit[1]);
-          const hit = findPerspectiveBySlot(
-            perspectivesRef.current,
-            slot,
-          );
-          if (hit) void applyPerspectiveRef.current(hit);
+          void applyPerspectiveRef.current(hit);
           return;
         }
       }
