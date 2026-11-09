@@ -12,6 +12,16 @@ pub struct GitInfo {
     pub dirty: bool,
 }
 
+/// One git operation on the vault at a time. Commands now run off the main
+/// thread (#42), so sync, conflict actions and remote changes can overlap.
+static GIT_LOCK: parking_lot::Mutex<()> = parking_lot::Mutex::new(());
+
+/// Run `f` while holding the vault-wide git lock.
+pub fn with_git_lock<T>(f: impl FnOnce() -> T) -> T {
+    let _guard = GIT_LOCK.lock();
+    f()
+}
+
 pub fn run_git(
     vault: &Path,
     args: &[&str],
@@ -21,6 +31,8 @@ pub fn run_git(
     cmd.args(args).current_dir(vault);
     // Avoid interactive prompts
     cmd.env("GIT_TERMINAL_PROMPT", "0");
+    // Read-only calls (status polling) must never take index.lock mid-sync.
+    cmd.env("GIT_OPTIONAL_LOCKS", "0");
     if let Some(token) = token {
         // Authenticate HTTPS without storing token in remote URL
         let header = format!("Authorization: Bearer {token}");
@@ -551,6 +563,24 @@ mod tests {
         assert!(out.committed && out.pushed);
         assert_eq!(fs::read_to_string(b.join("other.md")).unwrap(), "a\n");
         assert!(!rebase_in_progress(&b));
+    }
+
+    #[test]
+    fn concurrent_syncs_under_the_git_lock_both_succeed() {
+        let (a, b) = two_clones();
+        fs::write(a.join("from-a.md"), "a\n").unwrap();
+        sync(&a).expect("sync a");
+        fs::write(b.join("from-b.md"), "b\n").unwrap();
+        let handles: Vec<_> = (0..2)
+            .map(|_| {
+                let b = b.clone();
+                std::thread::spawn(move || with_git_lock(|| sync(&b)))
+            })
+            .collect();
+        for h in handles {
+            h.join().unwrap().expect("each locked sync succeeds");
+        }
+        assert!(b.join("from-a.md").exists());
     }
 
     #[test]

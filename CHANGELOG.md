@@ -15,6 +15,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Edits typed while a note was being saved could be marked as saved and lost; saves are now serialized and only mark the note clean when the editor matches what was written (#39).
 - Quitting from the tray, with ⌘Q, or by closing the window could drop the last edits still waiting to be saved; quit now saves first, and closing a vault no longer drops a pending save (#40).
 - Sync could commit and push conflict markers after a failed rebase. It now commits local work before pulling, refuses to run during a rebase, with unmerged files or on a detached HEAD, and stops on unexpected pull errors (#41).
+- The window no longer freezes during sync, GitHub sign-in, Assist, dictation, backups, exports or S3 uploads: those commands now run off the main thread, and git operations on the vault are serialized by one lock (#42).
 
 ---
 

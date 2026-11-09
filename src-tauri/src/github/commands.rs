@@ -26,7 +26,7 @@ pub struct GitHubStatus {
     pub vault_name: Option<String>,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn github_get_status(state: State<'_, AppState>) -> Result<GitHubStatus, String> {
     let config = github::load_config()?;
     let auth = github::load_auth()?;
@@ -62,22 +62,22 @@ pub fn github_get_status(state: State<'_, AppState>) -> Result<GitHubStatus, Str
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn github_set_client_id(client_id: String) -> Result<(), String> {
     github::set_client_id(client_id)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn github_start_device_login() -> Result<DeviceCodeResponse, String> {
     github::start_device_flow()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn github_poll_device_login(device_code: String) -> Result<Option<GitHubAuth>, String> {
     github::poll_device_flow(&device_code)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn github_wait_device_login(
     device_code: String,
     interval: u64,
@@ -86,22 +86,22 @@ pub fn github_wait_device_login(
     github::wait_device_flow(&device_code, interval, expires_in)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn github_logout() -> Result<(), String> {
     github::clear_auth()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn github_set_remote(url: String, state: State<'_, AppState>) -> Result<(), String> {
     let vault = require_vault(&state)?;
     let trimmed = url.trim();
     if trimmed.is_empty() {
         return Err("Remote URL is empty".into());
     }
-    github::set_remote(&vault, trimmed)
+    github::with_git_lock(|| github::set_remote(&vault, trimmed))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn github_create_repo(
     name: String,
     private: bool,
@@ -114,79 +114,81 @@ pub fn github_create_repo(
         return Err("Repo name is empty".into());
     }
     let created = github::create_repo(&token, repo_name, private)?;
-    github::set_remote(&vault, &created.clone_url)?;
+    github::with_git_lock(|| github::set_remote(&vault, &created.clone_url))?;
     Ok(created)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn github_sync(
     app: tauri::AppHandle,
     state: State<'_, AppState>,
 ) -> Result<github::SyncOutcome, String> {
     let vault = require_vault(&state)?;
     let token = github::require_token()?;
-    github::sync_vault(&vault, &token, |msg| {
-        let _ = app.emit("github-sync-progress", msg);
+    github::with_git_lock(|| {
+        github::sync_vault(&vault, &token, |msg| {
+            let _ = app.emit("github-sync-progress", msg);
+        })
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn github_conflict_state(
     state: State<'_, AppState>,
 ) -> Result<github::ConflictState, String> {
     let vault = require_vault(&state)?;
-    github::conflict_state(&vault)
+    github::with_git_lock(|| github::conflict_state(&vault))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn github_conflict_checkout(
     path: String,
     side: String,
     state: State<'_, AppState>,
 ) -> Result<(), String> {
     let vault = require_vault(&state)?;
-    github::checkout_conflict_side(&vault, &path, &side)
+    github::with_git_lock(|| github::checkout_conflict_side(&vault, &path, &side))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn github_show_stage(
     path: String,
     stage: u8,
     state: State<'_, AppState>,
 ) -> Result<String, String> {
     let vault = require_vault(&state)?;
-    github::show_index_stage(&vault, &path, stage)
+    github::with_git_lock(|| github::show_index_stage(&vault, &path, stage))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn github_rebase_continue(state: State<'_, AppState>) -> Result<String, String> {
     let vault = require_vault(&state)?;
-    github::rebase_continue(&vault)
+    github::with_git_lock(|| github::rebase_continue(&vault))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn github_rebase_abort(state: State<'_, AppState>) -> Result<(), String> {
     let vault = require_vault(&state)?;
-    github::rebase_abort(&vault)
+    github::with_git_lock(|| github::rebase_abort(&vault))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn github_add_path(path: String, state: State<'_, AppState>) -> Result<(), String> {
     let vault = require_vault(&state)?;
-    github::git_add_path(&vault, &path)
+    github::with_git_lock(|| github::git_add_path(&vault, &path))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn get_sync_ignore_extras(state: State<'_, AppState>) -> Result<String, String> {
     let vault = require_vault(&state)?;
     github::get_sync_ignore_extras(&vault)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn set_sync_ignore_extras(
     extras: String,
     state: State<'_, AppState>,
 ) -> Result<String, String> {
     let vault = require_vault(&state)?;
-    github::set_sync_ignore_extras(&vault, &extras)
+    github::with_git_lock(|| github::set_sync_ignore_extras(&vault, &extras))
 }

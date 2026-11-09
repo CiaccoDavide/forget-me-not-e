@@ -869,7 +869,7 @@ pub fn assist_status(app: tauri::AppHandle) -> Result<AssistStatus, String> {
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn ensure_assist_cactus(app: tauri::AppHandle) -> Result<AssistStatus, String> {
     let model_id = cactus_model_id();
     let status = assist_status(app.clone())?;
@@ -910,7 +910,7 @@ pub fn ensure_assist_cactus(app: tauri::AppHandle) -> Result<AssistStatus, Strin
     assist_status(app)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn ensure_assist_llama(app: tauri::AppHandle) -> Result<AssistStatus, String> {
     if !llama_enabled() {
         return Err("Enable llama.cpp in Settings → Assist → Advanced first".into());
@@ -1007,7 +1007,7 @@ pub fn assist_set_prefs(
     assist_status(app)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn assist_complete(
     app: tauri::AppHandle,
     request: AssistCompleteRequest,

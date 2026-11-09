@@ -238,7 +238,7 @@ pub fn whisper_status(app: tauri::AppHandle) -> Result<WhisperStatus, String> {
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, String> {
     let _ = resolve_sidecar(&app)?;
     let language = stt_language();
@@ -422,7 +422,7 @@ fn is_whisper_audio_ext(path: &Path) -> bool {
         .unwrap_or(false)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn transcribe_dictation(
     app: tauri::AppHandle,
     wav_base64: String,
@@ -453,7 +453,7 @@ pub fn transcribe_dictation(
 }
 
 /// Transcribe an existing vault media file (wav/mp3/ogg/flac only). Local sidecar only.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn transcribe_media_path(
     app: tauri::AppHandle,
     relative: String,

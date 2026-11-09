@@ -523,14 +523,14 @@ pub fn delete_media(path: String, state: State<'_, AppState>) -> Result<(), Vaul
     vault::delete_media(&vault, &path)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn export_vault_zip(dest: String, state: State<'_, AppState>) -> Result<String, VaultError> {
     let vault = require_vault(&state)?;
     vault::export_vault_zip(&vault, PathBuf::from(dest).as_path())
 }
 
 /// Write a timestamped vault zip into the configured (or given) backup folder and prune old ones.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn run_vault_backup(
     folder: Option<String>,
     retain: Option<u32>,
@@ -607,7 +607,7 @@ pub fn list_files_under(root_path: String, rel_dir: String) -> Result<Vec<String
     vault::list_files_under(&root, &rel_dir)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn export_notes_html_zip(
     dest: String,
     entries: Vec<vault::HtmlZipEntry>,
@@ -622,7 +622,7 @@ pub struct PublishSitePage {
     pub html: String,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn publish_static_site(
     dest: String,
     pages: Vec<PublishSitePage>,
@@ -712,7 +712,7 @@ pub struct GithubReleaseInfo {
 }
 
 /// Fetch latest GitHub Release for `owner/repo` (user-triggered update check).
-#[tauri::command]
+#[tauri::command(async)]
 pub fn check_github_release(repo: String) -> Result<GithubReleaseInfo, VaultError> {
     let cleaned = repo.trim().trim_matches('/');
     let parts: Vec<_> = cleaned.split('/').filter(|s| !s.is_empty()).collect();
@@ -913,7 +913,7 @@ pub fn due_alarms() -> Result<Vec<crate::alarms::Alarm>, String> {
     crate::alarms::due_alarms_now()
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn media_remote_status(
     state: State<'_, AppState>,
 ) -> Result<crate::media_remote::MediaRemoteStatus, VaultError> {
@@ -921,7 +921,7 @@ pub fn media_remote_status(
     crate::media_remote::media_remote_status(&vault)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn upload_media_to_s3(
     path: String,
     state: State<'_, AppState>,
@@ -930,7 +930,7 @@ pub fn upload_media_to_s3(
     crate::media_remote::upload_media_to_s3(&vault, &path)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn list_media_with_remote(
     state: State<'_, AppState>,
 ) -> Result<Vec<crate::media_remote::MediaEntryWithRemote>, VaultError> {

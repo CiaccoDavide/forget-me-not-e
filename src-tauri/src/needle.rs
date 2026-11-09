@@ -189,7 +189,7 @@ pub fn needle_status() -> Result<NeedleStatus, String> {
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn ensure_needle_runtime(app: tauri::AppHandle) -> Result<NeedleStatus, String> {
     let status = needle_status()?;
     if status.ready {
@@ -289,7 +289,7 @@ fn write_temp_wav(bytes: &[u8]) -> Result<PathBuf, String> {
     Ok(path)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn needle_transcribe(
     app: AppHandle,
     audio_base64: String,
@@ -312,7 +312,7 @@ pub fn needle_transcribe(
     result
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn needle_complete(
     app: AppHandle,
     tools: Value,
