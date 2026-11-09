@@ -31,6 +31,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 - On Windows, AltGr+digit (used to type `{ [ ] }` on many layouts) was swallowed by the Perspective shortcut, even in the editor and when no Perspective used that slot (#57).
 - Error messages could appear behind open dialogs, showed raw system text, and weren't announced to screen readers; a success message could also vanish early. Messages now sit above every dialog, common errors read in plain words (raw text under "Details"), and they're announced (#58).
+- A stray click outside the audio recorder threw away a recording in progress. Clicks outside are now ignored while recording or saving, Escape stops and saves the recording, and keyboard focus stays inside the recorder (#59).
 
 ### Changed
 

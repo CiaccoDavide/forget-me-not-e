@@ -1,5 +1,7 @@
 import { createPortal } from "react-dom";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { useFocusTrap } from "../ui/useFocusTrap";
+import { overlayDismissAction, type DismissSource } from "./overlayDismiss";
 import { useTranslation } from "react-i18next";
 import { AudioMeters } from "./AudioMeters";
 import { formatAudioEmbed, useAudioNote } from "./useAudioNote";
@@ -50,7 +52,8 @@ export function AudioCaptureOverlay({
     }
   }, [note.phase, t]);
 
-  if (!open) return null;
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  useFocusTrap(panelRef, open);
 
   const handleClose = () => {
     note.cancel();
@@ -61,6 +64,27 @@ export function AudioCaptureOverlay({
     const result = await note.stopRecording({ transcribeFinal: true });
     if (result) onSavedMedia?.();
   };
+
+  // Backdrop / Escape never discard a recording (#59).
+  const dismissRef = useRef<(source: DismissSource) => void>(() => {});
+  dismissRef.current = (source) => {
+    const action = overlayDismissAction(note.phase, source);
+    if (action === "close") handleClose();
+    else if (action === "stop") void handleStop();
+  };
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      dismissRef.current("escape");
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open]);
+
+  if (!open) return null;
 
   const handleInsert = (withTranscript: boolean) => {
     if (!note.result) return;
@@ -88,8 +112,8 @@ export function AudioCaptureOverlay({
       aria-modal="true"
       aria-label={t("media.audioNote")}
     >
-      <div className="audio-capture-backdrop" onClick={handleClose} />
-      <div className="audio-capture-panel">
+      <div className="audio-capture-backdrop" onClick={() => dismissRef.current("backdrop")} />
+      <div className="audio-capture-panel" ref={panelRef}>
         <header className="audio-capture-header">
           <div className="audio-capture-brand">
             <span className="audio-capture-title">{t("media.audioNote")}</span>
