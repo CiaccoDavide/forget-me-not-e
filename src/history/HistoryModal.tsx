@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Modal } from "../ui/Modal";
 import { useDialog } from "../ui/useDialog";
 import { listNoteHistory, restoreNoteHistory } from "../vault/api";
 import type { NoteHistoryEntry } from "../vault/types";
@@ -36,20 +37,9 @@ export function HistoryModal({
   if (!open) return null;
 
   return (
-    <div
-      className="palette-overlay"
-      role="presentation"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div
-        className="palette-panel app-dialog-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("history.title")}
-      >
-        <div className="insight-chart-title">{t("history.title")}</div>
+    <>
+    <Modal open={open} onClose={onClose} labelledBy="history-modal-title">
+        <div className="insight-chart-title" id="history-modal-title">{t("history.title")}</div>
         <p className="app-dialog-message muted">{t("history.help")}</p>
         {entries.length === 0 ? (
           <p className="muted">{t("history.empty")}</p>
@@ -107,8 +97,8 @@ export function HistoryModal({
             {t("history.restore")}
           </button>
         </div>
-      </div>
-      {dialog}
-    </div>
+    </Modal>
+    {dialog}
+    </>
   );
 }

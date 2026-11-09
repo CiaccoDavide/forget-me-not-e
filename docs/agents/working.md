@@ -35,6 +35,10 @@ Per release (only when asked): bump the **same** version in `package.json`, `src
 5. i18n + selftest if logic is non-trivial.  
 6. Document the term in `GLOSSARY.md` if it’s a new product noun.
 
+## How to add a dialog
+
+Use `src/ui/Modal.tsx` (overlay, `role="dialog"`, accessible name, focus trap, Escape/backdrop close). Render nested `useDialog()` confirms outside its children. Older dialogs still hand-roll the same pattern; move them over when you touch them.
+
 ## How to add a `mainMode` panel
 
 1. Add the mode string to `MainMode` in `Workspace.tsx` **and** `PerspectiveMainMode` in `src/vault/types.ts`.  

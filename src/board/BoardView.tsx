@@ -5,6 +5,7 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
+import { Modal } from "../ui/Modal";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconBtn } from "../ui/IconBtn";
@@ -379,21 +380,7 @@ export function BoardView({
       </div>
 
       {pickerCardId && (
-        <div
-          className="palette-overlay"
-          role="presentation"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) {
-              setPickerCardId(null);
-            }
-          }}
-        >
-          <div
-            className="palette-panel palette-panel-wide"
-            role="dialog"
-            aria-modal="true"
-            aria-label={t("board.linkTask")}
-          >
+        <Modal open onClose={() => setPickerCardId(null)} label={t("board.linkTask")} wide>
             <input
               className="field palette-input"
               value={pickerQuery}
@@ -430,8 +417,7 @@ export function BoardView({
                 {t("common.cancel")}
               </button>
             </div>
-          </div>
-        </div>
+        </Modal>
       )}
     </div>
   );
