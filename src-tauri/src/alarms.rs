@@ -123,10 +123,7 @@ pub fn due_alarms_now() -> Result<Vec<Alarm>, String> {
 }
 
 /// Quiet hours check matching the frontend (`HH:MM` start inclusive, end exclusive).
-pub fn is_quiet_hours_now(
-    start: Option<&str>,
-    end: Option<&str>,
-) -> bool {
+pub fn is_quiet_hours_now(start: Option<&str>, end: Option<&str>) -> bool {
     let (Some(start), Some(end)) = (start, end) else {
         return false;
     };

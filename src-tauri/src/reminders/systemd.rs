@@ -32,10 +32,7 @@ fn escape_systemd(s: &str) -> String {
     if s.chars()
         .any(|c| c.is_whitespace() || c == '"' || c == '\\')
     {
-        format!(
-            "\"{}\"",
-            s.replace('\\', "\\\\").replace('"', "\\\"")
-        )
+        format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""))
     } else {
         s.to_string()
     }

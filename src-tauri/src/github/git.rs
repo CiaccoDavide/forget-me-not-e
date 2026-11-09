@@ -32,16 +32,13 @@ const GIT_NETWORK_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(
 fn git_config_get(vault: &Path, key: &str) -> Option<String> {
     let mut cmd = Command::new("git");
     cmd.args(["config", "--get", key]).current_dir(vault);
-    let out = crate::proc::output_with_timeout(&mut cmd, None, std::time::Duration::from_secs(10)).ok()?;
+    let out = crate::proc::output_with_timeout(&mut cmd, None, std::time::Duration::from_secs(10))
+        .ok()?;
     let v = String::from_utf8_lossy(&out.stdout).trim().to_string();
     (out.status.success() && !v.is_empty()).then_some(v)
 }
 
-pub fn run_git(
-    vault: &Path,
-    args: &[&str],
-    token: Option<&str>,
-) -> Result<String, String> {
+pub fn run_git(vault: &Path, args: &[&str], token: Option<&str>) -> Result<String, String> {
     let mut cmd = Command::new("git");
     cmd.args(args).current_dir(vault);
     // Avoid interactive prompts
@@ -56,7 +53,10 @@ pub fn run_git(
         cmd.env("GIT_CONFIG_VALUE_0", header);
     }
 
-    if matches!(args.first(), Some(&("pull" | "push" | "fetch" | "clone" | "ls-remote"))) {
+    if matches!(
+        args.first(),
+        Some(&("pull" | "push" | "fetch" | "clone" | "ls-remote"))
+    ) {
         // SSH remotes must fail fast instead of waiting on a host-key or
         // passphrase prompt nobody can see (#44). Keep any custom sshCommand.
         if std::env::var_os("GIT_SSH_COMMAND").is_none() {
@@ -65,7 +65,11 @@ pub fn run_git(
         }
     }
 
-    let timeout = if token.is_some() { GIT_NETWORK_TIMEOUT } else { GIT_LOCAL_TIMEOUT };
+    let timeout = if token.is_some() {
+        GIT_NETWORK_TIMEOUT
+    } else {
+        GIT_LOCAL_TIMEOUT
+    };
     let output = crate::proc::output_with_timeout(&mut cmd, None, timeout).map_err(|e| {
         if e.contains("not found on PATH") {
             "git not found on PATH. Install Git and retry.".to_string()
@@ -124,10 +128,7 @@ pub fn get_sync_ignore_extras(vault: &Path) -> Result<String, String> {
     ensure_gitignore(vault)?;
     let path = vault.join(".gitignore");
     let raw = fs::read_to_string(&path).map_err(|e| e.to_string())?;
-    let extras: Vec<&str> = raw
-        .lines()
-        .filter(|l| !is_managed_ignore_line(l))
-        .collect();
+    let extras: Vec<&str> = raw.lines().filter(|l| !is_managed_ignore_line(l)).collect();
     let mut out = extras.join("\n");
     if !out.is_empty() && !out.ends_with('\n') {
         out.push('\n');
@@ -269,9 +270,7 @@ fn format_sync_summary(pulled: bool, pull_skipped: bool, committed: bool, pushed
         "nothing to commit"
     };
     let push = if pushed { "pushed" } else { "not pushed" };
-    if !committed && pulled && pushed {
-        format!("Clean — {pull} · {commit} · {push}")
-    } else if !committed && !pulled && pull_skipped && pushed {
+    if !committed && pushed && (pulled || pull_skipped) {
         format!("Clean — {pull} · {commit} · {push}")
     } else {
         format!("{pull} · {commit} · {push}")
@@ -310,7 +309,10 @@ where
 
     let mut committed = false;
     if has_staged_changes(vault)? {
-        let msg = format!("forget-me-note: sync {}", Local::now().format("%Y-%m-%d %H:%M"));
+        let msg = format!(
+            "forget-me-note: sync {}",
+            Local::now().format("%Y-%m-%d %H:%M")
+        );
         progress(&crate::i18n::t("sync.committing"));
         run_git(vault, &["commit", "-m", &msg], None)?;
         committed = true;
@@ -328,9 +330,7 @@ where
         }
         Err(err) => {
             let lower = err.to_lowercase();
-            if rebase_in_progress(vault)
-                || lower.contains("conflict")
-                || lower.contains("unmerged")
+            if rebase_in_progress(vault) || lower.contains("conflict") || lower.contains("unmerged")
             {
                 return Err(format!(
                     "SYNC_CONFLICT: Pull could not rebase onto origin/{branch}.\n{err}"
@@ -351,11 +351,7 @@ where
     }
 
     progress(&crate::i18n::t("sync.pushing"));
-    match run_git(
-        vault,
-        &["push", "-u", "origin", &branch],
-        Some(token),
-    ) {
+    match run_git(vault, &["push", "-u", "origin", &branch], Some(token)) {
         Ok(_) => {
             progress(&crate::i18n::t("sync.pushComplete"));
             let message = format_sync_summary(pulled, pull_skipped, committed, true);

@@ -57,9 +57,13 @@ impl Supervised {
         stdin: Option<&[u8]>,
         timeout: Duration,
     ) -> io::Result<(Self, ChildStdout)> {
-        cmd.stdin(if stdin.is_some() { Stdio::piped() } else { Stdio::null() })
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped());
+        cmd.stdin(if stdin.is_some() {
+            Stdio::piped()
+        } else {
+            Stdio::null()
+        })
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
         let mut child = cmd.spawn()?;
         let stdout = child.stdout.take().expect("stdout piped");
         let stderr = child.stderr.take().map(drain);
@@ -85,7 +89,13 @@ impl Supervised {
             });
         }
 
-        let me = Self { child, done, timed_out, stderr, finished: false };
+        let me = Self {
+            child,
+            done,
+            timed_out,
+            stderr,
+            finished: false,
+        };
         if let (Some(mut pipe), Some(bytes)) = (input, stdin) {
             // Write on a thread: a child that doesn't read stdin can't block us.
             let bytes = bytes.to_vec();
@@ -106,8 +116,16 @@ impl Supervised {
         };
         self.done.store(true, Ordering::SeqCst);
         self.finished = true;
-        let stderr = self.stderr.take().and_then(|h| h.join().ok()).unwrap_or_default();
-        Ok(Finished { status, stderr, timed_out: self.timed_out.load(Ordering::SeqCst) })
+        let stderr = self
+            .stderr
+            .take()
+            .and_then(|h| h.join().ok())
+            .unwrap_or_default();
+        Ok(Finished {
+            status,
+            stderr,
+            timed_out: self.timed_out.load(Ordering::SeqCst),
+        })
     }
 }
 
@@ -145,11 +163,17 @@ pub fn output_with_timeout(
     })?;
     let mut out = Vec::new();
     let _ = stdout.read_to_end(&mut out);
-    let done = sup.finish().map_err(|e| format!("{program} wait failed: {e}"))?;
+    let done = sup
+        .finish()
+        .map_err(|e| format!("{program} wait failed: {e}"))?;
     if done.timed_out {
         return Err(format!("{program} timed out after {}s", timeout.as_secs()));
     }
-    Ok(Output { status: done.status, stdout: out, stderr: done.stderr })
+    Ok(Output {
+        status: done.status,
+        stdout: out,
+        stderr: done.stderr,
+    })
 }
 
 /// Periodic "still running" callback that stops when dropped.
@@ -177,7 +201,10 @@ impl Heartbeat {
                 }
             }
         });
-        Self { stop, handle: Some(handle) }
+        Self {
+            stop,
+            handle: Some(handle),
+        }
     }
 
     /// Stop early (e.g. once real output starts streaming).
@@ -213,7 +240,11 @@ mod tests {
             .err()
             .expect("must time out");
         assert!(err.contains("timed out"), "{err}");
-        assert!(started.elapsed() < Duration::from_secs(5), "took {:?}", started.elapsed());
+        assert!(
+            started.elapsed() < Duration::from_secs(5),
+            "took {:?}",
+            started.elapsed()
+        );
     }
 
     #[test]
@@ -232,7 +263,8 @@ mod tests {
 
     #[test]
     fn stdin_is_delivered() {
-        let out = output_with_timeout(&mut sh("cat"), Some(b"ping"), Duration::from_secs(5)).unwrap();
+        let out =
+            output_with_timeout(&mut sh("cat"), Some(b"ping"), Duration::from_secs(5)).unwrap();
         assert_eq!(out.stdout, b"ping");
     }
 

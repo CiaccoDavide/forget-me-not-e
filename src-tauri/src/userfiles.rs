@@ -26,7 +26,10 @@ fn normalize(p: &Path) -> PathBuf {
 }
 
 fn remember(p: &Path) {
-    PICKED.lock().get_or_insert_with(HashSet::new).insert(normalize(p));
+    PICKED
+        .lock()
+        .get_or_insert_with(HashSet::new)
+        .insert(normalize(p));
 }
 
 fn was_picked(p: &Path) -> bool {

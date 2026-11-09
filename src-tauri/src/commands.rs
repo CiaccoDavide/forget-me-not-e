@@ -1,7 +1,6 @@
 use crate::state::AppState;
 use crate::vault::{
-    self, MediaEntry, NoteEntry, TrashItem, VaultError, VaultSettings, MEDIA_DIR,
-    META_DIR,
+    self, MediaEntry, NoteEntry, TrashItem, VaultError, VaultSettings, MEDIA_DIR, META_DIR,
 };
 use base64::Engine;
 use std::path::PathBuf;
@@ -34,7 +33,7 @@ pub fn open_microphone_settings() -> Result<(), String> {
             .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")
             .spawn()
             .map_err(|e| format!("Could not open Microphone settings: {e}"))?;
-        return Ok(());
+        Ok(())
     }
 
     #[cfg(target_os = "windows")]
@@ -159,9 +158,15 @@ pub fn read_note(path: String, state: State<'_, AppState>) -> Result<String, Vau
 /// Read many notes in one IPC call (cold-start indexing, #45). A note that
 /// can't be read comes back as `null` instead of failing the whole batch.
 #[tauri::command(async)]
-pub fn read_notes(paths: Vec<String>, state: State<'_, AppState>) -> Result<Vec<Option<String>>, VaultError> {
+pub fn read_notes(
+    paths: Vec<String>,
+    state: State<'_, AppState>,
+) -> Result<Vec<Option<String>>, VaultError> {
     let vault = require_vault(&state)?;
-    Ok(paths.iter().map(|p| vault::read_note(&vault, p).ok()).collect())
+    Ok(paths
+        .iter()
+        .map(|p| vault::read_note(&vault, p).ok())
+        .collect())
 }
 
 #[tauri::command]
@@ -230,14 +235,9 @@ fn capture_text(snippet: Option<String>) -> Result<String, VaultError> {
             Ok(t)
         }
         None => {
-            let mut clipboard = arboard::Clipboard::new().map_err(|e| {
-                VaultError::Message(format!("Clipboard unavailable: {e}"))
-            })?;
-            let t = clipboard
-                .get_text()
-                .unwrap_or_default()
-                .trim()
-                .to_string();
+            let mut clipboard = arboard::Clipboard::new()
+                .map_err(|e| VaultError::Message(format!("Clipboard unavailable: {e}")))?;
+            let t = clipboard.get_text().unwrap_or_default().trim().to_string();
             if t.is_empty() {
                 return Err(VaultError::Message("Clipboard is empty".into()));
             }
@@ -306,11 +306,7 @@ fn capture_heading(
     heading
 }
 
-fn capture_frontmatter(
-    source: &str,
-    captured_at: &str,
-    front_app: Option<&str>,
-) -> String {
+fn capture_frontmatter(source: &str, captured_at: &str, front_app: Option<&str>) -> String {
     let mut lines = vec![
         "---".into(),
         format!("source: {source}"),
@@ -517,10 +513,7 @@ pub fn list_media(state: State<'_, AppState>) -> Result<Vec<MediaEntry>, VaultEr
 }
 
 #[tauri::command]
-pub fn import_media_path(
-    path: String,
-    state: State<'_, AppState>,
-) -> Result<String, VaultError> {
+pub fn import_media_path(path: String, state: State<'_, AppState>) -> Result<String, VaultError> {
     let vault = require_vault(&state)?;
     vault::import_media_path(&vault, PathBuf::from(path).as_path())
 }
@@ -580,7 +573,7 @@ pub fn run_vault_backup(
             zips.push((modified, path));
         }
     }
-    zips.sort_by(|a, b| b.0.cmp(&a.0));
+    zips.sort_by_key(|z| std::cmp::Reverse(z.0));
     for (_, path) in zips.into_iter().skip(retain_n) {
         let _ = std::fs::remove_file(path);
     }
@@ -652,7 +645,11 @@ pub fn publish_static_site(
     std::fs::write(dest_root.join("index.html"), index_html)?;
 
     for page in &pages {
-        let rel = page.path.replace('\\', "/").trim_start_matches('/').to_string();
+        let rel = page
+            .path
+            .replace('\\', "/")
+            .trim_start_matches('/')
+            .to_string();
         if rel.is_empty() || rel.contains("..") {
             continue;
         }
@@ -664,7 +661,10 @@ pub fn publish_static_site(
     }
 
     for rel_media in &media {
-        let cleaned = rel_media.replace('\\', "/").trim_start_matches('/').to_string();
+        let cleaned = rel_media
+            .replace('\\', "/")
+            .trim_start_matches('/')
+            .to_string();
         if cleaned.is_empty() || cleaned.contains("..") || !cleaned.starts_with("media/") {
             continue;
         }
@@ -713,7 +713,9 @@ pub fn write_binary_file(path: String, contents_base64: String) -> Result<(), Va
 
 #[tauri::command]
 pub fn read_text_file(path: String) -> Result<String, VaultError> {
-    let custom_css = crate::github::load_config().ok().and_then(|c| c.custom_css_path);
+    let custom_css = crate::github::load_config()
+        .ok()
+        .and_then(|c| c.custom_css_path);
     crate::userfiles::check_read(std::path::Path::new(&path), custom_css.as_deref())
         .map_err(VaultError::Message)?;
     let bytes = std::fs::read(PathBuf::from(&path))?;
@@ -742,9 +744,7 @@ pub fn check_github_release(repo: String) -> Result<GithubReleaseInfo, VaultErro
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.')
     {
-        return Err(VaultError::Message(
-            "Repo must look like owner/name".into(),
-        ));
+        return Err(VaultError::Message("Repo must look like owner/name".into()));
     }
     let url = format!(
         "https://api.github.com/repos/{}/{}/releases/latest",
@@ -1033,9 +1033,7 @@ pub fn write_assist_recipes(
 }
 
 #[tauri::command]
-pub fn read_task_board(
-    state: State<'_, AppState>,
-) -> Result<vault::TaskBoard, VaultError> {
+pub fn read_task_board(state: State<'_, AppState>) -> Result<vault::TaskBoard, VaultError> {
     let vault = require_vault(&state)?;
     vault::read_task_board(&vault)
 }
@@ -1056,10 +1054,7 @@ pub fn read_srs(state: State<'_, AppState>) -> Result<vault::SrsStateFile, Vault
 }
 
 #[tauri::command]
-pub fn write_srs(
-    file: vault::SrsStateFile,
-    state: State<'_, AppState>,
-) -> Result<(), VaultError> {
+pub fn write_srs(file: vault::SrsStateFile, state: State<'_, AppState>) -> Result<(), VaultError> {
     let vault = require_vault(&state)?;
     vault::write_srs(&vault, &file)
 }
@@ -1073,19 +1068,11 @@ pub fn append_assist_action_log(
     state: State<'_, AppState>,
 ) -> Result<(), VaultError> {
     let vault = require_vault(&state)?;
-    vault::append_assist_action_log(
-        &vault,
-        &tool,
-        ok,
-        args_summary.as_deref(),
-        error.as_deref(),
-    )
+    vault::append_assist_action_log(&vault, &tool, ok, args_summary.as_deref(), error.as_deref())
 }
 
 #[tauri::command]
-pub fn archive_assist_current(
-    state: State<'_, AppState>,
-) -> Result<Option<String>, VaultError> {
+pub fn archive_assist_current(state: State<'_, AppState>) -> Result<Option<String>, VaultError> {
     let vault = require_vault(&state)?;
     if !vault::assist_persist_enabled(&vault) {
         return Ok(None);
@@ -1094,10 +1081,7 @@ pub fn archive_assist_current(
 }
 
 #[tauri::command]
-pub fn delete_assist_thread(
-    id: String,
-    state: State<'_, AppState>,
-) -> Result<(), VaultError> {
+pub fn delete_assist_thread(id: String, state: State<'_, AppState>) -> Result<(), VaultError> {
     let vault = require_vault(&state)?;
     if !vault::assist_persist_enabled(&vault) {
         return Ok(());

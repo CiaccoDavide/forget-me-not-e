@@ -105,10 +105,7 @@ fn now_ms() -> u64 {
 }
 
 fn is_image_ext_str(ext: &str) -> bool {
-    matches!(
-        ext,
-        "png" | "jpg" | "jpeg" | "gif" | "webp" | "svg" | "bmp"
-    )
+    matches!(ext, "png" | "jpg" | "jpeg" | "gif" | "webp" | "svg" | "bmp")
 }
 
 fn is_media_ext_str(ext: &str) -> bool {
@@ -259,7 +256,9 @@ pub struct VaultSettings {
 pub fn resolve_template_body(settings: &VaultSettings, template_key: Option<&str>) -> String {
     let templates = settings.note_templates.as_deref().unwrap_or(&[]);
     if let Some(key) = template_key.map(str::trim).filter(|s| !s.is_empty()) {
-        if let Some(found) = templates.iter().find(|t| t.id == key || t.name.eq_ignore_ascii_case(key))
+        if let Some(found) = templates
+            .iter()
+            .find(|t| t.id == key || t.name.eq_ignore_ascii_case(key))
         {
             let body = found.body.trim();
             if !body.is_empty() {
@@ -449,7 +448,9 @@ fn ensure_note_path(vault: &Path, relative: &str) -> Result<PathBuf, VaultError>
         s == ".git" || s == META_DIR || s == ".takemenote"
     });
     if blocked {
-        return Err(VaultError::Message(format!("Not a note location: {relative}")));
+        return Err(VaultError::Message(format!(
+            "Not a note location: {relative}"
+        )));
     }
     let is_md = rel
         .extension()
@@ -457,7 +458,9 @@ fn ensure_note_path(vault: &Path, relative: &str) -> Result<PathBuf, VaultError>
         .map(|e| e.eq_ignore_ascii_case("md"))
         .unwrap_or(false);
     if !is_md {
-        return Err(VaultError::Message(format!("Notes must be .md files: {relative}")));
+        return Err(VaultError::Message(format!(
+            "Notes must be .md files: {relative}"
+        )));
     }
     ensure_inside_vault(vault, relative)
 }
@@ -498,7 +501,10 @@ static SETTINGS_LOCK: parking_lot::Mutex<()> = parking_lot::Mutex::new(());
 
 /// Merge `patch` (top-level camelCase keys) into the stored settings and write
 /// them back atomically, under a lock. Returns the merged settings.
-pub fn patch_settings(vault: &Path, patch: &serde_json::Value) -> Result<VaultSettings, VaultError> {
+pub fn patch_settings(
+    vault: &Path,
+    patch: &serde_json::Value,
+) -> Result<VaultSettings, VaultError> {
     let patch = patch
         .as_object()
         .ok_or_else(|| VaultError::Message("Settings patch must be an object".into()))?;
@@ -564,7 +570,10 @@ pub struct FocusSessionEntry {
 }
 
 /// Read focus session log (newest last; returns up to `limit` most recent).
-pub fn list_focus_sessions(vault: &Path, limit: usize) -> Result<Vec<FocusSessionEntry>, VaultError> {
+pub fn list_focus_sessions(
+    vault: &Path,
+    limit: usize,
+) -> Result<Vec<FocusSessionEntry>, VaultError> {
     migrate_vault_meta(vault)?;
     let path = vault.join(META_DIR).join(SESSIONS_FILE);
     if !path.exists() {
@@ -627,14 +636,14 @@ pub fn read_focus_end(vault: &Path) -> Result<Option<FocusEndMarker>, VaultError
 pub fn list_notes(vault: &Path) -> Result<Vec<NoteEntry>, VaultError> {
     let mut notes = Vec::new();
     collect_notes(vault, vault, &mut notes)?;
-    notes.sort_by(|a, b| a.path.to_lowercase().cmp(&b.path.to_lowercase()));
+    notes.sort_by_key(|a| a.path.to_lowercase());
     Ok(notes)
 }
 
 pub fn list_folders(vault: &Path) -> Result<Vec<String>, VaultError> {
     let mut folders = Vec::new();
     collect_folders(vault, vault, &mut folders)?;
-    folders.sort_by(|a, b| a.to_lowercase().cmp(&b.to_lowercase()));
+    folders.sort_by_key(|a| a.to_lowercase());
     Ok(folders)
 }
 
@@ -651,7 +660,7 @@ pub fn list_files_under(root: &Path, rel_dir: &str) -> Result<Vec<String>, Vault
     }
     let mut out = Vec::new();
     collect_files_under(root, &dir, &mut out)?;
-    out.sort_by(|a, b| a.to_lowercase().cmp(&b.to_lowercase()));
+    out.sort_by_key(|a| a.to_lowercase());
     Ok(out)
 }
 
@@ -720,9 +729,7 @@ pub fn create_folder(vault: &Path, relative: &str) -> Result<String, VaultError>
     }
     for segment in rel.split('/') {
         if segment.is_empty() || segment == "." || segment == ".." || segment.starts_with('.') {
-            return Err(VaultError::Message(
-                "Invalid folder path segment".into(),
-            ));
+            return Err(VaultError::Message("Invalid folder path segment".into()));
         }
     }
     let path = ensure_inside_vault(vault, &rel)?;
@@ -1045,7 +1052,7 @@ pub fn list_trash(vault: &Path) -> Result<Vec<TrashItem>, VaultError> {
             deleted_at_ms: meta.deleted_at_ms,
         });
     }
-    items.sort_by(|a, b| b.deleted_at_ms.cmp(&a.deleted_at_ms));
+    items.sort_by_key(|i| std::cmp::Reverse(i.deleted_at_ms));
     Ok(items)
 }
 
@@ -1142,7 +1149,9 @@ pub fn rename_note(vault: &Path, from: &str, to: &str) -> Result<NoteEntry, Vaul
     // `note.md` → `Note.md`: it's the same file, not a clash (#52).
     let case_only = to_path.exists() && same_file(&from_path, &to_path);
     if to_path.exists() && !case_only {
-        return Err(VaultError::Message(format!("Note already exists: {to_rel}")));
+        return Err(VaultError::Message(format!(
+            "Note already exists: {to_rel}"
+        )));
     }
     if let Some(parent) = to_path.parent() {
         fs::create_dir_all(parent)?;
@@ -1151,7 +1160,10 @@ pub fn rename_note(vault: &Path, from: &str, to: &str) -> Result<NoteEntry, Vaul
         // Go through a temp name: some filesystems ignore a case-only rename.
         let tmp = from_path.with_file_name(format!(
             ".{}.rename-{}",
-            from_path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
+            from_path
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_default(),
             std::process::id()
         ));
         // `to_path` may come back canonicalized to the on-disk (old) case,
@@ -1199,7 +1211,9 @@ pub fn duplicate_note(vault: &Path, from: &str, to: &str) -> Result<NoteEntry, V
         return Err(VaultError::Message(format!("Note not found: {from}")));
     }
     if to_path.exists() {
-        return Err(VaultError::Message(format!("Note already exists: {to_rel}")));
+        return Err(VaultError::Message(format!(
+            "Note already exists: {to_rel}"
+        )));
     }
     if let Some(parent) = to_path.parent() {
         fs::create_dir_all(parent)?;
@@ -1252,7 +1266,11 @@ pub fn list_media(vault: &Path) -> Result<Vec<MediaEntry>, VaultError> {
     }
     let mut items = Vec::new();
     collect_media(vault, &media_root, &mut items)?;
-    items.sort_by(|a, b| b.modified_ms.cmp(&a.modified_ms).then_with(|| a.path.cmp(&b.path)));
+    items.sort_by(|a, b| {
+        b.modified_ms
+            .cmp(&a.modified_ms)
+            .then_with(|| a.path.cmp(&b.path))
+    });
     Ok(items)
 }
 
@@ -1395,7 +1413,9 @@ fn write_vault_zip(vault: &Path, dest: &Path, include_meta: bool) -> Result<Stri
     let skip_dir = parent.and_then(|p| fs::canonicalize(p).ok());
     let partial = dest.with_file_name(format!(
         "{}.partial",
-        dest.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
+        dest.file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default()
     ));
     let result = (|| {
         let file = fs::File::create(&partial).map_err(|e| {
@@ -1452,14 +1472,17 @@ pub fn export_notes_html_zip(dest: &Path, entries: &[HtmlZipEntry]) -> Result<St
             fs::create_dir_all(parent)?;
         }
     }
-    let file = fs::File::create(dest).map_err(|e| {
-        VaultError::Message(format!("Cannot create zip {}: {e}", dest.display()))
-    })?;
+    let file = fs::File::create(dest)
+        .map_err(|e| VaultError::Message(format!("Cannot create zip {}: {e}", dest.display())))?;
     let mut zip = zip::ZipWriter::new(file);
     let options = zip::write::SimpleFileOptions::default()
         .compression_method(zip::CompressionMethod::Deflated);
     for entry in entries {
-        let mut name = entry.name.replace('\\', "/").trim_start_matches('/').to_string();
+        let mut name = entry
+            .name
+            .replace('\\', "/")
+            .trim_start_matches('/')
+            .to_string();
         if name.is_empty() || name.contains("..") {
             continue;
         }
@@ -1549,8 +1572,14 @@ pub fn append_assist_action_log(
     ensure_assist_dirs(vault)?;
     let path = assist_actions_log_path(vault);
     let mut rec = serde_json::Map::new();
-    rec.insert("ts".into(), serde_json::Value::String(Local::now().to_rfc3339()));
-    rec.insert("tool".into(), serde_json::Value::String(tool.trim().to_string()));
+    rec.insert(
+        "ts".into(),
+        serde_json::Value::String(Local::now().to_rfc3339()),
+    );
+    rec.insert(
+        "tool".into(),
+        serde_json::Value::String(tool.trim().to_string()),
+    );
     rec.insert("ok".into(), serde_json::Value::Bool(ok));
     if let Some(s) = args_summary.map(str::trim).filter(|s| !s.is_empty()) {
         rec.insert(
@@ -1579,10 +1608,8 @@ fn sanitize_thread_slug(title: &str) -> String {
     for ch in title.chars().take(40) {
         if ch.is_ascii_alphanumeric() {
             out.push(ch.to_ascii_lowercase());
-        } else if ch == ' ' || ch == '-' || ch == '_' {
-            if !out.ends_with('-') {
-                out.push('-');
-            }
+        } else if (ch == ' ' || ch == '-' || ch == '_') && !out.ends_with('-') {
+            out.push('-');
         }
     }
     let trimmed = out.trim_matches('-').to_string();
@@ -1729,7 +1756,7 @@ pub fn list_assist_threads(
             ));
         }
     }
-    out.sort_by(|a, b| b.0.cmp(&a.0));
+    out.sort_by_key(|o| std::cmp::Reverse(o.0));
     let cap = if limit == 0 { 30 } else { limit.min(50) };
     Ok(out.into_iter().take(cap).map(|(_, s)| s).collect())
 }
@@ -1889,16 +1916,9 @@ fn assist_memory_dir(vault: &Path) -> PathBuf {
 
 /// First 16 hex chars of SHA-256 of the normalized vault-relative path.
 pub fn assist_memory_key_for_path(note_path: &str) -> String {
-    let cleaned = note_path
-        .trim()
-        .trim_start_matches("./")
-        .replace('\\', "/");
+    let cleaned = note_path.trim().trim_start_matches("./").replace('\\', "/");
     let digest = Sha256::digest(cleaned.as_bytes());
-    digest
-        .iter()
-        .take(8)
-        .map(|b| format!("{b:02x}"))
-        .collect()
+    digest.iter().take(8).map(|b| format!("{b:02x}")).collect()
 }
 
 fn assist_memory_path(vault: &Path, note_path: &str) -> PathBuf {
@@ -1927,15 +1947,9 @@ fn strip_memory_header(raw: &str) -> String {
     }
 }
 
-pub fn read_assist_note_memory(
-    vault: &Path,
-    note_path: &str,
-) -> Result<String, VaultError> {
+pub fn read_assist_note_memory(vault: &Path, note_path: &str) -> Result<String, VaultError> {
     migrate_vault_meta(vault)?;
-    let cleaned = note_path
-        .trim()
-        .trim_start_matches("./")
-        .replace('\\', "/");
+    let cleaned = note_path.trim().trim_start_matches("./").replace('\\', "/");
     if cleaned.is_empty() {
         return Ok(String::new());
     }
@@ -1953,10 +1967,7 @@ pub fn write_assist_note_memory(
     body: &str,
 ) -> Result<(), VaultError> {
     migrate_vault_meta(vault)?;
-    let cleaned = note_path
-        .trim()
-        .trim_start_matches("./")
-        .replace('\\', "/");
+    let cleaned = note_path.trim().trim_start_matches("./").replace('\\', "/");
     if cleaned.is_empty() {
         return Err(VaultError::Message("Empty note path".into()));
     }
@@ -1975,10 +1986,7 @@ pub fn write_assist_note_memory(
 
 pub fn clear_assist_note_memory(vault: &Path, note_path: &str) -> Result<(), VaultError> {
     migrate_vault_meta(vault)?;
-    let cleaned = note_path
-        .trim()
-        .trim_start_matches("./")
-        .replace('\\', "/");
+    let cleaned = note_path.trim().trim_start_matches("./").replace('\\', "/");
     if cleaned.is_empty() {
         return Ok(());
     }
@@ -2262,7 +2270,10 @@ mod history_tests {
         }
         let h = list_note_history(&v, "n.md").unwrap();
         assert_eq!(h.len(), 1, "got {} snapshots", h.len());
-        assert_eq!(read_note_history(&v, "n.md", &h[0].id).unwrap(), "version 0");
+        assert_eq!(
+            read_note_history(&v, "n.md", &h[0].id).unwrap(),
+            "version 0"
+        );
     }
 
     #[test]
@@ -2277,8 +2288,14 @@ mod history_tests {
         let flat = list_note_history(&v, "a_b.md").unwrap();
         assert_eq!(nested.len(), 1);
         assert_eq!(flat.len(), 1);
-        assert_eq!(read_note_history(&v, "a/b.md", &nested[0].id).unwrap(), "nested 1");
-        assert_eq!(read_note_history(&v, "a_b.md", &flat[0].id).unwrap(), "flat 1");
+        assert_eq!(
+            read_note_history(&v, "a/b.md", &nested[0].id).unwrap(),
+            "nested 1"
+        );
+        assert_eq!(
+            read_note_history(&v, "a_b.md", &flat[0].id).unwrap(),
+            "flat 1"
+        );
     }
 
     #[test]
@@ -2306,7 +2323,10 @@ mod history_tests {
             .iter()
             .map(|e| read_note_history(&v, "n.md", &e.id).unwrap())
             .collect();
-        assert!(bodies.contains(&"two".to_string()), "restore must be undoable: {bodies:?}");
+        assert!(
+            bodies.contains(&"two".to_string()),
+            "restore must be undoable: {bodies:?}"
+        );
     }
 
     #[test]
@@ -2317,7 +2337,10 @@ mod history_tests {
         fs::write(legacy.join("100-000.md"), "old snapshot").unwrap();
         let h = list_note_history(&v, "notes/x.md").unwrap();
         assert_eq!(h.len(), 1);
-        assert_eq!(read_note_history(&v, "notes/x.md", &h[0].id).unwrap(), "old snapshot");
+        assert_eq!(
+            read_note_history(&v, "notes/x.md", &h[0].id).unwrap(),
+            "old snapshot"
+        );
     }
 }
 
@@ -2455,7 +2478,11 @@ mod backup_tests {
         let res = backup_vault_zip(&v, &out_dir.join("vault-x.zip"));
         fs::set_permissions(&secret, fs::Permissions::from_mode(0o600)).unwrap();
         assert!(res.is_err());
-        assert_eq!(fs::read_dir(&out_dir).unwrap().count(), 0, "no zip, no partial");
+        assert_eq!(
+            fs::read_dir(&out_dir).unwrap().count(),
+            0,
+            "no zip, no partial"
+        );
     }
 }
 
@@ -2530,7 +2557,10 @@ mod path_safety_tests {
         fs::create_dir_all(&outside).unwrap();
         std::os::unix::fs::symlink(&outside, v.join("link")).unwrap();
         assert!(write_note(&v, "link/sub/new.md", "x").is_err());
-        assert!(!outside.join("sub").exists(), "nothing created outside the vault");
+        assert!(
+            !outside.join("sub").exists(),
+            "nothing created outside the vault"
+        );
     }
 
     #[test]
@@ -2567,13 +2597,19 @@ mod trash_tests {
         fs::write(v.join("Projects/plan.md"), "keep me").unwrap();
 
         trash_path(&v, "Projects/plan.md").unwrap();
-        assert!(!v.join("Projects/plan.md").exists(), "moved out of the vault tree");
+        assert!(
+            !v.join("Projects/plan.md").exists(),
+            "moved out of the vault tree"
+        );
         let items = list_trash(&v).unwrap();
         assert_eq!(items.len(), 1);
 
         let restored = restore_note(&v, &items[0].id).unwrap();
         assert_eq!(restored.path, "Projects/plan.md");
-        assert_eq!(fs::read_to_string(v.join("Projects/plan.md")).unwrap(), "keep me");
+        assert_eq!(
+            fs::read_to_string(v.join("Projects/plan.md")).unwrap(),
+            "keep me"
+        );
         assert!(list_trash(&v).unwrap().is_empty());
 
         trash_path(&v, "Projects/plan.md").unwrap();

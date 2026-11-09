@@ -156,7 +156,10 @@ mod tests {
     fn ignores_git_and_app_meta() {
         let v = Path::new("/vault");
         assert!(is_ignored(v, Path::new("/vault/.git/objects/ab/cdef")));
-        assert!(is_ignored(v, Path::new("/vault/.forgetmenote/settings.json")));
+        assert!(is_ignored(
+            v,
+            Path::new("/vault/.forgetmenote/settings.json")
+        ));
         assert!(!is_ignored(v, Path::new("/vault/Daily/2026-11-09.md")));
         assert!(!is_ignored(v, Path::new("/vault/notes/.gitkeep")));
     }
@@ -189,7 +192,10 @@ mod tests {
             }
         });
         assert_eq!(batches.len(), 1, "{batches:?}");
-        assert_eq!(batches[0], vec!["/vault/n0.md", "/vault/n1.md", "/vault/n2.md"]);
+        assert_eq!(
+            batches[0],
+            vec!["/vault/n0.md", "/vault/n1.md", "/vault/n2.md"]
+        );
     }
 
     #[test]
@@ -199,7 +205,13 @@ mod tests {
             std::thread::sleep(Duration::from_millis(200));
             tx.send(Msg::Paths(vec!["/vault/b.md".into()])).unwrap();
         });
-        assert_eq!(batches, vec![vec!["/vault/a.md".to_string()], vec!["/vault/b.md".to_string()]]);
+        assert_eq!(
+            batches,
+            vec![
+                vec!["/vault/a.md".to_string()],
+                vec!["/vault/b.md".to_string()]
+            ]
+        );
     }
 
     #[test]

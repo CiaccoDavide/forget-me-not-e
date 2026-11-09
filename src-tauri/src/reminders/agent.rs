@@ -72,7 +72,6 @@ fn send_notification(title: &str, body: &str) {
         if status.map(|s| !s.success()).unwrap_or(true) {
             eprintln!("reminders-agent: osascript notification failed");
         }
-        return;
     }
 
     #[cfg(target_os = "linux")]
@@ -85,9 +84,7 @@ fn send_notification(title: &str, body: &str) {
         match status {
             Ok(s) if s.success() => {}
             Ok(_) | Err(_) => {
-                eprintln!(
-                    "reminders-agent: notify-send unavailable or failed (title={title})"
-                );
+                eprintln!("reminders-agent: notify-send unavailable or failed (title={title})");
             }
         }
         return;

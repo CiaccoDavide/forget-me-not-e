@@ -27,16 +27,7 @@ pub fn install() -> Result<(), String> {
     let tr = format!("\"{exe}\" --reminders-agent");
     let _ = uninstall();
     let output = schtasks(&[
-        "/Create",
-        "/TN",
-        TASK_NAME,
-        "/TR",
-        &tr,
-        "/SC",
-        "MINUTE",
-        "/MO",
-        "15",
-        "/F",
+        "/Create", "/TN", TASK_NAME, "/TR", &tr, "/SC", "MINUTE", "/MO", "15", "/F",
     ])?;
     if output.status.success() {
         return Ok(());

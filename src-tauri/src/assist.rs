@@ -419,8 +419,9 @@ fn run_assist_cli(
         .env("FORGETMENOTE_ASSIST_DIR", runtime);
     // Supervised: stderr drained on its own thread, killed on timeout or on
     // any early return below (#44).
-    let (child, stdout) = crate::proc::Supervised::spawn(&mut cmd, Some(&payload), ASSIST_RUN_TIMEOUT)
-        .map_err(|e| format!("Failed to spawn assist_cli: {e}"))?;
+    let (child, stdout) =
+        crate::proc::Supervised::spawn(&mut cmd, Some(&payload), ASSIST_RUN_TIMEOUT)
+            .map_err(|e| format!("Failed to spawn assist_cli: {e}"))?;
     let mut reader = BufReader::new(stdout);
     let mut line = String::new();
     let mut last_result: Option<Value> = None;
@@ -598,10 +599,17 @@ fn web_search_context(query: &str) -> Result<String, String> {
     if clipped.trim().is_empty() {
         return Ok(String::new());
     }
-    Ok(format!("### Web context (DuckDuckGo snippets for: {q})\n{clipped}"))
+    Ok(format!(
+        "### Web context (DuckDuckGo snippets for: {q})\n{clipped}"
+    ))
 }
 
-fn download_file(url: &str, dest: &Path, app: &tauri::AppHandle, label: &str) -> Result<(), String> {
+fn download_file(
+    url: &str,
+    dest: &Path,
+    app: &tauri::AppHandle,
+    label: &str,
+) -> Result<(), String> {
     if let Some(parent) = dest.parent() {
         fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
@@ -703,10 +711,13 @@ fn complete_llama(
     max_tokens: u32,
 ) -> Result<AssistCompleteResult, String> {
     if !llama_enabled() {
-        return Err("llama.cpp backend is locked — enable it in Settings → Assist → Advanced".into());
+        return Err(
+            "llama.cpp backend is locked — enable it in Settings → Assist → Advanced".into(),
+        );
     }
-    let bin = find_llama_sidecar(app)
-        .ok_or_else(|| "llama-cli missing — enable Advanced Assist and download llama.cpp".to_string())?;
+    let bin = find_llama_sidecar(app).ok_or_else(|| {
+        "llama-cli missing — enable Advanced Assist and download llama.cpp".to_string()
+    })?;
     let model = llama_model_path()?;
     let llama_entry = llama_catalog_entry(&llama_model_filename());
     if !gguf_size_ok(&model, &llama_entry) {
@@ -719,18 +730,18 @@ fn complete_llama(
     let _ = app.emit("assist-runtime-progress", "Loading model…");
     let mut cmd = Command::new(&bin);
     cmd.args([
-            "-m",
-            &model.to_string_lossy(),
-            "-p",
-            &prompt,
-            "-n",
-            &max_tokens.to_string(),
-            "--temp",
-            "0.7",
-            "-no-cnv",
-            "-ngl",
-            "99",
-        ]);
+        "-m",
+        &model.to_string_lossy(),
+        "-p",
+        &prompt,
+        "-n",
+        &max_tokens.to_string(),
+        "--temp",
+        "0.7",
+        "-no-cnv",
+        "-ngl",
+        "99",
+    ]);
     // llama.cpp logs heavily to stderr while loading; drained separately (#44).
     let (child, stdout) = crate::proc::Supervised::spawn(&mut cmd, None, ASSIST_RUN_TIMEOUT)
         .map_err(|e| format!("Failed to spawn llama-cli: {e}"))?;
@@ -940,9 +951,7 @@ pub fn assist_set_prefs(
     if let Some(m) = model_id {
         let m = m.trim().to_string();
         if !m.is_empty() {
-            if catalog_entry(&m).is_some_and(|e| e.backend == "cactus")
-                || m.contains('/')
-            {
+            if catalog_entry(&m).is_some_and(|e| e.backend == "cactus") || m.contains('/') {
                 cfg.assist_model_id = Some(m);
             } else {
                 return Err(format!("Unknown cactus model id: {m}"));

@@ -71,7 +71,11 @@ fn write_atomic_mode(path: &Path, contents: &[u8], mode: Option<u32>) -> io::Res
         // Persist the rename itself (best effort; not supported everywhere).
         #[cfg(unix)]
         if let Some(dir) = path.parent() {
-            if let Ok(d) = fs::File::open(if dir.as_os_str().is_empty() { Path::new(".") } else { dir }) {
+            if let Ok(d) = fs::File::open(if dir.as_os_str().is_empty() {
+                Path::new(".")
+            } else {
+                dir
+            }) {
                 let _ = d.sync_all();
             }
         }
@@ -105,7 +109,11 @@ pub fn read_json_or_recover<T: DeserializeOwned + Default>(path: &Path) -> io::R
                 .unwrap_or_default();
             let backup = path.with_file_name(format!("{name}.corrupt-{secs}"));
             let kept = fs::rename(path, &backup).is_ok();
-            let shown = if kept { backup.display().to_string() } else { path.display().to_string() };
+            let shown = if kept {
+                backup.display().to_string()
+            } else {
+                path.display().to_string()
+            };
             eprintln!("recovered unreadable {}: {err}", path.display());
             RECOVERY_NOTICES.lock().push(shown);
             Ok(T::default())
@@ -187,9 +195,15 @@ mod tests {
         assert_eq!(got, Prefs::default());
         assert!(!p.exists(), "corrupt file moved away");
         let names = entries(&d);
-        assert!(names.iter().any(|n| n.starts_with("config.json.corrupt-")), "{names:?}");
+        assert!(
+            names.iter().any(|n| n.starts_with("config.json.corrupt-")),
+            "{names:?}"
+        );
         let notices = take_recovery_notices();
-        assert!(notices.iter().any(|n| n.contains("config.json.corrupt-")), "{notices:?}");
+        assert!(
+            notices.iter().any(|n| n.contains("config.json.corrupt-")),
+            "{notices:?}"
+        );
     }
 
     #[cfg(unix)]

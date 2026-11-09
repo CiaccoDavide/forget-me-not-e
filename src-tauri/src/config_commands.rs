@@ -138,10 +138,7 @@ pub fn set_assist_actions_enabled(enabled: bool) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub fn set_brief_prefs(
-    show_on_open: bool,
-    dismissed_day: Option<String>,
-) -> Result<(), String> {
+pub fn set_brief_prefs(show_on_open: bool, dismissed_day: Option<String>) -> Result<(), String> {
     github::set_brief_prefs(show_on_open, dismissed_day)
 }
 

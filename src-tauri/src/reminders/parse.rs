@@ -212,10 +212,7 @@ fn due_deadline_local(due_iso: &str) -> Option<chrono::DateTime<Local>> {
     }
 }
 
-fn due_urgency_at(
-    deadline: chrono::DateTime<Local>,
-    now: chrono::DateTime<Local>,
-) -> DueUrgency {
+fn due_urgency_at(deadline: chrono::DateTime<Local>, now: chrono::DateTime<Local>) -> DueUrgency {
     if deadline < now {
         return DueUrgency::Overdue;
     }
@@ -271,18 +268,9 @@ mod tests {
 
     #[test]
     fn strips_label() {
-        assert_eq!(
-            strip_due("Pay rent @due(2020-01-01) asap"),
-            "Pay rent asap"
-        );
-        assert_eq!(
-            strip_due("Call @due(2020-01-01 14:30) soon"),
-            "Call soon"
-        );
-        assert_eq!(
-            strip_due("Standup @due(2020-01-01 every:week)"),
-            "Standup"
-        );
+        assert_eq!(strip_due("Pay rent @due(2020-01-01) asap"), "Pay rent asap");
+        assert_eq!(strip_due("Call @due(2020-01-01 14:30) soon"), "Call soon");
+        assert_eq!(strip_due("Standup @due(2020-01-01 every:week)"), "Standup");
     }
 
     #[test]

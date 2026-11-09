@@ -307,7 +307,9 @@ pub fn normalize_accent_color(value: Option<&str>) -> Option<String> {
 }
 
 pub fn normalize_stt_language(value: Option<&str>) -> String {
-    let raw = value.map(|s| s.trim().to_ascii_lowercase()).unwrap_or_default();
+    let raw = value
+        .map(|s| s.trim().to_ascii_lowercase())
+        .unwrap_or_default();
     match raw.as_str() {
         "it" | "italian" => "it".into(),
         "es" | "spanish" => "es".into(),
@@ -337,9 +339,7 @@ pub fn normalize_ui_locale(value: Option<&str>) -> String {
     let raw = value.map(|s| s.trim()).unwrap_or("");
     let lower = raw.to_ascii_lowercase();
     match lower.as_str() {
-        "it" | "es" | "fr" | "de" | "pt" | "nl" | "pl" | "ja" | "ko" | "ar" => {
-            lower
-        }
+        "it" | "es" | "fr" | "de" | "pt" | "nl" | "pl" | "ja" | "ko" | "ar" => lower,
         "zh" | "zh-cn" | "zh-hans" | "zh_hans" => "zh-Hans".into(),
         "en" | "" => "en".into(),
         _ if lower.starts_with("pt") => "pt".into(),
@@ -388,10 +388,7 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
         accent_color: normalize_accent_color(config.accent_color.as_deref()),
         focus_work_minutes: config.focus_work_minutes.unwrap_or(25).clamp(1, 180),
         focus_break_minutes: config.focus_break_minutes.unwrap_or(5).clamp(1, 60),
-        focus_countdown_minutes: config
-            .focus_countdown_minutes
-            .unwrap_or(10)
-            .clamp(1, 180),
+        focus_countdown_minutes: config.focus_countdown_minutes.unwrap_or(10).clamp(1, 180),
         focus_session_log: config.focus_session_log.unwrap_or(true),
         focus_mark_task_done: normalize_focus_mark_task_done(
             config.focus_mark_task_done.as_deref(),
@@ -573,7 +570,7 @@ pub fn set_focus_mark_task_done(mode: String) -> Result<(), String> {
 }
 
 fn normalize_insight_map_mode(value: Option<&str>) -> String {
-    match value.map(|s| s.trim()).as_deref() {
+    match value.map(|s| s.trim()) {
         Some("tag") => "tag".into(),
         Some("folder") => "folder".into(),
         Some("openTasks") => "openTasks".into(),
@@ -589,9 +586,7 @@ pub fn set_insight_map_prefs(
 ) -> Result<(), String> {
     let mut config = load_config()?;
     config.insight_map_mode = Some(normalize_insight_map_mode(Some(&mode)));
-    config.insight_map_tag = tag
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty());
+    config.insight_map_tag = tag.map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
     config.insight_map_folder = folder
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty());
@@ -606,9 +601,7 @@ pub fn set_ui_density(density: String) -> Result<(), String> {
 
 pub fn set_custom_css_path(path: Option<String>) -> Result<(), String> {
     let mut config = load_config()?;
-    config.custom_css_path = path
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty());
+    config.custom_css_path = path.map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
     save_config(&config)
 }
 
@@ -626,9 +619,7 @@ pub fn set_editor_spellcheck(enabled: bool) -> Result<(), String> {
 
 pub fn set_github_releases_repo(repo: Option<String>) -> Result<(), String> {
     let mut config = load_config()?;
-    config.github_releases_repo = repo
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty());
+    config.github_releases_repo = repo.map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
     save_config(&config)
 }
 
@@ -644,10 +635,7 @@ pub fn set_assist_actions_enabled(enabled: bool) -> Result<(), String> {
     save_config(&config)
 }
 
-pub fn set_brief_prefs(
-    show_on_open: bool,
-    dismissed_day: Option<String>,
-) -> Result<(), String> {
+pub fn set_brief_prefs(show_on_open: bool, dismissed_day: Option<String>) -> Result<(), String> {
     let mut config = load_config()?;
     config.brief_show_on_open = Some(show_on_open);
     config.brief_dismissed_day = dismissed_day
@@ -829,9 +817,7 @@ pub fn poll_device_flow(device_code: &str) -> Result<Option<GitHubAuth>, String>
             "expired_token" => return Err("Device code expired. Start login again.".into()),
             "access_denied" => return Err("Access denied.".into()),
             other => {
-                return Err(err
-                    .error_description
-                    .unwrap_or_else(|| other.to_string()));
+                return Err(err.error_description.unwrap_or_else(|| other.to_string()));
             }
         }
     }

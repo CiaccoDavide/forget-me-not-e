@@ -3,16 +3,16 @@ pub mod parse;
 
 #[cfg(target_os = "macos")]
 mod launchagent;
-#[cfg(target_os = "windows")]
-mod windows_task;
 #[cfg(target_os = "linux")]
 mod systemd;
+#[cfg(target_os = "windows")]
+mod windows_task;
 
 /// Install the OS scheduler for headless `--reminders-agent` runs.
 pub fn install() -> Result<(), String> {
     #[cfg(target_os = "macos")]
     {
-        return launchagent::install();
+        launchagent::install()
     }
     #[cfg(target_os = "windows")]
     {
@@ -31,7 +31,7 @@ pub fn install() -> Result<(), String> {
 pub fn uninstall() -> Result<(), String> {
     #[cfg(target_os = "macos")]
     {
-        return launchagent::uninstall();
+        launchagent::uninstall()
     }
     #[cfg(target_os = "windows")]
     {
@@ -50,7 +50,7 @@ pub fn uninstall() -> Result<(), String> {
 pub fn is_installed() -> bool {
     #[cfg(target_os = "macos")]
     {
-        return launchagent::is_installed();
+        launchagent::is_installed()
     }
     #[cfg(target_os = "windows")]
     {

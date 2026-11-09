@@ -78,10 +78,7 @@ fn stt_size() -> String {
 }
 
 /// (filename, download URL, whisper -l flag, min_bytes, max_bytes)
-fn model_spec(
-    language: &str,
-    size: &str,
-) -> (String, String, &'static str, u64, u64) {
+fn model_spec(language: &str, size: &str) -> (String, String, &'static str, u64, u64) {
     let english_only = language == "en";
     let lang_flag: &'static str = match language {
         "it" => "it",
@@ -156,12 +153,7 @@ fn sidecar_candidates(app: &tauri::AppHandle) -> Vec<PathBuf> {
             // macOS .app: Contents/MacOS → look next to Frameworks/resources
             if let Some(contents) = parent.parent() {
                 out.push(contents.join("Resources").join(exe_name));
-                out.push(
-                    contents
-                        .join("Resources")
-                        .join("binaries")
-                        .join(exe_name),
-                );
+                out.push(contents.join("Resources").join("binaries").join(exe_name));
             }
         }
     }
@@ -208,15 +200,11 @@ fn current_target_triple() -> String {
 }
 
 fn find_sidecar(app: &tauri::AppHandle) -> Option<PathBuf> {
-    sidecar_candidates(app)
-        .into_iter()
-        .find(|p| p.is_file())
+    sidecar_candidates(app).into_iter().find(|p| p.is_file())
 }
 
 fn resolve_sidecar(app: &tauri::AppHandle) -> Result<PathBuf, String> {
-    find_sidecar(app).ok_or_else(|| {
-        crate::i18n::t("dictation.sidecarMissing")
-    })
+    find_sidecar(app).ok_or_else(|| crate::i18n::t("dictation.sidecarMissing"))
 }
 
 #[tauri::command]
@@ -251,10 +239,7 @@ pub fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, Stri
 
     let _ = app.emit(
         "whisper-model-progress",
-        crate::i18n::t_vars(
-            "dictation.downloadingModel",
-            &[("name", &model_name)],
-        ),
+        crate::i18n::t_vars("dictation.downloadingModel", &[("name", &model_name)]),
     );
 
     let client = reqwest::blocking::Client::builder()
@@ -269,10 +254,7 @@ pub fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, Stri
         .map_err(|e| format!("Model download failed: {e}"))?;
 
     if !response.status().is_success() {
-        return Err(format!(
-            "Model download failed: HTTP {}",
-            response.status()
-        ));
+        return Err(format!("Model download failed: HTTP {}", response.status()));
     }
 
     let partial = path.with_extension("bin.partial");
@@ -280,8 +262,8 @@ pub fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, Stri
         let _ = fs::remove_file(&partial);
     }
 
-    let mut file = fs::File::create(&partial)
-        .map_err(|e| format!("Could not create model file: {e}"))?;
+    let mut file =
+        fs::File::create(&partial).map_err(|e| format!("Could not create model file: {e}"))?;
 
     let mut downloaded: u64 = 0;
     let mut last_emit = 0u64;
@@ -325,7 +307,10 @@ pub fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, Stri
     }
     fs::rename(&partial, &path).map_err(|e| format!("Could not finalize model: {e}"))?;
 
-    let _ = app.emit("whisper-model-progress", crate::i18n::t("dictation.modelReady"));
+    let _ = app.emit(
+        "whisper-model-progress",
+        crate::i18n::t("dictation.modelReady"),
+    );
     whisper_status(app)
 }
 
@@ -337,26 +322,22 @@ fn unique_tmp_wav() -> Result<PathBuf, String> {
     Ok(tmp_dir()?.join(format!("dictate-{nanos}.wav")))
 }
 
-fn run_whisper(
-    app: &tauri::AppHandle,
-    model: &Path,
-    wav: &Path,
-) -> Result<String, String> {
+fn run_whisper(app: &tauri::AppHandle, model: &Path, wav: &Path) -> Result<String, String> {
     let bin = resolve_sidecar(app)?;
     let language = stt_language();
     let size = stt_size();
     let (_, _, lang_flag, _, _) = model_spec(&language, &size);
     let mut cmd = Command::new(&bin);
     cmd.args([
-            "-m",
-            &model.to_string_lossy(),
-            "-f",
-            &wav.to_string_lossy(),
-            "-nt",
-            "-np",
-            "-l",
-            lang_flag,
-        ]);
+        "-m",
+        &model.to_string_lossy(),
+        "-f",
+        &wav.to_string_lossy(),
+        "-nt",
+        "-np",
+        "-l",
+        lang_flag,
+    ]);
     // Long recordings on the large model can take minutes; cap it (#44).
     let output = crate::proc::output_with_timeout(&mut cmd, None, Duration::from_secs(20 * 60))
         .map_err(|e| format!("whisper-cli: {e}"))?;
@@ -424,10 +405,7 @@ fn is_whisper_audio_ext(path: &Path) -> bool {
 }
 
 #[tauri::command(async)]
-pub fn transcribe_dictation(
-    app: tauri::AppHandle,
-    wav_base64: String,
-) -> Result<String, String> {
+pub fn transcribe_dictation(app: tauri::AppHandle, wav_base64: String) -> Result<String, String> {
     let model = prepare_model(&app)?;
 
     use base64::Engine;
@@ -472,8 +450,7 @@ pub fn transcribe_media_path(
         return Err("Can only transcribe files under media/".into());
     }
 
-    let full = crate::vault::resolve_vault_file(&vault, &cleaned)
-        .map_err(|e| e.to_string())?;
+    let full = crate::vault::resolve_vault_file(&vault, &cleaned).map_err(|e| e.to_string())?;
     if !full.is_file() {
         return Err(format!("Media not found: {cleaned}"));
     }

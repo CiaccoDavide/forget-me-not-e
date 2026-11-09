@@ -45,7 +45,10 @@ fn public_url(url_base: Option<&str>, bucket: &str, region: Option<&str>, key: &
         return format!("{base}/{}", key.trim_start_matches('/'));
     }
     let region = region.unwrap_or("us-east-1");
-    format!("https://{bucket}.s3.{region}.amazonaws.com/{}", key.trim_start_matches('/'))
+    format!(
+        "https://{bucket}.s3.{region}.amazonaws.com/{}",
+        key.trim_start_matches('/')
+    )
 }
 
 pub fn media_remote_status(vault: &Path) -> Result<MediaRemoteStatus, VaultError> {
@@ -85,9 +88,14 @@ pub struct MediaUploadResult {
 }
 
 pub fn upload_media_to_s3(vault: &Path, relative: &str) -> Result<MediaUploadResult, VaultError> {
-    let cleaned = relative.replace('\\', "/").trim_start_matches('/').to_string();
+    let cleaned = relative
+        .replace('\\', "/")
+        .trim_start_matches('/')
+        .to_string();
     if cleaned.is_empty() || cleaned.contains("..") || !cleaned.starts_with("media/") {
-        return Err(VaultError::Message("Can only upload files under media/".into()));
+        return Err(VaultError::Message(
+            "Can only upload files under media/".into(),
+        ));
     }
     let src = vault::resolve_vault_file(vault, &cleaned)?;
     if !src.is_file() {
@@ -116,9 +124,7 @@ pub fn upload_media_to_s3(vault: &Path, relative: &str) -> Result<MediaUploadRes
         .filter(|s| !s.is_empty())
         .map(|s| s.to_string());
 
-    let key_suffix = cleaned
-        .strip_prefix("media/")
-        .unwrap_or(cleaned.as_str());
+    let key_suffix = cleaned.strip_prefix("media/").unwrap_or(cleaned.as_str());
     let key = format!("{prefix}{key_suffix}");
     let s3_uri = format!("s3://{bucket}/{key}");
 
@@ -128,8 +134,9 @@ pub fn upload_media_to_s3(vault: &Path, relative: &str) -> Result<MediaUploadRes
         cmd.args(["--region", r]);
     }
     // Large media on slow links can take a while; never hang forever (#44).
-    let output = crate::proc::output_with_timeout(&mut cmd, None, std::time::Duration::from_secs(30 * 60))
-        .map_err(|e| VaultError::Message(format!("Failed to run aws CLI: {e}")))?;
+    let output =
+        crate::proc::output_with_timeout(&mut cmd, None, std::time::Duration::from_secs(30 * 60))
+            .map_err(|e| VaultError::Message(format!("Failed to run aws CLI: {e}")))?;
     if !output.status.success() {
         return Err(VaultError::Message(format!(
             "aws s3 cp failed: {}",

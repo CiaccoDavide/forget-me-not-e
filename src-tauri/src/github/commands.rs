@@ -42,10 +42,9 @@ pub fn github_get_status(state: State<'_, AppState>) -> Result<GitHubStatus, Str
             dirty: false,
             status_error: None,
         });
-    let vault_name = vault.as_ref().and_then(|v| {
-        v.file_name()
-            .map(|n| n.to_string_lossy().to_string())
-    });
+    let vault_name = vault
+        .as_ref()
+        .and_then(|v| v.file_name().map(|n| n.to_string_lossy().to_string()));
 
     Ok(GitHubStatus {
         logged_in: auth.is_some(),
@@ -136,9 +135,7 @@ pub fn github_sync(
 }
 
 #[tauri::command(async)]
-pub fn github_conflict_state(
-    state: State<'_, AppState>,
-) -> Result<github::ConflictState, String> {
+pub fn github_conflict_state(state: State<'_, AppState>) -> Result<github::ConflictState, String> {
     let vault = require_vault(&state)?;
     github::with_git_lock(|| github::conflict_state(&vault))
 }

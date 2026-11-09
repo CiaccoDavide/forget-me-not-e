@@ -36,10 +36,7 @@ fn python_bin(runtime: &Path) -> PathBuf {
     if unix.exists() {
         return unix;
     }
-    runtime
-        .join("venv")
-        .join("Scripts")
-        .join("python.exe")
+    runtime.join("venv").join("Scripts").join("python.exe")
 }
 
 fn cli_script(runtime: &Path) -> PathBuf {
@@ -166,7 +163,10 @@ pub fn ensure_needle_runtime(app: tauri::AppHandle) -> Result<NeedleStatus, Stri
         return Ok(status);
     }
     let runtime = cactus_dir()?;
-    let _ = app.emit("needle-runtime-progress", "Installing Cactus / Needle 3 runtime…");
+    let _ = app.emit(
+        "needle-runtime-progress",
+        "Installing Cactus / Needle 3 runtime…",
+    );
 
     if let Some(script) = find_fetch_script() {
         let output = Command::new("bash")
