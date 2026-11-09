@@ -42,8 +42,7 @@ Done when the plan is posted and every open question has an answer.
 - **Red first** where the logic can be isolated: extract it into a plain module and write a `*.selftest.ts` beside it (pattern: `src/app/saveCoordinator.selftest.ts`). Run it and see it fail on the bug before fixing.
 - Fix with the smallest change that meets the issue's acceptance criteria. Follow `docs/agents/working.md` (i18n in all 12 locales, fence/mode recipes).
 - Verify:
-  - `npm run typecheck`, `npm run lint`, `npm test`
-  - when Rust changed: `cargo fmt`, then `cargo clippy --all-targets -- -D warnings` and `npm run test:rust`
+  - `npm run ci` (local only: typecheck, lint, selftests, build, cargo fmt/clippy/test); run `cargo fmt` in `src-tauri/` first if Rust changed
 - Add one line under `## [Unreleased]` in `CHANGELOG.md` (`### Fixed` for bugs, `### Added` / `### Changed` otherwise) ending in `(#<n>)`. Don't bump versions; releases are cut separately.
 
 Done when every acceptance criterion in the issue is either met by a passing check or listed as needing a manual check in the running app.
