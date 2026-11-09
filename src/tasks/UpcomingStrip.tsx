@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronRight, Inbox } from "lucide-react";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconBtn } from "../ui/IconBtn";
 import { dueUrgency, formatDueLabel } from "./parse";
@@ -15,7 +15,7 @@ type Props = {
 
 const VISIBLE = 4;
 
-export function UpcomingStrip({
+function UpcomingStripImpl({
   tasks,
   openCount,
   onOpenTask,
@@ -111,3 +111,6 @@ export function UpcomingStrip({
     </div>
   );
 }
+
+/** Memoized so typing in the editor doesn't re-render the sidebar (#51). */
+export const UpcomingStrip = memo(UpcomingStripImpl);

@@ -194,6 +194,7 @@ import { folderAncestorPaths } from "../vault/breadcrumb";
 import { createSaveCoordinator, type SaveCoordinator } from "./saveCoordinator";
 import { registerQuitFlush } from "./flushOnQuit";
 import { ErrorBoundary } from "../ui/ErrorBoundary";
+import { useStableCallback } from "./useStableCallback";
 import { diskChangeAction, mergeChangedPaths } from "./diskChange";
 import {
   buildNoteTree,
@@ -2289,6 +2290,43 @@ export function Workspace({
     onSwitchVault(path);
   };
 
+  // Stable props for the memoized sidebar (NoteTree, UpcomingStrip): handlers
+  // keep one identity; data lookups change only when their data does (#51).
+  const treeToggleExpand = useStableCallback((folderPath: string) => {
+    setExpandedFolders((prev) => {
+      const next = new Set(prev);
+      if (next.has(folderPath)) next.delete(folderPath);
+      else next.add(folderPath);
+      return next;
+    });
+  });
+  const treeOpenNote = useStableCallback((path: string) => {
+    void (async () => {
+      await persist();
+      await openNote(path);
+      setMainMode("note");
+    })();
+  });
+  const treeMoveNote = useStableCallback((from: string, folder: string | null) => {
+    void handleMoveNote(from, folder);
+  });
+  const treeNoteMeta = useCallback((path: string) => index.byPath.get(path), [index]);
+  const treeFolderRollup = useCallback(
+    (path: string) => folderRollups.get(path),
+    [folderRollups],
+  );
+  const treeOpenFolderRollup = useStableCallback((path: string) =>
+    openInboxScoped({ kind: "folder", path }),
+  );
+  const openTaskCount = useMemo(() => openTasks(allTasks).length, [allTasks]);
+  const upcomingOpenTask = useStableCallback((task: TaskItem) => {
+    void (async () => {
+      if (!task.notePath) return;
+      await persist();
+      await openNote(task.notePath, { line: task.lineIndex });
+    })();
+  });
+
   const autoSyncHint = useMemo(() => {
     if (!autoSyncOnSave) return null;
     switch (autoSyncStatus.kind) {
@@ -2951,29 +2989,14 @@ export function Workspace({
             activePath={mainMode === "note" ? activePath : null}
             selectedFolderPath={selectedFolderPath}
             expanded={displayExpanded}
-            onToggleExpand={(folderPath) => {
-              setExpandedFolders((prev) => {
-                const next = new Set(prev);
-                if (next.has(folderPath)) next.delete(folderPath);
-                else next.add(folderPath);
-                return next;
-              });
-            }}
+            onToggleExpand={treeToggleExpand}
             onSelectFolder={setSelectedFolderPath}
-            onOpenNote={(path) => {
-              void (async () => {
-                await persist();
-                await openNote(path);
-                setMainMode("note");
-              })();
-            }}
-            onMoveNote={(from, folder) => void handleMoveNote(from, folder)}
-            noteMeta={(path) => index.byPath.get(path)}
-            folderRollup={(path) => folderRollups.get(path)}
+            onOpenNote={treeOpenNote}
+            onMoveNote={treeMoveNote}
+            noteMeta={treeNoteMeta}
+            folderRollup={treeFolderRollup}
             folderRollupTitle={formatRollupTitle}
-            onOpenFolderRollup={(path) =>
-              openInboxScoped({ kind: "folder", path })
-            }
+            onOpenFolderRollup={treeOpenFolderRollup}
           />
           {tree.length === 0 && (
             <div className="sidebar-empty">
@@ -2997,14 +3020,8 @@ export function Workspace({
 
         <UpcomingStrip
           tasks={upcoming}
-          openCount={openTasks(allTasks).length}
-          onOpenTask={(task) => {
-            void (async () => {
-              if (!task.notePath) return;
-              await persist();
-              await openNote(task.notePath, { line: task.lineIndex });
-            })();
-          }}
+          openCount={openTaskCount}
+          onOpenTask={upcomingOpenTask}
           onOpenInbox={openInboxGlobal}
         />
 

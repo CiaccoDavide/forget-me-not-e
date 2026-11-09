@@ -7,14 +7,7 @@ import {
   FolderOpen,
   House,
 } from "lucide-react";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type DragEvent,
-} from "react";
+import { memo, type DragEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ProjectRollup } from "../tasks/rollup";
 import {
   flattenVisibleTree,
@@ -47,7 +40,7 @@ function rowPad(depth: number): string {
   return `${0.45 + depth * 0.75}rem`;
 }
 
-export function NoteTree({
+function NoteTreeImpl({
   nodes,
   activePath,
   selectedFolderPath,
@@ -342,3 +335,6 @@ export function NoteTree({
     </div>
   );
 }
+
+/** Memoized: re-renders only when its props change, not on every keystroke (#51). */
+export const NoteTree = memo(NoteTreeImpl);
