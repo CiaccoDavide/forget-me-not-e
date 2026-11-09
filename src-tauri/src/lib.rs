@@ -13,6 +13,7 @@ mod quit;
 mod reminders;
 mod state;
 mod tray;
+mod userfiles;
 mod vault;
 
 use state::AppState;
@@ -80,6 +81,9 @@ pub fn run() {
             needle::needle_complete,
             quit::app_flush_done,
             atomic::recovered_files,
+            userfiles::pick_save_path,
+            userfiles::pick_open_path,
+            userfiles::pick_folder_path,
             assist::assist_status,
             assist::assist_catalog,
             assist::ensure_assist_cactus,

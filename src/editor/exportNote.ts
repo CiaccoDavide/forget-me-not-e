@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { save } from "@tauri-apps/plugin-dialog";
+import { pickSavePath } from "../app/pickFile";
 import {
   AlignmentType,
   BorderStyle,
@@ -191,7 +191,7 @@ export async function exportNoteAsHtml(
   opts?: StandaloneHtmlOpts,
 ): Promise<string | null> {
   const stem = noteName.replace(/\.md$/i, "") || "note";
-  const dest = await save({
+  const dest = await pickSavePath({
     title: t("editor.exportHtmlTitle"),
     defaultPath: `${stem}.html`,
     filters: [{ name: "HTML", extensions: ["html"] }],
@@ -587,7 +587,7 @@ export async function exportNoteAsDocx(
   markdown: string,
 ): Promise<string | null> {
   const stem = noteName.replace(/\.md$/i, "") || "note";
-  const dest = await save({
+  const dest = await pickSavePath({
     title: t("editor.exportDocxTitle"),
     defaultPath: `${stem}.docx`,
     filters: [{ name: "Word", extensions: ["docx"] }],

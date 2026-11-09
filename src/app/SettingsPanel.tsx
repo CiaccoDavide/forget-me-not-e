@@ -1,5 +1,6 @@
 import { getVersion } from "@tauri-apps/api/app";
-import { open, save } from "@tauri-apps/plugin-dialog";
+import { pickFolderPath, pickOpenPath, pickSavePath } from "./pickFile";
+import { open } from "@tauri-apps/plugin-dialog";
 import { isPermissionGranted } from "@tauri-apps/plugin-notification";
 import { ArrowLeft, Search } from "lucide-react";
 import {
@@ -1766,7 +1767,7 @@ export function SettingsPanel({
               onClick={() => {
                 void (async () => {
                   setError(null);
-                  const dest = await save({
+                  const dest = await pickSavePath({
                     title: t("assist.exportRecipes"),
                     defaultPath: "assist-recipes.json",
                     filters: [
@@ -1802,7 +1803,7 @@ export function SettingsPanel({
               onClick={() => {
                 void (async () => {
                   setError(null);
-                  const picked = await open({
+                  const picked = await pickOpenPath({
                     title: t("assist.importRecipes"),
                     multiple: false,
                     filters: [
@@ -2733,7 +2734,7 @@ export function SettingsPanel({
                   void (async () => {
                     setError(null);
                     setOkMsg(null);
-                    const dest = await save({
+                    const dest = await pickSavePath({
                       title: "Export vault zip",
                       defaultPath: "vault.zip",
                       filters: [
@@ -2841,7 +2842,7 @@ export function SettingsPanel({
                       setError(t("settings.batchEmpty"));
                       return;
                     }
-                    const dest = await save({
+                    const dest = await pickSavePath({
                       title: t("settings.batchExport"),
                       defaultPath: "notes-html.zip",
                       filters: [
@@ -2903,7 +2904,7 @@ export function SettingsPanel({
                       setError(t("settings.batchEmpty"));
                       return;
                     }
-                    const destDir = await open({
+                    const destDir = await pickFolderPath({
                       directory: true,
                       multiple: false,
                       title: t("settings.publishSitePick"),

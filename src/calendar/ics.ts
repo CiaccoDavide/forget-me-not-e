@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { open, save } from "@tauri-apps/plugin-dialog";
+import { pickOpenPath, pickSavePath } from "../app/pickFile";
 import { parseEvents } from "../events/parse";
 import type { EventItem } from "../events/types";
 import { dueHasTime } from "../tasks/parse";
@@ -214,7 +214,7 @@ export async function exportVaultIcs(horizonDays = 365): Promise<string | null> 
     return key >= dayKeyLocal(start) && key <= dayKeyLocal(end);
   });
 
-  const dest = await save({
+  const dest = await pickSavePath({
     title: "Export calendar as ICS",
     defaultPath: `forgetmenote-${dayKeyLocal(now)}.ics`,
     filters: [{ name: "iCalendar", extensions: ["ics"] }],
@@ -359,7 +359,7 @@ export function icsEventsToMarkdown(events: ParsedVEvent[], importedOn: string):
 }
 
 export async function importIcsToVault(): Promise<string | null> {
-  const source = await open({
+  const source = await pickOpenPath({
     title: "Import ICS",
     multiple: false,
     filters: [{ name: "iCalendar", extensions: ["ics"] }],

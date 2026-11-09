@@ -26,6 +26,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Renaming a note only by letter case (`note.md` → `Note.md`) failed with "already exists" on macOS and Windows (#52).
 - Hardened vault path checks: a symlinked folder pointing outside the vault is caught even for new files, checks fail closed if the vault path can't be resolved, and notes can no longer be written as non-Markdown files or inside `.git/` or app data (#53).
 - Some failures were silent: a broken git repo looked "clean", index errors were dropped, and unreadable notes vanished from search, tasks and the calendar. These now show a message. The GitHub token file is now readable by your user account only (#54).
+- File export/import (ICS, agenda, note HTML/Word, vault and HTML zips, static site, Assist recipes) now uses dialogs opened by the app's backend, and the backend only reads or writes paths you picked there, so a compromised page can't touch arbitrary files (#79).
 
 ---
 

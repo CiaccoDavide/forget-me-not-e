@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { save } from "@tauri-apps/plugin-dialog";
+import { pickSavePath } from "../app/pickFile";
 import { eventDayKey, eventHasTime } from "../events/parse";
 import type { EventItem } from "../events/types";
 import { t } from "../i18n";
@@ -206,7 +206,7 @@ export async function exportAgendaHtml(
   events: EventItem[],
   range: AgendaRange,
 ): Promise<string | null> {
-  const dest = await save({
+  const dest = await pickSavePath({
     title: t("calendar.exportAgendaHtml"),
     defaultPath: `agenda-${range.startKey}.html`,
     filters: [{ name: "HTML", extensions: ["html"] }],

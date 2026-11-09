@@ -526,7 +526,9 @@ pub fn delete_media(path: String, state: State<'_, AppState>) -> Result<(), Vaul
 #[tauri::command(async)]
 pub fn export_vault_zip(dest: String, state: State<'_, AppState>) -> Result<String, VaultError> {
     let vault = require_vault(&state)?;
-    vault::export_vault_zip(&vault, PathBuf::from(dest).as_path())
+    let dest = PathBuf::from(dest);
+    crate::userfiles::check_write(&dest).map_err(VaultError::Message)?;
+    vault::export_vault_zip(&vault, &dest)
 }
 
 /// Write a timestamped vault zip into the configured (or given) backup folder and prune old ones.
@@ -612,7 +614,9 @@ pub fn export_notes_html_zip(
     dest: String,
     entries: Vec<vault::HtmlZipEntry>,
 ) -> Result<String, VaultError> {
-    vault::export_notes_html_zip(PathBuf::from(dest).as_path(), &entries)
+    let dest = PathBuf::from(dest);
+    crate::userfiles::check_write(&dest).map_err(VaultError::Message)?;
+    vault::export_notes_html_zip(&dest, &entries)
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
@@ -635,6 +639,7 @@ pub fn publish_static_site(
     if dest_root.as_os_str().is_empty() {
         return Err(VaultError::Message("Publish destination is empty".into()));
     }
+    crate::userfiles::check_write(&dest_root).map_err(VaultError::Message)?;
     std::fs::create_dir_all(&dest_root)?;
     std::fs::write(dest_root.join("index.html"), index_html)?;
 
@@ -672,6 +677,7 @@ pub fn publish_static_site(
 #[tauri::command]
 pub fn write_text_file(path: String, contents: String) -> Result<(), VaultError> {
     let dest = PathBuf::from(&path);
+    crate::userfiles::check_write(&dest).map_err(VaultError::Message)?;
     if let Some(parent) = dest.parent() {
         if !parent.as_os_str().is_empty() {
             std::fs::create_dir_all(parent)?;
@@ -687,6 +693,7 @@ pub fn write_binary_file(path: String, contents_base64: String) -> Result<(), Va
         .decode(contents_base64.trim())
         .map_err(|e| VaultError::Message(format!("Invalid base64 payload: {e}")))?;
     let dest = PathBuf::from(&path);
+    crate::userfiles::check_write(&dest).map_err(VaultError::Message)?;
     if let Some(parent) = dest.parent() {
         if !parent.as_os_str().is_empty() {
             std::fs::create_dir_all(parent)?;
@@ -698,6 +705,9 @@ pub fn write_binary_file(path: String, contents_base64: String) -> Result<(), Va
 
 #[tauri::command]
 pub fn read_text_file(path: String) -> Result<String, VaultError> {
+    let custom_css = crate::github::load_config().ok().and_then(|c| c.custom_css_path);
+    crate::userfiles::check_read(std::path::Path::new(&path), custom_css.as_deref())
+        .map_err(VaultError::Message)?;
     let bytes = std::fs::read(PathBuf::from(&path))?;
     String::from_utf8(bytes).map_err(|e| VaultError::Message(e.to_string()))
 }
