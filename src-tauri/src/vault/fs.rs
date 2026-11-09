@@ -290,8 +290,14 @@ pub fn resolve_template_body(settings: &VaultSettings, template_key: Option<&str
         .to_string()
 }
 
-fn history_dir(vault: &Path, relative: &str) -> Result<PathBuf, VaultError> {
-    let key = relative
+/// At most one automatic snapshot per note in this window (#47).
+const HISTORY_INTERVAL: std::time::Duration = std::time::Duration::from_secs(5 * 60);
+/// Snapshots kept per note (~4 h of continuous editing at the interval above).
+const HISTORY_KEEP: usize = 50;
+
+/// Pre-#47 key: lossy (`a/b.md` and `a_b.md` collided). Used only to migrate.
+fn legacy_history_key(relative: &str) -> String {
+    relative
         .replace('\\', "/")
         .chars()
         .map(|c| {
@@ -301,25 +307,33 @@ fn history_dir(vault: &Path, relative: &str) -> Result<PathBuf, VaultError> {
                 '_'
             }
         })
-        .collect::<String>();
-    let dir = vault.join(META_DIR).join("history").join(key);
+        .collect()
+}
+
+/// Readable prefix plus a hash of the exact vault-relative path.
+fn history_key(relative: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let normalized = relative.replace('\\', "/");
+    let digest = Sha256::digest(normalized.as_bytes());
+    let hash: String = digest.iter().take(6).map(|b| format!("{b:02x}")).collect();
+    format!("{}-{hash}", legacy_history_key(&normalized))
+}
+
+fn history_dir(vault: &Path, relative: &str) -> Result<PathBuf, VaultError> {
+    let root = vault.join(META_DIR).join("history");
+    let dir = root.join(history_key(relative));
+    if !dir.exists() {
+        let legacy = root.join(legacy_history_key(relative));
+        if legacy.is_dir() {
+            fs::rename(&legacy, &dir)?;
+        }
+    }
     fs::create_dir_all(&dir)?;
     Ok(dir)
 }
 
-fn snapshot_note_history(vault: &Path, relative: &str, previous: &str) -> Result<(), VaultError> {
-    if previous.is_empty() {
-        return Ok(());
-    }
-    let dir = history_dir(vault, relative)?;
-    let stamp = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| format!("{}-{:03}", d.as_secs(), d.subsec_millis()))
-        .unwrap_or_else(|_| "0".into());
-    let path = dir.join(format!("{stamp}.md"));
-    crate::atomic::write_atomic(path, previous)?;
-    // Keep last 20 snapshots.
-    let mut entries: Vec<_> = fs::read_dir(&dir)?
+fn snapshot_files(dir: &Path) -> Result<Vec<fs::DirEntry>, VaultError> {
+    let mut entries: Vec<_> = fs::read_dir(dir)?
         .filter_map(|e| e.ok())
         .filter(|e| {
             e.path()
@@ -330,14 +344,62 @@ fn snapshot_note_history(vault: &Path, relative: &str, previous: &str) -> Result
         })
         .collect();
     entries.sort_by_key(|e| e.file_name());
-    while entries.len() > 20 {
-        if let Some(old) = entries.first() {
-            let _ = fs::remove_file(old.path());
-            entries.remove(0);
-        } else {
-            break;
+    Ok(entries)
+}
+
+/// Save `previous` as a snapshot. Unless `force`, skip when the newest
+/// snapshot is younger than [`HISTORY_INTERVAL`] (autosave runs every keystroke pause).
+fn snapshot_note_history(
+    vault: &Path,
+    relative: &str,
+    previous: &str,
+    force: bool,
+) -> Result<(), VaultError> {
+    if previous.is_empty() {
+        return Ok(());
+    }
+    let dir = history_dir(vault, relative)?;
+    let mut entries = snapshot_files(&dir)?;
+    if !force {
+        let recent = entries
+            .last()
+            .and_then(|e| e.metadata().ok())
+            .and_then(|m| m.modified().ok())
+            .and_then(|t| t.elapsed().ok())
+            .map(|age| age < HISTORY_INTERVAL)
+            .unwrap_or(false);
+        if recent {
+            return Ok(());
         }
     }
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| format!("{}-{:03}", d.as_secs(), d.subsec_millis()))
+        .unwrap_or_else(|_| "0".into());
+    crate::atomic::write_atomic(dir.join(format!("{stamp}.md")), previous)?;
+    entries = snapshot_files(&dir)?;
+    while entries.len() > HISTORY_KEEP {
+        let old = entries.remove(0);
+        let _ = fs::remove_file(old.path());
+    }
+    Ok(())
+}
+
+/// Move a note's history when the note moves (#47).
+fn move_note_history(vault: &Path, from: &str, to: &str) -> Result<(), VaultError> {
+    let src = history_dir(vault, from)?;
+    let dst = vault.join(META_DIR).join("history").join(history_key(to));
+    if !dst.exists() {
+        fs::rename(&src, &dst)?;
+        return Ok(());
+    }
+    for e in snapshot_files(&src)? {
+        let target = dst.join(e.file_name());
+        if !target.exists() {
+            fs::rename(e.path(), target)?;
+        }
+    }
+    let _ = fs::remove_dir_all(&src);
     Ok(())
 }
 
@@ -673,6 +735,15 @@ pub fn read_note(vault: &Path, relative: &str) -> Result<String, VaultError> {
 }
 
 pub fn write_note(vault: &Path, relative: &str, content: &str) -> Result<(), VaultError> {
+    write_note_inner(vault, relative, content, false)
+}
+
+fn write_note_inner(
+    vault: &Path,
+    relative: &str,
+    content: &str,
+    force_snapshot: bool,
+) -> Result<(), VaultError> {
     let path = ensure_inside_vault(vault, relative)?;
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
@@ -680,7 +751,7 @@ pub fn write_note(vault: &Path, relative: &str, content: &str) -> Result<(), Vau
     if path.exists() {
         if let Ok(previous) = fs::read_to_string(&path) {
             if previous != content {
-                let _ = snapshot_note_history(vault, relative, &previous);
+                let _ = snapshot_note_history(vault, relative, &previous, force_snapshot);
             }
         }
     }
@@ -795,7 +866,8 @@ pub fn restore_note_history(
     snapshot_id: &str,
 ) -> Result<String, VaultError> {
     let body = read_note_history(vault, relative, snapshot_id)?;
-    write_note(vault, relative, &body)?;
+    // Always snapshot the current text first so a restore can be undone.
+    write_note_inner(vault, relative, &body, true)?;
     Ok(body)
 }
 
@@ -999,6 +1071,7 @@ pub fn rename_note(vault: &Path, from: &str, to: &str) -> Result<NoteEntry, Vaul
         fs::create_dir_all(parent)?;
     }
     fs::rename(&from_path, &to_path)?;
+    let _ = move_note_history(vault, from, &to_rel);
     let name = to_path
         .file_stem()
         .map(|s| s.to_string_lossy().to_string())
@@ -2013,5 +2086,91 @@ mod atomic_settings_tests {
         // Writing afterwards works and is readable again.
         write_settings(&vault, &s).unwrap();
         read_settings(&vault).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod history_tests {
+    //! Note history (#47).
+    use super::*;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    static N: AtomicUsize = AtomicUsize::new(0);
+
+    fn vault() -> PathBuf {
+        let v = std::env::temp_dir().join(format!(
+            "fmn-history-{}-{}",
+            std::process::id(),
+            N.fetch_add(1, Ordering::SeqCst)
+        ));
+        let _ = fs::remove_dir_all(&v);
+        fs::create_dir_all(v.join(META_DIR)).unwrap();
+        v
+    }
+
+    #[test]
+    fn rapid_autosaves_keep_one_snapshot_per_interval() {
+        let v = vault();
+        for i in 0..30 {
+            write_note(&v, "n.md", &format!("version {i}")).unwrap();
+        }
+        let h = list_note_history(&v, "n.md").unwrap();
+        assert_eq!(h.len(), 1, "got {} snapshots", h.len());
+        assert_eq!(read_note_history(&v, "n.md", &h[0].id).unwrap(), "version 0");
+    }
+
+    #[test]
+    fn similar_paths_have_separate_histories() {
+        let v = vault();
+        fs::create_dir_all(v.join("a")).unwrap();
+        write_note(&v, "a/b.md", "nested 1").unwrap();
+        write_note(&v, "a/b.md", "nested 2").unwrap();
+        write_note(&v, "a_b.md", "flat 1").unwrap();
+        write_note(&v, "a_b.md", "flat 2").unwrap();
+        let nested = list_note_history(&v, "a/b.md").unwrap();
+        let flat = list_note_history(&v, "a_b.md").unwrap();
+        assert_eq!(nested.len(), 1);
+        assert_eq!(flat.len(), 1);
+        assert_eq!(read_note_history(&v, "a/b.md", &nested[0].id).unwrap(), "nested 1");
+        assert_eq!(read_note_history(&v, "a_b.md", &flat[0].id).unwrap(), "flat 1");
+    }
+
+    #[test]
+    fn rename_keeps_history() {
+        let v = vault();
+        write_note(&v, "old.md", "one").unwrap();
+        write_note(&v, "old.md", "two").unwrap();
+        rename_note(&v, "old.md", "new.md").unwrap();
+        let h = list_note_history(&v, "new.md").unwrap();
+        assert_eq!(h.len(), 1, "history should follow the rename");
+        assert_eq!(read_note_history(&v, "new.md", &h[0].id).unwrap(), "one");
+    }
+
+    #[test]
+    fn restore_always_snapshots_current_text() {
+        let v = vault();
+        write_note(&v, "n.md", "one").unwrap();
+        write_note(&v, "n.md", "two").unwrap(); // snapshot "one"
+        let first = list_note_history(&v, "n.md").unwrap()[0].id.clone();
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        restore_note_history(&v, "n.md", &first).unwrap();
+        assert_eq!(fs::read_to_string(v.join("n.md")).unwrap(), "one");
+        let bodies: Vec<String> = list_note_history(&v, "n.md")
+            .unwrap()
+            .iter()
+            .map(|e| read_note_history(&v, "n.md", &e.id).unwrap())
+            .collect();
+        assert!(bodies.contains(&"two".to_string()), "restore must be undoable: {bodies:?}");
+    }
+
+    #[test]
+    fn legacy_history_folder_is_migrated() {
+        let v = vault();
+        let legacy = v.join(META_DIR).join("history").join("notes_x.md");
+        fs::create_dir_all(&legacy).unwrap();
+        fs::write(legacy.join("100-000.md"), "old snapshot").unwrap();
+        let h = list_note_history(&v, "notes/x.md").unwrap();
+        assert_eq!(h.len(), 1);
+        assert_eq!(read_note_history(&v, "notes/x.md", &h[0].id).unwrap(), "old snapshot");
     }
 }
