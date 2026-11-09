@@ -820,7 +820,8 @@
     "assist": "Open local Assist chat (side rail)",
     "readableMode": "Attiva/disattiva modalità lettura (solo anteprima; Esc esce)",
     "zenMode": "Attiva/disattiva modalità zen (nasconde chrome; Esc esce)",
-    "spaceSlot": "Cambia scrivania per slot (⌘⌃1–9 / Ctrl+Alt+1–9)"
+    "spaceSlot": "Cambia scrivania per slot (⌘⌃1–9 / Ctrl+Alt+1–9)",
+    "moveNote": "Sposta la nota selezionata in un'altra cartella (nell'albero delle note)"
   },
   "canvas": {
     "title": "Lavagna",
@@ -1111,6 +1112,8 @@
     "gradeEasy": "Facile"
   },
   "notes": {
-    "vaultRoot": "Radice del vault"
+    "vaultRoot": "Radice del vault",
+    "treeLabel": "Note",
+    "moveToPrompt": "Sposta nella cartella (lascia vuoto per la radice del vault)"
   }
 }

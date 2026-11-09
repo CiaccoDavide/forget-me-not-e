@@ -820,7 +820,8 @@
     "zenMode": "Alternar modo zen (oculta chrome; Esc sai)",
     "navBack": "Voltar no histórico de notas",
     "navForward": "Avançar no histórico de notas",
-    "spaceSlot": "Trocar mesa pelo slot (⌘⌃1–9 / Ctrl+Alt+1–9)"
+    "spaceSlot": "Trocar mesa pelo slot (⌘⌃1–9 / Ctrl+Alt+1–9)",
+    "moveNote": "Mover a nota selecionada para outra pasta (na árvore de notas)"
   },
   "canvas": {
     "title": "Quadro",
@@ -1111,6 +1112,8 @@
     "gradeEasy": "Easy"
   },
   "notes": {
-    "vaultRoot": "Raiz do cofre"
+    "vaultRoot": "Raiz do cofre",
+    "treeLabel": "Notas",
+    "moveToPrompt": "Mover para a pasta (vazio = raiz do cofre)"
   }
 }

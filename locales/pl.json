@@ -820,7 +820,8 @@
     "zenMode": "Przełącz tryb zen (ukrywa chrome; Esc wychodzi)",
     "navBack": "Wstecz w historii notatek",
     "navForward": "Dalej w historii notatek",
-    "spaceSlot": "Przełącz biurko slotem (⌘⌃1–9 / Ctrl+Alt+1–9)"
+    "spaceSlot": "Przełącz biurko slotem (⌘⌃1–9 / Ctrl+Alt+1–9)",
+    "moveNote": "Przenieś zaznaczoną notatkę do innego folderu (w drzewie notatek)"
   },
   "canvas": {
     "title": "Tablica",
@@ -1111,6 +1112,8 @@
     "gradeEasy": "Easy"
   },
   "notes": {
-    "vaultRoot": "Katalog główny sejfu"
+    "vaultRoot": "Katalog główny sejfu",
+    "treeLabel": "Notatki",
+    "moveToPrompt": "Przenieś do folderu (puste = katalog główny sejfu)"
   }
 }

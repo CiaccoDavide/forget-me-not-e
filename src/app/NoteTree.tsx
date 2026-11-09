@@ -8,7 +8,8 @@ import {
   FolderOpen,
   House,
 } from "lucide-react";
-import { memo, type DragEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, type DragEvent, type KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { treeKeyAction } from "./treeKeys";
 import type { ProjectRollup } from "../tasks/rollup";
 import {
   flattenVisibleTree,
@@ -31,7 +32,14 @@ type Props = {
   folderRollup?: (path: string) => ProjectRollup | undefined;
   folderRollupTitle?: (rollup: ProjectRollup) => string;
   onOpenFolderRollup?: (path: string) => void;
+  /** Keyboard "move note" (M): ask where to move it (#65). */
+  onRequestMove?: (path: string) => void;
 };
+
+/** Stable DOM id for a row (target of aria-activedescendant). */
+function rowId(row: FlatTreeRow): string {
+  return `tree-${row.kind}-${encodeURIComponent(row.path)}`;
+}
 
 const NOTE_DRAG = "application/x-forgetmenote-path";
 const EDGE_PX = 36;
@@ -54,6 +62,7 @@ function NoteTreeImpl({
   folderRollup,
   folderRollupTitle,
   onOpenFolderRollup,
+  onRequestMove,
 }: Props) {
   const [dropTarget, setDropTarget] = useState<string | null>(null);
   const parentRef = useRef<HTMLDivElement | null>(null);
@@ -64,6 +73,13 @@ function NoteTreeImpl({
     () => flattenVisibleTree(nodes, expanded),
     [nodes, expanded],
   );
+  // Keyboard cursor (#65): one Tab stop for the whole tree, arrows move it.
+  const [activeIndex, setActiveIndex] = useState(0);
+  useEffect(() => {
+    const i = rows.findIndex((r) => r.kind === "note" && r.path === activePath);
+    if (i >= 0) setActiveIndex(i);
+  }, [rows, activePath]);
+  const cursor = Math.min(activeIndex, Math.max(rows.length - 1, 0));
 
   const estimateSize = useCallback(
     (index: number) => {
@@ -138,6 +154,25 @@ function NoteTreeImpl({
     updateDragScroll(e.clientY);
   };
 
+  const onTreeKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget || e.metaKey || e.ctrlKey || e.altKey) return;
+    const rtl = document.documentElement.dir === "rtl";
+    const res = treeKeyAction(rows, cursor, e.key, expanded, rtl);
+    if (!res.handled) return;
+    e.preventDefault();
+    if (res.active != null) {
+      setActiveIndex(res.active);
+      virtualizer.scrollToIndex(res.active, { align: "auto" });
+    }
+    if (res.toggle) onToggleExpand(res.toggle);
+    if (res.selectFolder) onSelectFolder(res.selectFolder);
+    if (res.open) {
+      onSelectFolder(res.open.includes("/") ? res.open.slice(0, res.open.lastIndexOf("/")) : null);
+      onOpenNote(res.open);
+    }
+    if (res.move) onRequestMove?.(res.move);
+  };
+
   const renderRow = (row: FlatTreeRow) => {
     if (row.kind === "folder") {
       const isOpen = expanded.has(row.path);
@@ -165,6 +200,7 @@ function NoteTreeImpl({
         >
           <button
             type="button"
+            tabIndex={-1}
             className="tree-chevron"
             aria-label={isOpen ? t("common.collapse") : t("common.expand")}
             onClick={(e) => {
@@ -193,6 +229,7 @@ function NoteTreeImpl({
             return (
               <button
                 type="button"
+                tabIndex={-1}
                 className={`tree-rollup-badge${
                   rollup.overdue > 0 ? " has-overdue" : ""
                 }`}
@@ -215,6 +252,7 @@ function NoteTreeImpl({
     return (
       <button
         type="button"
+        tabIndex={-1}
         className={`tree-row note${row.path === activePath ? " active" : ""}`}
         style={{ paddingInlineStart: rowPad(row.depth) }}
         draggable
@@ -292,6 +330,11 @@ function NoteTreeImpl({
       <div
         ref={parentRef}
         className="note-tree-scroll"
+        role="tree"
+        aria-label={t("notes.treeLabel")}
+        tabIndex={0}
+        aria-activedescendant={rows[cursor] ? rowId(rows[cursor]) : undefined}
+        onKeyDown={onTreeKeyDown}
         onDragOver={(e) => {
           e.preventDefault();
           e.dataTransfer.dropEffect = "move";
@@ -322,7 +365,15 @@ function NoteTreeImpl({
                 key={row.kind === "folder" ? `f:${row.path}` : `n:${row.path}`}
                 data-index={item.index}
                 ref={virtualizer.measureElement}
-                className="note-tree-virt-row"
+                id={rowId(row)}
+                role="treeitem"
+                aria-level={row.depth + 1}
+                aria-expanded={row.kind === "folder" ? expanded.has(row.path) : undefined}
+                aria-selected={
+                  row.kind === "note" ? row.path === activePath : selectedFolderPath === row.path
+                }
+                onMouseDown={() => setActiveIndex(item.index)}
+                className={`note-tree-virt-row${item.index === cursor ? " kb-active" : ""}`}
                 style={{
                   transform: `translateY(${item.start}px)`,
                 }}

@@ -44,6 +44,7 @@ export function getAppShortcuts(t: TFunction): ShortcutEntry[] {
     { keys: "ICS", action: t("shortcuts.ics"), gesture: true },
     { keys: "⌘↵", action: t("shortcuts.toggleChecklist") },
     { keys: "Esc", action: t("shortcuts.closePalette") },
+    { keys: "M", action: t("shortcuts.moveNote") },
   ];
 }
 

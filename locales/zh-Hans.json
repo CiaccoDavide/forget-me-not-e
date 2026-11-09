@@ -820,7 +820,8 @@
     "zenMode": "切换禅模式（隐藏界面；Esc 退出）",
     "navBack": "在笔记历史中后退",
     "navForward": "在笔记历史中前进",
-    "spaceSlot": "按槽位切换工作台（⌘⌃1–9 / Ctrl+Alt+1–9）"
+    "spaceSlot": "按槽位切换工作台（⌘⌃1–9 / Ctrl+Alt+1–9）",
+    "moveNote": "将所选笔记移到其他文件夹（在笔记树中）"
   },
   "canvas": {
     "title": "画布",
@@ -1111,6 +1112,8 @@
     "gradeEasy": "Easy"
   },
   "notes": {
-    "vaultRoot": "库根目录"
+    "vaultRoot": "库根目录",
+    "treeLabel": "笔记",
+    "moveToPrompt": "移动到文件夹（留空表示库根目录）"
   }
 }

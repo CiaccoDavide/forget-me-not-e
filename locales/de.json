@@ -820,7 +820,8 @@
     "zenMode": "Zen-Modus umschalten (Chrome ausblenden; Esc beendet)",
     "navBack": "In Notizverlauf zurück",
     "navForward": "In Notizverlauf vor",
-    "spaceSlot": "Schreibtisch per Slot wechseln (⌘⌃1–9 / Ctrl+Alt+1–9)"
+    "spaceSlot": "Schreibtisch per Slot wechseln (⌘⌃1–9 / Ctrl+Alt+1–9)",
+    "moveNote": "Ausgewählte Notiz in einen anderen Ordner verschieben (im Notizbaum)"
   },
   "canvas": {
     "title": "Whiteboard",
@@ -1111,6 +1112,8 @@
     "gradeEasy": "Easy"
   },
   "notes": {
-    "vaultRoot": "Vault-Stamm"
+    "vaultRoot": "Vault-Stamm",
+    "treeLabel": "Notizen",
+    "moveToPrompt": "In Ordner verschieben (leer = Vault-Stamm)"
   }
 }

@@ -820,7 +820,8 @@
     "zenMode": "Alternar modo zen (oculta chrome; Esc sale)",
     "navBack": "Atrás en el historial de notas",
     "navForward": "Adelante en el historial de notas",
-    "spaceSlot": "Cambiar escritorio por ranura (⌘⌃1–9 / Ctrl+Alt+1–9)"
+    "spaceSlot": "Cambiar escritorio por ranura (⌘⌃1–9 / Ctrl+Alt+1–9)",
+    "moveNote": "Mover la nota seleccionada a otra carpeta (en el árbol de notas)"
   },
   "canvas": {
     "title": "Pizarra",
@@ -1111,6 +1112,8 @@
     "gradeEasy": "Easy"
   },
   "notes": {
-    "vaultRoot": "Raíz del vault"
+    "vaultRoot": "Raíz del vault",
+    "treeLabel": "Notas",
+    "moveToPrompt": "Mover a la carpeta (vacío = raíz del vault)"
   }
 }

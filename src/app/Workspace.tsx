@@ -2311,6 +2311,17 @@ export function Workspace({
   const treeMoveNote = useStableCallback((from: string, folder: string | null) => {
     void handleMoveNote(from, folder);
   });
+  // Keyboard move (#65): M on a note in the tree asks for the target folder.
+  const treeRequestMove = useStableCallback((path: string) => {
+    void (async () => {
+      const current = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
+      const answer = await prompt(t("notes.moveToPrompt"), current);
+      if (answer == null) return;
+      const folder = answer.trim().replace(/^\/+|\/+$/g, "");
+      if (folder === current) return;
+      await handleMoveNote(path, folder || null);
+    })();
+  });
   const treeNoteMeta = useCallback((path: string) => index.byPath.get(path), [index]);
   const treeFolderRollup = useCallback(
     (path: string) => folderRollups.get(path),
@@ -2998,6 +3009,7 @@ export function Workspace({
             folderRollup={treeFolderRollup}
             folderRollupTitle={formatRollupTitle}
             onOpenFolderRollup={treeOpenFolderRollup}
+            onRequestMove={treeRequestMove}
           />
           {tree.length === 0 && (
             <div className="sidebar-empty">

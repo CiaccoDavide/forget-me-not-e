@@ -650,7 +650,9 @@
     "relatedWiki": "wiki",
     "relatedBacklink": "backlink",
     "relatedTag": "tag",
-    "vaultRoot": "Vault root"
+    "vaultRoot": "Vault root",
+    "treeLabel": "Notes",
+    "moveToPrompt": "Move to folder (leave empty for the vault root)"
   },
   "org": {
     "perspectives": "Perspectives",
@@ -935,7 +937,8 @@
     "footerTipAria": "Keyboard shortcut tip — click to see all",
     "holdDictate": "Hold to dictate into the note (release to insert)",
     "holdCommand": "Hold for voice command (release to run)",
-    "spaceSlot": "Switch desk by shortcut slot (⌘⌃1–9 / Ctrl+Alt+1–9)"
+    "spaceSlot": "Switch desk by shortcut slot (⌘⌃1–9 / Ctrl+Alt+1–9)",
+    "moveNote": "Move the selected note to another folder (in the note tree)"
   },
   "assist": {
     "title": "Assist",
