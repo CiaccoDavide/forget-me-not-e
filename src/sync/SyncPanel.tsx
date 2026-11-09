@@ -269,7 +269,7 @@ export function SyncPanel({
         </div>
         <div className="editor-toolbar-right">
           <IconBtn
-            icon={ArrowLeft}
+            icon={ArrowLeft} flipInRtl
             title={t("common.backToNotes")}
             onClick={onClose}
           />

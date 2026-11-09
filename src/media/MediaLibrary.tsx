@@ -371,7 +371,7 @@ export function MediaLibrary({
             {t("common.import")}
           </button>
           <IconBtn
-            icon={ArrowLeft}
+            icon={ArrowLeft} flipInRtl
             title={t("common.backToNotes")}
             onClick={onClose}
           />

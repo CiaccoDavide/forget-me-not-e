@@ -19,7 +19,7 @@ export function HeadingOutline({ headings, onJump }: Props) {
               <button
                 type="button"
                 className="heading-outline-item"
-                style={{ paddingLeft: `${0.35 + (h.level - 1) * 0.55}rem` }}
+                style={{ paddingInlineStart: `${0.35 + (h.level - 1) * 0.55}rem` }}
                 title={h.text}
                 onClick={() => onJump(h.line)}
               >

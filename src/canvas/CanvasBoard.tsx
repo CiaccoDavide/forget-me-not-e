@@ -466,7 +466,7 @@ function CanvasBoardInner({
     <div className="canvas-board">
       <div className="canvas-board-toolbar">
         <IconBtn
-          icon={ArrowLeft}
+          icon={ArrowLeft} flipInRtl
           title={t("canvas.backToNote")}
           onClick={onClose}
         />

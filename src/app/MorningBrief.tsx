@@ -102,7 +102,7 @@ export function MorningBrief({
                     onClick={() => onOpenTask(row.notePath, row.lineIndex)}
                   >
                     {row.text}
-                    <span className="muted mono" style={{ marginLeft: "0.45rem" }}>
+                    <span className="muted mono" style={{ marginInlineStart: "0.45rem" }}>
                       {row.notePath}
                     </span>
                   </button>
@@ -251,7 +251,7 @@ function DailyChip({
   return (
     <button type="button" className="btn" onClick={onOpen}>
       {label}
-      <span className="muted" style={{ marginLeft: "0.35rem" }}>
+      <span className="muted" style={{ marginInlineStart: "0.35rem" }}>
         {path}
         {exists ? "" : ` · ${t("brief.create")}`}
       </span>

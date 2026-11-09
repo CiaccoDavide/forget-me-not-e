@@ -491,7 +491,7 @@ export function CalendarView({
             onClick={() => void runPrintAgenda()}
           />
           <IconBtn
-            icon={ChevronLeft}
+            icon={ChevronLeft} flipInRtl
             title={t("common.previous")}
             onClick={goPrev}
           />
@@ -501,12 +501,12 @@ export function CalendarView({
             onClick={goToday}
           />
           <IconBtn
-            icon={ChevronRight}
+            icon={ChevronRight} flipInRtl
             title={t("common.next")}
             onClick={goNext}
           />
           <IconBtn
-            icon={ArrowLeft}
+            icon={ArrowLeft} flipInRtl
             title={t("common.backToNotes")}
             onClick={onClose}
           />

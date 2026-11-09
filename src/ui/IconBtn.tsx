@@ -2,6 +2,8 @@ import type { LucideIcon } from "lucide-react";
 
 type Props = {
   icon: LucideIcon;
+  /** Mirror the icon in right-to-left languages (back/prev/next arrows), #64. */
+  flipInRtl?: boolean;
   title: string;
   onClick?: () => void;
   active?: boolean;
@@ -18,6 +20,7 @@ export function IconBtn({
   active,
   danger,
   className,
+  flipInRtl,
   disabled,
   "aria-pressed": ariaPressed,
 }: Props) {
@@ -42,7 +45,7 @@ export function IconBtn({
       onClick={onClick}
       disabled={disabled}
     >
-      <Icon size={16} strokeWidth={1.75} aria-hidden />
+      <Icon size={16} strokeWidth={1.75} aria-hidden className={flipInRtl ? "rtl-flip" : undefined} />
     </button>
   );
 }

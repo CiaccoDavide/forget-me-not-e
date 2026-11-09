@@ -161,7 +161,7 @@ export function TimerStage({
           </span>
         )}
         {timer.isPrimary && (
-          <span className="focus-badge-pill" style={{ marginLeft: "0.45rem" }}>
+          <span className="focus-badge-pill" style={{ marginInlineStart: "0.45rem" }}>
             {t("focus.primary")}
           </span>
         )}

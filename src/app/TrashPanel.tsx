@@ -114,7 +114,7 @@ export function TrashPanel({ onClose, onRestored }: Props) {
             onClick={() => void handleEmpty()}
           />
           <IconBtn
-            icon={ArrowLeft}
+            icon={ArrowLeft} flipInRtl
             title={t("common.backToNotes")}
             onClick={onClose}
           />

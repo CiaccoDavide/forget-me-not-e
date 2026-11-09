@@ -33,7 +33,7 @@
   align-items: flex-start;
   gap: 0.1rem;
   width: 100%;
-  text-align: left;
+  text-align: start;
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;

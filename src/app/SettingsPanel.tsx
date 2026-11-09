@@ -1051,7 +1051,7 @@ export function SettingsPanel({
         </div>
         <div className="editor-toolbar-right">
           <IconBtn
-            icon={ArrowLeft}
+            icon={ArrowLeft} flipInRtl
             title={t("common.back")}
             onClick={onClose}
           />
@@ -1614,7 +1614,7 @@ export function SettingsPanel({
             >
               {assistBusy ? t("assist.installing") : t("assist.downloadModel")}
             </button>
-            <label className="assist-web-toggle" style={{ marginLeft: "0.25rem" }}>
+            <label className="assist-web-toggle" style={{ marginInlineStart: "0.25rem" }}>
               <input
                 type="checkbox"
                 checked={assist?.webEnabled === true}
@@ -1696,7 +1696,7 @@ export function SettingsPanel({
                     onClick={() => setSelectedRecipeId(recipe.id)}
                   >
                     {recipe.title}
-                    <span className="muted" style={{ marginLeft: "0.35rem" }}>
+                    <span className="muted" style={{ marginInlineStart: "0.35rem" }}>
                       {recipe.mode === "selection"
                         ? t("assist.recipeModeSelection")
                         : t("assist.recipeModeNote")}
@@ -2490,7 +2490,7 @@ export function SettingsPanel({
             <div className="session-log-panel">
               <div className="insight-chart-title" style={{ marginTop: "0.85rem" }}>
                 {t("settings.recentSessions")}
-                <span className="muted" style={{ marginLeft: "0.5rem" }}>
+                <span className="muted" style={{ marginInlineStart: "0.5rem" }}>
                   {t("settings.minTotal", {
                     count: sessions.reduce(
                       (n: number, s) => n + s.minutes,

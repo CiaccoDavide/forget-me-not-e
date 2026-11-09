@@ -27,7 +27,7 @@
 
 .import-counts {
   margin: 0;
-  padding-left: 1.1rem;
+  padding-inline-start: 1.1rem;
   font-size: 0.82rem;
   line-height: 1.45;
 }
@@ -39,7 +39,7 @@
 
 .import-list {
   margin: 0.35rem 0 0;
-  padding-left: 1.1rem;
+  padding-inline-start: 1.1rem;
   font-size: 0.72rem;
   line-height: 1.4;
   max-height: 8rem;

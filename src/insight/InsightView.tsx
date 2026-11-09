@@ -55,7 +55,7 @@ export function InsightView({
         </div>
         <div className="editor-toolbar-right">
           <IconBtn
-            icon={ArrowLeft}
+            icon={ArrowLeft} flipInRtl
             title={t("common.back")}
             onClick={onClose}
           />

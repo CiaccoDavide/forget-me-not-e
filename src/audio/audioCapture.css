@@ -215,7 +215,7 @@ html[data-theme="light"] .audio-capture-backdrop {
   font-family: var(--font-mono);
   font-size: 0.68rem;
   color: var(--text-dim);
-  text-align: right;
+  text-align: end;
   white-space: nowrap;
 }
 
@@ -288,6 +288,6 @@ html[data-theme="light"] .audio-capture-backdrop {
   }
 
   .audio-level-db {
-    text-align: left;
+    text-align: start;
   }
 }

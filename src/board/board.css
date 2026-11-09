@@ -41,7 +41,7 @@
   font-size: 0.85rem;
   padding: 0.15rem 0.2rem;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -58,7 +58,7 @@
 }
 
 .board-column-actions {
-  margin-left: auto;
+  margin-inline-start: auto;
   display: inline-flex;
   gap: 0.1rem;
 }
@@ -91,7 +91,7 @@
   background: transparent;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   padding: 0;
 }

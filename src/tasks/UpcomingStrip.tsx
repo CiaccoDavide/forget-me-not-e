@@ -42,7 +42,7 @@ function UpcomingStripImpl({
           {expanded ? (
             <ChevronDown aria-hidden />
           ) : (
-            <ChevronRight aria-hidden />
+            <ChevronRight aria-hidden className="rtl-flip" />
           )}
           <span className="upcoming-label">{t("tasks.upcoming")}</span>
           <span className="upcoming-count">{countLabel}</span>

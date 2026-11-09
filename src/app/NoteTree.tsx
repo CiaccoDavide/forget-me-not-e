@@ -148,7 +148,7 @@ function NoteTreeImpl({
           className={`tree-row folder${selected ? " selected" : ""}${
             isDrop ? " drop-target" : ""
           }`}
-          style={{ paddingLeft: rowPad(row.depth) }}
+          style={{ paddingInlineStart: rowPad(row.depth) }}
           onClick={() => onSelectFolder(row.path)}
           onDragOver={(e) => onFolderDragOver(e, row.path)}
           onDragLeave={() =>
@@ -175,7 +175,7 @@ function NoteTreeImpl({
             {isOpen ? (
               <ChevronDown size={14} strokeWidth={1.75} aria-hidden />
             ) : (
-              <ChevronRight size={14} strokeWidth={1.75} aria-hidden />
+              <ChevronRight size={14} strokeWidth={1.75} aria-hidden className="rtl-flip" />
             )}
           </button>
           <span className="tree-kind-icon" aria-hidden>
@@ -216,7 +216,7 @@ function NoteTreeImpl({
       <button
         type="button"
         className={`tree-row note${row.path === activePath ? " active" : ""}`}
-        style={{ paddingLeft: rowPad(row.depth) }}
+        style={{ paddingInlineStart: rowPad(row.depth) }}
         draggable
         onDragStart={(e) => {
           e.dataTransfer.setData(NOTE_DRAG, row.path);

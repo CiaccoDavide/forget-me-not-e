@@ -210,7 +210,7 @@ export function BoardView({
             <div className="editor-title">{t("board.title")}</div>
           </div>
           <div className="editor-toolbar-right">
-            <IconBtn icon={ArrowLeft} title={t("common.back")} onClick={onClose} />
+            <IconBtn icon={ArrowLeft} flipInRtl title={t("common.back")} onClick={onClose} />
           </div>
         </div>
         <div className="sync-body">
@@ -236,7 +236,7 @@ export function BoardView({
           >
             <Plus size={14} aria-hidden /> {t("board.newColumn")}
           </button>
-          <IconBtn icon={ArrowLeft} title={t("common.back")} onClick={onClose} />
+          <IconBtn icon={ArrowLeft} flipInRtl title={t("common.back")} onClick={onClose} />
         </div>
       </div>
 

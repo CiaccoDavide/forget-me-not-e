@@ -36,6 +36,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - The shortcuts list and sidebar tips showed Mac symbols (⌘ ⌥ ⇧) on Windows and Linux and listed non-keys like "Mic" as keys. Shortcuts now show Ctrl / Alt / Shift there, and mic, dictation and syntax tips moved to an "Other ways" section (#61).
 - Secondary (muted) text was below the WCAG AA contrast minimum in the dark, midnight, forest and chalk themes; it now reaches at least 4.5:1 on every surface. The smallest labels (0.62–0.66rem) were raised to 0.68rem (#62).
 - Several labels stayed in English in every language: Insight charts and tag manager, the note metadata bar, heading outline, note tree, calendar day panel, audio meters, "Clear filters" and the system-dictation hint. They're now translated (#63).
+- Arabic (right-to-left): spacing, borders and text alignment now mirror correctly throughout the app, and back / previous / next arrows and folder chevrons point the right way (#64).
 
 ### Changed
 

@@ -249,7 +249,7 @@ html[data-os="macos"] .titlebar-drag {
   min-width: var(--sidebar-width);
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--hairline);
+  border-inline-end: 1px solid var(--hairline);
   background: var(--surface-sidebar);
   backdrop-filter: blur(20px);
 }
@@ -315,7 +315,7 @@ html[data-os="macos"] .titlebar-drag {
 }
 
 .note-sort-segmented button + button {
-  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
 }
 
 .trash-list {
@@ -392,7 +392,7 @@ html[data-os="macos"] .titlebar-drag {
 }
 
 .mode-segmented button + button {
-  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
 }
 
 .mode-segmented button.active {
@@ -486,7 +486,7 @@ html[data-os="macos"] .titlebar-drag {
   border: none;
   background: transparent;
   color: var(--text);
-  text-align: left;
+  text-align: start;
   padding: 0.4rem 0.55rem;
   border-radius: 6px;
   font-size: 0.8rem;
@@ -575,7 +575,7 @@ html[data-os="macos"] .titlebar-drag {
   align-items: flex-start;
   gap: 0.25rem;
   width: 100%;
-  text-align: left;
+  text-align: start;
   border-radius: 7px;
   padding: 0.32rem 0.4rem;
   font: inherit;
@@ -667,7 +667,7 @@ html[data-os="macos"] .titlebar-drag {
   appearance: none;
   flex-shrink: 0;
   align-self: center;
-  margin-left: auto;
+  margin-inline-start: auto;
   min-width: 1.15rem;
   height: 1.15rem;
   padding: 0 0.28rem;
@@ -704,7 +704,7 @@ html[data-os="macos"] .titlebar-drag {
 }
 
 .filter-chip-rollup {
-  margin-left: 0;
+  margin-inline-start: 0;
 }
 
 .task-inbox-scope {
@@ -725,7 +725,7 @@ html[data-os="macos"] .titlebar-drag {
   appearance: none;
   border: 1px solid transparent;
   background: transparent;
-  text-align: left;
+  text-align: start;
   border-radius: 7px;
   padding: 0.45rem 0.5rem;
   color: var(--text-dim);
@@ -876,7 +876,7 @@ html[data-os="macos"] .titlebar-drag {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
   background: var(--surface-editor);
 }
 
@@ -954,7 +954,7 @@ html[data-os="macos"] .titlebar-drag {
   flex-shrink: 0;
   min-height: 0;
   width: 11.5rem;
-  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
   background: var(--panel);
 }
 
@@ -1026,7 +1026,7 @@ html[data-os="macos"] .titlebar-drag {
   border: 0;
   background: transparent;
   color: inherit;
-  text-align: left;
+  text-align: start;
   padding: 0.35rem 0.4rem;
   cursor: pointer;
   font: inherit;
@@ -1111,7 +1111,7 @@ html[data-os="macos"] .titlebar-drag {
   font-weight: 650;
   padding: 0.4rem 0.5rem;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
 }
 
 .assist-memory-toggle:hover {
@@ -1119,7 +1119,7 @@ html[data-os="macos"] .titlebar-drag {
 }
 
 .assist-memory-meta {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-weight: 500;
   font-size: 0.68rem;
   font-family: var(--font-mono);
@@ -1331,7 +1331,7 @@ html[data-os="macos"] .titlebar-drag {
 
 .editor-side-rail .heading-outline {
   width: 100%;
-  border-left: none;
+  border-inline-start: none;
   flex: 1;
   min-height: 0;
 }
@@ -1345,7 +1345,7 @@ html[data-os="macos"] .titlebar-drag {
   flex-shrink: 0;
   min-height: 0;
   overflow: auto;
-  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
   background: var(--panel);
   padding: 0.55rem 0.35rem 0.75rem;
   display: flex;
@@ -1398,7 +1398,7 @@ html[data-os="macos"] .titlebar-drag {
   flex-direction: column;
   align-items: flex-start;
   gap: 0.1rem;
-  text-align: left;
+  text-align: start;
   width: 100%;
 }
 
@@ -1416,7 +1416,7 @@ html[data-os="macos"] .titlebar-drag {
 
 .unlinked-wrap-btn {
   align-self: flex-start;
-  margin-left: 0.4rem;
+  margin-inline-start: 0.4rem;
   font-size: 0.68rem;
   padding: 0.15rem 0.4rem;
 }
@@ -1433,7 +1433,7 @@ html[data-os="macos"] .titlebar-drag {
 .heading-outline-item {
   display: block;
   width: 100%;
-  text-align: left;
+  text-align: start;
   background: transparent;
   border: none;
   border-radius: 4px;
@@ -1844,7 +1844,7 @@ html[data-os="macos"] .titlebar-drag {
 }
 
 .editor-preview {
-  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
   padding: 1.25rem 1.5rem 2rem;
 }
 
@@ -1945,9 +1945,9 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
 }
 
 .markdown-preview blockquote {
-  margin-left: 0;
-  padding-left: 1rem;
-  border-left: 2px solid var(--line-strong);
+  margin-inline-start: 0;
+  padding-inline-start: 1rem;
+  border-inline-start: 2px solid var(--line-strong);
   color: var(--text-dim);
 }
 
@@ -1955,22 +1955,22 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   margin: 0.75rem 0;
   padding: 0.65rem 0.85rem;
   border-radius: 6px;
-  border-left: 3px solid var(--accent);
+  border-inline-start: 3px solid var(--accent);
   background: color-mix(in srgb, var(--accent) 10%, var(--panel));
 }
 
 .markdown-preview .md-callout-tip {
-  border-left-color: #3d9a6a;
+  border-inline-start-color: #3d9a6a;
   background: color-mix(in srgb, #3d9a6a 12%, var(--panel));
 }
 
 .markdown-preview .md-callout-warn {
-  border-left-color: #c47a2c;
+  border-inline-start-color: #c47a2c;
   background: color-mix(in srgb, #c47a2c 12%, var(--panel));
 }
 
 .markdown-preview .md-callout-important {
-  border-left-color: #b84a6a;
+  border-inline-start-color: #b84a6a;
   background: color-mix(in srgb, #b84a6a 12%, var(--panel));
 }
 
@@ -2001,7 +2001,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
 
 .history-item {
   width: 100%;
-  text-align: left;
+  text-align: start;
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
@@ -2161,7 +2161,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   align-items: center;
   gap: 0.35rem;
   width: 100%;
-  text-align: left;
+  text-align: start;
   font-size: 0.82rem;
   padding: 0.3rem 0.4rem;
   border: none;
@@ -2193,7 +2193,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
 
 .markdown-preview ul.contains-task-list {
   list-style: none;
-  padding-left: 0.25rem;
+  padding-inline-start: 0.25rem;
 }
 
 .markdown-preview .task-list-item {
@@ -2234,7 +2234,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
 .markdown-preview .md-transclusion {
   margin: 0.85rem 0;
   padding: 0.55rem 0.75rem 0.7rem;
-  border-left: 3px solid var(--accent);
+  border-inline-start: 3px solid var(--accent);
   background: color-mix(in srgb, var(--accent) 8%, transparent);
   border-radius: 0 6px 6px 0;
 }
@@ -2259,7 +2259,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   font-size: 0.85rem;
   color: var(--muted);
   font-style: italic;
-  border-left-color: color-mix(in srgb, var(--muted) 50%, transparent);
+  border-inline-start-color: color-mix(in srgb, var(--muted) 50%, transparent);
   background: var(--hover-fill);
 }
 
@@ -2371,7 +2371,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   min-width: 0;
   flex: 1;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
 }
 
 .upcoming-toggle:hover {
@@ -2438,7 +2438,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   appearance: none;
   border: 1px solid transparent;
   background: transparent;
-  text-align: left;
+  text-align: start;
   border-radius: 6px;
   padding: 0.18rem 0.3rem;
   color: var(--text-dim);
@@ -2464,7 +2464,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   appearance: none;
   border: none;
   background: transparent;
-  text-align: left;
+  text-align: start;
   font-size: 0.68rem;
   padding: 0.1rem 0.3rem;
   cursor: pointer;
@@ -2586,7 +2586,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   text-transform: uppercase;
   cursor: pointer;
   width: 100%;
-  text-align: left;
+  text-align: start;
 }
 
 .meta-bar-toggle svg {
@@ -2609,7 +2609,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
 }
 
 .meta-bar-caret {
-  margin-left: auto;
+  margin-inline-start: auto;
   display: inline-flex;
   color: var(--muted);
 }
@@ -2755,7 +2755,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   gap: 0.45rem;
   align-items: center;
   padding: 0.15rem 0;
-  text-align: left;
+  text-align: start;
 }
 
 .insight-bar-label {
@@ -2795,7 +2795,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
 .insight-bar-count {
   font-size: 0.7rem;
   color: var(--muted);
-  text-align: right;
+  text-align: end;
 }
 
 .tag-manager-list {
@@ -3181,7 +3181,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  text-align: left;
+  text-align: start;
   padding: 0.45rem 0.6rem;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -3414,7 +3414,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   flex-direction: column;
   gap: 0.15rem;
   width: 100%;
-  text-align: left;
+  text-align: start;
   border: none;
   background: transparent;
   color: var(--text);
@@ -3523,7 +3523,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
 .shortcuts-table-keys {
   width: 7.5rem;
   font-weight: 400;
-  text-align: left;
+  text-align: start;
   white-space: nowrap;
 }
 
@@ -3635,7 +3635,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   font: inherit;
   font-size: 0.7rem;
   line-height: 1.25;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -3688,7 +3688,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   color: var(--text);
   border-radius: 8px;
   padding: 0.5rem 0.65rem;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   font: inherit;
   display: flex;
@@ -3756,7 +3756,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   border-radius: 8px;
   background: var(--bg-elevated);
   color: var(--text);
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -3791,7 +3791,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
 }
 
 .calendar-view-toggle {
-  margin-left: 0.35rem;
+  margin-inline-start: 0.35rem;
 }
 
 .calendar-day-detail {
@@ -3843,7 +3843,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   background: transparent;
   color: inherit;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   width: 100%;
 }
 
@@ -3874,7 +3874,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   border-radius: 6px;
   background: var(--panel-solid);
   color: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   font-size: 0.75rem;
 }
@@ -3979,7 +3979,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
 .calendar-time-grid-hours {
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--hairline);
+  border-inline-end: 1px solid var(--hairline);
   background: color-mix(in srgb, var(--panel-solid) 96%, transparent);
 }
 
@@ -4089,7 +4089,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   border-radius: 8px;
   background: var(--panel-solid);
   color: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -4161,7 +4161,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
 .focus-timer-item {
   appearance: none;
   width: 100%;
-  text-align: left;
+  text-align: start;
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
@@ -4373,8 +4373,8 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
 .focus-hms-input {
   width: 3.1rem;
   text-align: center;
-  padding-left: 0.25rem;
-  padding-right: 0.25rem;
+  padding-inline-start: 0.25rem;
+  padding-inline-end: 0.25rem;
 }
 
 .focus-hms-sep {
@@ -4423,7 +4423,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
 .focus-laps-table td {
   border: none;
   padding: 0.35rem 0.5rem;
-  text-align: left;
+  text-align: start;
 }
 
 .focus-laps-table thead th {
@@ -4471,11 +4471,6 @@ html[dir="rtl"] .titlebar-drag {
   right: 72px;
 }
 
-html[dir="rtl"] .sidebar {
-  border-right: none;
-  border-left: 1px solid var(--hairline);
-}
-
 html[dir="rtl"] .editor-toolbar-left,
 html[dir="rtl"] .sidebar-toolbar,
 html[dir="rtl"] .sync-row,
@@ -4486,12 +4481,6 @@ html[dir="rtl"] .app-dialog-actions {
 html[dir="rtl"] .shortcut-keys {
   margin-left: 0;
   margin-right: 0.65rem;
-}
-
-html[dir="rtl"] .session-log-item .muted,
-html[dir="rtl"] .insight-chart-title .muted {
-  margin-left: 0;
-  margin-right: 0.5rem;
 }
 
 /* Density */
@@ -4654,7 +4643,7 @@ html[data-density="compact"] .meta-bar {
 
 .whats-new-list li {
   position: relative;
-  padding-left: 0.95rem;
+  padding-inline-start: 0.95rem;
   font-size: 0.9rem;
   line-height: 1.45;
   color: var(--text-dim);
@@ -4700,11 +4689,6 @@ html[data-density="compact"] .meta-bar {
   color: var(--text-dim);
 }
 
-html[dir="rtl"] .whats-new-list li {
-  padding-left: 0;
-  padding-right: 0.95rem;
-}
-
 html[dir="rtl"] .whats-new-list li::before {
   left: auto;
   right: 0;
@@ -4740,7 +4724,7 @@ html[dir="rtl"] .whats-new-footer {
 
 .editor-pane[data-readable="true"] .editor-preview,
 .editor-pane[data-readable="true"] .editor-preview--readable {
-  border-left: none;
+  border-inline-start: none;
   padding: 2rem clamp(1.25rem, 4vw, 3rem) 3.5rem;
 }
 
@@ -4800,7 +4784,7 @@ html[data-zen="true"] .ambient-shader {
 }
 
 .editor-pane[data-zen="true"] .editor-preview {
-  border-left: none;
+  border-inline-start: none;
   max-width: 42rem;
   margin-inline: auto;
   width: 100%;
@@ -5133,4 +5117,10 @@ html[data-density="compact"] .editor-pane[data-zen="true"] .editor-source {
   font-size: 0.85rem;
   display: grid;
   gap: 0.3rem;
+}
+
+/* Directional icons (back / prev / next / disclosure chevrons) point the other
+   way in right-to-left languages (#64). `scale` composes with any transform. */
+html[dir="rtl"] .rtl-flip {
+  scale: -1 1;
 }
