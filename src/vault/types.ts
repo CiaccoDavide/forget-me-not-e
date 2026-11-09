@@ -238,6 +238,8 @@ export type VaultBackend = {
   listNotes(): Promise<NoteEntry[]>;
   listFolders(): Promise<string[]>;
   readNote(path: string): Promise<string>;
+  /** Batch read; `null` for notes that couldn't be read. */
+  readNotes?(paths: string[]): Promise<(string | null)[]>;
   writeNote(path: string, content: string): Promise<void>;
   createNote(path: string, template?: string | null): Promise<NoteEntry>;
   createFolder(path: string): Promise<string>;

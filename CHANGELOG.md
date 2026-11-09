@@ -28,6 +28,10 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Some failures were silent: a broken git repo looked "clean", index errors were dropped, and unreadable notes vanished from search, tasks and the calendar. These now show a message. The GitHub token file is now readable by your user account only (#54).
 - File export/import (ICS, agenda, note HTML/Word, vault and HTML zips, static site, Assist recipes) now uses dialogs opened by the app's backend, and the backend only reads or writes paths you picked there, so a compromised page can't touch arbitrary files (#79).
 
+### Changed
+
+- Large vaults: re-indexing after a save no longer re-parses every note or scans the note list per link (5,000 notes: ~5.8 s → ~15 ms in the selftest), and opening a vault reads notes in batches (#45).
+
 ---
 
 ## [1.32.0] — 2026-11-06

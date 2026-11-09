@@ -156,6 +156,14 @@ pub fn read_note(path: String, state: State<'_, AppState>) -> Result<String, Vau
     vault::read_note(&vault, &path)
 }
 
+/// Read many notes in one IPC call (cold-start indexing, #45). A note that
+/// can't be read comes back as `null` instead of failing the whole batch.
+#[tauri::command(async)]
+pub fn read_notes(paths: Vec<String>, state: State<'_, AppState>) -> Result<Vec<Option<String>>, VaultError> {
+    let vault = require_vault(&state)?;
+    Ok(paths.iter().map(|p| vault::read_note(&vault, p).ok()).collect())
+}
+
 #[tauri::command]
 pub fn write_note(
     path: String,

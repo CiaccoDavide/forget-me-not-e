@@ -19,7 +19,7 @@ import type {
   TagStat,
   VaultIndex,
 } from "./types";
-import { parseWikiLinks, resolveWikiTarget } from "./wiki";
+import { createWikiResolver, parseWikiLinks, type WikiResolver } from "./wiki";
 
 export type CachedNote = {
   modifiedMs: number;
@@ -53,13 +53,13 @@ export function emptyVaultIndex(): VaultIndex {
 export function indexNote(
   entry: NoteEntry,
   markdown: string,
-  allEntries: NoteEntry[],
+  allEntries: NoteEntry[] | WikiResolver,
 ): IndexedNote {
+  const resolve =
+    typeof allEntries === "function" ? allEntries : createWikiResolver(allEntries);
   const { meta, body } = parseFrontmatter(stripLockFencesForIndex(markdown));
   const wikiTargets = parseWikiLinks(body);
-  const wikiPaths = wikiTargets
-    .map((t) => resolveWikiTarget(t, allEntries))
-    .filter((p): p is string => Boolean(p));
+  const wikiPaths = resolveWikiPaths(wikiTargets, resolve);
 
   return {
     path: entry.path,
@@ -70,6 +70,10 @@ export function indexNote(
     wikiTargets,
     wikiPaths,
   };
+}
+
+function resolveWikiPaths(targets: string[], resolve: WikiResolver): string[] {
+  return targets.map(resolve).filter((p): p is string => Boolean(p));
 }
 
 export function assembleIndex(indexed: IndexedNote[]): VaultIndex {
@@ -174,6 +178,39 @@ export async function patchVaultData(
   for (const path of [...cache.keys()]) {
     if (!live.has(path)) cache.delete(path);
   }
+  // One resolver per refresh instead of scanning the list per link (#45).
+  const resolve = createWikiResolver(list);
+
+  // Batch-read everything that needs (re)indexing up front: one IPC call per
+  // chunk instead of one per note (#45). Overrides need no read.
+  const needsRead = (entry: NoteEntry) => {
+    const prev = cache.get(entry.path);
+    return (
+      !overrides?.has(entry.path) &&
+      (Boolean(force?.has(entry.path)) || !prev || prev.modifiedMs !== (entry.modifiedMs ?? 0))
+    );
+  };
+  const prefetched = new Map<string, string | null>();
+  const toRead = list.filter(needsRead).map((e) => e.path);
+  if (toRead.length > 1 && localVault.readNotes) {
+    for (let i = 0; i < toRead.length; i += 200) {
+      const chunk = toRead.slice(i, i + 200);
+      try {
+        const bodies = await localVault.readNotes(chunk);
+        chunk.forEach((p, j) => prefetched.set(p, bodies[j] ?? null));
+      } catch {
+        /* fall back to per-note reads below */
+      }
+    }
+  }
+  const readOne = async (path: string): Promise<string> => {
+    if (prefetched.has(path)) {
+      const body = prefetched.get(path);
+      if (body == null) throw new Error(`unreadable: ${path}`);
+      return body;
+    }
+    return localVault.readNote(path);
+  };
 
   for (const entry of list) {
     const mtime = entry.modifiedMs ?? 0;
@@ -195,10 +232,10 @@ export async function patchVaultData(
 
     try {
       const markdown =
-        overrides?.get(entry.path) ?? (await localVault.readNote(entry.path));
+        overrides?.get(entry.path) ?? (await readOne(entry.path));
       cache.set(entry.path, {
         modifiedMs: mtime,
-        indexed: indexNote(entry, markdown, list),
+        indexed: indexNote(entry, markdown, resolve),
         doc: searchDocFromMarkdown(entry, markdown),
         tasks: parseTasks(markdown, entry.path),
         events: parseEvents(markdown, entry.path),
@@ -210,19 +247,19 @@ export async function patchVaultData(
     }
   }
 
-  // Wiki resolution depends on full entry list — re-index wiki paths cheaply from body?
-  // Re-run indexNote wiki resolution using cached markdown lines joined.
+  // Wiki resolution depends on the full note list, so re-resolve each note's
+  // cached link targets (map lookups) instead of re-parsing every note (#45).
   const indexed: IndexedNote[] = [];
   const docs: SearchDoc[] = [];
   const tasks: TaskItem[] = [];
   const events: EventItem[] = [];
   for (const entry of list) {
     const c = cache.get(entry.path) ?? emptyCached(entry);
-    // Refresh wiki path resolution against current note list
-    const markdown = c.doc.lines.join("\n");
-    const refreshed = indexNote(entry, markdown, list);
-    c.indexed = refreshed;
-    indexed.push(refreshed);
+    c.indexed = {
+      ...c.indexed,
+      wikiPaths: resolveWikiPaths(c.indexed.wikiTargets, resolve),
+    };
+    indexed.push(c.indexed);
     docs.push(c.doc);
     tasks.push(...c.tasks);
     events.push(...(c.events ?? []));

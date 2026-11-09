@@ -28,24 +28,35 @@ export function wikiTargetToPath(target: string): string {
   return cleaned;
 }
 
+export type WikiResolver = (target: string) => string | null;
+
+/**
+ * Build lookup maps once for a note list (#45). Same rules as before:
+ * exact vault-relative path (without `.md`, case-insensitive) first, then
+ * the first note whose name matches the last path segment.
+ */
+export function createWikiResolver(
+  notes: readonly { path: string; name: string }[],
+): WikiResolver {
+  const byPath = new Map<string, string>();
+  const byStem = new Map<string, string>();
+  for (const n of notes) {
+    const key = n.path.replace(/\.md$/i, "").toLowerCase();
+    if (!byPath.has(key)) byPath.set(key, n.path);
+    const stem = n.name.toLowerCase();
+    if (!byStem.has(stem)) byStem.set(stem, n.path);
+  }
+  return (target: string) => {
+    const lower = target.replace(/\.md$/i, "").replace(/\\/g, "/").toLowerCase();
+    return byPath.get(lower) ?? byStem.get(lower.split("/").pop() ?? "") ?? null;
+  };
+}
+
 export function resolveWikiTarget(
   target: string,
   notes: { path: string; name: string }[],
 ): string | null {
-  const cleaned = target.replace(/\.md$/i, "").replace(/\\/g, "/");
-  const lower = cleaned.toLowerCase();
-
-  const byPath = notes.find(
-    (n) =>
-      n.path.replace(/\.md$/i, "").toLowerCase() === lower ||
-      n.path.toLowerCase() === `${lower}.md`,
-  );
-  if (byPath) return byPath.path;
-
-  const byStem = notes.find(
-    (n) => n.name.toLowerCase() === lower.split("/").pop(),
-  );
-  return byStem?.path ?? null;
+  return createWikiResolver(notes)(target);
 }
 
 function isSkippedParent(el: Element | null): boolean {

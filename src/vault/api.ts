@@ -28,6 +28,7 @@ export const localVault: VaultBackend = {
   listNotes: () => invoke<NoteEntry[]>("list_notes"),
   listFolders: () => invoke<string[]>("list_folders"),
   readNote: (path) => invoke<string>("read_note", { path }),
+  readNotes: (paths) => invoke<(string | null)[]>("read_notes", { paths }),
   writeNote: (path, content) => invoke("write_note", { path, content }),
   createNote: (path, template) =>
     invoke<NoteEntry>("create_note", {
