@@ -1,0 +1,63 @@
+# Working in this repo
+
+Operational guide for agents. Vocabulary: [GLOSSARY.md](../../GLOSSARY.md). Decisions: [docs/adr/](../adr/).
+
+## Module map
+
+| Area | Where |
+| --- | --- |
+| Shell / modes | [`src/app/Workspace.tsx`](../../src/app/Workspace.tsx) — `mainMode` ternary, More menu, sidebar, Sync/Settings/Review/… |
+| Perspectives | [`src/app/spaces.ts`](../../src/app/spaces.ts), [`src/vault/types.ts`](../../src/vault/types.ts) `PerspectiveMainMode` |
+| Preview pipeline | [`src/editor/MarkdownPreview.tsx`](../../src/editor/MarkdownPreview.tsx) — see ADR-0002 |
+| Editor / Insert | [`src/editor/NoteEditor.tsx`](../../src/editor/NoteEditor.tsx) |
+| HTML export | [`src/editor/exportNote.ts`](../../src/editor/exportNote.ts) |
+| Search / `tmn-query` | [`src/search/`](../../src/search/) |
+| Flashcards / Review | [`src/cards/`](../../src/cards/) |
+| Obsidian/Logseq import | [`src/import/`](../../src/import/) |
+| Sync / conflicts | [`src/sync/`](../../src/sync/), Rust [`src-tauri/src/github/`](../../src-tauri/src/github/) |
+| Vault FS / meta | [`src-tauri/src/vault/`](../../src-tauri/src/vault/), TS [`src/vault/api.ts`](../../src/vault/api.ts) |
+| Needle commands | [`src/commands/`](../../src/commands/) |
+| i18n | [`locales/*.json`](../../locales/) (12 files) |
+| Backlog | [GitHub Issues](https://github.com/CiaccoDavide/forget-me-not-e/issues) (ADR-0006); [`DESIDERATA.md`](../../DESIDERATA.md) for vision |
+
+## Ship ritual
+
+1. Implement the feature.  
+2. Bump **same** version in: `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` (`name = "forget-me-note"`).  
+3. Add `## [X.Y.Z]` to `CHANGELOG.md`.  
+4. Close the GitHub issue with `Shipped in X.Y.Z`; tick the DESIDERATA item if it has one.  
+5. Add new UI keys to **all** `locales/*.json` (don't grow the untranslated backlog tracked in #35).  
+6. Commit when asked (no force-push to `main`; no secrets).
+
+## How to add a fence
+
+1. Parse/split helpers (mirror `src/search/tmnQuery.ts` or `src/cards/parse.ts`).  
+2. Wire into `MarkdownPreview` at the correct pipeline step (ADR-0002).  
+3. Optional: expand for HTML export in `exportNote.ts`.  
+4. Optional: Insert stub in `NoteEditor` + `cardFenceStub`-style helper.  
+5. i18n + selftest if logic is non-trivial.  
+6. Document the term in `GLOSSARY.md` if it’s a new product noun.
+
+## How to add a `mainMode` panel
+
+1. Add the mode string to `MainMode` in `Workspace.tsx` **and** `PerspectiveMainMode` in `src/vault/types.ts`.  
+2. Append to `MAIN_MODES` in `src/app/spaces.ts`.  
+3. Render a branch in the Workspace `mainMode === …` chain (`onClose` → `setMainMode("note")`).  
+4. Expose via More menu and/or Needle `CommandHandlers` + `COMMAND_TOOLS` in `src/commands/tools.ts`.
+
+## Tests
+
+- Prefer `*.selftest.ts` next to the module, run with:  
+  `npx --yes vite-node src/path/to/file.selftest.ts`  
+  Current selftests: `src/cards/cards.selftest.ts`, `src/search/tmnQuery.selftest.ts`, `src/sync/conflict.selftest.ts`, `src/import/plan.selftest.ts`.  
+- `npx tsc --noEmit` before ship.  
+- No Vitest project config yet — don’t assume `npm test`.
+
+## Do not
+
+- Edit Cursor plan files when the user attaches a plan and says implement it.  
+- Commit `.env`, tokens, or model weights.  
+- Force-push `main` / `master`.  
+- Invent a backlog outside GitHub Issues (no new `tasks/`-style folders).  
+- Silently auto-merge Git conflicts (ADR-0004).  
+- Dump chat transcripts into the repo as documentation.

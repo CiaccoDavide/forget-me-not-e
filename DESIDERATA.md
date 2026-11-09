@@ -1,21 +1,21 @@
 # Desiderata — future development
 
-Living backlog of features beyond the local-vault MVP. Keep this list updated as ideas land or ship.
+Vision and brainstorm for features beyond the local-vault MVP. **Actionable work lives in [GitHub Issues](https://github.com/CiaccoDavide/forget-me-not-e/issues)** (ADR-0006); checkboxes here are a high-level map and link to their issue.
 
-**Local-first principles:** the vault (markdown / frontmatter / files) is the source of truth; remotes (GitHub, later S3/FTP/WebDAV) are content transport only — no required cloud AI, calendar SaaS, or speech SaaS for core flows. New “works after Quit” features should be multiplatform (macOS / Windows / Linux), not macOS-only.
+**Local-first principles:** the vault (markdown / frontmatter / files) is the source of truth; remotes (GitHub, later WebDAV / other transports) are content transport only — no required cloud AI, calendar SaaS, or speech SaaS for core flows. New “works after Quit” features should be multiplatform (macOS / Windows / Linux), not macOS-only.
 
-Two tracks: **product P3+** (see Brainstorm / [`tasks/README.md`](./tasks/README.md); P2 cleared at 1.24) and **distribution leftovers**: signing/notarization → non-git sync / offline queue → clipper (if accepted).
+Two tracks: **product P3+** (see Brainstorm and [open issues](https://github.com/CiaccoDavide/forget-me-not-e/issues); P2 cleared at 1.24) and **distribution leftovers**: signing/notarization → non-git sync / offline queue → clipper (if accepted).
 
 ## Sync & storage
 
 - [x] **GitHub vault sync** — Device Flow OAuth, vault-as-git-repo, manual Sync (pull/commit/push); `.forgetmenote/` gitignored
 - [x] **Auto-sync on save** — optional per-vault toggle; after note `persist`, coalesce ~3s then full GitHub sync (non-blocking)
-- [x] **Remote media backends** — upload media via FTP or AWS CLI / S3; keep vault links usable (relative paths and/or URL map) and surface files in a media library
+- [x] **Remote media backends** — upload media via AWS CLI / S3 (FTP not implemented); keep vault links usable (relative paths and/or URL map) and surface files in a media library
 - [x] **Clearer sync outcome** — post-sync summary (pulled / pushed / conflicts) beyond the progress log
 - [x] **Gentler conflict UX** — guide users when pull-rebase fails instead of only “resolve manually in the vault folder”
 - [x] **Selective sync / ignore patterns** — UI or config for what `git add` stages beyond `.forgetmenote/`
-- [ ] **Non-git sync backends** — optional folder sync / WebDAV / cloud folder for users who don’t want GitHub
-- [ ] **Offline sync queue** — when GitHub is unreachable, queue commits/pushes and retry with clear status
+- [ ] **Non-git sync backends** — optional folder sync / WebDAV / cloud folder for users who don’t want GitHub ([#31](https://github.com/CiaccoDavide/forget-me-not-e/issues/31))
+- [ ] **Offline sync queue** — when GitHub is unreachable, queue commits/pushes and retry with clear status ([#32](https://github.com/CiaccoDavide/forget-me-not-e/issues/32))
 - [x] **Vault health check** — Settings → Vault: broken wiki targets, orphan media, duplicate daily notes
 
 ## Notes & editing
@@ -70,7 +70,7 @@ Two tracks: **product P3+** (see Brainstorm / [`tasks/README.md`](./tasks/README
 
 - [x] **Scripted notes** — `tmn-script` / `tmn-three` fences run in sandboxed preview iframes (`allow-scripts` only); `tmn-three` loads Three.js from unpkg (network)
 - [x] **Media library** — browse/search vault `media/`, import/delete, insert embeds into the active note (local)
-- [x] **Remote media in library** — surface S3/FTP uploads in the library (depends on remote media backends)
+- [x] **Remote media in library** — surface S3 uploads in the library (depends on remote media backends)
 - [x] **Non-image attachments** — PDF and other files in library / paste path
 - [x] **Safer media delete** — warn when embeds still reference the file
 - [x] **Media library performance** — lazy thumbnails / pagination for large vaults
@@ -151,9 +151,9 @@ Still local; remotes only if the user uploads exported bytes.
 
 - [x] **Canvas / whiteboard note type** — `tmn-canvas` fence (JSON); full-pane board with freehand, snap grid, sticky nodes/edges (React Flow)
 - [x] **Backlinks panel** — invert indexed `wikiPaths` into a per-note side rail (toolbar toggle next to outline)
-- [x] **Publish static site (local)** — export vault or folder to static HTML; upload remains user’s S3/FTP
+- [x] **Publish static site (local)** — export vault or folder to static HTML; upload remains user’s (e.g. S3)
 - [x] **Encrypted note blocks** — optional passphrase-encrypted `tmn-lock` fences (PBKDF2 + AES-GCM); unlock in preview; keys never leave device / never persisted
-- [ ] **Read-later / web clipper** — deferred; browser extension → local vault only if accepted as a local companion
+- [ ] **Read-later / web clipper** — deferred; browser extension → local vault only if accepted as a local companion ([#33](https://github.com/CiaccoDavide/forget-me-not-e/issues/33))
 - [x] **Periodic local backups** — scheduled zip copies to a user-chosen folder while the app runs (Settings → Vault; retain last N)
 - [x] **Multi-vault search** — optional search across MRU vaults without opening each (Search panel toggle)
 
@@ -165,7 +165,7 @@ Still local; remotes only if the user uploads exported bytes.
 - [x] **UX declutter Round 2** — denser sidebar (Sort/Filters menus, slim Upcoming); Format menu + collapsed MetaBar; Focus mode-specific prefs + collapsed alarms; Sync/Settings progressive disclosure
 - [x] **UX declutter Round 3** — lucide icons for chrome; two-row vault footer; collapsible Upcoming + inbox badge; icon mode nav + editor view modes
 - [x] **UX declutter Round 4** — NoteTree/MetaBar icons; Focus mode segmented; Calendar Today; format Link/List/Due icons; Trash/Media/VaultGate icon actions; empty-state polish
-- [ ] **Code signing / notarization** — signed macOS/Windows installers for real distribution
+- [ ] **Code signing / notarization** — signed macOS/Windows installers for real distribution ([#34](https://github.com/CiaccoDavide/forget-me-not-e/issues/34))
 - [x] **Dedicated Settings view** — editor prefs, notifications, tray/LaunchAgent, focus session log viewer, vault export, git author
 - [x] **Editor prefs** — font size, tab width, save debounce, default view mode
 - [x] **Git author identity** — Settings name/email → local repo `user.name` / `user.email` on sync commit
@@ -184,9 +184,9 @@ Still local; remotes only if the user uploads exported bytes.
 
 ## Brainstorm — next product layers
 
-Post-1.7.0 brainstorm briefs. **Daily start, Calendar depth (except time blocking), and most of Knowledge graph shipped through 1.20.0.** Remaining plans: [`tasks/README.md`](./tasks/README.md). Still local-first; none replace signing / non-git sync / offline queue / clipper leftovers above.
+Post-1.7.0 brainstorm briefs. **Daily start, Calendar depth (except time blocking), and most of Knowledge graph shipped through 1.20.0.** Remaining plans: [open issues](https://github.com/CiaccoDavide/forget-me-not-e/issues). Still local-first; none replace signing / non-git sync / offline queue / clipper leftovers above.
 
-Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked until shipped (`[x]` + CHANGELOG + `tasks/*.md` status).
+Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked until shipped (`[x]` + CHANGELOG + close the GitHub issue).
 
 **Remaining bundles**
 
@@ -203,7 +203,7 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 ### Capture & daily rhythm — shipped
 
-- [x] **Morning brief** · **Inbox note** · **Context capture** (1.8.0) — [tasks](./tasks/)
+- [x] **Morning brief** · **Inbox note** · **Context capture** (1.8.0) — [#3](https://github.com/CiaccoDavide/forget-me-not-e/issues/3) · [#2](https://github.com/CiaccoDavide/forget-me-not-e/issues/2) · [#1](https://github.com/CiaccoDavide/forget-me-not-e/issues/1)
 - [x] **Voice → structured** (1.15.0)
 
 ---
@@ -212,7 +212,7 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 **Shipped:** Bidirectional create (1.10) · Breadcrumb + trail (1.18) · Map modes (1.19) · Unlinked mentions (1.20) · Transclusion (1.21)
 
-- [x] **Transclusion** — **M** (shipped **1.21.0**) — `![[Note]]` / `![[Note#Heading]]` in preview + HTML export; depth ≤3; cycle stub; missing → wiki create ([tasks/transclusion.md](./tasks/transclusion.md))
+- [x] **Transclusion** — **M** (shipped **1.21.0**) — `![[Note]]` / `![[Note#Heading]]` in preview + HTML export; depth ≤3; cycle stub; missing → wiki create ([#16](https://github.com/CiaccoDavide/forget-me-not-e/issues/16))
 
 ---
 
@@ -220,8 +220,8 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 **Shipped:** Waiting-for / deferred (1.9) · Project rollup (1.16) · Focus ↔ task (1.17) · Time blocking (1.26) · Task board (1.27)
 
-- [x] **Time blocking** — **M–L** (P3) — Calendar day (then week) drag → `@event` on daily note; 15m snap; visual overlap only ([tasks/time-blocking.md](./tasks/time-blocking.md)) — **1.26.0**
-- [x] **Task board** — **L** (P3) — local Trello-like columns/cards; cards ↔ notes / checklist tasks / `@due` + Calendar; vault-persisted ([tasks/task-board.md](./tasks/task-board.md)) — **1.27.0**. *Later:* read-only Trello/Jira mirrors with deep links (no write-back)
+- [x] **Time blocking** — **M–L** (P3) — Calendar day (then week) drag → `@event` on daily note; 15m snap; visual overlap only ([#21](https://github.com/CiaccoDavide/forget-me-not-e/issues/21)) — **1.26.0**
+- [x] **Task board** — **L** (P3) — local Trello-like columns/cards; cards ↔ notes / checklist tasks / `@due` + Calendar; vault-persisted ([#22](https://github.com/CiaccoDavide/forget-me-not-e/issues/22)) — **1.27.0**. *Later:* read-only Trello/Jira mirrors with deep links (no write-back)
 
 ---
 
@@ -229,9 +229,9 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 **Shipped:** Offline second-brain recipes (1.12) · Diff-aware rewrite (1.22) · Note-scoped Assist memory (1.23) · Assist actions (1.28)
 
-- [x] **Diff-aware rewrite** — **M** (shipped **1.22.0**) — line diff before Replace; Copy · Insert · Replace · Discard; gate Replace on review ([tasks/diff-aware-rewrite.md](./tasks/diff-aware-rewrite.md))
-- [x] **Note-scoped Assist memory** — **M** (shipped **1.23.0**) — sidecar `.forgetmenote/assist-memory/…`; rail editor; size-capped prompt inject ([tasks/assist-note-memory.md](./tasks/assist-note-memory.md))
-- [x] **Assist actions with confirm** — **L** (P3) — after diff trust; Needle-parity allowlist + confirm; Settings off by default ([tasks/assist-actions-confirm.md](./tasks/assist-actions-confirm.md)) — **1.28.0**
+- [x] **Diff-aware rewrite** — **M** (shipped **1.22.0**) — line diff before Replace; Copy · Insert · Replace · Discard; gate Replace on review ([#17](https://github.com/CiaccoDavide/forget-me-not-e/issues/17))
+- [x] **Note-scoped Assist memory** — **M** (shipped **1.23.0**) — sidecar `.forgetmenote/assist-memory/…`; rail editor; size-capped prompt inject ([#18](https://github.com/CiaccoDavide/forget-me-not-e/issues/18))
+- [x] **Assist actions with confirm** — **L** (P3) — after diff trust; Needle-parity allowlist + confirm; Settings off by default ([#23](https://github.com/CiaccoDavide/forget-me-not-e/issues/23)) — **1.28.0**
 
 ---
 
@@ -240,8 +240,8 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 **Shipped:** Readable mode (1.11) · tmn-query (1.29) · Flashcards (1.31)
 
 - [x] **Transclusion** — see Graph (1.21.0)
-- [x] **Embed live query blocks (`tmn-query`)** — **L** (P3) — Search query fence → live preview list; export static snapshot ([tasks/tmn-query.md](./tasks/tmn-query.md)) — **1.29.0**
-- [x] **Flashcards from notes** — **M–L** (P3) — `tmn-card` fence + local SRS; optional loop ([tasks/flashcards-srs.md](./tasks/flashcards-srs.md)) — **1.31.0**
+- [x] **Embed live query blocks (`tmn-query`)** — **L** (P3) — Search query fence → live preview list; export static snapshot ([#24](https://github.com/CiaccoDavide/forget-me-not-e/issues/24)) — **1.29.0**
+- [x] **Flashcards from notes** — **M–L** (P3) — `tmn-card` fence + local SRS; optional loop ([#26](https://github.com/CiaccoDavide/forget-me-not-e/issues/26)) — **1.31.0**
 
 ---
 
@@ -249,9 +249,9 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 **Shipped:** Vault doctor auto-fixes (1.13) · Conflict timeline (1.32)
 
-- [x] **Conflict timeline** — **L** (P3) — post-rebase Ours / Theirs / Open both; never silent merge ([tasks/conflict-timeline.md](./tasks/conflict-timeline.md)) — **1.32.0**
-- [ ] **Encryption at rest** — **L** (P4) — passphrase session; whole vault/folder; threat model first ([tasks/encryption-at-rest.md](./tasks/encryption-at-rest.md))
-- [ ] **Plugin-lite hooks** — **L** (P4) — declarative JSON rules only for MVP ([tasks/plugin-lite-hooks.md](./tasks/plugin-lite-hooks.md))
+- [x] **Conflict timeline** — **L** (P3) — post-rebase Ours / Theirs / Open both; never silent merge ([#27](https://github.com/CiaccoDavide/forget-me-not-e/issues/27)) — **1.32.0**
+- [ ] **Encryption at rest** — **L** (P4) — passphrase session; whole vault/folder; threat model first ([#28](https://github.com/CiaccoDavide/forget-me-not-e/issues/28))
+- [ ] **Plugin-lite hooks** — **L** (P4) — declarative JSON rules only for MVP ([#29](https://github.com/CiaccoDavide/forget-me-not-e/issues/29))
 
 ---
 
@@ -259,10 +259,10 @@ Size: **S** ≤1 day · **M** few days · **L** multi-week. Leave unchecked unti
 
 **Shipped:** Zen / typewriter (1.14); Space-switcher (1.24); OpenDyslexic preview (1.25)
 
-- [x] **Space-switcher** — **M** (P2) — accent/icon/⌘⌃1..9 per Perspective; restore folders/filters/mode ([tasks/space-switcher.md](./tasks/space-switcher.md)) — **1.24.0**
-- [x] **OpenDyslexic preview font** — **S** (P3) — Settings choice for markdown preview (local OFL font); editor chrome unchanged ([tasks/open-dyslexic-preview.md](./tasks/open-dyslexic-preview.md)) — **1.25.0**
-- [x] **Import from Obsidian / Logseq** — **M–L** (P3) — dry-run wizard; non-destructive copy ([tasks/import-obsidian-logseq.md](./tasks/import-obsidian-logseq.md)) — **1.30.0**
-- [ ] **Widget / Lock Screen glance** — **L** (P4) — macOS WidgetKit + local snapshot; packaging spike first ([tasks/widget-glance.md](./tasks/widget-glance.md))
+- [x] **Space-switcher** — **M** (P2) — accent/icon/⌘⌃1..9 per Perspective; restore folders/filters/mode ([#19](https://github.com/CiaccoDavide/forget-me-not-e/issues/19)) — **1.24.0**
+- [x] **OpenDyslexic preview font** — **S** (P3) — Settings choice for markdown preview (local OFL font); editor chrome unchanged ([#20](https://github.com/CiaccoDavide/forget-me-not-e/issues/20)) — **1.25.0**
+- [x] **Import from Obsidian / Logseq** — **M–L** (P3) — dry-run wizard; non-destructive copy ([#25](https://github.com/CiaccoDavide/forget-me-not-e/issues/25)) — **1.30.0**
+- [ ] **Widget / Lock Screen glance** — **L** (P4) — macOS WidgetKit + local snapshot; packaging spike first ([#30](https://github.com/CiaccoDavide/forget-me-not-e/issues/30))
 
 ---
 

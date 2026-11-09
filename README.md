@@ -141,6 +141,8 @@ sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev 
 
 ## Versioning
 
-Current app version: **1.0.0** (`package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`).
+App version lives in `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml` (keep them in sync). See **[CHANGELOG.md](./CHANGELOG.md)**. Future ideas: **[DESIDERATA.md](./DESIDERATA.md)**.
 
-See **[CHANGELOG.md](./CHANGELOG.md)** for the full release history (0.1 → **1.0**). Future ideas live in **[DESIDERATA.md](./DESIDERATA.md)** (next epic: code signing / notarization).
+## For contributors / agents
+
+Start at **[AGENTS.md](./AGENTS.md)** (read order, ship ritual, glossary / ADRs). Backlog and feature briefs live in **[GitHub Issues](https://github.com/CiaccoDavide/forget-me-not-e/issues)**.

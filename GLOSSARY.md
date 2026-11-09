@@ -1,0 +1,100 @@
+# Glossary
+
+Canonical product vocabulary for Forget me not(e). Prefer these terms in issues, PRs, UI copy keys, and agent output. Avoid the “Avoid” synonyms unless quoting user language.
+
+## Naming
+
+| Term | Meaning | Avoid |
+| --- | --- | --- |
+| **Forget me not(e)** | Product name in UI, README, window title | “Take me note”, “ForgetMeNote” in prose |
+| **`forget-me-note`** | npm package / Rust crate (`forget_me_note_lib`); bundle id `com.davidecondense.forgetmenote` | |
+| **`forget-me-not-e`** | GitHub repo name (`CiaccoDavide/forget-me-not-e`) | |
+| **`takemenote`** (legacy) | Old name, still in `.takemenote/` + `~/.takemenote-app/` migrations and the LaunchAgent label `com.takemenote.reminders` | Using it for anything new |
+
+## Vault & layout
+
+| Term | Meaning | Avoid |
+| --- | --- | --- |
+| **Vault** | The open folder of plain `.md` notes (and `media/`, `.forgetmenote/`). Source of truth on disk. | “workspace folder” as the product name; “project” for the whole vault |
+| **Daily note** | Note at `Daily/YYYY-MM-DD.md` | Journal file (unless describing Obsidian/Logseq import sources) |
+| **Weekly note** | Note at `Weekly/YYYY-Www.md` (ISO week) | |
+| **Inbox note** | Configurable capture target (`inboxPath`); **capture** appends timestamped lines to it | Filing on capture |
+| **Frontmatter** | YAML header: `tags`, `category`, plus free extra keys | |
+| **Tag** vs **category** | Tags are many-per-note (`#tag` / frontmatter `tags`); a note has at most one `category` (frontmatter), filterable in the sidebar | Using them interchangeably |
+| **media/** | Vault-relative attachments folder; paste/drop and health checks assume this path | Calling Obsidian `attachments/` the app’s media root after import without rewriting |
+| **`.forgetmenote/`** | App-owned meta under the vault (settings, boards, SRS, Assist, history, trash, …); excluded from normal Git sync staging | Storing durable app state only under `~/.forgetmenote-app/` when it belongs in the vault |
+
+## Markers (in note body)
+
+| Term | Meaning | Avoid |
+| --- | --- | --- |
+| **`@due(...)`** | Due date/datetime on a checklist task: `@due(YYYY-MM-DD[ HH:MM][ every:day\|week\|month])` | Inventing a parallel due syntax |
+| **`@event(...)`** | Calendar event: `@event(YYYY-MM-DD[ HH:MM[-HH:MM]][ every:…][ title])` | Frontmatter `events:` (deferred) |
+| **Recurrence** | `every:day\|week\|month` inside `@due` / `@event` | RRULE |
+| **`@focus(...)`** | Focus duration on a task (`25m`, `1h30m`, `90s`), links the task to a Focus session | |
+| **`@waiting(...)`** | Waiting-for person/thing on a task | |
+| **`@defer(...)`** | Defer-until datetime on a task | |
+| **Wiki link** | `[[target]]` / `[[target\|alias]]` / optional `#heading` | Renaming to “wikilink” in UI without matching i18n keys |
+| **Transclusion** | `![[Note]]` / `![[Note#Heading]]` embed of note body in preview/export | Treating binary `![[file.png]]` as a first-class image embed without `media/` rewrite |
+
+## Fences (fenced code blocks)
+
+| Term | Meaning | Avoid |
+| --- | --- | --- |
+| **`tmn-query`** | Live Search query fence → preview hit list; HTML export expands to a static list | “Dataview block” |
+| **`tmn-card`** | Flashcard fence: Front, a `---` line, Back | `Q::` / `A::` as the MVP format |
+| **`tmn-script` / `tmn-three`** | Sandboxed runnable preview canvases | |
+| **`tmn-canvas`** | Freehand / sticky board JSON fence | |
+| **`tmn-lock`** | Passphrase-encrypted block, PBKDF2 + AES-GCM (unlock in preview only) | |
+| **`mermaid`** | Diagram fence rendered inside `MarkdownChunk`, outside the split chain | |
+
+Preview split order (see ADR-0002): **canvas → lock → query → card → script**.
+
+## Surfaces & features
+
+| Term | Meaning | Avoid |
+| --- | --- | --- |
+| **Command overlay** | Voice / natural-language command surface (`⌘⇧K`, `src/commands/CommandOverlay.tsx`); maps requests to `COMMAND_TOOLS` | Calling the overlay “Needle” or “Assist” |
+| **Needle** | The on-device model that powers the Command overlay (“Needle 3”) | Using it as the overlay’s name |
+| **Whistle** | Needle’s on-device speech model for voice commands | Confusing with Dictation |
+| **Dictation** | On-device Whisper transcription into the note; no cloud STT | “Voice command” |
+| **Assist** | On-device chat rail (`⌘⇧A`) | Calling it “Needle” |
+| **Assist recipe** | Canned offline prompt (summarise, extract tasks, …) in `assist-recipes.json` | |
+| **Assist memory** | Note-scoped sidecar under `.forgetmenote/assist-memory/`, size-capped and injected into prompts | |
+| **Assist thread** | Saved chat under `.forgetmenote/assist/threads` | |
+| **Assist action** | Allowlisted, confirm-gated write from Assist; logged to `assist/actions.jsonl` | Silent auto-apply |
+| **Web snippets** | Opt-in Assist web lookup (`assist_web_enabled`); the only network Assist feature | “Cloud Assist” |
+| **Sync** | GitHub vault sync panel (Device Flow, pull-rebase, push) | |
+| **Conflict timeline** | File-level Ours / Theirs / Open / Continue·Abort after rebase conflict | “merge UI” / silent auto-resolve |
+| **Flashcard** | One `tmn-card` fence; code lives in `src/cards/`, i18n under `cards.*` | “deck” as the product name |
+| **Review** | `mainMode` `review`: due flashcards + SRS grades | |
+| **Import wizard** | Settings → Vault: Obsidian/Logseq dry-run copy into the **open** vault | Opening the source folder as the active vault |
+| **Perspective** | Saved view: folders, filters, optional `accent` / `icon` / `shortcutSlot` (⌘⌃1–9) / `mainMode`. Type `Perspective` in `src/vault/types.ts` | “desk” (UI copy) and “space” (`spaces.ts`, `space-switcher`, i18n keys) in new docs |
+| **Main mode** | Which panel fills the main area (`MainMode` in `Workspace.tsx`): note, brief, insight, library, calendar, focus, sync, settings, trash, board, review | “tab”, “page” |
+| **Brief** | Morning brief mode: overdue tasks, today’s events, pinned notes, daily notes; optional Assist priorities (insert-only) | |
+| **Insight** | Graph / map modes / activity heatmap / weekly focus stats | |
+| **Library** | Media library (local `media/` + remote S3 uploads) | |
+| **Calendar** | Month / week / day over `@due` + `@event`; ICS import, agenda export; **time blocking** = drag to create `@event` on the daily note | |
+| **Focus** | Pomodoro / countdown / stopwatch / alarms; sessions logged to `.forgetmenote/sessions.jsonl` | |
+| **Trash** | Soft-deleted notes in `.forgetmenote/trash/` | |
+| **Note history** | Local snapshots in `.forgetmenote/history/` | Git history |
+| **Backlinks** / **Unlinked mentions** | Notes linking here / notes mentioning this title without a wiki link | |
+| **Project rollup** | Open / overdue / next-due task counts scoped to a folder or tag | |
+| **Vault doctor** | Vault health check + auto-fixes (broken wiki targets, orphan media, duplicate daily notes) | |
+| **Remote media** | Upload media via AWS CLI to S3 (`MediaRemote = "s3-aws-cli"`); no FTP | “FTP media” |
+| **Backups** | Periodic local zip copies of the vault to a chosen folder | Sync |
+| **Readable mode** / **Zen mode** | Preview-only reading view (⌘⇧R) / chrome-hidden writing (⌘⌥Z) with optional typewriter scroll | |
+| **Task board** | Local Trello-like columns under `.forgetmenote/boards/` | |
+
+## Search & SRS
+
+| Term | Meaning | Avoid |
+| --- | --- | --- |
+| **Search language** | Mini-query: text, `#tag` / `tag:`, `is:task`, `is:event`, `due:overdue\|soon\|later\|none` | Assuming full Dataview |
+| **SRS / `srs.json`** | Local spaced-repetition state for `tmn-card` ids under `.forgetmenote/srs.json` | Anki sync / shared decks |
+
+## Principles (short)
+
+- **Local-first:** core flows must work without cloud AI, SaaS calendars, or required speech SaaS.  
+- **Never silent merge** on Git conflicts; user confirms file-level choices.  
+- **Ship through GitHub issue → versioned CHANGELOG → close issue** (ADR-0006).
