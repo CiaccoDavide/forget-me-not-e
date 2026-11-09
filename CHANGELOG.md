@@ -34,6 +34,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - A stray click outside the audio recorder threw away a recording in progress. Clicks outside are now ignored while recording or saving, Escape stops and saves the recording, and keyboard focus stays inside the recorder (#59).
 - Note history and the board's "link task" picker didn't close with Escape or keep keyboard focus inside; both now use a shared dialog component (#60).
 - The shortcuts list and sidebar tips showed Mac symbols (⌘ ⌥ ⇧) on Windows and Linux and listed non-keys like "Mic" as keys. Shortcuts now show Ctrl / Alt / Shift there, and mic, dictation and syntax tips moved to an "Other ways" section (#61).
+- Secondary (muted) text was below the WCAG AA contrast minimum in the dark, midnight, forest and chalk themes; it now reaches at least 4.5:1 on every surface. The smallest labels (0.62–0.66rem) were raised to 0.68rem (#62).
 
 ### Changed
 

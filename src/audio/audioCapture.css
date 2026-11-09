@@ -181,7 +181,7 @@ html[data-theme="light"] .audio-capture-backdrop {
 }
 
 .audio-level-row-label {
-  font-size: 0.65rem;
+  font-size: 0.68rem;
   color: var(--muted);
   font-family: var(--font-mono);
 }
@@ -213,7 +213,7 @@ html[data-theme="light"] .audio-capture-backdrop {
 
 .audio-level-db {
   font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-size: 0.68rem;
   color: var(--text-dim);
   text-align: right;
   white-space: nowrap;

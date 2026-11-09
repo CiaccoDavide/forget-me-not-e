@@ -311,7 +311,7 @@ html[data-os="macos"] .titlebar-drag {
 
 .note-sort-segmented button {
   padding: 0.28rem 0.35rem;
-  font-size: 0.65rem;
+  font-size: 0.68rem;
 }
 
 .note-sort-segmented button + button {
@@ -675,7 +675,7 @@ html[data-os="macos"] .titlebar-drag {
   border: 1px solid var(--hairline);
   background: var(--panel-elevated, var(--hover-fill));
   color: var(--muted);
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -751,7 +751,7 @@ html[data-os="macos"] .titlebar-drag {
 }
 
 .note-item-path {
-  font-size: 0.64rem;
+  font-size: 0.68rem;
   color: var(--muted);
   font-family: var(--font-mono);
 }
@@ -788,7 +788,7 @@ html[data-os="macos"] .titlebar-drag {
   align-items: center;
   gap: 0.3rem;
   flex-shrink: 0;
-  font-size: 0.64rem;
+  font-size: 0.68rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -2386,14 +2386,14 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
 }
 
 .upcoming-label {
-  font-size: 0.64rem;
+  font-size: 0.68rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: inherit;
 }
 
 .upcoming-count {
-  font-size: 0.64rem;
+  font-size: 0.68rem;
   font-family: var(--font-mono);
   color: var(--muted);
 }
@@ -2546,7 +2546,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
 }
 
 .pill.tiny {
-  font-size: 0.64rem;
+  font-size: 0.68rem;
   padding: 0.1rem 0.35rem;
   pointer-events: none;
 }
@@ -2678,7 +2678,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
 }
 
 .meta-label {
-  font-size: 0.65rem;
+  font-size: 0.68rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
@@ -3036,7 +3036,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
 }
 
 .media-card-meta {
-  font-size: 0.65rem;
+  font-size: 0.68rem;
   color: var(--muted);
 }
 
@@ -3060,7 +3060,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   top: 0.4rem;
   left: 0.5rem;
   z-index: 1;
-  font-size: 0.62rem;
+  font-size: 0.68rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
@@ -3163,7 +3163,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
 }
 
 .settings-section-tab {
-  font-size: 0.66rem;
+  font-size: 0.68rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
@@ -3987,7 +3987,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   flex: 1;
   min-height: 2.35rem;
   padding: 0.15rem 0.3rem 0;
-  font-size: 0.65rem;
+  font-size: 0.68rem;
   border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
 }
 
@@ -4047,7 +4047,7 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
 }
 
 .calendar-time-block-time {
-  font-size: 0.62rem;
+  font-size: 0.68rem;
 }
 
 .calendar-time-block-handle {
@@ -4953,7 +4953,7 @@ html[data-density="compact"] .editor-pane[data-zen="true"] .editor-source {
 }
 
 .space-slot-badge {
-  font-size: 0.65rem;
+  font-size: 0.68rem;
   font-family: var(--font-mono);
   margin-inline-start: auto;
   flex-shrink: 0;
