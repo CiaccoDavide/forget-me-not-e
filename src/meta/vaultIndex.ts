@@ -36,6 +36,8 @@ export type VaultData = {
   corpus: SearchCorpus;
   tasks: TaskItem[];
   events: EventItem[];
+  /** Notes that couldn't be read this pass (left out, retried next time) — #54. */
+  readErrors: string[];
 };
 
 export function emptyVaultIndex(): VaultIndex {
@@ -166,6 +168,7 @@ export async function patchVaultData(
 ): Promise<VaultData> {
   const force = opts?.forcePaths;
   const overrides = opts?.contentOverrides;
+  const readErrors: string[] = [];
   const live = new Set(list.map((e) => e.path));
 
   for (const path of [...cache.keys()]) {
@@ -201,7 +204,9 @@ export async function patchVaultData(
         events: parseEvents(markdown, entry.path),
       });
     } catch {
-      cache.set(entry.path, emptyCached(entry));
+      // Don't cache the failure: retry on the next refresh, and report it.
+      cache.delete(entry.path);
+      readErrors.push(entry.path);
     }
   }
 
@@ -228,6 +233,7 @@ export async function patchVaultData(
     corpus: assembleCorpus(docs),
     tasks,
     events,
+    readErrors,
   };
 }
 

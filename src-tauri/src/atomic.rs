@@ -30,11 +30,41 @@ fn temp_path_for(path: &Path) -> io::Result<PathBuf> {
 
 /// Replace `path` with `contents` atomically (temp file + fsync + rename).
 pub fn write_atomic(path: impl AsRef<Path>, contents: impl AsRef<[u8]>) -> io::Result<()> {
-    let path = path.as_ref();
+    write_atomic_mode(path.as_ref(), contents.as_ref(), None)
+}
+
+/// Like [`write_atomic`], but readable by the owner only (0600 on Unix), for
+/// secrets such as the GitHub token (#54).
+pub fn write_atomic_private(path: impl AsRef<Path>, contents: impl AsRef<[u8]>) -> io::Result<()> {
+    write_atomic_mode(path.as_ref(), contents.as_ref(), Some(0o600))
+}
+
+/// Tighten an existing secret file to owner-only (no-op elsewhere).
+pub fn restrict_to_owner(path: &Path) -> io::Result<()> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(path, fs::Permissions::from_mode(0o600))?;
+    }
+    #[cfg(not(unix))]
+    let _ = path;
+    Ok(())
+}
+
+fn write_atomic_mode(path: &Path, contents: &[u8], mode: Option<u32>) -> io::Result<()> {
     let tmp = temp_path_for(path)?;
     let result = (|| {
-        let mut file = fs::File::create(&tmp)?;
-        file.write_all(contents.as_ref())?;
+        let mut opts = fs::OpenOptions::new();
+        opts.write(true).create_new(true);
+        #[cfg(unix)]
+        if let Some(m) = mode {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.mode(m);
+        }
+        #[cfg(not(unix))]
+        let _ = mode;
+        let mut file = opts.open(&tmp)?;
+        file.write_all(contents)?;
         file.sync_all()?;
         drop(file);
         fs::rename(&tmp, path)?;
@@ -160,6 +190,19 @@ mod tests {
         assert!(names.iter().any(|n| n.starts_with("config.json.corrupt-")), "{names:?}");
         let notices = take_recovery_notices();
         assert!(notices.iter().any(|n| n.contains("config.json.corrupt-")), "{notices:?}");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn private_writes_are_owner_only() {
+        use std::os::unix::fs::PermissionsExt;
+        let d = tmp_dir("private");
+        let p = d.join("github-auth.json");
+        fs::write(&p, "old").unwrap();
+        fs::set_permissions(&p, fs::Permissions::from_mode(0o644)).unwrap();
+        write_atomic_private(&p, "{\"token\":\"x\"}").unwrap();
+        let mode = fs::metadata(&p).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, 0o600, "mode {mode:o}");
     }
 
     #[test]

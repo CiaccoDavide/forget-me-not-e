@@ -304,6 +304,11 @@ export function SyncPanel({
             {status?.branch ? ` · ${status.branch}` : ""}
             {status?.dirty ? ` · ${t("sync.dirtyMeta")}` : ""}
           </div>
+          {status?.statusError ? (
+            <div className="sync-meta" role="alert" style={{ color: "var(--danger)", marginBottom: "0.55rem" }}>
+              {t("sync.statusFailed", { error: status.statusError })}
+            </div>
+          ) : null}
           <button
             type="button"
             className="btn btn-primary"

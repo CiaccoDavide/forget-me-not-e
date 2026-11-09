@@ -10,6 +10,8 @@ pub struct GitInfo {
     pub remote: Option<String>,
     pub branch: Option<String>,
     pub dirty: bool,
+    /// Set when `git status` failed (the repo may be broken or locked).
+    pub status_error: Option<String>,
 }
 
 /// One git operation on the vault at a time. Commands now run off the main
@@ -217,10 +219,10 @@ fn has_staged_changes(vault: &Path) -> Result<bool, String> {
     }
 }
 
-pub fn is_dirty(vault: &Path) -> bool {
-    run_git(vault, &["status", "--porcelain"], None)
-        .map(|s| !s.is_empty())
-        .unwrap_or(false)
+/// Whether the working tree has changes. A git failure is an error, not
+/// "clean" — that used to hide broken repos (#54).
+pub fn is_dirty(vault: &Path) -> Result<bool, String> {
+    run_git(vault, &["status", "--porcelain"], None).map(|s| !s.is_empty())
 }
 
 pub fn git_info(vault: &Path) -> GitInfo {
@@ -230,13 +232,16 @@ pub fn git_info(vault: &Path) -> GitInfo {
             remote: None,
             branch: None,
             dirty: false,
+            status_error: None,
         };
     }
+    let status = is_dirty(vault);
     GitInfo {
         is_repo: true,
         remote: get_remote(vault),
         branch: current_branch(vault),
-        dirty: is_dirty(vault),
+        dirty: *status.as_ref().unwrap_or(&false),
+        status_error: status.err(),
     }
 }
 

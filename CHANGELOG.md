@@ -25,6 +25,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Periodic backups left out flashcard progress, boards, history, trash and settings, could include earlier backups when the backup folder was inside the vault, and a failed run left a partial zip that pushed out good ones. Backups now include app data, skip the backup folder and symlinks, and only appear once complete. Exporting a vault zip for sharing still leaves app data out (#50).
 - Renaming a note only by letter case (`note.md` → `Note.md`) failed with "already exists" on macOS and Windows (#52).
 - Hardened vault path checks: a symlinked folder pointing outside the vault is caught even for new files, checks fail closed if the vault path can't be resolved, and notes can no longer be written as non-Markdown files or inside `.git/` or app data (#53).
+- Some failures were silent: a broken git repo looked "clean", index errors were dropped, and unreadable notes vanished from search, tasks and the calendar. These now show a message. The GitHub token file is now readable by your user account only (#54).
 
 ---
 

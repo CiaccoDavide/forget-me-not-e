@@ -751,6 +751,8 @@ pub fn load_auth() -> Result<Option<GitHubAuth>, String> {
     if !path.exists() {
         return Ok(None);
     }
+    // Older versions wrote the token world-readable; tighten it (#54).
+    let _ = crate::atomic::restrict_to_owner(&path);
     let raw = fs::read_to_string(path).map_err(|e| e.to_string())?;
     let auth: GitHubAuth = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
     Ok(Some(auth))
@@ -759,7 +761,7 @@ pub fn load_auth() -> Result<Option<GitHubAuth>, String> {
 pub fn save_auth(auth: &GitHubAuth) -> Result<(), String> {
     let path = auth_path()?;
     let raw = serde_json::to_string_pretty(auth).map_err(|e| e.to_string())?;
-    crate::atomic::write_atomic(path, raw).map_err(|e| e.to_string())
+    crate::atomic::write_atomic_private(path, raw).map_err(|e| e.to_string())
 }
 
 pub fn clear_auth() -> Result<(), String> {

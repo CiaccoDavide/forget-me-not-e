@@ -10,6 +10,8 @@ export type GitHubStatus = {
   dirty: boolean;
   isRepo: boolean;
   vaultName?: string | null;
+  /** `git status` failed (repo broken or locked), #54. */
+  statusError?: string | null;
 };
 
 export type DeviceLoginStart = {

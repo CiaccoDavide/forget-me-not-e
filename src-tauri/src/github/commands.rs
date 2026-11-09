@@ -24,6 +24,7 @@ pub struct GitHubStatus {
     pub dirty: bool,
     pub is_repo: bool,
     pub vault_name: Option<String>,
+    pub status_error: Option<String>,
 }
 
 #[tauri::command(async)]
@@ -39,6 +40,7 @@ pub fn github_get_status(state: State<'_, AppState>) -> Result<GitHubStatus, Str
             remote: None,
             branch: None,
             dirty: false,
+            status_error: None,
         });
     let vault_name = vault.as_ref().and_then(|v| {
         v.file_name()
@@ -59,6 +61,7 @@ pub fn github_get_status(state: State<'_, AppState>) -> Result<GitHubStatus, Str
         dirty: git.dirty,
         is_repo: git.is_repo,
         vault_name,
+        status_error: git.status_error,
     })
 }
 

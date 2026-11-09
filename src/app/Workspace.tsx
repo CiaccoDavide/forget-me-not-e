@@ -358,6 +358,7 @@ export function Workspace({
   /** Last text this app wrote per note path; disk echoes of it are ignored (#46). */
   const lastWrittenRef = useRef(new Map<string, string>());
   const lastNoteTimerRef = useRef<number | null>(null);
+  const readErrorsShownRef = useRef("");
   /** Replace the editor with what's on disk (refs updated synchronously). */
   const showDiskText = (text: string) => {
     contentRef.current = text;
@@ -446,11 +447,27 @@ export function Workspace({
         setAllTasks(data.tasks);
         setAllEvents(data.events);
         setUpcoming(upcomingIncomplete(data.tasks));
-      } catch {
-        // keep previous index
+        // Report unreadable notes once per distinct set, not on every save (#54).
+        const key = data.readErrors.join("\n");
+        if (key && key !== readErrorsShownRef.current) {
+          setError(
+            t("vault.notesUnreadable", {
+              count: data.readErrors.length,
+              paths: data.readErrors.slice(0, 3).join(", "),
+            }),
+          );
+        }
+        readErrorsShownRef.current = key;
+      } catch (err) {
+        // Keep the previous index, but say so instead of failing silently.
+        setError(
+          t("vault.indexFailed", {
+            error: err instanceof Error ? err.message : String(err),
+          }),
+        );
       }
     },
-    [],
+    [t],
   );
 
   const refreshUpcoming = useCallback(async () => {
