@@ -22,6 +22,19 @@ pub fn with_git_lock<T>(f: impl FnOnce() -> T) -> T {
     f()
 }
 
+/// Local git commands should finish in seconds; network ones get longer.
+const GIT_LOCAL_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(120);
+const GIT_NETWORK_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10 * 60);
+
+/// `git config --get <key>` without going through `run_git` (no recursion).
+fn git_config_get(vault: &Path, key: &str) -> Option<String> {
+    let mut cmd = Command::new("git");
+    cmd.args(["config", "--get", key]).current_dir(vault);
+    let out = crate::proc::output_with_timeout(&mut cmd, None, std::time::Duration::from_secs(10)).ok()?;
+    let v = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    (out.status.success() && !v.is_empty()).then_some(v)
+}
+
 pub fn run_git(
     vault: &Path,
     args: &[&str],
@@ -41,16 +54,26 @@ pub fn run_git(
         cmd.env("GIT_CONFIG_VALUE_0", header);
     }
 
-    let output = cmd.output().map_err(|e| {
-        if e.kind() == std::io::ErrorKind::NotFound {
+    if matches!(args.first(), Some(&("pull" | "push" | "fetch" | "clone" | "ls-remote"))) {
+        // SSH remotes must fail fast instead of waiting on a host-key or
+        // passphrase prompt nobody can see (#44). Keep any custom sshCommand.
+        if std::env::var_os("GIT_SSH_COMMAND").is_none() {
+            let base = git_config_get(vault, "core.sshCommand").unwrap_or_else(|| "ssh".into());
+            cmd.env("GIT_SSH_COMMAND", format!("{base} -o BatchMode=yes"));
+        }
+    }
+
+    let timeout = if token.is_some() { GIT_NETWORK_TIMEOUT } else { GIT_LOCAL_TIMEOUT };
+    let output = crate::proc::output_with_timeout(&mut cmd, None, timeout).map_err(|e| {
+        if e.contains("not found on PATH") {
             "git not found on PATH. Install Git and retry.".to_string()
         } else {
-            e.to_string()
+            e
         }
     })?;
 
     let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
-    let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
+    let stderr = output.stderr;
     if output.status.success() {
         Ok(stdout)
     } else {
@@ -184,12 +207,10 @@ fn has_staged_changes(vault: &Path) -> Result<bool, String> {
         // Unborn branch: anything staged is new.
         return Ok(!run_git(vault, &["ls-files"], None)?.is_empty());
     }
-    let out = Command::new("git")
-        .args(["diff", "--cached", "--quiet"])
-        .current_dir(vault)
-        .status()
-        .map_err(|e| e.to_string())?;
-    match out.code() {
+    let mut cmd = Command::new("git");
+    cmd.args(["diff", "--cached", "--quiet"]).current_dir(vault);
+    let out = crate::proc::output_with_timeout(&mut cmd, None, GIT_LOCAL_TIMEOUT)?;
+    match out.status.code() {
         Some(0) => Ok(false),
         Some(1) => Ok(true),
         _ => Err("git diff --cached failed".to_string()),
@@ -432,9 +453,9 @@ pub fn show_index_stage(vault: &Path, path: &str, stage: u8) -> Result<String, S
         let mut cmd = Command::new("git");
         cmd.args(["show", &spec]).current_dir(vault);
         cmd.env("GIT_TERMINAL_PROMPT", "0");
-        let output = cmd.output().map_err(|e| e.to_string())?;
+        let output = crate::proc::output_with_timeout(&mut cmd, None, GIT_LOCAL_TIMEOUT)?;
         if !output.status.success() {
-            let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
+            let stderr = output.stderr;
             return Err(if stderr.is_empty() {
                 "Could not read git stage".into()
             } else {
@@ -457,9 +478,9 @@ pub fn rebase_continue(vault: &Path) -> Result<String, String> {
         .current_dir(vault)
         .env("GIT_TERMINAL_PROMPT", "0")
         .env("GIT_EDITOR", "true");
-    let output = cmd.output().map_err(|e| e.to_string())?;
+    let output = crate::proc::output_with_timeout(&mut cmd, None, GIT_LOCAL_TIMEOUT)?;
     let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
-    let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
+    let stderr = output.stderr;
     if output.status.success() {
         Ok(if stdout.is_empty() {
             "Rebase continued".into()

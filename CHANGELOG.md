@@ -17,6 +17,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Sync could commit and push conflict markers after a failed rebase. It now commits local work before pulling, refuses to run during a rebase, with unmerged files or on a detached HEAD, and stops on unexpected pull errors (#41).
 - The window no longer freezes during sync, GitHub sign-in, Assist, dictation, backups, exports or S3 uploads: those commands now run off the main thread, and git operations on the vault are serialized by one lock (#42).
 - A crash or power loss while saving could leave a note or settings file empty. Notes and app state are now written atomically, and an unreadable `settings.json` / `config.json` is kept as `*.corrupt-*`, reset to defaults, and reported once (#43).
+- Git, the AWS CLI, Whisper, Needle and Assist runtimes could hang forever or deadlock on noisy output. They now run with timeouts, stderr is read separately, the process and its "Still running…" ticker are always cleaned up, and SSH remotes fail fast instead of waiting on a hidden prompt (#44).
 
 ---
 

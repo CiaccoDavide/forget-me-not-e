@@ -7,10 +7,7 @@ use std::fs;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
-use std::thread;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager};
 
 pub const DEFAULT_CACTUS_MODEL: &str = "LiquidAI/LFM2-VL-450M";
@@ -388,24 +385,17 @@ fn emit_assist_token(app: &tauri::AppHandle, text: &str) {
     let _ = app.emit("assist-token", text);
 }
 
-fn start_assist_heartbeat(app: AppHandle) -> (Arc<AtomicBool>, thread::JoinHandle<()>) {
-    let stop = Arc::new(AtomicBool::new(false));
-    let stop_flag = Arc::clone(&stop);
-    let handle = thread::spawn(move || {
-        let started = Instant::now();
-        while !stop_flag.load(Ordering::Relaxed) {
-            thread::sleep(Duration::from_secs(2));
-            if stop_flag.load(Ordering::Relaxed) {
-                break;
-            }
-            let secs = started.elapsed().as_secs();
-            let _ = app.emit(
-                "assist-runtime-progress",
-                format!("Still running… {secs}s"),
-            );
-        }
-    });
-    (stop, handle)
+/// Generation can legitimately take minutes on slow machines; never forever (#44).
+const ASSIST_RUN_TIMEOUT: Duration = Duration::from_secs(10 * 60);
+
+/// "Still running… Ns" every 2 s until real output starts; stops on drop.
+fn assist_heartbeat(app: AppHandle) -> crate::proc::Heartbeat {
+    crate::proc::Heartbeat::start(Duration::from_secs(2), move |elapsed| {
+        let _ = app.emit(
+            "assist-runtime-progress",
+            format!("Still running… {}s", elapsed.as_secs()),
+        );
+    })
 }
 
 /// Run assist_cli; for chat, read NDJSON token lines and emit `assist-token`.
@@ -421,38 +411,22 @@ fn run_assist_cli(
         );
     }
     let script = ensure_cli_script(runtime)?;
-    let mut child = Command::new(&py)
-        .arg(&script)
+    let payload = serde_json::to_vec(request).map_err(|e| e.to_string())?;
+    let mut cmd = Command::new(&py);
+    cmd.arg(&script)
         .env("CACTUS_TELEMETRY", "0")
         .env("DO_NOT_TRACK", "1")
-        .env("FORGETMENOTE_ASSIST_DIR", runtime)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
+        .env("FORGETMENOTE_ASSIST_DIR", runtime);
+    // Supervised: stderr drained on its own thread, killed on timeout or on
+    // any early return below (#44).
+    let (child, stdout) = crate::proc::Supervised::spawn(&mut cmd, Some(&payload), ASSIST_RUN_TIMEOUT)
         .map_err(|e| format!("Failed to spawn assist_cli: {e}"))?;
-    let mut stdin = child
-        .stdin
-        .take()
-        .ok_or_else(|| "Failed to open assist_cli stdin".to_string())?;
-    let payload = serde_json::to_vec(request).map_err(|e| e.to_string())?;
-    stdin
-        .write_all(&payload)
-        .map_err(|e| format!("Failed to write assist_cli stdin: {e}"))?;
-    drop(stdin);
-
-    let stdout = child
-        .stdout
-        .take()
-        .ok_or_else(|| "Failed to open assist_cli stdout".to_string())?;
-    let mut stderr_pipe = child.stderr.take();
     let mut reader = BufReader::new(stdout);
     let mut line = String::new();
     let mut last_result: Option<Value> = None;
     let mut last_error: Option<String> = None;
     let mut saw_stream = false;
-    let heartbeat = app.map(|a| start_assist_heartbeat(a.clone()));
-    let hb_stop = heartbeat.as_ref().map(|(s, _)| Arc::clone(s));
+    let heartbeat = app.map(|a| assist_heartbeat(a.clone()));
 
     loop {
         line.clear();
@@ -475,8 +449,8 @@ fn run_assist_cli(
         };
         if parsed.get("t").and_then(|v| v.as_str()) == Some("tok") {
             saw_stream = true;
-            if let Some(ref stop) = hb_stop {
-                stop.store(true, Ordering::Relaxed);
+            if let Some(ref hb) = heartbeat {
+                hb.stop();
             }
             if let Some(text) = parsed.get("text").and_then(|v| v.as_str()) {
                 if let Some(app) = app {
@@ -487,8 +461,8 @@ fn run_assist_cli(
         }
         if parsed.get("t").and_then(|v| v.as_str()) == Some("done") {
             saw_stream = true;
-            if let Some(ref stop) = hb_stop {
-                stop.store(true, Ordering::Relaxed);
+            if let Some(ref hb) = heartbeat {
+                hb.stop();
             }
             if parsed.get("ok").and_then(|v| v.as_bool()) == Some(true) {
                 last_result = Some(parsed.get("result").cloned().unwrap_or(Value::Null));
@@ -517,21 +491,18 @@ fn run_assist_cli(
         }
     }
 
-    if let Some((stop, handle)) = heartbeat {
-        stop.store(true, Ordering::Relaxed);
-        let _ = handle.join();
-    }
-
-    let status = child
-        .wait()
+    drop(heartbeat);
+    let done = child
+        .finish()
         .map_err(|e| format!("assist_cli wait failed: {e}"))?;
-    let stderr = {
-        let mut err_buf = String::new();
-        if let Some(ref mut err) = stderr_pipe {
-            let _ = err.read_to_string(&mut err_buf);
-        }
-        err_buf.trim().to_string()
-    };
+    if done.timed_out {
+        return Err(format!(
+            "Assist stopped after {} minutes without finishing",
+            ASSIST_RUN_TIMEOUT.as_secs() / 60
+        ));
+    }
+    let status = done.status;
+    let stderr = done.stderr;
 
     if let Some(err) = last_error {
         return Err(if stderr.is_empty() {
@@ -746,8 +717,8 @@ fn complete_llama(
     }
     let prompt = format_chat_prompt(messages, system);
     let _ = app.emit("assist-runtime-progress", "Loading model…");
-    let mut child = Command::new(&bin)
-        .args([
+    let mut cmd = Command::new(&bin);
+    cmd.args([
             "-m",
             &model.to_string_lossy(),
             "-p",
@@ -759,21 +730,15 @@ fn complete_llama(
             "-no-cnv",
             "-ngl",
             "99",
-        ])
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
+        ]);
+    // llama.cpp logs heavily to stderr while loading; drained separately (#44).
+    let (child, stdout) = crate::proc::Supervised::spawn(&mut cmd, None, ASSIST_RUN_TIMEOUT)
         .map_err(|e| format!("Failed to spawn llama-cli: {e}"))?;
-    let stdout = child
-        .stdout
-        .take()
-        .ok_or_else(|| "Failed to open llama-cli stdout".to_string())?;
-    let mut stderr_pipe = child.stderr.take();
     let mut reader = BufReader::new(stdout);
     let mut buf = String::new();
     let mut chunk = [0u8; 512];
     let mut emitted_reply_len = 0usize;
-    let (hb_stop, hb_handle) = start_assist_heartbeat(app.clone());
+    let heartbeat = assist_heartbeat(app.clone());
     loop {
         let n = reader
             .read(&mut chunk)
@@ -784,25 +749,25 @@ fn complete_llama(
         buf.push_str(&String::from_utf8_lossy(&chunk[..n]));
         if let Some(reply) = reply_after_assistant_marker(&buf) {
             if reply.len() > emitted_reply_len {
-                hb_stop.store(true, Ordering::Relaxed);
+                heartbeat.stop();
                 let delta = &reply[emitted_reply_len..];
                 emit_assist_token(app, delta);
                 emitted_reply_len = reply.len();
             }
         }
     }
-    hb_stop.store(true, Ordering::Relaxed);
-    let _ = hb_handle.join();
-    let status = child
-        .wait()
+    drop(heartbeat);
+    let done = child
+        .finish()
         .map_err(|e| format!("llama-cli wait failed: {e}"))?;
-    let stderr = {
-        let mut err_buf = String::new();
-        if let Some(ref mut err) = stderr_pipe {
-            let _ = err.read_to_string(&mut err_buf);
-        }
-        err_buf.trim().to_string()
-    };
+    if done.timed_out {
+        return Err(format!(
+            "Assist stopped after {} minutes without finishing",
+            ASSIST_RUN_TIMEOUT.as_secs() / 60
+        ));
+    }
+    let status = done.status;
+    let stderr = done.stderr;
     let text = reply_after_assistant_marker(&buf)
         .unwrap_or(buf.as_str())
         .trim()

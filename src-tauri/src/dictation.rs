@@ -6,7 +6,7 @@ use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{Emitter, Manager};
 
 const HF_BASE: &str = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/";
@@ -346,8 +346,8 @@ fn run_whisper(
     let language = stt_language();
     let size = stt_size();
     let (_, _, lang_flag, _, _) = model_spec(&language, &size);
-    let output = Command::new(&bin)
-        .args([
+    let mut cmd = Command::new(&bin);
+    cmd.args([
             "-m",
             &model.to_string_lossy(),
             "-f",
@@ -356,15 +356,16 @@ fn run_whisper(
             "-np",
             "-l",
             lang_flag,
-        ])
-        .output()
-        .map_err(|e| format!("Failed to spawn whisper-cli: {e}"))?;
+        ]);
+    // Long recordings on the large model can take minutes; cap it (#44).
+    let output = crate::proc::output_with_timeout(&mut cmd, None, Duration::from_secs(20 * 60))
+        .map_err(|e| format!("whisper-cli: {e}"))?;
 
     if !output.status.success() {
-        let err = String::from_utf8_lossy(&output.stderr);
         return Err(format!(
-            "whisper-cli exited {}: {err}",
-            output.status.code().unwrap_or(-1)
+            "whisper-cli exited {}: {}",
+            output.status.code().unwrap_or(-1),
+            output.stderr
         ));
     }
     Ok(String::from_utf8_lossy(&output.stdout).to_string())

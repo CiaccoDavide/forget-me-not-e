@@ -8,6 +8,7 @@ mod github;
 mod i18n;
 mod media_remote;
 mod needle;
+mod proc;
 mod quit;
 mod reminders;
 mod state;

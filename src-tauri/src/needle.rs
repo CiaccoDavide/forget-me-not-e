@@ -5,13 +5,9 @@ use base64::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::fs;
-use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
-use std::thread;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 use tauri::{AppHandle, Emitter};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -84,22 +80,15 @@ fn ensure_cli_script(runtime: &Path) -> Result<PathBuf, String> {
     Ok(dest)
 }
 
-fn start_progress_heartbeat(app: AppHandle, event: &'static str) -> (Arc<AtomicBool>, thread::JoinHandle<()>) {
-    let stop = Arc::new(AtomicBool::new(false));
-    let stop_flag = Arc::clone(&stop);
-    let handle = thread::spawn(move || {
-        let started = Instant::now();
-        while !stop_flag.load(Ordering::Relaxed) {
-            thread::sleep(Duration::from_secs(2));
-            if stop_flag.load(Ordering::Relaxed) {
-                break;
-            }
-            let secs = started.elapsed().as_secs();
-            let _ = app.emit(event, format!("Still running… {secs}s"));
-        }
-    });
-    (stop, handle)
+/// "Still running… Ns" every 2 s; stops when dropped (#44).
+fn progress_heartbeat(app: AppHandle, event: &'static str) -> crate::proc::Heartbeat {
+    crate::proc::Heartbeat::start(Duration::from_secs(2), move |elapsed| {
+        let _ = app.emit(event, format!("Still running… {}s", elapsed.as_secs()));
+    })
 }
+
+/// Needle runs short commands; a stuck runtime must not hang the app (#44).
+const NEEDLE_RUN_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 
 fn run_cli(app: Option<&AppHandle>, runtime: &Path, request: &Value) -> Result<Value, String> {
     let py = python_bin(runtime);
@@ -110,37 +99,18 @@ fn run_cli(app: Option<&AppHandle>, runtime: &Path, request: &Value) -> Result<V
         );
     }
     let script = ensure_cli_script(runtime)?;
-    let mut child = Command::new(&py)
-        .arg(&script)
+    let payload = serde_json::to_vec(request).map_err(|e| e.to_string())?;
+    let mut cmd = Command::new(&py);
+    cmd.arg(&script)
         .env("CACTUS_TELEMETRY", "0")
         .env("DO_NOT_TRACK", "1")
-        .env("FORGETMENOTE_CACTUS_DIR", runtime)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|e| format!("Failed to spawn needle_cli: {e}"))?;
-
-    let mut stdin = child
-        .stdin
-        .take()
-        .ok_or_else(|| "Failed to open needle_cli stdin".to_string())?;
-    let payload = serde_json::to_vec(request).map_err(|e| e.to_string())?;
-    stdin
-        .write_all(&payload)
-        .map_err(|e| format!("Failed to write needle_cli stdin: {e}"))?;
-    drop(stdin);
-
-    let heartbeat = app.map(|a| start_progress_heartbeat(a.clone(), "needle-runtime-progress"));
-    let output = child
-        .wait_with_output()
-        .map_err(|e| format!("needle_cli wait failed: {e}"))?;
-    if let Some((stop, handle)) = heartbeat {
-        stop.store(true, Ordering::Relaxed);
-        let _ = handle.join();
-    }
+        .env("FORGETMENOTE_CACTUS_DIR", runtime);
+    let heartbeat = app.map(|a| progress_heartbeat(a.clone(), "needle-runtime-progress"));
+    let output = crate::proc::output_with_timeout(&mut cmd, Some(&payload), NEEDLE_RUN_TIMEOUT)
+        .map_err(|e| format!("needle_cli: {e}"))?;
+    drop(heartbeat);
     let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
-    let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
+    let stderr = output.stderr;
     if stdout.is_empty() {
         return Err(if stderr.is_empty() {
             format!("needle_cli exited {}", output.status)

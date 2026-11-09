@@ -18,9 +18,9 @@ pub struct MediaRemoteStatus {
 }
 
 fn aws_cli_present() -> bool {
-    Command::new("aws")
-        .arg("--version")
-        .output()
+    let mut cmd = Command::new("aws");
+    cmd.arg("--version");
+    crate::proc::output_with_timeout(&mut cmd, None, std::time::Duration::from_secs(20))
         .map(|o| o.status.success())
         .unwrap_or(false)
 }
@@ -127,14 +127,13 @@ pub fn upload_media_to_s3(vault: &Path, relative: &str) -> Result<MediaUploadRes
     if let Some(ref r) = region {
         cmd.args(["--region", r]);
     }
-    let output = cmd
-        .output()
+    // Large media on slow links can take a while; never hang forever (#44).
+    let output = crate::proc::output_with_timeout(&mut cmd, None, std::time::Duration::from_secs(30 * 60))
         .map_err(|e| VaultError::Message(format!("Failed to run aws CLI: {e}")))?;
     if !output.status.success() {
-        let err = String::from_utf8_lossy(&output.stderr);
         return Err(VaultError::Message(format!(
             "aws s3 cp failed: {}",
-            err.trim()
+            output.stderr.trim()
         )));
     }
 
