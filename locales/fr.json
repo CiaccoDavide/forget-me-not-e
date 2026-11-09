@@ -108,7 +108,8 @@
     "filesCount": "{{count}} fichier",
     "filesCount_other": "{{count}} fichiers",
     "notesCount": "{{count}} note",
-    "notesCount_other": "{{count}} notes"
+    "notesCount_other": "{{count}} notes",
+    "merge": "Fusionner"
   },
   "tray": {
     "show": "Afficher",
@@ -181,7 +182,11 @@
     "extractDiscard": "Ignorer",
     "extractParseFailed": "Assist a renvoyé une structure inutilisable — réessayez.",
     "extractModelMissing": "Modèle Assist pas prêt — téléchargez-le dans Réglages → Assist.",
-    "extractFailed": "Impossible d’extraire la structure."
+    "extractFailed": "Impossible d’extraire la structure.",
+    "osHintMac": "Appuyez deux fois sur Fn (ou votre raccourci Dictée dans Réglages Système).",
+    "osHintWindows": "Appuyez sur Win+H pour la saisie vocale.",
+    "osHintLinux": "Utilisez la saisie vocale / IME de votre bureau si elle est configurée.",
+    "osHintOther": "Utilisez la saisie vocale / IME du système si elle est configurée."
   },
   "sync": {
     "syncing": "Synchronisation…",
@@ -567,7 +572,9 @@
     "transclusionOpen": "Open embedded note",
     "transclusionMissing": "Create note",
     "transclusionCycle": "Circular embed skipped",
-    "transclusionDepth": "Embed depth limit reached"
+    "transclusionDepth": "Embed depth limit reached",
+    "outline": "Plan",
+    "noHeadings": "Aucun titre"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -656,7 +663,8 @@
     "openDaily": "Ouvrir la note du jour",
     "allDay": "Toute la journée",
     "none": "Aucun",
-    "timedTasks": "Tâches horaires"
+    "timedTasks": "Tâches horaires",
+    "noEntriesDay": "Aucune tâche ni aucun événement ouvert ce jour-là."
   },
   "tasks": {
     "inbox": "Boîte de tâches",
@@ -739,7 +747,10 @@
     "liveTranscript": "Transcription live",
     "record": "Enregistrer",
     "audioStamp": "Audio {{stamp}}",
-    "savedTranscriptSkipped": "Audio enregistré ; transcription ignorée ({{error}})"
+    "savedTranscriptSkipped": "Audio enregistré ; transcription ignorée ({{error}})",
+    "levels": "Niveaux",
+    "peak": "Crête",
+    "rms": "RMS"
   },
   "insight": {
     "title": "Insight",
@@ -759,7 +770,10 @@
     "mapModeWikiOnly": "Wiki seul",
     "mapNoTags": "Aucun tag dans le coffre",
     "mapFolder": "Dossier",
-    "mapFolderPick": "Choisir un dossier…"
+    "mapFolderPick": "Choisir un dossier…",
+    "noneYet": "Rien pour l’instant",
+    "manageTags": "Gérer les tags",
+    "noTags": "Aucun tag dans ce coffre pour l’instant."
   },
   "weekdays": {
     "sun": "Dim",
@@ -1095,5 +1109,8 @@
     "gradeHard": "Hard",
     "gradeGood": "Good",
     "gradeEasy": "Easy"
+  },
+  "notes": {
+    "vaultRoot": "Racine du coffre"
   }
 }

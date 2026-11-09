@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useRef } from "react";
 import type { CaptureGraph, LevelSnapshot } from "./captureGraph";
 
@@ -168,12 +169,12 @@ export function AudioMeters({ graphRef, level, active, compact }: Props) {
       </div>
       <div className="audio-level-strip" aria-hidden>
         {!compact && (
-          <span className="audio-level-strip-label">Levels</span>
+          <span className="audio-level-strip-label">{t("audio.levels")}</span>
         )}
         <div className="audio-level-tracks">
           <div className="audio-level-row">
             {!compact && (
-              <span className="audio-level-row-label">Peak</span>
+              <span className="audio-level-row-label">{t("audio.peak")}</span>
             )}
             <div className="audio-level-track">
               <div
@@ -184,7 +185,7 @@ export function AudioMeters({ graphRef, level, active, compact }: Props) {
           </div>
           <div className="audio-level-row">
             {!compact && (
-              <span className="audio-level-row-label">RMS</span>
+              <span className="audio-level-row-label">{t("audio.rms")}</span>
             )}
             <div className="audio-level-track">
               <div

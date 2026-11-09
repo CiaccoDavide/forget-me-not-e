@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { TagStat } from "../meta/types";
 
 type Props = {
@@ -8,12 +9,13 @@ type Props = {
 };
 
 export function TagManager({ tags, onRename, onMerge, onSelect }: Props) {
+  const { t } = useTranslation();
   return (
     <div className="tag-manager">
-      <div className="insight-chart-title">Manage tags</div>
+      <div className="insight-chart-title">{t("insight.manageTags")}</div>
       {tags.length === 0 ? (
         <div className="muted" style={{ fontSize: "0.8rem" }}>
-          No tags in this vault yet.
+          {t("insight.noTags")}
         </div>
       ) : (
         <div className="tag-manager-list">
@@ -32,14 +34,14 @@ export function TagManager({ tags, onRename, onMerge, onSelect }: Props) {
                 className="btn btn-ghost"
                 onClick={() => onRename(tag.label)}
               >
-                Rename
+                {t("common.rename")}
               </button>
               <button
                 type="button"
                 className="btn btn-ghost"
                 onClick={() => onMerge(tag.label)}
               >
-                Merge
+                {t("common.merge")}
               </button>
             </div>
           ))}

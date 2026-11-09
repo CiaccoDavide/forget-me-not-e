@@ -3012,7 +3012,7 @@ export function Workspace({
                     setFilter("");
                   }}
                 >
-                  Clear filters
+                  {t("common.clearFilters")}
                 </button>
               )}
             </div>

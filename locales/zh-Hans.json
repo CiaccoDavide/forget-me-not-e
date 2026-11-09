@@ -108,7 +108,8 @@
     "filesCount": "{{count}} 个文件",
     "filesCount_other": "{{count}} 个文件",
     "notesCount": "{{count}} 条笔记",
-    "notesCount_other": "{{count}} 条笔记"
+    "notesCount_other": "{{count}} 条笔记",
+    "merge": "合并"
   },
   "tray": {
     "show": "显示",
@@ -181,7 +182,11 @@
     "extractDiscard": "丢弃",
     "extractParseFailed": "Assist 返回了无法使用的结构 — 请重试。",
     "extractModelMissing": "Assist 模型未就绪 — 在设置 → Assist 下载。",
-    "extractFailed": "无法从转写提取结构。"
+    "extractFailed": "无法从转写提取结构。",
+    "osHintMac": "按两次 Fn（或系统设置中的听写快捷键）。",
+    "osHintWindows": "按 Win+H 进行语音输入。",
+    "osHintLinux": "如已配置，请使用桌面的语音输入 / 输入法。",
+    "osHintOther": "如已配置，请使用系统的语音输入 / 输入法。"
   },
   "sync": {
     "syncing": "同步中…",
@@ -567,7 +572,9 @@
     "transclusionOpen": "Open embedded note",
     "transclusionMissing": "Create note",
     "transclusionCycle": "Circular embed skipped",
-    "transclusionDepth": "Embed depth limit reached"
+    "transclusionDepth": "Embed depth limit reached",
+    "outline": "大纲",
+    "noHeadings": "没有标题"
   },
   "focus": {
     "pomodoro": "番茄钟",
@@ -656,7 +663,8 @@
     "openDaily": "打开每日笔记",
     "allDay": "全天",
     "none": "无",
-    "timedTasks": "定时任务"
+    "timedTasks": "定时任务",
+    "noEntriesDay": "这一天没有未完成的任务或事件。"
   },
   "tasks": {
     "inbox": "任务收件箱",
@@ -739,7 +747,10 @@
     "liveTranscript": "实时转写",
     "record": "录音",
     "audioStamp": "音频 {{stamp}}",
-    "savedTranscriptSkipped": "音频已保存；转写已跳过（{{error}}）"
+    "savedTranscriptSkipped": "音频已保存；转写已跳过（{{error}}）",
+    "levels": "电平",
+    "peak": "峰值",
+    "rms": "RMS"
   },
   "insight": {
     "title": "Insight",
@@ -759,7 +770,10 @@
     "mapModeWikiOnly": "仅 Wiki",
     "mapNoTags": "库中无标签",
     "mapFolder": "文件夹",
-    "mapFolderPick": "选择文件夹…"
+    "mapFolderPick": "选择文件夹…",
+    "noneYet": "暂无",
+    "manageTags": "管理标签",
+    "noTags": "此库中还没有标签。"
   },
   "weekdays": {
     "sun": "日",
@@ -1095,5 +1109,8 @@
     "gradeHard": "Hard",
     "gradeGood": "Good",
     "gradeEasy": "Easy"
+  },
+  "notes": {
+    "vaultRoot": "库根目录"
   }
 }

@@ -575,13 +575,13 @@ export function CalendarView({
                 )}
                 <IconBtn
                   icon={CalendarIcon}
-                  title="Open day view"
+                  title={t("calendar.openDay")}
                   onClick={() => persistView("day")}
                 />
               </div>
               {selectedEntries.length === 0 ? (
                 <div className="muted" style={{ marginTop: "0.5rem" }}>
-                  No open tasks or events this day.
+                  {t("calendar.noEntriesDay")}
                 </div>
               ) : (
                 <ul className="calendar-task-list">

@@ -108,7 +108,8 @@
     "filesCount": "{{count}} Datei",
     "filesCount_other": "{{count}} Dateien",
     "notesCount": "{{count}} Notiz",
-    "notesCount_other": "{{count}} Notizen"
+    "notesCount_other": "{{count}} Notizen",
+    "merge": "Zusammenführen"
   },
   "tray": {
     "show": "Anzeigen",
@@ -181,7 +182,11 @@
     "extractDiscard": "Verwerfen",
     "extractParseFailed": "Assist lieferte unbrauchbare Struktur — erneut versuchen.",
     "extractModelMissing": "Assist-Modell nicht bereit — unter Einstellungen → Assist laden.",
-    "extractFailed": "Struktur konnte nicht extrahiert werden."
+    "extractFailed": "Struktur konnte nicht extrahiert werden.",
+    "osHintMac": "Zweimal Fn drücken (oder dein Diktat-Kurzbefehl in den Systemeinstellungen).",
+    "osHintWindows": "Win+H für Spracheingabe drücken.",
+    "osHintLinux": "Nutze die Spracheingabe / IME deines Desktops, falls eingerichtet.",
+    "osHintOther": "Nutze die Spracheingabe / IME deines Systems, falls eingerichtet."
   },
   "sync": {
     "syncing": "Synchronisiere…",
@@ -567,7 +572,9 @@
     "transclusionOpen": "Open embedded note",
     "transclusionMissing": "Create note",
     "transclusionCycle": "Circular embed skipped",
-    "transclusionDepth": "Embed depth limit reached"
+    "transclusionDepth": "Embed depth limit reached",
+    "outline": "Gliederung",
+    "noHeadings": "Keine Überschriften"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -656,7 +663,8 @@
     "openDaily": "Tagesnotiz öffnen",
     "allDay": "Ganztägig",
     "none": "Keine",
-    "timedTasks": "Zeitgebundene Aufgaben"
+    "timedTasks": "Zeitgebundene Aufgaben",
+    "noEntriesDay": "An diesem Tag keine offenen Aufgaben oder Termine."
   },
   "tasks": {
     "inbox": "Aufgaben-Posteingang",
@@ -739,7 +747,10 @@
     "liveTranscript": "Live-Transkript",
     "record": "Aufnehmen",
     "audioStamp": "Audio {{stamp}}",
-    "savedTranscriptSkipped": "Audio gespeichert; Transkript übersprungen ({{error}})"
+    "savedTranscriptSkipped": "Audio gespeichert; Transkript übersprungen ({{error}})",
+    "levels": "Pegel",
+    "peak": "Spitze",
+    "rms": "RMS"
   },
   "insight": {
     "title": "Insight",
@@ -759,7 +770,10 @@
     "mapModeWikiOnly": "Nur Wiki",
     "mapNoTags": "Keine Tags im Tresor",
     "mapFolder": "Ordner",
-    "mapFolderPick": "Ordner wählen…"
+    "mapFolderPick": "Ordner wählen…",
+    "noneYet": "Noch keine",
+    "manageTags": "Tags verwalten",
+    "noTags": "In diesem Vault gibt es noch keine Tags."
   },
   "weekdays": {
     "sun": "So",
@@ -1095,5 +1109,8 @@
     "gradeHard": "Hard",
     "gradeGood": "Good",
     "gradeEasy": "Easy"
+  },
+  "notes": {
+    "vaultRoot": "Vault-Stamm"
   }
 }

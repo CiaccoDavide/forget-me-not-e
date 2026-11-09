@@ -108,7 +108,8 @@
     "filesCount": "{{count}} bestand",
     "filesCount_other": "{{count}} bestanden",
     "notesCount": "{{count}} notitie",
-    "notesCount_other": "{{count}} notities"
+    "notesCount_other": "{{count}} notities",
+    "merge": "Samenvoegen"
   },
   "tray": {
     "show": "Tonen",
@@ -181,7 +182,11 @@
     "extractDiscard": "Negeren",
     "extractParseFailed": "Assist gaf onbruikbare structuur — probeer opnieuw.",
     "extractModelMissing": "Assist-model niet klaar — download in Instellingen → Assist.",
-    "extractFailed": "Structuur kon niet worden geëxtraheerd."
+    "extractFailed": "Structuur kon niet worden geëxtraheerd.",
+    "osHintMac": "Druk twee keer op Fn (of je dicteersneltoets in Systeeminstellingen).",
+    "osHintWindows": "Druk op Win+H voor spraakinvoer.",
+    "osHintLinux": "Gebruik de spraakinvoer / IME van je desktop, indien ingesteld.",
+    "osHintOther": "Gebruik de spraakinvoer / IME van je systeem, indien ingesteld."
   },
   "sync": {
     "syncing": "Synchroniseren…",
@@ -567,7 +572,9 @@
     "transclusionOpen": "Open embedded note",
     "transclusionMissing": "Create note",
     "transclusionCycle": "Circular embed skipped",
-    "transclusionDepth": "Embed depth limit reached"
+    "transclusionDepth": "Embed depth limit reached",
+    "outline": "Overzicht",
+    "noHeadings": "Geen koppen"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -656,7 +663,8 @@
     "openDaily": "Dagnotitie openen",
     "allDay": "Hele dag",
     "none": "Geen",
-    "timedTasks": "Getimede taken"
+    "timedTasks": "Getimede taken",
+    "noEntriesDay": "Geen open taken of afspraken op deze dag."
   },
   "tasks": {
     "inbox": "Taken-inbox",
@@ -739,7 +747,10 @@
     "liveTranscript": "Live transcript",
     "record": "Opnemen",
     "audioStamp": "Audio {{stamp}}",
-    "savedTranscriptSkipped": "Audio opgeslagen; transcript overgeslagen ({{error}})"
+    "savedTranscriptSkipped": "Audio opgeslagen; transcript overgeslagen ({{error}})",
+    "levels": "Niveaus",
+    "peak": "Piek",
+    "rms": "RMS"
   },
   "insight": {
     "title": "Insight",
@@ -759,7 +770,10 @@
     "mapModeWikiOnly": "Alleen wiki",
     "mapNoTags": "Geen tags in kluis",
     "mapFolder": "Map",
-    "mapFolderPick": "Kies een map…"
+    "mapFolderPick": "Kies een map…",
+    "noneYet": "Nog niets",
+    "manageTags": "Tags beheren",
+    "noTags": "Nog geen tags in deze vault."
   },
   "weekdays": {
     "sun": "zo",
@@ -1095,5 +1109,8 @@
     "gradeHard": "Hard",
     "gradeGood": "Good",
     "gradeEasy": "Easy"
+  },
+  "notes": {
+    "vaultRoot": "Vault-root"
   }
 }

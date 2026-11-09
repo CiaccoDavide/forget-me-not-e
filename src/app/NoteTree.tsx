@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import {
   ChevronDown,
@@ -165,7 +166,7 @@ function NoteTreeImpl({
           <button
             type="button"
             className="tree-chevron"
-            aria-label={isOpen ? "Collapse" : "Expand"}
+            aria-label={isOpen ? t("common.collapse") : t("common.expand")}
             onClick={(e) => {
               e.stopPropagation();
               onToggleExpand(row.path);
@@ -285,7 +286,7 @@ function NoteTreeImpl({
         <span className="tree-kind-icon" aria-hidden>
           <House size={14} strokeWidth={1.75} />
         </span>
-        <span className="tree-label muted">Vault root</span>
+        <span className="tree-label muted">{t("notes.vaultRoot")}</span>
       </div>
 
       <div

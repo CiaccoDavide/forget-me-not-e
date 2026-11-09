@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { t } from "../i18n";
 
 export async function applyPlatformDataset(): Promise<string> {
   const os = await invoke<string>("get_platform");
@@ -14,13 +15,13 @@ export function currentPlatform(): string {
 export function osDictationHint(os = currentPlatform()): string {
   switch (os) {
     case "macos":
-      return "Press Fn twice (or your Dictation shortcut in System Settings).";
+      return t("dictation.osHintMac");
     case "windows":
-      return "Press Win+H for voice typing.";
+      return t("dictation.osHintWindows");
     case "linux":
-      return "Use your desktop’s voice input / IME if configured.";
+      return t("dictation.osHintLinux");
     default:
-      return "Use your system’s voice input / IME if configured.";
+      return t("dictation.osHintOther");
   }
 }
 

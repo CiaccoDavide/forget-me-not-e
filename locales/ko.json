@@ -108,7 +108,8 @@
     "filesCount": "{{count}}개 파일",
     "filesCount_other": "{{count}}개 파일",
     "notesCount": "{{count}}개 노트",
-    "notesCount_other": "{{count}}개 노트"
+    "notesCount_other": "{{count}}개 노트",
+    "merge": "병합"
   },
   "tray": {
     "show": "표시",
@@ -181,7 +182,11 @@
     "extractDiscard": "버리기",
     "extractParseFailed": "Assist가 쓸 수 없는 구조를 반환했습니다 — 다시 시도하세요.",
     "extractModelMissing": "Assist 모델 미준비 — 설정 → Assist에서 다운로드.",
-    "extractFailed": "구조를 추출할 수 없습니다."
+    "extractFailed": "구조를 추출할 수 없습니다.",
+    "osHintMac": "Fn 키를 두 번 누르세요(또는 시스템 설정의 받아쓰기 단축키).",
+    "osHintWindows": "Win+H를 눌러 음성으로 입력하세요.",
+    "osHintLinux": "설정되어 있다면 데스크톱 음성 입력 / IME를 사용하세요.",
+    "osHintOther": "설정되어 있다면 시스템 음성 입력 / IME를 사용하세요."
   },
   "sync": {
     "syncing": "동기화 중…",
@@ -567,7 +572,9 @@
     "transclusionOpen": "Open embedded note",
     "transclusionMissing": "Create note",
     "transclusionCycle": "Circular embed skipped",
-    "transclusionDepth": "Embed depth limit reached"
+    "transclusionDepth": "Embed depth limit reached",
+    "outline": "개요",
+    "noHeadings": "제목 없음"
   },
   "focus": {
     "pomodoro": "뽀모도로",
@@ -656,7 +663,8 @@
     "openDaily": "데일리 노트 열기",
     "allDay": "하루 종일",
     "none": "없음",
-    "timedTasks": "시간 지정 작업"
+    "timedTasks": "시간 지정 작업",
+    "noEntriesDay": "이 날에는 열린 작업이나 일정이 없습니다."
   },
   "tasks": {
     "inbox": "할 일 받은편지함",
@@ -739,7 +747,10 @@
     "liveTranscript": "실시간 전사",
     "record": "녹음",
     "audioStamp": "오디오 {{stamp}}",
-    "savedTranscriptSkipped": "오디오 저장됨; 전사 건너뜀 ({{error}})"
+    "savedTranscriptSkipped": "오디오 저장됨; 전사 건너뜀 ({{error}})",
+    "levels": "레벨",
+    "peak": "피크",
+    "rms": "RMS"
   },
   "insight": {
     "title": "Insight",
@@ -759,7 +770,10 @@
     "mapModeWikiOnly": "위키만",
     "mapNoTags": "보관소에 태그 없음",
     "mapFolder": "폴더",
-    "mapFolderPick": "폴더 선택…"
+    "mapFolderPick": "폴더 선택…",
+    "noneYet": "아직 없음",
+    "manageTags": "태그 관리",
+    "noTags": "이 볼트에 아직 태그가 없습니다."
   },
   "weekdays": {
     "sun": "일",
@@ -1095,5 +1109,8 @@
     "gradeHard": "Hard",
     "gradeGood": "Good",
     "gradeEasy": "Easy"
+  },
+  "notes": {
+    "vaultRoot": "볼트 루트"
   }
 }

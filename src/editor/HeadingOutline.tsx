@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import type { HeadingEntry } from "./parseHeadings";
 
 type Props = {
@@ -7,10 +8,10 @@ type Props = {
 
 export function HeadingOutline({ headings, onJump }: Props) {
   return (
-    <aside className="heading-outline" aria-label="Heading outline">
-      <div className="heading-outline-title">Outline</div>
+    <aside className="heading-outline" aria-label={t("editor.headingOutline")}>
+      <div className="heading-outline-title">{t("editor.outline")}</div>
       {headings.length === 0 ? (
-        <p className="muted heading-outline-empty">No headings</p>
+        <p className="muted heading-outline-empty">{t("editor.noHeadings")}</p>
       ) : (
         <ul className="heading-outline-list">
           {headings.map((h) => (

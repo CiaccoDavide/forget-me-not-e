@@ -108,7 +108,8 @@
     "filesCount": "{{count}} file",
     "filesCount_other": "{{count}} files",
     "notesCount": "{{count}} note",
-    "notesCount_other": "{{count}} notes"
+    "notesCount_other": "{{count}} notes",
+    "merge": "Merge"
   },
   "tray": {
     "show": "Show",
@@ -181,7 +182,11 @@
     "extractDiscard": "Discard",
     "extractParseFailed": "Assist returned unusable structure — try again or edit the transcript.",
     "extractModelMissing": "Assist model not ready — download it in Settings → Assist.",
-    "extractFailed": "Could not extract structure from transcript."
+    "extractFailed": "Could not extract structure from transcript.",
+    "osHintMac": "Press Fn twice (or your Dictation shortcut in System Settings).",
+    "osHintWindows": "Press Win+H for voice typing.",
+    "osHintLinux": "Use your desktop’s voice input / IME if configured.",
+    "osHintOther": "Use your system’s voice input / IME if configured."
   },
   "sync": {
     "syncing": "Syncing…",
@@ -632,7 +637,9 @@
     "clearDefer": "Clear defer",
     "readableMode": "Readable mode (⌘⇧R)",
     "zenMode": "Zen mode (⌘⌥Z)",
-    "zenTypewriter": "Typewriter scroll"
+    "zenTypewriter": "Typewriter scroll",
+    "outline": "Outline",
+    "noHeadings": "No headings"
   },
   "notes": {
     "pinned": "Pinned",
@@ -642,7 +649,8 @@
     "relatedEmpty": "No related notes yet (wiki links, backlinks, or shared tags).",
     "relatedWiki": "wiki",
     "relatedBacklink": "backlink",
-    "relatedTag": "tag"
+    "relatedTag": "tag",
+    "vaultRoot": "Vault root"
   },
   "org": {
     "perspectives": "Perspectives",
@@ -757,7 +765,8 @@
     "openDaily": "Open daily note",
     "allDay": "All day",
     "none": "None",
-    "timedTasks": "Timed tasks"
+    "timedTasks": "Timed tasks",
+    "noEntriesDay": "No open tasks or events this day."
   },
   "tasks": {
     "inbox": "Task inbox",
@@ -847,7 +856,10 @@
     "liveTranscript": "Live transcript",
     "record": "Record",
     "audioStamp": "Audio {{stamp}}",
-    "savedTranscriptSkipped": "Audio saved; transcript skipped ({{error}})"
+    "savedTranscriptSkipped": "Audio saved; transcript skipped ({{error}})",
+    "levels": "Levels",
+    "peak": "Peak",
+    "rms": "RMS"
   },
   "insight": {
     "title": "Insight",
@@ -873,7 +885,10 @@
     "mapModeWikiOnly": "Wiki-only",
     "mapNoTags": "No tags in vault",
     "mapFolder": "Folder",
-    "mapFolderPick": "Choose a folder…"
+    "mapFolderPick": "Choose a folder…",
+    "noneYet": "None yet",
+    "manageTags": "Manage tags",
+    "noTags": "No tags in this vault yet."
   },
   "weekdays": {
     "sun": "Sun",

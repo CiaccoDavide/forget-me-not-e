@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { ChevronDown, ChevronUp, Tags } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { parseFrontmatter, setFrontmatter, tagKey } from "../meta/frontmatter";
@@ -47,11 +48,11 @@ export function MetaBar({ content, onContentChange }: Props) {
         type="button"
         className="meta-bar-toggle"
         aria-expanded={open}
-        title="Metadata"
+        title={t("common.metadata")}
         onClick={() => setOpen((v) => !v)}
       >
         <Tags size={14} strokeWidth={1.75} aria-hidden />
-        <span>Metadata</span>
+        <span>{t("common.metadata")}</span>
         {hasMeta && !open && (
           <span className="muted meta-bar-summary">
             {[meta.category, ...meta.tags.map((t) => `#${t}`)]
@@ -72,8 +73,8 @@ export function MetaBar({ content, onContentChange }: Props) {
           <input
             className="field meta-input"
             value={meta.category ?? ""}
-            placeholder="Category"
-            aria-label="Category"
+            placeholder={t("common.category")}
+            aria-label={t("common.category")}
             onChange={(e) => setCategory(e.target.value)}
           />
           <div className="meta-tag-row">
@@ -82,7 +83,7 @@ export function MetaBar({ content, onContentChange }: Props) {
                 key={tagKey(tag)}
                 type="button"
                 className="pill"
-                title="Remove tag"
+                title={t("editor.removeTag")}
                 onClick={() => removeTag(tag)}
               >
                 {tag}
@@ -92,8 +93,8 @@ export function MetaBar({ content, onContentChange }: Props) {
             <input
               className="field meta-input meta-tag-input"
               value={draftTag}
-              placeholder="Add tag"
-              aria-label="Add tag"
+              placeholder={t("editor.addTag")}
+              aria-label={t("editor.addTag")}
               onChange={(e) => setDraftTag(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {

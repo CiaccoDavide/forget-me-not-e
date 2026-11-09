@@ -108,7 +108,8 @@
     "filesCount": "{{count}} archivo",
     "filesCount_other": "{{count}} archivos",
     "notesCount": "{{count}} nota",
-    "notesCount_other": "{{count}} notas"
+    "notesCount_other": "{{count}} notas",
+    "merge": "Combinar"
   },
   "tray": {
     "show": "Mostrar",
@@ -181,7 +182,11 @@
     "extractDiscard": "Descartar",
     "extractParseFailed": "Assist devolvió una estructura inutilizable — inténtalo de nuevo.",
     "extractModelMissing": "Modelo Assist no listo — descárgalo en Ajustes → Assist.",
-    "extractFailed": "No se pudo extraer la estructura."
+    "extractFailed": "No se pudo extraer la estructura.",
+    "osHintMac": "Pulsa Fn dos veces (o tu atajo de Dictado en Ajustes del Sistema).",
+    "osHintWindows": "Pulsa Win+H para escribir por voz.",
+    "osHintLinux": "Usa la entrada de voz / IME del escritorio si está configurada.",
+    "osHintOther": "Usa la entrada de voz / IME del sistema si está configurada."
   },
   "sync": {
     "syncing": "Sincronizando…",
@@ -567,7 +572,9 @@
     "transclusionOpen": "Open embedded note",
     "transclusionMissing": "Create note",
     "transclusionCycle": "Circular embed skipped",
-    "transclusionDepth": "Embed depth limit reached"
+    "transclusionDepth": "Embed depth limit reached",
+    "outline": "Esquema",
+    "noHeadings": "Sin encabezados"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -656,7 +663,8 @@
     "openDaily": "Abrir nota diaria",
     "allDay": "Todo el día",
     "none": "Ninguno",
-    "timedTasks": "Tareas con hora"
+    "timedTasks": "Tareas con hora",
+    "noEntriesDay": "No hay tareas ni eventos abiertos este día."
   },
   "tasks": {
     "inbox": "Bandeja de tareas",
@@ -739,7 +747,10 @@
     "liveTranscript": "Transcripción en vivo",
     "record": "Grabar",
     "audioStamp": "Audio {{stamp}}",
-    "savedTranscriptSkipped": "Audio guardado; transcripción omitida ({{error}})"
+    "savedTranscriptSkipped": "Audio guardado; transcripción omitida ({{error}})",
+    "levels": "Niveles",
+    "peak": "Pico",
+    "rms": "RMS"
   },
   "insight": {
     "title": "Insight",
@@ -759,7 +770,10 @@
     "mapModeWikiOnly": "Solo wiki",
     "mapNoTags": "Sin etiquetas en la bóveda",
     "mapFolder": "Carpeta",
-    "mapFolderPick": "Elige una carpeta…"
+    "mapFolderPick": "Elige una carpeta…",
+    "noneYet": "Aún nada",
+    "manageTags": "Gestionar etiquetas",
+    "noTags": "Todavía no hay etiquetas en este vault."
   },
   "weekdays": {
     "sun": "Dom",
@@ -1095,5 +1109,8 @@
     "gradeHard": "Hard",
     "gradeGood": "Good",
     "gradeEasy": "Easy"
+  },
+  "notes": {
+    "vaultRoot": "Raíz del vault"
   }
 }

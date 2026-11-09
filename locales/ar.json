@@ -108,7 +108,8 @@
     "filesCount": "{{count}} ملف",
     "filesCount_other": "{{count}} ملفات",
     "notesCount": "{{count}} ملاحظة",
-    "notesCount_other": "{{count}} ملاحظات"
+    "notesCount_other": "{{count}} ملاحظات",
+    "merge": "دمج"
   },
   "tray": {
     "show": "إظهار",
@@ -181,7 +182,11 @@
     "extractDiscard": "تجاهل",
     "extractParseFailed": "أعاد Assist هيكلًا غير صالح — أعد المحاولة.",
     "extractModelMissing": "نموذج Assist غير جاهز — نزّله من الإعدادات → Assist.",
-    "extractFailed": "تعذّر استخراج الهيكل من النص."
+    "extractFailed": "تعذّر استخراج الهيكل من النص.",
+    "osHintMac": "اضغط Fn مرتين (أو اختصار الإملاء في إعدادات النظام).",
+    "osHintWindows": "اضغط Win+H للكتابة بالصوت.",
+    "osHintLinux": "استخدم الإدخال الصوتي / محرر الإدخال لسطح المكتب إن كان مُعدًّا.",
+    "osHintOther": "استخدم الإدخال الصوتي / محرر الإدخال للنظام إن كان مُعدًّا."
   },
   "sync": {
     "syncing": "جارٍ المزامنة…",
@@ -567,7 +572,9 @@
     "transclusionOpen": "Open embedded note",
     "transclusionMissing": "Create note",
     "transclusionCycle": "Circular embed skipped",
-    "transclusionDepth": "Embed depth limit reached"
+    "transclusionDepth": "Embed depth limit reached",
+    "outline": "المخطط",
+    "noHeadings": "لا توجد عناوين"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -656,7 +663,8 @@
     "openDaily": "فتح الملاحظة اليومية",
     "allDay": "طوال اليوم",
     "none": "لا شيء",
-    "timedTasks": "مهام موقوتة"
+    "timedTasks": "مهام موقوتة",
+    "noEntriesDay": "لا مهام أو أحداث مفتوحة في هذا اليوم."
   },
   "tasks": {
     "inbox": "صندوق المهام",
@@ -739,7 +747,10 @@
     "liveTranscript": "نسخ مباشر",
     "record": "تسجيل",
     "audioStamp": "صوت {{stamp}}",
-    "savedTranscriptSkipped": "تم حفظ الصوت؛ تم تخطي النسخ ({{error}})"
+    "savedTranscriptSkipped": "تم حفظ الصوت؛ تم تخطي النسخ ({{error}})",
+    "levels": "المستويات",
+    "peak": "الذروة",
+    "rms": "RMS"
   },
   "insight": {
     "title": "Insight",
@@ -759,7 +770,10 @@
     "mapModeWikiOnly": "ويكي فقط",
     "mapNoTags": "لا وسوم في الخزنة",
     "mapFolder": "مجلد",
-    "mapFolderPick": "اختر مجلدًا…"
+    "mapFolderPick": "اختر مجلدًا…",
+    "noneYet": "لا شيء بعد",
+    "manageTags": "إدارة الوسوم",
+    "noTags": "لا توجد وسوم في هذه الخزنة بعد."
   },
   "weekdays": {
     "sun": "أحد",
@@ -1095,5 +1109,8 @@
     "gradeHard": "Hard",
     "gradeGood": "Good",
     "gradeEasy": "Easy"
+  },
+  "notes": {
+    "vaultRoot": "جذر الخزنة"
   }
 }

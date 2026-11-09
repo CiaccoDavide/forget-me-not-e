@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { dueUrgency } from "../tasks/parse";
 import type { TaskItem } from "../tasks/types";
 import type { CategoryStat, TagStat } from "../meta/types";
@@ -19,7 +20,7 @@ function BarChart({
       <div className="insight-chart-title">{title}</div>
       {rows.length === 0 ? (
         <div className="muted" style={{ fontSize: "0.8rem" }}>
-          None yet
+          {t("insight.noneYet")}
         </div>
       ) : (
         <div className="insight-bars">
@@ -73,7 +74,7 @@ export function InsightCharts({
   return (
     <div className="insight-charts">
       <BarChart
-        title="Tags"
+        title={t("common.tags")}
         rows={tags.slice(0, 12).map((t) => ({
           label: t.label,
           count: t.count,
@@ -81,7 +82,7 @@ export function InsightCharts({
         onSelect={onSelectTag}
       />
       <BarChart
-        title="Categories"
+        title={t("common.categories")}
         rows={categories.slice(0, 12).map((c) => ({
           label: c.label,
           count: c.count,
@@ -89,11 +90,11 @@ export function InsightCharts({
         onSelect={onSelectCategory}
       />
       <BarChart
-        title="Open due tasks"
+        title={t("tasks.openDue")}
         rows={[
-          { label: "Overdue", count: urgencyCounts.overdue, tone: "tone-overdue" },
-          { label: "Soon", count: urgencyCounts.soon, tone: "tone-soon" },
-          { label: "Later", count: urgencyCounts.later, tone: "tone-later" },
+          { label: t("common.overdue"), count: urgencyCounts.overdue, tone: "tone-overdue" },
+          { label: t("common.soon"), count: urgencyCounts.soon, tone: "tone-soon" },
+          { label: t("common.later"), count: urgencyCounts.later, tone: "tone-later" },
         ]}
       />
     </div>

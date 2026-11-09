@@ -108,7 +108,8 @@
     "filesCount": "{{count}} ファイル",
     "filesCount_other": "{{count}} ファイル",
     "notesCount": "{{count}} ノート",
-    "notesCount_other": "{{count}} ノート"
+    "notesCount_other": "{{count}} ノート",
+    "merge": "統合"
   },
   "tray": {
     "show": "表示",
@@ -181,7 +182,11 @@
     "extractDiscard": "破棄",
     "extractParseFailed": "Assist が使えない構造を返しました — 再試行してください。",
     "extractModelMissing": "Assist モデル未準備 — 設定 → Assist でダウンロード。",
-    "extractFailed": "構造を抽出できませんでした。"
+    "extractFailed": "構造を抽出できませんでした。",
+    "osHintMac": "Fn キーを 2 回押します（またはシステム設定の音声入力ショートカット）。",
+    "osHintWindows": "Win+H で音声入力します。",
+    "osHintLinux": "設定済みならデスクトップの音声入力 / IME を使ってください。",
+    "osHintOther": "設定済みならシステムの音声入力 / IME を使ってください。"
   },
   "sync": {
     "syncing": "同期中…",
@@ -567,7 +572,9 @@
     "transclusionOpen": "Open embedded note",
     "transclusionMissing": "Create note",
     "transclusionCycle": "Circular embed skipped",
-    "transclusionDepth": "Embed depth limit reached"
+    "transclusionDepth": "Embed depth limit reached",
+    "outline": "アウトライン",
+    "noHeadings": "見出しなし"
   },
   "focus": {
     "pomodoro": "ポモドーロ",
@@ -656,7 +663,8 @@
     "openDaily": "デイリーノートを開く",
     "allDay": "終日",
     "none": "なし",
-    "timedTasks": "時刻付きタスク"
+    "timedTasks": "時刻付きタスク",
+    "noEntriesDay": "この日に未完了のタスクや予定はありません。"
   },
   "tasks": {
     "inbox": "タスク受信箱",
@@ -739,7 +747,10 @@
     "liveTranscript": "ライブ文字起こし",
     "record": "録音",
     "audioStamp": "音声 {{stamp}}",
-    "savedTranscriptSkipped": "音声を保存しました。文字起こしはスキップ ({{error}})"
+    "savedTranscriptSkipped": "音声を保存しました。文字起こしはスキップ ({{error}})",
+    "levels": "レベル",
+    "peak": "ピーク",
+    "rms": "RMS"
   },
   "insight": {
     "title": "Insight",
@@ -759,7 +770,10 @@
     "mapModeWikiOnly": "Wiki のみ",
     "mapNoTags": "Vault にタグがありません",
     "mapFolder": "フォルダ",
-    "mapFolderPick": "フォルダを選択…"
+    "mapFolderPick": "フォルダを選択…",
+    "noneYet": "まだありません",
+    "manageTags": "タグを管理",
+    "noTags": "このボールトにはまだタグがありません。"
   },
   "weekdays": {
     "sun": "日",
@@ -1095,5 +1109,8 @@
     "gradeHard": "Hard",
     "gradeGood": "Good",
     "gradeEasy": "Easy"
+  },
+  "notes": {
+    "vaultRoot": "ボールトのルート"
   }
 }

@@ -108,7 +108,8 @@
     "filesCount": "{{count}} plik",
     "filesCount_other": "{{count}} plików",
     "notesCount": "{{count}} notatka",
-    "notesCount_other": "{{count}} notatek"
+    "notesCount_other": "{{count}} notatek",
+    "merge": "Scal"
   },
   "tray": {
     "show": "Pokaż",
@@ -181,7 +182,11 @@
     "extractDiscard": "Odrzuć",
     "extractParseFailed": "Assist zwrócił bezużyteczną strukturę — spróbuj ponownie.",
     "extractModelMissing": "Model Assist niegotowy — pobierz w Ustawienia → Assist.",
-    "extractFailed": "Nie udało się wyodrębnić struktury."
+    "extractFailed": "Nie udało się wyodrębnić struktury.",
+    "osHintMac": "Naciśnij dwa razy Fn (lub skrót Dyktowania w Ustawieniach systemowych).",
+    "osHintWindows": "Naciśnij Win+H, aby pisać głosem.",
+    "osHintLinux": "Użyj wprowadzania głosowego / IME pulpitu, jeśli jest skonfigurowane.",
+    "osHintOther": "Użyj wprowadzania głosowego / IME systemu, jeśli jest skonfigurowane."
   },
   "sync": {
     "syncing": "Synchronizacja…",
@@ -567,7 +572,9 @@
     "transclusionOpen": "Open embedded note",
     "transclusionMissing": "Create note",
     "transclusionCycle": "Circular embed skipped",
-    "transclusionDepth": "Embed depth limit reached"
+    "transclusionDepth": "Embed depth limit reached",
+    "outline": "Konspekt",
+    "noHeadings": "Brak nagłówków"
   },
   "focus": {
     "pomodoro": "Pomodoro",
@@ -656,7 +663,8 @@
     "openDaily": "Otwórz notatkę dzienną",
     "allDay": "Cały dzień",
     "none": "Brak",
-    "timedTasks": "Zadania z godziną"
+    "timedTasks": "Zadania z godziną",
+    "noEntriesDay": "Brak otwartych zadań i wydarzeń tego dnia."
   },
   "tasks": {
     "inbox": "Skrzynka zadań",
@@ -739,7 +747,10 @@
     "liveTranscript": "Transkrypcja na żywo",
     "record": "Nagraj",
     "audioStamp": "Audio {{stamp}}",
-    "savedTranscriptSkipped": "Audio zapisane; transkrypcja pominięta ({{error}})"
+    "savedTranscriptSkipped": "Audio zapisane; transkrypcja pominięta ({{error}})",
+    "levels": "Poziomy",
+    "peak": "Szczyt",
+    "rms": "RMS"
   },
   "insight": {
     "title": "Insight",
@@ -759,7 +770,10 @@
     "mapModeWikiOnly": "Tylko wiki",
     "mapNoTags": "Brak tagów w skarbcu",
     "mapFolder": "Folder",
-    "mapFolderPick": "Wybierz folder…"
+    "mapFolderPick": "Wybierz folder…",
+    "noneYet": "Jeszcze brak",
+    "manageTags": "Zarządzaj tagami",
+    "noTags": "W tym sejfie nie ma jeszcze tagów."
   },
   "weekdays": {
     "sun": "Nd",
@@ -1095,5 +1109,8 @@
     "gradeHard": "Hard",
     "gradeGood": "Good",
     "gradeEasy": "Easy"
+  },
+  "notes": {
+    "vaultRoot": "Katalog główny sejfu"
   }
 }
