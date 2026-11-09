@@ -162,18 +162,13 @@ fn auth_path() -> Result<PathBuf, String> {
 }
 
 pub fn load_config() -> Result<AppConfig, String> {
-    let path = config_path()?;
-    if !path.exists() {
-        return Ok(AppConfig::default());
-    }
-    let raw = fs::read_to_string(path).map_err(|e| e.to_string())?;
-    serde_json::from_str(&raw).map_err(|e| e.to_string())
+    crate::atomic::read_json_or_recover(&config_path()?).map_err(|e| e.to_string())
 }
 
 pub fn save_config(config: &AppConfig) -> Result<(), String> {
     let path = config_path()?;
     let raw = serde_json::to_string_pretty(config).map_err(|e| e.to_string())?;
-    fs::write(path, raw).map_err(|e| e.to_string())
+    crate::atomic::write_atomic(path, raw).map_err(|e| e.to_string())
 }
 
 pub fn set_client_id(client_id: String) -> Result<(), String> {
@@ -730,7 +725,7 @@ pub fn touch_recent_vault(path: &str) -> Result<(), String> {
     save_config(&config)?;
     // Keep legacy file for older builds / get_last_vault fallback
     let legacy = app_data_dir()?.join("last-vault.txt");
-    fs::write(legacy, trimmed).map_err(|e| e.to_string())?;
+    crate::atomic::write_atomic(legacy, trimmed).map_err(|e| e.to_string())?;
     Ok(())
 }
 
@@ -764,7 +759,7 @@ pub fn load_auth() -> Result<Option<GitHubAuth>, String> {
 pub fn save_auth(auth: &GitHubAuth) -> Result<(), String> {
     let path = auth_path()?;
     let raw = serde_json::to_string_pretty(auth).map_err(|e| e.to_string())?;
-    fs::write(path, raw).map_err(|e| e.to_string())
+    crate::atomic::write_atomic(path, raw).map_err(|e| e.to_string())
 }
 
 pub fn clear_auth() -> Result<(), String> {

@@ -450,6 +450,7 @@
     "renameNote": "将笔记重命名为",
     "duplicateNote": "复制笔记为",
     "noteChanged": "磁盘上的笔记已更改",
+    "recoveredCorrupt": "部分设置无法读取，已重置为默认值。损坏的副本保存在：{{files}}",
     "keepEditing": "继续编辑",
     "missingWiki": "缺少 wiki 链接",
     "createAndOpen": "创建并打开",

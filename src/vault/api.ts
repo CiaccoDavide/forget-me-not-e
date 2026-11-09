@@ -21,6 +21,9 @@ function toBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
+/** Files that were unreadable at load and reset to defaults (drained). */
+export const recoveredFiles = () => invoke<string[]>("recovered_files");
+
 export const localVault: VaultBackend = {
   listNotes: () => invoke<NoteEntry[]>("list_notes"),
   listFolders: () => invoke<string[]>("list_folders"),

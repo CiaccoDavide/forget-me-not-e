@@ -181,6 +181,7 @@ import {
   localVault,
   quickCapture,
   readSettings,
+  recoveredFiles,
   writeSettings,
   type QuickCaptureResult,
 } from "../vault/api";
@@ -1326,6 +1327,19 @@ export function Workspace({
       void persist();
     }, saveDebounceMsRef.current);
   };
+
+  useEffect(() => {
+    // Settings/config that were corrupt on disk were reset to defaults (#43).
+    void recoveredFiles()
+      .then((files) => {
+        if (files.length) {
+          setError(t("vault.recoveredCorrupt", { files: files.join(", ") }));
+        }
+      })
+      .catch(() => {
+        /* not running in Tauri */
+      });
+  }, [t]);
 
   useEffect(() => {
     setAutoSyncListener(setAutoSyncStatus);

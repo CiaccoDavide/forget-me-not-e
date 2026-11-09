@@ -37,7 +37,7 @@ fn load_store() -> Result<AlarmStore, String> {
 fn save_store(store: &AlarmStore) -> Result<(), String> {
     let path = store_path()?;
     let raw = serde_json::to_string_pretty(store).map_err(|e| e.to_string())?;
-    fs::write(path, raw).map_err(|e| e.to_string())
+    crate::atomic::write_atomic(path, raw).map_err(|e| e.to_string())
 }
 
 fn parse_at(at: &str) -> Option<NaiveDateTime> {

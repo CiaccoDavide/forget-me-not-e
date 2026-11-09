@@ -450,6 +450,7 @@
     "renameNote": "노트 이름 변경",
     "duplicateNote": "노트 복제",
     "noteChanged": "디스크에서 노트가 변경됨",
+    "recoveredCorrupt": "일부 설정을 읽을 수 없어 기본값으로 재설정했습니다. 손상된 사본은 다음 위치에 보관했습니다: {{files}}",
     "keepEditing": "계속 편집",
     "missingWiki": "wiki 링크 없음",
     "createAndOpen": "만들고 열기",

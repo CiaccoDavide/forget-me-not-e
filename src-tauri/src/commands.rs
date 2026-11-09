@@ -677,7 +677,7 @@ pub fn write_text_file(path: String, contents: String) -> Result<(), VaultError>
             std::fs::create_dir_all(parent)?;
         }
     }
-    std::fs::write(dest, contents)?;
+    crate::atomic::write_atomic(dest, contents)?;
     Ok(())
 }
 
@@ -692,7 +692,7 @@ pub fn write_binary_file(path: String, contents_base64: String) -> Result<(), Va
             std::fs::create_dir_all(parent)?;
         }
     }
-    std::fs::write(dest, bytes)?;
+    crate::atomic::write_atomic(dest, bytes)?;
     Ok(())
 }
 

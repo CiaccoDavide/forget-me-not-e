@@ -507,6 +507,7 @@
     "renameNote": "Rename note to",
     "duplicateNote": "Duplicate note as",
     "noteChanged": "Note changed on disk",
+    "recoveredCorrupt": "Some settings were unreadable and were reset to defaults. The damaged copy was kept at: {{files}}",
     "keepEditing": "Keep editing",
     "missingWiki": "Missing wiki link",
     "createAndOpen": "Create & open",

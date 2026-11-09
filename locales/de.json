@@ -450,6 +450,7 @@
     "renameNote": "Notiz umbenennen in",
     "duplicateNote": "Notiz duplizieren als",
     "noteChanged": "Notiz auf der Festplatte geändert",
+    "recoveredCorrupt": "Einige Einstellungen waren unlesbar und wurden auf Standardwerte zurückgesetzt. Die beschädigte Kopie liegt hier: {{files}}",
     "keepEditing": "Weiter bearbeiten",
     "missingWiki": "Fehlender Wiki-Link",
     "createAndOpen": "Erstellen & öffnen",

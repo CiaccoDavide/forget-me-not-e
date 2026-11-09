@@ -450,6 +450,7 @@
     "renameNote": "ノート名を変更",
     "duplicateNote": "ノートを複製",
     "noteChanged": "ディスク上でノートが変更されました",
+    "recoveredCorrupt": "一部の設定を読み取れなかったため、既定値に戻しました。破損したコピーは次の場所に保存されています: {{files}}",
     "keepEditing": "編集を続ける",
     "missingWiki": "Wiki リンクがありません",
     "createAndOpen": "作成して開く",

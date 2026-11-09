@@ -450,6 +450,7 @@
     "renameNote": "Renombrar nota a",
     "duplicateNote": "Duplicar nota como",
     "noteChanged": "Nota cambiada en disco",
+    "recoveredCorrupt": "Algunos ajustes no se podían leer y se restablecieron a los valores predeterminados. La copia dañada se guardó en: {{files}}",
     "keepEditing": "Seguir editando",
     "missingWiki": "Enlace wiki faltante",
     "createAndOpen": "Crear y abrir",

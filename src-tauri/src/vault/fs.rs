@@ -317,7 +317,7 @@ fn snapshot_note_history(vault: &Path, relative: &str, previous: &str) -> Result
         .map(|d| format!("{}-{:03}", d.as_secs(), d.subsec_millis()))
         .unwrap_or_else(|_| "0".into());
     let path = dir.join(format!("{stamp}.md"));
-    fs::write(path, previous)?;
+    crate::atomic::write_atomic(path, previous)?;
     // Keep last 20 snapshots.
     let mut entries: Vec<_> = fs::read_dir(&dir)?
         .filter_map(|e| e.ok())
@@ -380,7 +380,7 @@ pub fn init_vault_structure(vault: &Path) -> Result<(), VaultError> {
 
     let welcome = vault.join(WELCOME_NOTE);
     if !welcome.exists() {
-        fs::write(
+        crate::atomic::write_atomic(
             &welcome,
             "# Welcome\n\nThis is your **Forget me not(e)** vault.\n\n- Notes are plain Markdown files\n- Drop or paste images — they land in `media/`\n- Checklists toggle in preview; due dates use `@due(YYYY-MM-DD)`\n\n## Example tasks\n\n- [ ] Try toggling this in preview\n- [ ] Add a due date @due(2099-01-15)\n\nThis folder is ready to become a git repo later.\n",
         )?;
@@ -400,12 +400,7 @@ pub fn settings_path(vault: &Path) -> PathBuf {
 
 pub fn read_settings(vault: &Path) -> Result<VaultSettings, VaultError> {
     migrate_vault_meta(vault)?;
-    let path = settings_path(vault);
-    if !path.exists() {
-        return Ok(VaultSettings::default());
-    }
-    let raw = fs::read_to_string(path)?;
-    Ok(serde_json::from_str(&raw)?)
+    Ok(crate::atomic::read_json_or_recover(&settings_path(vault))?)
 }
 
 pub fn write_settings(vault: &Path, settings: &VaultSettings) -> Result<(), VaultError> {
@@ -491,7 +486,7 @@ pub fn write_focus_end(vault: &Path, marker: &FocusEndMarker) -> Result<(), Vaul
     fs::create_dir_all(vault.join(META_DIR))?;
     let path = vault.join(META_DIR).join(FOCUS_END_FILE);
     let raw = serde_json::to_string_pretty(marker)?;
-    fs::write(path, raw)?;
+    crate::atomic::write_atomic(path, raw)?;
     Ok(())
 }
 
@@ -689,7 +684,7 @@ pub fn write_note(vault: &Path, relative: &str, content: &str) -> Result<(), Vau
             }
         }
     }
-    fs::write(path, content)?;
+    crate::atomic::write_atomic(path, content)?;
     Ok(())
 }
 
@@ -719,7 +714,7 @@ pub fn create_note(
     let settings = read_settings(vault).unwrap_or_default();
     let template = resolve_template_body(&settings, template_key);
     let body = template.replace("{{title}}", &title);
-    fs::write(&path, body)?;
+    crate::atomic::write_atomic(&path, body)?;
     Ok(NoteEntry {
         path: rel.replace('\\', "/"),
         name: title,
@@ -875,7 +870,7 @@ pub fn trash_path(vault: &Path, relative: &str) -> Result<(), VaultError> {
     let blob_path = dir.join(format!("{id}.{ext}"));
     let meta_path = dir.join(format!("{id}.json"));
     fs::rename(&path, &blob_path)?;
-    fs::write(&meta_path, serde_json::to_string_pretty(&meta)?)?;
+    crate::atomic::write_atomic(&meta_path, serde_json::to_string_pretty(&meta)?)?;
     if cleaned.to_lowercase().ends_with(".md") {
         let _ = clear_assist_note_memory(vault, &cleaned);
     }
@@ -1040,7 +1035,7 @@ pub fn duplicate_note(vault: &Path, from: &str, to: &str) -> Result<NoteEntry, V
         fs::create_dir_all(parent)?;
     }
     let content = fs::read_to_string(&from_path)?;
-    fs::write(&to_path, content)?;
+    crate::atomic::write_atomic(&to_path, content)?;
     let name = to_path
         .file_stem()
         .map(|s| s.to_string_lossy().to_string())
@@ -1076,7 +1071,7 @@ pub fn import_media(
     let filename = format!("{stamp}-{short}.{ext}");
     let relative = format!("{MEDIA_DIR}/{filename}");
     let full = ensure_inside_vault(vault, &relative)?;
-    fs::write(full, bytes)?;
+    crate::atomic::write_atomic(full, bytes)?;
     Ok(relative)
 }
 
@@ -1463,7 +1458,7 @@ pub fn write_assist_current(vault: &Path, thread: &AssistThread) -> Result<(), V
     }
     let path = assist_current_path(vault);
     let raw = serde_json::to_string_pretty(&saved)?;
-    fs::write(path, raw)?;
+    crate::atomic::write_atomic(path, raw)?;
     Ok(())
 }
 
@@ -1559,7 +1554,7 @@ pub fn archive_assist_current(vault: &Path) -> Result<Option<String>, VaultError
         id = format!("{stamp}-{slug}-{n}");
     }
     let dest = threads.join(format!("{id}.json"));
-    fs::write(&dest, serde_json::to_string_pretty(&thread)?)?;
+    crate::atomic::write_atomic(&dest, serde_json::to_string_pretty(&thread)?)?;
     let current = assist_current_path(vault);
     if current.exists() {
         fs::remove_file(current)?;
@@ -1665,7 +1660,7 @@ pub fn write_assist_recipes(vault: &Path, file: &AssistRecipesFile) -> Result<()
         })
         .collect();
     let path = assist_recipes_path(vault);
-    fs::write(&path, serde_json::to_string_pretty(&saved)?)?;
+    crate::atomic::write_atomic(&path, serde_json::to_string_pretty(&saved)?)?;
     Ok(())
 }
 
@@ -1755,7 +1750,7 @@ pub fn write_assist_note_memory(
         return Ok(());
     }
     let contents = format!("<!-- note: {cleaned} -->\n{trimmed}\n");
-    fs::write(&path, contents)?;
+    crate::atomic::write_atomic(&path, contents)?;
     Ok(())
 }
 
@@ -1947,7 +1942,7 @@ pub fn write_task_board(vault: &Path, board: &TaskBoard) -> Result<(), VaultErro
     let mut saved = normalize_task_board(board.clone());
     saved.updated_at = Local::now().to_rfc3339();
     let path = default_board_path(vault);
-    fs::write(&path, serde_json::to_string_pretty(&saved)?)?;
+    crate::atomic::write_atomic(&path, serde_json::to_string_pretty(&saved)?)?;
     Ok(())
 }
 
@@ -1996,6 +1991,27 @@ pub fn write_srs(vault: &Path, file: &SrsStateFile) -> Result<(), VaultError> {
     fs::create_dir_all(vault.join(META_DIR))?;
     let mut saved = file.clone();
     saved.version = 1;
-    fs::write(srs_path(vault), serde_json::to_string_pretty(&saved)?)?;
+    crate::atomic::write_atomic(srs_path(vault), serde_json::to_string_pretty(&saved)?)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod atomic_settings_tests {
+    use super::*;
+
+    #[test]
+    fn corrupt_settings_fall_back_to_defaults() {
+        let vault = std::env::temp_dir().join(format!("fmn-settings-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&vault);
+        fs::create_dir_all(vault.join(META_DIR)).unwrap();
+        fs::write(settings_path(&vault), "{ not json").unwrap();
+        let s = read_settings(&vault).expect("corrupt settings must not be an error");
+        assert_eq!(
+            serde_json::to_string(&s).unwrap(),
+            serde_json::to_string(&VaultSettings::default()).unwrap()
+        );
+        // Writing afterwards works and is readable again.
+        write_settings(&vault, &s).unwrap();
+        read_settings(&vault).unwrap();
+    }
 }

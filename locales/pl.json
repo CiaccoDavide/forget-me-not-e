@@ -450,6 +450,7 @@
     "renameNote": "Zmień nazwę notatki na",
     "duplicateNote": "Duplikuj notatkę jako",
     "noteChanged": "Notatka zmieniona na dysku",
+    "recoveredCorrupt": "Niektóre ustawienia były nieczytelne i przywrócono wartości domyślne. Uszkodzona kopia została zachowana w: {{files}}",
     "keepEditing": "Kontynuuj edycję",
     "missingWiki": "Brakujący link wiki",
     "createAndOpen": "Utwórz i otwórz",

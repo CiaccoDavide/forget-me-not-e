@@ -42,7 +42,7 @@ fn save_dedupe(keys: &HashSet<String>) {
     }
     let state = DedupeState { keys: list };
     if let Ok(raw) = serde_json::to_string_pretty(&state) {
-        let _ = fs::write(path, raw);
+        let _ = crate::atomic::write_atomic(path, raw);
     }
 }
 

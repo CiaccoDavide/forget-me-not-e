@@ -88,9 +88,9 @@ pub fn ensure_gitignore(vault: &Path) -> Result<(), String> {
         lines.insert(0, MANAGED_IGNORE.to_string());
         let mut body = lines.join("\n");
         body.push('\n');
-        fs::write(path, body).map_err(|e| e.to_string())
+        crate::atomic::write_atomic(path, body).map_err(|e| e.to_string())
     } else {
-        fs::write(path, format!("{MANAGED_IGNORE}\n")).map_err(|e| e.to_string())
+        crate::atomic::write_atomic(path, format!("{MANAGED_IGNORE}\n")).map_err(|e| e.to_string())
     }
 }
 
@@ -126,7 +126,7 @@ pub fn set_sync_ignore_extras(vault: &Path, extras: &str) -> Result<String, Stri
     }
     let mut body = lines.join("\n");
     body.push('\n');
-    fs::write(&path, &body).map_err(|e| e.to_string())?;
+    crate::atomic::write_atomic(&path, &body).map_err(|e| e.to_string())?;
     get_sync_ignore_extras(vault)
 }
 

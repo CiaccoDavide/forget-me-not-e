@@ -1,5 +1,6 @@
 mod alarms;
 mod assist;
+mod atomic;
 mod commands;
 mod config_commands;
 mod dictation;
@@ -77,6 +78,7 @@ pub fn run() {
             needle::needle_transcribe,
             needle::needle_complete,
             quit::app_flush_done,
+            atomic::recovered_files,
             assist::assist_status,
             assist::assist_catalog,
             assist::ensure_assist_cactus,

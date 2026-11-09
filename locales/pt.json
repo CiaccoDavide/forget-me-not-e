@@ -450,6 +450,7 @@
     "renameNote": "Renomear nota para",
     "duplicateNote": "Duplicar nota como",
     "noteChanged": "Nota alterada no disco",
+    "recoveredCorrupt": "Algumas configurações estavam ilegíveis e foram redefinidas para o padrão. A cópia danificada foi mantida em: {{files}}",
     "keepEditing": "Continuar a editar",
     "missingWiki": "Ligação wiki em falta",
     "createAndOpen": "Criar e abrir",
