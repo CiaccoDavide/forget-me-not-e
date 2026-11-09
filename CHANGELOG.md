@@ -30,6 +30,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - A checklist item inside a code block was counted as a task: it showed up in the task list and calendar, and clicking a later checkbox in the preview could toggle the wrong line. Tasks in fenced code are now ignored. `npm test` runs all selftests and `npm run test:rust` the Rust tests (#55).
 
 - On Windows, AltGr+digit (used to type `{ [ ] }` on many layouts) was swallowed by the Perspective shortcut, even in the editor and when no Perspective used that slot (#57).
+- Error messages could appear behind open dialogs, showed raw system text, and weren't announced to screen readers; a success message could also vanish early. Messages now sit above every dialog, common errors read in plain words (raw text under "Details"), and they're announced (#58).
 
 ### Changed
 

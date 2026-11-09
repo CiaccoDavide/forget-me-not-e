@@ -5079,3 +5079,45 @@ html[data-density="compact"] .editor-pane[data-zen="true"] .editor-source {
   gap: 0.5rem;
   flex-wrap: wrap;
 }
+
+/* App toast (#58): above every overlay (dialogs use 40–80). */
+.app-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  z-index: 1000;
+  max-width: min(36rem, calc(100vw - 2rem));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius);
+  background: var(--panel-solid);
+  box-shadow: var(--shadow);
+  font-size: 0.85rem;
+}
+.app-toast--error {
+  border: 1px solid var(--danger);
+  color: var(--danger);
+}
+.app-toast--ok {
+  border: 1px solid var(--ok);
+  color: var(--text);
+}
+.app-toast-text {
+  flex: 1 1 auto;
+}
+.app-toast-details {
+  flex-basis: 100%;
+  color: var(--text-dim);
+}
+.app-toast-details code {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

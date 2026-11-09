@@ -3,7 +3,14 @@
     "panelCrashed": "应用的这一部分出错了。",
     "panelCrashedHint": "笔记已保存。请重试，或切换笔记或面板；应用的其他部分仍可正常使用。",
     "tryAgain": "重试",
-    "copyDetails": "复制详情"
+    "copyDetails": "复制详情",
+    "details": "详情",
+    "gitMissing": "未安装 Git 或 Git 不在 PATH 中。请安装 Git 后重试。",
+    "timedOut": "操作耗时过长，已停止。",
+    "permissionDenied": "权限被拒绝：应用无法访问该文件或文件夹。",
+    "notFound": "未找到文件或文件夹。",
+    "diskFull": "磁盘已满。",
+    "offline": "无法连接网络。请检查网络连接后重试。"
   },
   "common": {
     "cancel": "取消",

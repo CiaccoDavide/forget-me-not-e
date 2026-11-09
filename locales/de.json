@@ -3,7 +3,14 @@
     "panelCrashed": "In diesem Teil der App ist ein Fehler aufgetreten.",
     "panelCrashedHint": "Deine Notiz wurde gespeichert. Versuche es erneut oder wechsle Notiz oder Bereich; der Rest der App funktioniert weiter.",
     "tryAgain": "Erneut versuchen",
-    "copyDetails": "Details kopieren"
+    "copyDetails": "Details kopieren",
+    "details": "Details",
+    "gitMissing": "Git ist nicht installiert oder nicht im PATH. Installiere Git und versuche es erneut.",
+    "timedOut": "Der Vorgang hat zu lange gedauert und wurde abgebrochen.",
+    "permissionDenied": "Zugriff verweigert: Die App darf nicht auf diese Datei oder diesen Ordner zugreifen.",
+    "notFound": "Datei oder Ordner nicht gefunden.",
+    "diskFull": "Der Datenträger ist voll.",
+    "offline": "Netzwerk nicht erreichbar. Prüfe die Verbindung und versuche es erneut."
   },
   "common": {
     "cancel": "Abbrechen",

@@ -3,7 +3,14 @@
     "panelCrashed": "Something went wrong in this part of the app.",
     "panelCrashedHint": "Your note was saved. Try again, or switch notes or panels; the rest of the app keeps working.",
     "tryAgain": "Try again",
-    "copyDetails": "Copy details"
+    "copyDetails": "Copy details",
+    "details": "Details",
+    "gitMissing": "Git isn't installed or isn't on the PATH. Install Git and try again.",
+    "timedOut": "The operation took too long and was stopped.",
+    "permissionDenied": "Permission denied: the app isn't allowed to access that file or folder.",
+    "notFound": "The file or folder wasn't found.",
+    "diskFull": "The disk is full.",
+    "offline": "Couldn't reach the network. Check your connection and try again."
   },
   "common": {
     "cancel": "Cancel",

@@ -3,7 +3,14 @@
     "panelCrashed": "Er ging iets mis in dit deel van de app.",
     "panelCrashedHint": "Je notitie is opgeslagen. Probeer het opnieuw of wissel van notitie of paneel; de rest van de app blijft werken.",
     "tryAgain": "Opnieuw proberen",
-    "copyDetails": "Details kopiëren"
+    "copyDetails": "Details kopiëren",
+    "details": "Details",
+    "gitMissing": "Git is niet geïnstalleerd of staat niet in het PATH. Installeer Git en probeer het opnieuw.",
+    "timedOut": "De bewerking duurde te lang en is gestopt.",
+    "permissionDenied": "Toegang geweigerd: de app mag dit bestand of deze map niet openen.",
+    "notFound": "Bestand of map niet gevonden.",
+    "diskFull": "De schijf is vol.",
+    "offline": "Kan het netwerk niet bereiken. Controleer je verbinding en probeer het opnieuw."
   },
   "common": {
     "cancel": "Annuleren",

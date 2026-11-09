@@ -3,7 +3,14 @@
     "panelCrashed": "Qualcosa è andato storto in questa parte dell'app.",
     "panelCrashedHint": "La nota è stata salvata. Riprova, oppure cambia nota o pannello; il resto dell'app continua a funzionare.",
     "tryAgain": "Riprova",
-    "copyDetails": "Copia dettagli"
+    "copyDetails": "Copia dettagli",
+    "details": "Dettagli",
+    "gitMissing": "Git non è installato o non è nel PATH. Installa Git e riprova.",
+    "timedOut": "L'operazione ha richiesto troppo tempo ed è stata interrotta.",
+    "permissionDenied": "Permesso negato: l'app non può accedere a quel file o cartella.",
+    "notFound": "File o cartella non trovati.",
+    "diskFull": "Il disco è pieno.",
+    "offline": "Impossibile raggiungere la rete. Controlla la connessione e riprova."
   },
   "common": {
     "cancel": "Annulla",

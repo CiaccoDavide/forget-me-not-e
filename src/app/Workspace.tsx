@@ -196,6 +196,7 @@ import { registerQuitFlush } from "./flushOnQuit";
 import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { useStableCallback } from "./useStableCallback";
 import { perspectiveSlotFromKey } from "./slotShortcut";
+import { Toast } from "../ui/Toast";
 import { diskChangeAction, mergeChangedPaths } from "./diskChange";
 import {
   buildNoteTree,
@@ -348,7 +349,16 @@ export function Workspace({
   const [searchInitialQuery, setSearchInitialQuery] = useState("");
   const [uiLocale, setUiLocale] = useState("en");
   const [switcherOpen, setSwitcherOpen] = useState(false);
-  const [okMsg, setOkMsg] = useState<string | null>(null);
+  const [okMsg, setOkMsgState] = useState<string | null>(null);
+  const okTimerRef = useRef<number | null>(null);
+  /** Show a success message; one shared timer, so a newer message is never
+   * hidden early by an older message's timeout (#58). */
+  const setOkMsg = useCallback((msg: string | null, ms = 3000) => {
+    if (okTimerRef.current) window.clearTimeout(okTimerRef.current);
+    okTimerRef.current = null;
+    setOkMsgState(msg);
+    if (msg) okTimerRef.current = window.setTimeout(() => setOkMsgState(null), ms);
+  }, []);
   const [revealLine, setRevealLine] = useState<number | null>(null);
   const saveTimer = useRef<number | null>(null);
   const filterInputRef = useRef<HTMLInputElement | null>(null);
@@ -709,8 +719,7 @@ export function Workspace({
         query: query.trim(),
       };
       await persistSavedSearches([...savedSearches, entry]);
-      setOkMsg(t("search.searchSaved"));
-      window.setTimeout(() => setOkMsg(null), 2200);
+      setOkMsg(t("search.searchSaved"), 2200);
     },
     [persistSavedSearches, prompt, savedSearches, t],
   );
@@ -771,11 +780,10 @@ export function Workspace({
             name: prevHolder.name,
             slot: patch.shortcutSlot,
           }),
+          2800,
         );
-        window.setTimeout(() => setOkMsg(null), 2800);
       } else {
-        setOkMsg(t("org.perspectiveSaved"));
-        window.setTimeout(() => setOkMsg(null), 2200);
+        setOkMsg(t("org.perspectiveSaved"), 2200);
       }
     },
     [activePerspectiveId, persistPerspectives, perspectives, t],
@@ -798,8 +806,7 @@ export function Workspace({
       shortcutSlot: null,
     };
     await persistPerspectives([...perspectives, entry], entry.id);
-    setOkMsg(t("org.perspectiveSaved"));
-    window.setTimeout(() => setOkMsg(null), 2200);
+    setOkMsg(t("org.perspectiveSaved"), 2200);
   }, [
     categoryFilter,
     expandedFolders,
@@ -1387,8 +1394,7 @@ export function Workspace({
     syncConflictShownRef.current = raw;
     setSyncConflictSession(true);
     setMainMode("sync");
-    setOkMsg(t("sync.conflictOpenTimeline"));
-    window.setTimeout(() => setOkMsg(null), 3200);
+    setOkMsg(t("sync.conflictOpenTimeline"), 3200);
   }, [autoSyncStatus, t]);
 
   const noteMatchesFilter = useCallback(
@@ -1545,8 +1551,7 @@ export function Workspace({
           stem,
         );
         if (next == null) {
-          setOkMsg(t("editor.unlinkedStale"));
-          window.setTimeout(() => setOkMsg(null), 2200);
+          setOkMsg(t("editor.unlinkedStale"), 2200);
           return;
         }
         lastWrittenRef.current.set(hit.path, next);
@@ -1554,8 +1559,7 @@ export function Workspace({
         await refreshNotes(activePathRef.current, {
           forcePaths: new Set([hit.path]),
         });
-        setOkMsg(t("editor.unlinkedWrapped"));
-        window.setTimeout(() => setOkMsg(null), 2200);
+        setOkMsg(t("editor.unlinkedWrapped"), 2200);
       } catch (err) {
         setError(err instanceof Error ? err.message : String(err));
       }
@@ -3430,8 +3434,7 @@ export function Workspace({
           corpus={corpus}
           onAssistMessage={(msg) => {
             setError(null);
-            setOkMsg(msg);
-            window.setTimeout(() => setOkMsg(null), 2800);
+            setOkMsg(msg, 2800);
           }}
           assistActionHandlers={{
             createNote: async (title, template) => {
@@ -3602,8 +3605,7 @@ export function Workspace({
           }}
           onMessage={(msg) => {
             setError(null);
-            setOkMsg(msg);
-            window.setTimeout(() => setOkMsg(null), 2800);
+            setOkMsg(msg, 2800);
           }}
           onError={setError}
           handlers={{
@@ -4007,22 +4009,6 @@ export function Workspace({
 
       {dialog}
 
-      {okMsg && !error && (
-        <div
-          className="sync-ok"
-          style={{
-            position: "fixed",
-            left: "50%",
-            bottom: "1rem",
-            transform: "translateX(-50%)",
-            zIndex: 60,
-            padding: "0.45rem 0.75rem",
-          }}
-        >
-          {okMsg}
-        </div>
-      )}
-
       {editingPerspective && (
         <SpaceEditModal
           perspective={editingPerspective}
@@ -4043,33 +4029,7 @@ export function Workspace({
         />
       )}
 
-      {error && (
-        <div
-          style={{
-            position: "fixed",
-            left: "50%",
-            bottom: "1rem",
-            transform: "translateX(-50%)",
-            background: "var(--panel-solid)",
-            border: "1px solid var(--danger)",
-            color: "var(--danger)",
-            padding: "0.55rem 0.85rem",
-            borderRadius: 8,
-            zIndex: 6,
-            fontSize: "0.85rem",
-          }}
-        >
-          {error}
-          <button
-            type="button"
-            className="btn btn-ghost"
-            style={{ marginLeft: "0.5rem" }}
-            onClick={() => setError(null)}
-          >
-            {t("common.dismiss")}
-          </button>
-        </div>
-      )}
+      <Toast error={error} ok={okMsg} onDismissError={() => setError(null)} />
     </div>
   );
 }

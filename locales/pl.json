@@ -3,7 +3,14 @@
     "panelCrashed": "Coś poszło nie tak w tej części aplikacji.",
     "panelCrashedHint": "Notatka została zapisana. Spróbuj ponownie albo przełącz notatkę lub panel; reszta aplikacji działa dalej.",
     "tryAgain": "Spróbuj ponownie",
-    "copyDetails": "Kopiuj szczegóły"
+    "copyDetails": "Kopiuj szczegóły",
+    "details": "Szczegóły",
+    "gitMissing": "Git nie jest zainstalowany lub nie ma go w PATH. Zainstaluj Git i spróbuj ponownie.",
+    "timedOut": "Operacja trwała zbyt długo i została przerwana.",
+    "permissionDenied": "Odmowa dostępu: aplikacja nie ma dostępu do tego pliku lub folderu.",
+    "notFound": "Nie znaleziono pliku ani folderu.",
+    "diskFull": "Dysk jest pełny.",
+    "offline": "Brak połączenia z siecią. Sprawdź połączenie i spróbuj ponownie."
   },
   "common": {
     "cancel": "Anuluj",
