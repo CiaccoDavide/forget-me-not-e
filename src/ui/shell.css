@@ -5044,3 +5044,38 @@ html[data-density="compact"] .editor-pane[data-zen="true"] .editor-source {
   font-size: 0.82rem;
   color: var(--text);
 }
+
+/* Error boundary recovery card (#49) */
+.error-boundary {
+  flex: 1;
+  align-self: stretch;
+  margin: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  background: var(--danger-soft);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 40rem;
+}
+.error-boundary--compact {
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+}
+.error-boundary-message {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.error-boundary-hint {
+  margin: 0;
+  color: var(--text-dim);
+}
+.error-boundary-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}

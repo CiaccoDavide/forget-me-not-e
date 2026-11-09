@@ -1,4 +1,10 @@
 {
+  "errors": {
+    "panelCrashed": "Qualcosa è andato storto in questa parte dell'app.",
+    "panelCrashedHint": "La nota è stata salvata. Riprova, oppure cambia nota o pannello; il resto dell'app continua a funzionare.",
+    "tryAgain": "Riprova",
+    "copyDetails": "Copia dettagli"
+  },
   "common": {
     "cancel": "Annulla",
     "ok": "OK",

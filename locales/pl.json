@@ -1,4 +1,10 @@
 {
+  "errors": {
+    "panelCrashed": "Coś poszło nie tak w tej części aplikacji.",
+    "panelCrashedHint": "Notatka została zapisana. Spróbuj ponownie albo przełącz notatkę lub panel; reszta aplikacji działa dalej.",
+    "tryAgain": "Spróbuj ponownie",
+    "copyDetails": "Kopiuj szczegóły"
+  },
   "common": {
     "cancel": "Anuluj",
     "ok": "OK",

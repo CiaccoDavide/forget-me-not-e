@@ -1,4 +1,10 @@
 {
+  "errors": {
+    "panelCrashed": "应用的这一部分出错了。",
+    "panelCrashedHint": "笔记已保存。请重试，或切换笔记或面板；应用的其他部分仍可正常使用。",
+    "tryAgain": "重试",
+    "copyDetails": "复制详情"
+  },
   "common": {
     "cancel": "取消",
     "ok": "好",

@@ -1,4 +1,5 @@
 import { indentUnit } from "@codemirror/language";
+import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { markdown } from "@codemirror/lang-markdown";
 import { vaultSyntaxHighlighting } from "./highlightStyle";
 import {
@@ -2144,6 +2145,7 @@ export function NoteEditor({
               className={`editor-preview${readable ? " editor-preview--readable" : ""}`}
               ref={previewPaneRef}
             >
+              <ErrorBoundary area="preview" resetKeys={[notePath, content]} compact>
               <MarkdownPreview
                 markdown={content}
                 notes={notes}
@@ -2157,6 +2159,7 @@ export function NoteEditor({
                 onStartFocus={onStartFocus}
                 onOpenBoard={onOpenBoard}
               />
+              </ErrorBoundary>
             </div>
           )}
         </div>

@@ -193,6 +193,7 @@ import {
 import { folderAncestorPaths } from "../vault/breadcrumb";
 import { createSaveCoordinator, type SaveCoordinator } from "./saveCoordinator";
 import { registerQuitFlush } from "./flushOnQuit";
+import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { diskChangeAction, mergeChangedPaths } from "./diskChange";
 import {
   buildNoteTree,
@@ -3032,6 +3033,7 @@ export function Workspace({
         </div>
       </aside>
 
+      <ErrorBoundary area={`panel:${mainMode}`} resetKeys={[mainMode, activePath]}>
       {mainMode === "brief" ? (
         <MorningBrief
           dayKey={dayKey(new Date())}
@@ -3498,6 +3500,7 @@ export function Workspace({
           </div>
         </div>
       )}
+      </ErrorBoundary>
 
       {quickOpenOpen && (
         <QuickOpen

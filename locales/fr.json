@@ -1,4 +1,10 @@
 {
+  "errors": {
+    "panelCrashed": "Un problème est survenu dans cette partie de l'app.",
+    "panelCrashedHint": "Votre note a été enregistrée. Réessayez, ou changez de note ou de panneau ; le reste de l'app continue de fonctionner.",
+    "tryAgain": "Réessayer",
+    "copyDetails": "Copier les détails"
+  },
   "common": {
     "cancel": "Annuler",
     "ok": "OK",

@@ -1,4 +1,10 @@
 {
+  "errors": {
+    "panelCrashed": "In diesem Teil der App ist ein Fehler aufgetreten.",
+    "panelCrashedHint": "Deine Notiz wurde gespeichert. Versuche es erneut oder wechsle Notiz oder Bereich; der Rest der App funktioniert weiter.",
+    "tryAgain": "Erneut versuchen",
+    "copyDetails": "Details kopieren"
+  },
   "common": {
     "cancel": "Abbrechen",
     "ok": "OK",

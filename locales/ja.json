@@ -1,4 +1,10 @@
 {
+  "errors": {
+    "panelCrashed": "アプリのこの部分で問題が発生しました。",
+    "panelCrashedHint": "ノートは保存されています。もう一度試すか、ノートやパネルを切り替えてください。アプリの他の部分は引き続き動作します。",
+    "tryAgain": "再試行",
+    "copyDetails": "詳細をコピー"
+  },
   "common": {
     "cancel": "キャンセル",
     "ok": "OK",

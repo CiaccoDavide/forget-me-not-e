@@ -22,12 +22,18 @@ export function createFlushRegistry(ack: () => Promise<void>) {
         if (handler === fn) handler = null;
       };
     },
-    /** Run the handler (if any), then always ack so quit is never stuck. */
-    async handleRequest() {
+    /** Save pending edits now (no quit ack); never throws. */
+    async flush() {
       try {
         await handler?.();
       } catch (err) {
-        console.error("flush before quit failed", err);
+        console.error("flush failed", err);
+      }
+    },
+    /** Run the handler (if any), then always ack so quit is never stuck. */
+    async handleRequest() {
+      try {
+        await this.flush();
       } finally {
         await ack();
       }
@@ -44,6 +50,9 @@ const registry = createFlushRegistry(async () => {
 });
 
 export const registerQuitFlush = registry.register;
+
+/** Save any pending edit right away (e.g. before showing a crash screen, #49). */
+export const flushPendingSaves = () => registry.flush();
 
 /** Start listening for the backend's flush request; returns a stop function. */
 export async function startQuitFlushListener(): Promise<() => void> {

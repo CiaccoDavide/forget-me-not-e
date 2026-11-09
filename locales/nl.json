@@ -1,4 +1,10 @@
 {
+  "errors": {
+    "panelCrashed": "Er ging iets mis in dit deel van de app.",
+    "panelCrashedHint": "Je notitie is opgeslagen. Probeer het opnieuw of wissel van notitie of paneel; de rest van de app blijft werken.",
+    "tryAgain": "Opnieuw proberen",
+    "copyDetails": "Details kopiëren"
+  },
   "common": {
     "cancel": "Annuleren",
     "ok": "OK",

@@ -68,4 +68,23 @@ function assert(cond: unknown, msg: string): asserts cond {
   assert((calls.n as number) === 1, `newer handler still active (calls=${calls.n})`);
 }
 
+// 5. flush() runs the handler without acking (used by error boundaries, #49).
+{
+  let acked = false;
+  let saved = 0;
+  const reg = createFlushRegistry(async () => {
+    acked = true;
+  });
+  reg.register(async () => {
+    saved += 1;
+  });
+  await reg.flush();
+  assert(saved === 1 && !acked, "flush saves without acking quit");
+  const failing = createFlushRegistry(async () => {});
+  failing.register(async () => {
+    throw new Error("boom");
+  });
+  await failing.flush(); // must not throw
+}
+
 console.log("flushOnQuit.selftest: ok");
