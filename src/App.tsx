@@ -1,5 +1,6 @@
 import { listen } from "@tauri-apps/api/event";
 import { useEffect, useState } from "react";
+import { startQuitFlushListener } from "./app/flushOnQuit";
 import { applyAppearance, getAppConfig } from "./app/config";
 import { applyCustomCss } from "./app/customCss";
 import { applyPlatformDataset } from "./app/platform";
@@ -43,6 +44,20 @@ export default function App() {
         setOsReady(true);
       }
     })();
+  }, []);
+
+  useEffect(() => {
+    // Backend asks us to flush saves before quitting (#40).
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    void startQuitFlushListener().then((un) => {
+      if (cancelled) un();
+      else stop = un;
+    });
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
   }, []);
 
   useEffect(() => {

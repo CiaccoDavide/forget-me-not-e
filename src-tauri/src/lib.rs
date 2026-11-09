@@ -7,6 +7,7 @@ mod github;
 mod i18n;
 mod media_remote;
 mod needle;
+mod quit;
 mod reminders;
 mod state;
 mod tray;
@@ -75,6 +76,7 @@ pub fn run() {
             needle::ensure_needle_runtime,
             needle::needle_transcribe,
             needle::needle_complete,
+            quit::app_flush_done,
             assist::assist_status,
             assist::assist_catalog,
             assist::ensure_assist_cactus,
@@ -195,6 +197,11 @@ pub fn run() {
             github::commands::get_sync_ignore_extras,
             github::commands::set_sync_ignore_extras,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|app, event| {
+            if let tauri::RunEvent::ExitRequested { code, api, .. } = &event {
+                quit::on_exit_requested(app, *code, api);
+            }
+        });
 }

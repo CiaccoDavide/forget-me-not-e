@@ -191,6 +191,7 @@ import {
 } from "./inboxFile";
 import { folderAncestorPaths } from "../vault/breadcrumb";
 import { createSaveCoordinator, type SaveCoordinator } from "./saveCoordinator";
+import { registerQuitFlush } from "./flushOnQuit";
 import {
   buildNoteTree,
   collectFolderPaths,
@@ -1328,9 +1329,21 @@ export function Workspace({
 
   useEffect(() => {
     setAutoSyncListener(setAutoSyncStatus);
-    return () => {
-      setAutoSyncListener(null);
+    // Quit (tray, ⌘Q, window close) waits for this flush (#40).
+    const unregisterFlush = registerQuitFlush(async () => {
       if (saveTimer.current) window.clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+      await persistRef.current();
+    });
+    return () => {
+      unregisterFlush();
+      setAutoSyncListener(null);
+      if (saveTimer.current) {
+        // Save instead of dropping a pending debounced write (#40).
+        window.clearTimeout(saveTimer.current);
+        saveTimer.current = null;
+        void persistRef.current();
+      }
       cancelAutoSync();
       setAutoSyncEnabled(false);
     };

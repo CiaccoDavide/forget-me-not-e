@@ -40,9 +40,7 @@ pub fn setup_tray<R: Runtime>(app: &AppHandle<R>) -> Result<(), Box<dyn std::err
             "check" => {
                 let _ = app.emit("reminders-check", ());
             }
-            "quit" => {
-                app.exit(0);
-            }
+            "quit" => crate::quit::flush_and_exit(app, 0),
             _ => {}
         })
         .on_tray_icon_event(|tray, event| {
@@ -92,9 +90,12 @@ pub fn trigger_quick_capture<R: Runtime>(app: &AppHandle<R>) {
 
 pub fn handle_window_event<R: Runtime>(window: &tauri::Window<R>, event: &WindowEvent) {
     if let WindowEvent::CloseRequested { api, .. } = event {
+        api.prevent_close();
         if github::run_in_background() {
-            api.prevent_close();
             let _ = window.hide();
+        } else {
+            // Closing the only window quits; save pending edits first (#40).
+            crate::quit::flush_and_exit(window.app_handle(), 0);
         }
     }
 }

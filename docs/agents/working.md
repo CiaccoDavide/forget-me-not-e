@@ -46,7 +46,7 @@ Per release (only when asked): bump the **same** version in `package.json`, `src
 
 - Prefer `*.selftest.ts` next to the module, run with:  
   `npx --yes vite-node src/path/to/file.selftest.ts`  
-  Current selftests: `src/app/saveCoordinator.selftest.ts`, `src/cards/cards.selftest.ts`, `src/search/tmnQuery.selftest.ts`, `src/sync/conflict.selftest.ts`, `src/import/plan.selftest.ts`.  
+  Find them all with `git ls-files '*.selftest.ts'`.
 - `npx tsc --noEmit` before ship.  
 - No Vitest project config yet — don’t assume `npm test`.
 
