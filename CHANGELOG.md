@@ -18,6 +18,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - The window no longer freezes during sync, GitHub sign-in, Assist, dictation, backups, exports or S3 uploads: those commands now run off the main thread, and git operations on the vault are serialized by one lock (#42).
 - A crash or power loss while saving could leave a note or settings file empty. Notes and app state are now written atomically, and an unreadable `settings.json` / `config.json` is kept as `*.corrupt-*`, reset to defaults, and reported once (#43).
 - Git, the AWS CLI, Whisper, Needle and Assist runtimes could hang forever or deadlock on noisy output. They now run with timeouts, stderr is read separately, the process and its "Still running…" ticker are always cleaned up, and SSH remotes fail fast instead of waiting on a hidden prompt (#44).
+- A sync flooded the app with thousands of file events, and a change landing right after a save could be missed. The watcher now ignores `.git/` and `.forgetmenote/`, sends one batch per burst, and the open note is reloaded whenever disk differs from what the app last wrote (#46).
 
 ---
 

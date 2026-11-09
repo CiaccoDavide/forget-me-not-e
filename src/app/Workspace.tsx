@@ -193,6 +193,7 @@ import {
 import { folderAncestorPaths } from "../vault/breadcrumb";
 import { createSaveCoordinator, type SaveCoordinator } from "./saveCoordinator";
 import { registerQuitFlush } from "./flushOnQuit";
+import { diskChangeAction, mergeChangedPaths } from "./diskChange";
 import {
   buildNoteTree,
   collectFolderPaths,
@@ -353,7 +354,15 @@ export function Workspace({
   const dirtyRef = useRef(dirty);
   const autoSyncOnSaveRef = useRef(autoSyncOnSave);
   const saveDebounceMsRef = useRef(saveDebounceMs);
-  const ignoreDiskUntilRef = useRef(0);
+  /** Last text this app wrote per note path; disk echoes of it are ignored (#46). */
+  const lastWrittenRef = useRef(new Map<string, string>());
+  /** Replace the editor with what's on disk (refs updated synchronously). */
+  const showDiskText = (text: string) => {
+    contentRef.current = text;
+    dirtyRef.current = false;
+    setContent(text);
+    setDirty(false);
+  };
   const diskConflictOpenRef = useRef(false);
   const suppressDiskConflictForRef = useRef<string | null>(null);
   const vaultPathRef = useRef(vaultPath);
@@ -1105,14 +1114,21 @@ export function Workspace({
 
   useEffect(() => {
     let debounce: number | null = null;
+    // Every path seen during the debounce window, not just the last event's (#46).
+    let pending = new Set<string>();
     const unlisten = listen<{ kind: string; paths: string[] }>(
       "vault-changed",
       (event) => {
+        if (event.payload?.kind !== "error") {
+          pending = mergeChangedPaths(pending, event.payload?.paths ?? []);
+        }
         if (debounce) window.clearTimeout(debounce);
         debounce = window.setTimeout(() => {
+          const paths = [...pending];
+          pending = new Set();
           const forcePaths = new Set<string>();
           const vault = normPath(vaultPathRef.current).replace(/\/$/, "");
-          for (const raw of event.payload?.paths ?? []) {
+          for (const raw of paths) {
             const p = normPath(raw);
             if (p.startsWith(`${vault}/`)) {
               forcePaths.add(p.slice(vault.length + 1));
@@ -1125,55 +1141,50 @@ export function Workspace({
 
           const notePath = activePathRef.current;
           if (!notePath) return;
-          if (Date.now() < ignoreDiskUntilRef.current) return;
           if (diskConflictOpenRef.current) return;
-          const paths = event.payload?.paths ?? [];
-          if (
-            !eventTouchesNote(paths, vaultPathRef.current, notePath)
-          ) {
+          if (!eventTouchesNote(paths, vaultPathRef.current, notePath)) {
             return;
           }
 
           void (async () => {
-            if (!dirtyRef.current) {
-              try {
-                const text = await localVault.readNote(notePath);
-                if (activePathRef.current !== notePath) return;
-                if (Date.now() < ignoreDiskUntilRef.current) return;
-                setContent(text);
-                setDirty(false);
-              } catch (err) {
-                setError(err instanceof Error ? err.message : String(err));
-              }
-              return;
-            }
-
-            if (suppressDiskConflictForRef.current === notePath) return;
-
-            diskConflictOpenRef.current = true;
             try {
-              const reload = await confirmRef.current(
-                t("vault.noteChangedMessage"),
-                {
-                  title: t("vault.noteChanged"),
-                  confirmLabel: t("common.reload"),
-                  cancelLabel: t("vault.keepEditing"),
-                },
-              );
+              const text = await localVault.readNote(notePath);
               if (activePathRef.current !== notePath) return;
-              if (reload) {
-                suppressDiskConflictForRef.current = null;
-                ignoreDiskUntilRef.current = Date.now() + 1000;
-                const text = await localVault.readNote(notePath);
-                setContent(text);
-                setDirty(false);
-              } else {
-                suppressDiskConflictForRef.current = notePath;
+              // Decide by content, not by a time window (#46).
+              const action = diskChangeAction({
+                dirty: dirtyRef.current,
+                editorText: contentRef.current,
+                diskText: text,
+                lastWritten: lastWrittenRef.current.get(notePath),
+              });
+              if (action === "ignore") return;
+              if (action === "reload") {
+                showDiskText(text);
+                return;
+              }
+              if (suppressDiskConflictForRef.current === notePath) return;
+              diskConflictOpenRef.current = true;
+              try {
+                const reload = await confirmRef.current(
+                  t("vault.noteChangedMessage"),
+                  {
+                    title: t("vault.noteChanged"),
+                    confirmLabel: t("common.reload"),
+                    cancelLabel: t("vault.keepEditing"),
+                  },
+                );
+                if (activePathRef.current !== notePath) return;
+                if (reload) {
+                  suppressDiskConflictForRef.current = null;
+                  showDiskText(await localVault.readNote(notePath));
+                } else {
+                  suppressDiskConflictForRef.current = notePath;
+                }
+              } finally {
+                diskConflictOpenRef.current = false;
               }
             } catch (err) {
               setError(err instanceof Error ? err.message : String(err));
-            } finally {
-              diskConflictOpenRef.current = false;
             }
           })();
         }, 250);
@@ -1246,7 +1257,7 @@ export function Workspace({
         dirty: dirtyRef.current,
       }),
       write: async (path, text) => {
-        ignoreDiskUntilRef.current = Date.now() + 1000;
+        lastWrittenRef.current.set(path, text);
         await localVault.writeNote(path, text);
       },
       onSaved: ({ path, text }, current) => {
@@ -1539,7 +1550,7 @@ export function Workspace({
           window.setTimeout(() => setOkMsg(null), 2200);
           return;
         }
-        ignoreDiskUntilRef.current = Date.now() + 1000;
+        lastWrittenRef.current.set(hit.path, next);
         await localVault.writeNote(hit.path, next);
         await refreshNotes(activePathRef.current, {
           forcePaths: new Set([hit.path]),
@@ -1588,7 +1599,7 @@ export function Workspace({
           setOkMsg(t("focus.markTaskSkipped"));
           return;
         }
-        ignoreDiskUntilRef.current = Date.now() + 1000;
+        lastWrittenRef.current.set(info.notePath, next);
         await localVault.writeNote(info.notePath, next);
         if (activePathRef.current === info.notePath) {
           setContent(next);
