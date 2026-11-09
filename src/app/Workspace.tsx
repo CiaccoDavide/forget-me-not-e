@@ -190,6 +190,7 @@ import {
   inboxWikiStem,
 } from "./inboxFile";
 import { folderAncestorPaths } from "../vault/breadcrumb";
+import { createSaveCoordinator, type SaveCoordinator } from "./saveCoordinator";
 import {
   buildNoteTree,
   collectFolderPaths,
@@ -1229,32 +1230,56 @@ export function Workspace({
     }
   }, []);
 
+  const refreshIndexRef = useRef(refreshIndex);
+  refreshIndexRef.current = refreshIndex;
+  const savesInFlightRef = useRef(0);
+  // Serialized saves; only marks the editor clean when it still shows exactly
+  // what was written, so keystrokes during a write are never lost (#39).
+  const saverRef = useRef<SaveCoordinator | null>(null);
+  if (!saverRef.current) {
+    saverRef.current = createSaveCoordinator({
+      read: () => ({
+        path: activePathRef.current,
+        text: contentRef.current,
+        dirty: dirtyRef.current,
+      }),
+      write: async (path, text) => {
+        ignoreDiskUntilRef.current = Date.now() + 1000;
+        await localVault.writeNote(path, text);
+      },
+      onSaved: ({ path, text }, current) => {
+        if (current) {
+          dirtyRef.current = false;
+          setDirty(false);
+          suppressDiskConflictForRef.current = null;
+        }
+        void (async () => {
+          const list = await localVault.listNotes();
+          setNotes(list);
+          await refreshIndexRef.current(list, {
+            forcePaths: new Set([path]),
+            contentOverrides: new Map([[path, text]]),
+          });
+        })();
+        if (autoSyncOnSaveRef.current) {
+          scheduleAutoSync();
+        }
+      },
+    });
+  }
+
   const persist = useCallback(async () => {
-    const path = activePathRef.current;
-    if (!path || !dirtyRef.current) return;
+    savesInFlightRef.current += 1;
     setSaving(true);
     try {
-      ignoreDiskUntilRef.current = Date.now() + 1000;
-      await localVault.writeNote(path, contentRef.current);
-      setDirty(false);
-      suppressDiskConflictForRef.current = null;
-      void (async () => {
-        const list = await localVault.listNotes();
-        setNotes(list);
-        await refreshIndex(list, {
-          forcePaths: new Set([path]),
-          contentOverrides: new Map([[path, contentRef.current]]),
-        });
-      })();
-      if (autoSyncOnSaveRef.current) {
-        scheduleAutoSync();
-      }
+      await saverRef.current!.save();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
-      setSaving(false);
+      savesInFlightRef.current -= 1;
+      if (savesInFlightRef.current === 0) setSaving(false);
     }
-  }, [refreshIndex]);
+  }, []);
 
   const persistRef = useRef(persist);
   persistRef.current = persist;
@@ -1289,6 +1314,10 @@ export function Workspace({
   handleZenChangeRef.current = handleZenChange;
 
   const onContentChange = (value: string) => {
+    // Update refs synchronously: a save finishing before the next render must
+    // see this keystroke, or it would mark the note clean (#39).
+    contentRef.current = value;
+    dirtyRef.current = true;
     setContent(value);
     setDirty(true);
     if (saveTimer.current) window.clearTimeout(saveTimer.current);
@@ -1614,6 +1643,8 @@ export function Workspace({
     refreshNotes,
     activePath: () => activePathRef.current,
     setActiveContent: (markdown) => {
+      contentRef.current = markdown;
+      dirtyRef.current = true;
       setContent(markdown);
       setDirty(true);
     },
@@ -3288,6 +3319,7 @@ export function Workspace({
           onZenTypewriterChange={handleZenTypewriterChange}
           onContentChange={onContentChange}
           onSaved={() => {
+            dirtyRef.current = true;
             setDirty(true);
             if (saveTimer.current) window.clearTimeout(saveTimer.current);
             saveTimer.current = window.setTimeout(() => {
@@ -3840,8 +3872,7 @@ export function Workspace({
               );
               next = dropEmptyEventLine(next, target.lineIndex);
               if (activePathRef.current === target.notePath) {
-                setContent(next);
-                setDirty(true);
+                onContentChange(next);
               } else {
                 await localVault.writeNote(target.notePath, next);
               }
