@@ -2631,18 +2631,14 @@ export function Workspace({
               items={[
                 {
                   id: "name",
-                  label:
-                    noteSort === "name"
-                      ? `✓ ${t("search.sortName")}`
-                      : t("search.sortName"),
+                  label: t("search.sortName"),
+                  checked: noteSort === "name",
                   onSelect: () => handleNoteSortChange("name"),
                 },
                 {
                   id: "modified",
-                  label:
-                    noteSort === "modified"
-                      ? `✓ ${t("search.sortModified")}`
-                      : t("search.sortModified"),
+                  label: t("search.sortModified"),
+                  checked: noteSort === "modified",
                   onSelect: () => handleNoteSortChange("modified"),
                 },
               ]}

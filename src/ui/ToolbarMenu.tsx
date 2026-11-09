@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import { menuNavIndex } from "./menuNav";
 import {
   useCallback,
   useEffect,
@@ -13,6 +14,8 @@ export type ToolbarMenuItem = {
   label: string;
   danger?: boolean;
   disabled?: boolean;
+  /** Set for single-choice items (e.g. sort order): rendered as a radio item. */
+  checked?: boolean;
   onSelect: () => void;
 };
 
@@ -43,9 +46,27 @@ export function ToolbarMenu({
 }: Props) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [focusIndex, setFocusIndex] = useState(-1);
   const menuId = useId();
+  const disabledFlags = items.map((i) => Boolean(i.disabled));
 
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback((returnFocus = false) => {
+    setOpen(false);
+    setFocusIndex(-1);
+    if (returnFocus) triggerRef.current?.focus();
+  }, []);
+
+  const openWith = (key: "ArrowDown" | "ArrowUp" | "Home") => {
+    setOpen(true);
+    if (!panel) setFocusIndex(menuNavIndex(disabledFlags, -1, key === "ArrowUp" ? "End" : "Home"));
+  };
+
+  // Move DOM focus to the active item (WAI-ARIA menu button, #66).
+  useEffect(() => {
+    if (open && focusIndex >= 0) itemRefs.current[focusIndex]?.focus();
+  }, [open, focusIndex]);
 
   useEffect(() => {
     if (!open) return;
@@ -56,14 +77,9 @@ export function ToolbarMenu({
         close();
       }
     };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
-    };
     document.addEventListener("mousedown", onPointer);
-    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onPointer);
-      document.removeEventListener("keydown", onKey);
     };
   }, [open, close]);
 
@@ -79,7 +95,14 @@ export function ToolbarMenu({
         aria-controls={menuId}
         aria-label={label}
         title={triggerTitle}
-        onClick={() => setOpen((v) => !v)}
+        ref={triggerRef}
+        onClick={() => (open ? close() : openWith("Home"))}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            openWith(e.key);
+          }
+        }}
       >
         {Icon ? (
           <Icon size={16} strokeWidth={1.75} aria-hidden />
@@ -97,19 +120,44 @@ export function ToolbarMenu({
           id={menuId}
           className={`menu-popover${align === "left" ? " align-left" : ""}`}
           role={panel ? "dialog" : "menu"}
+          aria-label={label}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              // Close only this menu, not the panel underneath (#66).
+              e.preventDefault();
+              e.stopPropagation();
+              close(true);
+              return;
+            }
+            if (e.key === "Tab") {
+              close();
+              return;
+            }
+            if (panel) return;
+            const next = menuNavIndex(disabledFlags, focusIndex, e.key);
+            if (next !== focusIndex) {
+              e.preventDefault();
+              setFocusIndex(next);
+            }
+          }}
         >
           {panel ? (
             panel
           ) : (
-            items.map((item) => (
+            items.map((item, index) => (
               <button
                 key={item.id}
+                ref={(el) => {
+                  itemRefs.current[index] = el;
+                }}
                 type="button"
-                role="menuitem"
-                className={`menu-popover-item${item.danger ? " danger" : ""}`}
+                role={item.checked === undefined ? "menuitem" : "menuitemradio"}
+                aria-checked={item.checked}
+                tabIndex={index === focusIndex ? 0 : -1}
+                className={`menu-popover-item${item.danger ? " danger" : ""}${item.checked ? " checked" : ""}`}
                 disabled={item.disabled}
                 onClick={() => {
-                  close();
+                  close(true);
                   item.onSelect();
                 }}
               >

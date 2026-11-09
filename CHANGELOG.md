@@ -38,6 +38,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Several labels stayed in English in every language: Insight charts and tag manager, the note metadata bar, heading outline, note tree, calendar day panel, audio meters, "Clear filters" and the system-dictation hint. They're now translated (#63).
 - Arabic (right-to-left): spacing, borders and text alignment now mirror correctly throughout the app, and back / previous / next arrows and folder chevrons point the right way (#64).
 - The note tree works from the keyboard: it's one Tab stop, arrows move and expand/collapse, Enter opens, and M moves the selected note to another folder. Screen readers now hear it as a tree (#65).
+- Toolbar menus (More, Sort, Filters) work from the keyboard: arrow keys, Home/End, focus moves into the menu and back to its button, and Escape closes only the menu. The current sort order is announced as checked (#66).
 
 ### Changed
 

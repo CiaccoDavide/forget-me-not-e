@@ -5134,3 +5134,13 @@ html[dir="rtl"] .rtl-flip {
   outline-offset: -2px;
   border-radius: 6px;
 }
+
+/* Single-choice menu items (#66): checkmark comes from aria-checked, not text. */
+.menu-popover-item[role="menuitemradio"]::before {
+  content: "";
+  display: inline-block;
+  width: 1.1em;
+}
+.menu-popover-item[role="menuitemradio"][aria-checked="true"]::before {
+  content: "✓";
+}
