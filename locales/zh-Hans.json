@@ -796,7 +796,7 @@
     "toggleChecklist": "切换当前行的清单",
     "closePalette": "关闭面板 / 帮助 / 查找 / 退出阅读或禅模式",
     "helpTitle": "键盘快捷键",
-    "ctrlHint": "在 Windows 和 Linux 上请用 Ctrl 代替 ⌘。",
+    "otherWays": "其他方式",
     "voiceCommand": "语音／自然语言命令浮层（输入或说话 → 本地 Needle 操作）",
     "footerTipAria": "快捷键提示 — 点击查看全部",
     "holdDictate": "按住向笔记口述（松开插入）",

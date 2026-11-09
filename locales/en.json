@@ -912,7 +912,7 @@
     "toggleChecklist": "Toggle checklist on current line",
     "closePalette": "Close palette / help / find panel / exit readable or zen",
     "helpTitle": "Keyboard shortcuts",
-    "ctrlHint": "On Windows and Linux, use Ctrl instead of ⌘ (Alt stays Alt).",
+    "otherWays": "Other ways",
     "voiceCommand": "Voice / NL command overlay (type or speak → on-device Needle actions)",
     "assist": "Open local Assist chat (side rail)",
     "readableMode": "Toggle readable mode (preview-only; Esc exits)",

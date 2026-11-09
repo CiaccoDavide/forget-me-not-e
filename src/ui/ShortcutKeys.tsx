@@ -1,9 +1,5 @@
-/** Split a display chord like "⌘⇧K" into stylized keycap tokens. */
-export function parseShortcutTokens(keys: string): string[] {
-  const named = ["Esc", "Mic", "OS", "Due", "ICS"];
-  if (named.includes(keys)) return [keys];
-  return Array.from(keys);
-}
+import { currentPlatform } from "../app/platform";
+import { chordTokens } from "./chordTokens";
 
 type Props = {
   keys: string;
@@ -11,11 +7,11 @@ type Props = {
 };
 
 export function ShortcutKeys({ keys, className }: Props) {
-  const tokens = parseShortcutTokens(keys);
+  const tokens = chordTokens(keys, currentPlatform());
   return (
     <span
       className={`shortcut-keycaps${className ? ` ${className}` : ""}`}
-      aria-label={keys}
+      aria-label={tokens.join(" ")}
     >
       {tokens.map((token, i) => (
         <kbd key={`${token}-${i}`} className="shortcut-keycap mono">

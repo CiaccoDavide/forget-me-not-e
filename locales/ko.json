@@ -796,7 +796,7 @@
     "toggleChecklist": "현재 줄 체크리스트 전환",
     "closePalette": "팔레트 / 도움말 / 찾기 닫기 / 읽기 또는 젠 종료",
     "helpTitle": "키보드 단축키",
-    "ctrlHint": "Windows 및 Linux에서는 ⌘ 대신 Ctrl을 사용하세요.",
+    "otherWays": "다른 방법",
     "voiceCommand": "음성/자연어 명령 오버레이(입력 또는 말하기 → 온디바이스 Needle 동작)",
     "footerTipAria": "단축키 팁 — 클릭하면 모두 보기",
     "holdDictate": "누르고 있으면 노트에 받아쓰기 (떼면 삽입)",

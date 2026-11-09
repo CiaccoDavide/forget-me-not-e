@@ -796,7 +796,7 @@
     "toggleChecklist": "現在の行のチェックリストを切替",
     "closePalette": "パレット／ヘルプ／検索を閉じる／読みやすい・禅モード終了",
     "helpTitle": "キーボードショートカット",
-    "ctrlHint": "Windows と Linux では ⌘ の代わりに Ctrl を使用。",
+    "otherWays": "その他の方法",
     "voiceCommand": "音声／自然言語コマンド（入力または発話 → 端末内 Needle 操作）",
     "footerTipAria": "ショートカットのヒント — クリックですべて表示",
     "holdDictate": "押し続けてノートに口述（離すと挿入）",

@@ -796,7 +796,7 @@
     "toggleChecklist": "Przełącz checklistę w bieżącej linii",
     "closePalette": "Zamknij paletę / pomoc / szukaj / wyjdź z czytania lub zen",
     "helpTitle": "Skróty klawiaturowe",
-    "ctrlHint": "W Windows i Linux użyj Ctrl zamiast ⌘.",
+    "otherWays": "Inne sposoby",
     "voiceCommand": "Nakładka komend głosowych / NL (wpisz lub mów → lokalne akcje Needle)",
     "footerTipAria": "Podpowiedź skrótu — kliknij, by zobaczyć wszystkie",
     "holdDictate": "Przytrzymaj, by dyktować do notatki (puść, by wstawić)",

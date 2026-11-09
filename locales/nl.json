@@ -796,7 +796,7 @@
     "toggleChecklist": "Checklist op huidige regel wisselen",
     "closePalette": "Sluit palet / help / zoeken / verlaat lezen of zen",
     "helpTitle": "Toetsenbordsneltoetsen",
-    "ctrlHint": "Gebruik op Windows en Linux Ctrl in plaats van ⌘.",
+    "otherWays": "Andere manieren",
     "voiceCommand": "Spraak-/NL-opdracht-overlay (typen of spreken → Needle-acties on-device)",
     "footerTipAria": "Sneltoets-tip — klik voor alle",
     "holdDictate": "Ingedrukt houden om te dicteren (loslaten om in te voegen)",

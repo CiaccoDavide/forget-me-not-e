@@ -5121,3 +5121,16 @@ html[data-density="compact"] .editor-pane[data-zen="true"] .editor-source {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Shortcuts help: non-chord ways to do things (#61) */
+.shortcuts-subtitle {
+  margin-top: 1rem;
+}
+.shortcuts-gestures {
+  margin: 0.35rem 0 0;
+  padding-inline-start: 1.1rem;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  display: grid;
+  gap: 0.3rem;
+}

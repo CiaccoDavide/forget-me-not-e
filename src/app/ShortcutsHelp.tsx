@@ -28,7 +28,9 @@ export function ShortcutsHelp({ onClose }: Props) {
     return () => window.removeEventListener("keydown", onKey, true);
   }, []);
 
-  const rows = getAppShortcuts(t);
+  const all = getAppShortcuts(t);
+  const rows = all.filter((r) => !r.gesture);
+  const gestures = all.filter((r) => r.gesture);
 
   return (
     <div
@@ -59,7 +61,6 @@ export function ShortcutsHelp({ onClose }: Props) {
             {t("common.close")}
           </button>
         </div>
-        <p className="muted shortcuts-hint">{t("shortcuts.ctrlHint")}</p>
         <div className="shortcuts-table-wrap">
           <table className="shortcuts-table">
             <tbody>
@@ -73,6 +74,16 @@ export function ShortcutsHelp({ onClose }: Props) {
               ))}
             </tbody>
           </table>
+          {gestures.length > 0 && (
+            <>
+              <div className="insight-chart-title shortcuts-subtitle">{t("shortcuts.otherWays")}</div>
+              <ul className="shortcuts-gestures">
+                {gestures.map((row, i) => (
+                  <li key={`g-${i}`}>{row.action}</li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       </div>
     </div>

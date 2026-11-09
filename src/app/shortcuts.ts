@@ -1,20 +1,23 @@
 import type { TFunction } from "i18next";
 
 export type ShortcutEntry = {
+  /** Chord in Mac symbols; rendered per platform by `chordTokens` (#61). */
   keys: string;
   action: string;
+  /** Not a key chord (menu / mic / syntax); listed under "Other ways". */
+  gesture?: boolean;
 };
 
-/** Display strings use ⌘; Windows/Linux users map Meta→Ctrl in the help copy. */
+/** Help list. Chords are written once with Mac symbols and shown as Ctrl/Alt/Shift elsewhere. */
 export function getAppShortcuts(t: TFunction): ShortcutEntry[] {
   return [
     { keys: "⌘N", action: t("shortcuts.newNote") },
     { keys: "⌘⇧N", action: t("shortcuts.quickCapture") },
     { keys: "⌘⇧D", action: t("shortcuts.dailyNote") },
     { keys: "⌘⇧W", action: t("shortcuts.weeklyNote") },
-    { keys: "Mic", action: t("shortcuts.audioNote") },
-    { keys: "Mic", action: t("shortcuts.dictate") },
-    { keys: "OS", action: t("shortcuts.systemDictation") },
+    { keys: "Mic", action: t("shortcuts.audioNote"), gesture: true },
+    { keys: "Mic", action: t("shortcuts.dictate"), gesture: true },
+    { keys: "OS", action: t("shortcuts.systemDictation"), gesture: true },
     { keys: "⌘S", action: t("shortcuts.saveNote") },
     { keys: "⌘F", action: t("shortcuts.find") },
     { keys: "⌘G", action: t("shortcuts.findNext") },
@@ -37,21 +40,19 @@ export function getAppShortcuts(t: TFunction): ShortcutEntry[] {
     { keys: "⌘I", action: t("shortcuts.italic") },
     { keys: "⌘K", action: t("shortcuts.insertLink") },
     { keys: "⌘⇧8", action: t("shortcuts.bulletList") },
-    { keys: "Due", action: t("shortcuts.dueRepeat") },
-    { keys: "ICS", action: t("shortcuts.ics") },
+    { keys: "Due", action: t("shortcuts.dueRepeat"), gesture: true },
+    { keys: "ICS", action: t("shortcuts.ics"), gesture: true },
     { keys: "⌘↵", action: t("shortcuts.toggleChecklist") },
     { keys: "Esc", action: t("shortcuts.closePalette") },
   ];
 }
-
-const TIP_SKIP = new Set(["Mic", "OS", "Due", "ICS"]);
 
 /** Keyboard-chord tips for the sidebar footer cycler (subset of help list). */
 export function getShortcutTips(t: TFunction): ShortcutEntry[] {
   const tips: ShortcutEntry[] = [];
   let sawModK = false;
   for (const row of getAppShortcuts(t)) {
-    if (TIP_SKIP.has(row.keys)) continue;
+    if (row.gesture) continue;
     if (row.keys === "⌘K") {
       if (sawModK) continue;
       sawModK = true;

@@ -33,6 +33,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Error messages could appear behind open dialogs, showed raw system text, and weren't announced to screen readers; a success message could also vanish early. Messages now sit above every dialog, common errors read in plain words (raw text under "Details"), and they're announced (#58).
 - A stray click outside the audio recorder threw away a recording in progress. Clicks outside are now ignored while recording or saving, Escape stops and saves the recording, and keyboard focus stays inside the recorder (#59).
 - Note history and the board's "link task" picker didn't close with Escape or keep keyboard focus inside; both now use a shared dialog component (#60).
+- The shortcuts list and sidebar tips showed Mac symbols (⌘ ⌥ ⇧) on Windows and Linux and listed non-keys like "Mic" as keys. Shortcuts now show Ctrl / Alt / Shift there, and mic, dictation and syntax tips moved to an "Other ways" section (#61).
 
 ### Changed
 

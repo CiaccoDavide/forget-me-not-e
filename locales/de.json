@@ -796,7 +796,7 @@
     "toggleChecklist": "Checklist in aktueller Zeile umschalten",
     "closePalette": "Palette / Hilfe / Suchen schließen / Lesen oder Zen beenden",
     "helpTitle": "Tastenkürzel",
-    "ctrlHint": "Unter Windows und Linux Ctrl statt ⌘ verwenden.",
+    "otherWays": "Weitere Wege",
     "voiceCommand": "Sprach-/NL-Befehl-Overlay (tippen oder sprechen → Needle-Aktionen on-device)",
     "footerTipAria": "Tastenkürzel-Tipp — Klick für alle",
     "holdDictate": "Gedrückt halten zum Diktieren (Loslassen fügt ein)",

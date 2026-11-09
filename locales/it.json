@@ -798,7 +798,7 @@
     "toggleChecklist": "Attiva/disattiva checklist sulla riga corrente",
     "closePalette": "Chiudi palette / aiuto / trova / esci da lettura o zen",
     "helpTitle": "Scorciatoie da tastiera",
-    "ctrlHint": "Su Windows e Linux, usa Ctrl al posto di ⌘.",
+    "otherWays": "Altri modi",
     "voiceCommand": "Overlay comandi vocali / NL (scrivi o parla → azioni Needle on-device)",
     "footerTipAria": "Suggerimento scorciatoia — clic per vedere tutte",
     "holdDictate": "Tieni premuto per dettare nella nota (rilascia per inserire)",
