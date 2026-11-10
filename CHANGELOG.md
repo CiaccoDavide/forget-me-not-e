@@ -51,6 +51,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - News: a built-in feed reader (More → News) for RSS, Atom and RDF feeds, with 18 suggested sources (world, Italy, tech, AI, science), OPML import/export, unread filter and Save to Inbox. It's off until you turn it on; then only the listed feeds are fetched, unchanged feeds cost a single request, and items are shown as plain text with no remote images (#76).
 - Profile (Settings → AI → Profile): tell Assist about yourself, your interests, topics to follow or mute, and your preferred tone and language. It's plain text in the vault (not synced), Assist follows it, and News uses it for ranking. Optional "learn from what I read" only suggests interests; nothing is added without your OK (#78).
 - Morning brief headlines: when News is on, the brief shows your top unread headlines (ranked by your profile, muted topics hidden) and can summarize them with Assist; the summary goes into your daily note only when you click Insert. Turn it off or change the count in News → Feeds (#77).
+- Offline sync: when GitHub can't be reached, edits stay committed on this device, the status shows "Offline · N waiting" instead of an error, and auto-sync retries (30 s, 1 m, 2 m, 5 m, then every 15 m, or right away when the connection returns). The Sync panel always shows how many changes are waiting to upload (#32).
 
 ### Changed
 

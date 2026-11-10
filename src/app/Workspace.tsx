@@ -2404,6 +2404,16 @@ export function Workspace({
           pip: "sync-ok" as const,
           title: t("sync.synced"),
         };
+      case "offline":
+        return {
+          label: autoSyncStatus.ahead
+            ? `${t("common.offlineShort")} · ${autoSyncStatus.ahead}`
+            : t("common.offlineShort"),
+          pip: "" as const,
+          title: `${t("sync.waiting", { count: autoSyncStatus.ahead })} · ${t("sync.offlineRetryAt", {
+            time: new Date(autoSyncStatus.nextRetryAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          })}`,
+        };
       case "error":
         return {
           label: t("common.syncErrShort"),

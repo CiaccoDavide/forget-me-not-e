@@ -7,7 +7,8 @@ import { revealLabel, revealPath } from "../app/reveal";
 import { IconBtn } from "../ui/IconBtn";
 import { useDialog } from "../ui/useDialog";
 import { getVaultPath } from "../vault/api";
-import type { AutoSyncStatus } from "./autoSync";
+import { noteManualSyncOk, type AutoSyncStatus } from "./autoSync";
+import { isSyncOfflineError, syncOfflineMessage } from "./retry";
 import {
   getSyncIgnoreExtras,
   githubCreateRepo,
@@ -92,6 +93,13 @@ export function SyncPanel({
       setError(e instanceof Error ? e.message : String(e)),
     );
   }, [refresh]);
+
+  // Keep the "N changes waiting" line current as auto-sync succeeds or goes offline (#32).
+  useEffect(() => {
+    if (autoSyncStatus.kind === "ok" || autoSyncStatus.kind === "offline") {
+      void refresh().catch(() => {});
+    }
+  }, [autoSyncStatus.kind, refresh]);
 
   useEffect(() => {
     void getSyncIgnoreExtras()
@@ -233,10 +241,15 @@ export function SyncPanel({
       await refresh();
       setSyncOutcome(result);
       setOkMsg(result.message || t("sync.synced"));
+      noteManualSyncOk();
     } catch (e) {
       const raw = e instanceof Error ? e.message : String(e);
       if (isSyncConflictError(raw)) {
         await handleSyncConflict(raw);
+      } else if (isSyncOfflineError(raw)) {
+        // Not an error: edits are committed locally and wait for the network (#32).
+        await refresh();
+        setOkMsg(syncOfflineMessage(raw));
       } else {
         setError(raw);
       }
@@ -304,6 +317,11 @@ export function SyncPanel({
             {status?.branch ? ` · ${status.branch}` : ""}
             {status?.dirty ? ` · ${t("sync.dirtyMeta")}` : ""}
           </div>
+          {status?.ahead ? (
+            <div className="sync-meta muted" style={{ marginBottom: "0.55rem" }}>
+              {t("sync.waiting", { count: status.ahead })}
+            </div>
+          ) : null}
           {status?.statusError ? (
             <div className="sync-meta" role="alert" style={{ color: "var(--danger)", marginBottom: "0.55rem" }}>
               {t("sync.statusFailed", { error: status.statusError })}
@@ -357,6 +375,14 @@ export function SyncPanel({
           {autoSyncStatus.kind === "ok" && (
             <div className="sync-ok" style={{ marginTop: "0.45rem" }}>
               {autoSyncStatus.message}
+            </div>
+          )}
+          {autoSyncStatus.kind === "offline" && (
+            <div className="muted" role="status" style={{ marginTop: "0.45rem", fontSize: "0.8rem" }}>
+              {autoSyncStatus.message}{" "}
+              {t("sync.offlineRetryAt", {
+                time: new Date(autoSyncStatus.nextRetryAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+              })}
             </div>
           )}
           {autoSyncStatus.kind === "error" && (

@@ -1,4 +1,5 @@
 import { githubGetStatus, githubSync } from "./api";
+import { createRetryPolicy, isSyncOfflineError, syncOfflineMessage } from "./retry";
 
 export type AutoSyncStatus =
   | { kind: "idle" }
@@ -6,6 +7,8 @@ export type AutoSyncStatus =
   | { kind: "syncing" }
   | { kind: "ok"; message: string }
   | { kind: "error"; message: string }
+  /** Remote unreachable (#32): `ahead` local commits wait; retry at `nextRetryAt` (ms epoch). */
+  | { kind: "offline"; message: string; ahead: number; nextRetryAt: number }
   | { kind: "skipped" };
 
 type StatusListener = (status: AutoSyncStatus) => void;
@@ -17,6 +20,16 @@ let inFlight = false;
 let pendingAfterFlight = false;
 let enabled = false;
 let listener: StatusListener | null = null;
+let retryTimer: number | null = null;
+let offline = false;
+const retry = createRetryPolicy();
+
+function clearRetry() {
+  if (retryTimer !== null) {
+    window.clearTimeout(retryTimer);
+    retryTimer = null;
+  }
+}
 
 function emit(status: AutoSyncStatus) {
   listener?.(status);
@@ -37,15 +50,32 @@ async function runSync(): Promise<void> {
   }
 
   inFlight = true;
+  clearRetry();
   emit({ kind: "syncing" });
   try {
     const result = await githubSync();
+    offline = false;
+    retry.reset();
     emit({ kind: "ok", message: result.message || "Synced" });
   } catch (e) {
-    emit({
-      kind: "error",
-      message: e instanceof Error ? e.message : String(e),
-    });
+    const message = e instanceof Error ? e.message : String(e);
+    if (isSyncOfflineError(message)) {
+      // Edits are committed locally; push again later (only while enabled).
+      offline = true;
+      const delay = retry.offline();
+      const ahead = await githubGetStatus()
+        .then((s) => s.ahead ?? 0)
+        .catch(() => 0);
+      retryTimer = window.setTimeout(() => {
+        retryTimer = null;
+        void runSync();
+      }, delay);
+      emit({ kind: "offline", message: syncOfflineMessage(message), ahead, nextRetryAt: Date.now() + delay });
+    } else {
+      offline = false;
+      retry.reset();
+      emit({ kind: "error", message });
+    }
   } finally {
     inFlight = false;
     if (pendingAfterFlight && enabled) {
@@ -60,6 +90,27 @@ export function setAutoSyncEnabled(value: boolean) {
   if (!value) {
     cancelAutoSync();
   }
+}
+
+/** A manual Sync succeeded: the queue is empty, drop any pending retry. */
+export function noteManualSyncOk() {
+  if (!offline) return;
+  clearRetry();
+  offline = false;
+  retry.reset();
+  emit({ kind: "idle" });
+}
+
+/** Connection is back (or the window regained focus): retry a waiting push now. */
+export function retryOfflineNow() {
+  if (!enabled || !offline || inFlight) return;
+  clearRetry();
+  void runSync();
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("online", retryOfflineNow);
+  window.addEventListener("focus", retryOfflineNow);
 }
 
 export function setAutoSyncListener(fn: StatusListener | null) {
@@ -89,5 +140,8 @@ export function cancelAutoSync() {
     timer = null;
   }
   pendingAfterFlight = false;
+  clearRetry();
+  offline = false;
+  retry.reset();
   emit({ kind: "idle" });
 }

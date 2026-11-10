@@ -25,6 +25,8 @@ pub struct GitHubStatus {
     pub is_repo: bool,
     pub vault_name: Option<String>,
     pub status_error: Option<String>,
+    /// Local commits waiting to be pushed (#32).
+    pub ahead: u32,
 }
 
 #[tauri::command(async)]
@@ -41,6 +43,7 @@ pub fn github_get_status(state: State<'_, AppState>) -> Result<GitHubStatus, Str
             branch: None,
             dirty: false,
             status_error: None,
+            ahead: 0,
         });
     let vault_name = vault
         .as_ref()
@@ -61,6 +64,7 @@ pub fn github_get_status(state: State<'_, AppState>) -> Result<GitHubStatus, Str
         is_repo: git.is_repo,
         vault_name,
         status_error: git.status_error,
+        ahead: git.ahead,
     })
 }
 

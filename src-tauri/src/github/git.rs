@@ -12,6 +12,8 @@ pub struct GitInfo {
     pub dirty: bool,
     /// Set when `git status` failed (the repo may be broken or locked).
     pub status_error: Option<String>,
+    /// Local commits not on any remote yet: the offline queue (#32).
+    pub ahead: u32,
 }
 
 /// One git operation on the vault at a time. Commands now run off the main
@@ -234,6 +236,7 @@ pub fn git_info(vault: &Path) -> GitInfo {
             branch: None,
             dirty: false,
             status_error: None,
+            ahead: 0,
         };
     }
     let status = is_dirty(vault);
@@ -243,7 +246,61 @@ pub fn git_info(vault: &Path) -> GitInfo {
         branch: current_branch(vault),
         dirty: *status.as_ref().unwrap_or(&false),
         status_error: status.err(),
+        ahead: commits_ahead(vault),
     }
+}
+
+/// Commits reachable from HEAD that no remote-tracking ref has (0 on an
+/// empty repo). Works before the first push, unlike `@{u}..HEAD`.
+pub fn commits_ahead(vault: &Path) -> u32 {
+    run_git(
+        vault,
+        &["rev-list", "--count", "HEAD", "--not", "--remotes"],
+        None,
+    )
+    .ok()
+    .and_then(|s| s.trim().parse().ok())
+    .unwrap_or(0)
+}
+
+/// Prefix for sync errors caused by the network, not by the repo (#32).
+pub const SYNC_OFFLINE: &str = "SYNC_OFFLINE:";
+
+/// True when a pull/push failed because the remote couldn't be reached
+/// (DNS, connection, timeout, server 5xx / 429). Auth and repo errors are not.
+pub fn is_offline_error(err: &str) -> bool {
+    let e = err.to_lowercase();
+    const NETWORK: &[&str] = &[
+        "could not resolve host",
+        "could not resolve hostname",
+        "failed to connect",
+        "couldn't connect to server",
+        "connection timed out",
+        "operation timed out",
+        "connection refused",
+        "connection reset",
+        "network is unreachable",
+        "no route to host",
+        "temporary failure in name resolution",
+        "nodename nor servname",
+        "ssl_connect",
+        "the remote end hung up unexpectedly",
+        "early eof",
+        "timed out after",
+    ];
+    if NETWORK.iter().any(|n| e.contains(n)) {
+        return true;
+    }
+    // "The requested URL returned error: 503" (server side, retryable)
+    if let Some(i) = e.find("returned error: ") {
+        let code = &e[i + "returned error: ".len()..];
+        return code.starts_with('5') || code.starts_with("429");
+    }
+    false
+}
+
+fn offline_error(err: &str) -> String {
+    format!("{SYNC_OFFLINE} {}\n{err}", crate::i18n::t("sync.offline"))
 }
 
 #[derive(Debug, Clone, serde::Serialize)]
@@ -344,6 +401,8 @@ where
                 // Remote is empty or the branch is new: first push.
                 pull_skipped = true;
                 progress(&crate::i18n::t("sync.remoteEmpty"));
+            } else if is_offline_error(&err) {
+                return Err(offline_error(&err));
             } else {
                 return Err(crate::i18n::t_vars("sync.pullFailed", &[("error", &err)]));
             }
@@ -363,6 +422,7 @@ where
                 pushed: true,
             })
         }
+        Err(err) if is_offline_error(&err) => Err(offline_error(&err)),
         Err(err) => Err(crate::i18n::t_vars("sync.pushFailed", &[("error", &err)])),
     }
 }
@@ -614,5 +674,53 @@ mod tests {
         let err = sync(&a).expect_err("detached HEAD refused");
         assert!(!err.starts_with("SYNC_CONFLICT:"), "got: {err}");
         assert_eq!(git(&a, &["rev-parse", "HEAD"]), head, "nothing committed");
+    }
+
+    #[test]
+    fn classifies_network_failures_as_offline() {
+        for e in [
+            "fatal: unable to access 'https://github.com/u/v.git/': Could not resolve host: github.com",
+            "fatal: unable to access 'https://github.com/u/v.git/': Failed to connect to github.com port 443 after 3 ms: Couldn't connect to server",
+            "fatal: unable to access '…': Connection timed out after 300001 milliseconds",
+            "ssh: Could not resolve hostname github.com: nodename nor servname provided, or not known",
+            "fatal: unable to access '…': The requested URL returned error: 503",
+            "fatal: unable to access '…': The requested URL returned error: 429",
+            "git timed out after 600s",
+        ] {
+            assert!(is_offline_error(e), "should be offline: {e}");
+        }
+        for e in [
+            "remote: Invalid username or token.\nfatal: Authentication failed for 'https://github.com/u/v.git/'",
+            "fatal: unable to access '…': The requested URL returned error: 403",
+            "fatal: unable to access '…': The requested URL returned error: 404",
+            "CONFLICT (content): Merge conflict in note.md",
+            "! [rejected] main -> main (non-fast-forward)",
+        ] {
+            assert!(!is_offline_error(e), "should not be offline: {e}");
+        }
+    }
+
+    #[test]
+    fn unreachable_remote_keeps_edits_as_local_commits() {
+        let (a, _b) = two_clones();
+        assert_eq!(commits_ahead(&a), 0, "in sync after first push");
+        // Nothing listens on port 9: connection refused, like being offline.
+        git(
+            &a,
+            &[
+                "remote",
+                "set-url",
+                "origin",
+                "http://127.0.0.1:9/vault.git",
+            ],
+        );
+        fs::write(a.join("note.md"), "written offline\n").unwrap();
+        let err = sync(&a).expect_err("remote unreachable");
+        assert!(err.starts_with(SYNC_OFFLINE), "got: {err}");
+        assert_eq!(commits_ahead(&a), 1, "edit queued as a local commit");
+        assert!(!is_dirty(&a).unwrap(), "working tree committed");
+        fs::write(a.join("more.md"), "again\n").unwrap();
+        let _ = sync(&a).expect_err("still offline");
+        assert_eq!(commits_ahead(&a), 2);
     }
 }

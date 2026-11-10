@@ -12,6 +12,8 @@ export type GitHubStatus = {
   vaultName?: string | null;
   /** `git status` failed (repo broken or locked), #54. */
   statusError?: string | null;
+  /** Local commits not pushed yet: waiting while offline (#32). */
+  ahead?: number;
 };
 
 export type DeviceLoginStart = {
