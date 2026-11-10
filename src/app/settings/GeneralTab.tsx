@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import type { EditorFontId, PreviewFontId, UiFontId } from "../appearance";
 import { THEME_PRESETS, UI_FONTS, EDITOR_FONTS, PREVIEW_FONTS } from "../appearance";
 import { UI_LOCALES, UI_LOCALE_LABELS } from "../../i18n";
+import { WeatherSettings } from "../../weather/WeatherSettings";
 import { useSettingsCtx } from "./SettingsCtx";
 
 export function GeneralTab() {
@@ -323,6 +324,17 @@ export function GeneralTab() {
               </button>
             ))}
           </div>
+        </section>
+        )}
+
+        {show("weather") && (
+        <section className="sync-card" data-settings-section="weather">
+          {searching && (
+            <div className="settings-section-tab">
+              {sectionTabLabel("weather")}
+            </div>
+          )}
+          <WeatherSettings onOk={setOkMsg} onError={setError} />
         </section>
         )}
 

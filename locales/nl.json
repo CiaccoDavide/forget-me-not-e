@@ -1441,5 +1441,35 @@
     "exportProgress": "Synthese {{done}} / {{total}}…",
     "exportDone": "Audio opgeslagen in {{path}}",
     "exportCancelled": "Audio-export geannuleerd"
+  },
+  "weather": {
+    "settingsTitle": "Weer",
+    "settingsHelp": "Kies een stad voor de ochtendbrief en het weerpaneel. Er wordt niets opgehaald tot je een plaats kiest.",
+    "searchPlaceholder": "Zoek stad…",
+    "search": "Zoeken",
+    "results": "Plaatsen",
+    "currentPlace": "Locatie: {{place}}",
+    "noPlace": "Geen stad — weer uit.",
+    "saved": "Weerlocatie: {{place}}.",
+    "cleared": "Weerlocatie gewist.",
+    "clear": "Wissen",
+    "units": "Eenheden",
+    "unitsHelp": "Temperatuureenheid voor voorspellingen.",
+    "unitsC": "Celsius",
+    "unitsF": "Fahrenheit",
+    "condition": {
+      "clear": "Clear",
+      "mostlyClear": "Mostly clear",
+      "overcast": "Overcast",
+      "fog": "Fog",
+      "drizzle": "Drizzle",
+      "rain": "Rain",
+      "snow": "Snow",
+      "showers": "Showers",
+      "snowShowers": "Snow showers",
+      "thunder": "Thunderstorm",
+      "thunderHail": "Thunderstorm with hail",
+      "unknown": "Weather"
+    }
   }
 }

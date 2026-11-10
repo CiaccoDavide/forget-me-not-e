@@ -10,18 +10,19 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ## [Unreleased]
 
-### Changed
-
-- Workspace main-mode panels (brief through note/canvas/empty) live in `src/app/workspace/MainModePanel.tsx` behind a workspace context bag — same behaviour, thinner shell (#80).
-- Settings is split into tab modules (General / AI / System / Vault) under `src/app/settings/`, with shared section ids and spacing helpers in `shell.css` — same behaviour, smaller shell (#81).
-
 ### Added
 
+- Weather location in Settings (city search via Open-Meteo): save place + °C/°F, geocode and forecast commands with cache — nothing fetched until a city is set (#99).
 - Export a note or the Morning brief as a single offline WAV (speakable chunks, progress + cancel, save dialog) (#89).
 - Settings → Read aloud: download/delete Voices, sample offline, defaults (voice per language, speaker, speed, read code, paragraph pauses) — on-device only, never the OS speech engine (#88).
 - Read aloud player in the editor: toolbar controls, ⌘⌥R / Ctrl+Alt+R, sentence highlight, Command tool, Morning brief button; Dictation / note switch / vault close stop playback (#87).
 - Speakable text extraction for Read aloud: markdown → sentence chunks with source ranges (frontmatter, tasks, links, wiki-links, code/math skips, tables, CJK/Arabic) (#86).
 - Offline Read aloud engine: sherpa-onnx TTS sidecar, downloadable Voices (Kokoro + Piper), and `tts_synthesize` / download / cancel commands — no OS speech APIs (#85).
+
+### Changed
+
+- Workspace main-mode panels (brief through note/canvas/empty) live in `src/app/workspace/MainModePanel.tsx` behind a workspace context bag — same behaviour, thinner shell (#80).
+- Settings is split into tab modules (General / AI / System / Vault) under `src/app/settings/`, with shared section ids and spacing helpers in `shell.css` — same behaviour, smaller shell (#81).
 
 ### Fixed
 

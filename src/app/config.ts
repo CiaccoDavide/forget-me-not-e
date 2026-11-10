@@ -153,6 +153,11 @@ export type AppConfig = {
   insightMapMode: InsightMapMode;
   insightMapTag: string | null;
   insightMapFolder: string | null;
+  /** Weather city label; null = weather off (#99). */
+  weatherPlaceLabel: string | null;
+  weatherLatitude: number | null;
+  weatherLongitude: number | null;
+  weatherUnits: "celsius" | "fahrenheit";
 };
 
 export function normalizeUiDensity(
@@ -202,6 +207,10 @@ export async function getAppConfig(): Promise<AppConfig> {
     insightMapMode?: string;
     insightMapTag?: string | null;
     insightMapFolder?: string | null;
+    weatherPlaceLabel?: string | null;
+    weatherLatitude?: number | null;
+    weatherLongitude?: number | null;
+    weatherUnits?: string | null;
     clientId: string | null;
     runInBackground: boolean;
     launchAgentReminders: boolean;
@@ -264,6 +273,15 @@ export async function getAppConfig(): Promise<AppConfig> {
     insightMapFolder: raw.insightMapFolder?.trim()
       ? raw.insightMapFolder.trim()
       : null,
+    weatherPlaceLabel: raw.weatherPlaceLabel?.trim()
+      ? raw.weatherPlaceLabel.trim()
+      : null,
+    weatherLatitude:
+      typeof raw.weatherLatitude === "number" ? raw.weatherLatitude : null,
+    weatherLongitude:
+      typeof raw.weatherLongitude === "number" ? raw.weatherLongitude : null,
+    weatherUnits:
+      raw.weatherUnits === "fahrenheit" ? "fahrenheit" : "celsius",
   };
 }
 

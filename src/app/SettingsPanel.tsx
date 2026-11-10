@@ -602,6 +602,21 @@ export function SettingsPanel({
           ],
         },
         {
+          id: "weather" as const,
+          tab: "general" as const,
+          title: t("weather.settingsTitle"),
+          terms: [
+            t("weather.settingsTitle"),
+            t("weather.settingsHelp"),
+            t("weather.searchPlaceholder"),
+            t("weather.units"),
+            "weather",
+            "forecast",
+            "city",
+            "temperature",
+          ],
+        },
+        {
           id: "editor" as const,
           tab: "general" as const,
           title: t("settings.editor"),

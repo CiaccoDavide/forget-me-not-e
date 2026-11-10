@@ -1441,5 +1441,35 @@
     "exportProgress": "جارٍ التوليف {{done}} / {{total}}…",
     "exportDone": "تم حفظ الصوت في {{path}}",
     "exportCancelled": "أُلغي تصدير الصوت"
+  },
+  "weather": {
+    "settingsTitle": "الطقس",
+    "settingsHelp": "اختر مدينة لموجز الصباح ولوحة الطقس. لا يُجلب شيء حتى تختار مكانًا.",
+    "searchPlaceholder": "ابحث عن مدينة…",
+    "search": "بحث",
+    "results": "الأماكن",
+    "currentPlace": "الموقع: {{place}}",
+    "noPlace": "لا مدينة — الطقس متوقف",
+    "saved": "موقع الطقس: {{place}}",
+    "cleared": "تم مسح موقع الطقس",
+    "clear": "مسح",
+    "units": "الوحدات",
+    "unitsHelp": "وحدات الحرارة للتوقعات",
+    "unitsC": "Celsius",
+    "unitsF": "Fahrenheit",
+    "condition": {
+      "clear": "Clear",
+      "mostlyClear": "Mostly clear",
+      "overcast": "Overcast",
+      "fog": "Fog",
+      "drizzle": "Drizzle",
+      "rain": "Rain",
+      "snow": "Snow",
+      "showers": "Showers",
+      "snowShowers": "Snow showers",
+      "thunder": "Thunderstorm",
+      "thunderHail": "Thunderstorm with hail",
+      "unknown": "Weather"
+    }
   }
 }

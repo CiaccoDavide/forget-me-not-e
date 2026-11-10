@@ -1441,5 +1441,35 @@
     "exportProgress": "正在合成 {{done}} / {{total}}…",
     "exportDone": "音频已保存到 {{path}}",
     "exportCancelled": "已取消音频导出"
+  },
+  "weather": {
+    "settingsTitle": "天气",
+    "settingsHelp": "为晨间简报和天气面板选择城市。未设置地点前不会请求网络。",
+    "searchPlaceholder": "搜索城市…",
+    "search": "搜索",
+    "results": "匹配地点",
+    "currentPlace": "位置：{{place}}",
+    "noPlace": "未设置城市 — 天气关闭",
+    "saved": "天气位置：{{place}}",
+    "cleared": "已清除天气位置",
+    "clear": "清除",
+    "units": "单位",
+    "unitsHelp": "预报温度单位",
+    "unitsC": "Celsius",
+    "unitsF": "Fahrenheit",
+    "condition": {
+      "clear": "Clear",
+      "mostlyClear": "Mostly clear",
+      "overcast": "Overcast",
+      "fog": "Fog",
+      "drizzle": "Drizzle",
+      "rain": "Rain",
+      "snow": "Snow",
+      "showers": "Showers",
+      "snowShowers": "Snow showers",
+      "thunder": "Thunderstorm",
+      "thunderHail": "Thunderstorm with hail",
+      "unknown": "Weather"
+    }
   }
 }

@@ -96,6 +96,12 @@ pub struct AppConfig {
     pub brief_dismissed_day: Option<String>,
     /// Auto-run Needle mid-confidence commands without confirm (never deletions).
     pub needle_auto_allow: Option<bool>,
+    /// Weather place label (city search pick); none = weather off (#99).
+    pub weather_place_label: Option<String>,
+    pub weather_latitude: Option<f64>,
+    pub weather_longitude: Option<f64>,
+    /// "celsius" (default) | "fahrenheit".
+    pub weather_units: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -248,6 +254,10 @@ pub struct AppConfigView {
     pub brief_show_on_open: bool,
     pub brief_dismissed_day: Option<String>,
     pub needle_auto_allow: bool,
+    pub weather_place_label: Option<String>,
+    pub weather_latitude: Option<f64>,
+    pub weather_longitude: Option<f64>,
+    pub weather_units: String,
 }
 
 pub fn normalize_theme(value: Option<&str>) -> String {
@@ -465,6 +475,23 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
             .filter(|s| !s.is_empty())
             .map(|s| s.to_string()),
         needle_auto_allow: config.needle_auto_allow.unwrap_or(false),
+        weather_place_label: config
+            .weather_place_label
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_string()),
+        weather_latitude: config.weather_latitude,
+        weather_longitude: config.weather_longitude,
+        weather_units: match config
+            .weather_units
+            .as_deref()
+            .map(|s| s.trim().to_ascii_lowercase())
+            .as_deref()
+        {
+            Some("fahrenheit") | Some("f") => "fahrenheit".into(),
+            _ => "celsius".into(),
+        },
     })
 }
 

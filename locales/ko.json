@@ -1441,5 +1441,35 @@
     "exportProgress": "합성 중 {{done}} / {{total}}…",
     "exportDone": "오디오를 {{path}}에 저장했습니다",
     "exportCancelled": "오디오보내기를 취소했습니다"
+  },
+  "weather": {
+    "settingsTitle": "날씨",
+    "settingsHelp": "모닝 브리프와 날씨 패널용 도시를 고릅니다. 장소를 설정하기 전에는 가져오지 않습니다.",
+    "searchPlaceholder": "도시 검색…",
+    "search": "검색",
+    "results": "결과",
+    "currentPlace": "위치: {{place}}",
+    "noPlace": "도시 없음 — 날씨 끔",
+    "saved": "날씨 위치: {{place}}",
+    "cleared": "날씨 위치를 지웠습니다",
+    "clear": "지우기",
+    "units": "단위",
+    "unitsHelp": "예보 온도 단위",
+    "unitsC": "Celsius",
+    "unitsF": "Fahrenheit",
+    "condition": {
+      "clear": "Clear",
+      "mostlyClear": "Mostly clear",
+      "overcast": "Overcast",
+      "fog": "Fog",
+      "drizzle": "Drizzle",
+      "rain": "Rain",
+      "snow": "Snow",
+      "showers": "Showers",
+      "snowShowers": "Snow showers",
+      "thunder": "Thunderstorm",
+      "thunderHail": "Thunderstorm with hail",
+      "unknown": "Weather"
+    }
   }
 }

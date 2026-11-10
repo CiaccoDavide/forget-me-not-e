@@ -26,6 +26,7 @@ mod tray;
 mod tts;
 mod userfiles;
 mod vault;
+mod weather;
 
 use state::AppState;
 use tauri::webview::{PermissionKind, PermissionResponse};
@@ -149,6 +150,9 @@ pub fn run() {
             news::news_starter_pack,
             news::news_import_opml,
             news::news_export_opml,
+            weather::weather_geocode,
+            weather::weather_forecast,
+            weather::set_weather_prefs,
             profile::profile_read,
             profile::profile_write,
             profile::profile_learning_read,

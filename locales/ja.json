@@ -1441,5 +1441,35 @@
     "exportProgress": "合成中 {{done}} / {{total}}…",
     "exportDone": "音声を {{path}} に保存しました",
     "exportCancelled": "音声書き出しをキャンセルしました"
+  },
+  "weather": {
+    "settingsTitle": "天気",
+    "settingsHelp": "モーニングブリーフと天気パネル用の都市を選びます。場所を設定するまで取得しません。",
+    "searchPlaceholder": "都市を検索…",
+    "search": "検索",
+    "results": "候補",
+    "currentPlace": "場所: {{place}}",
+    "noPlace": "都市未設定 — 天気オフ",
+    "saved": "天気の場所: {{place}}",
+    "cleared": "天気の場所を削除しました",
+    "clear": "削除",
+    "units": "単位",
+    "unitsHelp": "予報の温度単位",
+    "unitsC": "Celsius",
+    "unitsF": "Fahrenheit",
+    "condition": {
+      "clear": "Clear",
+      "mostlyClear": "Mostly clear",
+      "overcast": "Overcast",
+      "fog": "Fog",
+      "drizzle": "Drizzle",
+      "rain": "Rain",
+      "snow": "Snow",
+      "showers": "Showers",
+      "snowShowers": "Snow showers",
+      "thunder": "Thunderstorm",
+      "thunderHail": "Thunderstorm with hail",
+      "unknown": "Weather"
+    }
   }
 }

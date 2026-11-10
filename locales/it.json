@@ -1441,5 +1441,35 @@
     "exportProgress": "Sintesi {{done}} / {{total}}…",
     "exportDone": "Audio salvato in {{path}}",
     "exportCancelled": "Esportazione audio annullata"
+  },
+  "weather": {
+    "settingsTitle": "Meteo",
+    "settingsHelp": "Scegli una città per il Brief del mattino e il pannello Meteo. Nessuna richiesta finché non imposti un luogo.",
+    "searchPlaceholder": "Cerca città…",
+    "search": "Cerca",
+    "results": "Luoghi trovati",
+    "currentPlace": "Luogo: {{place}}",
+    "noPlace": "Nessuna città — meteo disattivato.",
+    "saved": "Luogo meteo impostato: {{place}}.",
+    "cleared": "Luogo meteo rimosso.",
+    "clear": "Rimuovi",
+    "units": "Unità",
+    "unitsHelp": "Unità di temperatura per le previsioni.",
+    "unitsC": "Celsius",
+    "unitsF": "Fahrenheit",
+    "condition": {
+      "clear": "Clear",
+      "mostlyClear": "Mostly clear",
+      "overcast": "Overcast",
+      "fog": "Fog",
+      "drizzle": "Drizzle",
+      "rain": "Rain",
+      "snow": "Snow",
+      "showers": "Showers",
+      "snowShowers": "Snow showers",
+      "thunder": "Thunderstorm",
+      "thunderHail": "Thunderstorm with hail",
+      "unknown": "Weather"
+    }
   }
 }

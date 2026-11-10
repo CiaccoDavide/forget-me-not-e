@@ -1441,5 +1441,35 @@
     "exportProgress": "Synthese {{done}} / {{total}}…",
     "exportDone": "Audio gespeichert unter {{path}}",
     "exportCancelled": "Audio-Export abgebrochen"
+  },
+  "weather": {
+    "settingsTitle": "Wetter",
+    "settingsHelp": "Wähle eine Stadt für den Morgenbrief und das Wetter-Panel. Ohne Ort wird nichts abgerufen.",
+    "searchPlaceholder": "Stadt suchen…",
+    "search": "Suchen",
+    "results": "Treffer",
+    "currentPlace": "Ort: {{place}}",
+    "noPlace": "Keine Stadt — Wetter aus.",
+    "saved": "Wetterort: {{place}}.",
+    "cleared": "Wetterort entfernt.",
+    "clear": "Entfernen",
+    "units": "Einheiten",
+    "unitsHelp": "Temperatureinheit für Vorhersagen.",
+    "unitsC": "Celsius",
+    "unitsF": "Fahrenheit",
+    "condition": {
+      "clear": "Clear",
+      "mostlyClear": "Mostly clear",
+      "overcast": "Overcast",
+      "fog": "Fog",
+      "drizzle": "Drizzle",
+      "rain": "Rain",
+      "snow": "Snow",
+      "showers": "Showers",
+      "snowShowers": "Snow showers",
+      "thunder": "Thunderstorm",
+      "thunderHail": "Thunderstorm with hail",
+      "unknown": "Weather"
+    }
   }
 }

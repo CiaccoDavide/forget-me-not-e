@@ -20,7 +20,8 @@ export type SettingsSectionId =
   | "vaultHealth"
   | "vaultImport"
   | "updates"
-  | "capture";
+  | "capture"
+  | "weather";
 
 export const SETTINGS_TABS: { id: SettingsTabId; labelKey: string }[] = [
   { id: "general", labelKey: "settings.tabGeneral" },

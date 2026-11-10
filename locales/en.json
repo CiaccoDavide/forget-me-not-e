@@ -1441,5 +1441,35 @@
     "exportProgress": "Synthesizing {{done}} / {{total}}…",
     "exportDone": "Audio saved to {{path}}",
     "exportCancelled": "Audio export cancelled"
+  },
+  "weather": {
+    "settingsTitle": "Weather",
+    "settingsHelp": "Pick a city for the Morning Brief and Weather panel. Nothing is fetched until you choose a place.",
+    "searchPlaceholder": "Search city…",
+    "search": "Search",
+    "results": "Matching places",
+    "currentPlace": "Location: {{place}}",
+    "noPlace": "No city set — weather stays off.",
+    "saved": "Weather location set to {{place}}.",
+    "cleared": "Weather location cleared.",
+    "clear": "Clear",
+    "units": "Units",
+    "unitsHelp": "Temperature units for forecasts.",
+    "unitsC": "Celsius",
+    "unitsF": "Fahrenheit",
+    "condition": {
+      "clear": "Clear",
+      "mostlyClear": "Mostly clear",
+      "overcast": "Overcast",
+      "fog": "Fog",
+      "drizzle": "Drizzle",
+      "rain": "Rain",
+      "snow": "Snow",
+      "showers": "Showers",
+      "snowShowers": "Snow showers",
+      "thunder": "Thunderstorm",
+      "thunderHail": "Thunderstorm with hail",
+      "unknown": "Weather"
+    }
   }
 }

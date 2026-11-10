@@ -1441,5 +1441,35 @@
     "exportProgress": "A sintetizar {{done}} / {{total}}…",
     "exportDone": "Áudio guardado em {{path}}",
     "exportCancelled": "Exportação de áudio cancelada"
+  },
+  "weather": {
+    "settingsTitle": "Clima",
+    "settingsHelp": "Escolha uma cidade para o Brief matinal e o painel Clima. Nada é obtido até definir um local.",
+    "searchPlaceholder": "Pesquisar cidade…",
+    "search": "Pesquisar",
+    "results": "Locais",
+    "currentPlace": "Local: {{place}}",
+    "noPlace": "Sem cidade — clima desligado.",
+    "saved": "Local do clima: {{place}}.",
+    "cleared": "Local do clima removido.",
+    "clear": "Limpar",
+    "units": "Unidades",
+    "unitsHelp": "Unidades de temperatura para a previsão.",
+    "unitsC": "Celsius",
+    "unitsF": "Fahrenheit",
+    "condition": {
+      "clear": "Clear",
+      "mostlyClear": "Mostly clear",
+      "overcast": "Overcast",
+      "fog": "Fog",
+      "drizzle": "Drizzle",
+      "rain": "Rain",
+      "snow": "Snow",
+      "showers": "Showers",
+      "snowShowers": "Snow showers",
+      "thunder": "Thunderstorm",
+      "thunderHail": "Thunderstorm with hail",
+      "unknown": "Weather"
+    }
   }
 }
