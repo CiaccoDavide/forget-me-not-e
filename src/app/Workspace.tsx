@@ -198,6 +198,7 @@ import { registerQuitFlush } from "./flushOnQuit";
 import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { useStableCallback } from "./useStableCallback";
 import { perspectiveSlotFromKey } from "./slotShortcut";
+import { viewShortcut } from "./viewShortcut";
 import { SIDEBAR_DEFAULT, clampSidebarWidth, sidebarWidthForKey } from "./sidebarSize";
 import { Toast } from "../ui/Toast";
 import { diskChangeAction, mergeChangedPaths } from "./diskChange";
@@ -2014,6 +2015,14 @@ export function Workspace({
           void applyPerspectiveRef.current(hit);
           return;
         }
+      }
+
+      // ⌘, Settings and ⌘1–⌘6 main views (#70).
+      const view = viewShortcut(e);
+      if (view) {
+        e.preventDefault();
+        setMainMode(view);
+        return;
       }
 
       if (e.key === "\\" && !e.shiftKey && !e.altKey) {

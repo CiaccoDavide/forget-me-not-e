@@ -1,4 +1,5 @@
 import { getVersion } from "@tauri-apps/api/app";
+import { tabKeyIndex } from "../ui/tabKeys";
 import { pickFolderPath, pickOpenPath, pickSavePath } from "./pickFile";
 import { open } from "@tauri-apps/plugin-dialog";
 import { isPermissionGranted } from "@tauri-apps/plugin-notification";
@@ -1075,16 +1076,35 @@ export function SettingsPanel({
           role="tablist"
           aria-label={t("settings.title")}
         >
-          {SETTINGS_TABS.map((tab) => {
+          {SETTINGS_TABS.map((tab, tabIndex) => {
             const count = tabMatchCounts[tab.id];
             const selected = !searching && activeTab === tab.id;
+            const tabbable = searching ? tabIndex === 0 : selected;
             return (
               <button
                 key={tab.id}
                 type="button"
                 role="tab"
+                id={`settings-tab-${tab.id}`}
                 aria-selected={selected}
+                aria-controls="settings-tabpanel"
+                tabIndex={tabbable ? 0 : -1}
                 className={`btn settings-tab${selected ? " btn-primary" : ""}`}
+                onKeyDown={(e) => {
+                  // WAI-ARIA tabs: arrows/Home/End move and activate (#70).
+                  const next = tabKeyIndex(
+                    SETTINGS_TABS.length,
+                    tabIndex,
+                    e.key,
+                    document.documentElement.dir === "rtl",
+                  );
+                  if (next == null) return;
+                  e.preventDefault();
+                  const target = SETTINGS_TABS[next];
+                  setActiveTab(target.id);
+                  if (searching) setSearchQuery("");
+                  document.getElementById(`settings-tab-${target.id}`)?.focus();
+                }}
                 onClick={() => {
                   setActiveTab(tab.id);
                   if (searching) setSearchQuery("");
@@ -1100,7 +1120,13 @@ export function SettingsPanel({
         </div>
       </div>
 
-      <div className="sync-body">
+      <div
+        className="sync-body"
+        id="settings-tabpanel"
+        role="tabpanel"
+        aria-labelledby={searching ? undefined : `settings-tab-${activeTab}`}
+        aria-label={searching ? t("settings.searchPlaceholder") : undefined}
+      >
         {searching && visibleSectionIds.size === 0 && (
           <p className="sync-help muted">{t("settings.searchNoResults")}</p>
         )}

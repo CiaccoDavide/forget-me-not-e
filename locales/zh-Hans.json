@@ -825,7 +825,9 @@
     "navForward": "在笔记历史中前进",
     "spaceSlot": "按槽位切换工作台（⌘⌃1–9 / Ctrl+Alt+1–9）",
     "moveNote": "将所选笔记移到其他文件夹（在笔记树中）",
-    "toggleSidebar": "显示或隐藏侧边栏"
+    "toggleSidebar": "显示或隐藏侧边栏",
+    "openSettings": "设置",
+    "switchViews": "笔记 · 日历 · 专注 · 资料库 · 简报 · 洞察"
   },
   "canvas": {
     "title": "画布",

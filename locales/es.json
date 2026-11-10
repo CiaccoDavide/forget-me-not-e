@@ -825,7 +825,9 @@
     "navForward": "Adelante en el historial de notas",
     "spaceSlot": "Cambiar escritorio por ranura (⌘⌃1–9 / Ctrl+Alt+1–9)",
     "moveNote": "Mover la nota seleccionada a otra carpeta (en el árbol de notas)",
-    "toggleSidebar": "Mostrar u ocultar la barra lateral"
+    "toggleSidebar": "Mostrar u ocultar la barra lateral",
+    "openSettings": "Ajustes",
+    "switchViews": "Nota · Calendario · Enfoque · Biblioteca · Resumen · Insight"
   },
   "canvas": {
     "title": "Pizarra",

@@ -825,7 +825,9 @@
     "navForward": "In Notizverlauf vor",
     "spaceSlot": "Schreibtisch per Slot wechseln (⌘⌃1–9 / Ctrl+Alt+1–9)",
     "moveNote": "Ausgewählte Notiz in einen anderen Ordner verschieben (im Notizbaum)",
-    "toggleSidebar": "Seitenleiste ein- oder ausblenden"
+    "toggleSidebar": "Seitenleiste ein- oder ausblenden",
+    "openSettings": "Einstellungen",
+    "switchViews": "Notiz · Kalender · Fokus · Bibliothek · Briefing · Insight"
   },
   "canvas": {
     "title": "Whiteboard",

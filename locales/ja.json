@@ -825,7 +825,9 @@
     "navForward": "ノート履歴を進む",
     "spaceSlot": "スロットでデスク切替（⌘⌃1–9 / Ctrl+Alt+1–9）",
     "moveNote": "選択中のノートを別のフォルダーへ移動（ノートツリー内）",
-    "toggleSidebar": "サイドバーの表示/非表示"
+    "toggleSidebar": "サイドバーの表示/非表示",
+    "openSettings": "設定",
+    "switchViews": "ノート · カレンダー · フォーカス · ライブラリ · ブリーフ · インサイト"
   },
   "canvas": {
     "title": "キャンバス",

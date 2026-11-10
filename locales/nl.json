@@ -825,7 +825,9 @@
     "navForward": "Vooruit in notitiegeschiedenis",
     "spaceSlot": "Bureau wisselen via slot (⌘⌃1–9 / Ctrl+Alt+1–9)",
     "moveNote": "Geselecteerde notitie naar een andere map verplaatsen (in de notitieboom)",
-    "toggleSidebar": "Zijbalk tonen of verbergen"
+    "toggleSidebar": "Zijbalk tonen of verbergen",
+    "openSettings": "Instellingen",
+    "switchViews": "Notitie · Agenda · Focus · Bibliotheek · Briefing · Insight"
   },
   "canvas": {
     "title": "Whiteboard",

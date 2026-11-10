@@ -825,7 +825,9 @@
     "zenMode": "Attiva/disattiva modalità zen (nasconde chrome; Esc esce)",
     "spaceSlot": "Cambia scrivania per slot (⌘⌃1–9 / Ctrl+Alt+1–9)",
     "moveNote": "Sposta la nota selezionata in un'altra cartella (nell'albero delle note)",
-    "toggleSidebar": "Mostra o nascondi la barra laterale"
+    "toggleSidebar": "Mostra o nascondi la barra laterale",
+    "openSettings": "Impostazioni",
+    "switchViews": "Nota · Calendario · Focus · Libreria · Riepilogo · Insight"
   },
   "canvas": {
     "title": "Lavagna",

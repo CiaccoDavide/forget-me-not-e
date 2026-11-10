@@ -942,7 +942,9 @@
     "holdCommand": "Hold for voice command (release to run)",
     "spaceSlot": "Switch desk by shortcut slot (⌘⌃1–9 / Ctrl+Alt+1–9)",
     "moveNote": "Move the selected note to another folder (in the note tree)",
-    "toggleSidebar": "Show or hide the sidebar"
+    "toggleSidebar": "Show or hide the sidebar",
+    "openSettings": "Settings",
+    "switchViews": "Note · Calendar · Focus · Library · Brief · Insight"
   },
   "assist": {
     "title": "Assist",

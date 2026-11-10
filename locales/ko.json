@@ -825,7 +825,9 @@
     "navForward": "노트 기록에서 앞으로",
     "spaceSlot": "슬롯으로 데스크 전환 (⌘⌃1–9 / Ctrl+Alt+1–9)",
     "moveNote": "선택한 노트를 다른 폴더로 이동 (노트 트리에서)",
-    "toggleSidebar": "사이드바 표시/숨기기"
+    "toggleSidebar": "사이드바 표시/숨기기",
+    "openSettings": "설정",
+    "switchViews": "노트 · 캘린더 · 집중 · 라이브러리 · 브리핑 · 인사이트"
   },
   "canvas": {
     "title": "캔버스",

@@ -825,7 +825,9 @@
     "navForward": "Note suivante dans l’historique",
     "spaceSlot": "Changer de bureau par emplacement (⌘⌃1–9 / Ctrl+Alt+1–9)",
     "moveNote": "Déplacer la note sélectionnée vers un autre dossier (dans l'arborescence)",
-    "toggleSidebar": "Afficher ou masquer la barre latérale"
+    "toggleSidebar": "Afficher ou masquer la barre latérale",
+    "openSettings": "Réglages",
+    "switchViews": "Note · Calendrier · Focus · Bibliothèque · Brief · Insight"
   },
   "canvas": {
     "title": "Tableau",

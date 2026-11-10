@@ -825,7 +825,9 @@
     "navForward": "Avançar no histórico de notas",
     "spaceSlot": "Trocar mesa pelo slot (⌘⌃1–9 / Ctrl+Alt+1–9)",
     "moveNote": "Mover a nota selecionada para outra pasta (na árvore de notas)",
-    "toggleSidebar": "Mostrar ou ocultar a barra lateral"
+    "toggleSidebar": "Mostrar ou ocultar a barra lateral",
+    "openSettings": "Configurações",
+    "switchViews": "Nota · Calendário · Foco · Biblioteca · Resumo · Insight"
   },
   "canvas": {
     "title": "Quadro",

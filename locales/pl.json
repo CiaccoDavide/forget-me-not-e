@@ -825,7 +825,9 @@
     "navForward": "Dalej w historii notatek",
     "spaceSlot": "Przełącz biurko slotem (⌘⌃1–9 / Ctrl+Alt+1–9)",
     "moveNote": "Przenieś zaznaczoną notatkę do innego folderu (w drzewie notatek)",
-    "toggleSidebar": "Pokaż lub ukryj pasek boczny"
+    "toggleSidebar": "Pokaż lub ukryj pasek boczny",
+    "openSettings": "Ustawienia",
+    "switchViews": "Notatka · Kalendarz · Skupienie · Biblioteka · Podsumowanie · Insight"
   },
   "canvas": {
     "title": "Tablica",
