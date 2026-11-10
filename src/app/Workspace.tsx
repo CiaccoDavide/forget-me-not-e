@@ -29,12 +29,6 @@ import {
   type CSSProperties,
 } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  CanvasBoard,
-  emptyCanvasDoc,
-  hasCanvasFence,
-  replaceCanvasFence,
-} from "../canvas";
 import { CommandOverlay, type CommandOverlayHandle } from "../commands";
 import "../commands/commands.css";
 import {
@@ -42,12 +36,13 @@ import {
   mergeRecipes,
   type AssistRecipe,
 } from "../assist";
-import { NoteEditor } from "../editor/NoteEditor";
 import {
   exportNoteAsDocx,
   exportNoteAsHtml,
   printNoteAsPdf,
 } from "../editor/exportNote";
+import { WorkspaceCtxProvider } from "./workspace/WorkspaceCtx";
+import { MainModePanel } from "./workspace/MainModePanel";
 import {
   startReadAloud,
   stopReadAloud,
@@ -56,14 +51,12 @@ import { readAloudPlayer } from "../tts/player";
 import { githubSync } from "../sync/api";
 import { dailyNotePath } from "../calendar/dailyNote";
 import { dayKey } from "../calendar/dates";
-import { CalendarView } from "../calendar/CalendarView";
 import {
   weeklyNotePath,
   weeklyNotePathForDate,
 } from "../calendar/weeklyNote";
 import type { EventItem } from "../events/types";
 import {
-  FocusPanel,
   getFocusControl,
   markLinkedTaskDone,
   type FocusLaunch,
@@ -86,7 +79,6 @@ import type {
 import { dueIsoToDate, setDueOnLine } from "../tasks/parse";
 import type { RecurrenceFreq } from "../tasks/types";
 import {
-  BoardView,
   boardCardsToCalendarTasks,
   findDoneColumnId,
   moveCard,
@@ -95,10 +87,7 @@ import {
   type TaskBoard,
   type TaskBoardCard,
 } from "../board";
-import { collectCardsFromDocs, ReviewPanel } from "../cards";
 import { durationMsFromArgs } from "../commands/tools";
-import { InsightView } from "../insight/InsightView";
-import { MediaLibrary } from "../media/MediaLibrary";
 import { BrandMark } from "../ui/BrandMark";
 import { IconBtn } from "../ui/IconBtn";
 import {
@@ -130,18 +119,14 @@ import {
 import {
   isSyncConflictError,
 } from "../sync/conflict";
-import { SyncPanel } from "../sync/SyncPanel";
 import { getVersion } from "@tauri-apps/api/app";
 import changelogMd from "../../CHANGELOG.md?raw";
 import {
   getAppConfig,
-  setBriefPrefs,
   setLastSeenVersion,
   setTrayTooltip,
 } from "./config";
 import { parseChangelog, sectionsSince } from "./changelog";
-import { MorningBrief } from "./MorningBrief";
-import { SettingsPanel } from "./SettingsPanel";
 import { useVaultBackupScheduler } from "./useVaultBackupScheduler";
 import { WhatsNewModal } from "./WhatsNewModal";
 import { SpaceEditModal, type SpaceEditPatch } from "./SpaceEditModal";
@@ -179,7 +164,6 @@ import { useDialog } from "../ui/useDialog";
 import { NoteTree } from "./NoteTree";
 import { absVaultPath, revealLabel, revealPath } from "./reveal";
 import { ShortcutsHelp } from "./ShortcutsHelp";
-import { TrashPanel } from "./TrashPanel";
 import { VaultSwitcher } from "./VaultSwitcher";
 import { modKey } from "./shortcuts";
 import {
@@ -200,16 +184,13 @@ import {
   extractInboxChunk,
   inboxWikiStem,
 } from "./inboxFile";
-import { folderAncestorPaths } from "../vault/breadcrumb";
 import { createSaveCoordinator, type SaveCoordinator } from "./saveCoordinator";
 import { registerQuitFlush } from "./flushOnQuit";
-import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { useStableCallback } from "./useStableCallback";
 import { perspectiveSlotFromKey } from "./slotShortcut";
 import { viewShortcut } from "./viewShortcut";
 import { SIDEBAR_DEFAULT, clampSidebarWidth, sidebarWidthForKey } from "./sidebarSize";
 import { Toast } from "../ui/Toast";
-import { NewsView } from "../news/NewsView";
 import { recordProfileSignal } from "../profile/api";
 import { ClipPreview } from "../clip/ClipPreview";
 import { READ_LATER_QUERY, clipClipboardUrl, clipFetch, clipSave, type Clip } from "../clip/api";
@@ -3301,493 +3282,112 @@ export function Workspace({
         />
       </aside>
 
-      <ErrorBoundary area={`panel:${mainMode}`} resetKeys={[mainMode, activePath]}>
-      {mainMode === "brief" ? (
-        <MorningBrief
-          dayKey={dayKey(new Date())}
-          tasks={allTasks}
-          events={allEvents}
-          pinnedNotes={pinnedNotes}
-          noteExists={(path) => notes.some((n) => n.path === path)}
-          onOpenTask={(notePath, lineIndex) => {
-            void (async () => {
-              await persist();
-              await openNote(notePath, { line: lineIndex });
-              setMainMode("note");
-            })();
-          }}
-          onOpenNote={(path) => {
-            void (async () => {
-              await persist();
-              await openNote(path);
-              setMainMode("note");
-            })();
-          }}
-          onOpenOrCreateDaily={(key) => {
-            void openOrCreateDailyNote(key);
-          }}
-          onDismissToday={() => {
-            const today = dayKey(new Date());
-            void setBriefPrefs({ showOnOpen: true, dismissedDay: today })
-              .then(() => setMainMode("note"))
-              .catch((err) =>
-                setError(err instanceof Error ? err.message : String(err)),
-              );
-          }}
-          onOpenNotes={() => setMainMode("note")}
-          onNeedReadAloudVoice={() => {
-            setSettingsFocusSection("readAloud");
-            setMainMode("settings");
-          }}
-          onError={setError}
-          onInsertIntoDaily={async (markdown) => {
-            const key = dayKey(new Date());
-            const path = dailyNotePath(key);
-            await persist();
-            const exists = notesRef.current.some((n) => n.path === path);
-            if (!exists) {
-              try {
-                await localVault.createNote(path);
-              } catch (err) {
-                const msg = err instanceof Error ? err.message : String(err);
-                if (!/already exists/i.test(msg)) throw err;
-              }
-            }
-            const body = await localVault.readNote(path);
-            const next = body.endsWith("\n")
-              ? `${body}\n${markdown.trim()}\n`
-              : `${body}\n\n${markdown.trim()}\n`;
-            await localVault.writeNote(path, next);
-            await refreshNotes(path);
-            await openNote(path);
-            setMainMode("note");
-          }}
-        />
-      ) : mainMode === "insight" ? (
-        <InsightView
-          index={index}
-          notes={notes}
-          tasks={allTasks}
-          folders={folders}
-          activePath={activePath}
-          onOpenNote={async (path) => {
-            await persist();
-            await openNote(path);
-          }}
-          onOpenDaily={(key) => {
-            void openOrCreateDailyNote(key);
-          }}
-          onFilterTag={setTagFilter}
-          onFilterCategory={setCategoryFilter}
-          onRenameTag={handleRenameTag}
-          onMergeTag={handleMergeTag}
-          onClose={() => setMainMode("note")}
-        />
-      ) : mainMode === "library" ? (
-        <MediaLibrary
-          activeNotePath={activePath}
-          noteContent={content}
-          refreshToken={mediaRefreshToken}
-          onError={setError}
-          onClose={() => setMainMode("note")}
-          onInsertIntoNote={(next) => {
-            if (!activePath) {
-              setError(t("media.openNoteFirst"));
-              return;
-            }
-            onContentChange(next);
-            setMainMode("note");
-          }}
-        />
-      ) : mainMode === "review" ? (
-        <ReviewPanel
-          cards={collectCardsFromDocs(
-            corpus.docs.map((d) => ({
-              path: d.path,
-              body: d.lines.join("\n"),
-            })),
-          )}
-          onClose={() => setMainMode("note")}
-          onOpenNote={(path) => {
-            void (async () => {
-              await persist();
-              await openNote(path);
-              setMainMode("note");
-            })();
-          }}
-        />
-      ) : mainMode === "board" ? (
-        <BoardView
-          tasks={allTasks}
-          activeNotePath={activePath}
-          onClose={() => setMainMode("note")}
-          onError={setError}
-          onBoardChange={setTaskBoard}
-          onSetCardDue={handleBoardSetCardDue}
-          onOpenNote={async (path, opts) => {
-            await persist();
-            await openNote(path, { line: opts?.line });
-            setMainMode("note");
-          }}
-        />
-      ) : mainMode === "calendar" ? (
-        <CalendarView
-          tasks={calendarTasks}
-          events={allEvents}
-          onClose={() => setMainMode("note")}
-          onError={setError}
-          onImported={() => {
-            void (async () => {
-              await refreshNotes();
-              await refreshUpcoming();
-            })();
-          }}
-          onOpenDailyNote={(key) => {
-            void openOrCreateDailyNote(key);
-          }}
-          onOpenWeeklyNote={(weekKey) => {
-            void openOrCreateWeeklyNote(weekKey);
-          }}
-          onCreateTimedEvent={(payload) => {
-            void handleCreateTimedEvent(payload);
-          }}
-          onUpdateTimedEvent={(payload) => {
-            void handleUpdateTimedEvent(payload);
-          }}
-          onOpenTask={(task) => {
-            void (async () => {
-              if (!task.notePath) return;
-              if (task.notePath.startsWith("__board__/")) {
-                setMainMode("board");
-                return;
-              }
-              await persist();
-              await openNote(task.notePath, {
-                line: task.lineIndex >= 0 ? task.lineIndex : undefined,
-              });
-              setMainMode("note");
-            })();
-          }}
-          onOpenEvent={(event) => {
-            void (async () => {
-              if (!event.notePath) return;
-              await persist();
-              await openNote(event.notePath, { line: event.lineIndex });
-              setMainMode("note");
-            })();
-          }}
-        />
-      ) : mainMode === "focus" ? (
-        <FocusPanel
-          key={`${focusLaunch?.action ?? ""}:${focusLaunch?.linkedNotePath ?? ""}:${focusLaunch?.linkedLineIndex ?? ""}:${focusLaunch?.initialMs ?? focusLaunch?.targetMs ?? focusLaunch?.initialMinutes ?? ""}:${focusLaunch?.kind ?? ""}:${focusLaunch?.label ?? ""}`}
-          onClose={() => {
-            setFocusLaunch(null);
-            setMainMode("note");
-          }}
-          initialMinutes={focusLaunch?.initialMinutes}
-          initialMs={focusLaunch?.initialMs}
-          linkedNotePath={focusLaunch?.linkedNotePath}
-          linkedLineIndex={focusLaunch?.linkedLineIndex}
-          autoStartCountdown={focusLaunch?.autoStartCountdown}
-          action={focusLaunch?.action}
-          kind={focusLaunch?.kind}
-          workMs={focusLaunch?.workMs}
-          breakMs={focusLaunch?.breakMs}
-          targetMs={focusLaunch?.targetMs}
-          label={focusLaunch?.label}
-          onLinkedTaskComplete={(info) => {
-            void handleLinkedTaskComplete(info);
-          }}
-        />
-      ) : mainMode === "sync" ? (
-        <SyncPanel
-          onClose={() => {
-            setSyncConflictSession(false);
-            setMainMode("note");
-          }}
-          autoSyncOnSave={autoSyncOnSave}
-          onAutoSyncChange={(enabled) => void handleAutoSyncChange(enabled)}
-          autoSyncStatus={autoSyncStatus}
-          vaultPath={vaultPath}
-          openConflictSession={syncConflictSession}
-          onOpenNote={(path) => {
-            void (async () => {
-              await persist();
-              await openNote(path);
-              setMainMode("note");
-            })();
-          }}
-        />
-      ) : mainMode === "settings" ? (
-        <SettingsPanel
-          onClose={() => {
-            setSettingsFocusSection(null);
-            setMainMode("note");
-          }}
-          focusSection={settingsFocusSection}
-          noteTemplate={noteTemplate}
-          onNoteTemplateChange={(template) =>
-            void handleNoteTemplateChange(template)
-          }
-          noteTemplates={noteTemplates}
-          defaultNoteTemplateId={defaultNoteTemplateId}
-          onNoteTemplatesChange={(templates, defaultId) =>
-            void handleNoteTemplatesChange(templates, defaultId)
-          }
-          onAssistRecipesChange={() => void refreshAssistRecipes()}
-          vaultPath={vaultPath}
-          onNotesRefresh={async () => {
-            await refreshNotes(activePathRef.current);
-          }}
-          gitUserName={gitUserName}
-          gitUserEmail={gitUserEmail}
-          onGitIdentityChange={(name, email) =>
-            void handleGitIdentityChange(name, email)
-          }
-          fontSize={fontSize}
-          tabWidth={tabWidth}
-          saveDebounceMs={saveDebounceMs}
-          onEditorPrefsChange={handleEditorPrefsChange}
-          onSpellcheckChange={setEditorSpellcheck}
-          onOpenNote={(path) => {
-            void (async () => {
-              await persist();
-              await openNote(path);
-              setMainMode("note");
-            })();
-          }}
-          notes={notes}
-          folders={folders}
-          vaultIndex={index}
-        />
-      ) : mainMode === "news" ? (
-        <NewsView
-          onClose={() => setMainMode("note")}
-          onError={setError}
-          onOk={(msg) => setOkMsg(msg)}
-          onClipArticle={(url) => clipWebPage(url, false)}
-        />
-      ) : mainMode === "trash" ? (
-        <TrashPanel
-          onClose={() => setMainMode("note")}
-          onRestored={(path) => {
-            void (async () => {
-              await refreshNotes(path);
-              await openNote(path);
-              await refreshUpcoming();
-              setMainMode("note");
-            })();
-          }}
-        />
-      ) : activeNote && boardOpen ? (
-        <CanvasBoard
-          markdown={content}
-          saveDebounceMs={saveDebounceMs}
-          onMarkdownChange={(next) => {
-            onContentChange(next);
-            setDirty(true);
-            if (saveTimer.current) window.clearTimeout(saveTimer.current);
-            saveTimer.current = window.setTimeout(() => {
-              void persist();
-            }, saveDebounceMs);
-          }}
-          onClose={() => setBoardOpen(false)}
-        />
-      ) : activeNote ? (
-        <NoteEditor
-          notePath={activeNote.path}
-          noteName={activeNote.name}
-          onSelectFolder={(folderPath) => {
-            setSelectedFolderPath(folderPath);
-            if (folderPath) {
-              setExpandedFolders((prev) => {
-                const next = new Set(prev);
-                for (const p of folderAncestorPaths(folderPath)) {
-                  next.add(p);
-                }
-                return next;
-              });
-            }
-          }}
-          content={content}
-          notes={notes}
-          indexedNotes={index.notes}
-          viewMode={editorViewMode}
-          onViewModeChange={handleViewModeChange}
-          readable={readableMode}
-          onReadableChange={handleReadableChange}
-          zen={zenMode}
-          onZenChange={handleZenChange}
-          zenTypewriter={zenTypewriter}
-          onZenTypewriterChange={handleZenTypewriterChange}
-          onContentChange={onContentChange}
-          onSaved={() => {
-            dirtyRef.current = true;
-            setDirty(true);
-            if (saveTimer.current) window.clearTimeout(saveTimer.current);
-            saveTimer.current = window.setTimeout(() => {
-              void persist();
-            }, 200);
-          }}
-          onRename={handleRename}
-          onDuplicate={() => void handleDuplicate()}
-          onReveal={() => void handleRevealNote()}
-          revealLabel={showInFolderLabel}
-          onDelete={handleDelete}
-          onOpenNote={(path, opts) => {
-            void (async () => {
-              await persist();
-              await openNote(path, { line: opts?.line });
-            })();
-          }}
-          vaultIndex={index}
-          tasks={allTasks}
-          events={allEvents}
-          onCreateWiki={(target) => {
-            void createWikiNote(target);
-          }}
-          onError={setError}
-          dirty={dirty}
-          saving={saving}
-          fontSize={fontSize}
-          tabWidth={tabWidth}
-          spellcheck={editorSpellcheck}
-          revealLine={revealLine}
-          onRevealLineDone={() => setRevealLine(null)}
-          onStartFocus={(ms, opts) => {
-            setFocusLaunch({
-              initialMs: ms,
-              linkedNotePath: activeNote.path,
-              linkedLineIndex: opts?.lineIndex ?? null,
-              autoStartCountdown: true,
-            });
-            setMainMode("focus");
-          }}
-          onMediaSaved={() => setMediaRefreshToken((n) => n + 1)}
-          onOpenBoard={() => {
-            if (!hasCanvasFence(content)) {
-              const next = replaceCanvasFence(content, emptyCanvasDoc());
-              onContentChange(next);
-              setDirty(true);
-            }
-            setBoardOpen(true);
-          }}
-          modifiedMs={activeNote.modifiedMs}
-          onOpenShortcuts={() => setShortcutsOpen(true)}
-          holdDictateEnabled={!commandOpen}
-          assistOpenRequest={assistOpenRequest}
-          onOpenReadAloudSettings={() => {
-            setSettingsFocusSection("readAloud");
-            setMainMode("settings");
-          }}
-          pinned={pinnedNotes.includes(activeNote.path)}
-          onTogglePin={() => void togglePinnedNote(activeNote.path)}
-          noteTemplates={noteTemplates}
-          assistRecipes={assistRecipes}
-          corpus={corpus}
-          onAssistMessage={(msg) => {
-            setError(null);
-            setOkMsg(msg, 2800);
-          }}
-          assistActionHandlers={{
-            createNote: async (title, template) => {
-              await persist();
-              const name = title?.trim() || t("common.untitled");
-              const path = joinFolder(selectedFolderPath, name);
-              const created = await localVault.createNote(
-                path,
-                template ?? null,
-              );
-              if (selectedFolderPath) {
-                setExpandedFolders((prev) =>
-                  new Set(prev).add(selectedFolderPath),
-                );
-              }
-              await refreshNotes(created.path);
-              await openNote(created.path);
-              setMainMode("note");
-            },
-            openDaily: async () => {
-              handleDailyNoteRef.current();
-            },
-            appendToNote: async (path, markdown) => {
-              const cleaned = path.trim().replace(/\\/g, "/");
-              if (!cleaned) throw new Error(t("assist.actionsBadPath"));
-              let body: string;
-              try {
-                body = await localVault.readNote(cleaned);
-              } catch {
-                throw new Error(
-                  t("commands.noteNotFound", { query: cleaned }),
-                );
-              }
-              const next = body.endsWith("\n")
-                ? `${body}${markdown.trim()}\n`
-                : `${body}\n\n${markdown.trim()}\n`;
-              await localVault.writeNote(cleaned, next);
-              await refreshNotes(cleaned);
-              if (activePathRef.current === cleaned) {
-                setContent(next);
-                setDirty(false);
-              }
-            },
-            addChecklistItem: async (path, label, dueIso) => {
-              const cleaned = path.trim().replace(/\\/g, "/");
-              if (!cleaned) throw new Error(t("assist.actionsBadPath"));
-              const text = label.trim();
-              if (!text) throw new Error(t("assist.actionsBadLabel"));
-              let line = `- [ ] ${text}`;
-              const due = dueIso?.trim();
-              if (due) line += ` @due(${due})`;
-              let body: string;
-              try {
-                body = await localVault.readNote(cleaned);
-              } catch {
-                throw new Error(
-                  t("commands.noteNotFound", { query: cleaned }),
-                );
-              }
-              const next = body.endsWith("\n")
-                ? `${body}${line}\n`
-                : `${body}\n${line}\n`;
-              await localVault.writeNote(cleaned, next);
-              await refreshNotes(cleaned);
-              if (activePathRef.current === cleaned) {
-                setContent(next);
-                setDirty(false);
-              }
-            },
-          }}
-          onWrapUnlinked={(hit) => {
-            void handleWrapUnlinked(hit);
-          }}
-          isInboxNote={
-            activeNote.path.replace(/\\/g, "/") ===
-            inboxPath.replace(/\\/g, "/")
-          }
-          onFileInbox={(target, ctx) => {
-            void fileInboxChunk(target, ctx);
-          }}
-        />
-      ) : (
-        <div className="editor-pane">
-          <div className="editor-empty">
-            <div className="editor-empty-inner">
-              <BrandMark />
-              <div className="muted">{t("vault.createNoteToStart")}</div>
-              <div className="editor-empty-hint">{t("vault.emptyEditorHint")}</div>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={handleNewNote}
-              >
-                {t("vault.newNote")}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-      </ErrorBoundary>
+      <WorkspaceCtxProvider
+        value={{
+          activeNote,
+          activePath,
+          activePathRef,
+          allEvents,
+          allTasks,
+          assistOpenRequest,
+          assistRecipes,
+          autoSyncOnSave,
+          autoSyncStatus,
+          boardOpen,
+          calendarTasks,
+          clipWebPage,
+          commandOpen,
+          content,
+          corpus,
+          createWikiNote,
+          defaultNoteTemplateId,
+          dirty,
+          dirtyRef,
+          editorSpellcheck,
+          editorViewMode,
+          fileInboxChunk,
+          focusLaunch,
+          folders,
+          fontSize,
+          gitUserEmail,
+          gitUserName,
+          handleAutoSyncChange,
+          handleBoardSetCardDue,
+          handleCreateTimedEvent,
+          handleDailyNoteRef,
+          handleDelete,
+          handleDuplicate,
+          handleEditorPrefsChange,
+          handleGitIdentityChange,
+          handleLinkedTaskComplete,
+          handleMergeTag,
+          handleNewNote,
+          handleNoteTemplateChange,
+          handleNoteTemplatesChange,
+          handleReadableChange,
+          handleRename,
+          handleRenameTag,
+          handleRevealNote,
+          handleUpdateTimedEvent,
+          handleViewModeChange,
+          handleWrapUnlinked,
+          handleZenChange,
+          handleZenTypewriterChange,
+          inboxPath,
+          index,
+          mainMode,
+          mediaRefreshToken,
+          noteTemplate,
+          noteTemplates,
+          notes,
+          notesRef,
+          onContentChange,
+          openNote,
+          openOrCreateDailyNote,
+          openOrCreateWeeklyNote,
+          persist,
+          pinnedNotes,
+          readableMode,
+          refreshAssistRecipes,
+          refreshNotes,
+          refreshUpcoming,
+          revealLine,
+          saveDebounceMs,
+          saveTimer,
+          saving,
+          selectedFolderPath,
+          setBoardOpen,
+          setCategoryFilter,
+          setContent,
+          setDirty,
+          setEditorSpellcheck,
+          setError,
+          setExpandedFolders,
+          setFocusLaunch,
+          setMainMode,
+          setMediaRefreshToken,
+          setOkMsg,
+          setRevealLine,
+          setSelectedFolderPath,
+          setSettingsFocusSection,
+          setShortcutsOpen,
+          setSyncConflictSession,
+          setTagFilter,
+          setTaskBoard,
+          settingsFocusSection,
+          showInFolderLabel,
+          syncConflictSession,
+          t,
+          tabWidth,
+          togglePinnedNote,
+          vaultPath,
+          zenMode,
+          zenTypewriter,
+        }}
+      >
+        <MainModePanel />
+      </WorkspaceCtxProvider>
+
 
       {quickOpenOpen && (
         <QuickOpen
