@@ -1151,5 +1151,38 @@
     "hide": "サイドバーを隠す",
     "resize": "サイドバーのサイズを変更",
     "toggleKeys": "⌘\\ / Ctrl+\\"
+  },
+  "news": {
+    "title": "ニュース",
+    "refresh": "更新",
+    "feeds": "フィード",
+    "enable": "ニュースフィードを取得",
+    "privacy": "既定ではオフです。オンにすると、ここに並んだフィードだけを各サイトから直接ダウンロードします。それ以外はコンピューターから送信されません。",
+    "refreshEvery": "更新間隔",
+    "minutes_one": "{{count}} 分",
+    "minutes_other": "{{count}} 分",
+    "yourFeeds": "あなたのフィード",
+    "noFeeds": "フィードがありません。URL を追加するか、OPML を読み込むか、おすすめから選んでください。",
+    "addUrl": "フィード URL",
+    "add": "追加",
+    "importOpml": "OPML を読み込む…",
+    "exportOpml": "OPML を書き出す…",
+    "imported_one": "{{count}} 件のフィードを読み込みました",
+    "imported_other": "{{count}} 件のフィードを読み込みました",
+    "starter": "おすすめフィード",
+    "unreadOnly": "未読のみ",
+    "allFeeds": "すべてのフィード",
+    "empty": "新着はありません。",
+    "markRead": "既読にする",
+    "markUnread": "未読にする",
+    "saveToInbox": "Inbox に保存",
+    "savedToInbox": "Inbox ノートに保存しました。",
+    "topic": {
+      "world": "世界",
+      "italy": "イタリア",
+      "tech": "テクノロジー",
+      "ai": "AI",
+      "science": "科学"
+    }
   }
 }

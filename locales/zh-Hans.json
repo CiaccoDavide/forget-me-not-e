@@ -1151,5 +1151,38 @@
     "hide": "隐藏侧边栏",
     "resize": "调整侧边栏宽度",
     "toggleKeys": "⌘\\ / Ctrl+\\"
+  },
+  "news": {
+    "title": "新闻",
+    "refresh": "刷新",
+    "feeds": "订阅源",
+    "enable": "获取新闻订阅源",
+    "privacy": "默认关闭。开启后，应用只会直接从这些网站下载列表中的订阅源，其他内容都不会离开你的电脑。",
+    "refreshEvery": "刷新间隔",
+    "minutes_one": "{{count}} 分钟",
+    "minutes_other": "{{count}} 分钟",
+    "yourFeeds": "你的订阅源",
+    "noFeeds": "还没有订阅源——添加 URL、导入 OPML，或从推荐列表中选择。",
+    "addUrl": "订阅源 URL",
+    "add": "添加",
+    "importOpml": "导入 OPML…",
+    "exportOpml": "导出 OPML…",
+    "imported_one": "已导入 {{count}} 个订阅源",
+    "imported_other": "已导入 {{count}} 个订阅源",
+    "starter": "推荐订阅源",
+    "unreadOnly": "仅未读",
+    "allFeeds": "全部订阅源",
+    "empty": "没有新内容。",
+    "markRead": "标为已读",
+    "markUnread": "标为未读",
+    "saveToInbox": "保存到 Inbox",
+    "savedToInbox": "已保存到你的 Inbox 笔记。",
+    "topic": {
+      "world": "国际",
+      "italy": "意大利",
+      "tech": "科技",
+      "ai": "AI",
+      "science": "科学"
+    }
   }
 }

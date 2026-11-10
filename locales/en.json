@@ -1260,5 +1260,38 @@
     "hide": "Hide sidebar",
     "resize": "Resize sidebar",
     "toggleKeys": "⌘\\ / Ctrl+\\"
+  },
+  "news": {
+    "title": "News",
+    "refresh": "Refresh",
+    "feeds": "Feeds",
+    "enable": "Fetch news feeds",
+    "privacy": "Off by default. When on, the app downloads only the feeds listed here, directly from their sites; nothing else leaves your computer.",
+    "refreshEvery": "Refresh every",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "yourFeeds": "Your feeds",
+    "noFeeds": "No feeds yet — add a URL, import OPML or pick from the starter list.",
+    "addUrl": "Feed URL",
+    "add": "Add",
+    "importOpml": "Import OPML…",
+    "exportOpml": "Export OPML…",
+    "imported_one": "Imported {{count}} feed",
+    "imported_other": "Imported {{count}} feeds",
+    "starter": "Starter feeds",
+    "unreadOnly": "Unread only",
+    "allFeeds": "All feeds",
+    "empty": "Nothing new.",
+    "markRead": "Mark read",
+    "markUnread": "Mark unread",
+    "saveToInbox": "Save to Inbox",
+    "savedToInbox": "Saved to your Inbox note.",
+    "topic": {
+      "world": "World",
+      "italy": "Italy",
+      "tech": "Tech",
+      "ai": "AI",
+      "science": "Science"
+    }
   }
 }

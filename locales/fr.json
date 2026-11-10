@@ -1151,5 +1151,38 @@
     "hide": "Masquer la barre latérale",
     "resize": "Redimensionner la barre latérale",
     "toggleKeys": "⌘\\ / Ctrl+\\"
+  },
+  "news": {
+    "title": "Actualités",
+    "refresh": "Actualiser",
+    "feeds": "Flux",
+    "enable": "Récupérer les flux d'actualités",
+    "privacy": "Désactivé par défaut. Une fois activé, l'app ne télécharge que les flux listés ici, directement depuis leurs sites ; rien d'autre ne quitte votre ordinateur.",
+    "refreshEvery": "Actualiser toutes les",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "yourFeeds": "Vos flux",
+    "noFeeds": "Aucun flux — ajoutez une URL, importez un OPML ou choisissez dans la liste de départ.",
+    "addUrl": "URL du flux",
+    "add": "Ajouter",
+    "importOpml": "Importer un OPML…",
+    "exportOpml": "Exporter en OPML…",
+    "imported_one": "{{count}} flux importé",
+    "imported_other": "{{count}} flux importés",
+    "starter": "Flux suggérés",
+    "unreadOnly": "Non lus uniquement",
+    "allFeeds": "Tous les flux",
+    "empty": "Rien de nouveau.",
+    "markRead": "Marquer comme lu",
+    "markUnread": "Marquer comme non lu",
+    "saveToInbox": "Enregistrer dans l'Inbox",
+    "savedToInbox": "Enregistré dans votre note Inbox.",
+    "topic": {
+      "world": "Monde",
+      "italy": "Italie",
+      "tech": "Tech",
+      "ai": "IA",
+      "science": "Science"
+    }
   }
 }

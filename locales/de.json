@@ -1151,5 +1151,38 @@
     "hide": "Seitenleiste ausblenden",
     "resize": "Seitenleiste anpassen",
     "toggleKeys": "⌘\\ / Ctrl+\\"
+  },
+  "news": {
+    "title": "Nachrichten",
+    "refresh": "Aktualisieren",
+    "feeds": "Feeds",
+    "enable": "Nachrichten-Feeds abrufen",
+    "privacy": "Standardmäßig aus. Wenn aktiviert, lädt die App nur die hier aufgeführten Feeds direkt von deren Websites; sonst verlässt nichts deinen Computer.",
+    "refreshEvery": "Aktualisieren alle",
+    "minutes_one": "{{count}} Minute",
+    "minutes_other": "{{count}} Minuten",
+    "yourFeeds": "Deine Feeds",
+    "noFeeds": "Noch keine Feeds — füge eine URL hinzu, importiere OPML oder wähle aus der Startliste.",
+    "addUrl": "Feed-URL",
+    "add": "Hinzufügen",
+    "importOpml": "OPML importieren…",
+    "exportOpml": "OPML exportieren…",
+    "imported_one": "{{count}} Feed importiert",
+    "imported_other": "{{count}} Feeds importiert",
+    "starter": "Vorschläge",
+    "unreadOnly": "Nur ungelesene",
+    "allFeeds": "Alle Feeds",
+    "empty": "Nichts Neues.",
+    "markRead": "Als gelesen markieren",
+    "markUnread": "Als ungelesen markieren",
+    "saveToInbox": "In Inbox speichern",
+    "savedToInbox": "In deiner Inbox-Notiz gespeichert.",
+    "topic": {
+      "world": "Welt",
+      "italy": "Italien",
+      "tech": "Technik",
+      "ai": "KI",
+      "science": "Wissenschaft"
+    }
   }
 }

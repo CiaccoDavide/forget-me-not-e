@@ -1151,5 +1151,38 @@
     "hide": "Ukryj pasek boczny",
     "resize": "Zmień rozmiar paska bocznego",
     "toggleKeys": "⌘\\ / Ctrl+\\"
+  },
+  "news": {
+    "title": "Wiadomości",
+    "refresh": "Odśwież",
+    "feeds": "Kanały",
+    "enable": "Pobieraj kanały wiadomości",
+    "privacy": "Domyślnie wyłączone. Po włączeniu aplikacja pobiera tylko kanały z tej listy, bezpośrednio z ich stron; nic więcej nie opuszcza komputera.",
+    "refreshEvery": "Odświeżaj co",
+    "minutes_one": "{{count}} minutę",
+    "minutes_other": "{{count}} minut",
+    "yourFeeds": "Twoje kanały",
+    "noFeeds": "Brak kanałów — dodaj URL, zaimportuj OPML lub wybierz z listy startowej.",
+    "addUrl": "URL kanału",
+    "add": "Dodaj",
+    "importOpml": "Importuj OPML…",
+    "exportOpml": "Eksportuj OPML…",
+    "imported_one": "Zaimportowano {{count}} kanał",
+    "imported_other": "Zaimportowano {{count}} kanałów",
+    "starter": "Proponowane kanały",
+    "unreadOnly": "Tylko nieprzeczytane",
+    "allFeeds": "Wszystkie kanały",
+    "empty": "Nic nowego.",
+    "markRead": "Oznacz jako przeczytane",
+    "markUnread": "Oznacz jako nieprzeczytane",
+    "saveToInbox": "Zapisz w Inbox",
+    "savedToInbox": "Zapisano w notatce Inbox.",
+    "topic": {
+      "world": "Świat",
+      "italy": "Włochy",
+      "tech": "Technologia",
+      "ai": "AI",
+      "science": "Nauka"
+    }
   }
 }

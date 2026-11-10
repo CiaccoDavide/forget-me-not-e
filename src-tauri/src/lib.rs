@@ -13,6 +13,7 @@ mod llama_server;
 mod media_remote;
 mod model_catalog;
 mod needle;
+mod news;
 mod proc;
 mod quit;
 mod reminders;
@@ -98,6 +99,13 @@ pub fn run() {
             hf::assist_delete_model,
             hf::hf_token_status,
             hf::hf_set_token,
+            news::news_get,
+            news::news_set_config,
+            news::news_refresh,
+            news::news_mark_read,
+            news::news_starter_pack,
+            news::news_import_opml,
+            news::news_export_opml,
             assist::assist_status,
             assist::assist_catalog,
             assist::ensure_assist_cactus,

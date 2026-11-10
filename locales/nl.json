@@ -1151,5 +1151,38 @@
     "hide": "Zijbalk verbergen",
     "resize": "Zijbalk aanpassen",
     "toggleKeys": "⌘\\ / Ctrl+\\"
+  },
+  "news": {
+    "title": "Nieuws",
+    "refresh": "Vernieuwen",
+    "feeds": "Feeds",
+    "enable": "Nieuwsfeeds ophalen",
+    "privacy": "Standaard uit. Als het aan staat, haalt de app alleen de feeds uit deze lijst rechtstreeks van hun sites; verder verlaat niets je computer.",
+    "refreshEvery": "Vernieuwen elke",
+    "minutes_one": "{{count}} minuut",
+    "minutes_other": "{{count}} minuten",
+    "yourFeeds": "Je feeds",
+    "noFeeds": "Nog geen feeds — voeg een URL toe, importeer OPML of kies uit de startlijst.",
+    "addUrl": "Feed-URL",
+    "add": "Toevoegen",
+    "importOpml": "OPML importeren…",
+    "exportOpml": "OPML exporteren…",
+    "imported_one": "{{count}} feed geïmporteerd",
+    "imported_other": "{{count}} feeds geïmporteerd",
+    "starter": "Voorgestelde feeds",
+    "unreadOnly": "Alleen ongelezen",
+    "allFeeds": "Alle feeds",
+    "empty": "Niets nieuws.",
+    "markRead": "Markeren als gelezen",
+    "markUnread": "Markeren als ongelezen",
+    "saveToInbox": "Opslaan in Inbox",
+    "savedToInbox": "Opgeslagen in je Inbox-notitie.",
+    "topic": {
+      "world": "Wereld",
+      "italy": "Italië",
+      "tech": "Tech",
+      "ai": "AI",
+      "science": "Wetenschap"
+    }
   }
 }

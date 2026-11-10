@@ -201,6 +201,7 @@ import { perspectiveSlotFromKey } from "./slotShortcut";
 import { viewShortcut } from "./viewShortcut";
 import { SIDEBAR_DEFAULT, clampSidebarWidth, sidebarWidthForKey } from "./sidebarSize";
 import { Toast } from "../ui/Toast";
+import { NewsView } from "../news/NewsView";
 import { diskChangeAction, mergeChangedPaths } from "./diskChange";
 import {
   buildNoteTree,
@@ -258,7 +259,8 @@ type MainMode =
   | "settings"
   | "trash"
   | "board"
-  | "review";
+  | "review"
+  | "news";
 
 export function Workspace({
   vaultPath,
@@ -2543,6 +2545,7 @@ export function Workspace({
                 mainMode === "insight" ||
                 mainMode === "board" ||
                 mainMode === "review" ||
+                mainMode === "news" ||
                 mainMode === "sync" ||
                 mainMode === "settings"
               }
@@ -2567,6 +2570,11 @@ export function Workspace({
                   id: "review",
                   label: t("cards.menu"),
                   onSelect: () => setMainMode("review"),
+                },
+                {
+                  id: "news",
+                  label: t("news.title"),
+                  onSelect: () => setMainMode("news"),
                 },
                 {
                   id: "sync",
@@ -3422,6 +3430,12 @@ export function Workspace({
           notes={notes}
           folders={folders}
           vaultIndex={index}
+        />
+      ) : mainMode === "news" ? (
+        <NewsView
+          onClose={() => setMainMode("note")}
+          onError={setError}
+          onOk={(msg) => setOkMsg(msg)}
         />
       ) : mainMode === "trash" ? (
         <TrashPanel

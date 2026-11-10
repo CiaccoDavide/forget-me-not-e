@@ -71,13 +71,14 @@ Preview split order (see ADR-0002): **canvas → lock → query → card → scr
 | **Review** | `mainMode` `review`: due flashcards + SRS grades | |
 | **Import wizard** | Settings → Vault: Obsidian/Logseq dry-run copy into the **open** vault | Opening the source folder as the active vault |
 | **Perspective** | Saved view: folders, filters, optional `accent` / `icon` / `shortcutSlot` (⌘⌃1–9) / `mainMode`. Type `Perspective` in `src/vault/types.ts` | “desk” (UI copy) and “space” (`spaces.ts`, `space-switcher`, i18n keys) in new docs |
-| **Main mode** | Which panel fills the main area (`MainMode` in `Workspace.tsx`): note, brief, insight, library, calendar, focus, sync, settings, trash, board, review | “tab”, “page” |
+| **Main mode** | Which panel fills the main area (`MainMode` in `Workspace.tsx`): note, brief, insight, library, calendar, focus, sync, settings, trash, board, review, news | “tab”, “page” |
 | **Brief** | Morning brief mode: overdue tasks, today’s events, pinned notes, daily notes; optional Assist priorities (insert-only) | |
 | **Insight** | Graph / map modes / activity heatmap / weekly focus stats | |
 | **Library** | Media library (local `media/` + remote S3 uploads) | |
 | **Calendar** | Month / week / day over `@due` + `@event`; ICS import, agenda export; **time blocking** = drag to create `@event` on the daily note | |
 | **Focus** | Pomodoro / countdown / stopwatch / alarms; sessions logged to `.forgetmenote/sessions.jsonl` | |
 | **Trash** | Soft-deleted notes in `.forgetmenote/trash/` | |
+| **News** | `mainMode` `news`: RSS/Atom/RDF feed reader, off until enabled; feeds + cache in `.forgetmenote/feeds/`; “Save to Inbox” clips an item | “RSS mode” |
 | **Note history** | Local snapshots in `.forgetmenote/history/` | Git history |
 | **Backlinks** / **Unlinked mentions** | Notes linking here / notes mentioning this title without a wiki link | |
 | **Project rollup** | Open / overdue / next-due task counts scoped to a folder or tag | |

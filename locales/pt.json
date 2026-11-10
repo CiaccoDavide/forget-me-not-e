@@ -1151,5 +1151,38 @@
     "hide": "Ocultar barra lateral",
     "resize": "Redimensionar barra lateral",
     "toggleKeys": "⌘\\ / Ctrl+\\"
+  },
+  "news": {
+    "title": "Notícias",
+    "refresh": "Atualizar",
+    "feeds": "Feeds",
+    "enable": "Buscar feeds de notícias",
+    "privacy": "Desativado por padrão. Quando ativado, o app baixa apenas os feeds listados aqui, direto dos sites; nada mais sai do seu computador.",
+    "refreshEvery": "Atualizar a cada",
+    "minutes_one": "{{count}} minuto",
+    "minutes_other": "{{count}} minutos",
+    "yourFeeds": "Seus feeds",
+    "noFeeds": "Nenhum feed ainda — adicione uma URL, importe um OPML ou escolha da lista inicial.",
+    "addUrl": "URL do feed",
+    "add": "Adicionar",
+    "importOpml": "Importar OPML…",
+    "exportOpml": "Exportar OPML…",
+    "imported_one": "{{count}} feed importado",
+    "imported_other": "{{count}} feeds importados",
+    "starter": "Feeds sugeridos",
+    "unreadOnly": "Só não lidas",
+    "allFeeds": "Todos os feeds",
+    "empty": "Nada novo.",
+    "markRead": "Marcar como lida",
+    "markUnread": "Marcar como não lida",
+    "saveToInbox": "Salvar no Inbox",
+    "savedToInbox": "Salvo na sua nota Inbox.",
+    "topic": {
+      "world": "Mundo",
+      "italy": "Itália",
+      "tech": "Tecnologia",
+      "ai": "IA",
+      "science": "Ciência"
+    }
   }
 }

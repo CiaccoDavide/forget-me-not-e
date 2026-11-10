@@ -47,6 +47,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 ### Added
 
 - Add any GGUF model from Hugging Face: paste a repository, pick a quantization (split models handled), and it downloads with checksum verification; an optional token (stored in the Keychain on macOS) covers gated models. Settings also lists installed models with their size on disk so you can switch or delete them (#74).
+- News: a built-in feed reader (More → News) for RSS, Atom and RDF feeds, with 18 suggested sources (world, Italy, tech, AI, science), OPML import/export, unread filter and Save to Inbox. It's off until you turn it on; then only the listed feeds are fetched, unchanged feeds cost a single request, and items are shown as plain text with no remote images (#76).
 
 ### Changed
 

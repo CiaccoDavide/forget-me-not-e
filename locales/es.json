@@ -1151,5 +1151,38 @@
     "hide": "Ocultar barra lateral",
     "resize": "Cambiar tamaño de la barra lateral",
     "toggleKeys": "⌘\\ / Ctrl+\\"
+  },
+  "news": {
+    "title": "Noticias",
+    "refresh": "Actualizar",
+    "feeds": "Fuentes",
+    "enable": "Descargar fuentes de noticias",
+    "privacy": "Desactivado por defecto. Al activarlo, la app solo descarga las fuentes de esta lista, directamente de sus sitios; nada más sale de tu equipo.",
+    "refreshEvery": "Actualizar cada",
+    "minutes_one": "{{count}} minuto",
+    "minutes_other": "{{count}} minutos",
+    "yourFeeds": "Tus fuentes",
+    "noFeeds": "Aún no hay fuentes: añade una URL, importa un OPML o elige de la lista inicial.",
+    "addUrl": "URL de la fuente",
+    "add": "Añadir",
+    "importOpml": "Importar OPML…",
+    "exportOpml": "Exportar OPML…",
+    "imported_one": "Importada {{count}} fuente",
+    "imported_other": "Importadas {{count}} fuentes",
+    "starter": "Fuentes sugeridas",
+    "unreadOnly": "Solo no leídas",
+    "allFeeds": "Todas las fuentes",
+    "empty": "Nada nuevo.",
+    "markRead": "Marcar como leída",
+    "markUnread": "Marcar como no leída",
+    "saveToInbox": "Guardar en Inbox",
+    "savedToInbox": "Guardado en tu nota Inbox.",
+    "topic": {
+      "world": "Mundo",
+      "italy": "Italia",
+      "tech": "Tecnología",
+      "ai": "IA",
+      "science": "Ciencia"
+    }
   }
 }
