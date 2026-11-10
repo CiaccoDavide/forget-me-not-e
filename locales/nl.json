@@ -1089,7 +1089,9 @@
     "use": "Gebruiken",
     "deleteModelConfirm": "{{model}} van deze computer verwijderen?",
     "trimmedNote": "Eerdere berichten zijn weggelaten om in het geheugen van het model te passen.",
-    "stoppedNote": "Gestopt."
+    "stoppedNote": "Gestopt.",
+    "noReplyInterrupted": "Geen antwoord. De app sloot tijdens het antwoorden.",
+    "retry": "Opnieuw"
   },
   "lock": {
     "title": "Encrypted block",
@@ -1360,5 +1362,9 @@
     "bookmarkletLink": "Knippen naar Forget me not(e)",
     "copyBookmarklet": "Bookmarklet kopiëren",
     "bookmarkletCopied": "Bookmarklet gekopieerd. Maak een bladwijzer en plak hem als URL."
+  },
+  "crash": {
+    "unexpected": "Forget me not(e) is de vorige keer onverwacht afgesloten.",
+    "openLog": "Log openen"
   }
 }

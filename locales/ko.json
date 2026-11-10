@@ -1089,7 +1089,9 @@
     "use": "사용",
     "deleteModelConfirm": "이 컴퓨터에서 {{model}}을(를) 삭제할까요?",
     "trimmedNote": "모델 메모리에 맞추기 위해 이전 메시지를 생략했습니다.",
-    "stoppedNote": "중지됨."
+    "stoppedNote": "중지됨.",
+    "noReplyInterrupted": "응답이 없습니다. 답변하는 동안 앱이 종료되었습니다.",
+    "retry": "다시 시도"
   },
   "lock": {
     "title": "Encrypted block",
@@ -1360,5 +1362,9 @@
     "bookmarkletLink": "Forget me not(e)에 클립",
     "copyBookmarklet": "북마클릿 복사",
     "bookmarkletCopied": "북마클릿을 복사했습니다. 북마크를 만들고 URL로 붙여 넣으세요."
+  },
+  "crash": {
+    "unexpected": "지난번에 Forget me not(e)가 예기치 않게 종료되었습니다.",
+    "openLog": "로그 열기"
   }
 }

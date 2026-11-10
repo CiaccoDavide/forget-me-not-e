@@ -1089,7 +1089,9 @@
     "use": "Użyj",
     "deleteModelConfirm": "Usunąć {{model}} z tego komputera?",
     "trimmedNote": "Starsze wiadomości pominięto, aby zmieścić się w pamięci modelu.",
-    "stoppedNote": "Zatrzymano."
+    "stoppedNote": "Zatrzymano.",
+    "noReplyInterrupted": "Brak odpowiedzi. Aplikacja zamknęła się podczas odpowiadania.",
+    "retry": "Ponów"
   },
   "lock": {
     "title": "Encrypted block",
@@ -1360,5 +1362,9 @@
     "bookmarkletLink": "Wytnij do Forget me not(e)",
     "copyBookmarklet": "Kopiuj bookmarklet",
     "bookmarkletCopied": "Skopiowano bookmarklet. Utwórz zakładkę i wklej go jako URL."
+  },
+  "crash": {
+    "unexpected": "Forget me not(e) niespodziewanie się zamknął ostatnim razem.",
+    "openLog": "Otwórz dziennik"
   }
 }

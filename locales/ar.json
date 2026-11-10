@@ -1089,7 +1089,9 @@
     "use": "استخدام",
     "deleteModelConfirm": "حذف {{model}} من هذا الحاسوب؟",
     "trimmedNote": "تم حذف الرسائل الأقدم لتتسع في ذاكرة النموذج.",
-    "stoppedNote": "تم الإيقاف."
+    "stoppedNote": "تم الإيقاف.",
+    "noReplyInterrupted": "لا رد. أُغلق التطبيق أثناء الإجابة.",
+    "retry": "إعادة المحاولة"
   },
   "lock": {
     "title": "Encrypted block",
@@ -1360,5 +1362,9 @@
     "bookmarkletLink": "قص إلى Forget me not(e)",
     "copyBookmarklet": "نسخ الأداة المرجعية",
     "bookmarkletCopied": "تم نسخ الأداة. أنشئ إشارة مرجعية والصقها كعنوان URL."
+  },
+  "crash": {
+    "unexpected": "أُغلق Forget me not(e) بشكل غير متوقع في المرة السابقة.",
+    "openLog": "فتح السجل"
   }
 }

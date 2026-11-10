@@ -12,6 +12,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Fixed
 
+- A backend panic no longer silently kills the app: release builds unwind so long-running commands can return an error, every panic writes a local crash log, the next launch shows a notice with Open log / Copy / Dismiss, and Assist offers Retry when a thread was cut off mid-answer (#91).
 - Assist with Web search no longer quits when a results page contains accents, dashes or other non-ASCII text; snippets reach the model as correct UTF-8 (#90).
 - In release builds, the editor line-number gutter stacked above the note text instead of beside it: Tauri's CSP nonce was blocking CodeMirror's runtime styles. `style-src` is no longer nonced so `'unsafe-inline'` keeps working; script hashing is unchanged (#83).
 - Edits typed while a note was being saved could be marked as saved and lost; saves are now serialized and only mark the note clean when the editor matches what was written (#39).

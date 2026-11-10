@@ -184,7 +184,10 @@ import {
   quickCapture,
   readSettings,
   recoveredFiles,
+  readCrashLog,
+  takePendingCrash,
   patchSettings,
+  type CrashReport,
   type QuickCaptureResult,
 } from "../vault/api";
 import {
@@ -294,6 +297,7 @@ export function Workspace({
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [crash, setCrash] = useState<CrashReport | null>(null);
   const [upcoming, setUpcoming] = useState<TaskItem[]>([]);
   const [allTasks, setAllTasks] = useState<TaskItem[]>([]);
   const [allEvents, setAllEvents] = useState<EventItem[]>([]);
@@ -1385,6 +1389,14 @@ export function Workspace({
         if (files.length) {
           setError(t("vault.recoveredCorrupt", { files: files.join(", ") }));
         }
+      })
+      .catch(() => {
+        /* not running in Tauri */
+      });
+    // Prior-run panic left a crash log (#91).
+    void takePendingCrash()
+      .then((report) => {
+        if (report) setCrash(report);
       })
       .catch(() => {
         /* not running in Tauri */
@@ -4215,7 +4227,28 @@ export function Workspace({
         />
       )}
 
-      <Toast error={error} ok={okMsg} onDismissError={() => setError(null)} />
+      <Toast
+        error={error}
+        ok={okMsg}
+        onDismissError={() => setError(null)}
+        crash={crash}
+        onDismissCrash={() => setCrash(null)}
+        onOpenCrashLog={() => {
+          if (!crash) return;
+          void revealPath(crash.path).catch((e) =>
+            setError(e instanceof Error ? e.message : String(e)),
+          );
+        }}
+        onCopyCrash={() => {
+          if (!crash) return;
+          void readCrashLog(crash.path)
+            .then((text) => navigator.clipboard.writeText(text))
+            .then(() => setOkMsg(t("errors.copyDetails")))
+            .catch((e) =>
+              setError(e instanceof Error ? e.message : String(e)),
+            );
+        }}
+      />
     </div>
   );
 }

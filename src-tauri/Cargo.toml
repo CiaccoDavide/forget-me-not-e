@@ -45,5 +45,9 @@ tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
 codegen-units = 1
 lto = true
 opt-level = 3
-panic = "abort"
+# Unwind so long-running commands can catch_unwind and return Err instead of
+# aborting the whole app (#91 / ADR-0007). Debug info is split out then stripped
+# from the binary; keep the .dSYM / packed info with release artifacts.
+panic = "unwind"
+split-debuginfo = "packed"
 strip = true

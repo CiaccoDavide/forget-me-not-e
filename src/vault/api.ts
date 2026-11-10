@@ -24,6 +24,19 @@ function toBase64(bytes: Uint8Array): string {
 /** Files that were unreadable at load and reset to defaults (drained). */
 export const recoveredFiles = () => invoke<string[]>("recovered_files");
 
+export type CrashReport = {
+  path: string;
+  summary: string;
+  at: string;
+};
+
+/** Pending crash notice from the previous run (drained) (#91). */
+export const takePendingCrash = () =>
+  invoke<CrashReport | null>("take_pending_crash");
+
+export const readCrashLog = (path: string) =>
+  invoke<string>("read_crash_log", { path });
+
 export const localVault: VaultBackend = {
   listNotes: () => invoke<NoteEntry[]>("list_notes"),
   listFolders: () => invoke<string[]>("list_folders"),

@@ -1089,7 +1089,9 @@
     "use": "Verwenden",
     "deleteModelConfirm": "{{model}} von diesem Computer löschen?",
     "trimmedNote": "Ältere Nachrichten wurden weggelassen, damit alles in den Speicher des Modells passt.",
-    "stoppedNote": "Gestoppt."
+    "stoppedNote": "Gestoppt.",
+    "noReplyInterrupted": "Keine Antwort. Die App wurde während der Antwort beendet.",
+    "retry": "Erneut versuchen"
   },
   "lock": {
     "title": "Encrypted block",
@@ -1360,5 +1362,9 @@
     "bookmarkletLink": "In Forget me not(e) clippen",
     "copyBookmarklet": "Bookmarklet kopieren",
     "bookmarkletCopied": "Bookmarklet kopiert. Lege ein Lesezeichen an und füge es als URL ein."
+  },
+  "crash": {
+    "unexpected": "Forget me not(e) wurde beim letzten Mal unerwartet beendet.",
+    "openLog": "Protokoll öffnen"
   }
 }

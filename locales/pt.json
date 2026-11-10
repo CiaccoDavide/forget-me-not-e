@@ -1089,7 +1089,9 @@
     "use": "Usar",
     "deleteModelConfirm": "Excluir {{model}} deste computador?",
     "trimmedNote": "Mensagens anteriores foram omitidas para caber na memória do modelo.",
-    "stoppedNote": "Parado."
+    "stoppedNote": "Parado.",
+    "noReplyInterrupted": "Sem resposta. A app fechou ao responder.",
+    "retry": "Tentar de novo"
   },
   "lock": {
     "title": "Encrypted block",
@@ -1360,5 +1362,9 @@
     "bookmarkletLink": "Recortar no Forget me not(e)",
     "copyBookmarklet": "Copiar bookmarklet",
     "bookmarkletCopied": "Bookmarklet copiado. Crie um favorito e cole como URL."
+  },
+  "crash": {
+    "unexpected": "O Forget me not(e) fechou inesperadamente da última vez.",
+    "openLog": "Abrir registo"
   }
 }

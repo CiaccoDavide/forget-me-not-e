@@ -1089,7 +1089,9 @@
     "use": "Usa",
     "deleteModelConfirm": "Eliminare {{model}} da questo computer?",
     "trimmedNote": "I messaggi precedenti sono stati esclusi per stare nella memoria del modello.",
-    "stoppedNote": "Interrotto."
+    "stoppedNote": "Interrotto.",
+    "noReplyInterrupted": "Nessuna risposta. L’app si è chiusa durante la risposta.",
+    "retry": "Riprova"
   },
   "lock": {
     "title": "Blocco cifrato",
@@ -1360,5 +1362,9 @@
     "bookmarkletLink": "Ritaglia in Forget me not(e)",
     "copyBookmarklet": "Copia bookmarklet",
     "bookmarkletCopied": "Bookmarklet copiato. Crea un preferito e incollalo come URL."
+  },
+  "crash": {
+    "unexpected": "Forget me not(e) si è chiuso in modo imprevisto l’ultima volta.",
+    "openLog": "Apri il registro"
   }
 }

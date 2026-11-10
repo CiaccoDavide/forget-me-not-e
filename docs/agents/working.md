@@ -47,6 +47,17 @@ Use `src/ui/Modal.tsx` (overlay, `role="dialog"`, accessible name, focus trap, E
 3. Render a branch in the Workspace `mainMode === …` chain (`onClose` → `setMainMode("note")`).  
 4. Expose via More menu and/or Needle `CommandHandlers` + `COMMAND_TOOLS` in `src/commands/tools.ts`.
 
+## Crash logs and symbols (#91 / ADR-0007)
+
+- Panic hook writes `~/.forgetmenote-app/logs/crash-<unix>.log` (keeps 10) and a pending notice shown on next launch.
+- Long-running commands use `crash::catch_panic` so a Rust panic returns `Err("internal error: …")` instead of quitting.
+- Release profile: `panic = "unwind"`, `split-debuginfo = "packed"`, `strip = true`. Archive the packed debug info / `.dSYM` next to each release binary.
+- Symbolicate a macOS `.ips` / sample address against archived debug info:
+  ```bash
+  atos -o "Forget me not(e).app.dSYM/Contents/Resources/DWARF/forget-me-note" -arch arm64 0x<address>
+  ```
+  Dev-only command `debug_trigger_panic` (debug builds) exercises the hook + `catch_panic` path.
+
 ## Tests
 
 - Prefer `*.selftest.ts` next to the module (plain asserts, no framework).

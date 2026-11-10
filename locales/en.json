@@ -1082,7 +1082,9 @@
     "use": "Use",
     "deleteModelConfirm": "Delete {{model}} from this computer?",
     "trimmedNote": "Earlier messages were left out to fit the model's memory.",
-    "stoppedNote": "Stopped."
+    "stoppedNote": "Stopped.",
+    "noReplyInterrupted": "No reply. The app closed while answering.",
+    "retry": "Retry"
   },
   "canvas": {
     "title": "Canvas board",
@@ -1360,5 +1362,9 @@
     "bookmarkletLink": "Clip to Forget me not(e)",
     "copyBookmarklet": "Copy bookmarklet",
     "bookmarkletCopied": "Bookmarklet copied. Create a bookmark and paste it as the URL."
+  },
+  "crash": {
+    "unexpected": "Forget me not(e) closed unexpectedly last time.",
+    "openLog": "Open log"
   }
 }

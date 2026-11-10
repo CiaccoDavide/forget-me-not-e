@@ -1089,7 +1089,9 @@
     "use": "使用",
     "deleteModelConfirm": "このコンピューターから {{model}} を削除しますか？",
     "trimmedNote": "モデルのメモリに収めるため、以前のメッセージを省略しました。",
-    "stoppedNote": "停止しました。"
+    "stoppedNote": "停止しました。",
+    "noReplyInterrupted": "返答がありません。応答中にアプリが終了しました。",
+    "retry": "再試行"
   },
   "lock": {
     "title": "Encrypted block",
@@ -1360,5 +1362,9 @@
     "bookmarkletLink": "Forget me not(e) にクリップ",
     "copyBookmarklet": "ブックマークレットをコピー",
     "bookmarkletCopied": "ブックマークレットをコピーしました。ブックマークを作成し、URL に貼り付けてください。"
+  },
+  "crash": {
+    "unexpected": "前回、Forget me not(e) が予期せず終了しました。",
+    "openLog": "ログを開く"
   }
 }

@@ -370,29 +370,31 @@ fn is_whisper_audio_ext(path: &Path) -> bool {
 
 #[tauri::command(async)]
 pub fn transcribe_dictation(app: tauri::AppHandle, wav_base64: String) -> Result<String, String> {
-    let model = prepare_model(&app)?;
+    crate::crash::catch_panic(std::panic::AssertUnwindSafe(|| {
+        let model = prepare_model(&app)?;
 
-    use base64::Engine;
-    let bytes = base64::engine::general_purpose::STANDARD
-        .decode(wav_base64.trim())
-        .map_err(|e| format!("Invalid WAV payload: {e}"))?;
+        use base64::Engine;
+        let bytes = base64::engine::general_purpose::STANDARD
+            .decode(wav_base64.trim())
+            .map_err(|e| format!("Invalid WAV payload: {e}"))?;
 
-    if bytes.len() < 44 {
-        return Err(crate::i18n::t("dictation.audioTooShort"));
-    }
+        if bytes.len() < 44 {
+            return Err(crate::i18n::t("dictation.audioTooShort"));
+        }
 
-    let wav_path = unique_tmp_wav()?;
-    fs::write(&wav_path, &bytes).map_err(|e| format!("Could not write temp WAV: {e}"))?;
+        let wav_path = unique_tmp_wav()?;
+        fs::write(&wav_path, &bytes).map_err(|e| format!("Could not write temp WAV: {e}"))?;
 
-    let result = run_whisper(&app, &model, &wav_path);
-    let _ = fs::remove_file(&wav_path);
+        let result = run_whisper(&app, &model, &wav_path);
+        let _ = fs::remove_file(&wav_path);
 
-    let raw = result?;
-    let text = clean_transcript(&raw);
-    if text.is_empty() {
-        return Err(crate::i18n::t("dictation.noSpeech"));
-    }
-    Ok(text)
+        let raw = result?;
+        let text = clean_transcript(&raw);
+        if text.is_empty() {
+            return Err(crate::i18n::t("dictation.noSpeech"));
+        }
+        Ok(text)
+    }))
 }
 
 /// Transcribe an existing vault media file (wav/mp3/ogg/flac only). Local sidecar only.
@@ -402,32 +404,34 @@ pub fn transcribe_media_path(
     relative: String,
     state: tauri::State<'_, crate::state::AppState>,
 ) -> Result<String, String> {
-    let model = prepare_model(&app)?;
     let vault = state
         .vault_path
         .lock()
         .clone()
         .ok_or_else(|| "No vault open".to_string())?;
+    crate::crash::catch_panic(std::panic::AssertUnwindSafe(|| {
+        let model = prepare_model(&app)?;
+        let cleaned = relative.trim_start_matches("./").replace('\\', "/");
+        if !cleaned.starts_with("media/") {
+            return Err("Can only transcribe files under media/".into());
+        }
 
-    let cleaned = relative.trim_start_matches("./").replace('\\', "/");
-    if !cleaned.starts_with("media/") {
-        return Err("Can only transcribe files under media/".into());
-    }
+        let full = crate::vault::resolve_vault_file(&vault, &cleaned).map_err(|e| e.to_string())?;
+        if !full.is_file() {
+            return Err(format!("Media not found: {cleaned}"));
+        }
+        if !is_whisper_audio_ext(&full) {
+            return Err(
+                "Unsupported audio type — use wav, mp3, ogg, or flac for local transcription"
+                    .into(),
+            );
+        }
 
-    let full = crate::vault::resolve_vault_file(&vault, &cleaned).map_err(|e| e.to_string())?;
-    if !full.is_file() {
-        return Err(format!("Media not found: {cleaned}"));
-    }
-    if !is_whisper_audio_ext(&full) {
-        return Err(
-            "Unsupported audio type — use wav, mp3, ogg, or flac for local transcription".into(),
-        );
-    }
-
-    let raw = run_whisper(&app, &model, &full)?;
-    let text = clean_transcript(&raw);
-    if text.is_empty() {
-        return Err(crate::i18n::t("dictation.noSpeech"));
-    }
-    Ok(text)
+        let raw = run_whisper(&app, &model, &full)?;
+        let text = clean_transcript(&raw);
+        if text.is_empty() {
+            return Err(crate::i18n::t("dictation.noSpeech"));
+        }
+        Ok(text)
+    }))
 }

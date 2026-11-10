@@ -1080,6 +1080,23 @@ html[data-os="macos"] .titlebar-drag {
   padding: 0 0.2rem;
 }
 
+.assist-interrupted {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0.35rem 0 0.75rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-inset);
+}
+
+.assist-interrupted p {
+  margin: 0;
+  flex: 1 1 12rem;
+}
+
 .assist-thinking p {
   margin: 0;
 }

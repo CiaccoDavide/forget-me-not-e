@@ -6,6 +6,7 @@ mod cloud_folder;
 mod commands;
 mod config_commands;
 mod context_fit;
+mod crash;
 mod dictation;
 mod download;
 mod github;
@@ -35,6 +36,8 @@ pub fn run_reminders_agent() {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Before anything else: every panic writes ~/.forgetmenote-app/logs/crash-*.log (#91).
+    crash::install_panic_hook();
     tauri::Builder::default()
         // First, so a second launch (e.g. a clip link on Windows/Linux) hands
         // its URL to the running app instead of opening another window (#33).
@@ -110,6 +113,10 @@ pub fn run() {
             needle::needle_complete,
             quit::app_flush_done,
             atomic::recovered_files,
+            crash::take_pending_crash,
+            crash::read_crash_log,
+            #[cfg(debug_assertions)]
+            crash::debug_trigger_panic,
             userfiles::pick_save_path,
             userfiles::pick_open_path,
             userfiles::pick_folder_path,

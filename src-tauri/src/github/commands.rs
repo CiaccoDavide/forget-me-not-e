@@ -131,11 +131,13 @@ pub fn github_sync(
 ) -> Result<github::SyncOutcome, String> {
     let vault = require_vault(&state)?;
     let token = github::require_token()?;
-    github::with_git_lock(|| {
-        github::sync_vault(&vault, &token, |msg| {
-            let _ = app.emit("github-sync-progress", msg);
+    crate::crash::catch_panic(std::panic::AssertUnwindSafe(|| {
+        github::with_git_lock(|| {
+            github::sync_vault(&vault, &token, |msg| {
+                let _ = app.emit("github-sync-progress", msg);
+            })
         })
-    })
+    }))
 }
 
 #[tauri::command(async)]

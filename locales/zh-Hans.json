@@ -1089,7 +1089,9 @@
     "use": "使用",
     "deleteModelConfirm": "从这台电脑删除 {{model}}？",
     "trimmedNote": "为适配模型的上下文，较早的消息已被省略。",
-    "stoppedNote": "已停止。"
+    "stoppedNote": "已停止。",
+    "noReplyInterrupted": "没有回复。应用在回答时退出了。",
+    "retry": "重试"
   },
   "lock": {
     "title": "Encrypted block",
@@ -1360,5 +1362,9 @@
     "bookmarkletLink": "剪藏到 Forget me not(e)",
     "copyBookmarklet": "复制书签小工具",
     "bookmarkletCopied": "已复制书签小工具。新建书签并把它粘贴为网址。"
+  },
+  "crash": {
+    "unexpected": "Forget me not(e) 上次意外退出。",
+    "openLog": "打开日志"
   }
 }

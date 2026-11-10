@@ -829,6 +829,12 @@ pub fn assist_status(app: tauri::AppHandle) -> Result<AssistStatus, String> {
 
 #[tauri::command(async)]
 pub fn ensure_assist_cactus(app: tauri::AppHandle) -> Result<AssistStatus, String> {
+    crate::crash::catch_panic(std::panic::AssertUnwindSafe(|| {
+        ensure_assist_cactus_inner(app)
+    }))
+}
+
+fn ensure_assist_cactus_inner(app: tauri::AppHandle) -> Result<AssistStatus, String> {
     let model_id = cactus_model_id();
     let status = assist_status(app.clone())?;
     if status.cactus_ready {
@@ -870,6 +876,12 @@ pub fn ensure_assist_cactus(app: tauri::AppHandle) -> Result<AssistStatus, Strin
 
 #[tauri::command(async)]
 pub fn ensure_assist_llama(app: tauri::AppHandle) -> Result<AssistStatus, String> {
+    crate::crash::catch_panic(std::panic::AssertUnwindSafe(|| {
+        ensure_assist_llama_inner(app)
+    }))
+}
+
+fn ensure_assist_llama_inner(app: tauri::AppHandle) -> Result<AssistStatus, String> {
     if !llama_enabled() {
         return Err("Enable llama.cpp in Settings → Assist → Advanced first".into());
     }
@@ -972,6 +984,16 @@ pub fn assist_set_prefs(
 
 #[tauri::command(async)]
 pub fn assist_complete(
+    app: tauri::AppHandle,
+    request: AssistCompleteRequest,
+) -> Result<AssistCompleteResult, String> {
+    // Survive panics in web search / model runners; return Err to the UI (#91).
+    crate::crash::catch_panic(std::panic::AssertUnwindSafe(|| {
+        assist_complete_inner(app, request)
+    }))
+}
+
+fn assist_complete_inner(
     app: tauri::AppHandle,
     request: AssistCompleteRequest,
 ) -> Result<AssistCompleteResult, String> {

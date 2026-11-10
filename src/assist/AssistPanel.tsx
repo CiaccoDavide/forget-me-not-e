@@ -178,6 +178,8 @@ export function AssistPanel({
   const [pendingActions, setPendingActions] =
     useState<AssistActionProposal | null>(null);
   const [actionsBusy, setActionsBusy] = useState(false);
+  /** Last message is a user turn with no assistant reply (crash mid-answer) (#91). */
+  const [interruptedReply, setInterruptedReply] = useState(false);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -322,11 +324,14 @@ export function AssistPanel({
   );
 
   const applyThread = useCallback((thread: AssistThread) => {
-    setMessages(fromPersistMessages(thread.messages ?? []));
+    const next = fromPersistMessages(thread.messages ?? []);
+    setMessages(next);
     setDraft(thread.draft ?? "");
     setUseWeb(thread.useWeb === true);
     setUseVault(thread.useVault !== false);
     setVaultHint(null);
+    const last = next[next.length - 1];
+    setInterruptedReply(Boolean(last && last.role === "user"));
   }, []);
 
   useEffect(() => {
@@ -726,6 +731,7 @@ export function AssistPanel({
     const text = draft.trim();
     if (!text || busy) return;
     setDraft("");
+    setInterruptedReply(false);
     const nextHistory: AssistChatMessage[] = [
       ...messages
         .filter((m) => !m.error)
@@ -737,6 +743,16 @@ export function AssistPanel({
       { id: nextId(), role: "user", content: text },
     ]);
     void runCompletion(nextHistory, SYSTEM_CHAT);
+  };
+
+  const retryInterrupted = () => {
+    if (busy || !interruptedReply) return;
+    const history: AssistChatMessage[] = messages
+      .filter((m) => !m.error)
+      .map((m) => ({ role: m.role, content: m.content }));
+    if (!history.length || history[history.length - 1]?.role !== "user") return;
+    setInterruptedReply(false);
+    void runCompletion(history, SYSTEM_CHAT);
   };
 
   const copyText = async (text: string) => {
@@ -758,6 +774,7 @@ export function AssistPanel({
       setMessages([]);
       setDraft("");
       setVaultHint(null);
+      setInterruptedReply(false);
       setThreadMenuOpen(false);
     } catch (e) {
       onError?.(e instanceof Error ? e.message : String(e));
@@ -959,6 +976,18 @@ export function AssistPanel({
       <div className="assist-messages" ref={listRef}>
         {messages.length === 0 && (
           <p className="muted assist-empty">{t("assist.empty")}</p>
+        )}
+        {interruptedReply && !busy && (
+          <div className="assist-interrupted" role="status">
+            <p className="muted">{t("assist.noReplyInterrupted")}</p>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={retryInterrupted}
+            >
+              {t("assist.retry")}
+            </button>
+          </div>
         )}
         {messages.map((m) => (
           <div
