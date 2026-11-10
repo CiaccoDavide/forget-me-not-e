@@ -1,18 +1,11 @@
 import { getVersion } from "@tauri-apps/api/app";
-import { ProfileSection } from "../profile/ProfileSection";
-import { HfModelsSection } from "../assist/HfModelsSection";
 import { cancelModelDownload } from "./downloads";
 import { tabKeyIndex } from "../ui/tabKeys";
 import { pickFolderPath, pickOpenPath, pickSavePath } from "./pickFile";
 import { open } from "@tauri-apps/plugin-dialog";
 import { isPermissionGranted } from "@tauri-apps/plugin-notification";
 import { ArrowLeft, Search } from "lucide-react";
-import {
-  useEffect,
-  useMemo,
-  useState,
-  type CSSProperties,
-} from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ensureWhisperModel,
@@ -53,7 +46,6 @@ import {
 import {
   batchExportHtmlZip,
   resolveBatchNotes,
-  type BatchExportScope,
 } from "../editor/batchExport";
 import { publishStaticSite } from "../editor/publishSite";
 import type { VaultIndex } from "../meta/types";
@@ -70,11 +62,10 @@ import {
   trashPath,
   patchSettings,
 } from "../vault/api";
-import {
-  DEFAULT_NOTE_TEMPLATE,
-  type MediaRemoteStatus,
-  type NoteEntry,
-  type NoteTemplateEntry,
+import type {
+  MediaRemoteStatus,
+  NoteEntry,
+  NoteTemplateEntry,
 } from "../vault/types";
 import { ImportWizard } from "../import";
 import {
@@ -83,15 +74,11 @@ import {
   type VaultHealthIssue,
   type VaultHealthReport,
 } from "../vault/vaultHealth";
-import {
-  EDITOR_FONTS,
-  PREVIEW_FONTS,
-  THEME_PRESETS,
-  UI_FONTS,
-  type AppTheme,
-  type EditorFontId,
-  type PreviewFontId,
-  type UiFontId,
+import type {
+  AppTheme,
+  EditorFontId,
+  PreviewFontId,
+  UiFontId,
 } from "./appearance";
 import {
   applyAppearance,
@@ -120,8 +107,6 @@ import {
   setSttWhisperSize,
   setUiDensity,
   setUiLocale,
-  STT_LANGUAGES,
-  STT_WHISPER_SIZES,
   writeTextFile,
   type FocusSessionEntry,
   type GithubReleaseInfo,
@@ -129,37 +114,23 @@ import {
   type SttWhisperSize,
 } from "./config";
 import { applyCustomCss } from "./customCss";
-import { BookmarkletLink } from "../clip/BookmarkletLink";
 import { compareSemver } from "./changelog";
-import { ReadAloudSettings } from "../tts/ReadAloudSettings";
-type SettingsTabId = "general" | "ai" | "system" | "vault";
+import {
+  SETTINGS_TABS,
+  type SettingsSectionId,
+  type SettingsTabId,
+} from "./settings/types";
+import { SettingsCtxProvider } from "./settings/SettingsCtx";
+import { GeneralTab } from "./settings/GeneralTab";
+import { AiTab } from "./settings/AiTab";
+import { SystemTab } from "./settings/SystemTab";
+import { VaultTab } from "./settings/VaultTab";
 
 function sttLanguageLabel(lang: SttLanguage, autoLabel: string): string {
   if (lang === "auto") return autoLabel;
   if (lang === "zh") return UI_LOCALE_LABELS["zh-Hans"];
   return UI_LOCALE_LABELS[lang as UiLocale] ?? lang;
 }
-
-type SettingsSectionId =
-  | "appearance"
-  | "language"
-  | "editor"
-  | "commands"
-  | "board"
-  | "assist"
-  | "profile"
-  | "dictation"
-  | "readAloud"
-  | "background"
-  | "templates"
-  | "git"
-  | "export"
-  | "remoteMedia"
-  | "backups"
-  | "vaultHealth"
-  | "vaultImport"
-  | "updates"
-  | "capture";
 
 type Props = {
   onClose: () => void;
@@ -195,13 +166,6 @@ type Props = {
   /** Refresh sidebar note list after doctor creates/trashes files. */
   onNotesRefresh?: () => void | Promise<void>;
 };
-
-const SETTINGS_TABS: { id: SettingsTabId; labelKey: string }[] = [
-  { id: "general", labelKey: "settings.tabGeneral" },
-  { id: "ai", labelKey: "settings.tabAi" },
-  { id: "system", labelKey: "settings.tabSystem" },
-  { id: "vault", labelKey: "settings.tabVault" },
-];
 
 export function SettingsPanel({
   onClose,
@@ -1189,2564 +1153,235 @@ export function SettingsPanel({
           <p className="sync-help muted">{t("settings.searchNoResults")}</p>
         )}
 
-        {show("appearance") && (
-        <section className="sync-card" data-settings-section="appearance">
-          {searching && (
-            <div className="settings-section-tab">
-              {sectionTabLabel("appearance")}
-            </div>
-          )}
-          <div className="insight-chart-title">{t("settings.appearance")}</div>
-          <p className="sync-help muted">{t("settings.appearanceHelp")}</p>
-          <div className="theme-preset-grid" role="listbox" aria-label={t("settings.themePresets")}>
-            {THEME_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                role="option"
-                aria-selected={theme === preset.id}
-                className={`theme-preset-chip${theme === preset.id ? " active" : ""}`}
-                onClick={() =>
-                  void persistAppearance({
-                    theme: preset.id,
-                    uiFont,
-                    editorFont,
-                    previewFont,
-                    accentColor,
-                  })
-                }
-              >
-                <span
-                  className="theme-preset-swatch"
-                  style={
-                    {
-                      "--swatch-a": preset.swatch[0],
-                      "--swatch-b": preset.swatch[1],
-                    } as CSSProperties
-                  }
-                  aria-hidden
-                />
-                <span>{t(preset.labelKey)}</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="insight-chart-title" style={{ marginTop: "0.85rem" }}>
-            {t("settings.accentColor")}
-          </div>
-          <p className="sync-help muted">{t("settings.accentColorHelp")}</p>
-          <div className="sync-row" style={{ flexWrap: "wrap", gap: "0.45rem" }}>
-            <input
-              type="color"
-              className="settings-accent-swatch"
-              value={accentDraft}
-              aria-label={t("settings.accentColor")}
-              onChange={(e) => {
-                const hex = e.target.value;
-                setAccentDraft(hex);
-                void persistAppearance({
-                  theme,
-                  uiFont,
-                  editorFont,
-                  previewFont,
-                  accentColor: hex,
-                });
-              }}
-            />
-            <input
-              className="field mono"
-              style={{ maxWidth: "7.5rem" }}
-              value={accentDraft}
-              spellCheck={false}
-              onChange={(e) => setAccentDraft(e.target.value)}
-              onBlur={() => {
-                const next = accentDraft.trim();
-                if (!next) return;
-                void persistAppearance({
-                  theme,
-                  uiFont,
-                  editorFont,
-                  previewFont,
-                  accentColor: next.startsWith("#") ? next : `#${next}`,
-                });
-              }}
-              aria-label={t("settings.accentHex")}
-            />
-            <button
-              type="button"
-              className="btn btn-ghost"
-              disabled={!accentColor}
-              onClick={() =>
-                void persistAppearance({
-                  theme,
-                  uiFont,
-                  editorFont,
-                  previewFont,
-                  accentColor: null,
-                })
-              }
-            >
-              {t("settings.accentReset")}
-            </button>
-          </div>
-
-          <div className="insight-chart-title" style={{ marginTop: "0.85rem" }}>
-            {t("settings.fonts")}
-          </div>
-          <p className="sync-help muted">{t("settings.fontsHelp")}</p>
-          <div className="sync-row" style={{ marginTop: "0.45rem", gap: "0.65rem" }}>
-            <label className="meta-field" style={{ flex: 1 }}>
-              <span className="meta-label">{t("settings.uiFont")}</span>
-              <select
-                className="field"
-                value={uiFont}
-                onChange={(e) =>
-                  void persistAppearance({
-                    theme,
-                    uiFont: e.target.value as UiFontId,
-                    editorFont,
-                    previewFont,
-                    accentColor,
-                  })
-                }
-                aria-label={t("settings.uiFont")}
-              >
-                {UI_FONTS.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {t(f.labelKey)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="meta-field" style={{ flex: 1 }}>
-              <span className="meta-label">{t("settings.editorFont")}</span>
-              <select
-                className="field"
-                value={editorFont}
-                onChange={(e) =>
-                  void persistAppearance({
-                    theme,
-                    uiFont,
-                    editorFont: e.target.value as EditorFontId,
-                    previewFont,
-                    accentColor,
-                  })
-                }
-                aria-label={t("settings.editorFont")}
-              >
-                {EDITOR_FONTS.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {t(f.labelKey)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="meta-field" style={{ flex: 1 }}>
-              <span className="meta-label">{t("settings.previewFont")}</span>
-              <select
-                className="field"
-                value={previewFont}
-                onChange={(e) =>
-                  void persistAppearance({
-                    theme,
-                    uiFont,
-                    editorFont,
-                    previewFont: e.target.value as PreviewFontId,
-                    accentColor,
-                  })
-                }
-                aria-label={t("settings.previewFont")}
-              >
-                {PREVIEW_FONTS.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {t(f.labelKey)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          <div className="insight-chart-title" style={{ marginTop: "0.85rem" }}>
-            {t("settings.density")}
-          </div>
-          <p className="sync-help muted">{t("settings.densityHelp")}</p>
-          <div className="sync-row" style={{ gap: "0.4rem", flexWrap: "wrap" }}>
-            {(
-              [
-                ["comfortable", "settings.densityComfortable"],
-                ["compact", "settings.densityCompact"],
-              ] as const
-            ).map(([id, labelKey]) => (
-              <button
-                key={id}
-                type="button"
-                className={`btn ${uiDensity === id ? "btn-primary" : ""}`}
-                aria-pressed={uiDensity === id}
-                onClick={() => {
-                  setUiDensityState(id);
-                  applyAppearance({
-                    theme,
-                    uiFont,
-                    editorFont,
-                    previewFont,
-                    accentColor,
-                    density: id,
-                  });
-                  void setUiDensity(id)
-                    .then(() => setOkMsg(t("settings.densitySaved")))
-                    .catch((err) =>
-                      setError(err instanceof Error ? err.message : String(err)),
-                    );
-                }}
-              >
-                {t(labelKey)}
-              </button>
-            ))}
-          </div>
-
-          <div className="insight-chart-title" style={{ marginTop: "0.85rem" }}>
-            {t("settings.customCss")}
-          </div>
-          <p className="sync-help muted">{t("settings.customCssHelp")}</p>
-          <div className="sync-row" style={{ gap: "0.4rem", flexWrap: "wrap" }}>
-            <input
-              className="field mono"
-              style={{ flex: 1, minWidth: "12rem" }}
-              value={customCssPath}
-              onChange={(e) => setCustomCssPathState(e.target.value)}
-              placeholder="/path/to/theme.css"
-              spellCheck={false}
-            />
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                void (async () => {
-                  const picked = await open({
-                    multiple: false,
-                    filters: [{ name: "CSS", extensions: ["css"] }],
-                  });
-                  if (!picked || Array.isArray(picked)) return;
-                  setCustomCssPathState(picked);
-                })();
-              }}
-            >
-              {t("settings.customCssPick")}
-            </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                const path = customCssPath.trim() || null;
-                void setCustomCssPath(path)
-                  .then(() => applyCustomCss(path))
-                  .then(() => setOkMsg(t("settings.customCssSaved")))
-                  .catch((err) =>
-                    setError(err instanceof Error ? err.message : String(err)),
-                  );
-              }}
-            >
-              {t("common.save")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              onClick={() => {
-                setCustomCssPathState("");
-                void setCustomCssPath(null)
-                  .then(() => applyCustomCss(null))
-                  .then(() => setOkMsg(t("settings.customCssCleared")))
-                  .catch((err) =>
-                    setError(err instanceof Error ? err.message : String(err)),
-                  );
-              }}
-            >
-              {t("settings.customCssClear")}
-            </button>
-          </div>
-        </section>
-        )}
-
-        {show("language") && (
-        <section className="sync-card" data-settings-section="language">
-          {searching && (
-            <div className="settings-section-tab">
-              {sectionTabLabel("language")}
-            </div>
-          )}
-          <div className="insight-chart-title">{t("settings.language")}</div>
-          <p className="sync-help muted">{t("settings.languageHelp")}</p>
-          <div className="sync-row" style={{ flexWrap: "wrap", gap: "0.4rem" }}>
-            {UI_LOCALES.map((code) => (
-              <button
-                key={code}
-                type="button"
-                className={`btn ${
-                  (uiLocale === code || i18n.language === code) ? "btn-primary" : ""
-                }`}
-                aria-pressed={uiLocale === code}
-                onClick={() => void changeUiLanguage(code)}
-              >
-                {UI_LOCALE_LABELS[code]}
-              </button>
-            ))}
-          </div>
-        </section>
-        )}
-
-        {show("commands") && (
-        <section className="sync-card" data-settings-section="commands">
-          {searching && (
-            <div className="settings-section-tab">
-              {sectionTabLabel("commands")}
-            </div>
-          )}
-          <div className="insight-chart-title">{t("commands.settingsTitle")}</div>
-          <p className="sync-help muted">{t("commands.settingsHelp")}</p>
-          <p className="sync-help muted">
-            {needle?.ready
-              ? t("commands.runtimeReady")
-              : t("commands.runtimeMissing")}
-          </p>
-          <div className="sync-row">
-            <button
-              type="button"
-              className="btn"
-              disabled={needleBusy}
-              onClick={() => {
-                setNeedleBusy(true);
-                setNeedleProgress(null);
-                void ensureNeedleRuntime()
-                  .then((s) => {
-                    setNeedle(s);
-                    setOkMsg(
-                      s.ready
-                        ? t("commands.runtimeReady")
-                        : t("commands.runtimeMissing"),
-                    );
-                  })
-                  .catch((e) =>
-                    setError(e instanceof Error ? e.message : String(e)),
-                  )
-                  .finally(() => {
-                    setNeedleBusy(false);
-                    setNeedleProgress(null);
-                  });
-              }}
-            >
-              {needleBusy
-                ? t("commands.installing")
-                : t("commands.downloadRuntime")}
-            </button>
-          </div>
-          {needleProgress && (
-            <p className="sync-help muted" style={{ marginTop: "0.5rem" }}>
-              {needleProgress}
-            </p>
-          )}
-          <label className="sync-check" style={{ marginTop: "0.75rem" }}>
-            <input
-              type="checkbox"
-              checked={needleAutoAllow}
-              onChange={(e) => {
-                const on = e.target.checked;
-                setNeedleAutoAllowState(on);
-                void setNeedleAutoAllow(on).catch((err) =>
-                  setError(err instanceof Error ? err.message : String(err)),
-                );
-              }}
-            />
-            <span>
-              {t("commands.autoAllow")}
-              <span className="muted" style={{ display: "block", marginTop: "0.2rem" }}>
-                {t("commands.autoAllowHelp")}
-              </span>
-            </span>
-          </label>
-        </section>
-        )}
-
-        {show("board") && (
-        <section className="sync-card" data-settings-section="board">
-          {searching && (
-            <div className="settings-section-tab">
-              {sectionTabLabel("board")}
-            </div>
-          )}
-          <div className="insight-chart-title">{t("board.settingsTitle")}</div>
-          <p className="sync-help muted">{t("board.settingsHelp")}</p>
-          <label className="sync-check">
-            <input
-              type="checkbox"
-              checked={boardCompleteToDone}
-              onChange={(e) => {
-                const on = e.target.checked;
-                setBoardCompleteToDoneState(on);
-                void patchSettings({ boardCompleteToDone: on })
-                  .catch((err) =>
-                    setError(err instanceof Error ? err.message : String(err)),
-                  );
-              }}
-            />
-            <span>
-              {t("board.completeToDone")}
-              <span className="muted" style={{ display: "block", marginTop: "0.2rem" }}>
-                {t("board.completeToDoneHelp")}
-              </span>
-            </span>
-          </label>
-        </section>
-        )}
-
-        {show("profile") && (
-        <section className="sync-card" data-settings-section="profile">
-          <ProfileSection confirm={confirm} onError={setError} onOk={setOkMsg} />
-        </section>
-        )}
-
-        {show("assist") && (
-        <section className="sync-card" data-settings-section="assist">
-          {searching && (
-            <div className="settings-section-tab">
-              {sectionTabLabel("assist")}
-            </div>
-          )}
-          <div className="insight-chart-title">{t("assist.settingsTitle")}</div>
-          <p className="sync-help muted">{t("assist.settingsHelp")}</p>
-          <p className="sync-help muted">
-            {assist?.cactusReady
-              ? t("assist.cactusReady")
-              : t("assist.cactusMissing")}
-          </p>
-          <p className="sync-help muted">
-            {t("assist.backendBadge", {
-              backend: assist?.backend ?? "cactus",
-              model: (assist?.modelId ?? "LiquidAI/LFM2-VL-450M")
-                .split("/")
-                .pop(),
-            })}
-          </p>
-          <label className="meta-field" style={{ display: "block", marginTop: "0.55rem" }}>
-            <span className="meta-label">{t("assist.catalogCactus")}</span>
-            <select
-              className="field"
-              value={assist?.cactusModelId ?? "LiquidAI/LFM2-VL-450M"}
-              disabled={assistBusy}
-              onChange={(e) => {
-                const modelId = e.target.value;
-                setAssistBusy(true);
-                setAssistProgress(null);
-                setError(null);
-                void (async () => {
-                  try {
-                    let s = await assistSetPrefs({
-                      modelId,
-                      backend: "cactus",
-                    });
-                    setAssist(s);
-                    if (!s.cactusReady) {
-                      s = await ensureAssistCactus();
-                      setAssist(s);
-                    }
-                    setOkMsg(
-                      s.cactusReady
-                        ? t("assist.cactusReady")
-                        : t("assist.cactusMissing"),
-                    );
-                  } catch (err) {
-                    setError(
-                      err instanceof Error ? err.message : String(err),
-                    );
-                  } finally {
-                    setAssistBusy(false);
-                    setAssistProgress(null);
-                  }
-                })();
-              }}
-            >
-              {assistCatalogEntries
-                .filter((e) => e.backend === "cactus")
-                .map((e) => (
-                  <option key={e.id} value={e.id} title={e.description}>
-                    {e.label}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <p className="sync-help muted" style={{ marginTop: "0.35rem" }}>
-            {t("assist.catalogHelp")}
-          </p>
-          <div className="sync-row" style={{ flexWrap: "wrap", gap: "0.4rem" }}>
-            <button
-              type="button"
-              className="btn"
-              disabled={assistBusy}
-              onClick={() => {
-                setAssistBusy(true);
-                setAssistProgress(null);
-                void ensureAssistCactus()
-                  .then((s) => {
-                    setAssist(s);
-                    setOkMsg(
-                      s.cactusReady
-                        ? t("assist.cactusReady")
-                        : t("assist.cactusMissing"),
-                    );
-                  })
-                  .catch((e) =>
-                    setError(e instanceof Error ? e.message : String(e)),
-                  )
-                  .finally(() => {
-                    setAssistBusy(false);
-                    setAssistProgress(null);
-                  });
-              }}
-            >
-              {assistBusy ? t("assist.installing") : t("assist.downloadModel")}
-            </button>
-            <label className="assist-web-toggle" style={{ marginInlineStart: "0.25rem" }}>
-              <input
-                type="checkbox"
-                checked={assist?.webEnabled === true}
-                onChange={(e) => {
-                  const next = e.target.checked;
-                  void assistSetPrefs({ webEnabled: next })
-                    .then(setAssist)
-                    .catch((err) =>
-                      setError(err instanceof Error ? err.message : String(err)),
-                    );
-                }}
-              />
-              {t("assist.useWebDefault")}
-            </label>
-          </div>
-          <label
-            className="assist-web-toggle"
-            style={{ display: "inline-flex", marginTop: "0.55rem" }}
-          >
-            <input
-              type="checkbox"
-              checked={assistPersistConversations}
-              onChange={(e) => {
-                const next = e.target.checked;
-                setAssistPersistConversations(next);
-                void patchSettings({ assistPersistConversations: next })
-                  .catch((err) =>
-                    setError(err instanceof Error ? err.message : String(err)),
-                  );
-              }}
-            />
-            {t("assist.persistConversations")}
-          </label>
-          <p className="sync-help muted" style={{ marginTop: "0.25rem" }}>
-            {t("assist.persistConversationsHelp")}
-          </p>
-          <label
-            className="assist-web-toggle"
-            style={{ display: "inline-flex", marginTop: "0.55rem" }}
-          >
-            <input
-              type="checkbox"
-              checked={assistActionsEnabled}
-              onChange={(e) => {
-                const next = e.target.checked;
-                setAssistActionsEnabledState(next);
-                void setAssistActionsEnabled(next).catch((err) =>
-                  setError(err instanceof Error ? err.message : String(err)),
-                );
-              }}
-            />
-            {t("assist.actionsEnabled")}
-          </label>
-          <p className="sync-help muted" style={{ marginTop: "0.25rem" }}>
-            {t("assist.actionsEnabledHelp")}
-          </p>
-          <p className="sync-help muted" style={{ marginTop: "0.45rem" }}>
-            {t("settings.assistMemoryHelp")}
-          </p>
-          <div className="insight-chart-title" style={{ marginTop: "1rem" }}>
-            {t("assist.recipes")}
-          </div>
-          <p className="sync-help muted">{t("assist.recipesHelp")}</p>
-          <p className="sync-help muted">
-            {t("assist.recipesBuiltin")}:{" "}
-            {builtinRecipes(t)
-              .map((r) => r.title)
-              .join(" · ")}
-          </p>
-          <div className="template-list">
-            {recipesDraft.length === 0 ? (
-              <p className="sync-help muted">{t("assist.recipesEmpty")}</p>
-            ) : (
-              recipesDraft.map((recipe) => (
-                <div key={recipe.id} className="template-list-row">
-                  <button
-                    type="button"
-                    className={`btn btn-ghost${selectedRecipeId === recipe.id ? " btn-primary" : ""}`}
-                    onClick={() => setSelectedRecipeId(recipe.id)}
-                  >
-                    {recipe.title}
-                    <span className="muted" style={{ marginInlineStart: "0.35rem" }}>
-                      {recipe.mode === "selection"
-                        ? t("assist.recipeModeSelection")
-                        : t("assist.recipeModeNote")}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-ghost"
-                    title={t("common.delete")}
-                    onClick={() => {
-                      const next = recipesDraft.filter((x) => x.id !== recipe.id);
-                      setRecipesDraft(next);
-                      if (selectedRecipeId === recipe.id) {
-                        setSelectedRecipeId(next[0]?.id ?? null);
-                      }
-                    }}
-                  >
-                    {t("common.delete")}
-                  </button>
-                </div>
-              ))
-            )}
-          </div>
-          <div className="sync-row" style={{ flexWrap: "wrap", gap: "0.4rem", marginTop: "0.45rem" }}>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                const id = newUserRecipeId();
-                const entry: AssistRecipe = {
-                  id,
-                  title: t("assist.newRecipeName"),
-                  prompt: "",
-                  mode: "note",
-                };
-                setRecipesDraft((prev) => [...prev, entry]);
-                setSelectedRecipeId(id);
-              }}
-            >
-              {t("assist.addRecipe")}
-            </button>
-            <button
-              type="button"
-              className="btn"
-              disabled={recipesBusy}
-              onClick={() => {
-                void (async () => {
-                  setRecipesBusy(true);
-                  setError(null);
-                  try {
-                    await saveUserRecipes(recipesDraft);
-                    await onAssistRecipesChange?.();
-                    setOkMsg(t("assist.recipesSaved"));
-                  } catch (err) {
-                    setError(err instanceof Error ? err.message : String(err));
-                  } finally {
-                    setRecipesBusy(false);
-                  }
-                })();
-              }}
-            >
-              {t("assist.saveRecipes")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              disabled={recipesBusy}
-              onClick={() => {
-                void (async () => {
-                  setError(null);
-                  const dest = await pickSavePath({
-                    title: t("assist.exportRecipes"),
-                    defaultPath: "assist-recipes.json",
-                    filters: [
-                      { name: "JSON", extensions: ["json"] },
-                    ],
-                  });
-                  if (!dest) return;
-                  setRecipesBusy(true);
-                  try {
-                    await writeTextFile(
-                      dest,
-                      JSON.stringify(
-                        { version: 1, recipes: recipesDraft },
-                        null,
-                        2,
-                      ),
-                    );
-                    setOkMsg(t("assist.recipesExported"));
-                  } catch (err) {
-                    setError(err instanceof Error ? err.message : String(err));
-                  } finally {
-                    setRecipesBusy(false);
-                  }
-                })();
-              }}
-            >
-              {t("assist.exportRecipes")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              disabled={recipesBusy}
-              onClick={() => {
-                void (async () => {
-                  setError(null);
-                  const picked = await pickOpenPath({
-                    title: t("assist.importRecipes"),
-                    multiple: false,
-                    filters: [
-                      { name: "JSON", extensions: ["json"] },
-                    ],
-                  });
-                  if (!picked || typeof picked !== "string") return;
-                  setRecipesBusy(true);
-                  try {
-                    const raw = await readTextFile(picked);
-                    const imported = parseRecipesImport(JSON.parse(raw));
-                    const byId = new Map(
-                      recipesDraft.map((r) => [r.id, r] as const),
-                    );
-                    for (const r of imported) byId.set(r.id, r);
-                    const next = [...byId.values()];
-                    setRecipesDraft(next);
-                    setSelectedRecipeId(next[0]?.id ?? null);
-                    await saveUserRecipes(next);
-                    await onAssistRecipesChange?.();
-                    setOkMsg(t("assist.recipesImported"));
-                  } catch (err) {
-                    setError(err instanceof Error ? err.message : String(err));
-                  } finally {
-                    setRecipesBusy(false);
-                  }
-                })();
-              }}
-            >
-              {t("assist.importRecipes")}
-            </button>
-          </div>
-          {(() => {
-            const selected =
-              recipesDraft.find((x) => x.id === selectedRecipeId) ??
-              recipesDraft[0];
-            if (!selected) return null;
-            return (
-              <div style={{ marginTop: "0.75rem" }}>
-                <label className="field-label" htmlFor="recipe-title">
-                  {t("assist.recipeTitle")}
-                </label>
-                <input
-                  id="recipe-title"
-                  className="field"
-                  value={selected.title}
-                  onChange={(e) => {
-                    const title = e.target.value;
-                    setRecipesDraft((prev) =>
-                      prev.map((x) =>
-                        x.id === selected.id ? { ...x, title } : x,
-                      ),
-                    );
-                  }}
-                  aria-label={t("assist.recipeTitle")}
-                />
-                <label
-                  className="field-label"
-                  htmlFor="recipe-mode"
-                  style={{ marginTop: "0.45rem", display: "block" }}
-                >
-                  {t("assist.recipeMode")}
-                </label>
-                <select
-                  id="recipe-mode"
-                  className="field"
-                  value={selected.mode}
-                  onChange={(e) => {
-                    const mode =
-                      e.target.value === "selection" ? "selection" : "note";
-                    setRecipesDraft((prev) =>
-                      prev.map((x) =>
-                        x.id === selected.id ? { ...x, mode } : x,
-                      ),
-                    );
-                  }}
-                  aria-label={t("assist.recipeMode")}
-                >
-                  <option value="note">{t("assist.recipeModeNote")}</option>
-                  <option value="selection">
-                    {t("assist.recipeModeSelection")}
-                  </option>
-                </select>
-                <label
-                  className="field-label"
-                  htmlFor="recipe-prompt"
-                  style={{ marginTop: "0.45rem", display: "block" }}
-                >
-                  {t("assist.recipePrompt")}
-                </label>
-                <textarea
-                  id="recipe-prompt"
-                  className="field mono"
-                  rows={4}
-                  value={selected.prompt}
-                  onChange={(e) => {
-                    const prompt = e.target.value;
-                    setRecipesDraft((prev) =>
-                      prev.map((x) =>
-                        x.id === selected.id ? { ...x, prompt } : x,
-                      ),
-                    );
-                  }}
-                  spellCheck
-                  style={{ width: "100%", resize: "vertical" }}
-                  aria-label={t("assist.recipePrompt")}
-                />
-              </div>
-            );
-          })()}
-          {assistProgress && (
-            <p className="sync-help muted" style={{ marginTop: "0.5rem" }}>
-              {assistProgress}
-            </p>
-          )}
-          {/* llama.cpp is the primary engine now, no longer behind Advanced (#72). */}
-          {assist && (
-            <div style={{ marginTop: "0.65rem" }}>
-              <p className="sync-help muted">{t("assist.advancedHelp")}</p>
-              {assist.llamaEnabled && (
-                <>
-                  <div
-                    className="sync-row"
-                    style={{ marginTop: "0.5rem", flexWrap: "wrap", gap: "0.4rem" }}
-                  >
-                    {(
-                      [
-                        ["cactus", "assist.backendCactus"],
-                        ["llama", "assist.backendLlama"],
-                      ] as const
-                    ).map(([value, labelKey]) => (
-                      <button
-                        key={value}
-                        type="button"
-                        className={`btn ${assist.backend === value ? "btn-primary" : ""}`}
-                        aria-pressed={assist.backend === value}
-                        onClick={() => {
-                          void assistSetPrefs({ backend: value })
-                            .then(setAssist)
-                            .catch((err) =>
-                              setError(
-                                err instanceof Error
-                                  ? err.message
-                                  : String(err),
-                              ),
-                            );
-                        }}
-                      >
-                        {t(labelKey)}
-                      </button>
-                    ))}
-                  </div>
-                  <label
-                    className="meta-field"
-                    style={{ display: "block", marginTop: "0.55rem" }}
-                  >
-                    <span className="meta-label">{t("assist.catalogLlama")}</span>
-                    <select
-                      className="field"
-                      value={assist.llamaModel ?? ""}
-                      disabled={assistBusy}
-                      onChange={(e) => {
-                        const llamaModel = e.target.value;
-                        setAssistBusy(true);
-                        setAssistProgress(null);
-                        setError(null);
-                        void (async () => {
-                          try {
-                            let s = await assistSetPrefs({
-                              llamaModel,
-                              backend: "llama",
-                              llamaEnabled: true,
-                            });
-                            setAssist(s);
-                            if (!s.llamaReady) {
-                              s = await ensureAssistLlama();
-                              setAssist(s);
-                            }
-                            setOkMsg(
-                              s.llamaReady
-                                ? t("assist.llamaReady")
-                                : t("assist.llamaMissing"),
-                            );
-                          } catch (err) {
-                            setError(
-                              err instanceof Error
-                                ? err.message
-                                : String(err),
-                            );
-                          } finally {
-                            setAssistBusy(false);
-                            setAssistProgress(null);
-                          }
-                        })();
-                      }}
-                    >
-                      {assistCatalogEntries
-                        .filter((e) => e.backend === "llama")
-                        .map((e) => (
-                          <option
-                            key={e.id}
-                            value={e.id}
-                            title={`${e.description}${e.license ? ` · ${e.license}` : ""}`}
-                          >
-                            {[
-                              e.label,
-                              formatModelSize(e.sizeBytes),
-                              e.recommended ? `★ ${t("assist.recommended")}` : "",
-                              e.fits === false && e.minRamGb
-                                ? t("assist.needsRam", { gb: e.minRamGb })
-                                : "",
-                            ]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </option>
-                        ))}
-                    </select>
-                  </label>
-                  {(() => {
-                    const sel = assistCatalogEntries.find((e) => e.id === assist.llamaModel);
-                    const rec = assistCatalogEntries.find((e) => e.id === hardware?.recommendedModel);
-                    return (
-                      <p className="sync-help muted" style={{ marginTop: "0.4rem" }}>
-                        {sel?.license ? `${t("assist.modelLicense", { license: sel.license })} ` : ""}
-                        {hardware?.ramGb && rec
-                          ? t("assist.hardwareLine", { gb: hardware.ramGb, model: rec.label })
-                          : ""}
-                        {sel && sel.fits === false ? ` ${t("assist.tooBigWarning")}` : ""}
-                      </p>
-                    );
-                  })()}
-                  <p className="sync-help muted" style={{ marginTop: "0.4rem" }}>
-                    {assist.llamaReady
-                      ? t("assist.llamaReady")
-                      : t("assist.llamaMissing")}
-                  </p>
-                  <HfModelsSection
-                    activeModel={assist.llamaModel}
-                    confirm={confirm}
-                    onError={setError}
-                    onOk={setOkMsg}
-                    onChanged={(s) => {
-                      if (s) setAssist(s);
-                      else void assistStatus().then(setAssist).catch(() => {});
-                      void assistCatalog()
-                        .then(setAssistCatalogEntries)
-                        .catch(() => {});
-                    }}
-                  />
-                  <button
-                    type="button"
-                    className="btn"
-                    disabled={assistBusy}
-                    style={{ marginTop: "0.4rem" }}
-                    onClick={() => {
-                      setAssistBusy(true);
-                      setAssistProgress(null);
-                      void ensureAssistLlama()
-                        .then((s) => {
-                          setAssist(s);
-                          setOkMsg(
-                            s.llamaReady
-                              ? t("assist.llamaReady")
-                              : t("assist.llamaMissing"),
-                          );
-                        })
-                        .catch((e) =>
-                          setError(
-                            e instanceof Error ? e.message : String(e),
-                          ),
-                        )
-                        .finally(() => {
-                          setAssistBusy(false);
-                          setAssistProgress(null);
-                        });
-                    }}
-                  >
-                    {assistBusy
-                      ? t("assist.installing")
-                      : t("assist.downloadLlama")}
-                  </button>
-                  {assistBusy && (
-                    <button
-                      type="button"
-                      className="btn btn-ghost"
-                      style={{ marginTop: "0.4rem", marginInlineStart: "0.4rem" }}
-                      onClick={() => void cancelModelDownload("assist-model")}
-                    >
-                      {t("common.cancelDownload")}
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
-          )}
-        </section>
-        )}
-
-        {show("dictation") && (
-        <section className="sync-card" data-settings-section="dictation">
-          {searching && (
-            <div className="settings-section-tab">
-              {sectionTabLabel("dictation")}
-            </div>
-          )}
-          <div className="insight-chart-title">{t("settings.dictation")}</div>
-          <p className="sync-help muted">{t("settings.dictationHelp")}</p>
-          <label className="meta-field" style={{ display: "block", marginTop: "0.55rem" }}>
-            <span className="meta-label">{t("settings.dictationLanguage")}</span>
-            <select
-              className="field"
-              value={sttLanguage}
-              disabled={sttBusy}
-              onChange={(e) =>
-                void changeSttLanguage(e.target.value as SttLanguage)
-              }
-            >
-              {STT_LANGUAGES.map((value) => (
-                <option key={value} value={value}>
-                  {sttLanguageLabel(value, t("common.auto"))}
-                </option>
-              ))}
-            </select>
-          </label>
-          <p className="meta-label" style={{ marginTop: "0.65rem" }}>
-            {t("settings.dictationModelSize")}
-          </p>
-          <div className="sync-row" style={{ flexWrap: "wrap", gap: "0.4rem" }}>
-            {STT_WHISPER_SIZES.map((value) => (
-              <button
-                key={value}
-                type="button"
-                className={`btn ${sttWhisperSize === value ? "btn-primary" : ""}`}
-                aria-pressed={sttWhisperSize === value}
-                disabled={sttBusy}
-                onClick={() => void changeSttWhisperSize(value)}
-              >
-                {t(`settings.whisperSize.${value}`)}
-              </button>
-            ))}
-            {sttBusy && (
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={() => void cancelModelDownload("whisper-model")}
-              >
-                {t("common.cancelDownload")}
-              </button>
-            )}
-          </div>
-          {sttProgress && (
-            <p className="sync-help muted" style={{ marginTop: "0.5rem" }}>
-              {sttProgress}
-            </p>
-          )}
-        </section>
-        )}
-
-        {show("readAloud") && (
-        <section
-          className="sync-card"
-          data-settings-section="readAloud"
-          tabIndex={-1}
+        <SettingsCtxProvider
+          value={{
+        absVaultPath,
+        accentColor,
+        accentDraft,
+        appVersion,
+        applyAppearance,
+        applyCustomCss,
+        applyHealthReport,
+        assist,
+        assistActionsEnabled,
+        assistBusy,
+        assistCatalog,
+        assistCatalogEntries,
+        assistPersistConversations,
+        assistProgress,
+        assistSetPrefs,
+        assistStatus,
+        backupBusy,
+        backupEnabled,
+        backupFolder,
+        backupIntervalHours,
+        backupLastAtMs,
+        backupRetain,
+        batchBusy,
+        batchExportHtmlZip,
+        batchFolder,
+        batchMode,
+        batchTag,
+        boardCompleteToDone,
+        briefShowOnOpen,
+        builtinRecipes,
+        cancelModelDownload,
+        captureStampFrontApp,
+        captureStampSource,
+        captureToInbox,
+        changeSttLanguage,
+        changeSttWhisperSize,
+        changeUiLanguage,
+        checkGithubRelease,
+        compareSemver,
+        confirm,
+        createStubForIssue,
+        customCssPath,
+        debounceDraft,
+        defaultTemplateId,
+        editorFont,
+        editorSpellcheck,
+        ensureAssistCactus,
+        ensureAssistLlama,
+        ensureNeedleRuntime,
+        ensureNotificationPermission,
+        exportBusy,
+        exportVaultZip,
+        fixAllStubs,
+        focusAmbientEnabled,
+        focusMarkTaskDone,
+        focusSessionLog,
+        focusSoundsEnabled,
+        folders,
+        fontDraft,
+        fontSize,
+        formatModelSize,
+        getAppConfig,
+        gitEmailDraft,
+        gitNameDraft,
+        hardware,
+        i18n,
+        healthBusy,
+        healthReport,
+        inboxFileBacklink,
+        inboxPathDraft,
+        launchAgentReminders,
+        mediaRemoteStatus,
+        needle,
+        needleAutoAllow,
+        needleBusy,
+        needleProgress,
+        newUserRecipeId,
+        notes,
+        notifGranted,
+        onAssistRecipesChange,
+        onGitIdentityChange,
+        onNoteTemplatesChange,
+        onOpenNote,
+        onSpellcheckChange,
+        open,
+        parseRecipesImport,
+        patchSettings,
+        persistAppearance,
+        pickFolderPath,
+        pickOpenPath,
+        pickSavePath,
+        pollMinutes,
+        previewFont,
+        publishBusy,
+        publishStaticSite,
+        quietEnd,
+        quietStart,
+        readTextFile,
+        recipesBusy,
+        recipesDraft,
+        releasesRepo,
+        resolveBatchNotes,
+        revealPath,
+        runInBackground,
+        runVaultBackup,
+        runVaultHealthCheck,
+        s3Bucket,
+        s3Busy,
+        s3Prefix,
+        s3Region,
+        s3Status,
+        s3UrlBase,
+        saveEditorPrefs,
+        saveUserRecipes,
+        searching,
+        sessions,
+        sectionTabLabel,
+        selectedRecipeId,
+        selectedTemplateId,
+        setAccentDraft,
+        setAssist,
+        setAssistActionsEnabled,
+        setAssistActionsEnabledState,
+        setAssistBusy,
+        setAssistCatalogEntries,
+        setAssistPersistConversations,
+        setAssistProgress,
+        setBackupBusy,
+        setBackupEnabled,
+        setBackupFolder,
+        setBackupIntervalHours,
+        setBackupLastAtMs,
+        setBackupPrefs,
+        setBackupRetain,
+        setBatchBusy,
+        setBatchFolder,
+        setBatchMode,
+        setBatchTag,
+        setBoardCompleteToDoneState,
+        setBriefPrefs,
+        setBriefShowOnOpen,
+        setCaptureStampFrontApp,
+        setCaptureStampSource,
+        setCaptureToInbox,
+        setCustomCssPath,
+        setCustomCssPathState,
+        setDebounceDraft,
+        setDefaultTemplateId,
+        setEditorSpellcheck,
+        setEditorSpellcheckState,
+        setError,
+        setExportBusy,
+        setFocusAmbientEnabled,
+        setFocusMarkTaskDone,
+        setFocusMarkTaskDoneState,
+        setFocusSessionLog,
+        setFocusSessionLogState,
+        setFocusSoundPrefs,
+        setFocusSoundsEnabled,
+        setFontDraft,
+        setGitEmailDraft,
+        setGitNameDraft,
+        setGithubReleasesRepo,
+        setHealthBusy,
+        setImportWizardOpen,
+        setInboxFileBacklink,
+        setInboxPathDraft,
+        setLaunchAgentReminders,
+        setLaunchAgentRemindersState,
+        setNeedle,
+        setNeedleAutoAllow,
+        setNeedleAutoAllowState,
+        setNeedleBusy,
+        setNeedleProgress,
+        setNotifGranted,
+        setNotificationPrefs,
+        setOkMsg,
+        setPollMinutes,
+        setPublishBusy,
+        setQuietEnd,
+        setQuietStart,
+        setRecipesBusy,
+        setRecipesDraft,
+        setReleasesRepo,
+        setRunInBackground,
+        setRunInBackgroundState,
+        setS3Bucket,
+        setS3Busy,
+        setS3Prefix,
+        setS3Region,
+        setS3Status,
+        setS3UrlBase,
+        setSelectedRecipeId,
+        setSelectedTemplateId,
+        setTabDraft,
+        setTemplatesDraft,
+        setUiDensity,
+        setUiDensityState,
+        setUpdateBusy,
+        setUpdateInfo,
+        show,
+        sttBusy,
+        sttLanguage,
+        sttLanguageLabel,
+        sttProgress,
+        sttWhisperSize,
+        t,
+        tabDraft,
+        templatesDraft,
+        theme,
+        trashDailyExtras,
+        trashOrphanMedia,
+        uiDensity,
+        uiFont,
+        uiLocale,
+        updateBusy,
+        updateInfo,
+        vaultIndex,
+        vaultPath,
+        writeTextFile,
+          }}
         >
-          {searching && (
-            <div className="settings-section-tab">
-              {sectionTabLabel("readAloud")}
-            </div>
-          )}
-          <div className="insight-chart-title">{t("settings.readAloud")}</div>
-          <ReadAloudSettings />
-        </section>
-        )}
-
-        {show("editor") && (
-        <section className="sync-card" data-settings-section="editor">
-          {searching && (
-            <div className="settings-section-tab">
-              {sectionTabLabel("editor")}
-            </div>
-          )}
-          <div className="insight-chart-title">{t("settings.editor")}</div>
-          <p className="sync-help muted">{t("settings.editorHelp")}</p>
-          <div className="sync-row" style={{ marginTop: "0.65rem" }}>
-            <label className="meta-field" style={{ flex: 1 }}>
-              <span className="meta-label">{t("settings.fontSize")}</span>
-              <input
-                className="field"
-                type="number"
-                min={11}
-                max={22}
-                step={0.5}
-                value={fontDraft}
-                onChange={(e) => setFontDraft(e.target.value)}
-              />
-            </label>
-            <label className="meta-field" style={{ flex: 1 }}>
-              <span className="meta-label">{t("settings.tabWidth")}</span>
-              <input
-                className="field"
-                type="number"
-                min={2}
-                max={8}
-                step={1}
-                value={tabDraft}
-                onChange={(e) => setTabDraft(e.target.value)}
-              />
-            </label>
-            <label className="meta-field" style={{ flex: 1 }}>
-              <span className="meta-label">{t("settings.saveDebounce")}</span>
-              <input
-                className="field"
-                type="number"
-                min={150}
-                max={5000}
-                step={50}
-                value={debounceDraft}
-                onChange={(e) => setDebounceDraft(e.target.value)}
-              />
-            </label>
-          </div>
-          <button
-            type="button"
-            className="btn"
-            style={{ marginTop: "0.55rem" }}
-            onClick={() => void saveEditorPrefs()}
-          >
-            {t("settings.saveEditorPrefs")}
-          </button>
-          <label className="sync-check" style={{ marginTop: "0.75rem" }}>
-            <input
-              type="checkbox"
-              checked={editorSpellcheck}
-              onChange={(e) => {
-                const enabled = e.target.checked;
-                setEditorSpellcheckState(enabled);
-                void setEditorSpellcheck(enabled)
-                  .then(() => {
-                    onSpellcheckChange?.(enabled);
-                    setOkMsg(
-                      enabled
-                        ? t("settings.spellcheckOn")
-                        : t("settings.spellcheckOff"),
-                    );
-                  })
-                  .catch((err) => {
-                    setEditorSpellcheckState(!enabled);
-                    setError(
-                      err instanceof Error ? err.message : String(err),
-                    );
-                  });
-              }}
-            />
-            {t("settings.spellcheck")}
-          </label>
-        </section>
-        )}
-
-        {show("background") && (
-        <section className="sync-card" data-settings-section="background">
-          {searching && (
-            <div className="settings-section-tab">
-              {sectionTabLabel("background")}
-            </div>
-          )}
-          <div className="insight-chart-title">{t("settings.background")}</div>
-          <p className="sync-help muted">{t("settings.backgroundHelp")}</p>
-          <label className="sync-check">
-            <input
-              type="checkbox"
-              checked={runInBackground}
-              onChange={(e) => {
-                const enabled = e.target.checked;
-                setRunInBackgroundState(enabled);
-                void setRunInBackground(enabled)
-                  .then(() =>
-                    setOkMsg(
-                      enabled
-                        ? t("settings.trayModeOn")
-                        : t("settings.trayModeOff"),
-                    ),
-                  )
-                  .catch((err) =>
-                    setError(err instanceof Error ? err.message : String(err)),
-                  );
-              }}
-            />
-            {t("settings.trayMode")}
-          </label>
-          <p className="sync-help muted" style={{ marginTop: "0.85rem" }}>
-            {t("settings.launchAgentHelp")}
-          </p>
-          <label className="sync-check">
-            <input
-              type="checkbox"
-              checked={launchAgentReminders}
-              onChange={(e) => {
-                const enabled = e.target.checked;
-                setLaunchAgentRemindersState(enabled);
-                void setLaunchAgentReminders(enabled)
-                  .then(() =>
-                    setOkMsg(
-                      enabled
-                        ? t("settings.launchAgentOn")
-                        : t("settings.launchAgentOff"),
-                    ),
-                  )
-                  .catch((err) => {
-                    setLaunchAgentRemindersState(!enabled);
-                    setError(
-                      err instanceof Error ? err.message : String(err),
-                    );
-                  });
-              }}
-            />
-            {t("settings.launchAgent")}
-          </label>
-
-          <p className="sync-help muted" style={{ marginTop: "0.85rem" }}>
-            {t("settings.notificationsHelp")}
-          </p>
-          {notifGranted === false && (
-            <div className="sync-row" style={{ marginBottom: "0.55rem" }}>
-              <span className="muted" style={{ fontSize: "0.8rem" }}>
-                {t("settings.notificationsOff")}
-              </span>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  void ensureNotificationPermission().then((ok) => {
-                    setNotifGranted(ok);
-                    setOkMsg(
-                      ok
-                        ? t("settings.permissionGranted")
-                        : t("settings.permissionDenied"),
-                    );
-                  });
-                }}
-              >
-                {t("settings.enableNotifications")}
-              </button>
-            </div>
-          )}
-          <label className="meta-field" style={{ display: "block" }}>
-            <span className="meta-label">{t("settings.pollMinutes")}</span>
-            <input
-              className="field"
-              type="number"
-              min={1}
-              max={120}
-              value={pollMinutes}
-              onChange={(e) => setPollMinutes(Number(e.target.value) || 1)}
-            />
-          </label>
-          <div className="sync-row" style={{ marginTop: "0.45rem" }}>
-            <label className="meta-field" style={{ flex: 1 }}>
-              <span className="meta-label">{t("settings.quietStart")}</span>
-              <input
-                className="field"
-                placeholder="22:00"
-                value={quietStart}
-                onChange={(e) => setQuietStart(e.target.value)}
-                spellCheck={false}
-              />
-            </label>
-            <label className="meta-field" style={{ flex: 1 }}>
-              <span className="meta-label">{t("settings.quietEnd")}</span>
-              <input
-                className="field"
-                placeholder="08:00"
-                value={quietEnd}
-                onChange={(e) => setQuietEnd(e.target.value)}
-                spellCheck={false}
-              />
-            </label>
-          </div>
-          <div className="sync-row" style={{ marginTop: "0.55rem" }}>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                void setNotificationPrefs({
-                  pollMinutes: Math.max(1, pollMinutes),
-                  quietHoursStart: quietStart.trim() || null,
-                  quietHoursEnd: quietEnd.trim() || null,
-                })
-                  .then(() => setOkMsg(t("settings.notifPrefsSaved")))
-                  .catch((err) =>
-                    setError(err instanceof Error ? err.message : String(err)),
-                  );
-              }}
-            >
-              {t("settings.saveNotifPrefs")}
-            </button>
-          </div>
-
-          <label className="sync-check" style={{ marginTop: "0.85rem" }}>
-            <input
-              type="checkbox"
-              checked={focusSessionLog}
-              onChange={(e) => {
-                const enabled = e.target.checked;
-                setFocusSessionLogState(enabled);
-                void setFocusSessionLog(enabled)
-                  .then(() =>
-                    setOkMsg(
-                      enabled
-                        ? t("settings.focusLogOn")
-                        : t("settings.focusLogOff"),
-                    ),
-                  )
-                  .catch((err) => {
-                    setFocusSessionLogState(!enabled);
-                    setError(
-                      err instanceof Error ? err.message : String(err),
-                    );
-                  });
-              }}
-            />
-            {t("settings.focusLog")}
-          </label>
-          <div className="settings-field" style={{ marginTop: "0.75rem" }}>
-            <div className="muted" style={{ marginBottom: "0.35rem" }}>
-              {t("settings.focusMarkTaskDone")}
-            </div>
-            <div
-              className="segmented"
-              role="group"
-              aria-label={t("settings.focusMarkTaskDone")}
-            >
-              {(
-                [
-                  ["ask", "settings.focusMarkTaskAsk"],
-                  ["always", "settings.focusMarkTaskAlways"],
-                  ["never", "settings.focusMarkTaskNever"],
-                ] as const
-              ).map(([mode, labelKey]) => (
-                <button
-                  key={mode}
-                  type="button"
-                  className={focusMarkTaskDone === mode ? "active" : ""}
-                  aria-pressed={focusMarkTaskDone === mode}
-                  onClick={() => {
-                    const prev = focusMarkTaskDone;
-                    setFocusMarkTaskDoneState(mode);
-                    void setFocusMarkTaskDone(mode)
-                      .then(() => setOkMsg(t("settings.focusMarkTaskSaved")))
-                      .catch((err) => {
-                        setFocusMarkTaskDoneState(prev);
-                        setError(
-                          err instanceof Error ? err.message : String(err),
-                        );
-                      });
-                  }}
-                >
-                  {t(labelKey)}
-                </button>
-              ))}
-            </div>
-            <p className="muted" style={{ marginTop: "0.35rem", fontSize: "0.75rem" }}>
-              {t("settings.focusMarkTaskHelp")}
-            </p>
-          </div>
-          <label className="sync-check" style={{ marginTop: "0.55rem" }}>
-            <input
-              type="checkbox"
-              checked={focusSoundsEnabled}
-              onChange={(e) => {
-                const enabled = e.target.checked;
-                setFocusSoundsEnabled(enabled);
-                void setFocusSoundPrefs({
-                  soundsEnabled: enabled,
-                  ambientEnabled: focusAmbientEnabled,
-                })
-                  .then(() =>
-                    setOkMsg(
-                      enabled
-                        ? t("settings.focusSoundsOn")
-                        : t("settings.focusSoundsOff"),
-                    ),
-                  )
-                  .catch((err) => {
-                    setFocusSoundsEnabled(!enabled);
-                    setError(
-                      err instanceof Error ? err.message : String(err),
-                    );
-                  });
-              }}
-            />
-            {t("settings.focusSounds")}
-          </label>
-          <label className="sync-check" style={{ marginTop: "0.45rem" }}>
-            <input
-              type="checkbox"
-              checked={focusAmbientEnabled}
-              onChange={(e) => {
-                const enabled = e.target.checked;
-                setFocusAmbientEnabled(enabled);
-                void setFocusSoundPrefs({
-                  soundsEnabled: focusSoundsEnabled,
-                  ambientEnabled: enabled,
-                })
-                  .then(() =>
-                    setOkMsg(
-                      enabled
-                        ? t("settings.focusAmbientOn")
-                        : t("settings.focusAmbientOff"),
-                    ),
-                  )
-                  .catch((err) => {
-                    setFocusAmbientEnabled(!enabled);
-                    setError(
-                      err instanceof Error ? err.message : String(err),
-                    );
-                  });
-              }}
-            />
-            {t("settings.focusAmbient")}
-          </label>
-          {sessions.length > 0 && (
-            <div className="session-log-panel">
-              <div className="insight-chart-title" style={{ marginTop: "0.85rem" }}>
-                {t("settings.recentSessions")}
-                <span className="muted" style={{ marginInlineStart: "0.5rem" }}>
-                  {t("settings.minTotal", {
-                    count: sessions.reduce(
-                      (n: number, s) => n + s.minutes,
-                      0,
-                    ),
-                  })}
-                </span>
-              </div>
-              <ul className="session-log-list">
-                {[...sessions].reverse().map((s, i) => (
-                  <li key={`${s.ts}:${i}`} className="session-log-item">
-                    <span className="mono muted">{s.ts.slice(0, 16)}</span>
-                    <span>
-                      {s.mode} · {s.minutes}m
-                    </span>
-                    {s.notePath ? (
-                      onOpenNote ? (
-                        <button
-                          type="button"
-                          className="btn btn-ghost"
-                          style={{ padding: "0.1rem 0.35rem", fontSize: "0.75rem" }}
-                          onClick={() => onOpenNote(s.notePath!)}
-                        >
-                          {s.notePath}
-                        </button>
-                      ) : (
-                        <span className="mono muted">{s.notePath}</span>
-                      )
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </section>
-        )}
-
-        {show("templates") && (
-        <section className="sync-card" data-settings-section="templates">
-          {searching && (
-            <div className="settings-section-tab">
-              {sectionTabLabel("templates")}
-            </div>
-          )}
-              <div className="insight-chart-title">
-                {t("settings.noteTemplates")}
-              </div>
-              <p className="sync-help muted">
-                {t("settings.noteTemplatesHelp")}
-              </p>
-              <div className="template-list">
-                {templatesDraft.map((tmpl) => (
-                  <div key={tmpl.id} className="template-list-row">
-                    <button
-                      type="button"
-                      className={`btn btn-ghost${selectedTemplateId === tmpl.id ? " btn-primary" : ""}`}
-                      onClick={() => setSelectedTemplateId(tmpl.id)}
-                    >
-                      {tmpl.name}
-                      {tmpl.id === defaultTemplateId
-                        ? ` · ${t("settings.defaultTemplate")}`
-                        : ""}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-ghost"
-                      disabled={tmpl.id === defaultTemplateId}
-                      title={t("settings.setDefaultTemplate")}
-                      onClick={() => setDefaultTemplateId(tmpl.id)}
-                    >
-                      {t("settings.setDefaultTemplate")}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-ghost"
-                      disabled={templatesDraft.length <= 1}
-                      title={t("common.delete")}
-                      onClick={() => {
-                        const next = templatesDraft.filter(
-                          (x) => x.id !== tmpl.id,
-                        );
-                        setTemplatesDraft(next);
-                        if (selectedTemplateId === tmpl.id) {
-                          setSelectedTemplateId(next[0]!.id);
-                        }
-                        if (defaultTemplateId === tmpl.id) {
-                          setDefaultTemplateId(next[0]!.id);
-                        }
-                      }}
-                    >
-                      {t("common.delete")}
-                    </button>
-                  </div>
-                ))}
-              </div>
-              <button
-                type="button"
-                className="btn"
-                style={{ marginTop: "0.45rem" }}
-                onClick={() => {
-                  const id = `tmpl-${Date.now()}`;
-                  const entry: NoteTemplateEntry = {
-                    id,
-                    name: t("settings.newTemplateName"),
-                    body: DEFAULT_NOTE_TEMPLATE,
-                  };
-                  setTemplatesDraft((prev) => [...prev, entry]);
-                  setSelectedTemplateId(id);
-                }}
-              >
-                {t("settings.addTemplate")}
-              </button>
-              {(() => {
-                const selected =
-                  templatesDraft.find((x) => x.id === selectedTemplateId) ??
-                  templatesDraft[0];
-                if (!selected) return null;
-                return (
-                  <div style={{ marginTop: "0.75rem" }}>
-                    <label className="field-label" htmlFor="tmpl-name">
-                      {t("settings.templateName")}
-                    </label>
-                    <input
-                      id="tmpl-name"
-                      className="field"
-                      value={selected.name}
-                      onChange={(e) => {
-                        const name = e.target.value;
-                        setTemplatesDraft((prev) =>
-                          prev.map((x) =>
-                            x.id === selected.id ? { ...x, name } : x,
-                          ),
-                        );
-                      }}
-                      aria-label={t("settings.templateName")}
-                    />
-                    <label
-                      className="field-label"
-                      htmlFor="tmpl-body"
-                      style={{ marginTop: "0.45rem", display: "block" }}
-                    >
-                      {t("settings.templateBody")}
-                    </label>
-                    <textarea
-                      id="tmpl-body"
-                      className="field mono"
-                      rows={5}
-                      value={selected.body}
-                      onChange={(e) => {
-                        const body = e.target.value;
-                        setTemplatesDraft((prev) =>
-                          prev.map((x) =>
-                            x.id === selected.id ? { ...x, body } : x,
-                          ),
-                        );
-                      }}
-                      spellCheck={false}
-                      placeholder={DEFAULT_NOTE_TEMPLATE}
-                      style={{ width: "100%", resize: "vertical" }}
-                      aria-label={t("settings.templateBody")}
-                    />
-                  </div>
-                );
-              })()}
-              <button
-                type="button"
-                className="btn"
-                style={{ marginTop: "0.55rem" }}
-                onClick={() => {
-                  void onNoteTemplatesChange(
-                    templatesDraft,
-                    defaultTemplateId,
-                  );
-                  setOkMsg(t("settings.templatesSaved"));
-                }}
-              >
-                {t("settings.saveTemplates")}
-              </button>
-        </section>
-        )}
-
-        {show("git") && (
-        <section className="sync-card" data-settings-section="git">
-          {searching && (
-            <div className="settings-section-tab">
-              {sectionTabLabel("git")}
-            </div>
-          )}
-              <div className="insight-chart-title">{t("settings.git")}</div>
-              <p className="sync-help muted">{t("settings.gitHelp")}</p>
-              <label className="field-label" htmlFor="git-user-name">
-                {t("common.name")}
-              </label>
-              <input
-                id="git-user-name"
-                className="field"
-                value={gitNameDraft}
-                onChange={(e) => setGitNameDraft(e.target.value)}
-                placeholder={t("common.brand")}
-                aria-label={t("settings.gitUserName")}
-              />
-              <label className="field-label" htmlFor="git-user-email">
-                Email
-              </label>
-              <input
-                id="git-user-email"
-                className="field"
-                value={gitEmailDraft}
-                onChange={(e) => setGitEmailDraft(e.target.value)}
-                placeholder="forget-me-note@local"
-                aria-label={t("settings.gitUserEmail")}
-              />
-              <button
-                type="button"
-                className="btn"
-                style={{ marginTop: "0.55rem" }}
-                onClick={() => {
-                  void onGitIdentityChange(gitNameDraft, gitEmailDraft);
-                  setOkMsg(t("settings.gitSaved"));
-                }}
-              >
-                {t("settings.saveGit")}
-              </button>
-        </section>
-        )}
-
-        {show("export") && (
-        <section className="sync-card" data-settings-section="export">
-          {searching && (
-            <div className="settings-section-tab">
-              {sectionTabLabel("export")}
-            </div>
-          )}
-              <div className="insight-chart-title">{t("settings.export")}</div>
-              <p className="sync-help muted">{t("settings.exportHelp")}</p>
-              <button
-                type="button"
-                className="btn"
-                disabled={exportBusy}
-                onClick={() => {
-                  void (async () => {
-                    setError(null);
-                    setOkMsg(null);
-                    const dest = await pickSavePath({
-                      title: "Export vault zip",
-                      defaultPath: "vault.zip",
-                      filters: [
-                        { name: t("settings.zipArchive"), extensions: ["zip"] },
-                      ],
-                    });
-                    if (!dest) return;
-                    setExportBusy(true);
-                    try {
-                      const path = await exportVaultZip(dest);
-                      setOkMsg(`${t("settings.export")}: ${path}`);
-                    } catch (err) {
-                      setError(
-                        err instanceof Error ? err.message : String(err),
-                      );
-                    } finally {
-                      setExportBusy(false);
-                    }
-                  })();
-                }}
-              >
-                {exportBusy ? t("settings.exportBusy") : t("settings.exportZip")}
-              </button>
-
-              <div className="insight-chart-title" style={{ marginTop: "1rem" }}>
-                {t("settings.batchExport")}
-              </div>
-              <p className="sync-help muted">{t("settings.batchExportHelp")}</p>
-              <div className="sync-row" style={{ flexWrap: "wrap", gap: "0.4rem" }}>
-                {(
-                  [
-                    ["folder", "settings.batchByFolder"],
-                    ["tag", "settings.batchByTag"],
-                    ["all", "settings.batchAllNotes"],
-                  ] as const
-                ).map(([value, labelKey]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    className={`btn ${batchMode === value ? "btn-primary" : ""}`}
-                    aria-pressed={batchMode === value}
-                    onClick={() => setBatchMode(value)}
-                  >
-                    {t(labelKey)}
-                  </button>
-                ))}
-              </div>
-              {batchMode === "folder" && (
-                <label className="meta-field" style={{ display: "block", marginTop: "0.55rem" }}>
-                  <span className="meta-label">{t("settings.batchFolder")}</span>
-                  <select
-                    className="field"
-                    value={batchFolder}
-                    onChange={(e) => setBatchFolder(e.target.value)}
-                  >
-                    <option value="">{t("settings.batchRootFolder")}</option>
-                    {folders.map((f) => (
-                      <option key={f} value={f}>
-                        {f}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              {batchMode === "tag" && (
-                <label className="meta-field" style={{ display: "block", marginTop: "0.55rem" }}>
-                  <span className="meta-label">{t("settings.batchTag")}</span>
-                  <select
-                    className="field"
-                    value={batchTag}
-                    onChange={(e) => setBatchTag(e.target.value)}
-                  >
-                    <option value="">{t("settings.batchPickTag")}</option>
-                    {(vaultIndex?.tags ?? []).map((tag) => (
-                      <option key={tag.key} value={tag.label}>
-                        #{tag.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              <button
-                type="button"
-                className="btn"
-                style={{ marginTop: "0.55rem" }}
-                disabled={
-                  batchBusy ||
-                  notes.length === 0 ||
-                  (batchMode === "tag" && !batchTag) ||
-                  !vaultIndex
-                }
-                onClick={() => {
-                  void (async () => {
-                    if (!vaultIndex) return;
-                    setError(null);
-                    setOkMsg(null);
-                    const scope: BatchExportScope =
-                      batchMode === "all"
-                        ? { kind: "all" }
-                        : batchMode === "tag"
-                          ? { kind: "tag", tag: batchTag }
-                          : { kind: "folder", folder: batchFolder };
-                    const selected = resolveBatchNotes(notes, vaultIndex, scope);
-                    if (selected.length === 0) {
-                      setError(t("settings.batchEmpty"));
-                      return;
-                    }
-                    const dest = await pickSavePath({
-                      title: t("settings.batchExport"),
-                      defaultPath: "notes-html.zip",
-                      filters: [
-                        { name: t("settings.zipArchive"), extensions: ["zip"] },
-                      ],
-                    });
-                    if (!dest) return;
-                    setBatchBusy(true);
-                    try {
-                      const { path, count } = await batchExportHtmlZip(
-                        selected,
-                        dest,
-                      );
-                      setOkMsg(
-                        t("settings.batchExportDone", { count, path }),
-                      );
-                    } catch (err) {
-                      setError(
-                        err instanceof Error ? err.message : String(err),
-                      );
-                    } finally {
-                      setBatchBusy(false);
-                    }
-                  })();
-                }}
-              >
-                {batchBusy
-                  ? t("settings.exportBusy")
-                  : t("settings.batchExportRun")}
-              </button>
-
-              <div className="insight-chart-title" style={{ marginTop: "1rem" }}>
-                {t("settings.publishSite")}
-              </div>
-              <p className="sync-help muted">{t("settings.publishSiteHelp")}</p>
-              <button
-                type="button"
-                className="btn"
-                style={{ marginTop: "0.35rem" }}
-                disabled={
-                  publishBusy ||
-                  notes.length === 0 ||
-                  (batchMode === "tag" && !batchTag) ||
-                  !vaultIndex
-                }
-                onClick={() => {
-                  void (async () => {
-                    if (!vaultIndex) return;
-                    setError(null);
-                    setOkMsg(null);
-                    const scope: BatchExportScope =
-                      batchMode === "all"
-                        ? { kind: "all" }
-                        : batchMode === "tag"
-                          ? { kind: "tag", tag: batchTag }
-                          : { kind: "folder", folder: batchFolder };
-                    const selected = resolveBatchNotes(notes, vaultIndex, scope);
-                    if (selected.length === 0) {
-                      setError(t("settings.batchEmpty"));
-                      return;
-                    }
-                    const destDir = await pickFolderPath({
-                      directory: true,
-                      multiple: false,
-                      title: t("settings.publishSitePick"),
-                    });
-                    if (!destDir || Array.isArray(destDir)) return;
-                    setPublishBusy(true);
-                    try {
-                      const result = await publishStaticSite({
-                        notes,
-                        allNotes: notes,
-                        index: vaultIndex,
-                        scope,
-                        destDir,
-                      });
-                      setOkMsg(
-                        t("settings.publishSiteDone", {
-                          pages: result.pageCount,
-                          media: result.mediaCount,
-                          path: result.dest,
-                        }),
-                      );
-                    } catch (err) {
-                      setError(
-                        err instanceof Error ? err.message : String(err),
-                      );
-                    } finally {
-                      setPublishBusy(false);
-                    }
-                  })();
-                }}
-              >
-                {publishBusy
-                  ? t("settings.exportBusy")
-                  : t("settings.publishSiteRun")}
-              </button>
-        </section>
-        )}
-
-        {show("remoteMedia") && (
-        <section className="sync-card" data-settings-section="remoteMedia">
-          {searching && (
-            <div className="settings-section-tab">
-              {sectionTabLabel("remoteMedia")}
-            </div>
-          )}
-          <div className="insight-chart-title">{t("settings.remoteMedia")}</div>
-          <p className="sync-help muted">{t("settings.remoteMediaHelp")}</p>
-          {s3Status && (
-            <p className="sync-help muted">
-              {s3Status.awsCliPresent
-                ? t("settings.remoteMediaAwsOk")
-                : t("settings.remoteMediaAwsMissing")}
-              {s3Status.configured
-                ? ` · ${t("settings.remoteMediaConfigured")}`
-                : ` · ${t("settings.remoteMediaNotConfigured")}`}
-            </p>
-          )}
-          <label className="meta-field" style={{ display: "block", marginTop: "0.55rem" }}>
-            <span className="meta-label">{t("settings.remoteMediaBucket")}</span>
-            <input
-              className="field"
-              value={s3Bucket}
-              onChange={(e) => setS3Bucket(e.target.value)}
-              placeholder="my-vault-media"
-            />
-          </label>
-          <label className="meta-field" style={{ display: "block", marginTop: "0.45rem" }}>
-            <span className="meta-label">{t("settings.remoteMediaPrefix")}</span>
-            <input
-              className="field"
-              value={s3Prefix}
-              onChange={(e) => setS3Prefix(e.target.value)}
-              placeholder="media/"
-            />
-          </label>
-          <label className="meta-field" style={{ display: "block", marginTop: "0.45rem" }}>
-            <span className="meta-label">{t("settings.remoteMediaRegion")}</span>
-            <input
-              className="field"
-              value={s3Region}
-              onChange={(e) => setS3Region(e.target.value)}
-              placeholder="eu-west-1"
-            />
-          </label>
-          <label className="meta-field" style={{ display: "block", marginTop: "0.45rem" }}>
-            <span className="meta-label">{t("settings.remoteMediaUrlBase")}</span>
-            <input
-              className="field"
-              value={s3UrlBase}
-              onChange={(e) => setS3UrlBase(e.target.value)}
-              placeholder="https://cdn.example.com"
-            />
-          </label>
-          <button
-            type="button"
-            className="btn"
-            style={{ marginTop: "0.65rem" }}
-            disabled={s3Busy}
-            onClick={() => {
-              setS3Busy(true);
-              setError(null);
-              void patchSettings({
-                    mediaS3Bucket: s3Bucket.trim() || null,
-                    mediaS3Prefix: s3Prefix.trim() || "media/",
-                    mediaS3Region: s3Region.trim() || null,
-                    mediaUrlBase: s3UrlBase.trim() || null,
-                  })
-                .then(() => mediaRemoteStatus())
-                .then((st) => {
-                  setS3Status(st);
-                  setOkMsg(t("settings.remoteMediaSaved"));
-                })
-                .catch((err) =>
-                  setError(err instanceof Error ? err.message : String(err)),
-                )
-                .finally(() => setS3Busy(false));
-            }}
-          >
-            {s3Busy ? t("common.saving") : t("settings.remoteMediaSave")}
-          </button>
-        </section>
-        )}
-
-        {show("backups") && (
-        <section className="sync-card" data-settings-section="backups">
-          {searching && (
-            <div className="settings-section-tab">
-              {sectionTabLabel("backups")}
-            </div>
-          )}
-          <div className="insight-chart-title">{t("settings.backups")}</div>
-          <p className="sync-help muted">{t("settings.backupsHelp")}</p>
-          <label className="assist-web-toggle" style={{ marginTop: "0.55rem" }}>
-            <input
-              type="checkbox"
-              checked={backupEnabled}
-              onChange={(e) => setBackupEnabled(e.target.checked)}
-            />
-            {t("settings.backupsEnable")}
-          </label>
-          <label className="meta-field" style={{ display: "block", marginTop: "0.55rem" }}>
-            <span className="meta-label">{t("settings.backupsFolder")}</span>
-            <div className="sync-row" style={{ gap: "0.4rem", flexWrap: "wrap" }}>
-              <input
-                className="field"
-                style={{ flex: 1, minWidth: "12rem" }}
-                value={backupFolder}
-                onChange={(e) => setBackupFolder(e.target.value)}
-                placeholder="/path/to/backups"
-                spellCheck={false}
-              />
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  void (async () => {
-                    const dest = await open({
-                      directory: true,
-                      multiple: false,
-                      title: t("settings.backupsPickFolder"),
-                    });
-                    if (!dest || Array.isArray(dest)) return;
-                    setBackupFolder(dest);
-                  })();
-                }}
-              >
-                {t("settings.backupsPickFolder")}
-              </button>
-            </div>
-          </label>
-          <label className="meta-field" style={{ display: "block", marginTop: "0.45rem" }}>
-            <span className="meta-label">{t("settings.backupsInterval")}</span>
-            <input
-              className="field"
-              type="number"
-              min={1}
-              max={168}
-              value={backupIntervalHours}
-              onChange={(e) =>
-                setBackupIntervalHours(
-                  Math.min(168, Math.max(1, Number(e.target.value) || 24)),
-                )
-              }
-            />
-          </label>
-          <label className="meta-field" style={{ display: "block", marginTop: "0.45rem" }}>
-            <span className="meta-label">{t("settings.backupsRetain")}</span>
-            <input
-              className="field"
-              type="number"
-              min={1}
-              max={50}
-              value={backupRetain}
-              onChange={(e) =>
-                setBackupRetain(
-                  Math.min(50, Math.max(1, Number(e.target.value) || 7)),
-                )
-              }
-            />
-          </label>
-          {backupLastAtMs != null && (
-            <p className="sync-help muted" style={{ marginTop: "0.45rem" }}>
-              {t("settings.backupsLast", {
-                when: new Date(backupLastAtMs).toLocaleString(),
-              })}
-            </p>
-          )}
-          <div className="sync-row" style={{ marginTop: "0.65rem", gap: "0.4rem", flexWrap: "wrap" }}>
-            <button
-              type="button"
-              className="btn"
-              disabled={backupBusy}
-              onClick={() => {
-                setBackupBusy(true);
-                setError(null);
-                void setBackupPrefs({
-                  enabled: backupEnabled,
-                  folder: backupFolder.trim() || null,
-                  intervalHours: backupIntervalHours,
-                  retain: backupRetain,
-                })
-                  .then(() => getAppConfig())
-                  .then((c) => {
-                    setBackupEnabled(c.backupEnabled);
-                    setBackupFolder(c.backupFolder ?? "");
-                    setBackupIntervalHours(c.backupIntervalHours);
-                    setBackupRetain(c.backupRetain);
-                    setBackupLastAtMs(c.backupLastAtMs);
-                    setOkMsg(t("settings.backupsSaved"));
-                  })
-                  .catch((err) =>
-                    setError(err instanceof Error ? err.message : String(err)),
-                  )
-                  .finally(() => setBackupBusy(false));
-              }}
-            >
-              {backupBusy ? t("common.saving") : t("settings.backupsSave")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={backupBusy || !backupFolder.trim()}
-              onClick={() => {
-                setBackupBusy(true);
-                setError(null);
-                void (async () => {
-                  try {
-                    await setBackupPrefs({
-                      enabled: backupEnabled,
-                      folder: backupFolder.trim() || null,
-                      intervalHours: backupIntervalHours,
-                      retain: backupRetain,
-                    });
-                    const path = await runVaultBackup({
-                      folder: backupFolder.trim() || null,
-                      retain: backupRetain,
-                    });
-                    const c = await getAppConfig();
-                    setBackupLastAtMs(c.backupLastAtMs);
-                    setOkMsg(t("settings.backupsDone", { path }));
-                  } catch (err) {
-                    setError(err instanceof Error ? err.message : String(err));
-                  } finally {
-                    setBackupBusy(false);
-                  }
-                })();
-              }}
-            >
-              {backupBusy ? t("settings.backupsBusy") : t("settings.backupsNow")}
-            </button>
-          </div>
-        </section>
-        )}
-
-        {show("capture") && (
-        <section className="sync-card" data-settings-section="capture">
-          {searching && (
-            <div className="settings-section-tab">
-              {sectionTabLabel("capture")}
-            </div>
-          )}
-          <div className="insight-chart-title">{t("settings.capture")}</div>
-          <p className="sync-help muted">{t("settings.captureHelp")}</p>
-          <label className="meta-field" style={{ display: "block", marginTop: "0.55rem" }}>
-            <span className="meta-label">{t("settings.inboxPath")}</span>
-            <input
-              className="field mono"
-              value={inboxPathDraft}
-              onChange={(e) => setInboxPathDraft(e.target.value)}
-              placeholder="Inbox.md"
-              spellCheck={false}
-            />
-          </label>
-          <label className="sync-check" style={{ marginTop: "0.55rem" }}>
-            <input
-              type="checkbox"
-              checked={captureToInbox}
-              onChange={(e) => setCaptureToInbox(e.target.checked)}
-            />
-            {t("settings.captureToInbox")}
-          </label>
-          <p className="sync-help muted">{t("settings.captureToInboxHelp")}</p>
-          <label className="sync-check" style={{ marginTop: "0.45rem" }}>
-            <input
-              type="checkbox"
-              checked={inboxFileBacklink}
-              onChange={(e) => setInboxFileBacklink(e.target.checked)}
-            />
-            {t("settings.inboxFileBacklink")}
-          </label>
-          <label className="sync-check" style={{ marginTop: "0.45rem" }}>
-            <input
-              type="checkbox"
-              checked={captureStampSource}
-              onChange={(e) => setCaptureStampSource(e.target.checked)}
-            />
-            {t("settings.captureStampSource")}
-          </label>
-          <label className="sync-check" style={{ marginTop: "0.45rem" }}>
-            <input
-              type="checkbox"
-              checked={captureStampFrontApp}
-              disabled={!captureStampSource}
-              onChange={(e) => setCaptureStampFrontApp(e.target.checked)}
-            />
-            {t("settings.captureStampFrontApp")}
-          </label>
-          <p className="sync-help muted">{t("settings.captureStampHelp")}</p>
-          <label className="sync-check" style={{ marginTop: "0.65rem" }}>
-            <input
-              type="checkbox"
-              checked={briefShowOnOpen}
-              onChange={(e) => setBriefShowOnOpen(e.target.checked)}
-            />
-            {t("settings.briefShowOnOpen")}
-          </label>
-          <p className="sync-help muted">{t("settings.briefShowOnOpenHelp")}</p>
-          <button
-            type="button"
-            className="btn"
-            style={{ marginTop: "0.55rem" }}
-            onClick={() => {
-              void (async () => {
-                try {
-                  await patchSettings({
-                    inboxPath: inboxPathDraft.trim() || "Inbox.md",
-                    captureToInbox,
-                    inboxFileBacklink,
-                    captureStampSource,
-                    captureStampFrontApp,
-                  });
-                  const cfg = await getAppConfig();
-                  await setBriefPrefs({
-                    showOnOpen: briefShowOnOpen,
-                    dismissedDay: briefShowOnOpen
-                      ? null
-                      : (cfg.briefDismissedDay ?? null),
-                  });
-                  setOkMsg(t("settings.captureSaved"));
-                } catch (err) {
-                  setError(err instanceof Error ? err.message : String(err));
-                }
-              })();
-            }}
-          >
-            {t("common.save")}
-          </button>
-          <BookmarkletLink onCopied={(msg) => setOkMsg(msg)} />
-        </section>
-        )}
-
-        {show("vaultImport") && (
-        <section className="sync-card" data-settings-section="vaultImport">
-          {searching && (
-            <div className="settings-section-tab">
-              {sectionTabLabel("vaultImport")}
-            </div>
-          )}
-          <div className="insight-chart-title">{t("import.title")}</div>
-          <p className="sync-help muted">{t("import.help")}</p>
-          <div
-            className="sync-row"
-            style={{ flexWrap: "wrap", gap: "0.4rem", marginTop: "0.55rem" }}
-          >
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setImportWizardOpen(true)}
-            >
-              {t("import.openWizard")}
-            </button>
-          </div>
-        </section>
-        )}
-
-        {show("vaultHealth") && (
-        <section className="sync-card" data-settings-section="vaultHealth">
-          {searching && (
-            <div className="settings-section-tab">
-              {sectionTabLabel("vaultHealth")}
-            </div>
-          )}
-          <div className="insight-chart-title">{t("settings.vaultHealth")}</div>
-          <p className="sync-help muted">{t("settings.vaultHealthHelp")}</p>
-          <div
-            className="sync-row"
-            style={{ flexWrap: "wrap", gap: "0.4rem", marginTop: "0.55rem" }}
-          >
-            <button
-              type="button"
-              className="btn"
-              disabled={healthBusy}
-              onClick={() => {
-                setHealthBusy(true);
-                setError(null);
-                void runVaultHealthCheck(notes)
-                  .then(applyHealthReport)
-                  .catch((err) =>
-                    setError(err instanceof Error ? err.message : String(err)),
-                  )
-                  .finally(() => setHealthBusy(false));
-              }}
-            >
-              {healthBusy
-                ? t("settings.vaultHealthBusy")
-                : t("settings.vaultHealthRun")}
-            </button>
-            {healthReport && healthReport.brokenWiki.length > 0 ? (
-              <button
-                type="button"
-                className="btn btn-ghost"
-                disabled={healthBusy}
-                onClick={() => void fixAllStubs()}
-              >
-                {t("settings.vaultHealthFixAllStubs")}
-              </button>
-            ) : null}
-          </div>
-          {healthReport && (
-            <div style={{ marginTop: "0.75rem" }}>
-              <div style={{ marginBottom: "0.65rem" }}>
-                <div className="insight-chart-title">
-                  {t("settings.vaultHealthBrokenWiki")} (
-                  {healthReport.brokenWiki.length})
-                </div>
-                {healthReport.brokenWiki.length === 0 ? (
-                  <p className="muted" style={{ fontSize: "0.8rem" }}>
-                    —
-                  </p>
-                ) : (
-                  <ul className="session-log-list">
-                    {healthReport.brokenWiki.slice(0, 40).map((issue, i) => (
-                      <li
-                        key={`brokenWiki:${i}`}
-                        className="session-log-item"
-                        style={{
-                          display: "flex",
-                          flexWrap: "wrap",
-                          gap: "0.35rem",
-                          alignItems: "center",
-                        }}
-                      >
-                        {issue.notePath && onOpenNote ? (
-                          <button
-                            type="button"
-                            className="btn btn-ghost"
-                            style={{
-                              padding: "0.1rem 0.35rem",
-                              fontSize: "0.75rem",
-                            }}
-                            onClick={() => onOpenNote(issue.notePath!)}
-                          >
-                            {issue.notePath}
-                          </button>
-                        ) : null}
-                        <span className="mono muted">{issue.detail}</span>
-                        <button
-                          type="button"
-                          className="btn btn-ghost"
-                          style={{
-                            padding: "0.1rem 0.35rem",
-                            fontSize: "0.75rem",
-                          }}
-                          disabled={healthBusy}
-                          onClick={() => void createStubForIssue(issue)}
-                        >
-                          {t("settings.vaultHealthCreateStub")}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <div style={{ marginBottom: "0.65rem" }}>
-                <div className="insight-chart-title">
-                  {t("settings.vaultHealthOrphanMedia")} (
-                  {healthReport.orphanMedia.length})
-                </div>
-                {healthReport.orphanMedia.length === 0 ? (
-                  <p className="muted" style={{ fontSize: "0.8rem" }}>
-                    —
-                  </p>
-                ) : (
-                  <ul className="session-log-list">
-                    {healthReport.orphanMedia.slice(0, 40).map((issue, i) => (
-                      <li
-                        key={`orphanMedia:${i}`}
-                        className="session-log-item"
-                        style={{
-                          display: "flex",
-                          flexWrap: "wrap",
-                          gap: "0.35rem",
-                          alignItems: "center",
-                        }}
-                      >
-                        <span className="mono muted">{issue.detail}</span>
-                        {vaultPath ? (
-                          <button
-                            type="button"
-                            className="btn btn-ghost"
-                            style={{
-                              padding: "0.1rem 0.35rem",
-                              fontSize: "0.75rem",
-                            }}
-                            disabled={healthBusy}
-                            onClick={() => {
-                              void revealPath(
-                                absVaultPath(vaultPath, issue.detail),
-                              ).catch((err) =>
-                                setError(
-                                  err instanceof Error
-                                    ? err.message
-                                    : String(err),
-                                ),
-                              );
-                            }}
-                          >
-                            {t("settings.vaultHealthReveal")}
-                          </button>
-                        ) : null}
-                        <button
-                          type="button"
-                          className="btn btn-ghost"
-                          style={{
-                            padding: "0.1rem 0.35rem",
-                            fontSize: "0.75rem",
-                          }}
-                          disabled={healthBusy}
-                          onClick={() => void trashOrphanMedia(issue.detail)}
-                        >
-                          {t("common.trash")}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <div style={{ marginBottom: "0.65rem" }}>
-                <div className="insight-chart-title">
-                  {t("settings.vaultHealthDuplicateDaily")} (
-                  {healthReport.duplicateDaily.length})
-                </div>
-                {healthReport.duplicateDaily.length === 0 ? (
-                  <p className="muted" style={{ fontSize: "0.8rem" }}>
-                    —
-                  </p>
-                ) : (
-                  <ul className="session-log-list">
-                    {healthReport.duplicateDaily.slice(0, 40).map((issue, i) => {
-                      const paths = issue.paths ?? [];
-                      return (
-                        <li
-                          key={`duplicateDaily:${i}`}
-                          className="session-log-item"
-                          style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            gap: "0.3rem",
-                            alignItems: "flex-start",
-                          }}
-                        >
-                          <span className="mono muted">{issue.detail}</span>
-                          <div
-                            className="sync-row"
-                            style={{ flexWrap: "wrap", gap: "0.3rem" }}
-                          >
-                            {paths.map((path) =>
-                              onOpenNote ? (
-                                <button
-                                  key={path}
-                                  type="button"
-                                  className="btn btn-ghost"
-                                  style={{
-                                    padding: "0.1rem 0.35rem",
-                                    fontSize: "0.75rem",
-                                  }}
-                                  onClick={() => onOpenNote(path)}
-                                >
-                                  {path}
-                                </button>
-                              ) : (
-                                <span
-                                  key={path}
-                                  className="mono muted"
-                                  style={{ fontSize: "0.75rem" }}
-                                >
-                                  {path}
-                                </span>
-                              ),
-                            )}
-                            {paths.length > 1 ? (
-                              <button
-                                type="button"
-                                className="btn btn-ghost"
-                                style={{
-                                  padding: "0.1rem 0.35rem",
-                                  fontSize: "0.75rem",
-                                }}
-                                disabled={healthBusy}
-                                onClick={() => void trashDailyExtras(issue)}
-                              >
-                                {t("settings.vaultHealthTrashExtras")}
-                              </button>
-                            ) : null}
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </div>
-            </div>
-          )}
-        </section>
-        )}
-
-        {show("updates") && (
-        <section className="sync-card" data-settings-section="updates">
-          {searching && (
-            <div className="settings-section-tab">
-              {sectionTabLabel("updates")}
-            </div>
-          )}
-          <div className="insight-chart-title">{t("settings.updates")}</div>
-          <p className="sync-help muted">{t("settings.updatesHelp")}</p>
-          <label className="meta-field" style={{ display: "block", marginTop: "0.55rem" }}>
-            <span className="meta-label">{t("settings.updatesRepo")}</span>
-            <input
-              className="field mono"
-              value={releasesRepo}
-              onChange={(e) => setReleasesRepo(e.target.value)}
-              placeholder="owner/repo"
-              spellCheck={false}
-            />
-          </label>
-          <div className="sync-row" style={{ marginTop: "0.55rem", gap: "0.4rem" }}>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                void setGithubReleasesRepo(releasesRepo.trim() || null)
-                  .then(() => setOkMsg(t("settings.updatesRepoSaved")))
-                  .catch((err) =>
-                    setError(err instanceof Error ? err.message : String(err)),
-                  );
-              }}
-            >
-              {t("common.save")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={updateBusy || !releasesRepo.trim()}
-              onClick={() => {
-                setUpdateBusy(true);
-                setUpdateInfo(null);
-                setError(null);
-                void checkGithubRelease(releasesRepo.trim())
-                  .then((info) => {
-                    setUpdateInfo(info);
-                    const latest = info.tagName.replace(/^v/i, "");
-                    const current = (appVersion ?? "0.0.0").replace(/^v/i, "");
-                    if (compareSemver(latest, current) > 0) {
-                      setOkMsg(
-                        t("settings.updatesAvailable", {
-                          version: info.tagName,
-                        }),
-                      );
-                    } else {
-                      setOkMsg(t("settings.updatesCurrent"));
-                    }
-                  })
-                  .catch((err) =>
-                    setError(err instanceof Error ? err.message : String(err)),
-                  )
-                  .finally(() => setUpdateBusy(false));
-              }}
-            >
-              {updateBusy
-                ? t("settings.updatesChecking")
-                : t("settings.updatesCheck")}
-            </button>
-          </div>
-          {updateInfo?.htmlUrl ? (
-            <p className="sync-help" style={{ marginTop: "0.55rem" }}>
-              <a href={updateInfo.htmlUrl} target="_blank" rel="noreferrer">
-                {updateInfo.name || updateInfo.tagName}
-              </a>
-            </p>
-          ) : null}
-        </section>
-        )}
+          <GeneralTab />
+          <AiTab />
+          <SystemTab />
+          <VaultTab />
+        </SettingsCtxProvider>
 
         {okMsg && <div className="sync-ok">{okMsg}</div>}
         {error && <div className="sync-error">{error}</div>}

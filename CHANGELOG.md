@@ -10,6 +10,10 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ## [Unreleased]
 
+### Changed
+
+- Settings is split into tab modules (General / AI / System / Vault) under `src/app/settings/`, with shared section ids and spacing helpers in `shell.css` — same behaviour, smaller shell (#81).
+
 ### Added
 
 - Export a note or the Morning brief as a single offline WAV (speakable chunks, progress + cancel, save dialog) (#89).

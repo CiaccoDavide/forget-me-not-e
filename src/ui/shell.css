@@ -3188,6 +3188,49 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   margin-bottom: 0.35rem;
 }
 
+/* Settings section spacing helpers (#81) — replace repeated inline styles */
+.settings-mt-sm {
+  margin-top: 0.45rem;
+}
+.settings-mt {
+  margin-top: 0.55rem;
+}
+.settings-mt-md {
+  margin-top: 0.65rem;
+}
+.settings-mt-lg {
+  margin-top: 0.75rem;
+}
+.settings-mt-xl {
+  margin-top: 0.85rem;
+}
+.settings-mt-2xl {
+  margin-top: 1rem;
+}
+.settings-mb-md {
+  margin-bottom: 0.65rem;
+}
+.settings-block-mt-sm {
+  display: block;
+  margin-top: 0.45rem;
+}
+.settings-block-mt {
+  display: block;
+  margin-top: 0.55rem;
+}
+.settings-flex-1 {
+  flex: 1;
+}
+.settings-row-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.settings-chip-mini {
+  padding: 0.1rem 0.35rem;
+  font-size: 0.75rem;
+}
+
 .theme-preset-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
