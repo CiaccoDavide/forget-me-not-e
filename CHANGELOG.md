@@ -43,6 +43,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Narrow windows: the sidebar can be hidden (button or ⌘\\ / Ctrl+\\) and resized by dragging or with the arrow keys; below 1000px split view stacks vertically and the Assist panel overlays the editor instead of squeezing it (#68).
 - Note history, Trash and the media Library showed "nothing here" while still loading; they now show a loading indicator until the list arrives, and Sync shows a spinner while working (#69).
 - New shortcuts: ⌘, (Ctrl+,) opens Settings and ⌘1–⌘6 switch to Note, Calendar, Focus, Library, Brief and Insight. Settings tabs follow the standard keyboard pattern (arrow keys, Home/End, one Tab stop) (#70).
+- 105 interface strings (Settings tabs, themes, templates, history, saved searches, Perspectives, PDF pane and more) showed in English in every other language; they are now translated in all 11 locales, and a selftest catches untranslated keys (#35).
 
 ### Added
 
