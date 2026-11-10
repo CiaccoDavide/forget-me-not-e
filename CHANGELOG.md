@@ -12,6 +12,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Command overlay: “open weather” and “what’s the weather” (Needle tools `open_weather` / `weather_report`) (#102).
 - Weather panel (`mainMode`): More menu entry, refresh, change city; same forecast strip as Morning Brief (#101).
 - Morning Brief shows a today + multi-day weather strip for the saved city (or a prompt to choose one in Settings) (#100).
 - Weather location in Settings (city search via Open-Meteo): save place + °C/°F, geocode and forecast commands with cache — nothing fetched until a city is set (#99).

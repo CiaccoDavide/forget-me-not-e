@@ -27,7 +27,9 @@ export type CommandToolName =
   | "export_pdf"
   | "export_html"
   | "export_docx"
-  | "read_aloud";
+  | "read_aloud"
+  | "open_weather"
+  | "weather_report";
 
 export const COMMAND_TOOLS = [
   {
@@ -165,6 +167,24 @@ export const COMMAND_TOOLS = [
     description: "Open GitHub sync.",
     parameters: { type: "object", properties: {}, required: [] as string[] },
     triggers: [String.raw`\bsync\b`],
+  },
+  {
+    name: "open_weather",
+    description:
+      "Open the Weather panel for the saved city forecast. Use when the user asks to open or show weather, not merely for a spoken summary.",
+    parameters: { type: "object", properties: {}, required: [] as string[] },
+    triggers: [
+      String.raw`\b(open|show)\b.*\b(weather|forecast|meteo)\b`,
+    ],
+  },
+  {
+    name: "weather_report",
+    description:
+      "Return a short text forecast for the user's saved weather city (today and the next few days). Use for what is the weather / forecast questions. Fails clearly if no city is set.",
+    parameters: { type: "object", properties: {}, required: [] as string[] },
+    triggers: [
+      String.raw`\b(weather|forecast|meteo|temperature)\b`,
+    ],
   },
   {
     name: "start_focus",
@@ -511,6 +531,9 @@ export type CommandHandlers = {
   openLibrary: () => void;
   openReview: () => void;
   openSync: () => void;
+  openWeather: () => void;
+  /** Short forecast text for the overlay toast / reply. */
+  weatherReport: () => Promise<string> | string;
   startFocus: (args?: StartFocusArgs) => void;
   pauseFocus: (args?: FocusLabelArgs) => void;
   resumeFocus: (args?: FocusLabelArgs) => void;
@@ -736,6 +759,15 @@ export async function executeCommandCalls(
         await handlers.readAloud(asString(args.action) ?? "start");
         done.push("read_aloud");
         break;
+      case "open_weather":
+        handlers.openWeather();
+        done.push("open_weather");
+        break;
+      case "weather_report": {
+        const summary = await handlers.weatherReport();
+        done.push(summary.trim() || "weather_report");
+        break;
+      }
       default:
         throw new Error(`Unknown command: ${call.name}`);
     }

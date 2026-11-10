@@ -44,6 +44,12 @@ import {
 import { WorkspaceCtxProvider } from "./workspace/WorkspaceCtx";
 import { MainModePanel } from "./workspace/MainModePanel";
 import {
+  prefsFromAppConfig,
+  weatherForecast,
+} from "../weather/api";
+import { formatWeatherReport } from "../weather/summary";
+import { weatherCondition } from "../weather/wmo";
+import {
   startReadAloud,
   stopReadAloud,
 } from "../tts/ReadAloudBar";
@@ -3537,6 +3543,18 @@ export function Workspace({
             openLibrary: () => setMainMode("library"),
             openReview: () => setMainMode("review"),
             openSync: () => setMainMode("sync"),
+            openWeather: () => setMainMode("weather"),
+            weatherReport: async () => {
+              const c = await getAppConfig();
+              const prefs = prefsFromAppConfig(c);
+              if (!prefs.enabled) {
+                throw new Error(t("weather.noPlace"));
+              }
+              const forecast = await weatherForecast(false);
+              return formatWeatherReport(forecast, (code) =>
+                t(weatherCondition(code).labelKey),
+              );
+            },
             startFocus: (args) => {
               const kind = args?.kind ?? "countdown";
               const ms = durationMsFromArgs({
