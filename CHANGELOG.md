@@ -26,6 +26,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Changed
 
+- Workspace editor content / dirty / save live in an editor session module; shell entry `Workspace.tsx` re-exports `workspace/WorkspaceApp.tsx` (#98).
 - Settings → AI tab: short intro, Assist → Dictation → Read aloud → Profile order, clearer section spacing (Profile visually secondary) (#93).
 - Theme preset chips in Settings show a two-square color preview instead of a yin-yang disc (#92).
 - Workspace main-mode panels (brief through note/canvas/empty) live in `src/app/workspace/MainModePanel.tsx` behind a workspace context bag — same behaviour, thinner shell (#80).
