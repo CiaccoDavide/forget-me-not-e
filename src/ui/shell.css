@@ -5356,3 +5356,20 @@ html[dir="rtl"] .rtl-flip {
   color: var(--accent);
   font-size: 0.8rem;
 }
+
+/* Cloud-folder conflict copies (#31): file names that open the note. */
+.cloud-file-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+  word-break: break-all;
+}
+
+.cloud-file-link:hover,
+.cloud-file-link:focus-visible {
+  text-decoration: underline;
+}

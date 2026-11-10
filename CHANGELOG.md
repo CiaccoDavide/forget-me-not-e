@@ -52,6 +52,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Profile (Settings → AI → Profile): tell Assist about yourself, your interests, topics to follow or mute, and your preferred tone and language. It's plain text in the vault (not synced), Assist follows it, and News uses it for ranking. Optional "learn from what I read" only suggests interests; nothing is added without your OK (#78).
 - Morning brief headlines: when News is on, the brief shows your top unread headlines (ranked by your profile, muted topics hidden) and can summarize them with Assist; the summary goes into your daily note only when you click Insert. Turn it off or change the count in News → Feeds (#77).
 - Offline sync: when GitHub can't be reached, edits stay committed on this device, the status shows "Offline · N waiting" instead of an error, and auto-sync retries (30 s, 1 m, 2 m, 5 m, then every 15 m, or right away when the connection returns). The Sync panel always shows how many changes are waiting to upload (#32).
+- Cloud folder: a vault inside iCloud Drive, Dropbox, Syncthing, OneDrive or Google Drive shows its provider on Sync, lists the conflict copies the cloud app creates (Keep original / Use this copy / Keep both; replaced files go to Trash), downloads iCloud files that aren't on this Mac yet, and warns when a `.git` folder sits inside the cloud folder (#31).
 
 ### Changed
 

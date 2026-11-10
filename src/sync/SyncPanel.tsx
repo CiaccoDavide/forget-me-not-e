@@ -24,6 +24,7 @@ import {
   type GitHubStatus,
   type SyncOutcome,
 } from "./api";
+import { CloudFolderCard } from "./CloudFolderCard";
 import { ConflictTimeline } from "./ConflictTimeline";
 import {
   formatSyncConflictGuidance,
@@ -306,6 +307,15 @@ export function SyncPanel({
             onError={setError}
           />
         ) : null}
+
+        <CloudFolderCard
+          onOpenNote={onOpenNote}
+          onMessage={(msg) => {
+            setError(null);
+            setOkMsg(msg);
+          }}
+          onError={setError}
+        />
 
         <section className="sync-card">
           <div className="insight-chart-title">{t("common.sync")}</div>

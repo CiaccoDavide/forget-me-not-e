@@ -402,7 +402,7 @@ fn move_note_history(vault: &Path, from: &str, to: &str) -> Result<(), VaultErro
     Ok(())
 }
 
-fn ensure_inside_vault(vault: &Path, relative: &str) -> Result<PathBuf, VaultError> {
+pub(crate) fn ensure_inside_vault(vault: &Path, relative: &str) -> Result<PathBuf, VaultError> {
     let rel = Path::new(relative);
     if rel.is_absolute() {
         return Err(VaultError::Message("Absolute paths are not allowed".into()));

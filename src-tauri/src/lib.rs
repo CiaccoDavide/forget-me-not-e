@@ -1,6 +1,7 @@
 mod alarms;
 mod assist;
 mod atomic;
+mod cloud_folder;
 mod commands;
 mod config_commands;
 mod context_fit;
@@ -100,6 +101,9 @@ pub fn run() {
             hf::assist_delete_model,
             hf::hf_token_status,
             hf::hf_set_token,
+            cloud_folder::cloud_status,
+            cloud_folder::cloud_resolve_conflict,
+            cloud_folder::cloud_download,
             news::news_get,
             news::news_set_config,
             news::news_refresh,

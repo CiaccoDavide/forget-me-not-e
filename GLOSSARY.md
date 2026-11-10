@@ -68,6 +68,7 @@ Preview split order (see ADR-0002): **canvas → lock → query → card → scr
 | **Web snippets** | Opt-in Assist web lookup (`assist_web_enabled`); the only network Assist feature | “Cloud Assist” |
 | **Sync** | GitHub vault sync panel (Device Flow, pull-rebase, push) | |
 | **Conflict timeline** | File-level Ours / Theirs / Open / Continue·Abort after rebase conflict | “merge UI” / silent auto-resolve |
+| **Cloud folder** | Vault inside iCloud Drive / Dropbox / Syncthing / OneDrive / Google Drive; the OS client moves files. Sync shows the provider and its **conflict copies** (Keep original / Use this copy / Keep both) | “cloud sync” (we don't transport anything) |
 | **Flashcard** | One `tmn-card` fence; code lives in `src/cards/`, i18n under `cards.*` | “deck” as the product name |
 | **Review** | `mainMode` `review`: due flashcards + SRS grades | |
 | **Import wizard** | Settings → Vault: Obsidian/Logseq dry-run copy into the **open** vault | Opening the source folder as the active vault |
