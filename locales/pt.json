@@ -985,7 +985,9 @@
     "installedNone": "Nenhum modelo baixado ainda.",
     "inUse": "em uso",
     "use": "Usar",
-    "deleteModelConfirm": "Excluir {{model}} deste computador?"
+    "deleteModelConfirm": "Excluir {{model}} deste computador?",
+    "trimmedNote": "Mensagens anteriores foram omitidas para caber na memória do modelo.",
+    "stoppedNote": "Parado."
   },
   "lock": {
     "title": "Encrypted block",

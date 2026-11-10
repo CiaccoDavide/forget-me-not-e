@@ -985,7 +985,9 @@
     "installedNone": "아직 다운로드한 모델이 없습니다.",
     "inUse": "사용 중",
     "use": "사용",
-    "deleteModelConfirm": "이 컴퓨터에서 {{model}}을(를) 삭제할까요?"
+    "deleteModelConfirm": "이 컴퓨터에서 {{model}}을(를) 삭제할까요?",
+    "trimmedNote": "모델 메모리에 맞추기 위해 이전 메시지를 생략했습니다.",
+    "stoppedNote": "중지됨."
   },
   "lock": {
     "title": "Encrypted block",

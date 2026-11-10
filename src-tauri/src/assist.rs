@@ -190,6 +190,12 @@ pub struct AssistCompleteResult {
     pub backend: String,
     pub model_id: String,
     pub web_context: Option<String>,
+    /// Older messages were left out to fit the context window (#75).
+    #[serde(default)]
+    pub trimmed: bool,
+    /// The user pressed Stop; `text` is the partial reply (#72).
+    #[serde(default)]
+    pub cancelled: bool,
 }
 
 fn assist_dir() -> Result<PathBuf, String> {
@@ -712,6 +718,19 @@ fn complete_cactus(
 ) -> Result<AssistCompleteResult, String> {
     let runtime = assist_dir()?;
     let model_id = cactus_model_id();
+    // Small cactus models: assume a 4k window and estimate tokens (#75).
+    let mut counts = vec![system.map(crate::context_fit::estimate_tokens).unwrap_or(0)];
+    counts.extend(
+        messages
+            .iter()
+            .map(|m| crate::context_fit::estimate_tokens(&m.content)),
+    );
+    let (keep, trimmed) = crate::context_fit::fit(&counts, 1, 4096, max_tokens as usize);
+    let messages: Vec<&AssistChatMessage> = keep
+        .iter()
+        .filter(|&&i| i > 0)
+        .map(|&i| &messages[i - 1])
+        .collect();
     let req = json!({
         "op": "chat",
         "stream": true,
@@ -734,6 +753,8 @@ fn complete_cactus(
         backend: "cactus".into(),
         model_id,
         web_context: None,
+        trimmed,
+        cancelled: false,
     })
 }
 
@@ -774,12 +795,14 @@ fn complete_llama(
         },
     );
     drop(heartbeat);
-    let (text, _cancelled) = result?;
+    let out = result?;
     Ok(AssistCompleteResult {
-        text: text.trim().to_string(),
+        text: out.text.trim().to_string(),
         backend: "llama".into(),
         model_id: assist_model_id(),
         web_context: None,
+        trimmed: out.trimmed,
+        cancelled: out.cancelled,
     })
 }
 

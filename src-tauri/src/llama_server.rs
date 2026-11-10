@@ -332,8 +332,38 @@ fn ensure(bin: &Path, model: &Path, ctx: u32) -> Result<(String, String), String
     Ok((format!("http://127.0.0.1:{}", r.port), r.api_key.clone()))
 }
 
+/// Token counts from the server's own tokenizer (#75).
+fn token_counts(url: &str, key: &str, texts: &[&str]) -> Result<Vec<usize>, String> {
+    let client = reqwest::blocking::Client::builder()
+        .timeout(Duration::from_secs(30))
+        .build()
+        .map_err(|e| e.to_string())?;
+    texts
+        .iter()
+        .map(|text| {
+            let v: serde_json::Value = client
+                .post(format!("{url}/tokenize"))
+                .bearer_auth(key)
+                .json(&serde_json::json!({ "content": text }))
+                .send()
+                .and_then(|r| r.json())
+                .map_err(|e| format!("tokenize failed: {e}"))?;
+            Ok(v["tokens"].as_array().map(|a| a.len()).unwrap_or(0))
+        })
+        .collect()
+}
+
+/// Result of a chat turn.
+pub struct ChatOutcome {
+    pub text: String,
+    pub cancelled: bool,
+    /// Older turns were left out to fit the context window (#75).
+    pub trimmed: bool,
+}
+
 /// Chat with `model` through a (possibly already running) llama-server.
-/// Retries once with a fresh server if the connection fails (crashed server).
+/// History is fitted to the context window first (system prompt and newest
+/// message pinned). Retries once with a fresh server if the connection fails.
 pub fn chat(
     bin: &Path,
     model: &Path,
@@ -341,8 +371,20 @@ pub fn chat(
     messages: &[(String, String)],
     max_tokens: u32,
     mut on_token: impl FnMut(&str),
-) -> Result<(String, bool), String> {
+) -> Result<ChatOutcome, String> {
     CANCEL.store(false, Ordering::SeqCst);
+    let (url, key) = ensure(bin, model, ctx)?;
+    let texts: Vec<&str> = messages.iter().map(|(_, c)| c.as_str()).collect();
+    let counts = token_counts(&url, &key, &texts).unwrap_or_else(|_| {
+        texts
+            .iter()
+            .map(|t| crate::context_fit::estimate_tokens(t))
+            .collect()
+    });
+    let pinned = usize::from(messages.first().is_some_and(|(r, _)| r == "system"));
+    let (keep, trimmed) =
+        crate::context_fit::fit(&counts, pinned, ctx as usize, max_tokens as usize);
+    let messages: Vec<&(String, String)> = keep.iter().map(|&i| &messages[i]).collect();
     let body = serde_json::json!({
         "messages": messages.iter().map(|(role, content)| serde_json::json!({"role": role, "content": content})).collect::<Vec<_>>(),
         "stream": true,
@@ -353,16 +395,20 @@ pub fn chat(
         // without this switch ignore it.
         "chat_template_kwargs": { "enable_thinking": false },
     });
-    let (url, key) = ensure(bin, model, ctx)?;
-    match stream_chat(&url, &key, &body, &CANCEL, &mut on_token) {
-        Ok(r) => Ok(r),
+    let (text, cancelled) = match stream_chat(&url, &key, &body, &CANCEL, &mut on_token) {
+        Ok(r) => r,
         Err(e) if e.contains("request failed") => {
             shutdown();
             let (url, key) = ensure(bin, model, ctx)?;
-            stream_chat(&url, &key, &body, &CANCEL, &mut on_token)
+            stream_chat(&url, &key, &body, &CANCEL, &mut on_token)?
         }
-        Err(e) => Err(e),
-    }
+        Err(e) => return Err(e),
+    };
+    Ok(ChatOutcome {
+        text,
+        cancelled,
+        trimmed,
+    })
 }
 
 /// Last lines the server printed (for diagnostics in error messages).
@@ -410,7 +456,9 @@ mod tests {
             ),
         ];
         let t0 = Instant::now();
-        let (first, _) = chat(&bin, &model, 2048, &msgs, 48, |_| {}).expect("first chat");
+        let first = chat(&bin, &model, 2048, &msgs, 48, |_| {})
+            .expect("first chat")
+            .text;
         let cold = t0.elapsed();
         assert!(!first.trim().is_empty(), "got text");
         assert!(
@@ -420,10 +468,11 @@ mod tests {
 
         let t1 = Instant::now();
         let mut first_token: Option<Duration> = None;
-        let (second, _) = chat(&bin, &model, 2048, &msgs, 48, |_| {
+        let second = chat(&bin, &model, 2048, &msgs, 48, |_| {
             first_token.get_or_insert(t1.elapsed());
         })
-        .expect("second chat");
+        .expect("second chat")
+        .text;
         assert!(!second.trim().is_empty());
         let warm_first_token = first_token.expect("streamed");
         eprintln!("cold full reply {cold:?}, warm first token {warm_first_token:?}");
@@ -442,7 +491,9 @@ mod tests {
             "Count from 1 to 500, one number per line.".to_string(),
         )];
         let t2 = Instant::now();
-        let (_, cancelled) = chat(&bin, &model, 2048, &long, 2000, |_| {}).expect("long chat");
+        let cancelled = chat(&bin, &model, 2048, &long, 2000, |_| {})
+            .expect("long chat")
+            .cancelled;
         assert!(
             cancelled && t2.elapsed() < Duration::from_secs(3),
             "cancel within ~1s: {:?}",
@@ -453,7 +504,23 @@ mod tests {
         if let Some(r) = SERVER.lock().as_mut() {
             let _ = r.child.kill();
         }
-        let (again, _) = chat(&bin, &model, 2048, &msgs, 24, |_| {}).expect("restart after crash");
+        let again = chat(&bin, &model, 2048, &msgs, 24, |_| {})
+            .expect("restart after crash")
+            .text;
+
+        // A history far longer than the 2048-token window is trimmed, not rejected (#75).
+        let mut huge = vec![("system".to_string(), "Be brief.".to_string())];
+        for i in 0..40 {
+            huge.push((
+                "user".to_string(),
+                format!("Message {i}: {}", "lorem ipsum dolor sit amet ".repeat(30)),
+            ));
+            huge.push(("assistant".to_string(), "Noted.".to_string()));
+        }
+        huge.push(("user".to_string(), "Reply with the word OK.".to_string()));
+        let out = chat(&bin, &model, 2048, &huge, 16, |_| {}).expect("long history fits");
+        assert!(out.trimmed, "history was trimmed");
+        assert!(!out.text.trim().is_empty());
         assert!(!again.trim().is_empty());
         shutdown();
     }

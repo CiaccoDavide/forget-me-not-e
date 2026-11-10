@@ -3,6 +3,7 @@ mod assist;
 mod atomic;
 mod commands;
 mod config_commands;
+mod context_fit;
 mod dictation;
 mod download;
 mod github;

@@ -92,6 +92,8 @@ type UiMessage = {
   diffOriginal?: string;
   error?: boolean;
   streaming?: boolean;
+  /** Shown under the reply, never sent to the model (#75). */
+  note?: string;
 };
 
 type Props = {
@@ -559,7 +561,16 @@ export function AssistPanel({
         setMessages((prev) => {
           latestMessages = prev.map((m) => {
             if (m.id !== streamId) return m;
-            return { ...m, content: displayText, streaming: false };
+            const notes = [
+              result.trimmed ? t("assist.trimmedNote") : "",
+              result.cancelled ? t("assist.stoppedNote") : "",
+            ].filter(Boolean);
+            return {
+              ...m,
+              content: displayText,
+              streaming: false,
+              note: notes.length ? notes.join(" ") : undefined,
+            };
           });
           return latestMessages;
         });
@@ -947,6 +958,7 @@ export function AssistPanel({
             className={`assist-bubble assist-${m.role}${m.error ? " assist-error" : ""}`}
           >
             <div className="assist-bubble-text">{m.content}</div>
+            {m.note && <div className="assist-bubble-note muted">{m.note}</div>}
             {m.role === "assistant" &&
               !m.error &&
               !m.streaming &&

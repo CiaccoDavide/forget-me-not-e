@@ -985,7 +985,9 @@
     "installedNone": "Nessun modello scaricato.",
     "inUse": "in uso",
     "use": "Usa",
-    "deleteModelConfirm": "Eliminare {{model}} da questo computer?"
+    "deleteModelConfirm": "Eliminare {{model}} da questo computer?",
+    "trimmedNote": "I messaggi precedenti sono stati esclusi per stare nella memoria del modello.",
+    "stoppedNote": "Interrotto."
   },
   "lock": {
     "title": "Blocco cifrato",

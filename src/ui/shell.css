@@ -5262,3 +5262,10 @@ html[dir="rtl"] .rtl-flip {
 .hf-model-row .mono {
   overflow-wrap: anywhere;
 }
+
+/* Assist reply notes, e.g. history trimmed (#75) */
+.assist-bubble-note {
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  font-style: italic;
+}

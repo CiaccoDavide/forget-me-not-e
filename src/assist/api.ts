@@ -64,6 +64,10 @@ export type AssistCompleteResult = {
   backend: string;
   modelId: string;
   webContext?: string | null;
+  /** Older messages were left out to fit the model's context (#75). */
+  trimmed?: boolean;
+  /** Stopped by the user; text is the partial reply (#72). */
+  cancelled?: boolean;
 };
 
 export function assistStatus(): Promise<AssistStatus> {

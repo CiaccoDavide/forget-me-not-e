@@ -1058,7 +1058,9 @@
     "installedNone": "No models downloaded yet.",
     "inUse": "in use",
     "use": "Use",
-    "deleteModelConfirm": "Delete {{model}} from this computer?"
+    "deleteModelConfirm": "Delete {{model}} from this computer?",
+    "trimmedNote": "Earlier messages were left out to fit the model's memory.",
+    "stoppedNote": "Stopped."
   },
   "canvas": {
     "title": "Canvas board",

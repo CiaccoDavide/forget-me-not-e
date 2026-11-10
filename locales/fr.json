@@ -985,7 +985,9 @@
     "installedNone": "Aucun modèle téléchargé pour l'instant.",
     "inUse": "utilisé",
     "use": "Utiliser",
-    "deleteModelConfirm": "Supprimer {{model}} de cet ordinateur ?"
+    "deleteModelConfirm": "Supprimer {{model}} de cet ordinateur ?",
+    "trimmedNote": "Les messages plus anciens ont été omis pour tenir dans la mémoire du modèle.",
+    "stoppedNote": "Arrêté."
   },
   "lock": {
     "title": "Encrypted block",

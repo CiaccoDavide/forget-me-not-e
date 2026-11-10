@@ -985,7 +985,9 @@
     "installedNone": "Nog geen modellen gedownload.",
     "inUse": "in gebruik",
     "use": "Gebruiken",
-    "deleteModelConfirm": "{{model}} van deze computer verwijderen?"
+    "deleteModelConfirm": "{{model}} van deze computer verwijderen?",
+    "trimmedNote": "Eerdere berichten zijn weggelaten om in het geheugen van het model te passen.",
+    "stoppedNote": "Gestopt."
   },
   "lock": {
     "title": "Encrypted block",

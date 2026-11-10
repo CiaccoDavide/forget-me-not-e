@@ -985,7 +985,9 @@
     "installedNone": "まだモデルはダウンロードされていません。",
     "inUse": "使用中",
     "use": "使用",
-    "deleteModelConfirm": "このコンピューターから {{model}} を削除しますか？"
+    "deleteModelConfirm": "このコンピューターから {{model}} を削除しますか？",
+    "trimmedNote": "モデルのメモリに収めるため、以前のメッセージを省略しました。",
+    "stoppedNote": "停止しました。"
   },
   "lock": {
     "title": "Encrypted block",
