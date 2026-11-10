@@ -1041,7 +1041,9 @@
     "suggestPriorities": "Suggest 3 priorities",
     "prioritiesBusy": "Thinking…",
     "insertDaily": "Insert into today’s daily",
-    "assistEmpty": "Assist returned an empty reply"
+    "assistEmpty": "Assist returned an empty reply",
+    "headlines": "헤드라인",
+    "summarizeHeadlines": "헤드라인 요약"
   },
   "org": {
     "spaceChip": "활성 데스크",
@@ -1184,7 +1186,9 @@
       "ai": "AI",
       "science": "과학"
     },
-    "forYou": "관심사와 일치"
+    "forYou": "관심사와 일치",
+    "briefHeadlines": "아침 브리핑에 주요 헤드라인 표시",
+    "briefCount": "브리핑의 헤드라인 수"
   },
   "profile": {
     "title": "프로필",

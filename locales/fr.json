@@ -1041,7 +1041,9 @@
     "suggestPriorities": "Suggest 3 priorities",
     "prioritiesBusy": "Thinking…",
     "insertDaily": "Insert into today’s daily",
-    "assistEmpty": "Assist returned an empty reply"
+    "assistEmpty": "Assist returned an empty reply",
+    "headlines": "À la une",
+    "summarizeHeadlines": "Résumer les titres"
   },
   "org": {
     "spaceChip": "Bureau actif",
@@ -1184,7 +1186,9 @@
       "ai": "IA",
       "science": "Science"
     },
-    "forYou": "Correspond à vos centres d'intérêt"
+    "forYou": "Correspond à vos centres d'intérêt",
+    "briefHeadlines": "Afficher les titres dans le brief du matin",
+    "briefCount": "Titres dans le brief"
   },
   "profile": {
     "title": "Profil",

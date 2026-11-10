@@ -1041,7 +1041,9 @@
     "suggestPriorities": "Suggest 3 priorities",
     "prioritiesBusy": "Thinking…",
     "insertDaily": "Insert into today’s daily",
-    "assistEmpty": "Assist returned an empty reply"
+    "assistEmpty": "Assist returned an empty reply",
+    "headlines": "头条",
+    "summarizeHeadlines": "总结头条"
   },
   "org": {
     "spaceChip": "当前工作台",
@@ -1184,7 +1186,9 @@
       "ai": "AI",
       "science": "科学"
     },
-    "forYou": "符合你的兴趣"
+    "forYou": "符合你的兴趣",
+    "briefHeadlines": "在晨间简报中显示头条",
+    "briefCount": "简报中的头条数"
   },
   "profile": {
     "title": "个人资料",

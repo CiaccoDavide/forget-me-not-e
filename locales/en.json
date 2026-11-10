@@ -1165,7 +1165,9 @@
     "suggestPriorities": "Suggest 3 priorities",
     "prioritiesBusy": "Thinking…",
     "insertDaily": "Insert into today’s daily",
-    "assistEmpty": "Assist returned an empty reply"
+    "assistEmpty": "Assist returned an empty reply",
+    "headlines": "Headlines",
+    "summarizeHeadlines": "Summarize headlines"
   },
   "board": {
     "title": "Task board",
@@ -1293,7 +1295,9 @@
       "ai": "AI",
       "science": "Science"
     },
-    "forYou": "Matches your interests"
+    "forYou": "Matches your interests",
+    "briefHeadlines": "Show top headlines in the Morning brief",
+    "briefCount": "Headlines in the brief"
   },
   "profile": {
     "title": "Profile",

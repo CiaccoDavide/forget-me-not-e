@@ -1041,7 +1041,9 @@
     "suggestPriorities": "Suggest 3 priorities",
     "prioritiesBusy": "Thinking…",
     "insertDaily": "Insert into today’s daily",
-    "assistEmpty": "Assist returned an empty reply"
+    "assistEmpty": "Assist returned an empty reply",
+    "headlines": "ヘッドライン",
+    "summarizeHeadlines": "ヘッドラインを要約"
   },
   "org": {
     "spaceChip": "アクティブなデスク",
@@ -1184,7 +1186,9 @@
       "ai": "AI",
       "science": "科学"
     },
-    "forYou": "あなたの興味に一致"
+    "forYou": "あなたの興味に一致",
+    "briefHeadlines": "朝のブリーフに主なヘッドラインを表示",
+    "briefCount": "ブリーフのヘッドライン数"
   },
   "profile": {
     "title": "プロフィール",

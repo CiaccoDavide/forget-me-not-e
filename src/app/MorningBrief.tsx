@@ -1,4 +1,9 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { openUrl } from "@tauri-apps/plugin-opener";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { newsGet, newsMarkRead, newsRefresh, type NewsItem, type NewsSnapshot } from "../news/api";
+import { headlinesPrompt, topHeadlines } from "../news/headlines";
+import { profileRead } from "../profile/api";
+import { EMPTY_PROFILE, parseProfile, type Profile } from "../profile/profile";
 import { useTranslation } from "react-i18next";
 import { assistComplete } from "../assist/api";
 import type { EventItem } from "../events/types";
@@ -43,6 +48,53 @@ export function MorningBrief({
     [dayKey, tasks, events, pinnedNotes],
   );
   const quiet = isQuietHours();
+
+  // Headlines (#77): cached feed items ranked by the profile; a background
+  // refresh only fetches stale feeds, and only when News is enabled.
+  const [news, setNews] = useState<NewsSnapshot | null>(null);
+  const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE);
+  useEffect(() => {
+    void profileRead().then((text) => setProfile(parseProfile(text))).catch(() => {});
+    void newsGet()
+      .then((s) => {
+        setNews(s);
+        if (s.config.enabled && s.config.briefHeadlines) {
+          void newsRefresh(false).then(setNews).catch(() => {});
+        }
+      })
+      .catch(() => {});
+  }, []);
+  const headlines = useMemo(() => {
+    if (!news?.config.enabled || !news.config.briefHeadlines) return [];
+    const topicOf = new Map(news.config.feeds.map((f) => [f.url, f.topic] as const));
+    return topHeadlines(news.items, profile, topicOf, news.config.briefCount);
+  }, [news, profile]);
+  const openHeadline = (it: NewsItem) => {
+    if (it.link) void openUrl(it.link).catch(() => {});
+    void newsMarkRead([it.id], true);
+    setNews((s) => (s ? { ...s, items: s.items.map((x) => (x.id === it.id ? { ...x, read: true } : x)) } : s));
+  };
+  const [headlineProposal, setHeadlineProposal] = useState<string | null>(null);
+  const [headlineBusy, setHeadlineBusy] = useState(false);
+  const summarizeHeadlines = async () => {
+    setHeadlineBusy(true);
+    setAssistError(null);
+    try {
+      const result = await assistComplete({
+        messages: [{ role: "user", content: headlinesPrompt(headlines) }],
+        system: "You summarize news headlines. Reply with a short markdown bullet list only.",
+        maxTokens: 320,
+        useWeb: false,
+      });
+      const text = (result.text ?? "").trim();
+      if (!text) throw new Error(t("brief.assistEmpty"));
+      setHeadlineProposal(text);
+    } catch (err) {
+      setAssistError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setHeadlineBusy(false);
+    }
+  };
   const [proposal, setProposal] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [assistError, setAssistError] = useState<string | null>(null);
@@ -173,6 +225,56 @@ export function MorningBrief({
           </div>
         </BriefSection>
 
+        {headlines.length > 0 && (
+          <BriefSection title={t("brief.headlines")}>
+            <ul className="session-log-list">
+              {headlines.map((it) => (
+                <li key={it.id}>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    style={{ textAlign: "start" }}
+                    onClick={() => openHeadline(it)}
+                  >
+                    {it.title}
+                    <span className="muted" style={{ marginInlineStart: "0.45rem" }}>
+                      {it.feedTitle}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {!quiet && (
+              <button
+                type="button"
+                className="btn"
+                disabled={headlineBusy}
+                onClick={() => void summarizeHeadlines()}
+              >
+                {headlineBusy ? t("brief.prioritiesBusy") : t("brief.summarizeHeadlines")}
+              </button>
+            )}
+            {headlineProposal && (
+              <div style={{ marginTop: "0.55rem" }}>
+                <pre className="whats-new-md">{headlineProposal}</pre>
+                <div className="sync-row" style={{ gap: "0.35rem", marginTop: "0.45rem" }}>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => {
+                      void onInsertIntoDaily(headlineProposal).then(() => setHeadlineProposal(null));
+                    }}
+                  >
+                    {t("brief.insertDaily")}
+                  </button>
+                  <button type="button" className="btn btn-ghost" onClick={() => setHeadlineProposal(null)}>
+                    {t("common.dismiss")}
+                  </button>
+                </div>
+              </div>
+            )}
+          </BriefSection>
+        )}
         {!quiet && (
           <BriefSection title={t("brief.priorities")}>
             <button

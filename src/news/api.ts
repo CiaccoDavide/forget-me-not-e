@@ -2,7 +2,14 @@ import { invoke } from "@tauri-apps/api/core";
 
 /** News feeds (#76). Fetching happens in Rust; off until enabled. */
 export type FeedSource = { url: string; title: string; topic: string };
-export type NewsConfig = { enabled: boolean; refreshMinutes: number; feeds: FeedSource[] };
+export type NewsConfig = {
+  enabled: boolean;
+  refreshMinutes: number;
+  feeds: FeedSource[];
+  /** Morning brief headlines (#77). */
+  briefHeadlines: boolean;
+  briefCount: number;
+};
 export type NewsItem = {
   id: string;
   feedUrl: string;

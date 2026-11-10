@@ -187,6 +187,31 @@ export function NewsView({ onClose, onError, onOk }: Props) {
               </select>
             </label>
 
+            <label className="assist-web-toggle">
+              <input
+                type="checkbox"
+                checked={snap.config.briefHeadlines}
+                onChange={(e) => void saveConfig({ briefHeadlines: e.target.checked })}
+              />
+              {t("news.briefHeadlines")}
+            </label>
+            {snap.config.briefHeadlines && (
+              <label className="meta-field">
+                <span className="meta-label">{t("news.briefCount")}</span>
+                <select
+                  className="field"
+                  value={snap.config.briefCount}
+                  onChange={(e) => void saveConfig({ briefCount: Number(e.target.value) })}
+                >
+                  {[3, 5, 8, 10].map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
             <div className="insight-chart-title">{t("news.yourFeeds")}</div>
             {feeds.length === 0 && <p className="sync-help muted">{t("news.noFeeds")}</p>}
             <ul className="hf-model-list">

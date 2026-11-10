@@ -33,10 +33,21 @@ pub struct NewsConfig {
     pub refresh_minutes: u32,
     #[serde(default)]
     pub feeds: Vec<FeedSource>,
+    /// Show top headlines in the Morning brief (#77).
+    #[serde(default = "default_true")]
+    pub brief_headlines: bool,
+    #[serde(default = "default_brief_count")]
+    pub brief_count: u32,
 }
 
 fn default_refresh() -> u32 {
     60
+}
+fn default_true() -> bool {
+    true
+}
+fn default_brief_count() -> u32 {
+    5
 }
 
 impl Default for NewsConfig {
@@ -45,6 +56,8 @@ impl Default for NewsConfig {
             enabled: false,
             refresh_minutes: default_refresh(),
             feeds: Vec::new(),
+            brief_headlines: true,
+            brief_count: default_brief_count(),
         }
     }
 }
@@ -708,12 +721,12 @@ mod tests {
             &v,
             &NewsConfig {
                 enabled: false,
-                refresh_minutes: 60,
                 feeds: vec![FeedSource {
                     url,
                     title: String::new(),
                     topic: String::new(),
                 }],
+                ..NewsConfig::default()
             },
         )
         .unwrap();
@@ -730,12 +743,12 @@ mod tests {
             &v,
             &NewsConfig {
                 enabled: true,
-                refresh_minutes: 60,
                 feeds: vec![FeedSource {
                     url: url.clone(),
                     title: String::new(),
                     topic: String::new(),
                 }],
+                ..NewsConfig::default()
             },
         )
         .unwrap();
