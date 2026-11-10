@@ -1366,5 +1366,11 @@
   "crash": {
     "unexpected": "Forget me not(e) 上次意外退出。",
     "openLog": "打开日志"
+  },
+  "readAloud": {
+    "todo": "待办",
+    "done": "已完成",
+    "codeSkipped": "已跳过代码块",
+    "mathSkipped": "已跳过公式"
   }
 }

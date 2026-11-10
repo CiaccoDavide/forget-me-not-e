@@ -1366,5 +1366,11 @@
   "crash": {
     "unexpected": "Forget me not(e) closed unexpectedly last time.",
     "openLog": "Open log"
+  },
+  "readAloud": {
+    "todo": "To do",
+    "done": "Done",
+    "codeSkipped": "Code block skipped",
+    "mathSkipped": "Math skipped"
   }
 }

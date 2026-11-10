@@ -12,6 +12,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Speakable text extraction for Read aloud: markdown → sentence chunks with source ranges (frontmatter, tasks, links, wiki-links, code/math skips, tables, CJK/Arabic) (#86).
 - Offline Read aloud engine: sherpa-onnx TTS sidecar, downloadable Voices (Kokoro + Piper), and `tts_synthesize` / download / cancel commands — no OS speech APIs (#85).
 
 ### Fixed

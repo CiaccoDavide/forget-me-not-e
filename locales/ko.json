@@ -1366,5 +1366,11 @@
   "crash": {
     "unexpected": "지난번에 Forget me not(e)가 예기치 않게 종료되었습니다.",
     "openLog": "로그 열기"
+  },
+  "readAloud": {
+    "todo": "할 일",
+    "done": "완료",
+    "codeSkipped": "코드 블록 건너뜀",
+    "mathSkipped": "수식 건너뜀"
   }
 }

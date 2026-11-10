@@ -1366,5 +1366,11 @@
   "crash": {
     "unexpected": "前回、Forget me not(e) が予期せず終了しました。",
     "openLog": "ログを開く"
+  },
+  "readAloud": {
+    "todo": "未完了",
+    "done": "完了",
+    "codeSkipped": "コードブロックをスキップしました",
+    "mathSkipped": "数式をスキップしました"
   }
 }

@@ -1366,5 +1366,11 @@
   "crash": {
     "unexpected": "Forget me not(e) se cerró inesperadamente la última vez.",
     "openLog": "Abrir registro"
+  },
+  "readAloud": {
+    "todo": "Por hacer",
+    "done": "Hecho",
+    "codeSkipped": "Bloque de código omitido",
+    "mathSkipped": "Fórmula omitida"
   }
 }

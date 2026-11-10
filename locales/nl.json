@@ -1366,5 +1366,11 @@
   "crash": {
     "unexpected": "Forget me not(e) is de vorige keer onverwacht afgesloten.",
     "openLog": "Log openen"
+  },
+  "readAloud": {
+    "todo": "Te doen",
+    "done": "Gedaan",
+    "codeSkipped": "Codeblok overgeslagen",
+    "mathSkipped": "Formule overgeslagen"
   }
 }

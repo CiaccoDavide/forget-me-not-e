@@ -177,8 +177,11 @@ pub fn debug_trigger_panic() -> Result<(), String> {
 mod tests {
     use super::*;
     use std::sync::atomic::{AtomicU64, Ordering};
+    use std::sync::Mutex;
 
     static N: AtomicU64 = AtomicU64::new(0);
+    /// Serialize tests that mutate HOME (env is process-global).
+    static HOME_LOCK: Mutex<()> = Mutex::new(());
 
     fn temp_home() -> PathBuf {
         let d = std::env::temp_dir().join(format!(
@@ -200,8 +203,8 @@ mod tests {
 
     #[test]
     fn record_and_take_pending() {
+        let _guard = HOME_LOCK.lock().unwrap();
         let home = temp_home();
-        // Point HOME at a temp dir so app_data_dir lands under it.
         let prev = std::env::var_os("HOME");
         std::env::set_var("HOME", &home);
         let path = record_panic("unit-test panic", Some("crash.rs:1:1".into())).unwrap();
@@ -221,21 +224,22 @@ mod tests {
 
     #[test]
     fn prune_keeps_ten() {
+        let _guard = HOME_LOCK.lock().unwrap();
         let home = temp_home();
         let prev = std::env::var_os("HOME");
         std::env::set_var("HOME", &home);
+        let dir = logs_dir().unwrap();
         for i in 0..15 {
-            let dir = logs_dir().unwrap();
             fs::write(dir.join(format!("crash-{i:02}.log")), "x").unwrap();
         }
-        prune_logs(&logs_dir().unwrap());
-        let n = fs::read_dir(logs_dir().unwrap())
+        prune_logs(&dir);
+        let n = fs::read_dir(&dir)
             .unwrap()
             .filter(|e| {
                 e.as_ref()
                     .ok()
                     .and_then(|e| e.file_name().into_string().ok())
-                    .is_some_and(|n| n.starts_with("crash-"))
+                    .is_some_and(|n| n.starts_with("crash-") && n.ends_with(".log"))
             })
             .count();
         assert_eq!(n, KEEP_LOGS);

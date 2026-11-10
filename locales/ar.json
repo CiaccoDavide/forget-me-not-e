@@ -1366,5 +1366,11 @@
   "crash": {
     "unexpected": "أُغلق Forget me not(e) بشكل غير متوقع في المرة السابقة.",
     "openLog": "فتح السجل"
+  },
+  "readAloud": {
+    "todo": "للتنفيذ",
+    "done": "تم",
+    "codeSkipped": "تم تخطي كتلة الشيفرة",
+    "mathSkipped": "تم تخطي الصيغة"
   }
 }
