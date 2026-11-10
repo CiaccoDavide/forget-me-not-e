@@ -1292,6 +1292,27 @@
       "tech": "Tech",
       "ai": "AI",
       "science": "Science"
-    }
+    },
+    "forYou": "Matches your interests"
+  },
+  "profile": {
+    "title": "Profile",
+    "help": "What Assist and News should know about you. Stored as plain text in this vault's .forgetmenote/profile.md on this computer (not synced).",
+    "saved": "Profile saved.",
+    "about": "About me",
+    "interests": "Interests (comma-separated)",
+    "follow": "Topics to follow",
+    "mute": "Topics to mute",
+    "tone": "Tone & language",
+    "tonePlaceholder": "e.g. short answers, in Italian",
+    "form": "Use the form",
+    "editRaw": "Edit as text",
+    "clear": "Clear profile",
+    "clearConfirm": "Clear your profile and learning data?",
+    "learn": "Learn from what I read",
+    "learnHelp": "When on, keywords from news you open or save are counted locally. Repeated ones are suggested here — nothing is added without your OK.",
+    "suggestion": "You often read about “{{term}}”.",
+    "addInterest": "Add as interest",
+    "dismiss": "Not interested"
   }
 }

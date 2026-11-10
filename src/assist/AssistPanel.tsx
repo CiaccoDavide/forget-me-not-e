@@ -9,6 +9,8 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { profileRead } from "../profile/api";
+import { parseProfile, profilePromptBlock } from "../profile/profile";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { SearchCorpus } from "../search/types";
@@ -533,6 +535,12 @@ export function AssistPanel({
         let systemWithMemory = memoryBlock
           ? `${system}\n\n${memoryBlock}`
           : system;
+        // The user's profile (#78), size-capped; part of the pinned system
+        // prompt, so history trimming never drops it (#75).
+        const profileBlock = await profileRead()
+          .then((text) => profilePromptBlock(parseProfile(text), 2000))
+          .catch(() => "");
+        if (profileBlock) systemWithMemory = `${systemWithMemory}\n\n${profileBlock}`;
         if (actionsEnabled && actionHandlers) {
           systemWithMemory = `${systemWithMemory}\n\n${ASSIST_ACTIONS_SYSTEM_ADDENDUM}`;
         }

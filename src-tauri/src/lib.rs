@@ -15,6 +15,7 @@ mod model_catalog;
 mod needle;
 mod news;
 mod proc;
+mod profile;
 mod quit;
 mod reminders;
 mod state;
@@ -106,6 +107,10 @@ pub fn run() {
             news::news_starter_pack,
             news::news_import_opml,
             news::news_export_opml,
+            profile::profile_read,
+            profile::profile_write,
+            profile::profile_learning_read,
+            profile::profile_learning_write,
             assist::assist_status,
             assist::assist_catalog,
             assist::ensure_assist_cactus,

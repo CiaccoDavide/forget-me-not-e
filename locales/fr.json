@@ -1183,6 +1183,27 @@
       "tech": "Tech",
       "ai": "IA",
       "science": "Science"
-    }
+    },
+    "forYou": "Correspond à vos centres d'intérêt"
+  },
+  "profile": {
+    "title": "Profil",
+    "help": "Ce qu'Assist et Actualités doivent savoir de vous. Enregistré en texte brut dans .forgetmenote/profile.md de ce coffre, sur cet ordinateur (non synchronisé).",
+    "saved": "Profil enregistré.",
+    "about": "À propos de moi",
+    "interests": "Centres d'intérêt (séparés par des virgules)",
+    "follow": "Sujets à suivre",
+    "mute": "Sujets à masquer",
+    "tone": "Ton et langue",
+    "tonePlaceholder": "ex. réponses courtes, en français",
+    "form": "Utiliser le formulaire",
+    "editRaw": "Modifier en texte",
+    "clear": "Effacer le profil",
+    "clearConfirm": "Effacer votre profil et les données d'apprentissage ?",
+    "learn": "Apprendre de mes lectures",
+    "learnHelp": "Si activé, les mots-clés des actualités que vous ouvrez ou enregistrez sont comptés localement. Les plus fréquents sont proposés ici — rien n'est ajouté sans votre accord.",
+    "suggestion": "Vous lisez souvent sur « {{term}} ».",
+    "addInterest": "Ajouter aux centres d'intérêt",
+    "dismiss": "Pas intéressé"
   }
 }

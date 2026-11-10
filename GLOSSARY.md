@@ -64,6 +64,7 @@ Preview split order (see ADR-0002): **canvas → lock → query → card → scr
 | **Assist memory** | Note-scoped sidecar under `.forgetmenote/assist-memory/`, size-capped and injected into prompts | |
 | **Assist thread** | Saved chat under `.forgetmenote/assist/threads` | |
 | **Assist action** | Allowlisted, confirm-gated write from Assist; logged to `assist/actions.jsonl` | Silent auto-apply |
+| **Profile** | `.forgetmenote/profile.md`: About me, Interests, Follow, Mute, Tone & language; added to Assist's system prompt and used to rank News. Opt-in learning only *proposes* interests | “user model”, silent personalization |
 | **Web snippets** | Opt-in Assist web lookup (`assist_web_enabled`); the only network Assist feature | “Cloud Assist” |
 | **Sync** | GitHub vault sync panel (Device Flow, pull-rebase, push) | |
 | **Conflict timeline** | File-level Ours / Theirs / Open / Continue·Abort after rebase conflict | “merge UI” / silent auto-resolve |

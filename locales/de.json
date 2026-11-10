@@ -1183,6 +1183,27 @@
       "tech": "Technik",
       "ai": "KI",
       "science": "Wissenschaft"
-    }
+    },
+    "forYou": "Passt zu deinen Interessen"
+  },
+  "profile": {
+    "title": "Profil",
+    "help": "Was Assist und Nachrichten über dich wissen sollen. Als Klartext in .forgetmenote/profile.md dieses Vaults auf diesem Computer gespeichert (nicht synchronisiert).",
+    "saved": "Profil gespeichert.",
+    "about": "Über mich",
+    "interests": "Interessen (durch Kommas getrennt)",
+    "follow": "Themen folgen",
+    "mute": "Themen stummschalten",
+    "tone": "Ton & Sprache",
+    "tonePlaceholder": "z. B. kurze Antworten, auf Deutsch",
+    "form": "Formular verwenden",
+    "editRaw": "Als Text bearbeiten",
+    "clear": "Profil löschen",
+    "clearConfirm": "Profil und Lerndaten löschen?",
+    "learn": "Aus meinem Lesen lernen",
+    "learnHelp": "Wenn aktiv, werden Stichwörter aus geöffneten oder gespeicherten Nachrichten lokal gezählt. Häufige werden hier vorgeschlagen — nichts wird ohne deine Zustimmung hinzugefügt.",
+    "suggestion": "Du liest oft über „{{term}}“.",
+    "addInterest": "Als Interesse hinzufügen",
+    "dismiss": "Kein Interesse"
   }
 }

@@ -1183,6 +1183,27 @@
       "tech": "Tecnologia",
       "ai": "IA",
       "science": "Scienza"
-    }
+    },
+    "forYou": "In linea con i tuoi interessi"
+  },
+  "profile": {
+    "title": "Profilo",
+    "help": "Cosa Assist e Notizie devono sapere di te. Salvato come testo semplice in .forgetmenote/profile.md di questo vault, su questo computer (non sincronizzato).",
+    "saved": "Profilo salvato.",
+    "about": "Chi sono",
+    "interests": "Interessi (separati da virgola)",
+    "follow": "Argomenti da seguire",
+    "mute": "Argomenti da silenziare",
+    "tone": "Tono e lingua",
+    "tonePlaceholder": "es. risposte brevi, in italiano",
+    "form": "Usa il modulo",
+    "editRaw": "Modifica come testo",
+    "clear": "Cancella profilo",
+    "clearConfirm": "Cancellare il profilo e i dati di apprendimento?",
+    "learn": "Impara da ciò che leggo",
+    "learnHelp": "Se attivo, le parole chiave delle notizie che apri o salvi vengono contate in locale. Quelle ricorrenti sono suggerite qui: nulla viene aggiunto senza il tuo consenso.",
+    "suggestion": "Leggi spesso di “{{term}}”.",
+    "addInterest": "Aggiungi agli interessi",
+    "dismiss": "Non mi interessa"
   }
 }

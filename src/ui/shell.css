@@ -5339,3 +5339,20 @@ html[dir="rtl"] .rtl-flip {
   gap: 0.3rem;
   margin-top: 0.2rem;
 }
+
+/* Profile (#78) */
+.profile-form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 36rem;
+}
+.profile-raw {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+.news-for-you {
+  margin-inline-start: 0.35rem;
+  color: var(--accent);
+  font-size: 0.8rem;
+}

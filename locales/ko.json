@@ -1183,6 +1183,27 @@
       "tech": "기술",
       "ai": "AI",
       "science": "과학"
-    }
+    },
+    "forYou": "관심사와 일치"
+  },
+  "profile": {
+    "title": "프로필",
+    "help": "Assist와 뉴스가 알아야 할 정보입니다. 이 볼트의 .forgetmenote/profile.md에 일반 텍스트로 이 컴퓨터에 저장됩니다(동기화되지 않음).",
+    "saved": "프로필을 저장했습니다.",
+    "about": "내 소개",
+    "interests": "관심사 (쉼표로 구분)",
+    "follow": "팔로우할 주제",
+    "mute": "숨길 주제",
+    "tone": "말투와 언어",
+    "tonePlaceholder": "예: 짧은 답변, 한국어로",
+    "form": "양식 사용",
+    "editRaw": "텍스트로 편집",
+    "clear": "프로필 지우기",
+    "clearConfirm": "프로필과 학습 데이터를 지울까요?",
+    "learn": "읽은 내용에서 학습",
+    "learnHelp": "켜면 열거나 저장한 뉴스의 키워드를 이 컴퓨터에서 셉니다. 자주 나오는 키워드는 여기서 제안되며, 승인 없이 추가되지 않습니다.",
+    "suggestion": "“{{term}}”에 대해 자주 읽으시네요.",
+    "addInterest": "관심사로 추가",
+    "dismiss": "관심 없음"
   }
 }

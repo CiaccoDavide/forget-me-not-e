@@ -6,6 +6,8 @@ import { readTextFile, writeTextFile } from "../app/config";
 import { pickOpenPath, pickSavePath } from "../app/pickFile";
 import { IconBtn } from "../ui/IconBtn";
 import { Spinner } from "../ui/Spinner";
+import { profileRead, recordProfileSignal } from "../profile/api";
+import { EMPTY_PROFILE, parseProfile, scoreNewsItem, type Profile } from "../profile/profile";
 import { quickCapture } from "../vault/api";
 import {
   newsExportOpml,
@@ -80,9 +82,28 @@ export function NewsView({ onClose, onError, onOk }: Props) {
     [i18n.language],
   );
 
-  const items = (snap?.items ?? []).filter(
-    (it) => (!unreadOnly || !it.read) && (!feedFilter || it.feedUrl === feedFilter),
-  );
+  // Profile (#78): muted topics are hidden, matches get a badge.
+  const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE);
+  useEffect(() => {
+    void profileRead()
+      .then((text) => setProfile(parseProfile(text)))
+      .catch(() => {});
+  }, []);
+  const topicOf = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const f of snap?.config.feeds ?? []) m.set(f.url, f.topic);
+    return m;
+  }, [snap]);
+  const scored = (snap?.items ?? []).map((it) => ({
+    it,
+    score: scoreNewsItem(profile, { ...it, topic: topicOf.get(it.feedUrl) ?? "" }),
+  }));
+  const items = scored
+    .filter(
+      ({ it, score }) =>
+        score !== -Infinity && (!unreadOnly || !it.read) && (!feedFilter || it.feedUrl === feedFilter),
+    )
+    .map(({ it, score }) => ({ ...it, forYou: score > 0 }));
 
   const setRead = async (it: NewsItem, read: boolean) => {
     await newsMarkRead([it.id], read).catch(err);
@@ -94,12 +115,14 @@ export function NewsView({ onClose, onError, onOk }: Props) {
   const open = async (it: NewsItem) => {
     if (it.link) await openUrl(it.link).catch(err);
     void setRead(it, true);
+    void recordProfileSignal(it.title); // only counts if learning is on (#78)
   };
 
   const saveToInbox = async (it: NewsItem) => {
     const text = `[${it.title}](${it.link ?? ""}) — ${it.feedTitle}${it.summary ? `\n> ${it.summary}` : ""}`;
     try {
       await quickCapture(text, "news");
+      void recordProfileSignal(it.title);
       onOk(t("news.savedToInbox"));
     } catch (e) {
       err(e);
@@ -282,6 +305,7 @@ export function NewsView({ onClose, onError, onOk }: Props) {
                     <button type="button" className="news-item-title" onClick={() => void open(it)}>
                       {it.title || it.link}
                     </button>
+                    {it.forYou && <span className="news-for-you" title={t("news.forYou")}>★</span>}
                     <div className="news-item-meta muted">
                       {it.feedTitle}
                       {it.published ? ` · ${dateFmt.format(new Date(it.published * 1000))}` : ""}

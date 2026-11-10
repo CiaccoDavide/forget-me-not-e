@@ -1183,6 +1183,27 @@
       "tech": "科技",
       "ai": "AI",
       "science": "科学"
-    }
+    },
+    "forYou": "符合你的兴趣"
+  },
+  "profile": {
+    "title": "个人资料",
+    "help": "Assist 和新闻需要了解的你的信息。以纯文本保存在本库的 .forgetmenote/profile.md 中，仅在这台电脑上（不同步）。",
+    "saved": "已保存个人资料。",
+    "about": "关于我",
+    "interests": "兴趣（用逗号分隔）",
+    "follow": "关注的话题",
+    "mute": "屏蔽的话题",
+    "tone": "语气和语言",
+    "tonePlaceholder": "例如：简短回答，用中文",
+    "form": "使用表单",
+    "editRaw": "以文本编辑",
+    "clear": "清除个人资料",
+    "clearConfirm": "清除个人资料和学习数据？",
+    "learn": "从我的阅读中学习",
+    "learnHelp": "开启后，会在本地统计你打开或保存的新闻中的关键词。经常出现的会在这里建议——未经你同意不会添加任何内容。",
+    "suggestion": "你经常阅读关于“{{term}}”的内容。",
+    "addInterest": "添加为兴趣",
+    "dismiss": "不感兴趣"
   }
 }

@@ -1,4 +1,5 @@
 import { getVersion } from "@tauri-apps/api/app";
+import { ProfileSection } from "../profile/ProfileSection";
 import { HfModelsSection } from "../assist/HfModelsSection";
 import { cancelModelDownload } from "./downloads";
 import { tabKeyIndex } from "../ui/tabKeys";
@@ -144,6 +145,7 @@ type SettingsSectionId =
   | "commands"
   | "board"
   | "assist"
+  | "profile"
   | "dictation"
   | "background"
   | "templates"
@@ -646,6 +648,12 @@ export function SettingsPanel({
             "kanban",
             "trello",
           ],
+        },
+        {
+          id: "profile" as const,
+          tab: "ai" as const,
+          title: t("profile.title"),
+          terms: [t("profile.title"), t("profile.help"), "profile", "interests", "tone", "language", "news"],
         },
         {
           id: "assist" as const,
@@ -1544,6 +1552,12 @@ export function SettingsPanel({
               </span>
             </span>
           </label>
+        </section>
+        )}
+
+        {show("profile") && (
+        <section className="sync-card" data-settings-section="profile">
+          <ProfileSection confirm={confirm} onError={setError} onOk={setOkMsg} />
         </section>
         )}
 

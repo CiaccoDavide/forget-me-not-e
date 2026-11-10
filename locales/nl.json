@@ -1183,6 +1183,27 @@
       "tech": "Tech",
       "ai": "AI",
       "science": "Wetenschap"
-    }
+    },
+    "forYou": "Past bij je interesses"
+  },
+  "profile": {
+    "title": "Profiel",
+    "help": "Wat Assist en Nieuws over je moeten weten. Opgeslagen als platte tekst in .forgetmenote/profile.md van deze vault, op deze computer (niet gesynchroniseerd).",
+    "saved": "Profiel opgeslagen.",
+    "about": "Over mij",
+    "interests": "Interesses (kommagescheiden)",
+    "follow": "Onderwerpen volgen",
+    "mute": "Onderwerpen dempen",
+    "tone": "Toon en taal",
+    "tonePlaceholder": "bijv. korte antwoorden, in het Nederlands",
+    "form": "Formulier gebruiken",
+    "editRaw": "Als tekst bewerken",
+    "clear": "Profiel wissen",
+    "clearConfirm": "Je profiel en leergegevens wissen?",
+    "learn": "Leren van wat ik lees",
+    "learnHelp": "Als dit aan staat, worden trefwoorden uit nieuws dat je opent of opslaat lokaal geteld. Terugkerende worden hier voorgesteld — niets wordt toegevoegd zonder jouw akkoord.",
+    "suggestion": "Je leest vaak over ‘{{term}}’.",
+    "addInterest": "Toevoegen als interesse",
+    "dismiss": "Niet geïnteresseerd"
   }
 }

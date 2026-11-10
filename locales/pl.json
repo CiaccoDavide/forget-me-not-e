@@ -1183,6 +1183,27 @@
       "tech": "Technologia",
       "ai": "AI",
       "science": "Nauka"
-    }
+    },
+    "forYou": "Pasuje do twoich zainteresowań"
+  },
+  "profile": {
+    "title": "Profil",
+    "help": "Co Assist i Wiadomości powinny o tobie wiedzieć. Zapisywany jako tekst w .forgetmenote/profile.md tego sejfu, na tym komputerze (bez synchronizacji).",
+    "saved": "Zapisano profil.",
+    "about": "O mnie",
+    "interests": "Zainteresowania (oddzielone przecinkami)",
+    "follow": "Tematy do śledzenia",
+    "mute": "Tematy do wyciszenia",
+    "tone": "Ton i język",
+    "tonePlaceholder": "np. krótkie odpowiedzi, po polsku",
+    "form": "Użyj formularza",
+    "editRaw": "Edytuj jako tekst",
+    "clear": "Wyczyść profil",
+    "clearConfirm": "Wyczyścić profil i dane uczenia?",
+    "learn": "Ucz się z tego, co czytam",
+    "learnHelp": "Gdy włączone, słowa kluczowe z otwieranych lub zapisywanych wiadomości są liczone lokalnie. Powtarzające się są tu proponowane — nic nie zostanie dodane bez twojej zgody.",
+    "suggestion": "Często czytasz o „{{term}}”.",
+    "addInterest": "Dodaj do zainteresowań",
+    "dismiss": "Nie interesuje mnie"
   }
 }
