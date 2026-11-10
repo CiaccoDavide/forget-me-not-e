@@ -18,7 +18,7 @@ Candidates are open issues that are **available**:
 - no assignee other than you
 - no open blocker: `gh api repos/{owner}/{repo}/issues/<n> --jq .issue_dependencies_summary.blocked_by` is `0`
 
-Order: the "Suggested order" in each tracking issue body first (stability #36, then UI #37, then Assist #38), then `bug` before `enhancement`, then lowest number. Claim it: `gh issue edit <n> --add-assignee @me`.
+Order: the "Suggested order" in each open tracking issue body first (stability #36, then UI #37, then the rest by number), then `bug` before `enhancement`, then lowest number. Claim it: `gh issue edit <n> --add-assignee @me`.
 
 Done when one issue is claimed.
 
@@ -28,7 +28,7 @@ Read the issue and every file it cites. Its permalinks are pinned to an older co
 
 Post the plan in chat: root cause, files to change, the test that proves the fix, and anything the issue asked for that you will leave out.
 
-**Ask the user** (AskUserQuestion) and wait when any of these hold — otherwise proceed:
+**Ask the user** in chat (with your agent's question tool if it has one) and wait when any of these hold — otherwise proceed:
 
 - two or more reasonable approaches with user-visible differences (UX, data format, settings)
 - the fix changes behaviour beyond what the issue describes
