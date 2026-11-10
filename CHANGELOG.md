@@ -12,6 +12,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Insight note graph: zoom/pan (+ reset), active-note pulse, find/jump, denser label/edge readability (#95).
 - Eight more theme presets (Ocean, Slate, Ember, Nord, Rose, Sand, Paper, Dusk) — 14 total (#104).
 - News starter pack: Space / astronomy feeds, more world/tech/science/AI sources, and a topic-grouped Follow picker (#97).
 - Sidebar note context menu: Open, Rename, Duplicate, Reveal, Delete (right-click / Shift+F10) (#94).

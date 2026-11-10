@@ -2879,11 +2879,36 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   font-size: 0.75rem;
 }
 
+.insight-graph-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.45rem;
+}
+
+.insight-graph-find {
+  flex: 1;
+  min-width: 8rem;
+  max-width: 16rem;
+}
+
+.insight-graph-find .field {
+  width: 100%;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.45rem;
+}
+
 .insight-graph-svg {
   flex: 1;
   width: 100%;
   min-height: 260px;
   touch-action: none;
+  cursor: grab;
+}
+
+.insight-graph-svg:active {
+  cursor: grabbing;
 }
 
 .graph-edge {
@@ -2892,11 +2917,16 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
 }
 
 .graph-edge-wiki {
-  stroke: var(--accent-border);
+  stroke: var(--accent);
+  stroke-width: 1.75;
+  stroke-opacity: 0.85;
 }
 
 .graph-edge-tag {
-  stroke: color-mix(in srgb, var(--ok) 35%, transparent);
+  stroke: color-mix(in srgb, var(--ok) 55%, var(--muted));
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  stroke-opacity: 0.75;
 }
 
 .graph-node {
@@ -2908,8 +2938,31 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   stroke-width: 1.5;
 }
 
-.graph-node.active circle {
+.graph-node.active > circle:not(.graph-node-pulse) {
   stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.graph-node-pulse {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-opacity: 0.55;
+  animation: graph-pulse 1.6s ease-out infinite;
+}
+
+@keyframes graph-pulse {
+  0% {
+    r: 10;
+    stroke-opacity: 0.55;
+  }
+  100% {
+    r: 22;
+    stroke-opacity: 0;
+  }
+}
+
+.graph-node.find-hit > circle:not(.graph-node-pulse) {
+  stroke: var(--warn);
   stroke-width: 2.5;
 }
 
@@ -2918,6 +2971,17 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   font-size: 10px;
   font-family: var(--font-sans);
   pointer-events: none;
+}
+
+/* Dense maps: hide labels until hover / focus / active / find (#95). */
+.insight-graph-svg.dense-labels .graph-label {
+  opacity: 0;
+}
+.insight-graph-svg.dense-labels .graph-node:hover .graph-label,
+.insight-graph-svg.dense-labels .graph-node:focus-within .graph-label,
+.insight-graph-svg.dense-labels .graph-node.active .graph-label,
+.insight-graph-svg.dense-labels .graph-node.find-hit .graph-label {
+  opacity: 1;
 }
 
 .media-library .media-search {

@@ -9,9 +9,18 @@ import { openTasks } from "../tasks/filters";
 import type { TaskItem } from "../tasks/types";
 import {
   filterGraph,
+  matchGraphNotes,
   normalizeInsightMapMode,
   type InsightMapMode,
 } from "./graphFilter";
+import {
+  GRAPH_VIEW_IDENTITY,
+  clientToSvg,
+  framePoint,
+  svgToGraph,
+  zoomAt,
+  type GraphView,
+} from "./graphViewport";
 
 type SimNode = {
   path: string;
@@ -34,6 +43,8 @@ type Props = {
 };
 
 const MAX_NODES = 200;
+/** Above this, labels show on hover / active / find hit only (#95). */
+const DENSE_LABEL_AT = 48;
 
 const MODES: InsightMapMode[] = [
   "all",
@@ -104,6 +115,12 @@ export function NoteGraph({
   const [tagKey, setTagKey] = useState<string | null>(null);
   const [folderPrefix, setFolderPrefix] = useState<string | null>(null);
   const [prefsReady, setPrefsReady] = useState(false);
+  const [view, setView] = useState<GraphView>(GRAPH_VIEW_IDENTITY);
+  const [findQuery, setFindQuery] = useState("");
+  const [findIndex, setFindIndex] = useState(0);
+  const [findHit, setFindHit] = useState<string | null>(null);
+  const viewRef = useRef(view);
+  viewRef.current = view;
 
   useEffect(() => {
     let cancelled = false;
@@ -164,6 +181,12 @@ export function NoteGraph({
   const visibleNotes = filtered.notes;
   const truncated = filtered.truncated;
   const visibleEdges = filtered.edges;
+  const denseLabels = visibleNotes.length >= DENSE_LABEL_AT;
+
+  const findHits = useMemo(
+    () => matchGraphNotes(visibleNotes, findQuery),
+    [visibleNotes, findQuery],
+  );
 
   const nodesRef = useRef<SimNode[]>([]);
   const posCacheRef = useRef(new Map<string, { x: number; y: number }>());
@@ -171,6 +194,11 @@ export function NoteGraph({
   const dragRef = useRef<{ path: string; dx: number; dy: number } | null>(
     null,
   );
+  const panRef = useRef<{
+    startX: number;
+    startY: number;
+    origin: GraphView;
+  } | null>(null);
   const movedRef = useRef(false);
 
   useEffect(() => {
@@ -291,6 +319,42 @@ export function NoteGraph({
     };
   }, [visibleEdges, size.w, size.h]);
 
+  const framePath = (path: string | null) => {
+    if (!path) return;
+    const node = nodesRef.current.find((n) => n.path === path);
+    if (!node) return;
+    setView((v) => framePoint(v, node.x, node.y, size));
+  };
+
+  // Frame the open note when it changes and is on the map (#95).
+  useEffect(() => {
+    if (!activePath) return;
+    if (!visibleNotes.some((n) => n.path === activePath)) return;
+    // Defer one frame so sim positions exist after a mode change.
+    const id = requestAnimationFrame(() => framePath(activePath));
+    return () => cancelAnimationFrame(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only re-frame on path/filter change
+  }, [activePath, visibleNotes]);
+
+  const jumpFind = (index: number) => {
+    if (findHits.length === 0) {
+      setFindHit(null);
+      return;
+    }
+    const i = ((index % findHits.length) + findHits.length) % findHits.length;
+    setFindIndex(i);
+    const hit = findHits[i]!;
+    setFindHit(hit.path);
+    framePath(hit.path);
+  };
+
+  const pointerToGraph = (clientX: number, clientY: number) => {
+    const rect = svgRef.current?.getBoundingClientRect();
+    if (!rect) return { x: 0, y: 0 };
+    const svg = clientToSvg(clientX, clientY, rect, size);
+    return svgToGraph(svg.x, svg.y, viewRef.current);
+  };
+
   const nodes = nodesRef.current;
   const byPath = new Map(nodes.map((n) => [n.path, n]));
 
@@ -368,78 +432,168 @@ export function NoteGraph({
           </select>
         </label>
       )}
+      <div className="insight-graph-toolbar">
+        <label className="insight-graph-find">
+          <span className="visually-hidden">{t("insight.graphFind")}</span>
+          <input
+            className="field"
+            value={findQuery}
+            placeholder={t("insight.graphFindPlaceholder")}
+            onChange={(e) => {
+              setFindQuery(e.target.value);
+              setFindIndex(0);
+              setFindHit(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                if (!findHits.length) return;
+                const next = findHit
+                  ? findIndex + (e.shiftKey ? -1 : 1)
+                  : 0;
+                jumpFind(next);
+              }
+            }}
+          />
+        </label>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          disabled={findHits.length === 0}
+          onClick={() => jumpFind(findIndex + 1)}
+        >
+          {findHits.length
+            ? t("insight.graphFindNext", {
+                current: findIndex + 1,
+                total: findHits.length,
+              })
+            : t("insight.graphFind")}
+        </button>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          title={t("insight.graphResetView")}
+          onClick={() => setView(GRAPH_VIEW_IDENTITY)}
+        >
+          {t("insight.graphResetView")}
+        </button>
+      </div>
       {visibleEdges.length === 0 && (
         <p className="muted insight-graph-empty">{t("insight.graphNoEdges")}</p>
       )}
       <svg
         ref={svgRef}
-        className="insight-graph-svg"
+        className={`insight-graph-svg${denseLabels ? " dense-labels" : ""}`}
         viewBox={`0 0 ${size.w} ${size.h}`}
+        onWheel={(e) => {
+          e.preventDefault();
+          const rect = svgRef.current?.getBoundingClientRect();
+          if (!rect) return;
+          const svg = clientToSvg(e.clientX, e.clientY, rect, size);
+          const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+          setView((v) => zoomAt(v, factor, svg.x, svg.y));
+        }}
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          // Background pan — node handlers stopPropagation.
+          (e.currentTarget as SVGSVGElement).setPointerCapture(e.pointerId);
+          panRef.current = {
+            startX: e.clientX,
+            startY: e.clientY,
+            origin: viewRef.current,
+          };
+        }}
+        onPointerMove={(e) => {
+          const pan = panRef.current;
+          if (!pan) return;
+          const rect = svgRef.current?.getBoundingClientRect();
+          if (!rect) return;
+          const dx =
+            ((e.clientX - pan.startX) / Math.max(rect.width, 1)) * size.w;
+          const dy =
+            ((e.clientY - pan.startY) / Math.max(rect.height, 1)) * size.h;
+          setView({
+            scale: pan.origin.scale,
+            tx: pan.origin.tx + dx,
+            ty: pan.origin.ty + dy,
+          });
+        }}
+        onPointerUp={() => {
+          panRef.current = null;
+        }}
+        onPointerCancel={() => {
+          panRef.current = null;
+        }}
       >
-        {visibleEdges.map((e) => {
-          const a = byPath.get(e.from);
-          const b = byPath.get(e.to);
-          if (!a || !b) return null;
-          return (
-            <line
-              key={`${e.kind}:${e.from}:${e.to}`}
-              x1={a.x}
-              y1={a.y}
-              x2={b.x}
-              y2={b.y}
-              className={`graph-edge graph-edge-${e.kind}`}
-            />
-          );
-        })}
-        {nodes.map((n) => (
-          <g
-            key={n.path}
-            transform={`translate(${n.x}, ${n.y})`}
-            className={`graph-node ${n.path === activePath ? "active" : ""}`}
-            onPointerDown={(ev) => {
-              ev.currentTarget.setPointerCapture(ev.pointerId);
-              movedRef.current = false;
-              const rect = svgRef.current?.getBoundingClientRect();
-              const sx = rect
-                ? ((ev.clientX - rect.left) / rect.width) * size.w
-                : ev.clientX;
-              const sy = rect
-                ? ((ev.clientY - rect.top) / rect.height) * size.h
-                : ev.clientY;
-              dragRef.current = {
-                path: n.path,
-                dx: sx - n.x,
-                dy: sy - n.y,
-              };
-            }}
-            onPointerMove={(ev) => {
-              const drag = dragRef.current;
-              if (!drag || drag.path !== n.path) return;
-              movedRef.current = true;
-              const rect = svgRef.current?.getBoundingClientRect();
-              const sx = rect
-                ? ((ev.clientX - rect.left) / rect.width) * size.w
-                : ev.clientX;
-              const sy = rect
-                ? ((ev.clientY - rect.top) / rect.height) * size.h
-                : ev.clientY;
-              n.x = sx - drag.dx;
-              n.y = sy - drag.dy;
-              n.vx = 0;
-              n.vy = 0;
-            }}
-            onPointerUp={() => {
-              const wasDrag = movedRef.current;
-              dragRef.current = null;
-              if (!wasDrag) onOpenNote(n.path);
-            }}
-          >
-            <circle r={8} fill={colorForCategory(n.category)} />
-            <text y={20} textAnchor="middle" className="graph-label">
-              {n.name.length > 18 ? `${n.name.slice(0, 16)}…` : n.name}
-            </text>
-          </g>
-        ))}
+        <g
+          transform={`translate(${view.tx} ${view.ty}) scale(${view.scale})`}
+        >
+          {visibleEdges.map((e) => {
+            const a = byPath.get(e.from);
+            const b = byPath.get(e.to);
+            if (!a || !b) return null;
+            return (
+              <line
+                key={`${e.kind}:${e.from}:${e.to}`}
+                x1={a.x}
+                y1={a.y}
+                x2={b.x}
+                y2={b.y}
+                className={`graph-edge graph-edge-${e.kind}`}
+              />
+            );
+          })}
+          {nodes.map((n) => {
+            const isActive = n.path === activePath;
+            const isFind = n.path === findHit;
+            return (
+              <g
+                key={n.path}
+                transform={`translate(${n.x}, ${n.y})`}
+                className={`graph-node${isActive ? " active" : ""}${isFind ? " find-hit" : ""}`}
+                onPointerDown={(ev) => {
+                  ev.stopPropagation();
+                  ev.currentTarget.setPointerCapture(ev.pointerId);
+                  movedRef.current = false;
+                  const g = pointerToGraph(ev.clientX, ev.clientY);
+                  dragRef.current = {
+                    path: n.path,
+                    dx: g.x - n.x,
+                    dy: g.y - n.y,
+                  };
+                }}
+                onPointerMove={(ev) => {
+                  const drag = dragRef.current;
+                  if (!drag || drag.path !== n.path) return;
+                  movedRef.current = true;
+                  const g = pointerToGraph(ev.clientX, ev.clientY);
+                  n.x = g.x - drag.dx;
+                  n.y = g.y - drag.dy;
+                  n.vx = 0;
+                  n.vy = 0;
+                }}
+                onPointerUp={() => {
+                  const wasDrag = movedRef.current;
+                  dragRef.current = null;
+                  if (!wasDrag) onOpenNote(n.path);
+                }}
+              >
+                {isActive && (
+                  <circle
+                    r={14}
+                    className="graph-node-pulse"
+                    fill="none"
+                  />
+                )}
+                <circle r={8} fill={colorForCategory(n.category)} />
+                <title>{n.name}</title>
+                <text y={20} textAnchor="middle" className="graph-label">
+                  {n.name.length > 18 ? `${n.name.slice(0, 16)}…` : n.name}
+                </text>
+              </g>
+            );
+          })}
+        </g>
       </svg>
     </div>
   );

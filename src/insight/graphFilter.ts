@@ -87,3 +87,16 @@ export function filterGraph(input: {
 
   return { notes, edges, truncated };
 }
+
+/** Find notes in the current graph set by name or path (#95). */
+export function matchGraphNotes<T extends { path: string; name: string }>(
+  notes: readonly T[],
+  query: string,
+): T[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  return notes.filter(
+    (n) =>
+      n.name.toLowerCase().includes(q) || n.path.toLowerCase().includes(q),
+  );
+}
