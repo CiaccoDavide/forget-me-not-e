@@ -102,6 +102,9 @@ pub struct AppConfig {
     pub weather_longitude: Option<f64>,
     /// "celsius" (default) | "fahrenheit".
     pub weather_units: Option<String>,
+    /// When true, register OS-global ⌘⇧N / Ctrl+Shift+N for Quick capture while
+    /// hidden (#96). Default false — in-app shortcut only when focused.
+    pub global_quick_capture: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -258,6 +261,7 @@ pub struct AppConfigView {
     pub weather_latitude: Option<f64>,
     pub weather_longitude: Option<f64>,
     pub weather_units: String,
+    pub global_quick_capture: bool,
 }
 
 pub fn normalize_theme(value: Option<&str>) -> String {
@@ -492,6 +496,7 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
             Some("fahrenheit") | Some("f") => "fahrenheit".into(),
             _ => "celsius".into(),
         },
+        global_quick_capture: config.global_quick_capture.unwrap_or(false),
     })
 }
 

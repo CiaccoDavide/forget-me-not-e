@@ -338,7 +338,7 @@
     "dictationLanguageReady": "Diktat-Sprache: {{label}} ({{model}})",
     "dictationLanguageNotReady": "Diktat-Sprache: {{label}} — Modell nicht bereit",
     "background": "Hintergrund",
-    "backgroundHelp": "Tray-Modus hält Erinnerungen am Leben, wenn das Fenster geschlossen ist. Über das Tray beenden. Globales ⌘⇧N / Ctrl+Shift+N erfasst auch im Hintergrund (macOS ggf. Bedienungshilfen).",
+    "backgroundHelp": "Der Tray-Modus hält Erinnerungen bei geschlossenem Fenster. Über das Tray vollständig beenden. ⌘⇧N / Ctrl+Shift+N erfasst bei fokussierter App; globales Erfassen unten nur bei Bedarf im Hintergrund (macOS ggf. Bedienungshilfen).",
     "trayMode": "In der Menüleiste weiterlaufen wenn geschlossen",
     "trayModeOn": "Tray-Modus an",
     "trayModeOff": "Tray-Modus aus",
@@ -567,7 +567,11 @@
       "ja": "Forget me not(e) はこのコンピュータでノートを読み上げられます。",
       "zh": "Forget me not(e) 可以在这台电脑上朗读你的笔记。",
       "ko": "Forget me not(e) can read your notes on this computer."
-    }
+    },
+    "globalQuickCapture": "Globaler Quick-capture-Hotkey im Hintergrund",
+    "globalQuickCaptureHelp": "Registriert ⌘⇧N / Ctrl+Shift+N beim OS für andere Apps oder das Tray. Standardmäßig aus, damit andere Apps die Tastenkombination behalten.",
+    "globalQuickCaptureOn": "Globaler Quick capture an",
+    "globalQuickCaptureOff": "Globaler Quick capture aus"
   },
   "vault": {
     "openFolder": "Vault-Ordner öffnen",

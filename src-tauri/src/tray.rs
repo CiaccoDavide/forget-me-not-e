@@ -82,7 +82,8 @@ pub fn show_main_window<R: Runtime>(app: &AppHandle<R>) {
     }
 }
 
-/// Show the main window and ask the frontend to run quick capture (tray / global hotkey).
+/// Show the main window and ask the frontend to run quick capture (tray menu
+/// or optional OS-global hotkey when enabled in Settings — #96).
 pub fn trigger_quick_capture<R: Runtime>(app: &AppHandle<R>) {
     show_main_window(app);
     let _ = app.emit("quick-capture", ());

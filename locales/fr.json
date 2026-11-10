@@ -338,7 +338,7 @@
     "dictationLanguageReady": "Langue de dictée : {{label}} ({{model}})",
     "dictationLanguageNotReady": "Langue de dictée : {{label}} — modèle non prêt",
     "background": "Arrière-plan",
-    "backgroundHelp": "Le mode menu garde les rappels actifs fenêtre fermée. Quittez via le menu pour sortir. ⌘⇧N / Ctrl+Shift+N capture aussi en arrière-plan (macOS : Accessibilité éventuellement).",
+    "backgroundHelp": "Le mode barre de menu garde les rappels fenêtre fermée. Quittez depuis le menu pour sortir. ⌘⇧N / Ctrl+Shift+N capture à chaud quand l’app a le focus ; activez la capture globale ci-dessous seulement si vous la voulez en arrière-plan (macOS peut exiger Accessibilité).",
     "trayMode": "Rester dans la barre de menus à la fermeture",
     "trayModeOn": "Mode barre de menus activé",
     "trayModeOff": "Mode barre de menus désactivé",
@@ -567,7 +567,11 @@
       "ja": "Forget me not(e) はこのコンピュータでノートを読み上げられます。",
       "zh": "Forget me not(e) 可以在这台电脑上朗读你的笔记。",
       "ko": "Forget me not(e) can read your notes on this computer."
-    }
+    },
+    "globalQuickCapture": "Raccourci global Quick capture en arrière-plan",
+    "globalQuickCaptureHelp": "Enregistre ⌘⇧N / Ctrl+Shift+N auprès du système pour les autres apps ou le menu. Désactivé par défaut pour ne pas voler le raccourci.",
+    "globalQuickCaptureOn": "Quick capture global activé",
+    "globalQuickCaptureOff": "Quick capture global désactivé"
   },
   "vault": {
     "openFolder": "Ouvrir le dossier vault",

@@ -338,7 +338,7 @@
     "dictationLanguageReady": "Idioma de ditado: {{label}} ({{model}})",
     "dictationLanguageNotReady": "Idioma de ditado: {{label}} — modelo não pronto",
     "background": "Segundo plano",
-    "backgroundHelp": "Modo bandeja mantém lembretes ativos com a janela fechada. Saia pela bandeja para sair completamente.",
+    "backgroundHelp": "O modo bandeja mantém lembretes com a janela fechada. Saia pela bandeja para encerrar. ⌘⇧N / Ctrl+Shift+N captura a quente com a app em foco; ative a captura global abaixo só se quiser com a app oculta (macOS pode pedir Acessibilidade).",
     "trayMode": "Continuar na barra de menus quando fechado",
     "trayModeOn": "Modo bandeja ligado",
     "trayModeOff": "Modo bandeja desligado",
@@ -567,7 +567,11 @@
       "ja": "Forget me not(e) はこのコンピュータでノートを読み上げられます。",
       "zh": "Forget me not(e) 可以在这台电脑上朗读你的笔记。",
       "ko": "Forget me not(e) can read your notes on this computer."
-    }
+    },
+    "globalQuickCapture": "Atalho global de Quick capture em segundo plano",
+    "globalQuickCaptureHelp": "Regista ⌘⇧N / Ctrl+Shift+N no SO para outras apps ou a bandeja. Desligado por omissão para não roubar o atalho.",
+    "globalQuickCaptureOn": "Quick capture global ligado",
+    "globalQuickCaptureOff": "Quick capture global desligado"
   },
   "vault": {
     "openFolder": "Abrir pasta do vault",

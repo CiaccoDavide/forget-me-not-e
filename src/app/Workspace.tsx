@@ -2119,7 +2119,13 @@ export function Workspace({
         void persistRef.current();
         return;
       }
-      // ⌘⇧N / Ctrl+Shift+N is OS-global (tauri-plugin-global-shortcut); avoid double-fire.
+      // ⌘⇧N / Ctrl+Shift+N Quick capture while focused (#96).
+      // Optional OS-global grab is Settings → Background (off by default).
+      if (key === "n" && e.shiftKey && !e.altKey) {
+        e.preventDefault();
+        void handleQuickCaptureRef.current(false);
+        return;
+      }
       if (key === "d" && e.shiftKey) {
         e.preventDefault();
         setQuickOpenOpen(false);

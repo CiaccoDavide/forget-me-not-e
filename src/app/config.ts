@@ -158,6 +158,8 @@ export type AppConfig = {
   weatherLatitude: number | null;
   weatherLongitude: number | null;
   weatherUnits: "celsius" | "fahrenheit";
+  /** OS-global ⌘⇧N while hidden; default false (#96). */
+  globalQuickCapture: boolean;
 };
 
 export function normalizeUiDensity(
@@ -211,6 +213,7 @@ export async function getAppConfig(): Promise<AppConfig> {
     weatherLatitude?: number | null;
     weatherLongitude?: number | null;
     weatherUnits?: string | null;
+    globalQuickCapture?: boolean;
     clientId: string | null;
     runInBackground: boolean;
     launchAgentReminders: boolean;
@@ -282,6 +285,7 @@ export async function getAppConfig(): Promise<AppConfig> {
       typeof raw.weatherLongitude === "number" ? raw.weatherLongitude : null,
     weatherUnits:
       raw.weatherUnits === "fahrenheit" ? "fahrenheit" : "celsius",
+    globalQuickCapture: raw.globalQuickCapture === true,
   };
 }
 
@@ -498,6 +502,10 @@ export async function setUiLocale(locale: UiLocale): Promise<void> {
 
 export async function setRunInBackground(enabled: boolean): Promise<void> {
   await invoke("set_run_in_background", { enabled });
+}
+
+export async function setGlobalQuickCapture(enabled: boolean): Promise<void> {
+  await invoke("set_global_quick_capture", { enabled });
 }
 
 export async function setLaunchAgentReminders(enabled: boolean): Promise<void> {

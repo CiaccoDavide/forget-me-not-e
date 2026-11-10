@@ -102,6 +102,7 @@ import {
   setGithubReleasesRepo,
   setLaunchAgentReminders,
   setNotificationPrefs,
+  setGlobalQuickCapture,
   setRunInBackground,
   setSttLanguage,
   setSttWhisperSize,
@@ -207,6 +208,7 @@ export function SettingsPanel({
   const [gitEmailDraft, setGitEmailDraft] = useState(gitUserEmail);
   const [sessions, setSessions] = useState<FocusSessionEntry[]>([]);
   const [runInBackground, setRunInBackgroundState] = useState(true);
+  const [globalQuickCapture, setGlobalQuickCaptureState] = useState(false);
   const [launchAgentReminders, setLaunchAgentRemindersState] = useState(false);
   const [pollMinutes, setPollMinutes] = useState(3);
   const [quietStart, setQuietStart] = useState("");
@@ -318,6 +320,7 @@ export function SettingsPanel({
     void getAppConfig()
       .then((c) => {
         setRunInBackgroundState(c.runInBackground);
+        setGlobalQuickCaptureState(c.globalQuickCapture === true);
         setLaunchAgentRemindersState(c.launchAgentReminders === true);
         setPollMinutes(c.notificationPollMinutes || 3);
         setQuietStart(c.quietHoursStart ?? "");
@@ -721,6 +724,10 @@ export function SettingsPanel({
           terms: [
             t("settings.background"),
             t("settings.backgroundHelp"),
+            t("settings.globalQuickCapture"),
+            t("settings.globalQuickCaptureHelp"),
+            "shortcut",
+            "hotkey",
             t("settings.trayMode"),
             t("settings.launchAgent"),
             t("settings.launchAgentHelp"),
@@ -1273,6 +1280,7 @@ export function SettingsPanel({
         releasesRepo,
         resolveBatchNotes,
         revealPath,
+        globalQuickCapture,
         runInBackground,
         runVaultBackup,
         runVaultHealthCheck,
@@ -1354,6 +1362,8 @@ export function SettingsPanel({
         setRecipesBusy,
         setRecipesDraft,
         setReleasesRepo,
+        setGlobalQuickCapture,
+        setGlobalQuickCaptureState,
         setRunInBackground,
         setRunInBackgroundState,
         setS3Bucket,

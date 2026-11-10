@@ -10,6 +10,7 @@ mod crash;
 mod dictation;
 mod download;
 mod github;
+mod global_hotkey;
 mod hf;
 mod i18n;
 mod llama_server;
@@ -75,24 +76,14 @@ pub fn run() {
             }
             #[cfg(desktop)]
             {
-                use tauri_plugin_global_shortcut::{Builder, ShortcutState};
-                // OS-level ⌘⇧N / Ctrl+Shift+N — works while hidden to tray.
-                let shortcut = "CommandOrControl+Shift+N";
-                match Builder::new().with_shortcut(shortcut) {
-                    Ok(builder) => {
-                        let plugin = builder
-                            .with_handler(|app, _shortcut, event| {
-                                if event.state == ShortcutState::Pressed {
-                                    tray::trigger_quick_capture(app);
-                                }
-                            })
-                            .build();
-                        if let Err(e) = app.handle().plugin(plugin) {
-                            eprintln!("global-shortcut plugin failed: {e}");
-                        }
-                    }
-                    Err(e) => {
-                        eprintln!("global-shortcut register failed ({shortcut}): {e}");
+                // Plugin only — do not grab ⌘⇧N globally by default (#96).
+                // Opt-in via Settings → Background → global Quick capture.
+                use tauri_plugin_global_shortcut::Builder;
+                if let Err(e) = app.handle().plugin(Builder::new().build()) {
+                    eprintln!("global-shortcut plugin failed: {e}");
+                } else if global_hotkey::global_quick_capture_enabled() {
+                    if let Err(e) = global_hotkey::apply_quick_capture_hotkey(app.handle(), true) {
+                        eprintln!("{e}");
                     }
                 }
             }
@@ -153,6 +144,7 @@ pub fn run() {
             weather::weather_geocode,
             weather::weather_forecast,
             weather::set_weather_prefs,
+            global_hotkey::set_global_quick_capture,
             profile::profile_read,
             profile::profile_write,
             profile::profile_learning_read,

@@ -338,7 +338,7 @@
     "dictationLanguageReady": "Lingua dettatura: {{label}} ({{model}})",
     "dictationLanguageNotReady": "Lingua dettatura: {{label}} — modello non pronto",
     "background": "In background",
-    "backgroundHelp": "La modalità tray tiene vivi i reminder a finestra chiusa. Esci dal tray per chiudere del tutto. ⌘⇧N / Ctrl+Shift+N cattura anche da nascosto (su macOS può servire Accessibilità).",
+    "backgroundHelp": "La modalità tray mantiene i promemoria con la finestra chiusa. Esci dal tray per chiudere del tutto. ⌘⇧N / Ctrl+Shift+N cattura a caldo a finestra attiva; attiva la cattura globale sotto solo se la vuoi nascosta (su macOS può servire Accessibilità).",
     "trayMode": "Resta nella barra menu quando chiuso",
     "trayModeOn": "Modalità tray attiva",
     "trayModeOff": "Modalità tray disattivata",
@@ -567,7 +567,11 @@
       "ja": "Forget me not(e) はこのコンピュータでノートを読み上げられます。",
       "zh": "Forget me not(e) 可以在这台电脑上朗读你的笔记。",
       "ko": "Forget me not(e) can read your notes on this computer."
-    }
+    },
+    "globalQuickCapture": "Scorciatoia globale di Quick capture da nascosto",
+    "globalQuickCaptureHelp": "Registra ⌘⇧N / Ctrl+Shift+N a livello OS per usarla da altre app o dal tray. Disattivata di default così le altre app tengono la scorciatoia.",
+    "globalQuickCaptureOn": "Quick capture globale attiva",
+    "globalQuickCaptureOff": "Quick capture globale disattivata"
   },
   "vault": {
     "openFolder": "Apri cartella vault",

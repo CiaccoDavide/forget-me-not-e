@@ -338,7 +338,7 @@
     "dictationLanguageReady": "音声入力言語: {{label}} ({{model}})",
     "dictationLanguageNotReady": "音声入力言語: {{label}} — モデル未準備",
     "background": "バックグラウンド",
-    "backgroundHelp": "トレイモードではウィンドウを閉じてもリマインダーが動き続けます。完全終了はトレイから終了してください。",
+    "backgroundHelp": "トレイモードはウィンドウを閉じてもリマインダーを維持します。完全終了はトレイから。⌘⇧N / Ctrl+Shift+N はフォーカス時にクイックキャプチャ。非表示時も使いたいときだけ下のグローバルをオン（macOS はアクセシビリティが必要な場合あり）。",
     "trayMode": "閉じた後もメニューバーで実行",
     "trayModeOn": "トレイモードオン",
     "trayModeOff": "トレイモードオフ",
@@ -567,7 +567,11 @@
       "ja": "Forget me not(e) はこのコンピュータでノートを読み上げられます。",
       "zh": "Forget me not(e) 可以在这台电脑上朗读你的笔记。",
       "ko": "Forget me not(e) can read your notes on this computer."
-    }
+    },
+    "globalQuickCapture": "非表示時のグローバル Quick capture",
+    "globalQuickCaptureHelp": "⌘⇧N / Ctrl+Shift+N を OS に登録し、他アプリやトレイからも使えます。既定はオフで他アプリのショートカットを奪いません。",
+    "globalQuickCaptureOn": "グローバル Quick capture オン",
+    "globalQuickCaptureOff": "グローバル Quick capture オフ"
   },
   "vault": {
     "openFolder": "vault フォルダを開く",

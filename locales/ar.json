@@ -338,7 +338,7 @@
     "dictationLanguageReady": "لغة الإملاء: {{label}} ({{model}})",
     "dictationLanguageNotReady": "لغة الإملاء: {{label}} — النموذج غير جاهز",
     "background": "الخلفية",
-    "backgroundHelp": "وضع الدرج يبقي التذكيرات نشطة عند إغلاق النافذة. أنهِ من الدرج للخروج بالكامل.",
+    "backgroundHelp": "وضع الشريط يُبقي التذكيرات عند إغلاق النافذة. اخرج من الشريط للإنهاء. ⌘⇧N / Ctrl+Shift+N يلتقط بسرعة عندما يكون التطبيق أمامك؛ فعّل الالتقاط العام أدناه فقط إن أردته أثناء الإخفاء (قد يحتاج macOS إلى إمكانية الوصول).",
     "trayMode": "الاستمرار في شريط القائمة عند الإغلاق",
     "trayModeOn": "وضع الدرج مفعّل",
     "trayModeOff": "وضع الدرج معطّل",
@@ -567,7 +567,11 @@
       "ja": "Forget me not(e) はこのコンピュータでノートを読み上げられます。",
       "zh": "Forget me not(e) 可以在这台电脑上朗读你的笔记。",
       "ko": "Forget me not(e) can read your notes on this computer."
-    }
+    },
+    "globalQuickCapture": "اختصار Quick capture العام أثناء الإخفاء",
+    "globalQuickCaptureHelp": "يسجّل ⌘⇧N / Ctrl+Shift+N لدى النظام لاستخدامه من تطبيقات أخرى أو الشريط. معطّل افتراضيًا حتى لا يسرق الاختصار.",
+    "globalQuickCaptureOn": "Quick capture العام مفعّل",
+    "globalQuickCaptureOff": "Quick capture العام معطّل"
   },
   "vault": {
     "openFolder": "فتح مجلد vault",

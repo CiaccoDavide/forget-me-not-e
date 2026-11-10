@@ -338,7 +338,7 @@
     "dictationLanguageReady": "받아쓰기 언어: {{label}} ({{model}})",
     "dictationLanguageNotReady": "받아쓰기 언어: {{label}} — 모델 미준비",
     "background": "백그라운드",
-    "backgroundHelp": "트레이 모드는 창을 닫아도 알림을 유지합니다. 완전 종료는 트레이에서 종료하세요.",
+    "backgroundHelp": "트레이 모드는 창을 닫아도 알림을 유지합니다. 완전히 종료하려면 트레이에서 종료하세요. ⌘⇧N / Ctrl+Shift+N은 앱이 포커스일 때 빠른 캡처입니다. 숨김 상태에서도 쓰려면 아래 전역 옵션을 켜세요(macOS는 손쉬운 사용이 필요할 수 있음).",
     "trayMode": "닫아도 메뉴 막대에서 계속 실행",
     "trayModeOn": "트레이 모드 켬",
     "trayModeOff": "트레이 모드 끔",
@@ -567,7 +567,11 @@
       "ja": "Forget me not(e) はこのコンピュータでノートを読み上げられます。",
       "zh": "Forget me not(e) 可以在这台电脑上朗读你的笔记。",
       "ko": "Forget me not(e) can read your notes on this computer."
-    }
+    },
+    "globalQuickCapture": "숨김 시 전역 Quick capture 단축키",
+    "globalQuickCaptureHelp": "⌘⇧N / Ctrl+Shift+N을 OS에 등록해 다른 앱이나 트레이에서도 씁니다. 기본은 꺼져 있어 다른 앱 단축키를 뺏지 않습니다.",
+    "globalQuickCaptureOn": "전역 Quick capture 켜짐",
+    "globalQuickCaptureOff": "전역 Quick capture 꺼짐"
   },
   "vault": {
     "openFolder": "vault 폴더 열기",

@@ -338,7 +338,7 @@
     "dictationLanguageReady": "Dicteertaal: {{label}} ({{model}})",
     "dictationLanguageNotReady": "Dicteertaal: {{label}} — model niet gereed",
     "background": "Achtergrond",
-    "backgroundHelp": "Tray-modus houdt herinneringen actief wanneer het venster gesloten is. Afsluiten via tray om volledig te stoppen.",
+    "backgroundHelp": "Tray-modus houdt herinneringen actief bij gesloten venster. Stop via het tray-menu. ⌘⇧N / Ctrl+Shift+N quick-capture bij focus; zet globale capture hieronder alleen aan als je die wilt terwijl de app verborgen is (macOS kan Toegankelijkheid vragen).",
     "trayMode": "Blijf in menubalk draaien wanneer gesloten",
     "trayModeOn": "Tray-modus aan",
     "trayModeOff": "Tray-modus uit",
@@ -567,7 +567,11 @@
       "ja": "Forget me not(e) はこのコンピュータでノートを読み上げられます。",
       "zh": "Forget me not(e) 可以在这台电脑上朗读你的笔记。",
       "ko": "Forget me not(e) can read your notes on this computer."
-    }
+    },
+    "globalQuickCapture": "Globale Quick capture-sneltoets op de achtergrond",
+    "globalQuickCaptureHelp": "Registreert ⌘⇧N / Ctrl+Shift+N bij het OS voor andere apps of het tray. Standaard uit zodat andere apps die sneltoets houden.",
+    "globalQuickCaptureOn": "Globale Quick capture aan",
+    "globalQuickCaptureOff": "Globale Quick capture uit"
   },
   "vault": {
     "openFolder": "Vault-map openen",

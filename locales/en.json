@@ -349,7 +349,7 @@
     "dictationLanguageReady": "Dictation language: {{label}} ({{model}})",
     "dictationLanguageNotReady": "Dictation language: {{label}} — model not ready",
     "background": "Background",
-    "backgroundHelp": "Tray mode keeps reminders alive when the window is closed. Quit from the tray to exit fully. Global ⌘⇧N / Ctrl+Shift+N still quick-captures while hidden (macOS may need Accessibility).",
+    "backgroundHelp": "Tray mode keeps reminders alive when the window is closed. Quit from the tray to exit fully. ⌘⇧N / Ctrl+Shift+N quick-captures while the app is focused; turn on global capture below only if you want it while hidden (macOS may need Accessibility).",
     "trayMode": "Keep running in menu bar when closed",
     "trayModeOn": "Tray mode on",
     "trayModeOff": "Tray mode off",
@@ -567,7 +567,11 @@
       "ja": "Forget me not(e) はこのコンピュータでノートを読み上げられます。",
       "zh": "Forget me not(e) 可以在这台电脑上朗读你的笔记。",
       "ko": "Forget me not(e) can read your notes on this computer."
-    }
+    },
+    "globalQuickCapture": "Global Quick capture hotkey while hidden",
+    "globalQuickCaptureHelp": "Registers ⌘⇧N / Ctrl+Shift+N with the OS so it works from other apps or the tray. Off by default so other apps keep that shortcut.",
+    "globalQuickCaptureOn": "Global Quick capture on",
+    "globalQuickCaptureOff": "Global Quick capture off"
   },
   "pdf": {
     "toggle": "Toggle PDF pane",

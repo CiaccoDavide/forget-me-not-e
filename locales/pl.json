@@ -338,7 +338,7 @@
     "dictationLanguageReady": "Język dyktowania: {{label}} ({{model}})",
     "dictationLanguageNotReady": "Język dyktowania: {{label}} — model niegotowy",
     "background": "Tło",
-    "backgroundHelp": "Tryb tray utrzymuje przypomnienia przy zamkniętym oknie. Zakończ z tray, aby wyjść całkowicie.",
+    "backgroundHelp": "Tryb tray trzyma przypomnienia przy zamkniętym oknie. Wyjdź z tray, by zamknąć aplikację. ⌘⇧N / Ctrl+Shift+N przechwytuje przy fokusie; włącz globalne przechwytywanie poniżej tylko gdy chcesz je w tle (macOS może wymagać Dostępności).",
     "trayMode": "Działaj w pasku menu po zamknięciu",
     "trayModeOn": "Tryb tray wł.",
     "trayModeOff": "Tryb tray wył.",
@@ -567,7 +567,11 @@
       "ja": "Forget me not(e) はこのコンピュータでノートを読み上げられます。",
       "zh": "Forget me not(e) 可以在这台电脑上朗读你的笔记。",
       "ko": "Forget me not(e) can read your notes on this computer."
-    }
+    },
+    "globalQuickCapture": "Globalny skrót Quick capture w tle",
+    "globalQuickCaptureHelp": "Rejestruje ⌘⇧N / Ctrl+Shift+N w systemie dla innych aplikacji lub tray. Domyślnie wyłączone, by nie zabierać skrótu.",
+    "globalQuickCaptureOn": "Globalny Quick capture włączony",
+    "globalQuickCaptureOff": "Globalny Quick capture wyłączony"
   },
   "vault": {
     "openFolder": "Otwórz folder vault",

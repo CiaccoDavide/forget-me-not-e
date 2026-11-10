@@ -12,6 +12,7 @@ export function SystemTab() {
     focusMarkTaskDone,
     focusSessionLog,
     focusSoundsEnabled,
+    globalQuickCapture,
     launchAgentReminders,
     notifGranted,
     onOpenNote,
@@ -32,6 +33,8 @@ export function SystemTab() {
     setFocusSoundPrefs,
     setFocusSoundsEnabled,
     setGithubReleasesRepo,
+    setGlobalQuickCapture,
+    setGlobalQuickCaptureState,
     setLaunchAgentReminders,
     setLaunchAgentRemindersState,
     setNotifGranted,
@@ -83,6 +86,32 @@ export function SystemTab() {
             />
             {t("settings.trayMode")}
           </label>
+          <label className="sync-check settings-mt">
+            <input
+              type="checkbox"
+              checked={globalQuickCapture}
+              onChange={(e) => {
+                const enabled = e.target.checked;
+                setGlobalQuickCaptureState(enabled);
+                void setGlobalQuickCapture(enabled)
+                  .then(() =>
+                    setOkMsg(
+                      enabled
+                        ? t("settings.globalQuickCaptureOn")
+                        : t("settings.globalQuickCaptureOff"),
+                    ),
+                  )
+                  .catch((err: any) => {
+                    setGlobalQuickCaptureState(!enabled);
+                    setError(
+                      err instanceof Error ? err.message : String(err),
+                    );
+                  });
+              }}
+            />
+            {t("settings.globalQuickCapture")}
+          </label>
+          <p className="sync-help muted">{t("settings.globalQuickCaptureHelp")}</p>
           <p className="sync-help muted settings-mt-xl">
             {t("settings.launchAgentHelp")}
           </p>

@@ -338,7 +338,7 @@
     "dictationLanguageReady": "听写语言：{{label}}（{{model}}）",
     "dictationLanguageNotReady": "听写语言：{{label}} — 模型未就绪",
     "background": "后台",
-    "backgroundHelp": "托盘模式在窗口关闭时仍保持提醒运行。从托盘退出可完全退出。",
+    "backgroundHelp": "托盘模式在窗口关闭后仍保持提醒。从托盘完全退出。⌘⇧N / Ctrl+Shift+N 在应用聚焦时快速捕获；仅在需要后台捕获时开启下方全局选项（macOS 可能需要辅助功能权限）。",
     "trayMode": "关闭后仍在菜单栏运行",
     "trayModeOn": "托盘模式已开启",
     "trayModeOff": "托盘模式已关闭",
@@ -567,7 +567,11 @@
       "ja": "Forget me not(e) はこのコンピュータでノートを読み上げられます。",
       "zh": "Forget me not(e) 可以在这台电脑上朗读你的笔记。",
       "ko": "Forget me not(e) can read your notes on this computer."
-    }
+    },
+    "globalQuickCapture": "隐藏时的全局 Quick capture 快捷键",
+    "globalQuickCaptureHelp": "向系统注册 ⌘⇧N / Ctrl+Shift+N，以便在其他应用或托盘中使用。默认关闭，以免占用该快捷键。",
+    "globalQuickCaptureOn": "已开启全局 Quick capture",
+    "globalQuickCaptureOff": "已关闭全局 Quick capture"
   },
   "vault": {
     "openFolder": "打开 vault 文件夹",
