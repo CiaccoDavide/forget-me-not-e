@@ -610,36 +610,10 @@ fn run_assist_cli(
     })
 }
 
+/// Plain text from HTML for web-search snippets. Char-safe (no byte-index
+/// into UTF-8); delegates to the shared News stripper (#90).
 fn strip_html(html: &str) -> String {
-    let mut out = String::with_capacity(html.len().min(16_000));
-    let mut in_tag = false;
-    let mut in_script = false;
-    let lower = html.to_ascii_lowercase();
-    let bytes = html.as_bytes();
-    let mut i = 0;
-    while i < bytes.len() {
-        if !in_tag && lower[i..].starts_with("<script") {
-            in_script = true;
-        }
-        if in_script && lower[i..].starts_with("</script>") {
-            in_script = false;
-            i += 9;
-            continue;
-        }
-        let c = bytes[i] as char;
-        if c == '<' {
-            in_tag = true;
-        } else if c == '>' {
-            in_tag = false;
-        } else if !in_tag && !in_script {
-            out.push(c);
-        }
-        i += 1;
-        if out.len() > 12_000 {
-            break;
-        }
-    }
-    out.split_whitespace().collect::<Vec<_>>().join(" ")
+    crate::news::to_text(html, 12_000)
 }
 
 fn web_search_context(query: &str) -> Result<String, String> {
@@ -1038,4 +1012,20 @@ pub fn assist_complete(
     };
     result.web_context = web_context;
     Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::strip_html;
+
+    #[test]
+    fn strip_html_non_ascii_does_not_panic() {
+        let text = strip_html("<td>Hello — l’été · 日本語</td>");
+        assert_eq!(text, "Hello — l’été · 日本語");
+    }
+
+    #[test]
+    fn strip_html_decodes_entities() {
+        assert_eq!(strip_html("<p>a&amp;b&#39;c</p>"), "a&b'c");
+    }
 }

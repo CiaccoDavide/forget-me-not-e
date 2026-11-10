@@ -130,7 +130,9 @@ pub fn to_text(html: &str, max: usize) -> String {
     let bytes = html.as_bytes();
     while i < bytes.len() {
         if let Some(end) = skip_until {
-            if lower[i..].starts_with(end) {
+            // Only slice at ASCII '<' — a char boundary — so non-ASCII inside
+            // <script>/<style> cannot panic on mid-character indices (#90).
+            if bytes[i] == b'<' && lower[i..].starts_with(end) {
                 i += end.len();
                 skip_until = None;
             } else {
@@ -661,6 +663,54 @@ mod tests {
         assert_eq!(to_text("a&nbsp;&amp;&nbsp;b", 50), "a & b");
         assert_eq!(to_text("abcdefghij", 4), "abcd…");
         assert_eq!(to_text("<style>x{}</style>ok", 10), "ok");
+    }
+
+    /// #90: byte-index into UTF-8 used to panic on em dashes / accents.
+    #[test]
+    fn to_text_keeps_non_ascii() {
+        assert_eq!(to_text("<td>Hello — l’été</td>", 50), "Hello — l’été");
+        assert_eq!(to_text("<p>日本語と한국어</p>", 50), "日本語と한국어");
+        assert_eq!(to_text("<p>مرحبا 🌍</p>", 50), "مرحبا 🌍");
+        assert_eq!(to_text("<p>a&amp;b&#39;c&nbsp;d</p>", 50), "a&b'c d");
+    }
+
+    #[test]
+    fn to_text_skips_script_and_style_with_non_ascii() {
+        assert_eq!(
+            to_text("<script>var x = \"café — 日本語\";</script><p>ok</p>", 50),
+            "ok"
+        );
+        assert_eq!(
+            to_text("<style>.x::before{content:\"été\"}</style>hi", 50),
+            "hi"
+        );
+    }
+
+    #[test]
+    fn to_text_truncates_on_char_boundary() {
+        // 12 CJK chars; max 5 → five chars + ellipsis, never mid-code-unit.
+        let s = to_text("<p>一二三四五六七八九十十一</p>", 5);
+        assert_eq!(s, "一二三四五…");
+        assert!(s.is_char_boundary(s.len()));
+    }
+
+    #[test]
+    fn to_text_duckduckgo_lite_fixture() {
+        // Minimal DDG lite-shaped HTML with non-ASCII result text (#90).
+        let html = r#"<!DOCTYPE html><html><head><title>é — search</title></head>
+<body><table>
+<tr><td>1&nbsp;&nbsp;</td><td><a href="https://ex.com/">Milano — cos’è</a></td></tr>
+<tr><td>&nbsp;</td><td class="result-snippet">La capitale della Lombardia · Italia</td></tr>
+<script>/* café */</script>
+</table></body></html>"#;
+        let text = to_text(html, 200);
+        assert!(text.contains("Milano — cos’è"), "{text}");
+        assert!(text.contains("Lombardia · Italia"), "{text}");
+        assert!(
+            !text.contains("café"),
+            "script body must be dropped: {text}"
+        );
+        assert!(!text.contains('<'), "{text}");
     }
 
     fn vault() -> PathBuf {

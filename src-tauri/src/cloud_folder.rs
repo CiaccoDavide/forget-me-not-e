@@ -92,6 +92,7 @@ pub fn conflict_original(name: &str, icloud: bool) -> Option<String> {
 }
 
 fn split_ext(name: &str) -> (&str, &str) {
+    // Safe: rfind('.') is always a char boundary (ASCII).
     match name.rfind('.') {
         Some(i) if i > 0 => (&name[..i], &name[i..]),
         _ => (name, ""),

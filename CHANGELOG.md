@@ -12,6 +12,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Fixed
 
+- Assist with Web search no longer quits when a results page contains accents, dashes or other non-ASCII text; snippets reach the model as correct UTF-8 (#90).
 - In release builds, the editor line-number gutter stacked above the note text instead of beside it: Tauri's CSP nonce was blocking CodeMirror's runtime styles. `style-src` is no longer nonced so `'unsafe-inline'` keeps working; script hashing is unchanged (#83).
 - Edits typed while a note was being saved could be marked as saved and lost; saves are now serialized and only mark the note clean when the editor matches what was written (#39).
 - Quitting from the tray, with ⌘Q, or by closing the window could drop the last edits still waiting to be saved; quit now saves first, and closing a vault no longer drops a pending save (#40).
