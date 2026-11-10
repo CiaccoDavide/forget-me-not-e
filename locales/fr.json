@@ -521,7 +521,12 @@
     "fontEditorSans": "Sans (texte)",
     "previewFont": "Police d’aperçu",
     "fontPreviewDefault": "Par défaut (police UI)",
-    "fontOpenDyslexic": "OpenDyslexic"
+    "fontOpenDyslexic": "OpenDyslexic",
+    "readAloud": "Lecture à voix haute",
+    "readAloudHelp": "Synthèse vocale on-device pour les notes. Les Voices restent sur cet ordinateur ; le moteur vocal du système n’est jamais utilisé. Téléchargement et valeurs par défaut arriveront dans un prochain passage Réglages.",
+    "readAloudEngineReady": "Le moteur de lecture à voix haute est prêt sur cet ordinateur.",
+    "readAloudEngineMissing": "Le moteur de lecture à voix haute est absent. Lancez npm run fetch-tts (ou réinstallez) pour le sidecar.",
+    "readAloudVoicesInstalled": "{{count}} Voice(s) installée(s)."
   },
   "vault": {
     "openFolder": "Ouvrir le dossier vault",
@@ -923,7 +928,9 @@
     "moveNote": "Déplacer la note sélectionnée vers un autre dossier (dans l'arborescence)",
     "toggleSidebar": "Afficher ou masquer la barre latérale",
     "openSettings": "Réglages",
-    "switchViews": "Note · Calendrier · Focus · Bibliothèque · Brief · Insight"
+    "switchViews": "Note · Calendrier · Focus · Bibliothèque · Brief · Insight",
+    "readAloud": "Lecture à voix haute (démarrer / basculer)",
+    "readAloudKey": "⌘⌥R"
   },
   "canvas": {
     "title": "Tableau",
@@ -1147,7 +1154,8 @@
     "insertDaily": "Insert into today’s daily",
     "assistEmpty": "Assist returned an empty reply",
     "headlines": "À la une",
-    "summarizeHeadlines": "Résumer les titres"
+    "summarizeHeadlines": "Résumer les titres",
+    "readAloud": "Lire mon brief"
   },
   "org": {
     "perspectives": "Perspectives",
@@ -1368,9 +1376,22 @@
     "openLog": "Ouvrir le journal"
   },
   "readAloud": {
+    "title": "Lecture à voix haute",
+    "readNote": "Lire à voix haute",
+    "readSelection": "Lire la sélection",
+    "readFromCursor": "Lire depuis le curseur",
+    "pause": "Pause",
+    "resume": "Reprendre",
+    "stop": "Arrêter",
+    "prev": "Phrase précédente",
+    "next": "Phrase suivante",
+    "speed": "Vitesse",
+    "empty": "Rien à lire",
+    "needVoice": "Installez une Voice dans Réglages → Lecture à voix haute pour entendre les notes sur cet appareil.",
     "todo": "À faire",
     "done": "Fait",
     "codeSkipped": "Bloc de code ignoré",
-    "mathSkipped": "Formule ignorée"
+    "mathSkipped": "Formule ignorée",
+    "image": "Image"
   }
 }

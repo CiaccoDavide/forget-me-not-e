@@ -521,7 +521,12 @@
     "fontEditorSans": "Bezszeryfowa (tekst)",
     "previewFont": "Czcionka podglądu",
     "fontPreviewDefault": "Domyślna (czcionka UI)",
-    "fontOpenDyslexic": "OpenDyslexic"
+    "fontOpenDyslexic": "OpenDyslexic",
+    "readAloud": "Czytaj na głos",
+    "readAloudHelp": "Synteza mowy na urządzeniu dla notatek. Voices zostają na tym komputerze; systemowy silnik mowy nigdy nie jest używany. Pobieranie i domyślne ustawienia pojawią się w kolejnym kroku Ustawień.",
+    "readAloudEngineReady": "Silnik Czytaj na głos jest gotowy na tym komputerze.",
+    "readAloudEngineMissing": "Brak silnika Czytaj na głos. Uruchom npm run fetch-tts (lub zainstaluj ponownie), aby mieć sidecar.",
+    "readAloudVoicesInstalled": "Zainstalowano Voice: {{count}}."
   },
   "vault": {
     "openFolder": "Otwórz folder vault",
@@ -923,7 +928,9 @@
     "moveNote": "Przenieś zaznaczoną notatkę do innego folderu (w drzewie notatek)",
     "toggleSidebar": "Pokaż lub ukryj pasek boczny",
     "openSettings": "Ustawienia",
-    "switchViews": "Notatka · Kalendarz · Skupienie · Biblioteka · Podsumowanie · Insight"
+    "switchViews": "Notatka · Kalendarz · Skupienie · Biblioteka · Podsumowanie · Insight",
+    "readAloud": "Czytaj na głos (start / przełącz)",
+    "readAloudKey": "⌘⌥R"
   },
   "canvas": {
     "title": "Tablica",
@@ -1147,7 +1154,8 @@
     "insertDaily": "Insert into today’s daily",
     "assistEmpty": "Assist returned an empty reply",
     "headlines": "Nagłówki",
-    "summarizeHeadlines": "Podsumuj nagłówki"
+    "summarizeHeadlines": "Podsumuj nagłówki",
+    "readAloud": "Przeczytaj brief"
   },
   "org": {
     "perspectives": "Perspektywy",
@@ -1368,9 +1376,22 @@
     "openLog": "Otwórz dziennik"
   },
   "readAloud": {
+    "title": "Czytaj na głos",
+    "readNote": "Czytaj na głos",
+    "readSelection": "Czytaj zaznaczenie",
+    "readFromCursor": "Czytaj od kursora",
+    "pause": "Pauza",
+    "resume": "Wznów",
+    "stop": "Stop",
+    "prev": "Poprzednie zdanie",
+    "next": "Następne zdanie",
+    "speed": "Prędkość",
+    "empty": "Nic do przeczytania",
+    "needVoice": "Zainstaluj Voice w Ustawieniach → Czytaj na głos, aby słyszeć notatki na tym urządzeniu.",
     "todo": "Do zrobienia",
-    "done": "Zrobione",
+    "done": "Gotowe",
     "codeSkipped": "Pominięto blok kodu",
-    "mathSkipped": "Pominięto wzór"
+    "mathSkipped": "Pominięto matematykę",
+    "image": "Obraz"
   }
 }

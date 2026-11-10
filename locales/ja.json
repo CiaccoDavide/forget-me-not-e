@@ -521,7 +521,12 @@
     "fontEditorSans": "サンセリフ (本文)",
     "previewFont": "プレビューフォント",
     "fontPreviewDefault": "デフォルト（UIフォント）",
-    "fontOpenDyslexic": "OpenDyslexic"
+    "fontOpenDyslexic": "OpenDyslexic",
+    "readAloud": "読み上げ",
+    "readAloudHelp": "ノート向けの端末内テキスト読み上げ。Voice はこのコンピュータに残り、OS の音声エンジンは使いません。Voice のダウンロードと既定値は後続の設定で追加されます。",
+    "readAloudEngineReady": "読み上げエンジンはこのコンピュータで利用できます。",
+    "readAloudEngineMissing": "読み上げエンジンがありません。sidecar のため npm run fetch-tts（または再インストール）を実行してください。",
+    "readAloudVoicesInstalled": "{{count}} 個の Voice がインストール済みです。"
   },
   "vault": {
     "openFolder": "vault フォルダを開く",
@@ -923,7 +928,9 @@
     "moveNote": "選択中のノートを別のフォルダーへ移動（ノートツリー内）",
     "toggleSidebar": "サイドバーの表示/非表示",
     "openSettings": "設定",
-    "switchViews": "ノート · カレンダー · フォーカス · ライブラリ · ブリーフ · インサイト"
+    "switchViews": "ノート · カレンダー · フォーカス · ライブラリ · ブリーフ · インサイト",
+    "readAloud": "読み上げ（開始 / 切替）",
+    "readAloudKey": "⌘⌥R"
   },
   "canvas": {
     "title": "キャンバス",
@@ -1147,7 +1154,8 @@
     "insertDaily": "Insert into today’s daily",
     "assistEmpty": "Assist returned an empty reply",
     "headlines": "ヘッドライン",
-    "summarizeHeadlines": "ヘッドラインを要約"
+    "summarizeHeadlines": "ヘッドラインを要約",
+    "readAloud": "ブリーフを読み上げ"
   },
   "org": {
     "perspectives": "パースペクティブ",
@@ -1368,9 +1376,22 @@
     "openLog": "ログを開く"
   },
   "readAloud": {
+    "title": "読み上げ",
+    "readNote": "読み上げ",
+    "readSelection": "選択範囲を読み上げ",
+    "readFromCursor": "カーソルから読み上げ",
+    "pause": "一時停止",
+    "resume": "再開",
+    "stop": "停止",
+    "prev": "前の文",
+    "next": "次の文",
+    "speed": "速度",
+    "empty": "読む内容がありません",
+    "needVoice": "この端末でノートを聞くには、設定 → 読み上げで Voice をインストールしてください。",
     "todo": "未完了",
     "done": "完了",
-    "codeSkipped": "コードブロックをスキップしました",
-    "mathSkipped": "数式をスキップしました"
+    "codeSkipped": "コードブロックをスキップ",
+    "mathSkipped": "数式をスキップ",
+    "image": "画像"
   }
 }

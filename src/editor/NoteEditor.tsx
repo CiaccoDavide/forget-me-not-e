@@ -29,6 +29,7 @@ import {
   SquarePen,
   Table2,
   Type,
+  Volume2,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -120,6 +121,14 @@ import { MarkdownPreview } from "./MarkdownPreview";
 import { EditorStatusBar } from "./EditorStatusBar";
 import { MetaBar } from "./MetaBar";
 import { parseHeadings } from "./parseHeadings";
+import {
+  ReadAloudBar,
+  startReadAloud,
+  stopReadAloud,
+  useReadAloudRange,
+} from "../tts/ReadAloudBar";
+import { readAloudHighlight, setReadAloudRange } from "../tts/highlight";
+import { readAloudPlayer } from "../tts/player";
 
 type Props = {
   notePath: string;
@@ -195,6 +204,8 @@ type Props = {
     target: "daily" | "folder" | "note",
     ctx: { selection: string; cursorOffset: number },
   ) => void;
+  /** Open Settings → Read aloud when no Voice is installed (#87). */
+  onOpenReadAloudSettings?: () => void;
 };
 
 export function NoteEditor({
@@ -249,11 +260,19 @@ export function NoteEditor({
   onWrapUnlinked,
   isInboxNote = false,
   onFileInbox,
+  onOpenReadAloudSettings,
 }: Props) {
   const { t, i18n } = useTranslation();
   const mode = viewMode;
   const { dialog, prompt } = useDialog();
   const viewRef = useRef<EditorView | null>(null);
+  const [selection, setSelection] = useState<{ from: number; to: number } | null>(
+    null,
+  );
+  const speakRange = useReadAloudRange();
+  const followSpeakRef = useRef(true);
+  const onOpenReadAloudSettingsRef = useRef(onOpenReadAloudSettings);
+  onOpenReadAloudSettingsRef.current = onOpenReadAloudSettings;
   const [audioCaptureOpen, setAudioCaptureOpen] = useState(false);
   const [assistOpen, setAssistOpen] = useState(false);
   const [assistSeed, setAssistSeed] = useState<AssistSeed | null>(null);
@@ -624,6 +643,7 @@ export function NoteEditor({
       indentUnit.of(" ".repeat(Math.max(1, tabWidth))),
       search(),
       highlightSelectionMatches(),
+      readAloudHighlight,
       autocompletion({
         override: [
           (ctx) => {
@@ -825,11 +845,34 @@ export function NoteEditor({
           key: "Mod-Shift-8",
           run: () => applyFormatRef.current("list"),
         },
+        {
+          // ⌘⇧R is Readable mode; Read aloud uses ⌘⌥R (#87).
+          key: "Mod-Alt-r",
+          run: () => {
+            const view = viewRef.current;
+            const sel = view?.state.selection.main;
+            const hasSel = sel && sel.from !== sel.to;
+            followSpeakRef.current = true;
+            void startReadAloud(
+              contentRef.current,
+              hasSel ? "selection" : "note",
+              sel
+                ? { from: sel.from, to: hasSel ? sel.to : sel.from }
+                : undefined,
+            );
+            return true;
+          },
+        },
       ]),
       EditorView.contentAttributes.of({
         spellcheck: spellcheck ? "true" : "false",
       }),
       EditorView.updateListener.of((update) => {
+        if (update.selectionSet) {
+          const { from, to } = update.state.selection.main;
+          setSelection({ from, to });
+          selectionRangeRef.current = { from, to };
+        }
         if (!zen || !zenTypewriter || mode === "preview") return;
         if (!update.docChanged && !update.selectionSet) return;
         if (
@@ -842,6 +885,16 @@ export function NoteEditor({
         update.view.dispatch({
           effects: EditorView.scrollIntoView(head, { y: "center" }),
         });
+      }),
+      EditorView.domEventHandlers({
+        wheel: () => {
+          if (readAloudPlayer.snapshot().playing) followSpeakRef.current = false;
+          return false;
+        },
+        touchmove: () => {
+          if (readAloudPlayer.snapshot().playing) followSpeakRef.current = false;
+          return false;
+        },
       }),
       EditorView.theme({
         "&": {
@@ -1022,6 +1075,33 @@ export function NoteEditor({
     [content, getSelectionText, onError, t],
   );
 
+  useEffect(() => {
+    void stopReadAloud();
+    followSpeakRef.current = true;
+  }, [notePath]);
+
+  useEffect(() => {
+    return () => {
+      void stopReadAloud();
+    };
+  }, []);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    if (!speakRange) followSpeakRef.current = true;
+    view.dispatch({
+      effects: [
+        setReadAloudRange.of(
+          speakRange ? { from: speakRange.from, to: speakRange.to } : null,
+        ),
+        ...(speakRange && followSpeakRef.current
+          ? [EditorView.scrollIntoView(speakRange.from, { y: "nearest" })]
+          : []),
+      ],
+    });
+  }, [speakRange, editorEpoch]);
+
   slashActionsRef.current = {
     applyFormat,
     openAssist: openAssistWithSelection,
@@ -1046,6 +1126,7 @@ export function NoteEditor({
   }, []);
 
   const startOsDictate = useCallback(() => {
+    void stopReadAloud();
     if (mode === "preview") {
       onViewModeChange("edit");
     }
@@ -1067,6 +1148,7 @@ export function NoteEditor({
   }, [focusEditorSoon, mode, onViewModeChange]);
 
   const startOnDeviceDictate = useCallback(() => {
+    void stopReadAloud();
     if (mode === "preview") {
       onViewModeChange("edit");
     }
@@ -1431,6 +1513,18 @@ export function NoteEditor({
             <span className="save-status-dot" aria-hidden />
             <span className="save-status-label">{status}</span>
           </span>
+          <ReadAloudBar
+            markdown={content}
+            selection={selection}
+            onStart={() => {
+              followSpeakRef.current = true;
+            }}
+            onNeedVoice={() => {
+              onOpenReadAloudSettingsRef.current?.();
+              onError?.(t("readAloud.needVoice"));
+            }}
+            onError={onError}
+          />
           <div className="segmented" role="group" aria-label={t("editor.editorView")}>
             <button
               type="button"
@@ -1769,6 +1863,51 @@ export function NoteEditor({
                       if (applyNaturalEventPhrase(v)) e.currentTarget.value = "";
                     }}
                   />
+                </div>
+                <div className="format-menu-row">
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-format"
+                    title={t("readAloud.readSelection")}
+                    aria-label={t("readAloud.readSelection")}
+                    disabled={formatDisabled}
+                    onClick={() => {
+                      followSpeakRef.current = true;
+                      const sel =
+                        selection && selection.from !== selection.to
+                          ? selection
+                          : null;
+                      void startReadAloud(
+                        content,
+                        sel ? "selection" : "fromCursor",
+                        sel ??
+                          (selection
+                            ? { from: selection.from, to: selection.from }
+                            : undefined),
+                      );
+                    }}
+                  >
+                    <Volume2 size={14} strokeWidth={1.75} aria-hidden />
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-format"
+                    title={t("readAloud.readFromCursor")}
+                    aria-label={t("readAloud.readFromCursor")}
+                    disabled={formatDisabled}
+                    onClick={() => {
+                      followSpeakRef.current = true;
+                      void startReadAloud(
+                        content,
+                        "fromCursor",
+                        selection
+                          ? { from: selection.from, to: selection.from }
+                          : undefined,
+                      );
+                    }}
+                  >
+                    {t("readAloud.readFromCursor")}
+                  </button>
                 </div>
               </div>
             }
@@ -2159,6 +2298,7 @@ export function NoteEditor({
                 onCreateWiki={onCreateWiki}
                 onStartFocus={onStartFocus}
                 onOpenBoard={onOpenBoard}
+                speakHighlight={speakRange}
               />
               </ErrorBoundary>
             </div>

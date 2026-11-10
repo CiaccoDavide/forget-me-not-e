@@ -11,9 +11,12 @@ import { isQuietHours } from "../tasks/notifications";
 import type { TaskItem } from "../tasks/types";
 import {
   briefPrioritiesPrompt,
+  briefToSpeakableMarkdown,
   buildMorningBrief,
   type MorningBriefModel,
 } from "./briefModel";
+import { startReadAloud, stopReadAloud } from "../tts/ReadAloudBar";
+import { readAloudPlayer } from "../tts/player";
 
 type Props = {
   dayKey: string;
@@ -27,6 +30,8 @@ type Props = {
   onDismissToday: () => void;
   onOpenNotes: () => void;
   onInsertIntoDaily: (markdown: string) => Promise<void>;
+  onNeedReadAloudVoice?: () => void;
+  onError?: (message: string) => void;
 };
 
 export function MorningBrief({
@@ -41,12 +46,20 @@ export function MorningBrief({
   onDismissToday,
   onOpenNotes,
   onInsertIntoDaily,
+  onNeedReadAloudVoice,
+  onError,
 }: Props) {
   const { t } = useTranslation();
   const model = useMemo(
     () => buildMorningBrief({ dayKey, tasks, events, pinnedNotes }),
     [dayKey, tasks, events, pinnedNotes],
   );
+  const [reading, setReading] = useState(false);
+  useEffect(() => {
+    return readAloudPlayer.onChange((s) => {
+      setReading(s.playing || s.paused);
+    });
+  }, []);
   const quiet = isQuietHours();
 
   // Headlines (#77): cached feed items ranked by the profile; a background
@@ -130,6 +143,38 @@ export function MorningBrief({
           <div className="sync-row" style={{ gap: "0.35rem", flexWrap: "wrap" }}>
             <button type="button" className="btn" onClick={onOpenNotes}>
               {t("brief.openNotes")}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              aria-label={
+                reading ? t("readAloud.stop") : t("brief.readAloud")
+              }
+              onClick={() => {
+                if (reading) {
+                  void stopReadAloud();
+                  return;
+                }
+                const md = briefToSpeakableMarkdown(model, {
+                  title: t("brief.title", { day: model.dayKey }),
+                  overdue: t("brief.overdue"),
+                  todayEvents: t("brief.todayEvents"),
+                  pins: t("brief.pins"),
+                  empty: t("brief.empty"),
+                });
+                void startReadAloud(md, "note").then((ok) => {
+                  if (ok) return;
+                  const err = readAloudPlayer.snapshot().error;
+                  if (err === "no-voice" || err === "sidecar-missing") {
+                    onNeedReadAloudVoice?.();
+                    onError?.(t("readAloud.needVoice"));
+                  } else if (err === "empty") {
+                    onError?.(t("readAloud.empty"));
+                  }
+                });
+              }}
+            >
+              {reading ? t("readAloud.stop") : t("brief.readAloud")}
             </button>
             <button type="button" className="btn btn-primary" onClick={onDismissToday}>
               {t("brief.dismissToday")}

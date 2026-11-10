@@ -521,7 +521,12 @@
     "fontEditorSans": "Sans (للنصوص)",
     "previewFont": "خط المعاينة",
     "fontPreviewDefault": "افتراضي (خط الواجهة)",
-    "fontOpenDyslexic": "OpenDyslexic"
+    "fontOpenDyslexic": "OpenDyslexic",
+    "readAloud": "القراءة بصوت عالٍ",
+    "readAloudHelp": "تحويل النص إلى كلام على الجهاز للملاحظات. تبقى Voices على هذا الحاسوب؛ ولا يُستخدم محرك الكلام في النظام أبدًا. تنزيل Voices والإعدادات الافتراضية يأتي في خطوة إعدادات لاحقة.",
+    "readAloudEngineReady": "محرك القراءة بصوت عالٍ جاهز على هذا الحاسوب.",
+    "readAloudEngineMissing": "محرك القراءة بصوت عالٍ غير موجود. شغّل npm run fetch-tts (أو أعد التثبيت) لتوفير الـ sidecar.",
+    "readAloudVoicesInstalled": "عدد Voices المثبتة: {{count}}."
   },
   "vault": {
     "openFolder": "فتح مجلد vault",
@@ -923,7 +928,9 @@
     "moveNote": "انقل الملاحظة المحددة إلى مجلد آخر (في شجرة الملاحظات)",
     "toggleSidebar": "إظهار الشريط الجانبي أو إخفاؤه",
     "openSettings": "الإعدادات",
-    "switchViews": "ملاحظة · التقويم · التركيز · المكتبة · الموجز · الرؤى"
+    "switchViews": "ملاحظة · التقويم · التركيز · المكتبة · الموجز · الرؤى",
+    "readAloud": "القراءة بصوت عالٍ (بدء / تبديل)",
+    "readAloudKey": "⌘⌥R"
   },
   "canvas": {
     "title": "لوحة",
@@ -1147,7 +1154,8 @@
     "insertDaily": "Insert into today’s daily",
     "assistEmpty": "Assist returned an empty reply",
     "headlines": "العناوين",
-    "summarizeHeadlines": "تلخيص العناوين"
+    "summarizeHeadlines": "تلخيص العناوين",
+    "readAloud": "اقرأ الموجز"
   },
   "org": {
     "perspectives": "المنظورات",
@@ -1368,9 +1376,22 @@
     "openLog": "فتح السجل"
   },
   "readAloud": {
-    "todo": "للتنفيذ",
+    "title": "القراءة بصوت عالٍ",
+    "readNote": "القراءة بصوت عالٍ",
+    "readSelection": "قراءة التحديد",
+    "readFromCursor": "القراءة من المؤشر",
+    "pause": "إيقاف مؤقت",
+    "resume": "متابعة",
+    "stop": "إيقاف",
+    "prev": "الجملة السابقة",
+    "next": "الجملة التالية",
+    "speed": "السرعة",
+    "empty": "لا يوجد ما يُقرأ",
+    "needVoice": "ثبّت Voice من الإعدادات ← القراءة بصوت عالٍ لسماع الملاحظات على هذا الجهاز.",
+    "todo": "للقيام",
     "done": "تم",
-    "codeSkipped": "تم تخطي كتلة الشيفرة",
-    "mathSkipped": "تم تخطي الصيغة"
+    "codeSkipped": "تم تخطي كتلة التعليمات البرمجية",
+    "mathSkipped": "تم تخطي الرياضيات",
+    "image": "صورة"
   }
 }

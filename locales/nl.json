@@ -521,7 +521,12 @@
     "fontEditorSans": "Sans (lopende tekst)",
     "previewFont": "Previewlettertype",
     "fontPreviewDefault": "Standaard (UI-lettertype)",
-    "fontOpenDyslexic": "OpenDyslexic"
+    "fontOpenDyslexic": "OpenDyslexic",
+    "readAloud": "Hardop voorlezen",
+    "readAloudHelp": "Spraaksynthese op het apparaat voor notities. Voices blijven op deze computer; de systeemsynthese wordt nooit gebruikt. Downloaden en standaardinstellingen volgen in een latere Instellingen-stap.",
+    "readAloudEngineReady": "De voorlees-engine is klaar op deze computer.",
+    "readAloudEngineMissing": "De voorlees-engine ontbreekt. Voer npm run fetch-tts uit (of herinstalleer) voor de sidecar.",
+    "readAloudVoicesInstalled": "{{count}} Voice(s) geïnstalleerd."
   },
   "vault": {
     "openFolder": "Vault-map openen",
@@ -923,7 +928,9 @@
     "moveNote": "Geselecteerde notitie naar een andere map verplaatsen (in de notitieboom)",
     "toggleSidebar": "Zijbalk tonen of verbergen",
     "openSettings": "Instellingen",
-    "switchViews": "Notitie · Agenda · Focus · Bibliotheek · Briefing · Insight"
+    "switchViews": "Notitie · Agenda · Focus · Bibliotheek · Briefing · Insight",
+    "readAloud": "Hardop voorlezen (starten / wisselen)",
+    "readAloudKey": "⌘⌥R"
   },
   "canvas": {
     "title": "Whiteboard",
@@ -1147,7 +1154,8 @@
     "insertDaily": "Insert into today’s daily",
     "assistEmpty": "Assist returned an empty reply",
     "headlines": "Koppen",
-    "summarizeHeadlines": "Koppen samenvatten"
+    "summarizeHeadlines": "Koppen samenvatten",
+    "readAloud": "Brief voorlezen"
   },
   "org": {
     "perspectives": "Perspectieven",
@@ -1368,9 +1376,22 @@
     "openLog": "Log openen"
   },
   "readAloud": {
+    "title": "Hardop voorlezen",
+    "readNote": "Hardop voorlezen",
+    "readSelection": "Selectie voorlezen",
+    "readFromCursor": "Vanaf cursor voorlezen",
+    "pause": "Pauze",
+    "resume": "Hervatten",
+    "stop": "Stop",
+    "prev": "Vorige zin",
+    "next": "Volgende zin",
+    "speed": "Snelheid",
+    "empty": "Niets om voor te lezen",
+    "needVoice": "Installeer een Voice in Instellingen → Hardop voorlezen om notities op dit apparaat te horen.",
     "todo": "Te doen",
-    "done": "Gedaan",
+    "done": "Klaar",
     "codeSkipped": "Codeblok overgeslagen",
-    "mathSkipped": "Formule overgeslagen"
+    "mathSkipped": "Wiskunde overgeslagen",
+    "image": "Afbeelding"
   }
 }

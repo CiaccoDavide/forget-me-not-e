@@ -521,7 +521,12 @@
     "assistMemoryHelp": "Note memory lives in .forgetmenote/assist-memory/ on this device. It is never sent to a cloud AI service and is cleared when you trash the note.",
     "previewFont": "Preview font",
     "fontPreviewDefault": "Default (UI font)",
-    "fontOpenDyslexic": "OpenDyslexic"
+    "fontOpenDyslexic": "OpenDyslexic",
+    "readAloud": "Read aloud",
+    "readAloudHelp": "On-device text-to-speech for notes. Voices stay on this computer; the OS speech engine is never used. Download and defaults for Voices come in a follow-up Settings pass.",
+    "readAloudEngineReady": "Read aloud engine is ready on this computer.",
+    "readAloudEngineMissing": "Read aloud engine is missing. Run npm run fetch-tts (or reinstall) so the sidecar is present.",
+    "readAloudVoicesInstalled": "{{count}} Voice(s) installed."
   },
   "pdf": {
     "toggle": "Toggle PDF pane",
@@ -967,7 +972,9 @@
     "moveNote": "Move the selected note to another folder (in the note tree)",
     "toggleSidebar": "Show or hide the sidebar",
     "openSettings": "Settings",
-    "switchViews": "Note · Calendar · Focus · Library · Brief · Insight"
+    "switchViews": "Note · Calendar · Focus · Library · Brief · Insight",
+    "readAloud": "Read aloud (toggle / start)",
+    "readAloudKey": "⌘⌥R"
   },
   "assist": {
     "title": "Assist",
@@ -1191,7 +1198,8 @@
     "insertDaily": "Insert into today’s daily",
     "assistEmpty": "Assist returned an empty reply",
     "headlines": "Headlines",
-    "summarizeHeadlines": "Summarize headlines"
+    "summarizeHeadlines": "Summarize headlines",
+    "readAloud": "Read my brief"
   },
   "board": {
     "title": "Task board",
@@ -1368,9 +1376,22 @@
     "openLog": "Open log"
   },
   "readAloud": {
+    "title": "Read aloud",
+    "readNote": "Read aloud",
+    "readSelection": "Read selection",
+    "readFromCursor": "Read from cursor",
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Stop",
+    "prev": "Previous sentence",
+    "next": "Next sentence",
+    "speed": "Speed",
+    "empty": "Nothing to read",
+    "needVoice": "Install a Voice in Settings → Read aloud to hear notes on this device.",
     "todo": "To do",
     "done": "Done",
     "codeSkipped": "Code block skipped",
-    "mathSkipped": "Math skipped"
+    "mathSkipped": "Math skipped",
+    "image": "Image"
   }
 }

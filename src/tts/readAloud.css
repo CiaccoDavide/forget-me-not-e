@@ -1,0 +1,66 @@
+.read-aloud-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+  max-width: min(28rem, 46vw);
+}
+
+.read-aloud-bar--active {
+  padding: 0.1rem 0.25rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 88%, var(--accent-soft));
+}
+
+.read-aloud-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+.read-aloud-label {
+  font-size: 0.78rem;
+}
+
+.read-aloud-speed select {
+  font-size: 0.72rem;
+  padding: 0.1rem 0.25rem;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+}
+
+.read-aloud-meta {
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 9rem;
+  margin-inline-start: 0.15rem;
+}
+
+.cm-read-aloud {
+  background: color-mix(in srgb, var(--accent-soft) 85%, transparent);
+  border-radius: 2px;
+  box-decoration-break: clone;
+}
+
+mark.read-aloud-hl {
+  background: color-mix(in srgb, var(--accent-soft) 85%, transparent);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 0.05em;
+}
+
+@media (max-width: 900px) {
+  .read-aloud-label {
+    display: none;
+  }
+}
+
+html[dir="rtl"] .read-aloud-bar {
+  flex-direction: row;
+}

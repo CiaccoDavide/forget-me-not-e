@@ -521,7 +521,12 @@
     "fontEditorSans": "Sans (texto)",
     "previewFont": "Fonte de pré-visualização",
     "fontPreviewDefault": "Padrão (fonte da UI)",
-    "fontOpenDyslexic": "OpenDyslexic"
+    "fontOpenDyslexic": "OpenDyslexic",
+    "readAloud": "Ler em voz alta",
+    "readAloudHelp": "Texto para fala no dispositivo para notas. As Voices ficam neste computador; o motor de voz do sistema nunca é usado. Transferência e predefinições chegam num passo posterior de Definições.",
+    "readAloudEngineReady": "O motor de leitura em voz alta está pronto neste computador.",
+    "readAloudEngineMissing": "Falta o motor de leitura em voz alta. Execute npm run fetch-tts (ou reinstale) para o sidecar.",
+    "readAloudVoicesInstalled": "{{count}} Voice(s) instalada(s)."
   },
   "vault": {
     "openFolder": "Abrir pasta do vault",
@@ -923,7 +928,9 @@
     "moveNote": "Mover a nota selecionada para outra pasta (na árvore de notas)",
     "toggleSidebar": "Mostrar ou ocultar a barra lateral",
     "openSettings": "Configurações",
-    "switchViews": "Nota · Calendário · Foco · Biblioteca · Resumo · Insight"
+    "switchViews": "Nota · Calendário · Foco · Biblioteca · Resumo · Insight",
+    "readAloud": "Ler em voz alta (iniciar / alternar)",
+    "readAloudKey": "⌘⌥R"
   },
   "canvas": {
     "title": "Quadro",
@@ -1147,7 +1154,8 @@
     "insertDaily": "Insert into today’s daily",
     "assistEmpty": "Assist returned an empty reply",
     "headlines": "Manchetes",
-    "summarizeHeadlines": "Resumir manchetes"
+    "summarizeHeadlines": "Resumir manchetes",
+    "readAloud": "Ler o meu brief"
   },
   "org": {
     "perspectives": "Perspectivas",
@@ -1368,9 +1376,22 @@
     "openLog": "Abrir registo"
   },
   "readAloud": {
+    "title": "Ler em voz alta",
+    "readNote": "Ler em voz alta",
+    "readSelection": "Ler seleção",
+    "readFromCursor": "Ler a partir do cursor",
+    "pause": "Pausar",
+    "resume": "Retomar",
+    "stop": "Parar",
+    "prev": "Frase anterior",
+    "next": "Frase seguinte",
+    "speed": "Velocidade",
+    "empty": "Nada para ler",
+    "needVoice": "Instale uma Voice em Definições → Ler em voz alta para ouvir notas neste dispositivo.",
     "todo": "Por fazer",
-    "done": "Feito",
+    "done": "Concluído",
     "codeSkipped": "Bloco de código ignorado",
-    "mathSkipped": "Fórmula ignorada"
+    "mathSkipped": "Matemática ignorada",
+    "image": "Imagem"
   }
 }

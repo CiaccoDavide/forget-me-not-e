@@ -148,6 +148,7 @@ type SettingsSectionId =
   | "assist"
   | "profile"
   | "dictation"
+  | "readAloud"
   | "background"
   | "templates"
   | "git"
@@ -161,6 +162,8 @@ type SettingsSectionId =
 
 type Props = {
   onClose: () => void;
+  /** Scroll/focus a settings section when opened (e.g. "readAloud"). */
+  focusSection?: string | null;
   noteTemplate: string;
   onNoteTemplateChange: (template: string) => void;
   noteTemplates: NoteTemplateEntry[];
@@ -201,6 +204,7 @@ const SETTINGS_TABS: { id: SettingsTabId; labelKey: string }[] = [
 
 export function SettingsPanel({
   onClose,
+  focusSection = null,
   noteTemplate: _noteTemplate,
   onNoteTemplateChange: _onNoteTemplateChange,
   noteTemplates,
@@ -322,6 +326,45 @@ export function SettingsPanel({
   const [debounceDraft, setDebounceDraft] = useState(String(saveDebounceMs));
   const [activeTab, setActiveTab] = useState<SettingsTabId>("general");
   const [searchQuery, setSearchQuery] = useState("");
+  const [ttsSidecarPresent, setTtsSidecarPresent] = useState<boolean | null>(
+    null,
+  );
+  const [ttsVoiceCount, setTtsVoiceCount] = useState(0);
+
+  useEffect(() => {
+    if (!focusSection) return;
+    if (
+      focusSection === "readAloud" ||
+      focusSection === "dictation" ||
+      focusSection === "assist" ||
+      focusSection === "profile"
+    ) {
+      setActiveTab("ai");
+    }
+    const timer = window.setTimeout(() => {
+      const el = document.querySelector(
+        `[data-settings-section="${focusSection}"]`,
+      );
+      if (el instanceof HTMLElement) {
+        el.scrollIntoView({ block: "start", behavior: "smooth" });
+        el.focus?.();
+      }
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [focusSection]);
+
+  useEffect(() => {
+    void import("../tts/api")
+      .then(({ ttsStatus }) => ttsStatus())
+      .then((s) => {
+        setTtsSidecarPresent(s.sidecarPresent);
+        setTtsVoiceCount(s.voices.filter((v) => v.installed).length);
+      })
+      .catch(() => {
+        setTtsSidecarPresent(false);
+        setTtsVoiceCount(0);
+      });
+  }, []);
 
   useEffect(() => {
     void getAppConfig()
@@ -691,6 +734,21 @@ export function SettingsPanel({
             "tiny",
             "base",
             "small",
+          ],
+        },
+        {
+          id: "readAloud" as const,
+          tab: "ai" as const,
+          title: t("settings.readAloud"),
+          terms: [
+            t("settings.readAloud"),
+            t("settings.readAloudHelp"),
+            "read aloud",
+            "tts",
+            "text to speech",
+            "voice",
+            "speak",
+            "sherpa",
           ],
         },
         {
@@ -2207,6 +2265,32 @@ export function SettingsPanel({
               {sttProgress}
             </p>
           )}
+        </section>
+        )}
+
+        {show("readAloud") && (
+        <section
+          className="sync-card"
+          data-settings-section="readAloud"
+          tabIndex={-1}
+        >
+          {searching && (
+            <div className="settings-section-tab">
+              {sectionTabLabel("readAloud")}
+            </div>
+          )}
+          <div className="insight-chart-title">{t("settings.readAloud")}</div>
+          <p className="sync-help muted">{t("settings.readAloudHelp")}</p>
+          <p className="sync-help muted" style={{ marginTop: "0.55rem" }}>
+            {ttsSidecarPresent == null
+              ? t("common.loading")
+              : ttsSidecarPresent
+                ? t("settings.readAloudEngineReady")
+                : t("settings.readAloudEngineMissing")}
+          </p>
+          <p className="sync-help muted">
+            {t("settings.readAloudVoicesInstalled", { count: ttsVoiceCount })}
+          </p>
         </section>
         )}
 

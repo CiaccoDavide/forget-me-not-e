@@ -58,6 +58,8 @@ type Props = {
     opts?: { lineIndex?: number | null },
   ) => void;
   onOpenBoard?: () => void;
+  /** Spoken sentence highlight for Read aloud (#87). */
+  speakHighlight?: { from: number; to: number; text: string } | null;
 };
 
 function decorateTaskMarkers(html: string): string {
@@ -421,6 +423,7 @@ export function MarkdownPreview({
   onCreateWiki,
   onStartFocus,
   onOpenBoard,
+  speakHighlight = null,
 }: Props) {
   const { t } = useTranslation();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -433,6 +436,43 @@ export function MarkdownPreview({
     () => splitCanvasBlocks(deferredMarkdown),
     [deferredMarkdown],
   );
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    for (const el of Array.from(root.querySelectorAll("mark.read-aloud-hl"))) {
+      const parent = el.parentNode;
+      if (!parent) continue;
+      while (el.firstChild) parent.insertBefore(el.firstChild, el);
+      parent.removeChild(el);
+      parent.normalize();
+    }
+    const needle = speakHighlight?.text?.trim();
+    if (!needle) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node = walker.nextNode();
+    while (node) {
+      const value = node.nodeValue ?? "";
+      const idx = value.indexOf(needle);
+      if (idx < 0) {
+        node = walker.nextNode();
+        continue;
+      }
+      const textNode = node as Text;
+      try {
+        const range = document.createRange();
+        range.setStart(textNode, idx);
+        range.setEnd(textNode, Math.min(idx + needle.length, value.length));
+        const mark = document.createElement("mark");
+        mark.className = "read-aloud-hl";
+        range.surroundContents(mark);
+        mark.scrollIntoView({ block: "nearest", inline: "nearest" });
+      } catch {
+        /* split / nested nodes — skip */
+      }
+      break;
+    }
+  }, [speakHighlight, topSegments]);
 
   const onToggleTaskRef = useRef(onToggleTask);
   const onOpenNoteRef = useRef(onOpenNote);

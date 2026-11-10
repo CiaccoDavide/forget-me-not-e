@@ -80,6 +80,33 @@ export function buildMorningBrief(opts: {
   };
 }
 
+/** Plain markdown for Read aloud on the Morning brief (#87). */
+export function briefToSpeakableMarkdown(
+  model: MorningBriefModel,
+  labels: {
+    title: string;
+    overdue: string;
+    todayEvents: string;
+    pins: string;
+    empty: string;
+  },
+): string {
+  const lines: string[] = [`# ${labels.title}`, "", `## ${labels.overdue}`];
+  if (model.overdue.length === 0) lines.push(`- ${labels.empty}`);
+  else for (const row of model.overdue.slice(0, 20)) lines.push(`- ${row.text}`);
+  lines.push("", `## ${labels.todayEvents}`);
+  if (model.todayEvents.length === 0) lines.push(`- ${labels.empty}`);
+  else {
+    for (const row of model.todayEvents.slice(0, 20)) {
+      lines.push(`- ${row.startIso} ${row.title}`);
+    }
+  }
+  lines.push("", `## ${labels.pins}`);
+  if (model.pins.length === 0) lines.push(`- ${labels.empty}`);
+  else for (const p of model.pins.slice(0, 20)) lines.push(`- ${p}`);
+  return lines.join("\n");
+}
+
 export function briefPrioritiesPrompt(model: MorningBriefModel): string {
   const lines: string[] = [
     "Suggest exactly 3 short priority bullets for today as markdown checklist items.",

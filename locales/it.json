@@ -521,7 +521,12 @@
     "fontEditorSans": "Sans (prosa)",
     "previewFont": "Font anteprima",
     "fontPreviewDefault": "Predefinito (font UI)",
-    "fontOpenDyslexic": "OpenDyslexic"
+    "fontOpenDyslexic": "OpenDyslexic",
+    "readAloud": "Leggi ad alta voce",
+    "readAloudHelp": "Sintesi vocale on-device per le note. Le Voice restano su questo computer; il motore vocale del sistema non viene mai usato. Download e impostazioni predefinite arriveranno in un passaggio successivo.",
+    "readAloudEngineReady": "Il motore Leggi ad alta voce è pronto su questo computer.",
+    "readAloudEngineMissing": "Manca il motore Leggi ad alta voce. Esegui npm run fetch-tts (o reinstalla) per avere il sidecar.",
+    "readAloudVoicesInstalled": "{{count}} Voice installate."
   },
   "vault": {
     "openFolder": "Apri cartella vault",
@@ -923,7 +928,9 @@
     "moveNote": "Sposta la nota selezionata in un'altra cartella (nell'albero delle note)",
     "toggleSidebar": "Mostra o nascondi la barra laterale",
     "openSettings": "Impostazioni",
-    "switchViews": "Nota · Calendario · Focus · Libreria · Riepilogo · Insight"
+    "switchViews": "Nota · Calendario · Focus · Libreria · Riepilogo · Insight",
+    "readAloud": "Leggi ad alta voce (avvia / alterna)",
+    "readAloudKey": "⌘⌥R"
   },
   "canvas": {
     "title": "Lavagna",
@@ -1147,7 +1154,8 @@
     "insertDaily": "Inserisci nel daily di oggi",
     "assistEmpty": "Assist ha restituito una risposta vuota",
     "headlines": "Titoli",
-    "summarizeHeadlines": "Riassumi i titoli"
+    "summarizeHeadlines": "Riassumi i titoli",
+    "readAloud": "Leggi il brief"
   },
   "org": {
     "perspectives": "Prospettive",
@@ -1368,9 +1376,22 @@
     "openLog": "Apri il registro"
   },
   "readAloud": {
+    "title": "Leggi ad alta voce",
+    "readNote": "Leggi ad alta voce",
+    "readSelection": "Leggi selezione",
+    "readFromCursor": "Leggi dal cursore",
+    "pause": "Pausa",
+    "resume": "Riprendi",
+    "stop": "Stop",
+    "prev": "Frase precedente",
+    "next": "Frase successiva",
+    "speed": "Velocità",
+    "empty": "Niente da leggere",
+    "needVoice": "Installa una Voice in Impostazioni → Leggi ad alta voce per ascoltare le note su questo dispositivo.",
     "todo": "Da fare",
     "done": "Fatto",
     "codeSkipped": "Blocco di codice saltato",
-    "mathSkipped": "Formula saltata"
+    "mathSkipped": "Formula saltata",
+    "image": "Immagine"
   }
 }

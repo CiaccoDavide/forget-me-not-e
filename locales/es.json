@@ -521,7 +521,12 @@
     "fontEditorSans": "Sans (prosa)",
     "previewFont": "Fuente de vista previa",
     "fontPreviewDefault": "Predeterminada (fuente UI)",
-    "fontOpenDyslexic": "OpenDyslexic"
+    "fontOpenDyslexic": "OpenDyslexic",
+    "readAloud": "Leer en voz alta",
+    "readAloudHelp": "Texto a voz en el dispositivo para notas. Las Voices se quedan en este ordenador; nunca se usa el motor de voz del sistema. La descarga y los valores predeterminados llegan en un paso posterior de Ajustes.",
+    "readAloudEngineReady": "El motor de lectura en voz alta está listo en este ordenador.",
+    "readAloudEngineMissing": "Falta el motor de lectura en voz alta. Ejecuta npm run fetch-tts (o reinstala) para el sidecar.",
+    "readAloudVoicesInstalled": "{{count}} Voice(s) instalada(s)."
   },
   "vault": {
     "openFolder": "Abrir carpeta del vault",
@@ -923,7 +928,9 @@
     "moveNote": "Mover la nota seleccionada a otra carpeta (en el árbol de notas)",
     "toggleSidebar": "Mostrar u ocultar la barra lateral",
     "openSettings": "Ajustes",
-    "switchViews": "Nota · Calendario · Enfoque · Biblioteca · Resumen · Insight"
+    "switchViews": "Nota · Calendario · Enfoque · Biblioteca · Resumen · Insight",
+    "readAloud": "Leer en voz alta (iniciar / alternar)",
+    "readAloudKey": "⌘⌥R"
   },
   "canvas": {
     "title": "Pizarra",
@@ -1147,7 +1154,8 @@
     "insertDaily": "Insert into today’s daily",
     "assistEmpty": "Assist returned an empty reply",
     "headlines": "Titulares",
-    "summarizeHeadlines": "Resumir titulares"
+    "summarizeHeadlines": "Resumir titulares",
+    "readAloud": "Leer mi brief"
   },
   "org": {
     "perspectives": "Perspectivas",
@@ -1368,9 +1376,22 @@
     "openLog": "Abrir registro"
   },
   "readAloud": {
+    "title": "Leer en voz alta",
+    "readNote": "Leer en voz alta",
+    "readSelection": "Leer selección",
+    "readFromCursor": "Leer desde el cursor",
+    "pause": "Pausa",
+    "resume": "Reanudar",
+    "stop": "Detener",
+    "prev": "Frase anterior",
+    "next": "Frase siguiente",
+    "speed": "Velocidad",
+    "empty": "Nada que leer",
+    "needVoice": "Instala una Voice en Ajustes → Leer en voz alta para oír notas en este dispositivo.",
     "todo": "Por hacer",
     "done": "Hecho",
     "codeSkipped": "Bloque de código omitido",
-    "mathSkipped": "Fórmula omitida"
+    "mathSkipped": "Matemáticas omitidas",
+    "image": "Imagen"
   }
 }

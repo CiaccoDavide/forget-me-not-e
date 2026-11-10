@@ -521,7 +521,12 @@
     "fontEditorSans": "无衬线（正文）",
     "previewFont": "预览字体",
     "fontPreviewDefault": "默认（界面字体）",
-    "fontOpenDyslexic": "OpenDyslexic"
+    "fontOpenDyslexic": "OpenDyslexic",
+    "readAloud": "朗读",
+    "readAloudHelp": "笔记的本机文本转语音。Voice 留在本机，从不使用系统语音引擎。Voice 下载与默认设置将在后续设置步骤中提供。",
+    "readAloudEngineReady": "朗读引擎已在本机就绪。",
+    "readAloudEngineMissing": "缺少朗读引擎。请运行 npm run fetch-tts（或重新安装）以提供 sidecar。",
+    "readAloudVoicesInstalled": "已安装 {{count}} 个 Voice。"
   },
   "vault": {
     "openFolder": "打开 vault 文件夹",
@@ -923,7 +928,9 @@
     "moveNote": "将所选笔记移到其他文件夹（在笔记树中）",
     "toggleSidebar": "显示或隐藏侧边栏",
     "openSettings": "设置",
-    "switchViews": "笔记 · 日历 · 专注 · 资料库 · 简报 · 洞察"
+    "switchViews": "笔记 · 日历 · 专注 · 资料库 · 简报 · 洞察",
+    "readAloud": "朗读（开始 / 切换）",
+    "readAloudKey": "⌘⌥R"
   },
   "canvas": {
     "title": "画布",
@@ -1147,7 +1154,8 @@
     "insertDaily": "Insert into today’s daily",
     "assistEmpty": "Assist returned an empty reply",
     "headlines": "头条",
-    "summarizeHeadlines": "总结头条"
+    "summarizeHeadlines": "总结头条",
+    "readAloud": "朗读简报"
   },
   "org": {
     "perspectives": "视角",
@@ -1368,9 +1376,22 @@
     "openLog": "打开日志"
   },
   "readAloud": {
+    "title": "朗读",
+    "readNote": "朗读",
+    "readSelection": "朗读选区",
+    "readFromCursor": "从光标处朗读",
+    "pause": "暂停",
+    "resume": "继续",
+    "stop": "停止",
+    "prev": "上一句",
+    "next": "下一句",
+    "speed": "语速",
+    "empty": "没有可朗读的内容",
+    "needVoice": "请在设置 → 朗读中安装 Voice，以便在本机收听笔记。",
     "todo": "待办",
     "done": "已完成",
     "codeSkipped": "已跳过代码块",
-    "mathSkipped": "已跳过公式"
+    "mathSkipped": "已跳过公式",
+    "image": "图片"
   }
 }

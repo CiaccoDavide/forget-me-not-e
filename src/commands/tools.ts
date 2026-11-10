@@ -26,7 +26,8 @@ export type CommandToolName =
   | "sync_now"
   | "export_pdf"
   | "export_html"
-  | "export_docx";
+  | "export_docx"
+  | "read_aloud";
 
 export const COMMAND_TOOLS = [
   {
@@ -395,6 +396,24 @@ export const COMMAND_TOOLS = [
     triggers: [String.raw`\b(export|save)\b.*\bhtml\b`],
   },
   {
+    name: "read_aloud",
+    description:
+      "Start or stop Read aloud for the open note. Use action start (whole note), selection, from_cursor, or stop.",
+    parameters: {
+      type: "object",
+      properties: {
+        action: {
+          type: "string",
+          description: "start | selection | from_cursor | stop",
+        },
+      },
+      required: [] as string[],
+    },
+    triggers: [
+      String.raw`\b(read aloud|read this note|stop reading|speak (this )?note)\b`,
+    ],
+  },
+  {
     name: "export_docx",
     description:
       "Export the currently open note as a Word DOCX file. Use for export/save as DOCX or Word—not for creating notes.",
@@ -504,6 +523,7 @@ export type CommandHandlers = {
   exportPdf: () => Promise<void> | void;
   exportHtml: () => Promise<void> | void;
   exportDocx: () => Promise<void> | void;
+  readAloud: (action?: string) => Promise<void> | void;
 };
 
 export function asString(v: unknown): string | undefined {
@@ -711,6 +731,10 @@ export async function executeCommandCalls(
       case "export_docx":
         await handlers.exportDocx();
         done.push("export_docx");
+        break;
+      case "read_aloud":
+        await handlers.readAloud(asString(args.action) ?? "start");
+        done.push("read_aloud");
         break;
       default:
         throw new Error(`Unknown command: ${call.name}`);

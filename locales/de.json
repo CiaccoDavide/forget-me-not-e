@@ -521,7 +521,12 @@
     "fontEditorSans": "Sans (Fließtext)",
     "previewFont": "Vorschau-Schrift",
     "fontPreviewDefault": "Standard (UI-Schrift)",
-    "fontOpenDyslexic": "OpenDyslexic"
+    "fontOpenDyslexic": "OpenDyslexic",
+    "readAloud": "Vorlesen",
+    "readAloudHelp": "Geräteinterne Sprachausgabe für Notizen. Voices bleiben auf diesem Computer; die System-Sprachausgabe wird nie verwendet. Download und Standardstimmen folgen in einem späteren Einstellungs-Schritt.",
+    "readAloudEngineReady": "Die Vorlese-Engine ist auf diesem Computer bereit.",
+    "readAloudEngineMissing": "Die Vorlese-Engine fehlt. Führen Sie npm run fetch-tts aus (oder installieren Sie neu), damit die Sidecar vorhanden ist.",
+    "readAloudVoicesInstalled": "{{count}} Voice(s) installiert."
   },
   "vault": {
     "openFolder": "Vault-Ordner öffnen",
@@ -923,7 +928,9 @@
     "moveNote": "Ausgewählte Notiz in einen anderen Ordner verschieben (im Notizbaum)",
     "toggleSidebar": "Seitenleiste ein- oder ausblenden",
     "openSettings": "Einstellungen",
-    "switchViews": "Notiz · Kalender · Fokus · Bibliothek · Briefing · Insight"
+    "switchViews": "Notiz · Kalender · Fokus · Bibliothek · Briefing · Insight",
+    "readAloud": "Vorlesen (starten / umschalten)",
+    "readAloudKey": "⌘⌥R"
   },
   "canvas": {
     "title": "Whiteboard",
@@ -1147,7 +1154,8 @@
     "insertDaily": "Insert into today’s daily",
     "assistEmpty": "Assist returned an empty reply",
     "headlines": "Schlagzeilen",
-    "summarizeHeadlines": "Schlagzeilen zusammenfassen"
+    "summarizeHeadlines": "Schlagzeilen zusammenfassen",
+    "readAloud": "Brief vorlesen"
   },
   "org": {
     "perspectives": "Perspektiven",
@@ -1368,9 +1376,22 @@
     "openLog": "Protokoll öffnen"
   },
   "readAloud": {
-    "todo": "Zu erledigen",
+    "title": "Vorlesen",
+    "readNote": "Vorlesen",
+    "readSelection": "Auswahl vorlesen",
+    "readFromCursor": "Ab Cursor vorlesen",
+    "pause": "Pause",
+    "resume": "Fortsetzen",
+    "stop": "Stopp",
+    "prev": "Vorheriger Satz",
+    "next": "Nächster Satz",
+    "speed": "Geschwindigkeit",
+    "empty": "Nichts vorzulesen",
+    "needVoice": "Installieren Sie eine Voice unter Einstellungen → Vorlesen, um Notizen auf diesem Gerät zu hören.",
+    "todo": "Offen",
     "done": "Erledigt",
     "codeSkipped": "Codeblock übersprungen",
-    "mathSkipped": "Formel übersprungen"
+    "mathSkipped": "Mathe übersprungen",
+    "image": "Bild"
   }
 }

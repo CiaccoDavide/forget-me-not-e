@@ -48,6 +48,11 @@ import {
   exportNoteAsHtml,
   printNoteAsPdf,
 } from "../editor/exportNote";
+import {
+  startReadAloud,
+  stopReadAloud,
+} from "../tts/ReadAloudBar";
+import { readAloudPlayer } from "../tts/player";
 import { githubSync } from "../sync/api";
 import { dailyNotePath } from "../calendar/dailyNote";
 import { dayKey } from "../calendar/dates";
@@ -304,6 +309,9 @@ export function Workspace({
   const [taskBoard, setTaskBoard] = useState<TaskBoard | null>(null);
   const [boardCompleteToDone, setBoardCompleteToDone] = useState(false);
   const [mainMode, setMainMode] = useState<MainMode>("note");
+  const [settingsFocusSection, setSettingsFocusSection] = useState<
+    string | null
+  >(null);
   const [focusLaunch, setFocusLaunch] = useState<FocusLaunch | null>(null);
   const [mediaRefreshToken, setMediaRefreshToken] = useState(0);
   const [autoSyncOnSave, setAutoSyncOnSave] = useState(false);
@@ -2208,6 +2216,29 @@ export function Workspace({
         handleReadableChangeRef.current(!readableModeRef.current);
         return;
       }
+      if (key === "r" && e.altKey && !e.shiftKey) {
+        // ⌘⌥R / Ctrl+Alt+R — Read aloud (#87). CM keymap covers the editor.
+        if (target?.closest?.(".cm-editor")) return;
+        e.preventDefault();
+        setMainMode("note");
+        const snap = readAloudPlayer.snapshot();
+        if (snap.playing) {
+          void stopReadAloud();
+        } else {
+          void startReadAloud(contentRef.current, "note").then((ok) => {
+            if (ok) return;
+            const err = readAloudPlayer.snapshot().error;
+            if (err === "no-voice" || err === "sidecar-missing") {
+              setSettingsFocusSection("readAloud");
+              setMainMode("settings");
+              setError(t("readAloud.needVoice"));
+            } else if (err === "empty") {
+              setError(t("readAloud.empty"));
+            }
+          });
+        }
+        return;
+      }
       if (key === "z" && e.altKey && !e.shiftKey) {
         e.preventDefault();
         setMainMode("note");
@@ -2385,6 +2416,7 @@ export function Workspace({
     await persist();
     cancelAutoSync();
     setAutoSyncEnabled(false);
+    await stopReadAloud();
     await closeVault();
     onCloseVault();
   };
@@ -3288,6 +3320,11 @@ export function Workspace({
               );
           }}
           onOpenNotes={() => setMainMode("note")}
+          onNeedReadAloudVoice={() => {
+            setSettingsFocusSection("readAloud");
+            setMainMode("settings");
+          }}
+          onError={setError}
           onInsertIntoDaily={async (markdown) => {
             const key = dayKey(new Date());
             const path = dailyNotePath(key);
@@ -3468,7 +3505,11 @@ export function Workspace({
         />
       ) : mainMode === "settings" ? (
         <SettingsPanel
-          onClose={() => setMainMode("note")}
+          onClose={() => {
+            setSettingsFocusSection(null);
+            setMainMode("note");
+          }}
+          focusSection={settingsFocusSection}
           noteTemplate={noteTemplate}
           onNoteTemplateChange={(template) =>
             void handleNoteTemplateChange(template)
@@ -3620,6 +3661,10 @@ export function Workspace({
           onOpenShortcuts={() => setShortcutsOpen(true)}
           holdDictateEnabled={!commandOpen}
           assistOpenRequest={assistOpenRequest}
+          onOpenReadAloudSettings={() => {
+            setSettingsFocusSection("readAloud");
+            setMainMode("settings");
+          }}
           pinned={pinnedNotes.includes(activeNote.path)}
           onTogglePin={() => void togglePinnedNote(activeNote.path)}
           noteTemplates={noteTemplates}
@@ -4171,6 +4216,34 @@ export function Workspace({
               if (!note) throw new Error(t("commands.exportNeedsNote"));
               await persist();
               await exportNoteAsDocx(note.name, contentRef.current);
+            },
+            readAloud: async (action) => {
+              const act = (action ?? "start").toLowerCase();
+              if (act === "stop") {
+                await stopReadAloud();
+                return;
+              }
+              if (!activePathRef.current) {
+                throw new Error(t("commands.exportNeedsNote"));
+              }
+              setMainMode("note");
+              const mode =
+                act === "selection"
+                  ? "selection"
+                  : act === "from_cursor" || act === "from-cursor"
+                    ? "fromCursor"
+                    : "note";
+              const ok = await startReadAloud(contentRef.current, mode);
+              if (!ok) {
+                const err = readAloudPlayer.snapshot().error;
+                if (err === "no-voice" || err === "sidecar-missing") {
+                  setSettingsFocusSection("readAloud");
+                  setMainMode("settings");
+                  setError(t("readAloud.needVoice"));
+                } else if (err === "empty") {
+                  setError(t("readAloud.empty"));
+                }
+              }
             },
           }}
         />
