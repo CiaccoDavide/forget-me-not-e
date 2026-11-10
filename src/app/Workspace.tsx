@@ -13,6 +13,8 @@ import {
   ListFilter,
   LogOut,
   MoreHorizontal,
+  PanelLeftClose,
+  PanelLeftOpen,
   Pencil,
   Pin,
   Timer,
@@ -196,6 +198,7 @@ import { registerQuitFlush } from "./flushOnQuit";
 import { ErrorBoundary } from "../ui/ErrorBoundary";
 import { useStableCallback } from "./useStableCallback";
 import { perspectiveSlotFromKey } from "./slotShortcut";
+import { SIDEBAR_DEFAULT, clampSidebarWidth, sidebarWidthForKey } from "./sidebarSize";
 import { Toast } from "../ui/Toast";
 import { diskChangeAction, mergeChangedPaths } from "./diskChange";
 import {
@@ -370,6 +373,30 @@ export function Workspace({
   /** Last text this app wrote per note path; disk echoes of it are ignored (#46). */
   const lastWrittenRef = useRef(new Map<string, string>());
   const lastNoteTimerRef = useRef<number | null>(null);
+  // Sidebar visibility and width (#68): per-device UI preferences.
+  const [sidebarHidden, setSidebarHidden] = useState(() => {
+    try {
+      return localStorage.getItem("fmn-sidebar-hidden") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [sidebarWidth, setSidebarWidth] = useState(() => {
+    try {
+      return clampSidebarWidth(Number(localStorage.getItem("fmn-sidebar-width") ?? SIDEBAR_DEFAULT));
+    } catch {
+      return SIDEBAR_DEFAULT;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem("fmn-sidebar-hidden", sidebarHidden ? "1" : "0");
+      localStorage.setItem("fmn-sidebar-width", String(sidebarWidth));
+    } catch {
+      /* storage unavailable: keep in memory only */
+    }
+  }, [sidebarHidden, sidebarWidth]);
+  const sidebarDrag = useRef<{ startX: number; startWidth: number } | null>(null);
   const readErrorsShownRef = useRef("");
   /** Replace the editor with what's on disk (refs updated synchronously). */
   const showDiskText = (text: string) => {
@@ -1989,6 +2016,12 @@ export function Workspace({
         }
       }
 
+      if (e.key === "\\" && !e.shiftKey && !e.altKey) {
+        e.preventDefault();
+        setSidebarHidden((v) => !v);
+        return;
+      }
+
       if ((e.key === "[" || e.key === "]") && !e.shiftKey && !e.altKey) {
         if (inField) return;
         e.preventDefault();
@@ -2462,11 +2495,36 @@ export function Workspace({
   }, [spaceMenuOpen]);
 
   return (
-    <div className="app-shell-main" data-zen={zenMode ? "true" : undefined}>
+    <div
+      className="app-shell-main"
+      data-zen={zenMode ? "true" : undefined}
+      data-sidebar={sidebarHidden ? "hidden" : undefined}
+      style={{ ["--sidebar-width" as string]: `${sidebarWidth}px` }}
+    >
+      {sidebarHidden && !zenMode && (
+        <button
+          type="button"
+          className="btn btn-ghost btn-icon sidebar-show"
+          title={`${t("sidebar.show")} (${t("sidebar.toggleKeys")})`}
+          aria-label={t("sidebar.show")}
+          onClick={() => setSidebarHidden(false)}
+        >
+          <PanelLeftOpen size={16} strokeWidth={1.75} aria-hidden className="rtl-flip" />
+        </button>
+      )}
       <aside className="sidebar">
         <div className="sidebar-header">
           <div className="sidebar-brand-row">
             <BrandMark />
+            <button
+              type="button"
+              className="btn btn-ghost btn-icon"
+              title={`${t("sidebar.hide")} (${t("sidebar.toggleKeys")})`}
+              aria-label={t("sidebar.hide")}
+              onClick={() => setSidebarHidden(true)}
+            >
+              <PanelLeftClose size={16} strokeWidth={1.75} aria-hidden className="rtl-flip" />
+            </button>
             <ToolbarMenu
               label={t("common.more")}
               icon={MoreHorizontal}
@@ -3074,6 +3132,36 @@ export function Workspace({
             />
           </div>
         </div>
+        <div
+          className="sidebar-resize"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={t("sidebar.resize")}
+          aria-valuenow={sidebarWidth}
+          aria-valuemin={180}
+          aria-valuemax={420}
+          tabIndex={0}
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            sidebarDrag.current = { startX: e.clientX, startWidth: sidebarWidth };
+          }}
+          onPointerMove={(e) => {
+            const d = sidebarDrag.current;
+            if (!d) return;
+            const rtl = document.documentElement.dir === "rtl";
+            const delta = (e.clientX - d.startX) * (rtl ? -1 : 1);
+            setSidebarWidth(clampSidebarWidth(d.startWidth + delta));
+          }}
+          onPointerUp={() => {
+            sidebarDrag.current = null;
+          }}
+          onKeyDown={(e) => {
+            const next = sidebarWidthForKey(sidebarWidth, e.key, document.documentElement.dir === "rtl");
+            if (next == null) return;
+            e.preventDefault();
+            setSidebarWidth(next);
+          }}
+        />
       </aside>
 
       <ErrorBoundary area={`panel:${mainMode}`} resetKeys={[mainMode, activePath]}>

@@ -824,7 +824,8 @@
     "navBack": "노트 기록에서 뒤로",
     "navForward": "노트 기록에서 앞으로",
     "spaceSlot": "슬롯으로 데스크 전환 (⌘⌃1–9 / Ctrl+Alt+1–9)",
-    "moveNote": "선택한 노트를 다른 폴더로 이동 (노트 트리에서)"
+    "moveNote": "선택한 노트를 다른 폴더로 이동 (노트 트리에서)",
+    "toggleSidebar": "사이드바 표시/숨기기"
   },
   "canvas": {
     "title": "캔버스",
@@ -1118,5 +1119,11 @@
     "vaultRoot": "볼트 루트",
     "treeLabel": "노트",
     "moveToPrompt": "폴더로 이동 (비워 두면 볼트 루트)"
+  },
+  "sidebar": {
+    "show": "사이드바 표시",
+    "hide": "사이드바 숨기기",
+    "resize": "사이드바 크기 조정",
+    "toggleKeys": "⌘\\ / Ctrl+\\"
   }
 }

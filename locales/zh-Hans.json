@@ -824,7 +824,8 @@
     "navBack": "在笔记历史中后退",
     "navForward": "在笔记历史中前进",
     "spaceSlot": "按槽位切换工作台（⌘⌃1–9 / Ctrl+Alt+1–9）",
-    "moveNote": "将所选笔记移到其他文件夹（在笔记树中）"
+    "moveNote": "将所选笔记移到其他文件夹（在笔记树中）",
+    "toggleSidebar": "显示或隐藏侧边栏"
   },
   "canvas": {
     "title": "画布",
@@ -1118,5 +1119,11 @@
     "vaultRoot": "库根目录",
     "treeLabel": "笔记",
     "moveToPrompt": "移动到文件夹（留空表示库根目录）"
+  },
+  "sidebar": {
+    "show": "显示侧边栏",
+    "hide": "隐藏侧边栏",
+    "resize": "调整侧边栏宽度",
+    "toggleKeys": "⌘\\ / Ctrl+\\"
   }
 }

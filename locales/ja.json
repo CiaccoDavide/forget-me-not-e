@@ -824,7 +824,8 @@
     "navBack": "ノート履歴を戻る",
     "navForward": "ノート履歴を進む",
     "spaceSlot": "スロットでデスク切替（⌘⌃1–9 / Ctrl+Alt+1–9）",
-    "moveNote": "選択中のノートを別のフォルダーへ移動（ノートツリー内）"
+    "moveNote": "選択中のノートを別のフォルダーへ移動（ノートツリー内）",
+    "toggleSidebar": "サイドバーの表示/非表示"
   },
   "canvas": {
     "title": "キャンバス",
@@ -1118,5 +1119,11 @@
     "vaultRoot": "ボールトのルート",
     "treeLabel": "ノート",
     "moveToPrompt": "フォルダーへ移動（空欄でボールトのルート）"
+  },
+  "sidebar": {
+    "show": "サイドバーを表示",
+    "hide": "サイドバーを隠す",
+    "resize": "サイドバーのサイズを変更",
+    "toggleKeys": "⌘\\ / Ctrl+\\"
   }
 }

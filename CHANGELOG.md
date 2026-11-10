@@ -40,6 +40,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - The note tree works from the keyboard: it's one Tab stop, arrows move and expand/collapse, Enter opens, and M moves the selected note to another folder. Screen readers now hear it as a tree (#65).
 - Toolbar menus (More, Sort, Filters) work from the keyboard: arrow keys, Home/End, focus moves into the menu and back to its button, and Escape closes only the menu. The current sort order is announced as checked (#66).
 - The calendar works from the keyboard: arrow keys move between days (Page Up/Down change month), Enter opens the day, each day is announced with its full date, and the day view has a "New time block…" button for creating blocks without dragging (#67).
+- Narrow windows: the sidebar can be hidden (button or ⌘\\ / Ctrl+\\) and resized by dragging or with the arrow keys; below 1000px split view stacks vertically and the Assist panel overlays the editor instead of squeezing it (#68).
 
 ### Changed
 

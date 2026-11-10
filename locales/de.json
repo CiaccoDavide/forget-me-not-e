@@ -824,7 +824,8 @@
     "navBack": "In Notizverlauf zurück",
     "navForward": "In Notizverlauf vor",
     "spaceSlot": "Schreibtisch per Slot wechseln (⌘⌃1–9 / Ctrl+Alt+1–9)",
-    "moveNote": "Ausgewählte Notiz in einen anderen Ordner verschieben (im Notizbaum)"
+    "moveNote": "Ausgewählte Notiz in einen anderen Ordner verschieben (im Notizbaum)",
+    "toggleSidebar": "Seitenleiste ein- oder ausblenden"
   },
   "canvas": {
     "title": "Whiteboard",
@@ -1118,5 +1119,11 @@
     "vaultRoot": "Vault-Stamm",
     "treeLabel": "Notizen",
     "moveToPrompt": "In Ordner verschieben (leer = Vault-Stamm)"
+  },
+  "sidebar": {
+    "show": "Seitenleiste einblenden",
+    "hide": "Seitenleiste ausblenden",
+    "resize": "Seitenleiste anpassen",
+    "toggleKeys": "⌘\\ / Ctrl+\\"
   }
 }

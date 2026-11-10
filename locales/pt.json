@@ -824,7 +824,8 @@
     "navBack": "Voltar no histórico de notas",
     "navForward": "Avançar no histórico de notas",
     "spaceSlot": "Trocar mesa pelo slot (⌘⌃1–9 / Ctrl+Alt+1–9)",
-    "moveNote": "Mover a nota selecionada para outra pasta (na árvore de notas)"
+    "moveNote": "Mover a nota selecionada para outra pasta (na árvore de notas)",
+    "toggleSidebar": "Mostrar ou ocultar a barra lateral"
   },
   "canvas": {
     "title": "Quadro",
@@ -1118,5 +1119,11 @@
     "vaultRoot": "Raiz do cofre",
     "treeLabel": "Notas",
     "moveToPrompt": "Mover para a pasta (vazio = raiz do cofre)"
+  },
+  "sidebar": {
+    "show": "Mostrar barra lateral",
+    "hide": "Ocultar barra lateral",
+    "resize": "Redimensionar barra lateral",
+    "toggleKeys": "⌘\\ / Ctrl+\\"
   }
 }

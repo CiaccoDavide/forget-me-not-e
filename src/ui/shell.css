@@ -5153,3 +5153,50 @@ html[dir="rtl"] .rtl-flip {
   align-self: flex-start;
   margin-block: 0.25rem 0.5rem;
 }
+
+/* Sidebar hide / resize (#68) */
+.sidebar {
+  position: relative;
+}
+.sidebar-resize {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -3px;
+  width: 6px;
+  cursor: col-resize;
+  z-index: 5;
+  touch-action: none;
+}
+.sidebar-resize:hover,
+.sidebar-resize:focus-visible {
+  background: var(--accent-soft);
+  outline: none;
+}
+.app-shell-main[data-sidebar="hidden"] .sidebar {
+  display: none;
+}
+.sidebar-show {
+  position: fixed;
+  inset-block-start: calc(var(--titlebar-height) + 0.4rem);
+  inset-inline-start: 0.4rem;
+  z-index: 30;
+}
+
+/* Narrow windows (#68): stack split view, overlay the Assist rail. */
+@media (max-width: 1000px) {
+  .editor-body.split {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+  .editor-main {
+    position: relative;
+  }
+  .editor-side-rail.editor-side-rail-assist {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: min(22rem, 85%);
+    z-index: 20;
+    box-shadow: var(--shadow);
+  }
+}

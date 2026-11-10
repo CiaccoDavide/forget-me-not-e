@@ -824,7 +824,8 @@
     "navBack": "Wstecz w historii notatek",
     "navForward": "Dalej w historii notatek",
     "spaceSlot": "Przełącz biurko slotem (⌘⌃1–9 / Ctrl+Alt+1–9)",
-    "moveNote": "Przenieś zaznaczoną notatkę do innego folderu (w drzewie notatek)"
+    "moveNote": "Przenieś zaznaczoną notatkę do innego folderu (w drzewie notatek)",
+    "toggleSidebar": "Pokaż lub ukryj pasek boczny"
   },
   "canvas": {
     "title": "Tablica",
@@ -1118,5 +1119,11 @@
     "vaultRoot": "Katalog główny sejfu",
     "treeLabel": "Notatki",
     "moveToPrompt": "Przenieś do folderu (puste = katalog główny sejfu)"
+  },
+  "sidebar": {
+    "show": "Pokaż pasek boczny",
+    "hide": "Ukryj pasek boczny",
+    "resize": "Zmień rozmiar paska bocznego",
+    "toggleKeys": "⌘\\ / Ctrl+\\"
   }
 }

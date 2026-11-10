@@ -941,7 +941,8 @@
     "holdDictate": "Hold to dictate into the note (release to insert)",
     "holdCommand": "Hold for voice command (release to run)",
     "spaceSlot": "Switch desk by shortcut slot (⌘⌃1–9 / Ctrl+Alt+1–9)",
-    "moveNote": "Move the selected note to another folder (in the note tree)"
+    "moveNote": "Move the selected note to another folder (in the note tree)",
+    "toggleSidebar": "Show or hide the sidebar"
   },
   "assist": {
     "title": "Assist",
@@ -1228,5 +1229,11 @@
     "gradeHard": "Hard",
     "gradeGood": "Good",
     "gradeEasy": "Easy"
+  },
+  "sidebar": {
+    "show": "Show sidebar",
+    "hide": "Hide sidebar",
+    "resize": "Resize sidebar",
+    "toggleKeys": "⌘\\ / Ctrl+\\"
   }
 }

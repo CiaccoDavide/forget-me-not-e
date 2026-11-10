@@ -824,7 +824,8 @@
     "navBack": "Terug in notitiegeschiedenis",
     "navForward": "Vooruit in notitiegeschiedenis",
     "spaceSlot": "Bureau wisselen via slot (⌘⌃1–9 / Ctrl+Alt+1–9)",
-    "moveNote": "Geselecteerde notitie naar een andere map verplaatsen (in de notitieboom)"
+    "moveNote": "Geselecteerde notitie naar een andere map verplaatsen (in de notitieboom)",
+    "toggleSidebar": "Zijbalk tonen of verbergen"
   },
   "canvas": {
     "title": "Whiteboard",
@@ -1118,5 +1119,11 @@
     "vaultRoot": "Vault-root",
     "treeLabel": "Notities",
     "moveToPrompt": "Verplaatsen naar map (leeg = vault-root)"
+  },
+  "sidebar": {
+    "show": "Zijbalk tonen",
+    "hide": "Zijbalk verbergen",
+    "resize": "Zijbalk aanpassen",
+    "toggleKeys": "⌘\\ / Ctrl+\\"
   }
 }
