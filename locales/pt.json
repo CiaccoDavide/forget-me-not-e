@@ -1470,6 +1470,11 @@
       "thunder": "Thunderstorm",
       "thunderHail": "Thunderstorm with hail",
       "unknown": "Weather"
-    }
+    },
+    "loading": "A atualizar previsão…",
+    "briefPrompt": "Adicione uma cidade para ver o clima aqui.",
+    "chooseCity": "Escolher cidade",
+    "openPanel": "Abrir Clima",
+    "briefTitle": "Clima"
   }
 }

@@ -1470,6 +1470,11 @@
       "thunder": "Thunderstorm",
       "thunderHail": "Thunderstorm with hail",
       "unknown": "Weather"
-    }
+    },
+    "loading": "予報を更新中…",
+    "briefPrompt": "都市を追加するとここに天気が表示されます。",
+    "chooseCity": "都市を選ぶ",
+    "openPanel": "天気を開く",
+    "briefTitle": "天気"
   }
 }

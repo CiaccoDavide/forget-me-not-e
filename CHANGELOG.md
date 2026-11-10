@@ -12,6 +12,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Morning Brief shows a today + multi-day weather strip for the saved city (or a prompt to choose one in Settings) (#100).
 - Weather location in Settings (city search via Open-Meteo): save place + °C/°F, geocode and forecast commands with cache — nothing fetched until a city is set (#99).
 - Export a note or the Morning brief as a single offline WAV (speakable chunks, progress + cancel, save dialog) (#89).
 - Settings → Read aloud: download/delete Voices, sample offline, defaults (voice per language, speaker, speed, read code, paragraph pauses) — on-device only, never the OS speech engine (#88).

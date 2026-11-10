@@ -1470,6 +1470,11 @@
       "thunder": "Thunderstorm",
       "thunderHail": "Thunderstorm with hail",
       "unknown": "Weather"
-    }
+    },
+    "loading": "Aggiornamento previsioni…",
+    "briefPrompt": "Aggiungi una città per vedere il meteo qui.",
+    "chooseCity": "Scegli città",
+    "openPanel": "Apri Meteo",
+    "briefTitle": "Meteo"
   }
 }

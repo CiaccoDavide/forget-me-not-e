@@ -86,6 +86,10 @@ export function MainModePanel() {
             setSettingsFocusSection("readAloud");
             setMainMode("settings");
           }}
+          onOpenWeatherSettings={() => {
+            setSettingsFocusSection("weather");
+            setMainMode("settings");
+          }}
           onError={setError}
           onInsertIntoDaily={async (markdown) => {
             const key = dayKey(new Date());

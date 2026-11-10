@@ -1470,6 +1470,11 @@
       "thunder": "Thunderstorm",
       "thunderHail": "Thunderstorm with hail",
       "unknown": "Weather"
-    }
+    },
+    "loading": "예보 업데이트 중…",
+    "briefPrompt": "도시를 추가하면 여기에 날씨가 표시됩니다.",
+    "chooseCity": "도시 선택",
+    "openPanel": "날씨 열기",
+    "briefTitle": "날씨"
   }
 }

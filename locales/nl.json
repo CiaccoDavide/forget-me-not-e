@@ -1470,6 +1470,11 @@
       "thunder": "Thunderstorm",
       "thunderHail": "Thunderstorm with hail",
       "unknown": "Weather"
-    }
+    },
+    "loading": "Voorspelling bijwerken…",
+    "briefPrompt": "Voeg een stad toe om hier het weer te zien.",
+    "chooseCity": "Stad kiezen",
+    "openPanel": "Weer openen",
+    "briefTitle": "Weer"
   }
 }

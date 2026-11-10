@@ -1470,6 +1470,11 @@
       "thunder": "Thunderstorm",
       "thunderHail": "Thunderstorm with hail",
       "unknown": "Weather"
-    }
+    },
+    "loading": "Updating forecast…",
+    "briefPrompt": "Add a city to see today’s weather here.",
+    "chooseCity": "Choose city",
+    "openPanel": "Open Weather",
+    "briefTitle": "Weather"
   }
 }

@@ -10,11 +10,18 @@ import type { EventItem } from "../events/types";
 import { isQuietHours } from "../tasks/notifications";
 import type { TaskItem } from "../tasks/types";
 import {
+  prefsFromAppConfig,
+  weatherForecast,
+  type WeatherForecast,
+} from "../weather/api";
+import { WeatherStrip } from "../weather/WeatherStrip";
+import {
   briefPrioritiesPrompt,
   briefToSpeakableMarkdown,
   buildMorningBrief,
   type MorningBriefModel,
 } from "./briefModel";
+import { getAppConfig } from "./config";
 import { exportMarkdownAsAudio } from "../tts/exportAudio";
 import { startReadAloud, stopReadAloud } from "../tts/ReadAloudBar";
 import { readAloudPlayer } from "../tts/player";
@@ -32,6 +39,8 @@ type Props = {
   onOpenNotes: () => void;
   onInsertIntoDaily: (markdown: string) => Promise<void>;
   onNeedReadAloudVoice?: () => void;
+  /** Open Settings weather section (no city yet). */
+  onOpenWeatherSettings?: () => void;
   onError?: (message: string) => void;
 };
 
@@ -48,6 +57,7 @@ export function MorningBrief({
   onOpenNotes,
   onInsertIntoDaily,
   onNeedReadAloudVoice,
+  onOpenWeatherSettings,
   onError,
 }: Props) {
   const { t } = useTranslation();
@@ -57,10 +67,53 @@ export function MorningBrief({
   );
   const [reading, setReading] = useState(false);
   const [exportBusy, setExportBusy] = useState(false);
+  const [wxForecast, setWxForecast] = useState<WeatherForecast | null>(null);
+  const [wxLoading, setWxLoading] = useState(true);
+  const [wxError, setWxError] = useState<string | null>(null);
+  const [wxNeedsPlace, setWxNeedsPlace] = useState(false);
   useEffect(() => {
     return readAloudPlayer.onChange((s) => {
       setReading(s.playing || s.paused);
     });
+  }, []);
+  useEffect(() => {
+    let cancelled = false;
+    setWxLoading(true);
+    setWxError(null);
+    void getAppConfig()
+      .then((c) => {
+        const prefs = prefsFromAppConfig(c);
+        if (!prefs.enabled) {
+          if (!cancelled) {
+            setWxNeedsPlace(true);
+            setWxForecast(null);
+            setWxLoading(false);
+          }
+          return;
+        }
+        setWxNeedsPlace(false);
+        return weatherForecast(false)
+          .then((f) => {
+            if (!cancelled) setWxForecast(f);
+          })
+          .catch((err) => {
+            if (!cancelled) {
+              setWxError(err instanceof Error ? err.message : String(err));
+            }
+          })
+          .finally(() => {
+            if (!cancelled) setWxLoading(false);
+          });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setWxNeedsPlace(true);
+          setWxLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
   const quiet = isQuietHours();
 
@@ -226,6 +279,16 @@ export function MorningBrief({
         <p className="muted" style={{ margin: "0.35rem 1rem 0.75rem" }}>
           {t("brief.help")}
         </p>
+
+        <BriefSection title={t("weather.briefTitle")}>
+          <WeatherStrip
+            forecast={wxForecast}
+            loading={wxLoading}
+            error={wxError}
+            needsPlace={wxNeedsPlace}
+            onChooseCity={onOpenWeatherSettings}
+          />
+        </BriefSection>
 
         <BriefSection title={t("brief.overdue")}>
           {model.overdue.length === 0 ? (
