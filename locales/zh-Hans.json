@@ -306,6 +306,7 @@
     "tabAi": "AI 与语音",
     "tabSystem": "系统",
     "tabVault": "库",
+    "aiTabIntro": "设备端 Assist、听写与朗读都在这里。在各自分区配置引擎；个人资料用于个性化 Assist，不会改动模型。",
     "searchPlaceholder": "搜索设置…",
     "searchNoResults": "没有与搜索匹配的设置。",
     "appearance": "外观",

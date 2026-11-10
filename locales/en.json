@@ -306,6 +306,7 @@
     "tabAi": "AI & voice",
     "tabSystem": "System",
     "tabVault": "Vault",
+    "aiTabIntro": "On-device Assist, dictation, and read aloud live here. Set up each engine under its section; Profile personalizes Assist without changing the models.",
     "searchPlaceholder": "Search settings…",
     "searchNoResults": "No settings match that search.",
     "appearance": "Appearance",

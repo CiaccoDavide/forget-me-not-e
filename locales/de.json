@@ -306,6 +306,7 @@
     "tabAi": "KI & Sprache",
     "tabSystem": "System",
     "tabVault": "Vault",
+    "aiTabIntro": "Hier sind Assist, Diktat und Vorlesen auf dem Gerät. Richte jede Engine in ihrem Abschnitt ein; das Profil personalisiert Assist, ohne die Modelle zu ändern.",
     "searchPlaceholder": "Einstellungen durchsuchen…",
     "searchNoResults": "Keine Einstellung passt zur Suche.",
     "appearance": "Erscheinungsbild",

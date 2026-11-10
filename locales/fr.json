@@ -306,6 +306,7 @@
     "tabAi": "IA et voix",
     "tabSystem": "Système",
     "tabVault": "Coffre",
+    "aiTabIntro": "Assist, dictée et lecture à voix haute sur l’appareil sont ici. Configurez chaque moteur dans sa section ; le profil personnalise Assist sans changer les modèles.",
     "searchPlaceholder": "Rechercher dans les réglages…",
     "searchNoResults": "Aucun réglage ne correspond à cette recherche.",
     "appearance": "Apparence",

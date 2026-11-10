@@ -306,6 +306,7 @@
     "tabAi": "AI 및 음성",
     "tabSystem": "시스템",
     "tabVault": "볼트",
+    "aiTabIntro": "온디바이스 Assist, 받아쓰기, 소리 내어 읽기는 여기에 있습니다. 각 섹션에서 엔진을 설정하고, 프로필은 모델을 바꾸지 않고 Assist를 개인화합니다.",
     "searchPlaceholder": "설정 검색…",
     "searchNoResults": "검색과 일치하는 설정이 없습니다.",
     "appearance": "모양",

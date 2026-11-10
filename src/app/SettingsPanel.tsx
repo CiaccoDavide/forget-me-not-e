@@ -660,12 +660,6 @@ export function SettingsPanel({
           ],
         },
         {
-          id: "profile" as const,
-          tab: "ai" as const,
-          title: t("profile.title"),
-          terms: [t("profile.title"), t("profile.help"), "profile", "interests", "tone", "language", "news"],
-        },
-        {
           id: "assist" as const,
           tab: "ai" as const,
           title: t("assist.settingsTitle"),
@@ -715,6 +709,20 @@ export function SettingsPanel({
             "voice",
             "speak",
             "sherpa",
+          ],
+        },
+        {
+          id: "profile" as const,
+          tab: "ai" as const,
+          title: t("profile.title"),
+          terms: [
+            t("profile.title"),
+            t("profile.help"),
+            "profile",
+            "interests",
+            "tone",
+            "language",
+            "news",
           ],
         },
         {

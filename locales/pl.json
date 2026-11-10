@@ -306,6 +306,7 @@
     "tabAi": "AI i głos",
     "tabSystem": "System",
     "tabVault": "Sejf",
+    "aiTabIntro": "Tu są Assist, dyktowanie i czytanie na głos na urządzeniu. Skonfiguruj każdy silnik w swojej sekcji; Profil personalizuje Assist bez zmiany modeli.",
     "searchPlaceholder": "Szukaj w ustawieniach…",
     "searchNoResults": "Żadne ustawienie nie pasuje do wyszukiwania.",
     "appearance": "Wygląd",

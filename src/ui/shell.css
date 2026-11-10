@@ -3188,6 +3188,21 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   margin-bottom: 0.35rem;
 }
 
+/* Settings → AI tab hierarchy (#93) */
+.settings-ai-intro {
+  margin: 0 0 0.85rem;
+  max-width: 42rem;
+  line-height: 1.45;
+}
+.settings-ai-section + .settings-ai-section {
+  margin-top: 0.85rem;
+}
+.settings-ai-secondary {
+  margin-top: 1.15rem;
+  opacity: 0.92;
+  border-style: dashed;
+}
+
 /* Settings section spacing helpers (#81) — replace repeated inline styles */
 .settings-mt-sm {
   margin-top: 0.45rem;

@@ -306,6 +306,7 @@
     "tabAi": "AI と音声",
     "tabSystem": "システム",
     "tabVault": "ボールト",
+    "aiTabIntro": "オンデバイスの Assist・音声入力・読み上げはここにあります。各セクションでエンジンを設定し、プロファイルはモデルを変えずに Assist を個人向けにします。",
     "searchPlaceholder": "設定を検索…",
     "searchNoResults": "検索に一致する設定はありません。",
     "appearance": "外観",

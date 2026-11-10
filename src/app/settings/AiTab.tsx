@@ -24,14 +24,18 @@ export function AiTab() {
   } = useSettingsCtx();
   return (
     <>
-        {show("profile") && (
-        <section className="sync-card" data-settings-section="profile">
-          <ProfileSection confirm={confirm} onError={setError} onOk={setOkMsg} />
-        </section>
+        {!searching &&
+          (show("assist") ||
+            show("dictation") ||
+            show("readAloud") ||
+            show("profile")) && (
+          <p className="sync-help muted settings-ai-intro">
+            {t("settings.aiTabIntro")}
+          </p>
         )}
 
         {show("assist") && (
-        <section className="sync-card" data-settings-section="assist">
+        <section className="sync-card settings-ai-section" data-settings-section="assist">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("assist")}
@@ -616,7 +620,7 @@ export function AiTab() {
         )}
 
         {show("dictation") && (
-        <section className="sync-card" data-settings-section="dictation">
+        <section className="sync-card settings-ai-section" data-settings-section="dictation">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("dictation")}
@@ -677,7 +681,7 @@ export function AiTab() {
 
         {show("readAloud") && (
         <section
-          className="sync-card"
+          className="sync-card settings-ai-section"
           data-settings-section="readAloud"
           tabIndex={-1}
         >
@@ -688,6 +692,17 @@ export function AiTab() {
           )}
           <div className="insight-chart-title">{t("settings.readAloud")}</div>
           <ReadAloudSettings />
+        </section>
+        )}
+
+        {show("profile") && (
+        <section className="sync-card settings-ai-secondary" data-settings-section="profile">
+          {searching && (
+            <div className="settings-section-tab">
+              {sectionTabLabel("profile")}
+            </div>
+          )}
+          <ProfileSection confirm={confirm} onError={setError} onOk={setOkMsg} />
         </section>
         )}
 
