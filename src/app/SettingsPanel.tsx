@@ -74,11 +74,12 @@ import {
   type VaultHealthIssue,
   type VaultHealthReport,
 } from "../vault/vaultHealth";
-import type {
-  AppTheme,
-  EditorFontId,
-  PreviewFontId,
-  UiFontId,
+import {
+  THEME_PRESETS,
+  type AppTheme,
+  type EditorFontId,
+  type PreviewFontId,
+  type UiFontId,
 } from "./appearance";
 import {
   applyAppearance,
@@ -575,12 +576,7 @@ export function SettingsPanel({
           terms: [
             t("settings.appearance"),
             t("settings.appearanceHelp"),
-            t("settings.themeDark"),
-            t("settings.themeLight"),
-            t("settings.themeMidnight"),
-            t("settings.themeForest"),
-            t("settings.themeChalk"),
-            t("settings.themeContrast"),
+            ...THEME_PRESETS.map((p) => t(p.labelKey)),
             t("settings.accentColor"),
             t("settings.uiFont"),
             t("settings.editorFont"),

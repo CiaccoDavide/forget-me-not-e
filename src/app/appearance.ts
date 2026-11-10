@@ -7,6 +7,14 @@ export const APP_THEMES = [
   "forest",
   "chalk",
   "contrast",
+  "ocean",
+  "slate",
+  "ember",
+  "nord",
+  "rose",
+  "sand",
+  "paper",
+  "dusk",
 ] as const;
 
 export type AppTheme = (typeof APP_THEMES)[number];
@@ -56,6 +64,54 @@ export const THEME_PRESETS: ThemePresetMeta[] = [
     mode: "dark",
     swatch: ["#000000", "#ffe566"],
     labelKey: "settings.themeContrast",
+  },
+  {
+    id: "ocean",
+    mode: "dark",
+    swatch: ["#071218", "#3db8c5"],
+    labelKey: "settings.themeOcean",
+  },
+  {
+    id: "slate",
+    mode: "dark",
+    swatch: ["#12151a", "#9aa7b8"],
+    labelKey: "settings.themeSlate",
+  },
+  {
+    id: "ember",
+    mode: "dark",
+    swatch: ["#140c0a", "#e08a5a"],
+    labelKey: "settings.themeEmber",
+  },
+  {
+    id: "nord",
+    mode: "dark",
+    swatch: ["#2e3440", "#88c0d0"],
+    labelKey: "settings.themeNord",
+  },
+  {
+    id: "rose",
+    mode: "dark",
+    swatch: ["#140f14", "#d48aa8"],
+    labelKey: "settings.themeRose",
+  },
+  {
+    id: "sand",
+    mode: "light",
+    swatch: ["#f2ebe0", "#2f6f6a"],
+    labelKey: "settings.themeSand",
+  },
+  {
+    id: "paper",
+    mode: "light",
+    swatch: ["#f7f4ef", "#1f3a5f"],
+    labelKey: "settings.themePaper",
+  },
+  {
+    id: "dusk",
+    mode: "dark",
+    swatch: ["#16131f", "#a78bfa"],
+    labelKey: "settings.themeDusk",
   },
 ];
 
