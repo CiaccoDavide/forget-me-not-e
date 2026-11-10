@@ -5,6 +5,7 @@ import {
   History,
   Plus,
   Send,
+  Square,
   Sparkles,
   X,
 } from "lucide-react";
@@ -26,6 +27,7 @@ import {
 import type { AssistThread, AssistThreadSummary } from "../vault/types";
 import { getAppConfig } from "../app/config";
 import {
+  assistCancel,
   assistComplete,
   assistStatus,
   ensureAssistCactus,
@@ -1095,14 +1097,21 @@ export function AssistPanel({
             }
           }}
         />
-        <button
-          type="button"
-          className="btn btn-primary"
-          disabled={busy || !draft.trim()}
-          onClick={send}
-        >
-          <Send size={14} aria-hidden /> {t("assist.send")}
-        </button>
+        {busy ? (
+          // Stops the running generation; the partial reply is kept (#72).
+          <button type="button" className="btn" onClick={() => void assistCancel()}>
+            <Square size={14} aria-hidden /> {t("assist.stop")}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={!draft.trim()}
+            onClick={send}
+          >
+            <Send size={14} aria-hidden /> {t("assist.send")}
+          </button>
+        )}
       </div>
     </div>
   );

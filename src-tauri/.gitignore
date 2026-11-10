@@ -8,4 +8,7 @@
 
 # whisper-cli sidecars (fetched via scripts/fetch-whisper-sidecar.sh)
 /binaries/whisper-cli-*
+# llama-server sidecar (built via scripts/fetch-llama-sidecar.sh, #72)
+/binaries/llama-server-*
+/binaries/llama-cli-*
 !/binaries/README.md

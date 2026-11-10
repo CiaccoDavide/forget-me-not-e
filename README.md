@@ -100,7 +100,7 @@ Optional Assist / Needle runtimes (downloaded from Settings on first use, or):
 ```bash
 npm run fetch-cactus    # Needle 3 + Whistle
 npm run fetch-assist    # cactus-engine chat model
-npm run fetch-llama     # optional llama-cli for Advanced Assist
+npm run fetch-llama     # llama-server (Assist engine; needs git + cmake)
 ```
 
 ### Shortcuts

@@ -66,6 +66,25 @@ jobs:
               ;;
           esac
 
+      - name: Build llama-server sidecar (Assist engine, #72)
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x scripts/fetch-llama-sidecar.sh
+          case "${{ matrix.args }}" in
+            *aarch64-apple-darwin*) ./scripts/fetch-llama-sidecar.sh aarch64-apple-darwin ;;
+            *x86_64-apple-darwin*) ./scripts/fetch-llama-sidecar.sh x86_64-apple-darwin ;;
+            *)
+              if [[ "${{ matrix.platform }}" == "windows-latest" ]]; then
+                ./scripts/fetch-llama-sidecar.sh x86_64-pc-windows-msvc
+              elif [[ "${{ matrix.platform }}" == "ubuntu-22.04" ]]; then
+                ./scripts/fetch-llama-sidecar.sh x86_64-unknown-linux-gnu
+              else
+                ./scripts/fetch-llama-sidecar.sh
+              fi
+              ;;
+          esac
+
       - name: Build and upload (unsigned)
         uses: tauri-apps/tauri-action@v0
         env:
@@ -77,6 +96,8 @@ jobs:
             Unsigned installers for macOS, Windows, and Linux.
             Code signing / notarization is not included in this release pipeline.
             On-device dictation uses a bundled whisper.cpp sidecar; the English model (~142 MB) downloads once into app data.
+            Assist runs GGUF models with a bundled llama.cpp server; the default model (~530 MB) downloads from Settings.
           releaseDraft: true
           prerelease: false
-          args: ${{ matrix.args }}
+          # Release overlay bundles llama-server; dev builds don't need it (#72).
+          args: ${{ matrix.args }} --config src-tauri/tauri.release.conf.json

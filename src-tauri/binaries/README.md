@@ -14,3 +14,13 @@ Fetch (or build) for the current host:
 ```
 
 Release CI runs the same script before `tauri-action`. Binaries are gitignored; without one, on-device dictation reports “sidecar missing” and System dictation still works.
+
+# llama-server sidecar (Assist engine, #72)
+
+Built from source (needs git + cmake; Metal on macOS) by:
+
+```bash
+./scripts/fetch-llama-sidecar.sh   # → binaries/llama-server-<target-triple>
+```
+
+Dev builds find it here automatically. Release builds bundle it via `src-tauri/tauri.release.conf.json` (`--config`), so plain `cargo`/`npm run ci` builds don't require it.

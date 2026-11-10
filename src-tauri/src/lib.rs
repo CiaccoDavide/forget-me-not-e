@@ -7,6 +7,7 @@ mod dictation;
 mod download;
 mod github;
 mod i18n;
+mod llama_server;
 mod media_remote;
 mod needle;
 mod proc;
@@ -86,6 +87,7 @@ pub fn run() {
             userfiles::pick_open_path,
             userfiles::pick_folder_path,
             download::cancel_model_download,
+            llama_server::assist_cancel,
             assist::assist_status,
             assist::assist_catalog,
             assist::ensure_assist_cactus,
@@ -211,8 +213,13 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
         .run(|app, event| {
-            if let tauri::RunEvent::ExitRequested { code, api, .. } = &event {
-                quit::on_exit_requested(app, *code, api);
+            match &event {
+                tauri::RunEvent::ExitRequested { code, api, .. } => {
+                    quit::on_exit_requested(app, *code, api);
+                }
+                // Don't leave llama-server (and its loaded model) running (#72).
+                tauri::RunEvent::Exit => llama_server::shutdown(),
+                _ => {}
             }
         });
 }

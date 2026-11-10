@@ -59,6 +59,7 @@ Preview split order (see ADR-0002): **canvas → lock → query → card → scr
 | **Whistle** | Needle’s on-device speech model for voice commands | Confusing with Dictation |
 | **Dictation** | On-device Whisper transcription into the note; no cloud STT | “Voice command” |
 | **Assist** | On-device chat rail (`⌘⇧A`) | Calling it “Needle” |
+| **Assist engine** | `llama-server` (llama.cpp, GGUF models, default) kept running while in use; **cactus** is the legacy engine kept for people who chose it | “llama-cli” (removed) |
 | **Assist recipe** | Canned offline prompt (summarise, extract tasks, …) in `assist-recipes.json` | |
 | **Assist memory** | Note-scoped sidecar under `.forgetmenote/assist-memory/`, size-capped and injected into prompts | |
 | **Assist thread** | Saved chat under `.forgetmenote/assist/threads` | |

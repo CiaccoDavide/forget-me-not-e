@@ -4,14 +4,14 @@ use crate::github::{app_data_dir, load_config, save_config};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::fs;
-use std::io::{BufRead, BufReader, Read};
+use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager};
 
 pub const DEFAULT_CACTUS_MODEL: &str = "LiquidAI/LFM2-VL-450M";
-pub const DEFAULT_LLAMA_MODEL: &str = "smollm2-360m-instruct-q4_k_m.gguf";
+pub const DEFAULT_LLAMA_MODEL: &str = "Qwen3.5-0.8B-Q4_K_M.gguf";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -26,6 +26,9 @@ pub struct AssistCatalogEntry {
     pub min_bytes: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_bytes: Option<u64>,
+    /// Hugging Face LFS sha256, verified by the downloader (#71).
+    #[serde(skip)]
+    pub sha256: Option<&'static str>,
 }
 
 fn assist_catalog_entries() -> Vec<AssistCatalogEntry> {
@@ -38,6 +41,7 @@ fn assist_catalog_entries() -> Vec<AssistCatalogEntry> {
             url: None,
             min_bytes: None,
             max_bytes: None,
+            sha256: None,
         },
         AssistCatalogEntry {
             id: "Qwen/Qwen3-0.6B".into(),
@@ -47,30 +51,33 @@ fn assist_catalog_entries() -> Vec<AssistCatalogEntry> {
             url: None,
             min_bytes: None,
             max_bytes: None,
+            sha256: None,
         },
+        // Verified on Hugging Face 2026-11-10 (size + LFS sha256). The
+        // previous SmolLM2 URLs had gone 404/401. Full tiered catalog: #73.
         AssistCatalogEntry {
             id: DEFAULT_LLAMA_MODEL.into(),
             backend: "llama".into(),
-            label: "SmolLM2 360M Instruct".into(),
-            description: "Default llama.cpp GGUF (Q4_K_M)".into(),
+            label: "Qwen3.5 0.8B Instruct (Q4_K_M)".into(),
+            description: "Default llama.cpp GGUF, ~530 MB, Apache-2.0".into(),
             url: Some(
-                "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF/resolve/main/smollm2-360m-instruct-q4_k_m.gguf"
-                    .into(),
+                "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_K_M.gguf".into(),
             ),
-            min_bytes: Some(100_000_000),
-            max_bytes: Some(800_000_000),
+            min_bytes: Some(532_517_120),
+            max_bytes: Some(532_517_120),
+            sha256: Some("bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517"),
         },
         AssistCatalogEntry {
-            id: "smollm2-135m-instruct-q4_k_m.gguf".into(),
+            id: "Qwen3.5-2B-Q4_K_M.gguf".into(),
             backend: "llama".into(),
-            label: "SmolLM2 135M Instruct".into(),
-            description: "Smaller llama.cpp GGUF for lighter devices".into(),
+            label: "Qwen3.5 2B Instruct (Q4_K_M)".into(),
+            description: "Better answers, ~1.3 GB, Apache-2.0".into(),
             url: Some(
-                "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct-GGUF/resolve/main/smollm2-135m-instruct-q4_k_m.gguf"
-                    .into(),
+                "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf".into(),
             ),
-            min_bytes: Some(40_000_000),
-            max_bytes: Some(250_000_000),
+            min_bytes: Some(1_280_835_840),
+            max_bytes: Some(1_280_835_840),
+            sha256: Some("aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"),
         },
     ]
 }
@@ -82,18 +89,10 @@ fn catalog_entry(id: &str) -> Option<AssistCatalogEntry> {
 }
 
 fn llama_catalog_entry(filename: &str) -> AssistCatalogEntry {
-    catalog_entry(filename).unwrap_or_else(|| AssistCatalogEntry {
-        id: DEFAULT_LLAMA_MODEL.into(),
-        backend: "llama".into(),
-        label: "SmolLM2 360M Instruct".into(),
-        description: String::new(),
-        url: Some(
-            "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF/resolve/main/smollm2-360m-instruct-q4_k_m.gguf"
-                .into(),
-        ),
-        min_bytes: Some(100_000_000),
-        max_bytes: Some(800_000_000),
-    })
+    catalog_entry(filename)
+        .filter(|e| e.backend == "llama")
+        .or_else(|| catalog_entry(DEFAULT_LLAMA_MODEL))
+        .expect("default llama model is in the catalog")
 }
 
 fn gguf_size_ok(path: &Path, entry: &AssistCatalogEntry) -> bool {
@@ -294,9 +293,9 @@ fn current_target_triple() -> String {
 fn llama_sidecar_candidates(app: &tauri::AppHandle) -> Vec<PathBuf> {
     let mut out = Vec::new();
     let exe_name = if cfg!(windows) {
-        "llama-cli.exe"
+        "llama-server.exe"
     } else {
-        "llama-cli"
+        "llama-server"
     };
     if let Ok(res) = app.path().resource_dir() {
         out.push(res.join(exe_name));
@@ -312,7 +311,7 @@ fn llama_sidecar_candidates(app: &tauri::AppHandle) -> Vec<PathBuf> {
         }
     }
     let triple = current_target_triple();
-    let mut named = format!("llama-cli-{triple}");
+    let mut named = format!("llama-server-{triple}");
     if cfg!(windows) {
         named.push_str(".exe");
     }
@@ -332,12 +331,32 @@ fn llama_model_path() -> Result<PathBuf, String> {
     Ok(llm_models_dir()?.join(llama_model_filename()))
 }
 
+/// Engine for Assist (#72): an explicit choice wins; otherwise llama-server
+/// (the primary engine), falling back to cactus only when it is installed
+/// and no GGUF model is present yet.
 fn assist_backend() -> String {
     let cfg = load_config().unwrap_or_default();
-    let llama_enabled = cfg.assist_llama_enabled.unwrap_or(false);
     match cfg.assist_backend.as_deref() {
-        Some("llama") if llama_enabled => "llama".into(),
-        _ => "cactus".into(),
+        Some("cactus") => "cactus".into(),
+        Some("llama") => "llama".into(),
+        _ => {
+            let llama_model = llama_model_path()
+                .map(|p| gguf_size_ok(&p, &llama_catalog_entry(&llama_model_filename())))
+                .unwrap_or(false);
+            let cactus_ready = assist_dir()
+                .map(|rt| {
+                    python_bin(&rt).exists()
+                        && cactus_bundle_path(&cactus_model_id())
+                            .map(|b| bundle_ok(&b))
+                            .unwrap_or(false)
+                })
+                .unwrap_or(false);
+            if !llama_model && cactus_ready {
+                "cactus".into()
+            } else {
+                "llama".into()
+            }
+        }
     }
 }
 
@@ -349,11 +368,13 @@ fn cactus_model_id() -> String {
         .unwrap_or_else(|| DEFAULT_CACTUS_MODEL.into())
 }
 
+/// Configured GGUF; names no longer in the catalog fall back to the default.
 fn llama_model_filename() -> String {
     load_config()
         .ok()
         .and_then(|c| c.assist_llama_model)
         .filter(|s| !s.trim().is_empty())
+        .filter(|s| catalog_entry(s).is_some_and(|e| e.backend == "llama"))
         .unwrap_or_else(|| DEFAULT_LLAMA_MODEL.into())
 }
 
@@ -371,7 +392,13 @@ fn web_enabled_default() -> bool {
         .unwrap_or(false)
 }
 
+/// llama.cpp is no longer behind an Advanced switch (#72).
 fn llama_enabled() -> bool {
+    true
+}
+
+#[allow(dead_code)]
+fn llama_enabled_legacy_flag() -> bool {
     load_config()
         .ok()
         .and_then(|c| c.assist_llama_enabled)
@@ -531,12 +558,6 @@ fn run_assist_cli(
     })
 }
 
-/** Text after the last `Assistant:` marker (untrimmed). None until the marker appears. */
-fn reply_after_assistant_marker(stdout: &str) -> Option<&str> {
-    let idx = stdout.rfind("Assistant:")?;
-    Some(&stdout[idx + "Assistant:".len()..])
-}
-
 fn strip_html(html: &str) -> String {
     let mut out = String::with_capacity(html.len().min(16_000));
     let mut in_tag = false;
@@ -609,14 +630,16 @@ fn download_file(
     dest: &Path,
     app: &tauri::AppHandle,
     label: &str,
+    sha256: Option<&str>,
+    size: Option<u64>,
 ) -> Result<(), String> {
     let _ = app.emit("assist-model-progress", format!("Downloading {label}…"));
     // Shared resumable, cancellable downloader (#71).
     let spec = crate::download::DownloadSpec {
         url: url.to_string(),
         dest: dest.to_path_buf(),
-        sha256: None,
-        size: None,
+        sha256: sha256.map(str::to_string),
+        size,
     };
     let cancel = crate::download::register("assist-model");
     let result = crate::download::download(&spec, &cancel, |p| {
@@ -667,116 +690,46 @@ fn complete_cactus(
     })
 }
 
-fn format_chat_prompt(messages: &[AssistChatMessage], system: Option<&str>) -> String {
-    let mut out = String::new();
-    if let Some(sys) = system.filter(|s| !s.trim().is_empty()) {
-        out.push_str("System: ");
-        out.push_str(sys.trim());
-        out.push_str("\n\n");
-    }
-    for m in messages {
-        let role = match m.role.as_str() {
-            "assistant" => "Assistant",
-            "system" => "System",
-            _ => "User",
-        };
-        out.push_str(role);
-        out.push_str(": ");
-        out.push_str(m.content.trim());
-        out.push('\n');
-    }
-    out.push_str("Assistant:");
-    out
-}
-
 fn complete_llama(
     app: &tauri::AppHandle,
     messages: &[AssistChatMessage],
     system: Option<&str>,
     max_tokens: u32,
 ) -> Result<AssistCompleteResult, String> {
-    if !llama_enabled() {
-        return Err(
-            "llama.cpp backend is locked — enable it in Settings → Assist → Advanced".into(),
-        );
-    }
     let bin = find_llama_sidecar(app).ok_or_else(|| {
-        "llama-cli missing — enable Advanced Assist and download llama.cpp".to_string()
+        "llama-server is missing from this build — run scripts/fetch-llama-sidecar.sh (dev) or reinstall the app".to_string()
     })?;
     let model = llama_model_path()?;
     let llama_entry = llama_catalog_entry(&llama_model_filename());
     if !gguf_size_ok(&model, &llama_entry) {
         return Err(format!(
-            "GGUF model missing at {} — download from Settings → Assist → Advanced",
+            "GGUF model missing at {} — download it in Settings → Assist",
             model.display()
         ));
     }
-    let prompt = format_chat_prompt(messages, system);
-    let _ = app.emit("assist-runtime-progress", "Loading model…");
-    let mut cmd = Command::new(&bin);
-    cmd.args([
-        "-m",
-        &model.to_string_lossy(),
-        "-p",
-        &prompt,
-        "-n",
-        &max_tokens.to_string(),
-        "--temp",
-        "0.7",
-        "-no-cnv",
-        "-ngl",
-        "99",
-    ]);
-    // llama.cpp logs heavily to stderr while loading; drained separately (#44).
-    let (child, stdout) = crate::proc::Supervised::spawn(&mut cmd, None, ASSIST_RUN_TIMEOUT)
-        .map_err(|e| format!("Failed to spawn llama-cli: {e}"))?;
-    let mut reader = BufReader::new(stdout);
-    let mut buf = String::new();
-    let mut chunk = [0u8; 512];
-    let mut emitted_reply_len = 0usize;
+    // System prompt first; the server applies the GGUF's own chat template (#72).
+    let mut chat: Vec<(String, String)> = Vec::new();
+    if let Some(sys) = system.filter(|s| !s.trim().is_empty()) {
+        chat.push(("system".into(), sys.to_string()));
+    }
+    chat.extend(messages.iter().map(|m| (m.role.clone(), m.content.clone())));
     let heartbeat = assist_heartbeat(app.clone());
-    loop {
-        let n = reader
-            .read(&mut chunk)
-            .map_err(|e| format!("llama-cli read failed: {e}"))?;
-        if n == 0 {
-            break;
-        }
-        buf.push_str(&String::from_utf8_lossy(&chunk[..n]));
-        if let Some(reply) = reply_after_assistant_marker(&buf) {
-            if reply.len() > emitted_reply_len {
-                heartbeat.stop();
-                let delta = &reply[emitted_reply_len..];
-                emit_assist_token(app, delta);
-                emitted_reply_len = reply.len();
-            }
-        }
-    }
+    let _ = app.emit("assist-runtime-progress", "Loading model…");
+    let result = crate::llama_server::chat(
+        &bin,
+        &model,
+        crate::llama_server::DEFAULT_CTX,
+        &chat,
+        max_tokens,
+        |tok| {
+            heartbeat.stop();
+            emit_assist_token(app, tok);
+        },
+    );
     drop(heartbeat);
-    let done = child
-        .finish()
-        .map_err(|e| format!("llama-cli wait failed: {e}"))?;
-    if done.timed_out {
-        return Err(format!(
-            "Assist stopped after {} minutes without finishing",
-            ASSIST_RUN_TIMEOUT.as_secs() / 60
-        ));
-    }
-    let status = done.status;
-    let stderr = done.stderr;
-    let text = reply_after_assistant_marker(&buf)
-        .unwrap_or(buf.as_str())
-        .trim()
-        .to_string();
-    if !status.success() && text.is_empty() {
-        return Err(if stderr.is_empty() {
-            format!("llama-cli exited {status}")
-        } else {
-            stderr.chars().take(800).collect()
-        });
-    }
+    let (text, _cancelled) = result?;
     Ok(AssistCompleteResult {
-        text,
+        text: text.trim().to_string(),
         backend: "llama".into(),
         model_id: assist_model_id(),
         web_context: None,
@@ -889,7 +842,7 @@ pub fn ensure_assist_llama(app: tauri::AppHandle) -> Result<AssistStatus, String
                 let err = String::from_utf8_lossy(&output.stderr);
                 let out = String::from_utf8_lossy(&output.stdout);
                 return Err(format!(
-                    "llama-cli install failed: {} {}",
+                    "llama-server build failed: {} {}",
                     err.trim(),
                     out.trim()
                 ));
@@ -906,7 +859,7 @@ pub fn ensure_assist_llama(app: tauri::AppHandle) -> Result<AssistStatus, String
         .ok_or_else(|| format!("No download URL for GGUF {filename}"))?;
     let model = llama_model_path()?;
     if !gguf_size_ok(&model, &entry) {
-        download_file(&url, &model, &app, &filename)?;
+        download_file(&url, &model, &app, &filename, entry.sha256, entry.max_bytes)?;
         if !gguf_size_ok(&model, &entry) {
             return Err("Downloaded GGUF failed size check".into());
         }

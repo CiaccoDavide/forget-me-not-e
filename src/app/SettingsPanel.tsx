@@ -260,7 +260,6 @@ export function SettingsPanel({
   >([]);
   const [assistBusy, setAssistBusy] = useState(false);
   const [assistProgress, setAssistProgress] = useState<string | null>(null);
-  const [assistAdvancedOpen, setAssistAdvancedOpen] = useState(false);
   const [assistPersistConversations, setAssistPersistConversations] =
     useState(true);
   const [assistActionsEnabled, setAssistActionsEnabledState] = useState(false);
@@ -397,7 +396,6 @@ export function SettingsPanel({
     void assistStatus()
       .then((s) => {
         setAssist(s);
-        if (s.llamaEnabled) setAssistAdvancedOpen(true);
       })
       .catch(() => setAssist(null));
     void assistCatalog()
@@ -1946,40 +1944,11 @@ export function SettingsPanel({
               {assistProgress}
             </p>
           )}
-          <button
-            type="button"
-            className="btn btn-ghost"
-            style={{ marginTop: "0.65rem" }}
-            onClick={() => setAssistAdvancedOpen((o) => !o)}
-          >
-            {assistAdvancedOpen
-              ? t("assist.hideAdvanced")
-              : t("assist.showAdvanced")}
-          </button>
-          {assistAdvancedOpen && (
+          {/* llama.cpp is the primary engine now, no longer behind Advanced (#72). */}
+          {assist && (
             <div style={{ marginTop: "0.65rem" }}>
               <p className="sync-help muted">{t("assist.advancedHelp")}</p>
-              <label className="assist-web-toggle">
-                <input
-                  type="checkbox"
-                  checked={assist?.llamaEnabled === true}
-                  onChange={(e) => {
-                    const next = e.target.checked;
-                    void assistSetPrefs({
-                      llamaEnabled: next,
-                      backend: next ? assist?.backend : "cactus",
-                    })
-                      .then(setAssist)
-                      .catch((err) =>
-                        setError(
-                          err instanceof Error ? err.message : String(err),
-                        ),
-                      );
-                  }}
-                />
-                {t("assist.enableLlama")}
-              </label>
-              {assist?.llamaEnabled && (
+              {assist.llamaEnabled && (
                 <>
                   <div
                     className="sync-row"

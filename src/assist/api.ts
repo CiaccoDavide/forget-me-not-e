@@ -73,6 +73,11 @@ export function assistSetPrefs(opts: {
   });
 }
 
+/** Stop the current Assist generation (llama-server engine), #72. */
+export function assistCancel(): Promise<void> {
+  return invoke("assist_cancel");
+}
+
 export function assistComplete(opts: {
   messages: AssistChatMessage[];
   system?: string | null;

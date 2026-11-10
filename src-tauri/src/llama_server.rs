@@ -1,0 +1,569 @@
+//! llama.cpp `llama-server` as a persistent Assist engine (#72).
+//!
+//! One server process per loaded model, started lazily on 127.0.0.1 with a
+//! random port and API key, kept alive between messages (no model reload),
+//! restarted if it dies, and stopped after [`IDLE_STOP`] without use or on
+//! app exit. Chats stream from the OpenAI-compatible
+//! `/v1/chat/completions` endpoint; `--jinja` makes the server apply the
+//! GGUF's own chat template.
+
+use parking_lot::Mutex;
+use sha2::{Digest, Sha256};
+use std::io::{BufRead, BufReader, Read};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+/// Stop the server (and free the model's RAM) after this long unused.
+const IDLE_STOP: Duration = Duration::from_secs(10 * 60);
+/// Loading a 20 GB model from disk can take a while.
+const LOAD_TIMEOUT: Duration = Duration::from_secs(180);
+/// Default context window (#75 will make this smarter).
+pub const DEFAULT_CTX: u32 = 8192;
+
+struct Running {
+    child: Child,
+    port: u16,
+    api_key: String,
+    model: PathBuf,
+    ctx: u32,
+    last_used: Instant,
+    stderr_tail: Arc<Mutex<String>>,
+}
+
+static SERVER: Mutex<Option<Running>> = Mutex::new(None);
+static STALE_CHECKED: AtomicBool = AtomicBool::new(false);
+
+/// PID of the server we started, so a crash of the app can't leave an
+/// orphaned llama-server (with a multi-GB model in RAM) running forever.
+fn pid_file() -> Option<PathBuf> {
+    crate::github::app_data_dir()
+        .ok()
+        .map(|d| d.join("llama-server.pid"))
+}
+
+/// Kill a llama-server left over from a previous app run (unix).
+fn kill_stale_server() {
+    if STALE_CHECKED.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let Some(path) = pid_file() else { return };
+    let Some(pid) = std::fs::read_to_string(&path)
+        .ok()
+        .and_then(|s| s.trim().parse::<i32>().ok())
+    else {
+        return;
+    };
+    let _ = std::fs::remove_file(&path);
+    #[cfg(unix)]
+    {
+        // Only if that PID is still a llama-server (PIDs get reused).
+        let is_llama = Command::new("ps")
+            .args(["-p", &pid.to_string(), "-o", "comm="])
+            .output()
+            .map(|o| String::from_utf8_lossy(&o.stdout).contains("llama-server"))
+            .unwrap_or(false);
+        if is_llama {
+            // SAFETY: plain kill(2) on a PID we verified is a llama-server.
+            unsafe {
+                libc::kill(pid, libc::SIGKILL);
+            }
+        }
+    }
+}
+static IDLE_WATCHER: AtomicBool = AtomicBool::new(false);
+/// Set by `assist_cancel`; checked between streamed chunks.
+pub static CANCEL: AtomicBool = AtomicBool::new(false);
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum SseEvent {
+    Token(String),
+    Done,
+    Other,
+}
+
+/// Parse one `text/event-stream` line from `/v1/chat/completions`.
+pub fn parse_sse_line(line: &str) -> SseEvent {
+    let Some(data) = line.trim_end().strip_prefix("data:") else {
+        return SseEvent::Other;
+    };
+    let data = data.trim();
+    if data == "[DONE]" {
+        return SseEvent::Done;
+    }
+    let Ok(v) = serde_json::from_str::<serde_json::Value>(data) else {
+        return SseEvent::Other;
+    };
+    match v
+        .pointer("/choices/0/delta/content")
+        .and_then(|c| c.as_str())
+    {
+        Some(s) if !s.is_empty() => SseEvent::Token(s.to_string()),
+        _ => {
+            if v.pointer("/choices/0/finish_reason")
+                .and_then(|f| f.as_str())
+                .is_some()
+            {
+                SseEvent::Done
+            } else {
+                SseEvent::Other
+            }
+        }
+    }
+}
+
+/// Stream a chat completion from `base_url`. Returns the full text (partial
+/// if cancelled). Dropping the response on cancel makes the server stop.
+pub fn stream_chat(
+    base_url: &str,
+    api_key: &str,
+    body: &serde_json::Value,
+    cancel: &AtomicBool,
+    mut on_token: impl FnMut(&str),
+) -> Result<(String, bool), String> {
+    let client = reqwest::blocking::Client::builder()
+        .connect_timeout(Duration::from_secs(10))
+        .timeout(None)
+        .build()
+        .map_err(|e| e.to_string())?;
+    let resp = client
+        .post(format!("{base_url}/v1/chat/completions"))
+        .bearer_auth(api_key)
+        .json(body)
+        .send()
+        .map_err(|e| format!("llama-server request failed: {e}"))?;
+    if !resp.status().is_success() {
+        let status = resp.status();
+        let text = resp.text().unwrap_or_default();
+        return Err(format!(
+            "llama-server HTTP {status}: {}",
+            text.chars().take(400).collect::<String>()
+        ));
+    }
+    let mut reader = BufReader::new(resp);
+    let mut out = String::new();
+    let mut line = String::new();
+    loop {
+        if cancel.load(Ordering::SeqCst) {
+            return Ok((out, true));
+        }
+        line.clear();
+        let n = reader
+            .read_line(&mut line)
+            .map_err(|e| format!("llama-server stream interrupted: {e}"))?;
+        if n == 0 {
+            break;
+        }
+        match parse_sse_line(&line) {
+            SseEvent::Token(t) => {
+                on_token(&t);
+                out.push_str(&t);
+            }
+            SseEvent::Done => break,
+            SseEvent::Other => {}
+        }
+    }
+    Ok((out, false))
+}
+
+fn random_key() -> String {
+    let seed = format!(
+        "{}-{:?}-{:?}",
+        std::process::id(),
+        std::time::SystemTime::now(),
+        Instant::now()
+    );
+    Sha256::digest(seed.as_bytes())
+        .iter()
+        .take(16)
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
+fn free_port() -> Result<u16, String> {
+    let l = std::net::TcpListener::bind("127.0.0.1:0").map_err(|e| e.to_string())?;
+    Ok(l.local_addr().map_err(|e| e.to_string())?.port())
+}
+
+fn health_ok(port: u16) -> bool {
+    reqwest::blocking::Client::builder()
+        .timeout(Duration::from_secs(3))
+        .build()
+        .ok()
+        .and_then(|c| c.get(format!("http://127.0.0.1:{port}/health")).send().ok())
+        .map(|r| r.status().is_success())
+        .unwrap_or(false)
+}
+
+fn spawn(bin: &Path, model: &Path, ctx: u32) -> Result<Running, String> {
+    kill_stale_server();
+    let port = free_port()?;
+    let api_key = random_key();
+    let threads = std::thread::available_parallelism()
+        .map(|n| n.get().saturating_sub(1).max(1))
+        .unwrap_or(4);
+    let mut child = Command::new(bin)
+        .args(["-m", &model.to_string_lossy()])
+        .args(["--host", "127.0.0.1", "--port", &port.to_string()])
+        .args(["--api-key", &api_key])
+        .args([
+            "-c",
+            &ctx.to_string(),
+            "-t",
+            &threads.to_string(),
+            "-ngl",
+            "99",
+        ])
+        .args(["--jinja", "--no-webui"])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("Failed to start llama-server: {e}"))?;
+    // Keep the last part of stderr for error messages; draining it also keeps
+    // the pipe from filling up (#44).
+    let stderr_tail = Arc::new(Mutex::new(String::new()));
+    if let Some(mut err) = child.stderr.take() {
+        let tail = stderr_tail.clone();
+        std::thread::spawn(move || {
+            let mut buf = [0u8; 8192];
+            while let Ok(n) = err.read(&mut buf) {
+                if n == 0 {
+                    break;
+                }
+                let mut t = tail.lock();
+                t.push_str(&String::from_utf8_lossy(&buf[..n]));
+                if t.len() > 16_384 {
+                    let cut = t.len() - 8_192;
+                    let cut = (cut..t.len())
+                        .find(|&i| t.is_char_boundary(i))
+                        .unwrap_or(cut);
+                    t.drain(..cut);
+                }
+            }
+        });
+    }
+    if let Some(path) = pid_file() {
+        let _ = std::fs::write(path, child.id().to_string());
+    }
+    let started = Instant::now();
+    loop {
+        if let Ok(Some(status)) = child.try_wait() {
+            let tail = stderr_tail.lock().clone();
+            let last: Vec<&str> = tail.lines().rev().take(6).collect();
+            return Err(format!(
+                "llama-server exited while loading the model ({status}): {}",
+                last.into_iter().rev().collect::<Vec<_>>().join(" | ")
+            ));
+        }
+        if health_ok(port) {
+            break;
+        }
+        if started.elapsed() > LOAD_TIMEOUT {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err("llama-server did not become ready in time".into());
+        }
+        std::thread::sleep(Duration::from_millis(250));
+    }
+    Ok(Running {
+        child,
+        port,
+        api_key,
+        model: model.to_path_buf(),
+        ctx,
+        last_used: Instant::now(),
+        stderr_tail,
+    })
+}
+
+fn stop_locked(slot: &mut Option<Running>) {
+    if let Some(mut r) = slot.take() {
+        let _ = r.child.kill();
+        let _ = r.child.wait();
+        if let Some(path) = pid_file() {
+            let _ = std::fs::remove_file(path);
+        }
+    }
+}
+
+/// Stop the server (app exit, model change, idle).
+pub fn shutdown() {
+    stop_locked(&mut SERVER.lock());
+}
+
+fn start_idle_watcher() {
+    if IDLE_WATCHER.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    std::thread::spawn(|| loop {
+        std::thread::sleep(Duration::from_secs(30));
+        let mut slot = SERVER.lock();
+        if slot
+            .as_ref()
+            .is_some_and(|r| r.last_used.elapsed() > IDLE_STOP)
+        {
+            stop_locked(&mut slot);
+        }
+    });
+}
+
+/// Base URL + key of a healthy server for `model`, starting one if needed.
+fn ensure(bin: &Path, model: &Path, ctx: u32) -> Result<(String, String), String> {
+    let mut slot = SERVER.lock();
+    let reusable = match slot.as_mut() {
+        Some(r) => {
+            r.model == model
+                && r.ctx == ctx
+                && matches!(r.child.try_wait(), Ok(None))
+                && health_ok(r.port)
+        }
+        None => false,
+    };
+    if !reusable {
+        stop_locked(&mut slot);
+        *slot = Some(spawn(bin, model, ctx)?);
+        start_idle_watcher();
+    }
+    let r = slot.as_mut().expect("server running");
+    r.last_used = Instant::now();
+    Ok((format!("http://127.0.0.1:{}", r.port), r.api_key.clone()))
+}
+
+/// Chat with `model` through a (possibly already running) llama-server.
+/// Retries once with a fresh server if the connection fails (crashed server).
+pub fn chat(
+    bin: &Path,
+    model: &Path,
+    ctx: u32,
+    messages: &[(String, String)],
+    max_tokens: u32,
+    mut on_token: impl FnMut(&str),
+) -> Result<(String, bool), String> {
+    CANCEL.store(false, Ordering::SeqCst);
+    let body = serde_json::json!({
+        "messages": messages.iter().map(|(role, content)| serde_json::json!({"role": role, "content": content})).collect::<Vec<_>>(),
+        "stream": true,
+        "max_tokens": max_tokens,
+        "temperature": 0.7,
+        // Reasoning models (Qwen3.x, …) would otherwise spend the budget on
+        // hidden `reasoning_content`; Assist wants the answer. Templates
+        // without this switch ignore it.
+        "chat_template_kwargs": { "enable_thinking": false },
+    });
+    let (url, key) = ensure(bin, model, ctx)?;
+    match stream_chat(&url, &key, &body, &CANCEL, &mut on_token) {
+        Ok(r) => Ok(r),
+        Err(e) if e.contains("request failed") => {
+            shutdown();
+            let (url, key) = ensure(bin, model, ctx)?;
+            stream_chat(&url, &key, &body, &CANCEL, &mut on_token)
+        }
+        Err(e) => Err(e),
+    }
+}
+
+/// Last lines the server printed (for diagnostics in error messages).
+#[allow(dead_code)]
+pub fn stderr_tail() -> String {
+    SERVER
+        .lock()
+        .as_ref()
+        .map(|r| r.stderr_tail.lock().clone())
+        .unwrap_or_default()
+}
+
+/// UI: stop the current generation (#72).
+#[tauri::command]
+pub fn assist_cancel() {
+    CANCEL.store(true, Ordering::SeqCst);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+    use std::net::TcpListener;
+
+    /// Real binary + model (opt-in): FMN_LLAMA_BIN=… FMN_LLAMA_MODEL=… cargo test -- --ignored real_
+    #[test]
+    #[ignore]
+    fn real_server_reuses_the_loaded_model_and_cancels() {
+        let (Ok(bin), Ok(model)) = (
+            std::env::var("FMN_LLAMA_BIN"),
+            std::env::var("FMN_LLAMA_MODEL"),
+        ) else {
+            eprintln!("set FMN_LLAMA_BIN and FMN_LLAMA_MODEL");
+            return;
+        };
+        let (bin, model) = (PathBuf::from(bin), PathBuf::from(model));
+        let msgs = vec![
+            (
+                "system".to_string(),
+                "Answer in one short sentence.".to_string(),
+            ),
+            (
+                "user".to_string(),
+                "What colour is the sky on a clear day?".to_string(),
+            ),
+        ];
+        let t0 = Instant::now();
+        let (first, _) = chat(&bin, &model, 2048, &msgs, 48, |_| {}).expect("first chat");
+        let cold = t0.elapsed();
+        assert!(!first.trim().is_empty(), "got text");
+        assert!(
+            !first.contains("<|im_start|>"),
+            "chat template applied by the server: {first}"
+        );
+
+        let t1 = Instant::now();
+        let mut first_token: Option<Duration> = None;
+        let (second, _) = chat(&bin, &model, 2048, &msgs, 48, |_| {
+            first_token.get_or_insert(t1.elapsed());
+        })
+        .expect("second chat");
+        assert!(!second.trim().is_empty());
+        let warm_first_token = first_token.expect("streamed");
+        eprintln!("cold full reply {cold:?}, warm first token {warm_first_token:?}");
+        assert!(
+            warm_first_token < Duration::from_secs(2),
+            "model stayed loaded: {warm_first_token:?}"
+        );
+
+        // Cancel mid-generation.
+        std::thread::spawn(|| {
+            std::thread::sleep(Duration::from_millis(300));
+            CANCEL.store(true, Ordering::SeqCst);
+        });
+        let long = vec![(
+            "user".to_string(),
+            "Count from 1 to 500, one number per line.".to_string(),
+        )];
+        let t2 = Instant::now();
+        let (_, cancelled) = chat(&bin, &model, 2048, &long, 2000, |_| {}).expect("long chat");
+        assert!(
+            cancelled && t2.elapsed() < Duration::from_secs(3),
+            "cancel within ~1s: {:?}",
+            t2.elapsed()
+        );
+
+        // Server survives a crash: kill it, next chat starts a new one.
+        if let Some(r) = SERVER.lock().as_mut() {
+            let _ = r.child.kill();
+        }
+        let (again, _) = chat(&bin, &model, 2048, &msgs, 24, |_| {}).expect("restart after crash");
+        assert!(!again.trim().is_empty());
+        shutdown();
+    }
+
+    #[test]
+    fn parses_sse_lines() {
+        assert_eq!(
+            parse_sse_line(r#"data: {"choices":[{"delta":{"content":"Hi"}}]}"#),
+            SseEvent::Token("Hi".into())
+        );
+        assert_eq!(parse_sse_line("data: [DONE]"), SseEvent::Done);
+        assert_eq!(
+            parse_sse_line(r#"data: {"choices":[{"delta":{},"finish_reason":"stop"}]}"#),
+            SseEvent::Done
+        );
+        assert_eq!(parse_sse_line(": ping"), SseEvent::Other);
+        assert_eq!(parse_sse_line("data: not json"), SseEvent::Other);
+    }
+
+    fn fake_server(chunks: Vec<&'static str>, delay_ms: u64) -> String {
+        let l = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", l.local_addr().unwrap());
+        std::thread::spawn(move || {
+            if let Ok((mut s, _)) = l.accept() {
+                let mut r = BufReader::new(s.try_clone().unwrap());
+                let mut len = 0usize;
+                loop {
+                    let mut line = String::new();
+                    r.read_line(&mut line).unwrap();
+                    if let Some(v) = line.to_ascii_lowercase().strip_prefix("content-length:") {
+                        len = v.trim().parse().unwrap();
+                    }
+                    if line == "\r\n" {
+                        break;
+                    }
+                }
+                let mut body = vec![0u8; len];
+                r.read_exact(&mut body).unwrap();
+                let req: serde_json::Value = serde_json::from_slice(&body).unwrap();
+                assert_eq!(req["stream"], true);
+                let _ = s.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n\r\n");
+                for c in chunks {
+                    if s.write_all(c.as_bytes()).is_err() {
+                        return;
+                    }
+                    let _ = s.flush();
+                    std::thread::sleep(Duration::from_millis(delay_ms));
+                }
+            }
+        });
+        url
+    }
+
+    #[test]
+    fn streams_tokens_until_done() {
+        let url = fake_server(
+            vec![
+                "data: {\"choices\":[{\"delta\":{\"content\":\"Hel\"}}]}\n\n",
+                "data: {\"choices\":[{\"delta\":{\"content\":\"lo\"}}]}\n\n",
+                "data: [DONE]\n\n",
+            ],
+            5,
+        );
+        let mut seen = Vec::new();
+        let (text, cancelled) = stream_chat(
+            &url,
+            "k",
+            &serde_json::json!({"stream": true}),
+            &AtomicBool::new(false),
+            |t| seen.push(t.to_string()),
+        )
+        .unwrap();
+        assert_eq!(text, "Hello");
+        assert_eq!(seen, vec!["Hel", "lo"]);
+        assert!(!cancelled);
+    }
+
+    #[test]
+    fn cancel_stops_quickly_with_partial_text() {
+        let chunks: Vec<&'static str> = std::iter::repeat_n(
+            "data: {\"choices\":[{\"delta\":{\"content\":\"x\"}}]}\n\n",
+            200,
+        )
+        .collect();
+        let url = fake_server(chunks, 20);
+        let cancel = Arc::new(AtomicBool::new(false));
+        let c2 = cancel.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(150));
+            c2.store(true, Ordering::SeqCst);
+        });
+        let started = Instant::now();
+        let (text, cancelled) = stream_chat(
+            &url,
+            "k",
+            &serde_json::json!({"stream": true}),
+            &cancel,
+            |_| {},
+        )
+        .unwrap();
+        assert!(cancelled);
+        assert!(
+            !text.is_empty() && text.len() < 200,
+            "partial text: {}",
+            text.len()
+        );
+        assert!(
+            started.elapsed() < Duration::from_secs(1),
+            "{:?}",
+            started.elapsed()
+        );
+    }
+}
