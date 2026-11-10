@@ -27,7 +27,32 @@ export type AssistCatalogEntry = {
   url?: string | null;
   minBytes?: number | null;
   maxBytes?: number | null;
+  /** GGUF models (#73): size, RAM needed, license, fit on this machine. */
+  sizeBytes?: number | null;
+  minRamGb?: number | null;
+  license?: string | null;
+  fits?: boolean;
+  recommended?: boolean;
 };
+
+export type AssistHardware = {
+  ramBytes?: number | null;
+  ramGb?: number | null;
+  appleSilicon: boolean;
+  recommendedModel: string;
+};
+
+/** This machine's memory and the suggested GGUF model (#73). */
+export function assistHardware(): Promise<AssistHardware> {
+  return invoke<AssistHardware>("assist_hardware");
+}
+
+/** "2.7 GB" / "530 MB". */
+export function formatModelSize(bytes?: number | null): string {
+  if (!bytes) return "";
+  const gb = bytes / 1024 ** 3;
+  return gb >= 1 ? `${gb.toFixed(1)} GB` : `${Math.round(bytes / 1024 ** 2)} MB`;
+}
 
 export type AssistChatMessage = {
   role: "system" | "user" | "assistant" | string;

@@ -962,7 +962,13 @@
     "memoryEmptyNote": "Open a note to attach memory",
     "memoryTruncated": "Trimmed to 4 KB",
     "memoryBytes": "{{used}} / {{max}} B",
-    "stop": "Detener"
+    "stop": "Detener",
+    "recommended": "recomendado",
+    "needsRam": "necesita {{gb}} GB de RAM",
+    "modelLicense": "Licencia: {{license}}.",
+    "hardwareLine": "Este equipo: {{gb}} GB de memoria — sugerido: {{model}}.",
+    "tooBigWarning": "Puede que este modelo no quepa en la memoria de este equipo y vaya muy lento.",
+    "catalogHelp": "Elige un modelo; los pesos que falten se descargan al seleccionarlo o al pulsar Descargar."
   },
   "lock": {
     "title": "Encrypted block",

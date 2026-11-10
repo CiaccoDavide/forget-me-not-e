@@ -962,7 +962,13 @@
     "memoryEmptyNote": "Open a note to attach memory",
     "memoryTruncated": "Trimmed to 4 KB",
     "memoryBytes": "{{used}} / {{max}} B",
-    "stop": "중지"
+    "stop": "중지",
+    "recommended": "권장",
+    "needsRam": "RAM {{gb}}GB 필요",
+    "modelLicense": "라이선스: {{license}}.",
+    "hardwareLine": "이 컴퓨터: 메모리 {{gb}}GB — 권장: {{model}}.",
+    "tooBigWarning": "이 모델은 이 컴퓨터의 메모리에 맞지 않아 매우 느릴 수 있습니다.",
+    "catalogHelp": "모델을 선택하세요. 없는 가중치는 선택하거나 다운로드를 누르면 받습니다."
   },
   "lock": {
     "title": "Encrypted block",

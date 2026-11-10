@@ -962,7 +962,13 @@
     "memoryEmptyNote": "Open a note to attach memory",
     "memoryTruncated": "Trimmed to 4 KB",
     "memoryBytes": "{{used}} / {{max}} B",
-    "stop": "停止"
+    "stop": "停止",
+    "recommended": "推奨",
+    "needsRam": "{{gb}} GB の RAM が必要",
+    "modelLicense": "ライセンス: {{license}}。",
+    "hardwareLine": "このコンピューター: メモリ {{gb}} GB — 推奨: {{model}}。",
+    "tooBigWarning": "このモデルはこのコンピューターのメモリに収まらず、非常に遅くなる可能性があります。",
+    "catalogHelp": "モデルを選んでください。重みがない場合は、選択時またはダウンロードを押したときにダウンロードされます。"
   },
   "lock": {
     "title": "Encrypted block",

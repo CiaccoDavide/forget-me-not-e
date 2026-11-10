@@ -18,6 +18,9 @@ import {
 } from "../dictation/api";
 import {
   assistCatalog,
+  assistHardware,
+  formatModelSize,
+  type AssistHardware,
   assistSetPrefs,
   assistStatus,
   builtinRecipes,
@@ -259,6 +262,7 @@ export function SettingsPanel({
     AssistCatalogEntry[]
   >([]);
   const [assistBusy, setAssistBusy] = useState(false);
+  const [hardware, setHardware] = useState<AssistHardware | null>(null);
   const [assistProgress, setAssistProgress] = useState<string | null>(null);
   const [assistPersistConversations, setAssistPersistConversations] =
     useState(true);
@@ -398,6 +402,9 @@ export function SettingsPanel({
         setAssist(s);
       })
       .catch(() => setAssist(null));
+    void assistHardware()
+      .then(setHardware)
+      .catch(() => setHardware(null));
     void assistCatalog()
       .then(setAssistCatalogEntries)
       .catch(() => setAssistCatalogEntries([]));
@@ -1988,10 +1995,7 @@ export function SettingsPanel({
                     <span className="meta-label">{t("assist.catalogLlama")}</span>
                     <select
                       className="field"
-                      value={
-                        assist.llamaModel ??
-                        "smollm2-360m-instruct-q4_k_m.gguf"
-                      }
+                      value={assist.llamaModel ?? ""}
                       disabled={assistBusy}
                       onChange={(e) => {
                         const llamaModel = e.target.value;
@@ -2034,13 +2038,35 @@ export function SettingsPanel({
                           <option
                             key={e.id}
                             value={e.id}
-                            title={e.description}
+                            title={`${e.description}${e.license ? ` · ${e.license}` : ""}`}
                           >
-                            {e.label}
+                            {[
+                              e.label,
+                              formatModelSize(e.sizeBytes),
+                              e.recommended ? `★ ${t("assist.recommended")}` : "",
+                              e.fits === false && e.minRamGb
+                                ? t("assist.needsRam", { gb: e.minRamGb })
+                                : "",
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
                           </option>
                         ))}
                     </select>
                   </label>
+                  {(() => {
+                    const sel = assistCatalogEntries.find((e) => e.id === assist.llamaModel);
+                    const rec = assistCatalogEntries.find((e) => e.id === hardware?.recommendedModel);
+                    return (
+                      <p className="sync-help muted" style={{ marginTop: "0.4rem" }}>
+                        {sel?.license ? `${t("assist.modelLicense", { license: sel.license })} ` : ""}
+                        {hardware?.ramGb && rec
+                          ? t("assist.hardwareLine", { gb: hardware.ramGb, model: rec.label })
+                          : ""}
+                        {sel && sel.fits === false ? ` ${t("assist.tooBigWarning")}` : ""}
+                      </p>
+                    );
+                  })()}
                   <p className="sync-help muted" style={{ marginTop: "0.4rem" }}>
                     {assist.llamaReady
                       ? t("assist.llamaReady")

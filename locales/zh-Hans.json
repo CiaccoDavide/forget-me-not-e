@@ -962,7 +962,13 @@
     "memoryEmptyNote": "Open a note to attach memory",
     "memoryTruncated": "Trimmed to 4 KB",
     "memoryBytes": "{{used}} / {{max}} B",
-    "stop": "停止"
+    "stop": "停止",
+    "recommended": "推荐",
+    "needsRam": "需要 {{gb}} GB 内存",
+    "modelLicense": "许可证：{{license}}。",
+    "hardwareLine": "本机：{{gb}} GB 内存 — 推荐：{{model}}。",
+    "tooBigWarning": "此模型可能放不进本机内存，运行会非常慢。",
+    "catalogHelp": "请选择模型；缺少的权重会在选择或点击下载时下载。"
   },
   "lock": {
     "title": "Encrypted block",

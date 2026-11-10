@@ -51,6 +51,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - `npm run ci` runs all checks locally: typecheck, ESLint (React hooks rules), selftests, build, `cargo fmt --check`, `cargo clippy -D warnings` and `cargo test`. The Rust code was formatted once with `cargo fmt` (#56).
 - Model downloads (Assist GGUF models, dictation models) now resume after a dropped connection or restart instead of failing after 10 minutes, are checked for the expected size, refuse to start when the disk is too full, and can be cancelled from Settings (#71).
 - Assist now runs GGUF models through a bundled llama.cpp server that stays loaded between messages (the first reply loads the model, later ones start instantly), uses each model's own chat format, and has a Stop button. It's the default engine unless you picked cactus. The default model is now Qwen3.5 0.8B (download verified by checksum); the old SmolLM2 download links no longer worked (#72).
+- Assist offers models from 0.5 GB (Qwen3.5 0.8B) up to 21 GB (Qwen3.6 35B-A3B), shows each one's size, license and whether it fits this computer's memory, and by default suggests the best model that fits (e.g. Qwen3.6 35B-A3B on a 32 GB Mac, Qwen3.5 4B on 8 GB). Every download is checked against its published checksum (#73).
 
 ---
 

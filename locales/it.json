@@ -962,7 +962,13 @@
     "memoryEmptyNote": "Apri una nota per allegare memoria",
     "memoryTruncated": "Tagliata a 4 KB",
     "memoryBytes": "{{used}} / {{max}} B",
-    "stop": "Interrompi"
+    "stop": "Interrompi",
+    "recommended": "consigliato",
+    "needsRam": "richiede {{gb}} GB di RAM",
+    "modelLicense": "Licenza: {{license}}.",
+    "hardwareLine": "Questo computer: {{gb}} GB di memoria — consigliato: {{model}}.",
+    "tooBigWarning": "Questo modello potrebbe non entrare nella memoria di questo computer ed essere molto lento.",
+    "catalogHelp": "Scegli un modello; i pesi mancanti si scaricano quando lo selezioni o tocchi Scarica."
   },
   "lock": {
     "title": "Blocco cifrato",

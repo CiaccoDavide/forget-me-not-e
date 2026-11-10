@@ -9,6 +9,7 @@ mod github;
 mod i18n;
 mod llama_server;
 mod media_remote;
+mod model_catalog;
 mod needle;
 mod proc;
 mod quit;
@@ -88,6 +89,7 @@ pub fn run() {
             userfiles::pick_folder_path,
             download::cancel_model_download,
             llama_server::assist_cancel,
+            model_catalog::assist_hardware,
             assist::assist_status,
             assist::assist_catalog,
             assist::ensure_assist_cactus,

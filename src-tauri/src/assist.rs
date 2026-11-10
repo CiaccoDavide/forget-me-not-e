@@ -28,11 +28,22 @@ pub struct AssistCatalogEntry {
     pub max_bytes: Option<u64>,
     /// Hugging Face LFS sha256, verified by the downloader (#71).
     #[serde(skip)]
-    pub sha256: Option<&'static str>,
+    pub sha256: Option<String>,
+    /// GGUF file size, RAM needed and license, for the model picker (#73).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub size_bytes: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_ram_gb: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub license: Option<String>,
+    /// Expected to run on this machine (unknown RAM → true).
+    pub fits: bool,
+    /// The suggested model for this machine.
+    pub recommended: bool,
 }
 
 fn assist_catalog_entries() -> Vec<AssistCatalogEntry> {
-    vec![
+    let mut out = vec![
         AssistCatalogEntry {
             id: DEFAULT_CACTUS_MODEL.into(),
             backend: "cactus".into(),
@@ -42,6 +53,11 @@ fn assist_catalog_entries() -> Vec<AssistCatalogEntry> {
             min_bytes: None,
             max_bytes: None,
             sha256: None,
+            size_bytes: None,
+            min_ram_gb: None,
+            license: None,
+            fits: true,
+            recommended: false,
         },
         AssistCatalogEntry {
             id: "Qwen/Qwen3-0.6B".into(),
@@ -52,34 +68,35 @@ fn assist_catalog_entries() -> Vec<AssistCatalogEntry> {
             min_bytes: None,
             max_bytes: None,
             sha256: None,
+            size_bytes: None,
+            min_ram_gb: None,
+            license: None,
+            fits: true,
+            recommended: false,
         },
-        // Verified on Hugging Face 2026-11-10 (size + LFS sha256). The
-        // previous SmolLM2 URLs had gone 404/401. Full tiered catalog: #73.
+    ];
+    // llama.cpp GGUF models come from the data catalog (#73).
+    let hw = crate::model_catalog::hardware();
+    out.extend(crate::model_catalog::models().into_iter().map(|m| {
         AssistCatalogEntry {
-            id: DEFAULT_LLAMA_MODEL.into(),
+            id: m.id.clone(),
             backend: "llama".into(),
-            label: "Qwen3.5 0.8B Instruct (Q4_K_M)".into(),
-            description: "Default llama.cpp GGUF, ~530 MB, Apache-2.0".into(),
-            url: Some(
-                "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_K_M.gguf".into(),
-            ),
-            min_bytes: Some(532_517_120),
-            max_bytes: Some(532_517_120),
-            sha256: Some("bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517"),
-        },
-        AssistCatalogEntry {
-            id: "Qwen3.5-2B-Q4_K_M.gguf".into(),
-            backend: "llama".into(),
-            label: "Qwen3.5 2B Instruct (Q4_K_M)".into(),
-            description: "Better answers, ~1.3 GB, Apache-2.0".into(),
-            url: Some(
-                "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf".into(),
-            ),
-            min_bytes: Some(1_280_835_840),
-            max_bytes: Some(1_280_835_840),
-            sha256: Some("aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223"),
-        },
-    ]
+            label: format!("{} · {}", m.label, m.quant),
+            description: m.note.clone(),
+            url: Some(m.url()),
+            min_bytes: Some(m.size_bytes),
+            max_bytes: Some(m.size_bytes),
+            sha256: Some(m.sha256.clone()),
+            size_bytes: Some(m.size_bytes),
+            min_ram_gb: Some(m.min_ram_gb),
+            license: Some(m.license.clone()),
+            fits: hw
+                .ram_gb
+                .is_none_or(|gb| crate::model_catalog::fits(&m, gb)),
+            recommended: m.id == hw.recommended_model,
+        }
+    }));
+    out
 }
 
 fn catalog_entry(id: &str) -> Option<AssistCatalogEntry> {
@@ -375,7 +392,8 @@ fn llama_model_filename() -> String {
         .and_then(|c| c.assist_llama_model)
         .filter(|s| !s.trim().is_empty())
         .filter(|s| catalog_entry(s).is_some_and(|e| e.backend == "llama"))
-        .unwrap_or_else(|| DEFAULT_LLAMA_MODEL.into())
+        // Never picked one: the best model that fits this machine (#73).
+        .unwrap_or_else(|| crate::model_catalog::hardware().recommended_model)
 }
 
 fn assist_model_id() -> String {
@@ -859,7 +877,14 @@ pub fn ensure_assist_llama(app: tauri::AppHandle) -> Result<AssistStatus, String
         .ok_or_else(|| format!("No download URL for GGUF {filename}"))?;
     let model = llama_model_path()?;
     if !gguf_size_ok(&model, &entry) {
-        download_file(&url, &model, &app, &filename, entry.sha256, entry.max_bytes)?;
+        download_file(
+            &url,
+            &model,
+            &app,
+            &filename,
+            entry.sha256.as_deref(),
+            entry.max_bytes,
+        )?;
         if !gguf_size_ok(&model, &entry) {
             return Err("Downloaded GGUF failed size check".into());
         }

@@ -962,7 +962,13 @@
     "memoryEmptyNote": "Open a note to attach memory",
     "memoryTruncated": "Trimmed to 4 KB",
     "memoryBytes": "{{used}} / {{max}} B",
-    "stop": "Stoppen"
+    "stop": "Stoppen",
+    "recommended": "aanbevolen",
+    "needsRam": "heeft {{gb}} GB RAM nodig",
+    "modelLicense": "Licentie: {{license}}.",
+    "hardwareLine": "Deze computer: {{gb}} GB geheugen — aanbevolen: {{model}}.",
+    "tooBigWarning": "Dit model past mogelijk niet in het geheugen van deze computer en kan erg traag zijn.",
+    "catalogHelp": "Kies een model; ontbrekende gewichten worden gedownload zodra je het kiest of op Downloaden tikt."
   },
   "lock": {
     "title": "Encrypted block",

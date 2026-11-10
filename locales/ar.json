@@ -962,7 +962,13 @@
     "memoryEmptyNote": "Open a note to attach memory",
     "memoryTruncated": "Trimmed to 4 KB",
     "memoryBytes": "{{used}} / {{max}} B",
-    "stop": "إيقاف"
+    "stop": "إيقاف",
+    "recommended": "موصى به",
+    "needsRam": "يحتاج {{gb}} غيغابايت من الذاكرة",
+    "modelLicense": "الترخيص: {{license}}.",
+    "hardwareLine": "هذا الحاسوب: {{gb}} غيغابايت من الذاكرة — المقترح: {{model}}.",
+    "tooBigWarning": "قد لا يتسع هذا النموذج في ذاكرة هذا الحاسوب وقد يكون بطيئًا جدًا.",
+    "catalogHelp": "اختر نموذجًا؛ تُنزَّل الأوزان الناقصة عند اختياره أو عند الضغط على تنزيل."
   },
   "lock": {
     "title": "Encrypted block",

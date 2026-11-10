@@ -1,10 +1,12 @@
 export {
   assistCatalog,
   assistComplete,
+  assistHardware,
   assistSetPrefs,
   assistStatus,
   ensureAssistCactus,
   ensureAssistLlama,
+  formatModelSize,
   onAssistModelProgress,
   onAssistRuntimeProgress,
   SYSTEM_CHAT,
@@ -16,6 +18,7 @@ export type {
   AssistCatalogEntry,
   AssistChatMessage,
   AssistCompleteResult,
+  AssistHardware,
   AssistStatus,
 } from "./api";
 export {
