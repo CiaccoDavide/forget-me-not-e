@@ -664,7 +664,10 @@
     "allDay": "Tutto il giorno",
     "none": "Nessuno",
     "timedTasks": "Attività con orario",
-    "noEntriesDay": "Nessuna attività o evento aperto in questo giorno."
+    "noEntriesDay": "Nessuna attività o evento aperto in questo giorno.",
+    "newTimeBlock": "Nuovo blocco di tempo…",
+    "timeBlockPrompt": "Blocco di tempo per questo giorno (es. 09:00-10:30)",
+    "timeBlockInvalid": "Non sembra un intervallo orario. Usa HH:MM-HH:MM, es. 09:00-10:30."
   },
   "tasks": {
     "inbox": "Inbox attività",

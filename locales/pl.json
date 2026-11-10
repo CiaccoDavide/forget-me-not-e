@@ -664,7 +664,10 @@
     "allDay": "Cały dzień",
     "none": "Brak",
     "timedTasks": "Zadania z godziną",
-    "noEntriesDay": "Brak otwartych zadań i wydarzeń tego dnia."
+    "noEntriesDay": "Brak otwartych zadań i wydarzeń tego dnia.",
+    "newTimeBlock": "Nowy blok czasu…",
+    "timeBlockPrompt": "Blok czasu na ten dzień (np. 09:00-10:30)",
+    "timeBlockInvalid": "To nie wygląda na przedział czasu. Użyj HH:MM-HH:MM, np. 09:00-10:30."
   },
   "tasks": {
     "inbox": "Skrzynka zadań",

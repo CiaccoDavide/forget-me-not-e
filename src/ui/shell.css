@@ -5144,3 +5144,12 @@ html[dir="rtl"] .rtl-flip {
 .menu-popover-item[role="menuitemradio"][aria-checked="true"]::before {
   content: "✓";
 }
+
+/* Calendar month grid rows (#67): ARIA rows without changing the CSS grid. */
+.calendar-row {
+  display: contents;
+}
+.calendar-new-block {
+  align-self: flex-start;
+  margin-block: 0.25rem 0.5rem;
+}

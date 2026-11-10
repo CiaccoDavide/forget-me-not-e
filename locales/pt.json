@@ -664,7 +664,10 @@
     "allDay": "Dia inteiro",
     "none": "Nenhum",
     "timedTasks": "Tarefas com hora",
-    "noEntriesDay": "Nenhuma tarefa ou evento aberto neste dia."
+    "noEntriesDay": "Nenhuma tarefa ou evento aberto neste dia.",
+    "newTimeBlock": "Novo bloco de tempo…",
+    "timeBlockPrompt": "Bloco de tempo para este dia (ex.: 09:00-10:30)",
+    "timeBlockInvalid": "Isso não parece um intervalo de horário. Use HH:MM-HH:MM, ex.: 09:00-10:30."
   },
   "tasks": {
     "inbox": "Caixa de tarefas",

@@ -664,7 +664,10 @@
     "allDay": "終日",
     "none": "なし",
     "timedTasks": "時刻付きタスク",
-    "noEntriesDay": "この日に未完了のタスクや予定はありません。"
+    "noEntriesDay": "この日に未完了のタスクや予定はありません。",
+    "newTimeBlock": "新しい時間ブロック…",
+    "timeBlockPrompt": "この日の時間ブロック（例: 09:00-10:30）",
+    "timeBlockInvalid": "時間の範囲として読み取れません。HH:MM-HH:MM の形式で入力してください（例: 09:00-10:30）。"
   },
   "tasks": {
     "inbox": "タスク受信箱",

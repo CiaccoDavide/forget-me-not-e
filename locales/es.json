@@ -664,7 +664,10 @@
     "allDay": "Todo el día",
     "none": "Ninguno",
     "timedTasks": "Tareas con hora",
-    "noEntriesDay": "No hay tareas ni eventos abiertos este día."
+    "noEntriesDay": "No hay tareas ni eventos abiertos este día.",
+    "newTimeBlock": "Nuevo bloque de tiempo…",
+    "timeBlockPrompt": "Bloque de tiempo para este día (p. ej. 09:00-10:30)",
+    "timeBlockInvalid": "No parece un rango horario. Usa HH:MM-HH:MM, p. ej. 09:00-10:30."
   },
   "tasks": {
     "inbox": "Bandeja de tareas",

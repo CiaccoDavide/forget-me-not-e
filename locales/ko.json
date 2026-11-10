@@ -664,7 +664,10 @@
     "allDay": "하루 종일",
     "none": "없음",
     "timedTasks": "시간 지정 작업",
-    "noEntriesDay": "이 날에는 열린 작업이나 일정이 없습니다."
+    "noEntriesDay": "이 날에는 열린 작업이나 일정이 없습니다.",
+    "newTimeBlock": "새 시간 블록…",
+    "timeBlockPrompt": "이 날의 시간 블록 (예: 09:00-10:30)",
+    "timeBlockInvalid": "시간 범위 형식이 아닙니다. HH:MM-HH:MM 형식으로 입력하세요 (예: 09:00-10:30)."
   },
   "tasks": {
     "inbox": "할 일 받은편지함",

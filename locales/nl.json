@@ -664,7 +664,10 @@
     "allDay": "Hele dag",
     "none": "Geen",
     "timedTasks": "Getimede taken",
-    "noEntriesDay": "Geen open taken of afspraken op deze dag."
+    "noEntriesDay": "Geen open taken of afspraken op deze dag.",
+    "newTimeBlock": "Nieuw tijdblok…",
+    "timeBlockPrompt": "Tijdblok voor deze dag (bijv. 09:00-10:30)",
+    "timeBlockInvalid": "Dat is geen tijdsbereik. Gebruik HH:MM-HH:MM, bijv. 09:00-10:30."
   },
   "tasks": {
     "inbox": "Taken-inbox",

@@ -12,7 +12,10 @@ import {
   Printer,
   Upload,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { calendarKeyMove, parseTimeRange } from "./calendarKeys";
+import { rangeToEndTime, rangeToStartIso } from "./timeSnap";
+import { useDialog } from "../ui/useDialog";
 import { useTranslation } from "react-i18next";
 import { IconBtn } from "../ui/IconBtn";
 import {
@@ -183,7 +186,7 @@ export function CalendarView({
   onImported,
   onError,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [view, setView] = useState<CalendarViewMode>("month");
   const [settingsReady, setSettingsReady] = useState(false);
   const [icsBusy, setIcsBusy] = useState(false);
@@ -211,6 +214,57 @@ export function CalendarView({
       cancelled = true;
     };
   }, []);
+
+  // Keyboard navigation in the month grid (#67).
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const focusAfterMove = useRef(false);
+  useEffect(() => {
+    if (!focusAfterMove.current) return;
+    focusAfterMove.current = false;
+    gridRef.current
+      ?.querySelector<HTMLElement>(`[data-day="${selectedKey}"]`)
+      ?.focus();
+  }, [selectedKey, monthCursor]);
+  const onGridKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      persistView("day");
+      return;
+    }
+    const next = calendarKeyMove(selectedDate, e.key, document.documentElement.dir === "rtl");
+    if (!next) return;
+    e.preventDefault();
+    focusAfterMove.current = true;
+    setSelectedKey(dayKey(next));
+    if (next.getMonth() !== monthCursor.getMonth() || next.getFullYear() !== monthCursor.getFullYear()) {
+      setMonthCursor(startOfMonth(next));
+    }
+  };
+  const dateLabel = useMemo(
+    () => new Intl.DateTimeFormat(i18n.language, { dateStyle: "full" }),
+    [i18n.language],
+  );
+  const { prompt, dialog } = useDialog();
+  // Keyboard path to a time block (#67): ask for "HH:MM-HH:MM", then the
+  // usual creation flow (which asks for the title).
+  const createTimeBlockByKeyboard = async () => {
+    let label = t("calendar.timeBlockPrompt");
+    let value = "09:00-10:00";
+    let range: ReturnType<typeof parseTimeRange> = null;
+    while (!range) {
+      const answer = await prompt(label, value);
+      if (answer == null) return;
+      range = parseTimeRange(answer);
+      label = t("calendar.timeBlockInvalid");
+      value = answer;
+    }
+    onCreateTimedEvent({
+      dayKey: selectedKey,
+      startIso: rangeToStartIso(selectedKey, range.startMins),
+      endTime: rangeToEndTime(range.endMins),
+    });
+  };
 
   const persistView = (next: CalendarViewMode) => {
     setView(next);
@@ -518,24 +572,43 @@ export function CalendarView({
 
         {view === "month" && (
           <>
-            <div className="calendar-grid" role="grid" aria-label={title}>
-              {WEEKDAYS.map((d) => (
-                <div key={d} className="calendar-weekday muted">
-                  {t(`weekdays.${WEEKDAY_I18N[d] ?? "mon"}`)}
-                </div>
-              ))}
-              {cells.map((date, i) => {
+            <div
+              className="calendar-grid"
+              role="grid"
+              aria-label={title}
+              ref={gridRef}
+              onKeyDown={onGridKeyDown}
+            >
+              <div role="row" className="calendar-row">
+                {WEEKDAYS.map((d) => (
+                  <div key={d} role="columnheader" className="calendar-weekday muted">
+                    {t(`weekdays.${WEEKDAY_I18N[d] ?? "mon"}`)}
+                  </div>
+                ))}
+              </div>
+              {Array.from({ length: Math.ceil(cells.length / 7) }, (_, w) => (
+              <div role="row" className="calendar-row" key={`w-${w}`}>
+              {cells.slice(w * 7, w * 7 + 7).map((date, j) => {
+                const i = w * 7 + j;
                 if (!date) {
-                  return <div key={`pad-${i}`} className="calendar-cell empty" />;
+                  return <div key={`pad-${i}`} role="gridcell" className="calendar-cell empty" />;
                 }
                 const key = dayKey(date);
                 const dayEntries = byDay.get(key) ?? [];
                 const isSelected = key === selectedKey;
                 const isToday = key === todayKey;
+                const selectedInMonth = cells.some((c) => c && dayKey(c) === selectedKey);
+                const tabbable = isSelected || (!selectedInMonth && date.getDate() === 1);
                 return (
                   <button
                     key={key}
                     type="button"
+                    role="gridcell"
+                    data-day={key}
+                    tabIndex={tabbable ? 0 : -1}
+                    aria-selected={isSelected}
+                    aria-current={isToday ? "date" : undefined}
+                    aria-label={`${dateLabel.format(date)}${dayEntries.length ? ` (${dayEntries.length})` : ""}`}
                     className={`calendar-cell${isSelected ? " selected" : ""}${
                       isToday ? " today" : ""
                     }${dayEntries.length ? " has-tasks" : ""}`}
@@ -554,6 +627,8 @@ export function CalendarView({
                   </button>
                 );
               })}
+              </div>
+              ))}
             </div>
 
             <div className="calendar-day-detail">
@@ -676,6 +751,13 @@ export function CalendarView({
               />
             </div>
             <p className="muted calendar-time-hint">{t("calendar.timeBlockHint")}</p>
+            <button
+              type="button"
+              className="btn btn-ghost calendar-new-block"
+              onClick={() => void createTimeBlockByKeyboard()}
+            >
+              {t("calendar.newTimeBlock")}
+            </button>
             <div className="calendar-allday">
               <div className="insight-chart-title">{t("calendar.allDay")}</div>
               {dayAllDay.length === 0 ? (
@@ -732,6 +814,7 @@ export function CalendarView({
           </div>
         )}
       </div>
+      {dialog}
     </div>
   );
 }

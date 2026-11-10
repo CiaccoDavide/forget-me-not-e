@@ -768,7 +768,10 @@
     "allDay": "All day",
     "none": "None",
     "timedTasks": "Timed tasks",
-    "noEntriesDay": "No open tasks or events this day."
+    "noEntriesDay": "No open tasks or events this day.",
+    "newTimeBlock": "New time block…",
+    "timeBlockPrompt": "Time block for this day (e.g. 09:00-10:30)",
+    "timeBlockInvalid": "That doesn't look like a time range. Use HH:MM-HH:MM, e.g. 09:00-10:30."
   },
   "tasks": {
     "inbox": "Task inbox",

@@ -664,7 +664,10 @@
     "allDay": "Ganztägig",
     "none": "Keine",
     "timedTasks": "Zeitgebundene Aufgaben",
-    "noEntriesDay": "An diesem Tag keine offenen Aufgaben oder Termine."
+    "noEntriesDay": "An diesem Tag keine offenen Aufgaben oder Termine.",
+    "newTimeBlock": "Neuer Zeitblock…",
+    "timeBlockPrompt": "Zeitblock für diesen Tag (z. B. 09:00-10:30)",
+    "timeBlockInvalid": "Das ist kein Zeitraum. Verwende HH:MM-HH:MM, z. B. 09:00-10:30."
   },
   "tasks": {
     "inbox": "Aufgaben-Posteingang",
