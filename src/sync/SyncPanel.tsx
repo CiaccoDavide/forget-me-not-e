@@ -315,7 +315,16 @@ export function SyncPanel({
             disabled={busy || !status?.loggedIn}
             onClick={() => void syncNow()}
           >
-            {busy ? t("common.working") : t("sync.syncNow")}
+            {busy ? (
+              <>
+                <span className="spinner spinner--inline">
+                  <span className="spinner-ring" aria-hidden />
+                </span>{" "}
+                {t("common.working")}
+              </>
+            ) : (
+              t("sync.syncNow")
+            )}
           </button>
           {syncOutcome && (
             <div className="sync-outcome" role="status">

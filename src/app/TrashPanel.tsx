@@ -1,4 +1,6 @@
 import { ArrowLeft, RotateCcw, Trash2 } from "lucide-react";
+import { listView } from "../ui/listView";
+import { Spinner } from "../ui/Spinner";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconBtn } from "../ui/IconBtn";
@@ -22,10 +24,15 @@ export function TrashPanel({ onClose, onRestored }: Props) {
   const [items, setItems] = useState<TrashItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   const refresh = useCallback(async () => {
-    const next = await listTrash();
-    setItems(next);
+    try {
+      const next = await listTrash();
+      setItems(next);
+    } finally {
+      setLoaded(true);
+    }
   }, []);
 
   useEffect(() => {
@@ -96,7 +103,7 @@ export function TrashPanel({ onClose, onRestored }: Props) {
   };
 
   return (
-    <div className="editor-pane">
+    <div className="editor-pane" aria-busy={!loaded}>
       {dialog}
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
@@ -123,7 +130,11 @@ export function TrashPanel({ onClose, onRestored }: Props) {
 
       {error && <div className="sync-error" style={{ margin: "0.75rem" }}>{error}</div>}
 
-      {items.length === 0 ? (
+      {listView(loaded, items.length) === "loading" ? (
+        <div className="editor-empty">
+          <Spinner />
+        </div>
+      ) : items.length === 0 ? (
         <div className="editor-empty">
           <div className="editor-empty-inner">
             <div className="muted">{t("trash.trashEmpty")}</div>

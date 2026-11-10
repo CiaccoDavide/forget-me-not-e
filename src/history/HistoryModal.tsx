@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { listView } from "../ui/listView";
+import { Spinner } from "../ui/Spinner";
 import { useTranslation } from "react-i18next";
 import { Modal } from "../ui/Modal";
 import { useDialog } from "../ui/useDialog";
@@ -25,13 +27,17 @@ export function HistoryModal({
   const [entries, setEntries] = useState<NoteHistoryEntry[]>([]);
   const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     setSelected(null);
+    setLoaded(false);
+    setEntries([]);
     void listNoteHistory(notePath)
       .then(setEntries)
-      .catch((e) => onError?.(e instanceof Error ? e.message : String(e)));
+      .catch((e) => onError?.(e instanceof Error ? e.message : String(e)))
+      .finally(() => setLoaded(true));
   }, [open, notePath, onError]);
 
   if (!open) return null;
@@ -41,7 +47,9 @@ export function HistoryModal({
     <Modal open={open} onClose={onClose} labelledBy="history-modal-title">
         <div className="insight-chart-title" id="history-modal-title">{t("history.title")}</div>
         <p className="app-dialog-message muted">{t("history.help")}</p>
-        {entries.length === 0 ? (
+        {listView(loaded, entries.length) === "loading" ? (
+          <Spinner />
+        ) : entries.length === 0 ? (
           <p className="muted">{t("history.empty")}</p>
         ) : (
           <ul className="history-list">

@@ -5200,3 +5200,43 @@ html[dir="rtl"] .rtl-flip {
     box-shadow: var(--shadow);
   }
 }
+
+/* Loading spinner (#69) */
+.spinner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.spinner-ring {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  border-block-start-color: var(--accent);
+  animation: spinner-turn 0.8s linear infinite;
+}
+.spinner--inline .spinner-ring {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+@keyframes spinner-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner-ring {
+    animation: none;
+  }
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

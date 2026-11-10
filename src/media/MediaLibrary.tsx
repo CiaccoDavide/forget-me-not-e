@@ -1,4 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
+import { listView } from "../ui/listView";
+import { Spinner } from "../ui/Spinner";
 import { open } from "@tauri-apps/plugin-dialog";
 import {
   ArrowLeft,
@@ -133,6 +135,7 @@ export function MediaLibrary({
   const [recordOpen, setRecordOpen] = useState(false);
   const [remote, setRemote] = useState<MediaRemoteStatus | null>(null);
   const [uploadBusyPath, setUploadBusyPath] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -148,6 +151,8 @@ export function MediaLibrary({
       setUsage(await mediaUsageCounts(list));
     } catch (err) {
       onError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setLoaded(true);
     }
   }, [onError]);
 
@@ -378,7 +383,11 @@ export function MediaLibrary({
         </div>
       </div>
 
-      {filtered.length === 0 ? (
+      {listView(loaded, items.length) === "loading" ? (
+        <div className="editor-empty" aria-busy="true">
+          <Spinner />
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="editor-empty">
           <div className="editor-empty-inner">
             <div className="muted">

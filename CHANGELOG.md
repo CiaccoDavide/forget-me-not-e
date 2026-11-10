@@ -41,6 +41,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Toolbar menus (More, Sort, Filters) work from the keyboard: arrow keys, Home/End, focus moves into the menu and back to its button, and Escape closes only the menu. The current sort order is announced as checked (#66).
 - The calendar works from the keyboard: arrow keys move between days (Page Up/Down change month), Enter opens the day, each day is announced with its full date, and the day view has a "New time block…" button for creating blocks without dragging (#67).
 - Narrow windows: the sidebar can be hidden (button or ⌘\\ / Ctrl+\\) and resized by dragging or with the arrow keys; below 1000px split view stacks vertically and the Assist panel overlays the editor instead of squeezing it (#68).
+- Note history, Trash and the media Library showed "nothing here" while still loading; they now show a loading indicator until the list arrives, and Sync shows a spinner while working (#69).
 
 ### Changed
 
