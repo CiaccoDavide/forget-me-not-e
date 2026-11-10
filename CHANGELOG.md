@@ -34,6 +34,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Fixed
 
+- Theme preset chips show their two-square bg|accent swatches again (WebView rejected `to inline-end` gradients) (#103).
 - ⌘⇧N / Ctrl+Shift+N no longer steals the OS shortcut while the app is in the background; Quick capture works when focused, with an optional Settings toggle for global grab (off by default). Tray Capture is unchanged (#96).
 - A backend panic no longer silently kills the app: release builds unwind so long-running commands can return an error, every panic writes a local crash log, the next launch shows a notice with Open log / Copy / Dismiss, and Assist offers Retry when a thread was cut off mid-answer (#91).
 - Assist with Web search no longer quits when a results page contains accents, dashes or other non-ASCII text; snippets reach the model as correct UTF-8 (#90).
