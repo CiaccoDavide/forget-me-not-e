@@ -16,7 +16,8 @@
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/run-selftests.mjs",
-    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml"
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "fetch-tts": "bash scripts/fetch-tts-sidecar.sh"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

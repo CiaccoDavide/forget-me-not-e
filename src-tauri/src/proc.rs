@@ -106,6 +106,14 @@ impl Supervised {
         Ok((me, stdout))
     }
 
+    /// Kill the child early (e.g. user cancel). Safe to call more than once.
+    pub fn kill(&self) {
+        self.done.store(true, Ordering::SeqCst);
+        if let Ok(mut c) = self.child.lock() {
+            let _ = c.kill();
+        }
+    }
+
     /// Wait for exit and collect stderr. Call after stdout reached EOF.
     pub fn finish(mut self) -> io::Result<Finished> {
         let status = loop {

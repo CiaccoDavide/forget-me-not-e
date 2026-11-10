@@ -18,6 +18,7 @@ Operational guide for agents. Vocabulary: [GLOSSARY.md](../../GLOSSARY.md). Deci
 | Vault FS / meta | [`src-tauri/src/vault/`](../../src-tauri/src/vault/), TS [`src/vault/api.ts`](../../src/vault/api.ts) |
 | Needle commands | [`src/commands/`](../../src/commands/) |
 | Assist models | [`src-tauri/catalog/llama-models.json`](../../src-tauri/catalog/llama-models.json) (data: file, size, sha256, RAM, license), engine [`src-tauri/src/llama_server.rs`](../../src-tauri/src/llama_server.rs) |
+| Read aloud / Voices | Catalog [`src-tauri/catalog/tts-voices.json`](../../src-tauri/catalog/tts-voices.json), engine [`src-tauri/src/tts.rs`](../../src-tauri/src/tts.rs), sidecar `scripts/fetch-tts-sidecar.sh` (ADR-0008) |
 | i18n | [`locales/*.json`](../../locales/) (12 files) |
 | Backlog | [GitHub Issues](https://github.com/CiaccoDavide/forget-me-not-e/issues) (ADR-0006); [`DESIDERATA.md`](../../DESIDERATA.md) for vision |
 

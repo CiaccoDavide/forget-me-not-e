@@ -10,6 +10,10 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ## [Unreleased]
 
+### Added
+
+- Offline Read aloud engine: sherpa-onnx TTS sidecar, downloadable Voices (Kokoro + Piper), and `tts_synthesize` / download / cancel commands — no OS speech APIs (#85).
+
 ### Fixed
 
 - A backend panic no longer silently kills the app: release builds unwind so long-running commands can return an error, every panic writes a local crash log, the next launch shows a notice with Open log / Copy / Dismiss, and Assist offers Retry when a thread was cut off mid-answer (#91).

@@ -12,3 +12,5 @@
 /binaries/llama-server-*
 /binaries/llama-cli-*
 !/binaries/README.md
+# sherpa-onnx-offline-tts sidecar (fetched via scripts/fetch-tts-sidecar.sh, #85)
+/binaries/sherpa-onnx-offline-tts-*

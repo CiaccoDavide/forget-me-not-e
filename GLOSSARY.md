@@ -58,6 +58,8 @@ Preview split order (see ADR-0002): **canvas → lock → query → card → scr
 | **Needle** | The on-device model that powers the Command overlay (“Needle 3”) | Using it as the overlay’s name |
 | **Whistle** | Needle’s on-device speech model for voice commands | Confusing with Dictation |
 | **Dictation** | On-device Whisper transcription into the note; no cloud STT | “Voice command” |
+| **Read aloud** | On-device text-to-speech of notes/selections (sherpa-onnx sidecar); never uses OS speech engines or cloud TTS | “Dictation” (speech → text), `speechSynthesis` |
+| **Voice** | A downloaded TTS model pack under `~/.forgetmenote-app/models/tts/<id>/` (catalog: `tts-voices.json`) | “speaker” alone (that’s a multi-speaker id inside a Voice) |
 | **Assist** | On-device chat rail (`⌘⇧A`) | Calling it “Needle” |
 | **Assist engine** | `llama-server` (llama.cpp, GGUF models, default) kept running while in use; **cactus** is the legacy engine kept for people who chose it | “llama-cli” (removed) |
 | **Assist recipe** | Canned offline prompt (summarise, extract tasks, …) in `assist-recipes.json` | |

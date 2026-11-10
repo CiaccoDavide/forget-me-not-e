@@ -92,6 +92,7 @@ Closing the main window **hides to the tray** by default so due-task scans conti
 ```bash
 npm install
 npm run fetch-whisper   # host whisper-cli sidecar (once)
+npm run fetch-tts       # host sherpa-onnx-offline-tts sidecar (once; Read aloud)
 npm run tauri dev
 ```
 

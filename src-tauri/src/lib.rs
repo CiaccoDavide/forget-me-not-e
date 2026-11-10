@@ -23,6 +23,7 @@ mod quit;
 mod reminders;
 mod state;
 mod tray;
+mod tts;
 mod userfiles;
 mod vault;
 
@@ -117,6 +118,11 @@ pub fn run() {
             crash::read_crash_log,
             #[cfg(debug_assertions)]
             crash::debug_trigger_panic,
+            tts::tts_status,
+            tts::tts_voice_download,
+            tts::tts_voice_delete,
+            tts::tts_synthesize,
+            tts::tts_cancel,
             userfiles::pick_save_path,
             userfiles::pick_open_path,
             userfiles::pick_folder_path,

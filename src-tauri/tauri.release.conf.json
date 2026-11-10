@@ -1,6 +1,10 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "bundle": {
-    "externalBin": ["binaries/whisper-cli", "binaries/llama-server"]
+    "externalBin": [
+      "binaries/whisper-cli",
+      "binaries/llama-server",
+      "binaries/sherpa-onnx-offline-tts"
+    ]
   }
 }
