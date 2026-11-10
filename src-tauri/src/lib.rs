@@ -6,6 +6,7 @@ mod config_commands;
 mod dictation;
 mod download;
 mod github;
+mod hf;
 mod i18n;
 mod llama_server;
 mod media_remote;
@@ -90,6 +91,12 @@ pub fn run() {
             download::cancel_model_download,
             llama_server::assist_cancel,
             model_catalog::assist_hardware,
+            hf::hf_list_ggufs,
+            hf::hf_download_gguf,
+            hf::assist_installed_models,
+            hf::assist_delete_model,
+            hf::hf_token_status,
+            hf::hf_set_token,
             assist::assist_status,
             assist::assist_catalog,
             assist::ensure_assist_cactus,

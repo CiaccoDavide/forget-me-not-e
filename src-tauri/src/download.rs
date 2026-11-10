@@ -32,6 +32,8 @@ pub struct DownloadSpec {
     pub sha256: Option<String>,
     /// Exact size in bytes, when known (used for the disk check and progress).
     pub size: Option<u64>,
+    /// Bearer token for gated Hugging Face repos (#74); only sent to huggingface.co.
+    pub bearer: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, serde::Serialize)]
@@ -178,11 +180,15 @@ pub fn download(
             break;
         }
         let end = done + CHUNK - 1;
-        let resp = client
+        let mut req = client
             .get(&spec.url)
-            .header(reqwest::header::RANGE, format!("bytes={done}-{end}"))
-            .send()
-            .map_err(|e| format!("Download failed: {e}"))?;
+            .header(reqwest::header::RANGE, format!("bytes={done}-{end}"));
+        if let Some(token) = spec.bearer.as_deref() {
+            if spec.url.starts_with("https://huggingface.co/") {
+                req = req.bearer_auth(token);
+            }
+        }
+        let resp = req.send().map_err(|e| format!("Download failed: {e}"))?;
         let status = resp.status();
         if status == reqwest::StatusCode::RANGE_NOT_SATISFIABLE && done > 0 {
             break; // partial already complete
@@ -370,6 +376,7 @@ mod tests {
             dest: dest.clone(),
             sha256: Some(sha(&data)),
             size: Some(data.len() as u64),
+            bearer: None,
         };
         download(&spec, &AtomicBool::new(false), |_| {}).unwrap();
         assert_eq!(fs::read(&dest).unwrap(), data);
@@ -387,6 +394,7 @@ mod tests {
             dest: dest.clone(),
             sha256: Some(sha(&data)),
             size: None,
+            bearer: None,
         };
         download(&spec, &AtomicBool::new(false), |_| {}).unwrap();
         assert_eq!(
@@ -407,6 +415,7 @@ mod tests {
             dest: dest.clone(),
             sha256: Some(sha(&data)),
             size: None,
+            bearer: None,
         };
         download(&spec, &AtomicBool::new(false), |_| {}).unwrap();
         assert_eq!(fs::read(&dest).unwrap(), data);
@@ -422,6 +431,7 @@ mod tests {
             dest: dest.clone(),
             sha256: Some("00".repeat(32)),
             size: None,
+            bearer: None,
         };
         let err = download(&spec, &AtomicBool::new(false), |_| {}).unwrap_err();
         assert!(err.contains("checksum"), "{err}");
@@ -438,6 +448,7 @@ mod tests {
             dest: dest.clone(),
             sha256: None,
             size: None,
+            bearer: None,
         };
         let cancel = AtomicBool::new(true);
         let err = download(&spec, &cancel, |_| {}).unwrap_err();
@@ -454,6 +465,7 @@ mod tests {
             dest,
             sha256: None,
             size: Some(u64::MAX / 4),
+            bearer: None,
         };
         let err = download(&spec, &AtomicBool::new(false), |_| {}).unwrap_err();
         assert!(err.contains("disk space"), "{err}");

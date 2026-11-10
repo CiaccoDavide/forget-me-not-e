@@ -1,4 +1,5 @@
 import { getVersion } from "@tauri-apps/api/app";
+import { HfModelsSection } from "../assist/HfModelsSection";
 import { cancelModelDownload } from "./downloads";
 import { tabKeyIndex } from "../ui/tabKeys";
 import { pickFolderPath, pickOpenPath, pickSavePath } from "./pickFile";
@@ -2072,6 +2073,19 @@ export function SettingsPanel({
                       ? t("assist.llamaReady")
                       : t("assist.llamaMissing")}
                   </p>
+                  <HfModelsSection
+                    activeModel={assist.llamaModel}
+                    confirm={confirm}
+                    onError={setError}
+                    onOk={setOkMsg}
+                    onChanged={(s) => {
+                      if (s) setAssist(s);
+                      else void assistStatus().then(setAssist).catch(() => {});
+                      void assistCatalog()
+                        .then(setAssistCatalogEntries)
+                        .catch(() => {});
+                    }}
+                  />
                   <button
                     type="button"
                     className="btn"

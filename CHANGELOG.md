@@ -44,6 +44,10 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Note history, Trash and the media Library showed "nothing here" while still loading; they now show a loading indicator until the list arrives, and Sync shows a spinner while working (#69).
 - New shortcuts: ⌘, (Ctrl+,) opens Settings and ⌘1–⌘6 switch to Note, Calendar, Focus, Library, Brief and Insight. Settings tabs follow the standard keyboard pattern (arrow keys, Home/End, one Tab stop) (#70).
 
+### Added
+
+- Add any GGUF model from Hugging Face: paste a repository, pick a quantization (split models handled), and it downloads with checksum verification; an optional token (stored in the Keychain on macOS) covers gated models. Settings also lists installed models with their size on disk so you can switch or delete them (#74).
+
 ### Changed
 
 - Large vaults: re-indexing after a save no longer re-parses every note or scans the note list per link (5,000 notes: ~5.8 s → ~15 ms in the selftest), and opening a vault reads notes in batches (#45).

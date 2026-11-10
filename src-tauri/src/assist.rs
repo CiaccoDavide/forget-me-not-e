@@ -96,6 +96,34 @@ fn assist_catalog_entries() -> Vec<AssistCatalogEntry> {
             recommended: m.id == hw.recommended_model,
         }
     }));
+    // Models added from Hugging Face (#74).
+    if let Ok(dir) = llm_models_dir() {
+        for c in crate::hf::registry(&dir) {
+            if out.iter().any(|e| e.id == c.id) {
+                continue;
+            }
+            let min_ram = crate::hf::estimate_min_ram_gb(c.size_bytes);
+            out.push(AssistCatalogEntry {
+                id: c.id.clone(),
+                backend: "llama".into(),
+                label: format!(
+                    "{} · {} (Hugging Face)",
+                    c.id.trim_end_matches(".gguf"),
+                    c.quant
+                ),
+                description: c.repo.clone(),
+                url: None,
+                min_bytes: Some(c.first_part_bytes),
+                max_bytes: Some(c.first_part_bytes),
+                sha256: None,
+                size_bytes: Some(c.size_bytes),
+                min_ram_gb: Some(min_ram),
+                license: None,
+                fits: hw.ram_gb.is_none_or(|gb| gb >= min_ram),
+                recommended: false,
+            });
+        }
+    }
     out
 }
 
@@ -658,6 +686,7 @@ fn download_file(
         dest: dest.to_path_buf(),
         sha256: sha256.map(str::to_string),
         size,
+        bearer: None,
     };
     let cancel = crate::download::register("assist-model");
     let result = crate::download::download(&spec, &cancel, |p| {
@@ -874,7 +903,7 @@ pub fn ensure_assist_llama(app: tauri::AppHandle) -> Result<AssistStatus, String
     let url = entry
         .url
         .clone()
-        .ok_or_else(|| format!("No download URL for GGUF {filename}"))?;
+        .ok_or_else(|| format!("{filename} isn't on disk any more — add it again from Hugging Face or pick another model"))?;
     let model = llama_model_path()?;
     if !gguf_size_ok(&model, &entry) {
         download_file(

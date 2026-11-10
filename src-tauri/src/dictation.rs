@@ -248,6 +248,7 @@ pub fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, Stri
         dest: path.clone(),
         sha256: None,
         size: None,
+        bearer: None,
     };
     let cancel = crate::download::register("whisper-model");
     let result = crate::download::download(&spec, &cancel, |p| {

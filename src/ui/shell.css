@@ -5240,3 +5240,25 @@ html[dir="rtl"] .rtl-flip {
   white-space: nowrap;
   border: 0;
 }
+
+/* Assist: Hugging Face models (#74) */
+.hf-models {
+  margin-top: 0.9rem;
+}
+.hf-model-list {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+.hf-model-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+.hf-model-row .mono {
+  overflow-wrap: anywhere;
+}

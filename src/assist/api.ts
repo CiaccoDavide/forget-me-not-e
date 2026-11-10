@@ -161,3 +161,38 @@ export const SYSTEM_SUMMARIZE =
 
 export const SYSTEM_GRAMMAR =
   "Fix grammar, spelling, and clarity of the user's selected note text. Preserve meaning and language. Output only the corrected text with no commentary.";
+
+// ---------------------------------------------------------------- Hugging Face (#74)
+
+export type HfPart = { path: string; size: number; sha256?: string | null };
+export type HfModelFile = {
+  id: string;
+  repo: string;
+  quant: string;
+  sizeBytes: number;
+  parts: HfPart[];
+  minRamGb: number;
+};
+export type HfListing = { repo: string; models: HfModelFile[]; ramGb?: number | null };
+export type InstalledModel = { id: string; bytesOnDisk: number; source: "catalog" | "huggingface" | string };
+
+/** List GGUF files in a Hugging Face repo (`owner/name` or URL). */
+export function hfListGgufs(input: string): Promise<HfListing> {
+  return invoke<HfListing>("hf_list_ggufs", { input });
+}
+/** Download all parts (verified), register the model; resolves to its id. */
+export function hfDownloadGguf(model: HfModelFile): Promise<string> {
+  return invoke<string>("hf_download_gguf", { model });
+}
+export function assistInstalledModels(): Promise<InstalledModel[]> {
+  return invoke<InstalledModel[]>("assist_installed_models");
+}
+export function assistDeleteModel(id: string): Promise<void> {
+  return invoke("assist_delete_model", { id });
+}
+export function hfTokenStatus(): Promise<boolean> {
+  return invoke<boolean>("hf_token_status");
+}
+export function hfSetToken(token: string | null): Promise<void> {
+  return invoke("hf_set_token", { token });
+}
