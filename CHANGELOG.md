@@ -24,6 +24,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Changed
 
+- Theme preset chips in Settings show a two-square color preview instead of a yin-yang disc (#92).
 - Workspace main-mode panels (brief through note/canvas/empty) live in `src/app/workspace/MainModePanel.tsx` behind a workspace context bag — same behaviour, thinner shell (#80).
 - Settings is split into tab modules (General / AI / System / Vault) under `src/app/settings/`, with shared section ids and spacing helpers in `shell.css` — same behaviour, smaller shell (#81).
 
