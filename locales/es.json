@@ -1475,6 +1475,10 @@
     "briefPrompt": "Añade una ciudad para ver el tiempo aquí.",
     "chooseCity": "Elegir ciudad",
     "openPanel": "Abrir Tiempo",
-    "briefTitle": "Tiempo"
+    "briefTitle": "Tiempo",
+    "panelTitle": "Tiempo",
+    "panelHelp": "Pronóstico de tu ciudad guardada. Cambia el lugar abajo.",
+    "refresh": "Actualizar",
+    "changeCity": "Cambiar ciudad"
   }
 }

@@ -1475,6 +1475,10 @@
     "briefPrompt": "Adicione uma cidade para ver o clima aqui.",
     "chooseCity": "Escolher cidade",
     "openPanel": "Abrir Clima",
-    "briefTitle": "Clima"
+    "briefTitle": "Clima",
+    "panelTitle": "Clima",
+    "panelHelp": "Previsão da cidade guardada. Altere o local abaixo.",
+    "refresh": "Atualizar",
+    "changeCity": "Mudar cidade"
   }
 }

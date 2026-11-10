@@ -1475,6 +1475,10 @@
     "briefPrompt": "添加城市后可在此查看天气。",
     "chooseCity": "选择城市",
     "openPanel": "打开天气",
-    "briefTitle": "天气"
+    "briefTitle": "天气",
+    "panelTitle": "天气",
+    "panelHelp": "已保存城市的预报。可在下方更改地点。",
+    "refresh": "刷新预报",
+    "changeCity": "更改城市"
   }
 }

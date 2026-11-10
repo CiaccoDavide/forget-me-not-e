@@ -1475,6 +1475,10 @@
     "briefPrompt": "Dodaj miasto, aby zobaczyć pogodę.",
     "chooseCity": "Wybierz miasto",
     "openPanel": "Otwórz pogodę",
-    "briefTitle": "Pogoda"
+    "briefTitle": "Pogoda",
+    "panelTitle": "Pogoda",
+    "panelHelp": "Prognoza dla zapisanego miasta. Zmień miejsce poniżej.",
+    "refresh": "Odśwież",
+    "changeCity": "Zmień miasto"
   }
 }

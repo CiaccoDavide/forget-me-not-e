@@ -1475,6 +1475,10 @@
     "briefPrompt": "都市を追加するとここに天気が表示されます。",
     "chooseCity": "都市を選ぶ",
     "openPanel": "天気を開く",
-    "briefTitle": "天気"
+    "briefTitle": "天気",
+    "panelTitle": "天気",
+    "panelHelp": "保存した都市の予報。下で場所を変更できます。",
+    "refresh": "予報を更新",
+    "changeCity": "都市を変更"
   }
 }

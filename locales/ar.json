@@ -1475,6 +1475,10 @@
     "briefPrompt": "أضف مدينة لعرض الطقس هنا.",
     "chooseCity": "اختر مدينة",
     "openPanel": "فتح الطقس",
-    "briefTitle": "الطقس"
+    "briefTitle": "الطقس",
+    "panelTitle": "الطقس",
+    "panelHelp": "توقعات مدينتك المحفوظة. غيّر المكان أدناه.",
+    "refresh": "تحديث التوقعات",
+    "changeCity": "تغيير المدينة"
   }
 }

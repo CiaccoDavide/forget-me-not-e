@@ -1475,6 +1475,10 @@
     "briefPrompt": "Stadt hinzufügen, um das Wetter hier zu sehen.",
     "chooseCity": "Stadt wählen",
     "openPanel": "Wetter öffnen",
-    "briefTitle": "Wetter"
+    "briefTitle": "Wetter",
+    "panelTitle": "Wetter",
+    "panelHelp": "Vorhersage für deine gespeicherte Stadt. Ort unten ändern.",
+    "refresh": "Vorhersage aktualisieren",
+    "changeCity": "Stadt ändern"
   }
 }

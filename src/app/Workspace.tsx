@@ -252,7 +252,8 @@ type MainMode =
   | "trash"
   | "board"
   | "review"
-  | "news";
+  | "news"
+  | "weather";
 
 export function Workspace({
   vaultPath,
@@ -2647,6 +2648,7 @@ export function Workspace({
                 mainMode === "board" ||
                 mainMode === "review" ||
                 mainMode === "news" ||
+                mainMode === "weather" ||
                 mainMode === "sync" ||
                 mainMode === "settings"
               }
@@ -2676,6 +2678,11 @@ export function Workspace({
                   id: "news",
                   label: t("news.title"),
                   onSelect: () => setMainMode("news"),
+                },
+                {
+                  id: "weather",
+                  label: t("weather.panelTitle"),
+                  onSelect: () => setMainMode("weather"),
                 },
                 {
                   id: "sync",

@@ -1475,6 +1475,10 @@
     "briefPrompt": "Add a city to see today’s weather here.",
     "chooseCity": "Choose city",
     "openPanel": "Open Weather",
-    "briefTitle": "Weather"
+    "briefTitle": "Weather",
+    "panelTitle": "Weather",
+    "panelHelp": "Forecast for your saved city. Change the place anytime below.",
+    "refresh": "Refresh forecast",
+    "changeCity": "Change city"
   }
 }

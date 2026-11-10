@@ -1475,6 +1475,10 @@
     "briefPrompt": "Ajoutez une ville pour voir la météo ici.",
     "chooseCity": "Choisir une ville",
     "openPanel": "Ouvrir Météo",
-    "briefTitle": "Météo"
+    "briefTitle": "Météo",
+    "panelTitle": "Météo",
+    "panelHelp": "Prévisions pour votre ville. Changez le lieu ci-dessous.",
+    "refresh": "Actualiser",
+    "changeCity": "Changer de ville"
   }
 }

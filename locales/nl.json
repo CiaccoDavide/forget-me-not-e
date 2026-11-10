@@ -1475,6 +1475,10 @@
     "briefPrompt": "Voeg een stad toe om hier het weer te zien.",
     "chooseCity": "Stad kiezen",
     "openPanel": "Weer openen",
-    "briefTitle": "Weer"
+    "briefTitle": "Weer",
+    "panelTitle": "Weer",
+    "panelHelp": "Voorspelling voor je opgeslagen stad. Wijzig hieronder.",
+    "refresh": "Vernieuwen",
+    "changeCity": "Stad wijzigen"
   }
 }

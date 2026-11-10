@@ -49,7 +49,8 @@ export type PerspectiveMainMode =
   | "trash"
   | "board"
   | "review"
-  | "news";
+  | "news"
+  | "weather";
 
 export type Perspective = {
   id: string;

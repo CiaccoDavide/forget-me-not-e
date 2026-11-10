@@ -41,6 +41,8 @@ type Props = {
   onNeedReadAloudVoice?: () => void;
   /** Open Settings weather section (no city yet). */
   onOpenWeatherSettings?: () => void;
+  /** Open the Weather mainMode panel. */
+  onOpenWeatherPanel?: () => void;
   onError?: (message: string) => void;
 };
 
@@ -58,6 +60,7 @@ export function MorningBrief({
   onInsertIntoDaily,
   onNeedReadAloudVoice,
   onOpenWeatherSettings,
+  onOpenWeatherPanel,
   onError,
 }: Props) {
   const { t } = useTranslation();
@@ -287,6 +290,7 @@ export function MorningBrief({
             error={wxError}
             needsPlace={wxNeedsPlace}
             onChooseCity={onOpenWeatherSettings}
+            onOpenPanel={wxNeedsPlace ? undefined : onOpenWeatherPanel}
           />
         </BriefSection>
 

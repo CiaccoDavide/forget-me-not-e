@@ -1475,6 +1475,10 @@
     "briefPrompt": "도시를 추가하면 여기에 날씨가 표시됩니다.",
     "chooseCity": "도시 선택",
     "openPanel": "날씨 열기",
-    "briefTitle": "날씨"
+    "briefTitle": "날씨",
+    "panelTitle": "날씨",
+    "panelHelp": "저장한 도시의 예보입니다. 아래에서 위치를 바꿀 수 있습니다.",
+    "refresh": "예보 새로고침",
+    "changeCity": "도시 변경"
   }
 }

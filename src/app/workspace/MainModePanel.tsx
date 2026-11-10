@@ -11,6 +11,7 @@ import { MediaLibrary } from "../../media/MediaLibrary";
 import { MorningBrief } from "../MorningBrief";
 import { NewsView } from "../../news/NewsView";
 import { NoteEditor } from "../../editor/NoteEditor";
+import { WeatherView } from "../../weather/WeatherView";
 import { ReviewPanel, collectCardsFromDocs } from "../../cards";
 import { SettingsPanel } from "../SettingsPanel";
 import { SyncPanel } from "../../sync/SyncPanel";
@@ -90,6 +91,7 @@ export function MainModePanel() {
             setSettingsFocusSection("weather");
             setMainMode("settings");
           }}
+          onOpenWeatherPanel={() => setMainMode("weather")}
           onError={setError}
           onInsertIntoDaily={async (markdown) => {
             const key = dayKey(new Date());
@@ -317,6 +319,12 @@ export function MainModePanel() {
           onError={setError}
           onOk={(msg) => setOkMsg(msg)}
           onClipArticle={(url) => clipWebPage(url, false)}
+        />
+      ) : mainMode === "weather" ? (
+        <WeatherView
+          onClose={() => setMainMode("note")}
+          onError={setError}
+          onOk={(msg) => setOkMsg(msg)}
         />
       ) : mainMode === "trash" ? (
         <TrashPanel

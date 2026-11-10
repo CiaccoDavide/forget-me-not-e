@@ -54,6 +54,7 @@ const MAIN_MODES: PerspectiveMainMode[] = [
   "board",
   "review",
   "news",
+  "weather",
 ];
 
 export function normalizeSpaceIcon(
