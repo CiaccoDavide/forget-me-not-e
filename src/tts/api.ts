@@ -1,4 +1,5 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 
 export type TtsSpeaker = { id: number; label: string };
 
@@ -83,10 +84,16 @@ export function ttsWavUrl(path: string): string {
 export function pickDefaultVoice(
   status: TtsStatus,
   lang?: string,
+  preferredByLang?: Record<string, string> | null,
 ): TtsVoiceStatus | null {
   const installed = status.voices.filter((v) => v.installed);
   if (!installed.length) return null;
   const key = (lang ?? "en").toLowerCase().slice(0, 2);
+  const userPreferred = preferredByLang?.[key];
+  if (userPreferred) {
+    const hit = installed.find((v) => v.id === userPreferred);
+    if (hit) return hit;
+  }
   const preferredId = status.defaultVoiceByLang[key];
   if (preferredId) {
     const hit = installed.find((v) => v.id === preferredId);
@@ -96,4 +103,22 @@ export function pickDefaultVoice(
     v.languages.some((l) => l.toLowerCase().startsWith(key)),
   );
   return byLang ?? installed[0] ?? null;
+}
+
+/** Progress lines from `tts_voice_download` (`id done / total`). */
+export async function onTtsVoiceProgress(
+  handler: (message: string) => void,
+): Promise<() => void> {
+  const un = await listen<string>("tts-voice-progress", (ev) => {
+    handler(ev.payload);
+  });
+  return () => {
+    void un();
+  };
+}
+
+export function formatVoiceBytes(n: number): string {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(0)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(0)} MB`;
 }

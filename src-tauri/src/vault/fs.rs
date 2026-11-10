@@ -251,6 +251,16 @@ pub struct VaultSettings {
     pub zen_typewriter: Option<bool>,
     /// When true, checking a board-linked checklist moves the card to Done.
     pub board_complete_to_done: Option<bool>,
+    /// Preferred Read aloud Voice id per language code (`en`, `de`, …) (#88).
+    pub tts_voice_by_lang: Option<std::collections::HashMap<String, String>>,
+    /// Preferred speaker id per Voice id (multi-speaker packs) (#88).
+    pub tts_speaker_by_voice: Option<std::collections::HashMap<String, u32>>,
+    /// Default Read aloud speed (0.75–2). Default 1.
+    pub tts_speed: Option<f64>,
+    /// When true, speak fenced code as text instead of skipping (#88).
+    pub tts_read_code: Option<bool>,
+    /// When true (default), keep longer pauses between paragraphs (#88).
+    pub tts_pause_paragraphs: Option<bool>,
 }
 
 pub fn resolve_template_body(settings: &VaultSettings, template_key: Option<&str>) -> String {

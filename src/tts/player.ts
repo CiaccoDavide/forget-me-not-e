@@ -17,6 +17,14 @@ import {
 
 export type ReadAloudMode = "note" | "selection" | "fromCursor";
 
+export type TtsPlaybackPrefs = {
+  voiceByLang: Record<string, string>;
+  speakerByVoice: Record<string, number>;
+  speed: number;
+  readCode: boolean;
+  pauseParagraphs: boolean;
+};
+
 export type PlayerSnapshot = {
   playing: boolean;
   paused: boolean;
@@ -32,6 +40,14 @@ type Listener = (snap: PlayerSnapshot) => void;
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2] as const;
 
+const DEFAULT_PREFS: TtsPlaybackPrefs = {
+  voiceByLang: {},
+  speakerByVoice: {},
+  speed: 1,
+  readCode: false,
+  pauseParagraphs: true,
+};
+
 export class ReadAloudPlayer {
   private chunks: SpeakableChunk[] = [];
   private index = 0;
@@ -46,6 +62,7 @@ export class ReadAloudPlayer {
   private listeners = new Set<Listener>();
   private labels: Partial<SpeakableLabels> | undefined;
   private generation = 0;
+  private prefs: TtsPlaybackPrefs = { ...DEFAULT_PREFS };
 
   onChange(fn: Listener): () => void {
     this.listeners.add(fn);
@@ -79,12 +96,37 @@ export class ReadAloudPlayer {
     this.labels = labels;
   }
 
+  /** Apply Settings defaults; voice/speed changes take effect from the next chunk. */
+  setPrefs(partial: Partial<TtsPlaybackPrefs>) {
+    const prevVoice = this.prefs.voiceByLang;
+    const prevSpeed = this.prefs.speed;
+    this.prefs = { ...this.prefs, ...partial };
+    if (partial.speed != null) this.setSpeed(partial.speed);
+    const voiceChanged =
+      partial.voiceByLang != null &&
+      JSON.stringify(partial.voiceByLang) !== JSON.stringify(prevVoice);
+    const speedChanged = partial.speed != null && partial.speed !== prevSpeed;
+    if ((voiceChanged || speedChanged) && this.playing) {
+      for (const [, p] of this.prefetch) {
+        void ttsCancel(p.requestId);
+      }
+      this.prefetch.clear();
+      void this.refreshVoice(this.chunks[this.index]?.lang);
+    }
+    this.emit();
+  }
+
+  prefsSnapshot(): TtsPlaybackPrefs {
+    return { ...this.prefs, voiceByLang: { ...this.prefs.voiceByLang } };
+  }
+
   setSpeed(speed: number) {
     const next = SPEEDS.reduce((best, s) =>
       Math.abs(s - speed) < Math.abs(best - speed) ? s : best,
     );
     if (next === this.speed) return;
     this.speed = next;
+    this.prefs = { ...this.prefs, speed: next };
     // Prefetched WAVs used the previous speed — drop them so the next chunk resynthesizes.
     for (const [, p] of this.prefetch) {
       void ttsCancel(p.requestId);
@@ -93,14 +135,22 @@ export class ReadAloudPlayer {
     this.emit();
   }
 
-  async ensureVoice(lang?: string): Promise<TtsVoiceStatus | null> {
+  private speakerFor(voice: TtsVoiceStatus): number {
+    const preferred = this.prefs.speakerByVoice[voice.id];
+    if (preferred != null && voice.speakers.some((s) => s.id === preferred)) {
+      return preferred;
+    }
+    return voice.speakers[0]?.id ?? 0;
+  }
+
+  private async refreshVoice(lang?: string): Promise<TtsVoiceStatus | null> {
     const status = await ttsStatus();
     if (!status.sidecarPresent) {
       this.error = "sidecar-missing";
       this.emit();
       return null;
     }
-    const voice = pickDefaultVoice(status, lang);
+    const voice = pickDefaultVoice(status, lang, this.prefs.voiceByLang);
     this.voice = voice;
     if (!voice) {
       this.error = "no-voice";
@@ -112,6 +162,10 @@ export class ReadAloudPlayer {
     return voice;
   }
 
+  async ensureVoice(lang?: string): Promise<TtsVoiceStatus | null> {
+    return this.refreshVoice(lang);
+  }
+
   async start(
     markdown: string,
     mode: ReadAloudMode,
@@ -119,13 +173,25 @@ export class ReadAloudPlayer {
   ): Promise<boolean> {
     await this.stop();
     const gen = ++this.generation;
+    this.speed = this.prefs.speed;
+    const baseOpts = {
+      labels: this.labels,
+      readCode: this.prefs.readCode,
+    };
     const opts =
       mode === "selection" && selection
-        ? { from: selection.from, to: selection.to, labels: this.labels }
+        ? { ...baseOpts, from: selection.from, to: selection.to }
         : mode === "fromCursor" && selection
-          ? { from: selection.from, labels: this.labels }
-          : { labels: this.labels };
-    this.chunks = toSpeakable(markdown, opts);
+          ? { ...baseOpts, from: selection.from }
+          : baseOpts;
+    let chunks = toSpeakable(markdown, opts);
+    if (!this.prefs.pauseParagraphs) {
+      chunks = chunks.map((c) => ({
+        ...c,
+        pauseAfterMs: Math.min(c.pauseAfterMs, 60),
+      }));
+    }
+    this.chunks = chunks;
     this.index = 0;
     if (!this.chunks.length) {
       this.error = "empty";
@@ -208,7 +274,7 @@ export class ReadAloudPlayer {
       const res = await ttsSynthesize({
         text: chunk.text,
         voiceId: voice.id,
-        speaker: voice.speakers[0]?.id ?? 0,
+        speaker: this.speakerFor(voice),
         speed: this.speed,
         requestId,
       });
@@ -240,7 +306,7 @@ export class ReadAloudPlayer {
       void ttsSynthesize({
         text: chunk.text,
         voiceId: voice.id,
-        speaker: voice.speakers[0]?.id ?? 0,
+        speaker: this.speakerFor(voice),
         speed: this.speed,
         requestId,
       })

@@ -2069,6 +2069,21 @@ export function Workspace({
     };
   }, []);
 
+  /** Load Read aloud playback prefs once per vault session (#88). */
+  useEffect(() => {
+    void readSettings()
+      .then((s) => {
+        readAloudPlayer.setPrefs({
+          voiceByLang: s.ttsVoiceByLang ?? {},
+          speakerByVoice: s.ttsSpeakerByVoice ?? {},
+          speed: typeof s.ttsSpeed === "number" ? s.ttsSpeed : 1,
+          readCode: s.ttsReadCode === true,
+          pauseParagraphs: s.ttsPauseParagraphs !== false,
+        });
+      })
+      .catch(() => undefined);
+  }, [vaultPath]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!modKey(e)) return;

@@ -133,6 +133,16 @@ export type VaultSettings = {
   zenTypewriter?: boolean | null;
   /** When true, checking a board-linked checklist moves the card to Done. */
   boardCompleteToDone?: boolean | null;
+  /** Preferred Read aloud Voice id per language code (#88). */
+  ttsVoiceByLang?: Record<string, string> | null;
+  /** Preferred speaker id per Voice id (#88). */
+  ttsSpeakerByVoice?: Record<string, number> | null;
+  /** Default Read aloud speed (0.75–2). Default 1. */
+  ttsSpeed?: number | null;
+  /** Speak fenced code instead of skipping. Default false. */
+  ttsReadCode?: boolean | null;
+  /** Longer pauses between paragraphs. Default true. */
+  ttsPauseParagraphs?: boolean | null;
 };
 
 export type AssistThreadMessage = {

@@ -12,6 +12,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Settings → Read aloud: download/delete Voices, sample offline, defaults (voice per language, speaker, speed, read code, paragraph pauses) — on-device only, never the OS speech engine (#88).
 - Read aloud player in the editor: toolbar controls, ⌘⌥R / Ctrl+Alt+R, sentence highlight, Command tool, Morning brief button; Dictation / note switch / vault close stop playback (#87).
 - Speakable text extraction for Read aloud: markdown → sentence chunks with source ranges (frontmatter, tasks, links, wiki-links, code/math skips, tables, CJK/Arabic) (#86).
 - Offline Read aloud engine: sherpa-onnx TTS sidecar, downloadable Voices (Kokoro + Piper), and `tts_synthesize` / download / cancel commands — no OS speech APIs (#85).

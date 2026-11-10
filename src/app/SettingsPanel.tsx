@@ -131,6 +131,7 @@ import {
 import { applyCustomCss } from "./customCss";
 import { BookmarkletLink } from "../clip/BookmarkletLink";
 import { compareSemver } from "./changelog";
+import { ReadAloudSettings } from "../tts/ReadAloudSettings";
 type SettingsTabId = "general" | "ai" | "system" | "vault";
 
 function sttLanguageLabel(lang: SttLanguage, autoLabel: string): string {
@@ -326,10 +327,6 @@ export function SettingsPanel({
   const [debounceDraft, setDebounceDraft] = useState(String(saveDebounceMs));
   const [activeTab, setActiveTab] = useState<SettingsTabId>("general");
   const [searchQuery, setSearchQuery] = useState("");
-  const [ttsSidecarPresent, setTtsSidecarPresent] = useState<boolean | null>(
-    null,
-  );
-  const [ttsVoiceCount, setTtsVoiceCount] = useState(0);
 
   useEffect(() => {
     if (!focusSection) return;
@@ -352,19 +349,6 @@ export function SettingsPanel({
     }, 80);
     return () => window.clearTimeout(timer);
   }, [focusSection]);
-
-  useEffect(() => {
-    void import("../tts/api")
-      .then(({ ttsStatus }) => ttsStatus())
-      .then((s) => {
-        setTtsSidecarPresent(s.sidecarPresent);
-        setTtsVoiceCount(s.voices.filter((v) => v.installed).length);
-      })
-      .catch(() => {
-        setTtsSidecarPresent(false);
-        setTtsVoiceCount(0);
-      });
-  }, []);
 
   useEffect(() => {
     void getAppConfig()
@@ -2280,17 +2264,7 @@ export function SettingsPanel({
             </div>
           )}
           <div className="insight-chart-title">{t("settings.readAloud")}</div>
-          <p className="sync-help muted">{t("settings.readAloudHelp")}</p>
-          <p className="sync-help muted" style={{ marginTop: "0.55rem" }}>
-            {ttsSidecarPresent == null
-              ? t("common.loading")
-              : ttsSidecarPresent
-                ? t("settings.readAloudEngineReady")
-                : t("settings.readAloudEngineMissing")}
-          </p>
-          <p className="sync-help muted">
-            {t("settings.readAloudVoicesInstalled", { count: ttsVoiceCount })}
-          </p>
+          <ReadAloudSettings />
         </section>
         )}
 
