@@ -1319,6 +1319,7 @@
     "relatedTag": "وسم",
     "vaultRoot": "جذر الخزنة",
     "treeLabel": "الملاحظات",
+    "open": "فتح",
     "moveToPrompt": "نقل إلى مجلد (اتركه فارغًا لجذر الخزنة)"
   },
   "sidebar": {

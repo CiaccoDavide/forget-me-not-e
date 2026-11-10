@@ -1319,6 +1319,7 @@
     "relatedTag": "标签",
     "vaultRoot": "库根目录",
     "treeLabel": "笔记",
+    "open": "打开",
     "moveToPrompt": "移动到文件夹（留空表示库根目录）"
   },
   "sidebar": {

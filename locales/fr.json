@@ -1319,6 +1319,7 @@
     "relatedTag": "tag",
     "vaultRoot": "Racine du coffre",
     "treeLabel": "Notes",
+    "open": "Ouvrir",
     "moveToPrompt": "Déplacer vers le dossier (vide = racine du coffre)"
   },
   "sidebar": {

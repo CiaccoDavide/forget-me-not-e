@@ -1319,6 +1319,7 @@
     "relatedTag": "tag",
     "vaultRoot": "Katalog główny sejfu",
     "treeLabel": "Notatki",
+    "open": "Otwórz",
     "moveToPrompt": "Przenieś do folderu (puste = katalog główny sejfu)"
   },
   "sidebar": {

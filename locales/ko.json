@@ -1319,6 +1319,7 @@
     "relatedTag": "태그",
     "vaultRoot": "볼트 루트",
     "treeLabel": "노트",
+    "open": "열기",
     "moveToPrompt": "폴더로 이동 (비워 두면 볼트 루트)"
   },
   "sidebar": {

@@ -726,6 +726,7 @@
     "relatedTag": "tag",
     "vaultRoot": "Vault root",
     "treeLabel": "Notes",
+    "open": "Open",
     "moveToPrompt": "Move to folder (leave empty for the vault root)"
   },
   "org": {

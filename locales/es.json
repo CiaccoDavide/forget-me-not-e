@@ -1319,6 +1319,7 @@
     "relatedTag": "etiqueta",
     "vaultRoot": "Raíz del vault",
     "treeLabel": "Notas",
+    "open": "Abrir",
     "moveToPrompt": "Mover a la carpeta (vacío = raíz del vault)"
   },
   "sidebar": {

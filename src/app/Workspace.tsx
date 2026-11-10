@@ -2358,13 +2358,12 @@ export function Workspace({
     }
   };
 
-  const handleRename = async () => {
-    if (!activePath) return;
-    const nextName = await prompt(t("vault.renameNote"), activePath);
-    if (!nextName || nextName === activePath) return;
+  const handleRenamePath = async (path: string) => {
+    const nextName = await prompt(t("vault.renameNote"), path);
+    if (!nextName || nextName === path) return;
     try {
       await persist();
-      const renamed = await localVault.renameNote(activePath, nextName);
+      const renamed = await localVault.renameNote(path, nextName);
       await refreshNotes(renamed.path);
       await openNote(renamed.path);
       await refreshUpcoming();
@@ -2373,23 +2372,24 @@ export function Workspace({
     }
   };
 
-  const handleDuplicate = async () => {
+  const handleRename = async () => {
     if (!activePath) return;
-    const slash = activePath.lastIndexOf("/");
-    const folder = slash >= 0 ? activePath.slice(0, slash) : null;
+    await handleRenamePath(activePath);
+  };
+
+  const handleDuplicatePath = async (path: string) => {
+    const slash = path.lastIndexOf("/");
+    const folder = slash >= 0 ? path.slice(0, slash) : null;
     const stem =
       slash >= 0
-        ? activePath.slice(slash + 1).replace(/\.md$/i, "")
-        : activePath.replace(/\.md$/i, "");
+        ? path.slice(slash + 1).replace(/\.md$/i, "")
+        : path.replace(/\.md$/i, "");
     const defaultName = joinFolder(folder, `${stem} copy`);
     const nextName = await prompt(t("vault.duplicateNote"), defaultName);
     if (!nextName || !nextName.trim()) return;
     try {
       await persist();
-      const duplicated = await localVault.duplicateNote(
-        activePath,
-        nextName.trim(),
-      );
+      const duplicated = await localVault.duplicateNote(path, nextName.trim());
       await refreshNotes(duplicated.path);
       await openNote(duplicated.path);
       await refreshUpcoming();
@@ -2398,27 +2398,38 @@ export function Workspace({
     }
   };
 
-  const handleDelete = async () => {
+  const handleDuplicate = async () => {
     if (!activePath) return;
-    const ok = await confirm(t("vault.moveToTrashPrompt", { path: activePath }), {
+    await handleDuplicatePath(activePath);
+  };
+
+  const handleDeletePath = async (path: string) => {
+    const ok = await confirm(t("vault.moveToTrashPrompt", { path }), {
       title: t("vault.moveToTrash"),
       danger: true,
       confirmLabel: t("vault.moveToTrash"),
     });
     if (!ok) return;
     try {
-      await localVault.deleteNote(activePath);
-      const next = await refreshNotes(null);
-      if (next) await openNote(next);
-      else {
-        setActivePath(null);
-        setContent("");
-        setDirty(false);
+      await localVault.deleteNote(path);
+      const next = await refreshNotes(activePath === path ? null : activePath);
+      if (activePath === path) {
+        if (next) await openNote(next);
+        else {
+          setActivePath(null);
+          setContent("");
+          setDirty(false);
+        }
       }
       await refreshUpcoming();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
+  };
+
+  const handleDelete = async () => {
+    if (!activePath) return;
+    await handleDeletePath(activePath);
   };
 
   const handleClose = async () => {
@@ -2477,6 +2488,38 @@ export function Workspace({
   );
   const treeOpenFolderRollup = useStableCallback((path: string) =>
     openInboxScoped({ kind: "folder", path }),
+  );
+  const handleRevealNotePath = useStableCallback(async (path: string) => {
+    try {
+      await revealPath(absVaultPath(vaultPath, path));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  });
+  const treeNoteAction = useStableCallback(
+    (path: string, action: "open" | "rename" | "duplicate" | "reveal" | "delete") => {
+      void (async () => {
+        switch (action) {
+          case "open":
+            await persist();
+            await openNote(path);
+            setMainMode("note");
+            break;
+          case "rename":
+            await handleRenamePath(path);
+            break;
+          case "duplicate":
+            await handleDuplicatePath(path);
+            break;
+          case "reveal":
+            await handleRevealNotePath(path);
+            break;
+          case "delete":
+            await handleDeletePath(path);
+            break;
+        }
+      })();
+    },
   );
   const openTaskCount = useMemo(() => openTasks(allTasks).length, [allTasks]);
   const upcomingOpenTask = useStableCallback((task: TaskItem) => {
@@ -2590,11 +2633,7 @@ export function Workspace({
 
   const handleRevealNote = async () => {
     if (!activePath) return;
-    try {
-      await revealPath(absVaultPath(vaultPath, activePath));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    }
+    await handleRevealNotePath(activePath);
   };
 
   useEffect(() => {
@@ -3201,6 +3240,8 @@ export function Workspace({
             folderRollupTitle={formatRollupTitle}
             onOpenFolderRollup={treeOpenFolderRollup}
             onRequestMove={treeRequestMove}
+            onNoteAction={treeNoteAction}
+            revealLabel={showInFolderLabel}
           />
           {tree.length === 0 && (
             <div className="sidebar-empty">

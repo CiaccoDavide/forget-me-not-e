@@ -8,7 +8,18 @@ import {
   FolderOpen,
   House,
 } from "lucide-react";
-import { memo, type DragEvent, type KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  memo,
+  type DragEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { ContextMenu, type ContextMenuState } from "../ui/ContextMenu";
+import type { ToolbarMenuItem } from "../ui/ToolbarMenu";
 import { treeKeyAction } from "./treeKeys";
 import type { ProjectRollup } from "../tasks/rollup";
 import {
@@ -16,6 +27,13 @@ import {
   type FlatTreeRow,
   type TreeNode,
 } from "../vault/tree";
+
+export type NoteTreeNoteAction =
+  | "open"
+  | "rename"
+  | "duplicate"
+  | "reveal"
+  | "delete";
 
 type Props = {
   nodes: TreeNode[];
@@ -34,6 +52,10 @@ type Props = {
   onOpenFolderRollup?: (path: string) => void;
   /** Keyboard "move note" (M): ask where to move it (#65). */
   onRequestMove?: (path: string) => void;
+  /** Sidebar note context menu actions (#94). */
+  onNoteAction?: (path: string, action: NoteTreeNoteAction) => void;
+  /** Platform-specific “Show in Finder/Explorer” label. */
+  revealLabel?: string;
 };
 
 /** Stable DOM id for a row (target of aria-activedescendant). */
@@ -63,8 +85,11 @@ function NoteTreeImpl({
   folderRollupTitle,
   onOpenFolderRollup,
   onRequestMove,
+  onNoteAction,
+  revealLabel,
 }: Props) {
   const [dropTarget, setDropTarget] = useState<string | null>(null);
+  const [noteMenu, setNoteMenu] = useState<ContextMenuState | null>(null);
   const parentRef = useRef<HTMLDivElement | null>(null);
   const dragScrollRaf = useRef<number | null>(null);
   const dragScrollDir = useRef(0);
@@ -146,6 +171,40 @@ function NoteTreeImpl({
 
   useEffect(() => () => stopDragScroll(), [stopDragScroll]);
 
+  const openNoteMenu = useCallback(
+    (path: string, x: number, y: number) => {
+      if (!onNoteAction) return;
+      const run = (action: NoteTreeNoteAction) => () => onNoteAction(path, action);
+      const items: ToolbarMenuItem[] = [
+        { id: "open", label: t("notes.open"), onSelect: run("open") },
+        { id: "rename", label: t("common.rename"), onSelect: run("rename") },
+        {
+          id: "duplicate",
+          label: t("common.duplicate"),
+          onSelect: run("duplicate"),
+        },
+        {
+          id: "reveal",
+          label: revealLabel ?? t("vault.showInFolder"),
+          onSelect: run("reveal"),
+        },
+        {
+          id: "delete",
+          label: t("common.delete"),
+          danger: true,
+          onSelect: run("delete"),
+        },
+      ];
+      setNoteMenu({
+        x,
+        y,
+        label: t("editor.noteActions"),
+        items,
+      });
+    },
+    [onNoteAction, revealLabel],
+  );
+
   const onFolderDragOver = (e: DragEvent, path: string) => {
     e.preventDefault();
     e.stopPropagation();
@@ -155,7 +214,25 @@ function NoteTreeImpl({
   };
 
   const onTreeKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (e.target !== e.currentTarget || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target !== e.currentTarget) return;
+    if (
+      onNoteAction &&
+      (e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey))
+    ) {
+      const row = rows[cursor];
+      if (row?.kind === "note") {
+        e.preventDefault();
+        const el = document.getElementById(rowId(row));
+        const rect = el?.getBoundingClientRect();
+        openNoteMenu(
+          row.path,
+          rect ? rect.left + Math.min(24, rect.width * 0.35) : 24,
+          rect ? rect.bottom : 24,
+        );
+      }
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
     const rtl = document.documentElement.dir === "rtl";
     const res = treeKeyAction(rows, cursor, e.key, expanded, rtl);
     if (!res.handled) return;
@@ -272,6 +349,12 @@ function NoteTreeImpl({
           );
           onOpenNote(row.path);
         }}
+        onContextMenu={(e) => {
+          if (!onNoteAction) return;
+          e.preventDefault();
+          e.stopPropagation();
+          openNoteMenu(row.path, e.clientX, e.clientY);
+        }}
       >
         <span className="tree-chevron spacer" aria-hidden />
         <span className="tree-kind-icon" aria-hidden>
@@ -384,6 +467,7 @@ function NoteTreeImpl({
           })}
         </div>
       </div>
+      <ContextMenu state={noteMenu} onClose={() => setNoteMenu(null)} />
     </div>
   );
 }

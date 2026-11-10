@@ -1319,6 +1319,7 @@
     "relatedTag": "tag",
     "vaultRoot": "Raiz do cofre",
     "treeLabel": "Notas",
+    "open": "Abrir",
     "moveToPrompt": "Mover para a pasta (vazio = raiz do cofre)"
   },
   "sidebar": {

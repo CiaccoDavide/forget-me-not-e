@@ -1319,6 +1319,7 @@
     "relatedTag": "tag",
     "vaultRoot": "Vault-root",
     "treeLabel": "Notities",
+    "open": "Openen",
     "moveToPrompt": "Verplaatsen naar map (leeg = vault-root)"
   },
   "sidebar": {

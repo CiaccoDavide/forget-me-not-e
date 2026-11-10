@@ -441,6 +441,10 @@ html[data-os="macos"] .titlebar-drag {
   gap: 0.1rem;
 }
 
+.context-menu-popover {
+  z-index: 60;
+}
+
 .menu-popover.align-left {
   right: auto;
   left: 0;

@@ -1319,6 +1319,7 @@
     "relatedTag": "tag",
     "vaultRoot": "Radice del vault",
     "treeLabel": "Note",
+    "open": "Apri",
     "moveToPrompt": "Sposta nella cartella (lascia vuoto per la radice del vault)"
   },
   "sidebar": {
