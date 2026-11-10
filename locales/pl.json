@@ -1294,6 +1294,7 @@
     "markRead": "Oznacz jako przeczytane",
     "markUnread": "Oznacz jako nieprzeczytane",
     "saveToInbox": "Zapisz w Inbox",
+    "clipArticle": "Wytnij artykuł",
     "savedToInbox": "Zapisano w notatce Inbox.",
     "topic": {
       "world": "Świat",
@@ -1340,5 +1341,24 @@
     "empty": "Brak migawek. Edytuj i zapisz notatkę, aby utworzyć historię.",
     "restore": "Przywróć",
     "restoreConfirm": "Zastąpić bieżącą notatkę tą migawką?"
+  },
+  "clip": {
+    "readLater": "Do przeczytania",
+    "saved": "Zapisano w {{path}}",
+    "fetching": "Wycinanie strony…",
+    "failed": "Nie udało się wyciąć strony: {{error}}",
+    "clipboardPrompt": "W schowku jest link:\n{{url}}\n\nWyciąć stronę do Clippings czy zapisać link jako tekst?",
+    "clipPage": "Wytnij stronę",
+    "captureText": "Zapisz tekst",
+    "badUrl": "Można wycinać tylko linki http(s).",
+    "previewTitle": "Zapisać ten wycinek?",
+    "untitled": "Strona bez tytułu",
+    "save": "Zapisz",
+    "discard": "Odrzuć",
+    "bookmarkletTitle": "Bookmarklet do wycinków",
+    "bookmarkletHelp": "Przeciągnij przycisk na pasek zakładek przeglądarki. Kliknij go na dowolnej stronie, aby wysłać stronę lub tylko zaznaczenie do Clippings. Przed zapisem zobaczysz podgląd.",
+    "bookmarkletLink": "Wytnij do Forget me not(e)",
+    "copyBookmarklet": "Kopiuj bookmarklet",
+    "bookmarkletCopied": "Skopiowano bookmarklet. Utwórz zakładkę i wklej go jako URL."
   }
 }

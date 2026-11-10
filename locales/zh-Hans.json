@@ -1294,6 +1294,7 @@
     "markRead": "标为已读",
     "markUnread": "标为未读",
     "saveToInbox": "保存到 Inbox",
+    "clipArticle": "剪藏文章",
     "savedToInbox": "已保存到你的 Inbox 笔记。",
     "topic": {
       "world": "国际",
@@ -1340,5 +1341,24 @@
     "empty": "暂无快照。编辑并保存笔记即可生成历史。",
     "restore": "恢复",
     "restoreConfirm": "用此快照替换当前笔记？"
+  },
+  "clip": {
+    "readLater": "稍后阅读",
+    "saved": "已剪藏到 {{path}}",
+    "fetching": "正在剪藏页面…",
+    "failed": "无法剪藏页面：{{error}}",
+    "clipboardPrompt": "剪贴板中有一个链接：\n{{url}}\n\n要将页面剪藏到 Clippings，还是把链接作为文本收集？",
+    "clipPage": "剪藏页面",
+    "captureText": "收集文本",
+    "badUrl": "只能剪藏 http(s) 链接。",
+    "previewTitle": "保存此剪藏？",
+    "untitled": "无标题页面",
+    "save": "保存",
+    "discard": "丢弃",
+    "bookmarkletTitle": "剪藏书签小工具",
+    "bookmarkletHelp": "将按钮拖到浏览器的书签栏。在任意页面点击它，即可把整个页面或仅选中的内容发送到 Clippings。保存前会先显示预览。",
+    "bookmarkletLink": "剪藏到 Forget me not(e)",
+    "copyBookmarklet": "复制书签小工具",
+    "bookmarkletCopied": "已复制书签小工具。新建书签并把它粘贴为网址。"
   }
 }

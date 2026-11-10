@@ -1294,6 +1294,7 @@
     "markRead": "Markeren als gelezen",
     "markUnread": "Markeren als ongelezen",
     "saveToInbox": "Opslaan in Inbox",
+    "clipArticle": "Artikel knippen",
     "savedToInbox": "Opgeslagen in je Inbox-notitie.",
     "topic": {
       "world": "Wereld",
@@ -1340,5 +1341,24 @@
     "empty": "Nog geen snapshots. Bewerk en bewaar de notitie om geschiedenis op te bouwen.",
     "restore": "Herstellen",
     "restoreConfirm": "Huidige notitie vervangen door deze snapshot?"
+  },
+  "clip": {
+    "readLater": "Later lezen",
+    "saved": "Opgeslagen in {{path}}",
+    "fetching": "Pagina knippen…",
+    "failed": "Kon de pagina niet knippen: {{error}}",
+    "clipboardPrompt": "Op het klembord staat een link:\n{{url}}\n\nDe pagina in Clippings knippen, of de link als tekst vastleggen?",
+    "clipPage": "Pagina knippen",
+    "captureText": "Tekst vastleggen",
+    "badUrl": "Alleen http(s)-links kunnen worden geknipt.",
+    "previewTitle": "Deze knipsel opslaan?",
+    "untitled": "Pagina zonder titel",
+    "save": "Opslaan",
+    "discard": "Verwerpen",
+    "bookmarkletTitle": "Knip-bookmarklet",
+    "bookmarkletHelp": "Sleep de knop naar de bladwijzerbalk van je browser. Klik erop op een pagina om de pagina, of alleen je selectie, naar Clippings te sturen. Je ziet eerst een voorbeeld.",
+    "bookmarkletLink": "Knippen naar Forget me not(e)",
+    "copyBookmarklet": "Bookmarklet kopiëren",
+    "bookmarkletCopied": "Bookmarklet gekopieerd. Maak een bladwijzer en plak hem als URL."
   }
 }

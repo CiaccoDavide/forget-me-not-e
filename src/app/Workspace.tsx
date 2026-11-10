@@ -202,6 +202,9 @@ import { viewShortcut } from "./viewShortcut";
 import { SIDEBAR_DEFAULT, clampSidebarWidth, sidebarWidthForKey } from "./sidebarSize";
 import { Toast } from "../ui/Toast";
 import { NewsView } from "../news/NewsView";
+import { recordProfileSignal } from "../profile/api";
+import { ClipPreview } from "../clip/ClipPreview";
+import { READ_LATER_QUERY, clipClipboardUrl, clipFetch, clipSave, type Clip } from "../clip/api";
 import { diskChangeAction, mergeChangedPaths } from "./diskChange";
 import {
   buildNoteTree,
@@ -1931,6 +1934,41 @@ export function Workspace({
     }
   };
 
+  /** Save a clip (#33): adds the "Read later" saved search once, counts a profile signal. */
+  const saveClip = async (clip: Clip, open = true) => {
+    const path = await clipSave(clip);
+    const settings = await readSettings();
+    const searches = settings.savedSearches ?? [];
+    if (!searches.some((s) => s.query === READ_LATER_QUERY)) {
+      await persistSavedSearches([
+        ...searches,
+        { id: "search-read-later", name: t("clip.readLater"), query: READ_LATER_QUERY },
+      ]);
+    }
+    void recordProfileSignal(clip.title); // only counts if learning is on (#78)
+    if (open) {
+      setExpandedFolders((prev) => new Set(prev).add("Clippings"));
+      setMainMode("note");
+      await refreshNotes(path);
+      await openNote(path);
+    } else {
+      await refreshNotes();
+    }
+    setOkMsg(t("clip.saved", { path }), 2600);
+    return path;
+  };
+
+  const clipWebPage = async (url: string, open = true) => {
+    setOkMsg(t("clip.fetching"), 20000);
+    try {
+      await persist();
+      await saveClip(await clipFetch(url), open);
+    } catch (err) {
+      setOkMsg(null);
+      setError(t("clip.failed", { error: errMessage(err) }));
+    }
+  };
+
   const handleQuickCapture = async (fromTray = false) => {
     await focusMainWindow();
     setQuickOpenOpen(false);
@@ -1939,6 +1977,19 @@ export function Workspace({
     closeInbox();
     try {
       await persist();
+      // A bare link on the clipboard: offer to clip the page instead (#33).
+      const url = await clipClipboardUrl().catch(() => null);
+      if (url) {
+        const clip = await confirm(t("clip.clipboardPrompt", { url }), {
+          title: t("vault.quickCapture"),
+          confirmLabel: t("clip.clipPage"),
+          cancelLabel: t("clip.captureText"),
+        });
+        if (clip) {
+          await clipWebPage(url);
+          return;
+        }
+      }
       const source = fromTray ? "tray" : "hotkey";
       let result: QuickCaptureResult;
       try {
@@ -3446,6 +3497,7 @@ export function Workspace({
           onClose={() => setMainMode("note")}
           onError={setError}
           onOk={(msg) => setOkMsg(msg)}
+          onClipArticle={(url) => clipWebPage(url, false)}
         />
       ) : mainMode === "trash" ? (
         <TrashPanel
@@ -3786,6 +3838,10 @@ export function Workspace({
               await refreshNotes(result.path);
               await openNote(result.path);
               setMainMode("note");
+            },
+            clipWebPage: async (url) => {
+              if (!/^https?:\/\//i.test(url.trim())) throw new Error(t("clip.badUrl"));
+              await clipWebPage(url.trim());
             },
             searchVault: async (query) => {
               setSearchInitialQuery(query);
@@ -4137,6 +4193,7 @@ export function Workspace({
       )}
 
       {dialog}
+      <ClipPreview onSave={(clip) => saveClip(clip)} onError={setError} />
 
       {editingPerspective && (
         <SpaceEditModal

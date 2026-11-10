@@ -1309,6 +1309,7 @@
     "markRead": "Mark read",
     "markUnread": "Mark unread",
     "saveToInbox": "Save to Inbox",
+    "clipArticle": "Clip article",
     "savedToInbox": "Saved to your Inbox note.",
     "topic": {
       "world": "World",
@@ -1340,5 +1341,24 @@
     "suggestion": "You often read about “{{term}}”.",
     "addInterest": "Add as interest",
     "dismiss": "Not interested"
+  },
+  "clip": {
+    "readLater": "Read later",
+    "saved": "Clipped to {{path}}",
+    "fetching": "Clipping page…",
+    "failed": "Couldn't clip the page: {{error}}",
+    "clipboardPrompt": "The clipboard holds a link:\n{{url}}\n\nClip the page into Clippings, or capture the link as text?",
+    "clipPage": "Clip page",
+    "captureText": "Capture text",
+    "badUrl": "Only http(s) links can be clipped.",
+    "previewTitle": "Save this clip?",
+    "untitled": "Untitled page",
+    "save": "Save",
+    "discard": "Discard",
+    "bookmarkletTitle": "Clip bookmarklet",
+    "bookmarkletHelp": "Drag the button to your browser's bookmarks bar. Click it on any page to send the page, or just your selection, to Clippings. You'll see a preview before anything is saved.",
+    "bookmarkletLink": "Clip to Forget me not(e)",
+    "copyBookmarklet": "Copy bookmarklet",
+    "bookmarkletCopied": "Bookmarklet copied. Create a bookmark and paste it as the URL."
   }
 }

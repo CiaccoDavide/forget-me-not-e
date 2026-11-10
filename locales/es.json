@@ -1294,6 +1294,7 @@
     "markRead": "Marcar como leída",
     "markUnread": "Marcar como no leída",
     "saveToInbox": "Guardar en Inbox",
+    "clipArticle": "Recortar artículo",
     "savedToInbox": "Guardado en tu nota Inbox.",
     "topic": {
       "world": "Mundo",
@@ -1340,5 +1341,24 @@
     "empty": "Aún no hay instantáneas. Edita y guarda la nota para crear historial.",
     "restore": "Restaurar",
     "restoreConfirm": "¿Sustituir la nota actual por esta instantánea?"
+  },
+  "clip": {
+    "readLater": "Leer más tarde",
+    "saved": "Recortado en {{path}}",
+    "fetching": "Recortando la página…",
+    "failed": "No se pudo recortar la página: {{error}}",
+    "clipboardPrompt": "El portapapeles contiene un enlace:\n{{url}}\n\n¿Recortar la página en Clippings o capturar el enlace como texto?",
+    "clipPage": "Recortar página",
+    "captureText": "Capturar texto",
+    "badUrl": "Solo se pueden recortar enlaces http(s).",
+    "previewTitle": "¿Guardar este recorte?",
+    "untitled": "Página sin título",
+    "save": "Guardar",
+    "discard": "Descartar",
+    "bookmarkletTitle": "Bookmarklet de recortes",
+    "bookmarkletHelp": "Arrastra el botón a la barra de marcadores del navegador. Haz clic en él en cualquier página para enviar la página, o solo tu selección, a Clippings. Verás una vista previa antes de guardar.",
+    "bookmarkletLink": "Recortar en Forget me not(e)",
+    "copyBookmarklet": "Copiar bookmarklet",
+    "bookmarkletCopied": "Bookmarklet copiado. Crea un marcador y pégalo como URL."
   }
 }

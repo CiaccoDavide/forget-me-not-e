@@ -1294,6 +1294,7 @@
     "markRead": "تعليم كمقروء",
     "markUnread": "تعليم كغير مقروء",
     "saveToInbox": "حفظ في Inbox",
+    "clipArticle": "قص المقال",
     "savedToInbox": "تم الحفظ في ملاحظة Inbox.",
     "topic": {
       "world": "العالم",
@@ -1340,5 +1341,24 @@
     "empty": "لا توجد لقطات بعد. عدّل الملاحظة واحفظها لإنشاء السجل.",
     "restore": "استعادة",
     "restoreConfirm": "استبدال الملاحظة الحالية بهذه اللقطة؟"
+  },
+  "clip": {
+    "readLater": "للقراءة لاحقًا",
+    "saved": "تم القص إلى {{path}}",
+    "fetching": "جارٍ قص الصفحة…",
+    "failed": "تعذّر قص الصفحة: {{error}}",
+    "clipboardPrompt": "تحتوي الحافظة على رابط:\n{{url}}\n\nهل تريد قص الصفحة إلى Clippings أم التقاط الرابط كنص؟",
+    "clipPage": "قص الصفحة",
+    "captureText": "التقاط النص",
+    "badUrl": "يمكن قص روابط http(s) فقط.",
+    "previewTitle": "هل تحفظ هذا المقتطف؟",
+    "untitled": "صفحة بلا عنوان",
+    "save": "حفظ",
+    "discard": "تجاهل",
+    "bookmarkletTitle": "أداة القص المرجعية",
+    "bookmarkletHelp": "اسحب الزر إلى شريط الإشارات المرجعية في متصفحك. انقره في أي صفحة لإرسال الصفحة، أو تحديدك فقط، إلى Clippings. سترى معاينة قبل الحفظ.",
+    "bookmarkletLink": "قص إلى Forget me not(e)",
+    "copyBookmarklet": "نسخ الأداة المرجعية",
+    "bookmarkletCopied": "تم نسخ الأداة. أنشئ إشارة مرجعية والصقها كعنوان URL."
   }
 }

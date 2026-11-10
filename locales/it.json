@@ -1294,6 +1294,7 @@
     "markRead": "Segna come letto",
     "markUnread": "Segna come non letto",
     "saveToInbox": "Salva in Inbox",
+    "clipArticle": "Ritaglia articolo",
     "savedToInbox": "Salvato nella nota Inbox.",
     "topic": {
       "world": "Mondo",
@@ -1340,5 +1341,24 @@
     "empty": "Ancora nessuno snapshot. Modifica e salva la nota per creare la cronologia.",
     "restore": "Ripristina",
     "restoreConfirm": "Sostituire la nota corrente con questo snapshot?"
+  },
+  "clip": {
+    "readLater": "Da leggere",
+    "saved": "Salvato in {{path}}",
+    "fetching": "Ritaglio della pagina…",
+    "failed": "Impossibile ritagliare la pagina: {{error}}",
+    "clipboardPrompt": "Negli appunti c'è un link:\n{{url}}\n\nRitagliare la pagina in Clippings o catturare il link come testo?",
+    "clipPage": "Ritaglia pagina",
+    "captureText": "Cattura testo",
+    "badUrl": "Si possono ritagliare solo link http(s).",
+    "previewTitle": "Salvare questo ritaglio?",
+    "untitled": "Pagina senza titolo",
+    "save": "Salva",
+    "discard": "Scarta",
+    "bookmarkletTitle": "Bookmarklet per ritagli",
+    "bookmarkletHelp": "Trascina il pulsante nella barra dei preferiti del browser. Cliccalo su qualsiasi pagina per inviare la pagina, o solo la selezione, a Clippings. Vedrai un'anteprima prima del salvataggio.",
+    "bookmarkletLink": "Ritaglia in Forget me not(e)",
+    "copyBookmarklet": "Copia bookmarklet",
+    "bookmarkletCopied": "Bookmarklet copiato. Crea un preferito e incollalo come URL."
   }
 }

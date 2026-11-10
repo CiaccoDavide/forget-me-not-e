@@ -129,6 +129,7 @@ import {
   type SttWhisperSize,
 } from "./config";
 import { applyCustomCss } from "./customCss";
+import { BookmarkletLink } from "../clip/BookmarkletLink";
 import { compareSemver } from "./changelog";
 type SettingsTabId = "general" | "ai" | "system" | "vault";
 
@@ -3341,6 +3342,7 @@ export function SettingsPanel({
           >
             {t("common.save")}
           </button>
+          <BookmarkletLink onCopied={(msg) => setOkMsg(msg)} />
         </section>
         )}
 

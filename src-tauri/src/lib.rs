@@ -1,6 +1,7 @@
 mod alarms;
 mod assist;
 mod atomic;
+mod clip;
 mod cloud_folder;
 mod commands;
 mod config_commands;
@@ -35,6 +36,12 @@ pub fn run_reminders_agent() {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        // First, so a second launch (e.g. a clip link on Windows/Linux) hands
+        // its URL to the running app instead of opening another window (#33).
+        .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
+            tray::show_main_window(app);
+        }))
+        .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
@@ -47,6 +54,20 @@ pub fn run() {
         })
         .setup(|app| {
             tray::setup_tray(app.handle())?;
+            {
+                // Bookmarklet clips: forgetmenote://clip?url=… (#33).
+                use tauri_plugin_deep_link::DeepLinkExt;
+                let handle = app.handle().clone();
+                app.deep_link().on_open_url(move |event| {
+                    let links = event.urls().iter().map(|u| u.to_string()).collect();
+                    clip::handle_links(&handle, links);
+                });
+                if let Ok(Some(urls)) = app.deep_link().get_current() {
+                    clip::handle_links(app.handle(), urls.iter().map(|u| u.to_string()).collect());
+                }
+                #[cfg(any(target_os = "linux", windows))]
+                let _ = app.deep_link().register_all();
+            }
             #[cfg(desktop)]
             {
                 use tauri_plugin_global_shortcut::{Builder, ShortcutState};
@@ -101,6 +122,10 @@ pub fn run() {
             hf::assist_delete_model,
             hf::hf_token_status,
             hf::hf_set_token,
+            clip::clip_fetch,
+            clip::clip_take_pending,
+            clip::clip_clipboard_url,
+            clip::clip_save,
             cloud_folder::cloud_status,
             cloud_folder::cloud_resolve_conflict,
             cloud_folder::cloud_download,

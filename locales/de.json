@@ -1294,6 +1294,7 @@
     "markRead": "Als gelesen markieren",
     "markUnread": "Als ungelesen markieren",
     "saveToInbox": "In Inbox speichern",
+    "clipArticle": "Artikel clippen",
     "savedToInbox": "In deiner Inbox-Notiz gespeichert.",
     "topic": {
       "world": "Welt",
@@ -1340,5 +1341,24 @@
     "empty": "Noch keine Snapshots. Bearbeite und speichere die Notiz, um einen Verlauf anzulegen.",
     "restore": "Wiederherstellen",
     "restoreConfirm": "Aktuelle Notiz durch diesen Snapshot ersetzen?"
+  },
+  "clip": {
+    "readLater": "Später lesen",
+    "saved": "Gespeichert unter {{path}}",
+    "fetching": "Seite wird erfasst…",
+    "failed": "Seite konnte nicht erfasst werden: {{error}}",
+    "clipboardPrompt": "In der Zwischenablage ist ein Link:\n{{url}}\n\nDie Seite in Clippings erfassen oder den Link als Text erfassen?",
+    "clipPage": "Seite erfassen",
+    "captureText": "Text erfassen",
+    "badUrl": "Nur http(s)-Links können erfasst werden.",
+    "previewTitle": "Diesen Clip speichern?",
+    "untitled": "Seite ohne Titel",
+    "save": "Speichern",
+    "discard": "Verwerfen",
+    "bookmarkletTitle": "Clip-Bookmarklet",
+    "bookmarkletHelp": "Ziehe den Button in die Lesezeichenleiste deines Browsers. Klicke ihn auf einer beliebigen Seite, um die Seite oder nur deine Auswahl an Clippings zu senden. Vor dem Speichern siehst du eine Vorschau.",
+    "bookmarkletLink": "In Forget me not(e) clippen",
+    "copyBookmarklet": "Bookmarklet kopieren",
+    "bookmarkletCopied": "Bookmarklet kopiert. Lege ein Lesezeichen an und füge es als URL ein."
   }
 }

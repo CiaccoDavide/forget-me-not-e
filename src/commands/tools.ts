@@ -6,6 +6,7 @@ export type CommandToolName =
   | "open_daily"
   | "open_weekly"
   | "quick_capture"
+  | "clip_web_page"
   | "search_vault"
   | "open_inbox"
   | "open_calendar"
@@ -90,6 +91,22 @@ export const COMMAND_TOOLS = [
       required: [] as string[],
     },
     triggers: [String.raw`\b(capture|quick capture|inbox this)\b`],
+  },
+  {
+    name: "clip_web_page",
+    description:
+      "Save a web page (http or https link) as a markdown note in Clippings for reading later. Use only when the user gives a link to clip, save or read later.",
+    parameters: {
+      type: "object",
+      properties: {
+        url: {
+          type: "string",
+          description: "The http(s) link of the page to clip",
+        },
+      },
+      required: ["url"],
+    },
+    triggers: [String.raw`\b(clip|read later|save (this )?(page|article|link))\b`, String.raw`https?://`],
   },
   {
     name: "search_vault",
@@ -466,6 +483,7 @@ export type CommandHandlers = {
   openDaily: () => Promise<void> | void;
   openWeekly: () => Promise<void> | void;
   quickCapture: (text?: string) => Promise<void> | void;
+  clipWebPage: (url: string) => Promise<void> | void;
   searchVault: (query: string) => Promise<void> | void;
   openInbox: () => void;
   openCalendar: () => void;
@@ -551,6 +569,13 @@ export async function executeCommandCalls(
         await handlers.quickCapture(asString(args.text));
         done.push("quick_capture");
         break;
+      case "clip_web_page": {
+        const url = asString(args.url);
+        if (!url) throw new Error("clip_web_page requires url");
+        await handlers.clipWebPage(url);
+        done.push("clip_web_page");
+        break;
+      }
       case "search_vault": {
         const q = asString(args.query);
         if (!q) throw new Error("search_vault requires query");

@@ -26,10 +26,12 @@ type Props = {
   onClose: () => void;
   onError: (message: string) => void;
   onOk: (message: string) => void;
+  /** Clip the full article into Clippings/ (#33). */
+  onClipArticle?: (url: string) => Promise<void> | void;
 };
 
 /** News main mode (#76): skim feeds, open, mark read, save to Inbox. */
-export function NewsView({ onClose, onError, onOk }: Props) {
+export function NewsView({ onClose, onError, onOk, onClipArticle }: Props) {
   const { t, i18n } = useTranslation();
   const [snap, setSnap] = useState<NewsSnapshot | null>(null);
   const [busy, setBusy] = useState(false);
@@ -343,6 +345,18 @@ export function NewsView({ onClose, onError, onOk }: Props) {
                       <button type="button" className="btn btn-ghost" onClick={() => void saveToInbox(it)}>
                         {t("news.saveToInbox")}
                       </button>
+                      {onClipArticle && it.link && (
+                        <button
+                          type="button"
+                          className="btn btn-ghost"
+                          onClick={() => {
+                            void setRead(it, true);
+                            void onClipArticle(it.link!);
+                          }}
+                        >
+                          {t("news.clipArticle")}
+                        </button>
+                      )}
                     </div>
                   </li>
                 ))}

@@ -1294,6 +1294,7 @@
     "markRead": "읽음으로 표시",
     "markUnread": "읽지 않음으로 표시",
     "saveToInbox": "Inbox에 저장",
+    "clipArticle": "기사 클립",
     "savedToInbox": "Inbox 노트에 저장했습니다.",
     "topic": {
       "world": "세계",
@@ -1340,5 +1341,24 @@
     "empty": "아직 스냅샷이 없습니다. 노트를 편집하고 저장하면 기록이 생깁니다.",
     "restore": "복원",
     "restoreConfirm": "현재 노트를 이 스냅샷으로 바꿀까요?"
+  },
+  "clip": {
+    "readLater": "나중에 읽기",
+    "saved": "{{path}}에 클립했습니다",
+    "fetching": "페이지 클립 중…",
+    "failed": "페이지를 클립하지 못했습니다: {{error}}",
+    "clipboardPrompt": "클립보드에 링크가 있습니다:\n{{url}}\n\n페이지를 Clippings에 클립할까요, 링크를 텍스트로 캡처할까요?",
+    "clipPage": "페이지 클립",
+    "captureText": "텍스트 캡처",
+    "badUrl": "http(s) 링크만 클립할 수 있습니다.",
+    "previewTitle": "이 클립을 저장할까요?",
+    "untitled": "제목 없는 페이지",
+    "save": "저장",
+    "discard": "버리기",
+    "bookmarkletTitle": "클립 북마클릿",
+    "bookmarkletHelp": "버튼을 브라우저 북마크 바로 드래그하세요. 아무 페이지에서나 클릭하면 페이지 또는 선택한 부분만 Clippings로 보냅니다. 저장 전에 미리보기가 표시됩니다.",
+    "bookmarkletLink": "Forget me not(e)에 클립",
+    "copyBookmarklet": "북마클릿 복사",
+    "bookmarkletCopied": "북마클릿을 복사했습니다. 북마크를 만들고 URL로 붙여 넣으세요."
   }
 }

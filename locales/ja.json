@@ -1294,6 +1294,7 @@
     "markRead": "既読にする",
     "markUnread": "未読にする",
     "saveToInbox": "Inbox に保存",
+    "clipArticle": "記事をクリップ",
     "savedToInbox": "Inbox ノートに保存しました。",
     "topic": {
       "world": "世界",
@@ -1340,5 +1341,24 @@
     "empty": "スナップショットはまだありません。ノートを編集して保存すると履歴が作られます。",
     "restore": "復元",
     "restoreConfirm": "現在のノートをこのスナップショットで置き換えますか？"
+  },
+  "clip": {
+    "readLater": "あとで読む",
+    "saved": "{{path}} にクリップしました",
+    "fetching": "ページをクリップ中…",
+    "failed": "ページをクリップできませんでした：{{error}}",
+    "clipboardPrompt": "クリップボードにリンクがあります：\n{{url}}\n\nページを Clippings にクリップしますか？それともリンクをテキストとして取り込みますか？",
+    "clipPage": "ページをクリップ",
+    "captureText": "テキストを取り込む",
+    "badUrl": "クリップできるのは http(s) リンクだけです。",
+    "previewTitle": "このクリップを保存しますか？",
+    "untitled": "無題のページ",
+    "save": "保存",
+    "discard": "破棄",
+    "bookmarkletTitle": "クリップ用ブックマークレット",
+    "bookmarkletHelp": "ボタンをブラウザーのブックマークバーにドラッグしてください。任意のページでクリックすると、ページまたは選択範囲だけを Clippings に送ります。保存の前にプレビューが表示されます。",
+    "bookmarkletLink": "Forget me not(e) にクリップ",
+    "copyBookmarklet": "ブックマークレットをコピー",
+    "bookmarkletCopied": "ブックマークレットをコピーしました。ブックマークを作成し、URL に貼り付けてください。"
   }
 }

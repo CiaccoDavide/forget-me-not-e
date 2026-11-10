@@ -1294,6 +1294,7 @@
     "markRead": "Marquer comme lu",
     "markUnread": "Marquer comme non lu",
     "saveToInbox": "Enregistrer dans l'Inbox",
+    "clipArticle": "Capturer l'article",
     "savedToInbox": "Enregistré dans votre note Inbox.",
     "topic": {
       "world": "Monde",
@@ -1340,5 +1341,24 @@
     "empty": "Aucun instantané pour l'instant. Modifiez et enregistrez la note pour créer un historique.",
     "restore": "Restaurer",
     "restoreConfirm": "Remplacer la note actuelle par cet instantané ?"
+  },
+  "clip": {
+    "readLater": "À lire plus tard",
+    "saved": "Enregistré dans {{path}}",
+    "fetching": "Capture de la page…",
+    "failed": "Impossible de capturer la page : {{error}}",
+    "clipboardPrompt": "Le presse-papiers contient un lien :\n{{url}}\n\nCapturer la page dans Clippings, ou enregistrer le lien comme texte ?",
+    "clipPage": "Capturer la page",
+    "captureText": "Capturer le texte",
+    "badUrl": "Seuls les liens http(s) peuvent être capturés.",
+    "previewTitle": "Enregistrer cette capture ?",
+    "untitled": "Page sans titre",
+    "save": "Enregistrer",
+    "discard": "Ignorer",
+    "bookmarkletTitle": "Bookmarklet de capture",
+    "bookmarkletHelp": "Glissez le bouton dans la barre de favoris du navigateur. Cliquez dessus sur n'importe quelle page pour envoyer la page, ou seulement votre sélection, dans Clippings. Un aperçu s'affiche avant tout enregistrement.",
+    "bookmarkletLink": "Capturer dans Forget me not(e)",
+    "copyBookmarklet": "Copier le bookmarklet",
+    "bookmarkletCopied": "Bookmarklet copié. Créez un favori et collez-le comme URL."
   }
 }

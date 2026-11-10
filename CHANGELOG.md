@@ -53,6 +53,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Morning brief headlines: when News is on, the brief shows your top unread headlines (ranked by your profile, muted topics hidden) and can summarize them with Assist; the summary goes into your daily note only when you click Insert. Turn it off or change the count in News → Feeds (#77).
 - Offline sync: when GitHub can't be reached, edits stay committed on this device, the status shows "Offline · N waiting" instead of an error, and auto-sync retries (30 s, 1 m, 2 m, 5 m, then every 15 m, or right away when the connection returns). The Sync panel always shows how many changes are waiting to upload (#32).
 - Cloud folder: a vault inside iCloud Drive, Dropbox, Syncthing, OneDrive or Google Drive shows its provider on Sync, lists the conflict copies the cloud app creates (Keep original / Use this copy / Keep both; replaced files go to Trash), downloads iCloud files that aren't on this Mac yet, and warns when a `.git` folder sits inside the cloud folder (#31).
+- Web clipper: save a web page as a clean markdown note in `Clippings/`, tagged `read-later`, with a "Read later" saved search added the first time. Clip from Quick capture when the clipboard holds a link, from ⌘⇧K ("clip https://…"), from News ("Clip article"), or with the bookmarklet in Settings → Capture, which can send just your selection and always shows a preview before saving. Clips count as a profile signal when learning is on (#33).
 
 ### Changed
 
