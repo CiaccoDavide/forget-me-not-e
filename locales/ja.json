@@ -1196,7 +1196,8 @@
     "assistEmpty": "Assist returned an empty reply",
     "headlines": "ヘッドライン",
     "summarizeHeadlines": "ヘッドラインを要約",
-    "readAloud": "ブリーフを読み上げ"
+    "readAloud": "ブリーフを読み上げ",
+    "exportAudio": "ブリーフを音声で書き出し…"
   },
   "org": {
     "perspectives": "パースペクティブ",
@@ -1433,6 +1434,12 @@
     "done": "完了",
     "codeSkipped": "コードブロックをスキップ",
     "mathSkipped": "数式をスキップ",
-    "image": "画像"
+    "image": "画像",
+    "exportAudio": "音声として書き出し…",
+    "exportTitle": "ノートを音声として書き出し",
+    "exportStarting": "音声書き出しを準備中…",
+    "exportProgress": "合成中 {{done}} / {{total}}…",
+    "exportDone": "音声を {{path}} に保存しました",
+    "exportCancelled": "音声書き出しをキャンセルしました"
   }
 }

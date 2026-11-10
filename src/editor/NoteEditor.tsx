@@ -127,6 +127,7 @@ import {
   stopReadAloud,
   useReadAloudRange,
 } from "../tts/ReadAloudBar";
+import { exportNoteAsAudio } from "../tts/exportAudio";
 import { readAloudHighlight, setReadAloudRange } from "../tts/highlight";
 import { readAloudPlayer } from "../tts/player";
 
@@ -302,6 +303,10 @@ export function NoteEditor({
   }, [pdfPath]);
   const [dictateHint, setDictateHint] = useState<string | null>(null);
   const [exportBusy, setExportBusy] = useState(false);
+  const [audioExportProgress, setAudioExportProgress] = useState<string | null>(
+    null,
+  );
+  const audioExportCancel = useRef<{ cancelled: boolean } | null>(null);
   const dictateHintTimer = useRef<number | null>(null);
   const {
     phase: dictatePhase,
@@ -949,6 +954,50 @@ export function NoteEditor({
     } catch (err) {
       onError?.(err instanceof Error ? err.message : String(err));
     } finally {
+      setExportBusy(false);
+    }
+  };
+
+  const runExportAudio = async () => {
+    if (exportBusy) return;
+    setExportBusy(true);
+    const signal = { cancelled: false };
+    audioExportCancel.current = signal;
+    setAudioExportProgress(t("readAloud.exportStarting"));
+    try {
+      const dest = await exportNoteAsAudio(noteName, contentRef.current, {
+        labels: {
+          todo: t("readAloud.todo"),
+          done: t("readAloud.done"),
+          codeSkipped: t("readAloud.codeSkipped"),
+          mathSkipped: t("readAloud.mathSkipped"),
+          image: t("readAloud.image"),
+        },
+        signal,
+        onProgress: ({ done, total }) => {
+          setAudioExportProgress(
+            t("readAloud.exportProgress", { done, total }),
+          );
+        },
+      });
+      if (dest) {
+        onAssistMessage?.(t("readAloud.exportDone", { path: dest }));
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg === "cancelled") {
+        onAssistMessage?.(t("readAloud.exportCancelled"));
+      } else if (msg === "empty") {
+        onError?.(t("readAloud.empty"));
+      } else if (msg === "no-voice" || msg === "sidecar-missing") {
+        onOpenReadAloudSettingsRef.current?.();
+        onError?.(t("readAloud.needVoice"));
+      } else {
+        onError?.(msg);
+      }
+    } finally {
+      audioExportCancel.current = null;
+      setAudioExportProgress(null);
       setExportBusy(false);
     }
   };
@@ -2148,6 +2197,12 @@ export function NoteEditor({
                 onSelect: () => void runExportDocx(),
               },
               {
+                id: "audio",
+                label: t("readAloud.exportAudio"),
+                disabled: exportBusy,
+                onSelect: () => void runExportAudio(),
+              },
+              {
                 id: "delete",
                 label: t("common.delete"),
                 danger: true,
@@ -2158,6 +2213,23 @@ export function NoteEditor({
           </div>
         </div>
       </div>
+
+      {audioExportProgress && (
+        <div className="dictate-hint" role="status" aria-live="polite">
+          <span className="dictate-hint-text">{audioExportProgress}</span>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => {
+              if (audioExportCancel.current) {
+                audioExportCancel.current.cancelled = true;
+              }
+            }}
+          >
+            {t("common.cancel")}
+          </button>
+        </div>
+      )}
 
       {(dictatePhase !== "idle" || dictateHint || voiceInsert) && (
         <div

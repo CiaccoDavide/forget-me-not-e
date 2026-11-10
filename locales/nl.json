@@ -1196,7 +1196,8 @@
     "assistEmpty": "Assist returned an empty reply",
     "headlines": "Koppen",
     "summarizeHeadlines": "Koppen samenvatten",
-    "readAloud": "Brief voorlezen"
+    "readAloud": "Brief voorlezen",
+    "exportAudio": "Brief exporteren als audio…"
   },
   "org": {
     "perspectives": "Perspectieven",
@@ -1433,6 +1434,12 @@
     "done": "Klaar",
     "codeSkipped": "Codeblok overgeslagen",
     "mathSkipped": "Wiskunde overgeslagen",
-    "image": "Afbeelding"
+    "image": "Afbeelding",
+    "exportAudio": "Exporteren als audio…",
+    "exportTitle": "Notitie exporteren als audio",
+    "exportStarting": "Audio-export voorbereiden…",
+    "exportProgress": "Synthese {{done}} / {{total}}…",
+    "exportDone": "Audio opgeslagen in {{path}}",
+    "exportCancelled": "Audio-export geannuleerd"
   }
 }

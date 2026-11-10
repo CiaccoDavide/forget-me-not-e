@@ -1196,7 +1196,8 @@
     "assistEmpty": "Assist returned an empty reply",
     "headlines": "العناوين",
     "summarizeHeadlines": "تلخيص العناوين",
-    "readAloud": "اقرأ الموجز"
+    "readAloud": "اقرأ الموجز",
+    "exportAudio": "تصدير الموجز كملف صوتي…"
   },
   "org": {
     "perspectives": "المنظورات",
@@ -1433,6 +1434,12 @@
     "done": "تم",
     "codeSkipped": "تم تخطي كتلة التعليمات البرمجية",
     "mathSkipped": "تم تخطي الرياضيات",
-    "image": "صورة"
+    "image": "صورة",
+    "exportAudio": "تصدير كملف صوتي…",
+    "exportTitle": "تصدير الملاحظة كملف صوتي",
+    "exportStarting": "جارٍ تجهيز تصدير الصوت…",
+    "exportProgress": "جارٍ التوليف {{done}} / {{total}}…",
+    "exportDone": "تم حفظ الصوت في {{path}}",
+    "exportCancelled": "أُلغي تصدير الصوت"
   }
 }

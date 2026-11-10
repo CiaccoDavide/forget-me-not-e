@@ -1196,7 +1196,8 @@
     "assistEmpty": "Assist returned an empty reply",
     "headlines": "Manchetes",
     "summarizeHeadlines": "Resumir manchetes",
-    "readAloud": "Ler o meu brief"
+    "readAloud": "Ler o meu brief",
+    "exportAudio": "Exportar brief como áudio…"
   },
   "org": {
     "perspectives": "Perspectivas",
@@ -1433,6 +1434,12 @@
     "done": "Concluído",
     "codeSkipped": "Bloco de código ignorado",
     "mathSkipped": "Matemática ignorada",
-    "image": "Imagem"
+    "image": "Imagem",
+    "exportAudio": "Exportar como áudio…",
+    "exportTitle": "Exportar nota como áudio",
+    "exportStarting": "A preparar exportação de áudio…",
+    "exportProgress": "A sintetizar {{done}} / {{total}}…",
+    "exportDone": "Áudio guardado em {{path}}",
+    "exportCancelled": "Exportação de áudio cancelada"
   }
 }

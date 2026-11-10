@@ -1196,7 +1196,8 @@
     "assistEmpty": "Assist returned an empty reply",
     "headlines": "헤드라인",
     "summarizeHeadlines": "헤드라인 요약",
-    "readAloud": "브리프 읽기"
+    "readAloud": "브리프 읽기",
+    "exportAudio": "브리프를 오디오로보내기…"
   },
   "org": {
     "perspectives": "관점",
@@ -1433,6 +1434,12 @@
     "done": "완료",
     "codeSkipped": "코드 블록 건너뜀",
     "mathSkipped": "수식 건너뜀",
-    "image": "이미지"
+    "image": "이미지",
+    "exportAudio": "오디오로보내기…",
+    "exportTitle": "노트를 오디오로보내기",
+    "exportStarting": "오디오보내기 준비 중…",
+    "exportProgress": "합성 중 {{done}} / {{total}}…",
+    "exportDone": "오디오를 {{path}}에 저장했습니다",
+    "exportCancelled": "오디오보내기를 취소했습니다"
   }
 }

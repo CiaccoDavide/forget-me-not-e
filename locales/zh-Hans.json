@@ -1196,7 +1196,8 @@
     "assistEmpty": "Assist returned an empty reply",
     "headlines": "头条",
     "summarizeHeadlines": "总结头条",
-    "readAloud": "朗读简报"
+    "readAloud": "朗读简报",
+    "exportAudio": "将简报导出为音频…"
   },
   "org": {
     "perspectives": "视角",
@@ -1433,6 +1434,12 @@
     "done": "已完成",
     "codeSkipped": "已跳过代码块",
     "mathSkipped": "已跳过公式",
-    "image": "图片"
+    "image": "图片",
+    "exportAudio": "导出为音频…",
+    "exportTitle": "将笔记导出为音频",
+    "exportStarting": "正在准备音频导出…",
+    "exportProgress": "正在合成 {{done}} / {{total}}…",
+    "exportDone": "音频已保存到 {{path}}",
+    "exportCancelled": "已取消音频导出"
   }
 }

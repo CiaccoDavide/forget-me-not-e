@@ -15,6 +15,7 @@ import {
   buildMorningBrief,
   type MorningBriefModel,
 } from "./briefModel";
+import { exportMarkdownAsAudio } from "../tts/exportAudio";
 import { startReadAloud, stopReadAloud } from "../tts/ReadAloudBar";
 import { readAloudPlayer } from "../tts/player";
 
@@ -55,6 +56,7 @@ export function MorningBrief({
     [dayKey, tasks, events, pinnedNotes],
   );
   const [reading, setReading] = useState(false);
+  const [exportBusy, setExportBusy] = useState(false);
   useEffect(() => {
     return readAloudPlayer.onChange((s) => {
       setReading(s.playing || s.paused);
@@ -175,6 +177,46 @@ export function MorningBrief({
               }}
             >
               {reading ? t("readAloud.stop") : t("brief.readAloud")}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={exportBusy}
+              aria-label={t("readAloud.exportAudio")}
+              onClick={() => {
+                setExportBusy(true);
+                const md = briefToSpeakableMarkdown(model, {
+                  title: t("brief.title", { day: model.dayKey }),
+                  overdue: t("brief.overdue"),
+                  todayEvents: t("brief.todayEvents"),
+                  pins: t("brief.pins"),
+                  empty: t("brief.empty"),
+                });
+                void exportMarkdownAsAudio(md, {
+                  defaultName: `morning-brief-${model.dayKey}.wav`,
+                  labels: {
+                    todo: t("readAloud.todo"),
+                    done: t("readAloud.done"),
+                    codeSkipped: t("readAloud.codeSkipped"),
+                    mathSkipped: t("readAloud.mathSkipped"),
+                    image: t("readAloud.image"),
+                  },
+                })
+                  .catch((err) => {
+                    const msg = err instanceof Error ? err.message : String(err);
+                    if (msg === "no-voice" || msg === "sidecar-missing") {
+                      onNeedReadAloudVoice?.();
+                      onError?.(t("readAloud.needVoice"));
+                    } else if (msg === "empty") {
+                      onError?.(t("readAloud.empty"));
+                    } else if (msg !== "cancelled") {
+                      onError?.(msg);
+                    }
+                  })
+                  .finally(() => setExportBusy(false));
+              }}
+            >
+              {exportBusy ? t("common.working") : t("brief.exportAudio")}
             </button>
             <button type="button" className="btn btn-primary" onClick={onDismissToday}>
               {t("brief.dismissToday")}

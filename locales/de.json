@@ -1196,7 +1196,8 @@
     "assistEmpty": "Assist returned an empty reply",
     "headlines": "Schlagzeilen",
     "summarizeHeadlines": "Schlagzeilen zusammenfassen",
-    "readAloud": "Brief vorlesen"
+    "readAloud": "Brief vorlesen",
+    "exportAudio": "Brief als Audio exportieren…"
   },
   "org": {
     "perspectives": "Perspektiven",
@@ -1433,6 +1434,12 @@
     "done": "Erledigt",
     "codeSkipped": "Codeblock übersprungen",
     "mathSkipped": "Mathe übersprungen",
-    "image": "Bild"
+    "image": "Bild",
+    "exportAudio": "Als Audio exportieren…",
+    "exportTitle": "Notiz als Audio exportieren",
+    "exportStarting": "Audio-Export wird vorbereitet…",
+    "exportProgress": "Synthese {{done}} / {{total}}…",
+    "exportDone": "Audio gespeichert unter {{path}}",
+    "exportCancelled": "Audio-Export abgebrochen"
   }
 }

@@ -1240,7 +1240,8 @@
     "assistEmpty": "Assist returned an empty reply",
     "headlines": "Headlines",
     "summarizeHeadlines": "Summarize headlines",
-    "readAloud": "Read my brief"
+    "readAloud": "Read my brief",
+    "exportAudio": "Export brief as audio…"
   },
   "board": {
     "title": "Task board",
@@ -1433,6 +1434,12 @@
     "done": "Done",
     "codeSkipped": "Code block skipped",
     "mathSkipped": "Math skipped",
-    "image": "Image"
+    "image": "Image",
+    "exportAudio": "Export as audio…",
+    "exportTitle": "Export note as audio",
+    "exportStarting": "Preparing audio export…",
+    "exportProgress": "Synthesizing {{done}} / {{total}}…",
+    "exportDone": "Audio saved to {{path}}",
+    "exportCancelled": "Audio export cancelled"
   }
 }
