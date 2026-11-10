@@ -109,7 +109,8 @@
     "filesCount_other": "{{count}} file",
     "notesCount": "{{count}} nota",
     "notesCount_other": "{{count}} note",
-    "merge": "Unisci"
+    "merge": "Unisci",
+    "cancelDownload": "Annulla download"
   },
   "tray": {
     "show": "Mostra",

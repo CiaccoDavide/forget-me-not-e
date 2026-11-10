@@ -4,7 +4,7 @@ use crate::github::{app_data_dir, load_config, save_config};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::fs;
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{BufRead, BufReader, Read};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Duration;
@@ -610,43 +610,28 @@ fn download_file(
     app: &tauri::AppHandle,
     label: &str,
 ) -> Result<(), String> {
-    if let Some(parent) = dest.parent() {
-        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
-    }
-    let partial = PathBuf::from(format!("{}.partial", dest.display()));
     let _ = app.emit("assist-model-progress", format!("Downloading {label}…"));
-    let client = reqwest::blocking::Client::builder()
-        .timeout(std::time::Duration::from_secs(600))
-        .build()
-        .map_err(|e| e.to_string())?;
-    let mut resp = client
-        .get(url)
-        .send()
-        .map_err(|e| format!("Download failed: {e}"))?
-        .error_for_status()
-        .map_err(|e| format!("Download HTTP: {e}"))?;
-    let total = resp.content_length();
-    let mut file = fs::File::create(&partial).map_err(|e| e.to_string())?;
-    let mut buf = [0u8; 64 * 1024];
-    let mut written: u64 = 0;
-    loop {
-        let n = resp.read(&mut buf).map_err(|e| e.to_string())?;
-        if n == 0 {
-            break;
-        }
-        file.write_all(&buf[..n]).map_err(|e| e.to_string())?;
-        written += n as u64;
-        if let Some(t) = total {
-            let pct = (written as f64 / t as f64 * 100.0).round() as u64;
-            let _ = app.emit(
-                "assist-model-progress",
-                format!("Downloading {label}… {pct}%"),
-            );
-        }
-    }
-    drop(file);
-    fs::rename(&partial, dest).map_err(|e| format!("Could not finalize download: {e}"))?;
-    Ok(())
+    // Shared resumable, cancellable downloader (#71).
+    let spec = crate::download::DownloadSpec {
+        url: url.to_string(),
+        dest: dest.to_path_buf(),
+        sha256: None,
+        size: None,
+    };
+    let cancel = crate::download::register("assist-model");
+    let result = crate::download::download(&spec, &cancel, |p| {
+        let msg = match p.total {
+            Some(t) if t > 0 => format!(
+                "Downloading {label}… {}% ({:.1} MB/s)",
+                p.done * 100 / t,
+                p.bytes_per_sec as f64 / 1_048_576.0
+            ),
+            _ => format!("Downloading {label}… {} MB", p.done / 1_048_576),
+        };
+        let _ = app.emit("assist-model-progress", msg);
+    });
+    crate::download::unregister("assist-model");
+    result.map(|_| ())
 }
 
 fn complete_cactus(

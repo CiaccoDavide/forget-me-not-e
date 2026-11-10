@@ -109,7 +109,8 @@
     "filesCount_other": "{{count}} files",
     "notesCount": "{{count}} note",
     "notesCount_other": "{{count}} notes",
-    "merge": "Merge"
+    "merge": "Merge",
+    "cancelDownload": "Cancel download"
   },
   "tray": {
     "show": "Show",

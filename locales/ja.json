@@ -109,7 +109,8 @@
     "filesCount_other": "{{count}} ファイル",
     "notesCount": "{{count}} ノート",
     "notesCount_other": "{{count}} ノート",
-    "merge": "統合"
+    "merge": "統合",
+    "cancelDownload": "ダウンロードをキャンセル"
   },
   "tray": {
     "show": "表示",

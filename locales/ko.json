@@ -109,7 +109,8 @@
     "filesCount_other": "{{count}}개 파일",
     "notesCount": "{{count}}개 노트",
     "notesCount_other": "{{count}}개 노트",
-    "merge": "병합"
+    "merge": "병합",
+    "cancelDownload": "다운로드 취소"
   },
   "tray": {
     "show": "표시",

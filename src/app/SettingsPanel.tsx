@@ -1,4 +1,5 @@
 import { getVersion } from "@tauri-apps/api/app";
+import { cancelModelDownload } from "./downloads";
 import { tabKeyIndex } from "../ui/tabKeys";
 import { pickFolderPath, pickOpenPath, pickSavePath } from "./pickFile";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -2108,6 +2109,16 @@ export function SettingsPanel({
                       ? t("assist.installing")
                       : t("assist.downloadLlama")}
                   </button>
+                  {assistBusy && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      style={{ marginTop: "0.4rem", marginInlineStart: "0.4rem" }}
+                      onClick={() => void cancelModelDownload("assist-model")}
+                    >
+                      {t("common.cancelDownload")}
+                    </button>
+                  )}
                 </>
               )}
             </div>
@@ -2157,6 +2168,15 @@ export function SettingsPanel({
                 {t(`settings.whisperSize.${value}`)}
               </button>
             ))}
+            {sttBusy && (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => void cancelModelDownload("whisper-model")}
+              >
+                {t("common.cancelDownload")}
+              </button>
+            )}
           </div>
           {sttProgress && (
             <p className="sync-help muted" style={{ marginTop: "0.5rem" }}>

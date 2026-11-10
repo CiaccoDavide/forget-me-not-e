@@ -49,6 +49,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - Large vaults: re-indexing after a save no longer re-parses every note or scans the note list per link (5,000 notes: ~5.8 s → ~15 ms in the selftest), and opening a vault reads notes in batches (#45).
 - Typing no longer re-renders the note tree and upcoming-tasks sidebar on every keystroke (#51).
 - `npm run ci` runs all checks locally: typecheck, ESLint (React hooks rules), selftests, build, `cargo fmt --check`, `cargo clippy -D warnings` and `cargo test`. The Rust code was formatted once with `cargo fmt` (#56).
+- Model downloads (Assist GGUF models, dictation models) now resume after a dropped connection or restart instead of failing after 10 minutes, are checked for the expected size, refuse to start when the disk is too full, and can be cancelled from Settings (#71).
 
 ---
 

@@ -4,6 +4,7 @@ mod atomic;
 mod commands;
 mod config_commands;
 mod dictation;
+mod download;
 mod github;
 mod i18n;
 mod media_remote;
@@ -84,6 +85,7 @@ pub fn run() {
             userfiles::pick_save_path,
             userfiles::pick_open_path,
             userfiles::pick_folder_path,
+            download::cancel_model_download,
             assist::assist_status,
             assist::assist_catalog,
             assist::ensure_assist_cactus,

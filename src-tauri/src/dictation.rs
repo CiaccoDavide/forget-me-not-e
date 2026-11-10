@@ -3,7 +3,6 @@
 use crate::github::app_data_dir;
 use serde::Serialize;
 use std::fs;
-use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -242,70 +241,34 @@ pub fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, Stri
         crate::i18n::t_vars("dictation.downloadingModel", &[("name", &model_name)]),
     );
 
-    let client = reqwest::blocking::Client::builder()
-        .timeout(std::time::Duration::from_secs(600))
-        .build()
-        .map_err(|e| format!("HTTP client error: {e}"))?;
+    // Shared resumable downloader (#71): resumes after drops/restarts,
+    // per-chunk timeouts instead of a 10-minute total, cancellable.
+    let spec = crate::download::DownloadSpec {
+        url: model_url.clone(),
+        dest: path.clone(),
+        sha256: None,
+        size: None,
+    };
+    let cancel = crate::download::register("whisper-model");
+    let result = crate::download::download(&spec, &cancel, |p| {
+        let mb_s = format!("{:.0}", p.done as f64 / (1024.0 * 1024.0));
+        let _ = app.emit(
+            "whisper-model-progress",
+            crate::i18n::t_vars("dictation.downloadingProgress", &[("mb", &mb_s)]),
+        );
+    });
+    crate::download::unregister("whisper-model");
+    result?;
 
-    let mut response = client
-        .get(&model_url)
-        .header("User-Agent", "forget-me-note/0.1")
-        .send()
-        .map_err(|e| format!("Model download failed: {e}"))?;
-
-    if !response.status().is_success() {
-        return Err(format!("Model download failed: HTTP {}", response.status()));
-    }
-
-    let partial = path.with_extension("bin.partial");
-    if partial.exists() {
-        let _ = fs::remove_file(&partial);
-    }
-
-    let mut file =
-        fs::File::create(&partial).map_err(|e| format!("Could not create model file: {e}"))?;
-
-    let mut downloaded: u64 = 0;
-    let mut last_emit = 0u64;
-    let mut buf = [0u8; 64 * 1024];
-    loop {
-        let n = response
-            .read(&mut buf)
-            .map_err(|e| format!("Download read error: {e}"))?;
-        if n == 0 {
-            break;
-        }
-        file.write_all(&buf[..n])
-            .map_err(|e| format!("Download write error: {e}"))?;
-        downloaded += n as u64;
-        // Emit every ~8 MB
-        if downloaded.saturating_sub(last_emit) >= 8 * 1024 * 1024 {
-            last_emit = downloaded;
-            let mb = downloaded as f64 / (1024.0 * 1024.0);
-            let mb_s = format!("{mb:.0}");
-            let _ = app.emit(
-                "whisper-model-progress",
-                crate::i18n::t_vars("dictation.downloadingProgress", &[("mb", &mb_s)]),
-            );
-        }
-    }
-    file.flush().map_err(|e| format!("Flush failed: {e}"))?;
-    drop(file);
-
-    let len = fs::metadata(&partial)
+    let len = fs::metadata(&path)
         .map_err(|e| format!("Could not stat download: {e}"))?
         .len();
     if len < min_bytes || len > max_bytes {
-        let _ = fs::remove_file(&partial);
+        let _ = fs::remove_file(&path);
         return Err(format!(
             "Downloaded model has unexpected size ({len} bytes)"
         ));
     }
-
-    if path.exists() {
-        let _ = fs::remove_file(&path);
-    }
-    fs::rename(&partial, &path).map_err(|e| format!("Could not finalize model: {e}"))?;
 
     let _ = app.emit(
         "whisper-model-progress",

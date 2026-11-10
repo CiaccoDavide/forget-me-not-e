@@ -109,7 +109,8 @@
     "filesCount_other": "{{count}} Dateien",
     "notesCount": "{{count}} Notiz",
     "notesCount_other": "{{count}} Notizen",
-    "merge": "Zusammenführen"
+    "merge": "Zusammenführen",
+    "cancelDownload": "Download abbrechen"
   },
   "tray": {
     "show": "Anzeigen",

@@ -109,7 +109,8 @@
     "filesCount_other": "{{count}} ملفات",
     "notesCount": "{{count}} ملاحظة",
     "notesCount_other": "{{count}} ملاحظات",
-    "merge": "دمج"
+    "merge": "دمج",
+    "cancelDownload": "إلغاء التنزيل"
   },
   "tray": {
     "show": "إظهار",
