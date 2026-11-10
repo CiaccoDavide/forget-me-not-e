@@ -1346,6 +1346,9 @@
     "imported_one": "피드 {{count}}개를 가져왔습니다",
     "imported_other": "피드 {{count}}개를 가져왔습니다",
     "starter": "추천 피드",
+    "starterHelp": "원하는 소스만 팔로우하세요. 목록과 모닝 브리프는 그 피드만 사용합니다.",
+    "followTopic": "모두 팔로우",
+    "unfollowTopic": "모두 언팔로우",
     "unreadOnly": "읽지 않은 항목만",
     "allFeeds": "모든 피드",
     "empty": "새 소식이 없습니다.",
@@ -1359,7 +1362,8 @@
       "italy": "이탈리아",
       "tech": "기술",
       "ai": "AI",
-      "science": "과학"
+      "science": "과학",
+      "space": "우주 / 천문학"
     },
     "forYou": "관심사와 일치",
     "briefHeadlines": "아침 브리핑에 주요 헤드라인 표시",

@@ -1346,6 +1346,9 @@
     "imported_one": "已导入 {{count}} 个订阅源",
     "imported_other": "已导入 {{count}} 个订阅源",
     "starter": "推荐订阅源",
+    "starterHelp": "只关注你想要的来源。浏览列表和晨间简报仅使用这些订阅。",
+    "followTopic": "全部关注",
+    "unfollowTopic": "全部取消",
     "unreadOnly": "仅未读",
     "allFeeds": "全部订阅源",
     "empty": "没有新内容。",
@@ -1359,7 +1362,8 @@
       "italy": "意大利",
       "tech": "科技",
       "ai": "AI",
-      "science": "科学"
+      "science": "科学",
+      "space": "太空 / 天文"
     },
     "forYou": "符合你的兴趣",
     "briefHeadlines": "在晨间简报中显示头条",

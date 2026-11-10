@@ -1346,6 +1346,9 @@
     "imported_one": "{{count}} feed geïmporteerd",
     "imported_other": "{{count}} feeds geïmporteerd",
     "starter": "Voorgestelde feeds",
+    "starterHelp": "Volg alleen de bronnen die je wilt. De lijst en ochtendbrief gebruiken enkel die feeds.",
+    "followTopic": "Alles volgen",
+    "unfollowTopic": "Niet meer volgen",
     "unreadOnly": "Alleen ongelezen",
     "allFeeds": "Alle feeds",
     "empty": "Niets nieuws.",
@@ -1359,7 +1362,8 @@
       "italy": "Italië",
       "tech": "Tech",
       "ai": "AI",
-      "science": "Wetenschap"
+      "science": "Wetenschap",
+      "space": "Ruimte / astronomie"
     },
     "forYou": "Past bij je interesses",
     "briefHeadlines": "Belangrijkste koppen in de ochtendbriefing tonen",

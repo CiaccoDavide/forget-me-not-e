@@ -1346,6 +1346,9 @@
     "imported_one": "{{count}} Feed importiert",
     "imported_other": "{{count}} Feeds importiert",
     "starter": "Vorschläge",
+    "starterHelp": "Folge nur den Quellen, die du willst. Die Übersicht und der Morgenbrief nutzen nur diese Feeds.",
+    "followTopic": "Alle folgen",
+    "unfollowTopic": "Alle entfolgen",
     "unreadOnly": "Nur ungelesene",
     "allFeeds": "Alle Feeds",
     "empty": "Nichts Neues.",
@@ -1359,7 +1362,8 @@
       "italy": "Italien",
       "tech": "Technik",
       "ai": "KI",
-      "science": "Wissenschaft"
+      "science": "Wissenschaft",
+      "space": "Weltraum / Astronomie"
     },
     "forYou": "Passt zu deinen Interessen",
     "briefHeadlines": "Top-Schlagzeilen im Morgenbriefing zeigen",

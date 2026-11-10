@@ -1346,6 +1346,9 @@
     "imported_one": "Zaimportowano {{count}} kanał",
     "imported_other": "Zaimportowano {{count}} kanałów",
     "starter": "Proponowane kanały",
+    "starterHelp": "Obserwuj tylko wybrane źródła. Lista i poranny brief korzystają wyłącznie z tych feedów.",
+    "followTopic": "Obserwuj wszystkie",
+    "unfollowTopic": "Przestań obserwować",
     "unreadOnly": "Tylko nieprzeczytane",
     "allFeeds": "Wszystkie kanały",
     "empty": "Nic nowego.",
@@ -1359,7 +1362,8 @@
       "italy": "Włochy",
       "tech": "Technologia",
       "ai": "AI",
-      "science": "Nauka"
+      "science": "Nauka",
+      "space": "Kosmos / astronomia"
     },
     "forYou": "Pasuje do twoich zainteresowań",
     "briefHeadlines": "Pokazuj najważniejsze nagłówki w porannym podsumowaniu",

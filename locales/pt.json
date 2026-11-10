@@ -1346,6 +1346,9 @@
     "imported_one": "{{count}} feed importado",
     "imported_other": "{{count}} feeds importados",
     "starter": "Feeds sugeridos",
+    "starterHelp": "Siga só as fontes que quiser. A lista e o brief matinal usam apenas esses feeds.",
+    "followTopic": "Seguir todas",
+    "unfollowTopic": "Deixar de seguir",
     "unreadOnly": "Só não lidas",
     "allFeeds": "Todos os feeds",
     "empty": "Nada novo.",
@@ -1359,7 +1362,8 @@
       "italy": "Itália",
       "tech": "Tecnologia",
       "ai": "IA",
-      "science": "Ciência"
+      "science": "Ciência",
+      "space": "Espaço / astronomia"
     },
     "forYou": "Combina com seus interesses",
     "briefHeadlines": "Mostrar manchetes no resumo da manhã",

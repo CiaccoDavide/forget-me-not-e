@@ -1361,6 +1361,9 @@
     "imported_one": "Imported {{count}} feed",
     "imported_other": "Imported {{count}} feeds",
     "starter": "Starter feeds",
+    "starterHelp": "Follow only the sources you want. The skim list and Morning brief use those feeds alone.",
+    "followTopic": "Follow all",
+    "unfollowTopic": "Unfollow all",
     "unreadOnly": "Unread only",
     "allFeeds": "All feeds",
     "empty": "Nothing new.",
@@ -1374,7 +1377,8 @@
       "italy": "Italy",
       "tech": "Tech",
       "ai": "AI",
-      "science": "Science"
+      "science": "Science",
+      "space": "Space / astronomy"
     },
     "forYou": "Matches your interests",
     "briefHeadlines": "Show top headlines in the Morning brief",

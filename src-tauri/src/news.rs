@@ -482,6 +482,11 @@ pub fn starter_pack() -> Vec<FeedSource> {
             "https://www.lemonde.fr/en/rss/une.xml",
         ),
         f(
+            "world",
+            "NYT World",
+            "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
+        ),
+        f(
             "italy",
             "ANSA – Top news",
             "https://www.ansa.it/sito/notizie/topnews/topnews_rss.xml",
@@ -510,6 +515,16 @@ pub fn starter_pack() -> Vec<FeedSource> {
         f("tech", "TechCrunch", "https://techcrunch.com/feed/"),
         f("tech", "Wired", "https://www.wired.com/feed/rss"),
         f(
+            "tech",
+            "BBC Technology",
+            "https://feeds.bbci.co.uk/news/technology/rss.xml",
+        ),
+        f(
+            "tech",
+            "MIT Technology Review",
+            "https://www.technologyreview.com/feed/",
+        ),
+        f(
             "ai",
             "Hugging Face blog",
             "https://huggingface.co/blog/feed.xml",
@@ -519,11 +534,58 @@ pub fn starter_pack() -> Vec<FeedSource> {
             "Simon Willison",
             "https://simonwillison.net/atom/everything/",
         ),
+        f(
+            "ai",
+            "The Verge – AI",
+            "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+        ),
         f("science", "Nature", "https://www.nature.com/nature.rss"),
         f(
             "science",
             "Quanta Magazine",
             "https://api.quantamagazine.org/feed/",
+        ),
+        f(
+            "science",
+            "BBC Science & Environment",
+            "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+        ),
+        f(
+            "science",
+            "ScienceDaily",
+            "https://www.sciencedaily.com/rss/top.xml",
+        ),
+        f("science", "Phys.org", "https://phys.org/rss-feed/"),
+        f(
+            "space",
+            "NASA Breaking News",
+            "https://www.nasa.gov/rss/dyn/breaking_news.rss",
+        ),
+        f(
+            "space",
+            "NASA Image of the Day",
+            "https://www.nasa.gov/rss/dyn/lg_image_of_the_day.rss",
+        ),
+        f(
+            "space",
+            "ESA Top News",
+            "https://www.esa.int/rssfeed/TopNews",
+        ),
+        f("space", "Space.com", "https://www.space.com/feeds/all"),
+        f(
+            "space",
+            "Universe Today",
+            "https://www.universetoday.com/feed",
+        ),
+        f(
+            "space",
+            "Sky & Telescope",
+            "https://skyandtelescope.org/astronomy-news/feed/",
+        ),
+        f(
+            "space",
+            "ScienceDaily – Space & Time",
+            "https://www.sciencedaily.com/rss/space_time.xml",
         ),
     ]
 }
@@ -862,9 +924,14 @@ mod tests {
     #[test]
     fn starter_pack_is_https_and_unique() {
         let p = starter_pack();
-        assert_eq!(p.len(), 18);
+        assert_eq!(p.len(), 32);
         assert!(p.iter().all(|f| f.url.starts_with("https://")));
         let set: BTreeSet<_> = p.iter().map(|f| &f.url).collect();
         assert_eq!(set.len(), p.len());
+        assert!(p.iter().any(|f| f.topic == "space"));
+        let topics: BTreeSet<_> = p.iter().map(|f| f.topic.as_str()).collect();
+        for t in ["world", "italy", "tech", "ai", "science", "space"] {
+            assert!(topics.contains(t), "missing topic {t}");
+        }
     }
 }

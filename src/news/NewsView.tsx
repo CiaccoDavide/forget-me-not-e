@@ -21,6 +21,7 @@ import {
   type NewsItem,
   type NewsSnapshot,
 } from "./api";
+import { groupStarterByTopic } from "./starterGroups";
 
 type Props = {
   onClose: () => void;
@@ -133,6 +134,11 @@ export function NewsView({ onClose, onError, onOk, onClipArticle }: Props) {
 
   const feeds = snap?.config.feeds ?? [];
   const has = (url: string) => feeds.some((f) => f.url === url);
+  const starterGroups = useMemo(() => groupStarterByTopic(starter), [starter]);
+  const topicLabel = (topic: string) =>
+    i18n.exists(`news.topic.${topic}`)
+      ? t(`news.topic.${topic}`)
+      : topic;
 
   return (
     <div className="editor-pane news-pane">
@@ -284,24 +290,61 @@ export function NewsView({ onClose, onError, onOk, onClipArticle }: Props) {
             <div className="insight-chart-title" style={{ marginTop: "0.75rem" }}>
               {t("news.starter")}
             </div>
-            <ul className="news-starter">
-              {starter.map((f) => (
-                <li key={f.url}>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={has(f.url)}
-                      onChange={(e) =>
-                        void saveConfig({
-                          feeds: e.target.checked ? [...feeds, f] : feeds.filter((x) => x.url !== f.url),
-                        })
-                      }
-                    />{" "}
-                    {f.title} <span className="muted">· {t(`news.topic.${f.topic}`)}</span>
-                  </label>
-                </li>
-              ))}
-            </ul>
+            <p className="sync-help muted">{t("news.starterHelp")}</p>
+            <div className="news-starter">
+              {starterGroups.map((group) => {
+                const urls = new Set(group.feeds.map((f) => f.url));
+                const followed = group.feeds.filter((f) => has(f.url)).length;
+                const allOn = followed === group.feeds.length;
+                return (
+                  <div key={group.topic} className="news-starter-topic">
+                    <div className="news-starter-topic-head">
+                      <span className="news-starter-topic-title">
+                        {topicLabel(group.topic)}
+                      </span>
+                      <button
+                        type="button"
+                        className="btn btn-ghost"
+                        onClick={() =>
+                          void saveConfig({
+                            feeds: allOn
+                              ? feeds.filter((f) => !urls.has(f.url))
+                              : [
+                                  ...feeds,
+                                  ...group.feeds.filter((f) => !has(f.url)),
+                                ],
+                          })
+                        }
+                      >
+                        {allOn
+                          ? t("news.unfollowTopic")
+                          : t("news.followTopic")}
+                      </button>
+                    </div>
+                    <ul className="news-starter-list">
+                      {group.feeds.map((f) => (
+                        <li key={f.url}>
+                          <label>
+                            <input
+                              type="checkbox"
+                              checked={has(f.url)}
+                              onChange={(e) =>
+                                void saveConfig({
+                                  feeds: e.target.checked
+                                    ? [...feeds, f]
+                                    : feeds.filter((x) => x.url !== f.url),
+                                })
+                              }
+                            />{" "}
+                            {f.title}
+                          </label>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
           </section>
         )}
 

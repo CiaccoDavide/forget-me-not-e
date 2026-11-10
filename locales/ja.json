@@ -1346,6 +1346,9 @@
     "imported_one": "{{count}} 件のフィードを読み込みました",
     "imported_other": "{{count}} 件のフィードを読み込みました",
     "starter": "おすすめフィード",
+    "starterHelp": "読みたいソースだけフォローします。一覧とモーニングブリーフはそれらのフィードだけを使います。",
+    "followTopic": "すべてフォロー",
+    "unfollowTopic": "すべて解除",
     "unreadOnly": "未読のみ",
     "allFeeds": "すべてのフィード",
     "empty": "新着はありません。",
@@ -1359,7 +1362,8 @@
       "italy": "イタリア",
       "tech": "テクノロジー",
       "ai": "AI",
-      "science": "科学"
+      "science": "科学",
+      "space": "宇宙 / 天文学"
     },
     "forYou": "あなたの興味に一致",
     "briefHeadlines": "朝のブリーフに主なヘッドラインを表示",

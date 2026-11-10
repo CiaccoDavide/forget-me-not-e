@@ -12,6 +12,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- News starter pack: Space / astronomy feeds, more world/tech/science/AI sources, and a topic-grouped Follow picker (#97).
 - Sidebar note context menu: Open, Rename, Duplicate, Reveal, Delete (right-click / Shift+F10) (#94).
 - Command overlay: “open weather” and “what’s the weather” (Needle tools `open_weather` / `weather_report`) (#102).
 - Weather panel (`mainMode`): More menu entry, refresh, change city; same forecast strip as Morning Brief (#101).

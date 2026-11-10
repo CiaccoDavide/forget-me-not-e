@@ -1346,6 +1346,9 @@
     "imported_one": "{{count}} flux importé",
     "imported_other": "{{count}} flux importés",
     "starter": "Flux suggérés",
+    "starterHelp": "Ne suivez que les sources voulues. La liste et le brief du matin n’utilisent que ces flux.",
+    "followTopic": "Tout suivre",
+    "unfollowTopic": "Ne plus suivre",
     "unreadOnly": "Non lus uniquement",
     "allFeeds": "Tous les flux",
     "empty": "Rien de nouveau.",
@@ -1359,7 +1362,8 @@
       "italy": "Italie",
       "tech": "Tech",
       "ai": "IA",
-      "science": "Science"
+      "science": "Science",
+      "space": "Espace / astronomie"
     },
     "forYou": "Correspond à vos centres d'intérêt",
     "briefHeadlines": "Afficher les titres dans le brief du matin",
