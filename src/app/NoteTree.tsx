@@ -7,11 +7,13 @@ import {
   Folder,
   FolderOpen,
   House,
+  X,
 } from "lucide-react";
 import {
   memo,
   type DragEvent,
   type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
   useCallback,
   useEffect,
   useMemo,
@@ -21,6 +23,17 @@ import {
 import { ContextMenu, type ContextMenuState } from "../ui/ContextMenu";
 import type { ToolbarMenuItem } from "../ui/ToolbarMenu";
 import { treeKeyAction } from "./treeKeys";
+import {
+  clearTreeSelection,
+  decodeNoteDragPaths,
+  encodeNoteDragPaths,
+  selectAllVisibleNotes,
+  selectNoteRange,
+  selectOnlyNote,
+  toggleNotePath,
+  type TreeSelection,
+  EMPTY_TREE_SELECTION,
+} from "./treeSelection";
 import type { ProjectRollup } from "../tasks/rollup";
 import {
   flattenVisibleTree,
@@ -35,6 +48,16 @@ export type NoteTreeNoteAction =
   | "reveal"
   | "delete";
 
+export type NoteTreeBulkAction =
+  | "move"
+  | "tag"
+  | "untag"
+  | "category"
+  | "pin"
+  | "unpin"
+  | "trash"
+  | "export";
+
 type Props = {
   nodes: TreeNode[];
   activePath: string | null;
@@ -43,7 +66,10 @@ type Props = {
   onToggleExpand: (folderPath: string) => void;
   onSelectFolder: (folderPath: string | null) => void;
   onOpenNote: (path: string) => void;
+  /** @deprecated Prefer onMoveNotes; kept for single-note drops. */
   onMoveNote: (from: string, folderPath: string | null) => void;
+  /** Move one or many notes onto a folder (#124). */
+  onMoveNotes?: (from: string[], folderPath: string | null) => void;
   noteMeta?: (
     path: string,
   ) => { category?: string | null; tags?: string[] } | undefined;
@@ -54,6 +80,8 @@ type Props = {
   onRequestMove?: (path: string) => void;
   /** Sidebar note context menu actions (#94). */
   onNoteAction?: (path: string, action: NoteTreeNoteAction) => void;
+  /** Bulk actions for a multi-selection (#124). */
+  onBulkAction?: (paths: string[], action: NoteTreeBulkAction) => void;
   /** Platform-specific “Show in Finder/Explorer” label. */
   revealLabel?: string;
 };
@@ -64,6 +92,7 @@ function rowId(row: FlatTreeRow): string {
 }
 
 const NOTE_DRAG = "application/x-forgetmenote-path";
+const NOTE_DRAG_MULTI = "application/x-forgetmenote-paths";
 const EDGE_PX = 36;
 const SCROLL_STEP = 18;
 
@@ -80,19 +109,24 @@ function NoteTreeImpl({
   onSelectFolder,
   onOpenNote,
   onMoveNote,
+  onMoveNotes,
   noteMeta,
   folderRollup,
   folderRollupTitle,
   onOpenFolderRollup,
   onRequestMove,
   onNoteAction,
+  onBulkAction,
   revealLabel,
 }: Props) {
   const [dropTarget, setDropTarget] = useState<string | null>(null);
   const [noteMenu, setNoteMenu] = useState<ContextMenuState | null>(null);
+  const [selection, setSelection] = useState<TreeSelection>(EMPTY_TREE_SELECTION);
   const parentRef = useRef<HTMLDivElement | null>(null);
   const dragScrollRaf = useRef<number | null>(null);
   const dragScrollDir = useRef(0);
+  const selectionRef = useRef(selection);
+  selectionRef.current = selection;
 
   const rows = useMemo(
     () => flattenVisibleTree(nodes, expanded),
@@ -104,7 +138,29 @@ function NoteTreeImpl({
     const i = rows.findIndex((r) => r.kind === "note" && r.path === activePath);
     if (i >= 0) setActiveIndex(i);
   }, [rows, activePath]);
+  // Drop selection entries that disappeared from the vault.
+  useEffect(() => {
+    const visible = new Set(
+      rows.filter((r) => r.kind === "note").map((r) => r.path),
+    );
+    setSelection((prev) => {
+      if (prev.paths.size === 0) return prev;
+      let changed = false;
+      const next = new Set<string>();
+      for (const p of prev.paths) {
+        if (visible.has(p)) next.add(p);
+        else changed = true;
+      }
+      if (!changed) return prev;
+      return {
+        paths: next,
+        anchor: prev.anchor && next.has(prev.anchor) ? prev.anchor : null,
+      };
+    });
+  }, [rows]);
   const cursor = Math.min(activeIndex, Math.max(rows.length - 1, 0));
+  const selectedCount = selection.paths.size;
+  const multiSelected = selectedCount > 1;
 
   const estimateSize = useCallback(
     (index: number) => {
@@ -171,11 +227,87 @@ function NoteTreeImpl({
 
   useEffect(() => () => stopDragScroll(), [stopDragScroll]);
 
+  const dropNotes = useCallback(
+    (paths: string[], folderPath: string | null) => {
+      if (paths.length === 0) return;
+      if (onMoveNotes) onMoveNotes(paths, folderPath);
+      else for (const from of paths) onMoveNote(from, folderPath);
+    },
+    [onMoveNote, onMoveNotes],
+  );
+
+  const runBulk = useCallback(
+    (action: NoteTreeBulkAction, paths?: string[]) => {
+      const list = paths ?? [...selectionRef.current.paths];
+      if (list.length === 0 || !onBulkAction) return;
+      onBulkAction(list, action);
+    },
+    [onBulkAction],
+  );
+
   const openNoteMenu = useCallback(
-    (path: string, x: number, y: number) => {
+    (path: string, x: number, y: number, selected: ReadonlySet<string>) => {
+      if (!onNoteAction && !onBulkAction) return;
+      const run = (action: NoteTreeNoteAction) => () => onNoteAction?.(path, action);
+      const bulkPaths =
+        selected.size > 1 && selected.has(path)
+          ? [...selected]
+          : [path];
+      const items: ToolbarMenuItem[] = [];
+      if (bulkPaths.length > 1 && onBulkAction) {
+        const n = bulkPaths.length;
+        items.push(
+          {
+            id: "bulk-move",
+            label: t("notes.bulkMove"),
+            onSelect: () => runBulk("move", bulkPaths),
+          },
+          {
+            id: "bulk-tag",
+            label: t("notes.bulkTag"),
+            onSelect: () => runBulk("tag", bulkPaths),
+          },
+          {
+            id: "bulk-untag",
+            label: t("notes.bulkUntag"),
+            onSelect: () => runBulk("untag", bulkPaths),
+          },
+          {
+            id: "bulk-category",
+            label: t("notes.bulkCategory"),
+            onSelect: () => runBulk("category", bulkPaths),
+          },
+          {
+            id: "bulk-pin",
+            label: t("notes.bulkPin"),
+            onSelect: () => runBulk("pin", bulkPaths),
+          },
+          {
+            id: "bulk-unpin",
+            label: t("notes.bulkUnpin"),
+            onSelect: () => runBulk("unpin", bulkPaths),
+          },
+          {
+            id: "bulk-export",
+            label: t("notes.bulkExport"),
+            onSelect: () => runBulk("export", bulkPaths),
+          },
+          {
+            id: "bulk-trash",
+            label: t("notes.bulkTrash"),
+            onSelect: () => runBulk("trash", bulkPaths),
+          },
+        );
+        setNoteMenu({
+          x,
+          y,
+          label: t("notes.bulkMenuLabel", { count: n }),
+          items,
+        });
+        return;
+      }
       if (!onNoteAction) return;
-      const run = (action: NoteTreeNoteAction) => () => onNoteAction(path, action);
-      const items: ToolbarMenuItem[] = [
+      items.push(
         { id: "open", label: t("notes.open"), onSelect: run("open") },
         { id: "rename", label: t("common.rename"), onSelect: run("rename") },
         {
@@ -194,7 +326,7 @@ function NoteTreeImpl({
           danger: true,
           onSelect: run("delete"),
         },
-      ];
+      );
       setNoteMenu({
         x,
         y,
@@ -202,7 +334,7 @@ function NoteTreeImpl({
         items,
       });
     },
-    [onNoteAction, revealLabel],
+    [onBulkAction, onNoteAction, revealLabel, runBulk],
   );
 
   const onFolderDragOver = (e: DragEvent, path: string) => {
@@ -211,6 +343,34 @@ function NoteTreeImpl({
     e.dataTransfer.dropEffect = "move";
     setDropTarget(path);
     updateDragScroll(e.clientY);
+  };
+
+  const pathsFromDrop = (e: DragEvent): string[] =>
+    decodeNoteDragPaths(
+      e.dataTransfer.getData(NOTE_DRAG_MULTI),
+      e.dataTransfer.getData(NOTE_DRAG),
+    );
+
+  const onNoteClick = (
+    e: ReactMouseEvent,
+    path: string,
+  ) => {
+    const mod = e.metaKey || e.ctrlKey;
+    if (mod) {
+      e.preventDefault();
+      setSelection((prev) => toggleNotePath(prev, path));
+      return;
+    }
+    if (e.shiftKey) {
+      e.preventDefault();
+      setSelection((prev) => selectNoteRange(rows, prev, path));
+      return;
+    }
+    setSelection(selectOnlyNote(path));
+    onSelectFolder(
+      path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : null,
+    );
+    onOpenNote(path);
   };
 
   const onTreeKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -228,26 +388,86 @@ function NoteTreeImpl({
           row.path,
           rect ? rect.left + Math.min(24, rect.width * 0.35) : 24,
           rect ? rect.bottom : 24,
+          selectionRef.current.paths,
         );
       }
       return;
     }
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const mod = e.metaKey || e.ctrlKey;
+    if (mod && (e.key === "a" || e.key === "A")) {
+      e.preventDefault();
+      setSelection(selectAllVisibleNotes(rows));
+      return;
+    }
+    if (e.altKey || (mod && e.key !== "Escape")) return;
     const rtl = document.documentElement.dir === "rtl";
-    const res = treeKeyAction(rows, cursor, e.key, expanded, rtl);
+    const res = treeKeyAction(rows, cursor, e.key, expanded, rtl, {
+      shift: e.shiftKey,
+    });
     if (!res.handled) return;
     e.preventDefault();
+    if (res.clearSelection) {
+      setSelection(clearTreeSelection());
+      return;
+    }
+    if (res.selectAll) {
+      setSelection(selectAllVisibleNotes(rows));
+      return;
+    }
+    if (res.toggleSelect) {
+      setSelection((prev) => toggleNotePath(prev, res.toggleSelect!));
+    }
     if (res.active != null) {
       setActiveIndex(res.active);
       virtualizer.scrollToIndex(res.active, { align: "auto" });
     }
+    if (res.rangeTo != null) {
+      const target = rows[res.rangeTo];
+      if (target) {
+        const toPath =
+          target.kind === "note"
+            ? target.path
+            : rows
+                .slice(0, res.rangeTo + 1)
+                .reverse()
+                .find((r) => r.kind === "note")?.path;
+        if (toPath) {
+          setSelection((prev) => {
+            const withAnchor =
+              prev.anchor == null
+                ? {
+                    ...prev,
+                    anchor:
+                      rows[cursor]?.kind === "note"
+                        ? rows[cursor].path
+                        : prev.anchor,
+                  }
+                : prev;
+            return selectNoteRange(rows, withAnchor, toPath);
+          });
+        }
+      }
+    }
     if (res.toggle) onToggleExpand(res.toggle);
     if (res.selectFolder) onSelectFolder(res.selectFolder);
     if (res.open) {
-      onSelectFolder(res.open.includes("/") ? res.open.slice(0, res.open.lastIndexOf("/")) : null);
+      setSelection(selectOnlyNote(res.open));
+      onSelectFolder(
+        res.open.includes("/")
+          ? res.open.slice(0, res.open.lastIndexOf("/"))
+          : null,
+      );
       onOpenNote(res.open);
     }
-    if (res.move) onRequestMove?.(res.move);
+    if (res.move) {
+      const paths =
+        selectionRef.current.paths.size > 1 &&
+        selectionRef.current.paths.has(res.move)
+          ? [...selectionRef.current.paths]
+          : [res.move];
+      if (paths.length > 1) runBulk("move", paths);
+      else onRequestMove?.(res.move);
+    }
   };
 
   const renderRow = (row: FlatTreeRow) => {
@@ -271,8 +491,7 @@ function NoteTreeImpl({
             e.stopPropagation();
             stopDragScroll();
             setDropTarget(null);
-            const from = e.dataTransfer.getData(NOTE_DRAG);
-            if (from) onMoveNote(from, row.path);
+            dropNotes(pathsFromDrop(e), row.path);
           }}
         >
           <button
@@ -326,34 +545,41 @@ function NoteTreeImpl({
     }
 
     const meta = noteMeta?.(row.path);
+    const isMulti = selection.paths.has(row.path);
     return (
       <button
         type="button"
         tabIndex={-1}
-        className={`tree-row note${row.path === activePath ? " active" : ""}`}
+        className={`tree-row note${row.path === activePath ? " active" : ""}${
+          isMulti ? " multi-selected" : ""
+        }`}
         style={{ paddingInlineStart: rowPad(row.depth) }}
         draggable
         onDragStart={(e) => {
-          e.dataTransfer.setData(NOTE_DRAG, row.path);
+          const sel = selectionRef.current.paths;
+          const paths =
+            sel.size > 1 && sel.has(row.path) ? [...sel] : [row.path];
+          e.dataTransfer.setData(NOTE_DRAG, paths[0] ?? row.path);
+          e.dataTransfer.setData(NOTE_DRAG_MULTI, encodeNoteDragPaths(paths));
           e.dataTransfer.effectAllowed = "move";
         }}
         onDragEnd={() => {
           stopDragScroll();
           setDropTarget(null);
         }}
-        onClick={() => {
-          onSelectFolder(
-            row.path.includes("/")
-              ? row.path.slice(0, row.path.lastIndexOf("/"))
-              : null,
-          );
-          onOpenNote(row.path);
-        }}
+        onClick={(e) => onNoteClick(e, row.path)}
         onContextMenu={(e) => {
-          if (!onNoteAction) return;
+          if (!onNoteAction && !onBulkAction) return;
           e.preventDefault();
           e.stopPropagation();
-          openNoteMenu(row.path, e.clientX, e.clientY);
+          const sel = selectionRef.current;
+          // Right-click outside the selection starts a single-note menu.
+          if (!sel.paths.has(row.path)) {
+            setSelection(selectOnlyNote(row.path));
+            openNoteMenu(row.path, e.clientX, e.clientY, new Set([row.path]));
+            return;
+          }
+          openNoteMenu(row.path, e.clientX, e.clientY, sel.paths);
         }}
       >
         <span className="tree-chevron spacer" aria-hidden />
@@ -367,9 +593,9 @@ function NoteTreeImpl({
               {meta?.category && (
                 <span className="pill tiny">{meta.category}</span>
               )}
-              {meta?.tags?.slice(0, 3).map((t) => (
-                <span key={t} className="pill tiny">
-                  #{t}
+              {meta?.tags?.slice(0, 3).map((tag) => (
+                <span key={tag} className="pill tiny">
+                  #{tag}
                 </span>
               ))}
             </span>
@@ -383,6 +609,41 @@ function NoteTreeImpl({
 
   return (
     <div className="note-tree">
+      {selectedCount > 0 && (
+        <div
+          className="note-tree-selection-bar"
+          role="status"
+          aria-live="polite"
+        >
+          <span className="note-tree-selection-count">
+            {t("notes.selectedCount", { count: selectedCount })}
+          </span>
+          {onBulkAction && (
+            <span className="note-tree-selection-actions">
+              <button type="button" className="btn btn-ghost tiny" onClick={() => runBulk("move")}>
+                {t("notes.bulkMove")}
+              </button>
+              <button type="button" className="btn btn-ghost tiny" onClick={() => runBulk("tag")}>
+                {t("notes.bulkTag")}
+              </button>
+              <button type="button" className="btn btn-ghost tiny" onClick={() => runBulk("trash")}>
+                {t("notes.bulkTrash")}
+              </button>
+              <button type="button" className="btn btn-ghost tiny" onClick={() => runBulk("export")}>
+                {t("notes.bulkExport")}
+              </button>
+            </span>
+          )}
+          <button
+            type="button"
+            className="btn btn-ghost tiny note-tree-selection-clear"
+            aria-label={t("notes.clearSelection")}
+            onClick={() => setSelection(clearTreeSelection())}
+          >
+            <X size={14} strokeWidth={1.75} aria-hidden />
+          </button>
+        </div>
+      )}
       <div
         className={`tree-row root-drop${dropTarget === "" ? " drop-target" : ""}${
           selectedFolderPath === null ? " selected" : ""
@@ -400,8 +661,7 @@ function NoteTreeImpl({
           e.preventDefault();
           stopDragScroll();
           setDropTarget(null);
-          const from = e.dataTransfer.getData(NOTE_DRAG);
-          if (from) onMoveNote(from, null);
+          dropNotes(pathsFromDrop(e), null);
         }}
       >
         <span className="tree-kind-icon" aria-hidden>
@@ -415,6 +675,7 @@ function NoteTreeImpl({
         className="note-tree-scroll"
         role="tree"
         aria-label={t("notes.treeLabel")}
+        aria-multiselectable="true"
         tabIndex={0}
         aria-activedescendant={rows[cursor] ? rowId(rows[cursor]) : undefined}
         onKeyDown={onTreeKeyDown}
@@ -427,8 +688,7 @@ function NoteTreeImpl({
           e.preventDefault();
           stopDragScroll();
           setDropTarget(null);
-          const from = e.dataTransfer.getData(NOTE_DRAG);
-          if (from) onMoveNote(from, null);
+          dropNotes(pathsFromDrop(e), null);
         }}
         onDragLeave={(e) => {
           if (e.currentTarget === e.target) {
@@ -443,6 +703,11 @@ function NoteTreeImpl({
           {virtualItems.map((item) => {
             const row = rows[item.index];
             if (!row) return null;
+            const ariaSelected =
+              row.kind === "note"
+                ? selection.paths.has(row.path) ||
+                  (!multiSelected && row.path === activePath)
+                : selectedFolderPath === row.path;
             return (
               <div
                 key={row.kind === "folder" ? `f:${row.path}` : `n:${row.path}`}
@@ -452,9 +717,7 @@ function NoteTreeImpl({
                 role="treeitem"
                 aria-level={row.depth + 1}
                 aria-expanded={row.kind === "folder" ? expanded.has(row.path) : undefined}
-                aria-selected={
-                  row.kind === "note" ? row.path === activePath : selectedFolderPath === row.path
-                }
+                aria-selected={ariaSelected}
                 onMouseDown={() => setActiveIndex(item.index)}
                 className={`note-tree-virt-row${item.index === cursor ? " kb-active" : ""}`}
                 style={{

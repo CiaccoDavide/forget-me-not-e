@@ -10,7 +10,11 @@ import {
   type RefObject,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { NoteTree, type NoteTreeNoteAction } from "../NoteTree";
+import {
+  NoteTree,
+  type NoteTreeBulkAction,
+  type NoteTreeNoteAction,
+} from "../NoteTree";
 import { recentNotePaths } from "../modeNav";
 import type { ProjectRollup } from "../../tasks/rollup";
 import type { TreeNode } from "../../vault/tree";
@@ -34,6 +38,7 @@ export type NotesFlyoutProps = {
   onToggleExpand: (folderPath: string) => void;
   onSelectFolder: (folderPath: string | null) => void;
   onMoveNote: (from: string, folderPath: string | null) => void;
+  onMoveNotes?: (from: string[], folderPath: string | null) => void;
   noteMeta?: (
     path: string,
   ) => { category?: string | null; tags?: string[] } | undefined;
@@ -42,6 +47,7 @@ export type NotesFlyoutProps = {
   onOpenFolderRollup?: (path: string) => void;
   onRequestMove?: (path: string) => void;
   onNoteAction?: (path: string, action: NoteTreeNoteAction) => void;
+  onBulkAction?: (paths: string[], action: NoteTreeBulkAction) => void;
   revealLabel?: string;
 };
 
@@ -64,12 +70,14 @@ export function NotesFlyout({
   onToggleExpand,
   onSelectFolder,
   onMoveNote,
+  onMoveNotes,
   noteMeta,
   folderRollup,
   folderRollupTitle,
   onOpenFolderRollup,
   onRequestMove,
   onNoteAction,
+  onBulkAction,
   revealLabel,
 }: NotesFlyoutProps) {
   const { t } = useTranslation();
@@ -240,12 +248,14 @@ export function NotesFlyout({
           onSelectFolder={onSelectFolder}
           onOpenNote={openAndClose}
           onMoveNote={onMoveNote}
+          onMoveNotes={onMoveNotes}
           noteMeta={noteMeta}
           folderRollup={folderRollup}
           folderRollupTitle={folderRollupTitle}
           onOpenFolderRollup={onOpenFolderRollup}
           onRequestMove={onRequestMove}
           onNoteAction={onNoteAction}
+          onBulkAction={onBulkAction}
           revealLabel={revealLabel}
         />
       </div>

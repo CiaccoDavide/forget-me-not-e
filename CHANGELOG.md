@@ -16,6 +16,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Note tree multi-select: ⌘/Ctrl-click, Shift-click / Shift+arrows, ⌘A, Escape; selection bar for bulk move, tag, delete and export; multi-drag onto folders; one Undo toast for the batch (#124).
 - Appearance can follow the system light/dark setting or a daily schedule, with separate light and dark presets (#123).
 - Undo toast for Trash / move / rename / task toggle / board card moves and archives / calendar time-blocks; ⌘Z outside the editor; confirms dropped where Undo is available (#122).
 - First-run onboarding: optional starter notes on Create vault, a dismissible Getting started checklist on the Morning brief and empty editor, and Settings → General to show it again (#121).

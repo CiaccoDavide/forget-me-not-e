@@ -547,6 +547,50 @@ html[data-os="macos"] .titlebar-drag {
   gap: 0.05rem;
 }
 
+.note-tree-selection-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  padding: 0.25rem 0.35rem;
+  margin-bottom: 0.15rem;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border-soft);
+  font-size: 0.72rem;
+  color: var(--text);
+}
+
+.note-tree-selection-count {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.note-tree-selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.note-tree-selection-actions .btn {
+  font-size: 0.72rem;
+  padding: 0.15rem 0.4rem;
+}
+
+.note-tree-selection-clear {
+  margin-inline-start: auto;
+  padding: 0.15rem !important;
+}
+
+.tree-row.multi-selected {
+  background: var(--accent-soft);
+  border-color: var(--accent-border-soft);
+  color: var(--text);
+}
+
 .note-tree > .root-drop {
   flex-shrink: 0;
 }

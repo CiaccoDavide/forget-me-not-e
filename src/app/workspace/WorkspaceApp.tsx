@@ -114,9 +114,12 @@ import { IconBtn } from "../../ui/IconBtn";
 import {
   emptySearchCorpus,
   emptyVaultIndex,
+  addTagToNotes,
   mergeTagAcrossVault,
   patchVaultData,
+  removeTagFromNotes,
   renameTagAcrossVault,
+  setCategoryOnNotes,
   tagKey,
   appendBacklink,
   bodiesFromCorpus,
@@ -189,7 +192,9 @@ import type { TaskItem } from "../../tasks/types";
 import { UpcomingStrip } from "../../tasks/UpcomingStrip";
 import { ToolbarMenu } from "../../ui/ToolbarMenu";
 import { useDialog } from "../../ui/useDialog";
-import { NoteTree } from "../NoteTree";
+import { NoteTree, type NoteTreeBulkAction } from "../NoteTree";
+import { pickSavePath } from "../pickFile";
+import { batchExportHtmlZip } from "../../editor/batchExport";
 import { absVaultPath, revealLabel, revealPath } from "../reveal";
 import { ShortcutsHelp } from "../ShortcutsHelp";
 import { VaultSwitcher } from "../VaultSwitcher";
@@ -2852,6 +2857,304 @@ export function Workspace({
       })();
     },
   );
+
+  const formatBulkFailures = useCallback(
+    (failures: { path: string; error: string }[]) => {
+      if (failures.length === 0) return "";
+      return (
+        " · " +
+        t("notes.bulkFailures", {
+          count: failures.length,
+          list: failures
+            .slice(0, 3)
+            .map((f) => `${f.path}: ${f.error}`)
+            .join("; "),
+        })
+      );
+    },
+    [t],
+  );
+
+  const handleMoveNotes = async (
+    paths: string[],
+    folderPath: string | null,
+  ) => {
+    if (paths.length === 0) return;
+    if (paths.length === 1) {
+      await handleMoveNote(paths[0], folderPath);
+      return;
+    }
+    try {
+      await persist();
+      const moves: { from: string; to: string }[] = [];
+      const failures: { path: string; error: string }[] = [];
+      for (const from of paths) {
+        const base = from.includes("/")
+          ? from.slice(from.lastIndexOf("/") + 1)
+          : from;
+        const to = folderPath ? `${folderPath}/${base}` : base;
+        if (to === from) continue;
+        try {
+          const moved = await localVault.renameNote(from, to);
+          moves.push({ from, to: moved.path });
+        } catch (err) {
+          failures.push({
+            path: from,
+            error: err instanceof Error ? err.message : String(err),
+          });
+        }
+      }
+      if (folderPath && moves.length > 0) {
+        setExpandedFolders((prev) => new Set(prev).add(folderPath));
+      }
+      const prefer =
+        activePath && moves.some((m) => m.from === activePath)
+          ? moves.find((m) => m.from === activePath)!.to
+          : activePath;
+      await refreshNotes(prefer);
+      if (prefer && prefer !== activePath) await openNote(prefer);
+      await refreshUpcoming();
+      if (moves.length > 0) {
+        pushUndo(
+          t("notes.bulkMoved", { count: moves.length }) +
+            formatBulkFailures(failures),
+          async () => {
+            for (const m of [...moves].reverse()) {
+              await localVault.renameNote(m.to, m.from);
+            }
+            await refreshNotes(activePath);
+            await refreshUpcoming();
+          },
+        );
+      } else if (failures.length > 0) {
+        setError(formatBulkFailures(failures).replace(/^ · /, ""));
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const treeMoveNotes = useStableCallback(
+    (from: string[], folder: string | null) => {
+      void handleMoveNotes(from, folder);
+    },
+  );
+
+  const treeBulkAction = useStableCallback(
+    (paths: string[], action: NoteTreeBulkAction) => {
+      void (async () => {
+        if (paths.length === 0) return;
+        try {
+          switch (action) {
+            case "move": {
+              const current =
+                paths[0].includes("/")
+                  ? paths[0].slice(0, paths[0].lastIndexOf("/"))
+                  : "";
+              const answer = await prompt(t("notes.moveToPrompt"), current);
+              if (answer == null) return;
+              const folder = answer.trim().replace(/^\/+|\/+$/g, "");
+              await handleMoveNotes(paths, folder || null);
+              break;
+            }
+            case "tag": {
+              const tag = (await prompt(t("notes.bulkTagPrompt"), ""))?.trim();
+              if (!tag) return;
+              await persist();
+              const result = await addTagToNotes(paths, tag);
+              await refreshNotes(activePath, {
+                forcePaths: new Set(result.changed),
+              });
+              if (result.changed.length > 0) {
+                const prev = result.previous;
+                pushUndo(
+                  t("notes.bulkTagged", {
+                    count: result.changed.length,
+                    tag,
+                  }) + formatBulkFailures(result.failures),
+                  async () => {
+                    for (const [path, markdown] of prev) {
+                      await localVault.writeNote(path, markdown);
+                    }
+                    await refreshNotes(activePath, {
+                      forcePaths: new Set(prev.keys()),
+                    });
+                  },
+                );
+              } else if (result.failures.length > 0) {
+                setError(
+                  formatBulkFailures(result.failures).replace(/^ · /, ""),
+                );
+              }
+              break;
+            }
+            case "untag": {
+              const tag = (await prompt(t("notes.bulkUntagPrompt"), ""))?.trim();
+              if (!tag) return;
+              await persist();
+              const result = await removeTagFromNotes(paths, tag);
+              await refreshNotes(activePath, {
+                forcePaths: new Set(result.changed),
+              });
+              if (result.changed.length > 0) {
+                const prev = result.previous;
+                pushUndo(
+                  t("notes.bulkUntagged", {
+                    count: result.changed.length,
+                    tag,
+                  }) + formatBulkFailures(result.failures),
+                  async () => {
+                    for (const [path, markdown] of prev) {
+                      await localVault.writeNote(path, markdown);
+                    }
+                    await refreshNotes(activePath, {
+                      forcePaths: new Set(prev.keys()),
+                    });
+                  },
+                );
+              } else if (result.failures.length > 0) {
+                setError(
+                  formatBulkFailures(result.failures).replace(/^ · /, ""),
+                );
+              }
+              break;
+            }
+            case "category": {
+              const answer = await prompt(t("notes.bulkCategoryPrompt"), "");
+              if (answer == null) return;
+              const category = answer.trim() || null;
+              await persist();
+              const result = await setCategoryOnNotes(paths, category);
+              await refreshNotes(activePath, {
+                forcePaths: new Set(result.changed),
+              });
+              if (result.changed.length > 0) {
+                const prev = result.previous;
+                pushUndo(
+                  t("notes.bulkCategorized", {
+                    count: result.changed.length,
+                  }) + formatBulkFailures(result.failures),
+                  async () => {
+                    for (const [path, markdown] of prev) {
+                      await localVault.writeNote(path, markdown);
+                    }
+                    await refreshNotes(activePath, {
+                      forcePaths: new Set(prev.keys()),
+                    });
+                  },
+                );
+              } else if (result.failures.length > 0) {
+                setError(
+                  formatBulkFailures(result.failures).replace(/^ · /, ""),
+                );
+              }
+              break;
+            }
+            case "pin":
+            case "unpin": {
+              const settings = await readSettings();
+              const before = settings.pinnedNotes ?? [];
+              const set = new Set(before);
+              if (action === "pin") for (const p of paths) set.add(p);
+              else for (const p of paths) set.delete(p);
+              const next = [...set];
+              setPinnedNotes(next);
+              await patchSettings({ pinnedNotes: next });
+              pushUndo(
+                action === "pin"
+                  ? t("notes.bulkPinned", { count: paths.length })
+                  : t("notes.bulkUnpinned", { count: paths.length }),
+                async () => {
+                  setPinnedNotes(before);
+                  await patchSettings({ pinnedNotes: before });
+                },
+              );
+              break;
+            }
+            case "trash": {
+              await persist();
+              const trashed: { path: string; id: string }[] = [];
+              const failures: { path: string; error: string }[] = [];
+              for (const path of paths) {
+                try {
+                  await localVault.deleteNote(path);
+                  const trash = await listTrash();
+                  const item = trash
+                    .filter(
+                      (x) =>
+                        x.originalPath.replace(/\\/g, "/") ===
+                        path.replace(/\\/g, "/"),
+                    )
+                    .sort((a, b) => b.deletedAtMs - a.deletedAtMs)[0];
+                  if (item) trashed.push({ path, id: item.id });
+                } catch (err) {
+                  failures.push({
+                    path,
+                    error: err instanceof Error ? err.message : String(err),
+                  });
+                }
+              }
+              const next = await refreshNotes(
+                activePath && paths.includes(activePath) ? null : activePath,
+              );
+              if (activePath && paths.includes(activePath)) {
+                if (next) await openNote(next);
+                else {
+                  setActivePath(null);
+                  clearEditor();
+                }
+              }
+              await refreshUpcoming();
+              if (trashed.length > 0) {
+                pushUndo(
+                  t("notes.bulkTrashed", { count: trashed.length }) +
+                    formatBulkFailures(failures),
+                  async () => {
+                    let last: string | null = null;
+                    for (const item of trashed) {
+                      const restored = await restoreNote(item.id);
+                      last = restored.path;
+                    }
+                    await refreshNotes(last);
+                    if (last) await openNote(last);
+                    await refreshUpcoming();
+                  },
+                );
+              } else if (failures.length > 0) {
+                setError(
+                  formatBulkFailures(failures).replace(/^ · /, ""),
+                );
+              }
+              break;
+            }
+            case "export": {
+              const selected = notes.filter((n) => paths.includes(n.path));
+              if (selected.length === 0) {
+                setError(t("settings.batchEmpty"));
+                return;
+              }
+              const dest = await pickSavePath({
+                title: t("notes.bulkExport"),
+                defaultPath: "notes-html.zip",
+                filters: [
+                  {
+                    name: t("settings.zipArchive"),
+                    extensions: ["zip"],
+                  },
+                ],
+              });
+              if (!dest) return;
+              const { path, count } = await batchExportHtmlZip(selected, dest);
+              setOkMsg(t("settings.batchExportDone", { count, path }), 3200);
+              break;
+            }
+          }
+        } catch (err) {
+          setError(err instanceof Error ? err.message : String(err));
+        }
+      })();
+    },
+  );
   const openTaskCount = useMemo(() => openTasks(allTasks).length, [allTasks]);
   const upcomingOpenTask = useStableCallback((task: TaskItem) => {
     void (async () => {
@@ -3587,12 +3890,14 @@ export function Workspace({
             onSelectFolder={setSelectedFolderPath}
             onOpenNote={treeOpenNote}
             onMoveNote={treeMoveNote}
+            onMoveNotes={treeMoveNotes}
             noteMeta={treeNoteMeta}
             folderRollup={treeFolderRollup}
             folderRollupTitle={formatRollupTitle}
             onOpenFolderRollup={treeOpenFolderRollup}
             onRequestMove={treeRequestMove}
             onNoteAction={treeNoteAction}
+            onBulkAction={treeBulkAction}
             revealLabel={showInFolderLabel}
           />
           {tree.length === 0 && (
@@ -3742,12 +4047,14 @@ export function Workspace({
         onToggleExpand={treeToggleExpand}
         onSelectFolder={setSelectedFolderPath}
         onMoveNote={treeMoveNote}
+        onMoveNotes={treeMoveNotes}
         noteMeta={treeNoteMeta}
         folderRollup={treeFolderRollup}
         folderRollupTitle={formatRollupTitle}
         onOpenFolderRollup={treeOpenFolderRollup}
         onRequestMove={treeRequestMove}
         onNoteAction={treeNoteAction}
+        onBulkAction={treeBulkAction}
         revealLabel={showInFolderLabel}
       />
 

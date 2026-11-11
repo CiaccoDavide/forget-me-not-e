@@ -16,7 +16,12 @@ const rows: TreeKeyRow[] = [
   { kind: "note", path: "top.md", depth: 0 },
 ];
 const expanded = new Set(["Projects"]);
-const act = (i: number, key: string, rtl = false) => treeKeyAction(rows, i, key, expanded, rtl);
+const act = (
+  i: number,
+  key: string,
+  rtl = false,
+  opts?: { shift?: boolean; modA?: boolean },
+) => treeKeyAction(rows, i, key, expanded, rtl, opts);
 
 assert(act(0, "ArrowDown").active === 1, "down");
 assert(act(3, "ArrowDown").active === 3, "down clamps");
@@ -32,8 +37,17 @@ assert(act(2, "ArrowLeft", true).toggle === "Projects/Old", "rtl: left expands")
 
 assert(act(1, "Enter").open === "Projects/plan.md", "enter opens note");
 assert(act(2, " ").toggle === "Projects/Old" && act(2, " ").selectFolder === "Projects/Old", "space toggles + selects folder");
+assert(act(1, " ").toggleSelect === "Projects/plan.md", "space toggles note selection");
 assert(act(1, "m").move === "Projects/plan.md", "m moves a note");
 assert(act(0, "m").move === undefined, "m on folder does nothing");
 assert(act(1, "x").handled === false, "other keys pass through");
+
+assert(act(1, "Escape").clearSelection === true, "escape clears selection");
+assert(act(1, "a", false, { modA: true }).selectAll === true, "mod+a selects all");
+assert(
+  act(1, "ArrowDown", false, { shift: true }).active === 2 &&
+    act(1, "ArrowDown", false, { shift: true }).rangeTo === 2,
+  "shift+down extends range",
+);
 
 console.log("treeKeys.selftest: ok");
