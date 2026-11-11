@@ -38,7 +38,16 @@ import {
   currentPlatform,
   osDictationHint,
   startOsDictation,
+  useCapability,
+  useFormFactor,
 } from "../app/platform";
+import { undo as cmUndo, redo as cmRedo } from "@codemirror/commands";
+import { MobileFormatBar } from "./MobileFormatBar";
+import {
+  cycleHeadingAtLine,
+  ensureCheckboxAtLine,
+  wrapInlineCode,
+} from "./mobileFormat";
 import { AudioCaptureOverlay } from "../audio";
 import { LiveListenHud } from "../audio/LiveListenHud";
 import {
@@ -642,6 +651,11 @@ export function NoteEditor({
     return line.number - 1;
   }, []);
 
+  const formFactor = useFormFactor();
+  const physicalKeyboard = useCapability("physicalKeyboard");
+  const showMobileFormatBar =
+    formFactor === "phone" && !physicalKeyboard && mode === "edit" && !zen;
+
   const applyFormat = useCallback((kind: FormatKind) => {
     const view = viewRef.current;
     if (!view) return false;
@@ -662,6 +676,62 @@ export function NoteEditor({
     view.focus();
     return true;
   }, []);
+
+  const applyLineEdit = useCallback(
+    (edit: (text: string, lineIndex: number) => {
+      text: string;
+      selection: { from: number; to: number };
+    }) => {
+      const view = viewRef.current;
+      if (!view) return;
+      const head = view.state.selection.main.head;
+      const lineIndex = view.state.doc.lineAt(head).number - 1;
+      const result = edit(view.state.doc.toString(), lineIndex);
+      view.dispatch({
+        changes: { from: 0, to: view.state.doc.length, insert: result.text },
+        selection: {
+          anchor: result.selection.from,
+          head: result.selection.to,
+        },
+      });
+      onContentChangeRef.current(result.text);
+      view.focus();
+    },
+    [],
+  );
+
+  // Soft-keyboard inset for the format bar (#140).
+  useEffect(() => {
+    if (formFactor !== "phone") {
+      document.documentElement.style.removeProperty("--keyboard-inset");
+      return;
+    }
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const update = () => {
+      const inset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      document.documentElement.style.setProperty(
+        "--keyboard-inset",
+        `${Math.round(inset)}px`,
+      );
+      const view = viewRef.current;
+      if (view && inset > 0) {
+        view.dispatch({
+          effects: EditorView.scrollIntoView(view.state.selection.main.head, {
+            y: "center",
+          }),
+        });
+      }
+    };
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+      document.documentElement.style.removeProperty("--keyboard-inset");
+    };
+  }, [formFactor]);
 
   // Wiki link / heading / tag completion reads the latest vault data (#105).
   const linkDataRef = useRef<LinkCompletionData>({ notes, index: vaultIndex, currentPath: notePath });
@@ -1635,6 +1705,7 @@ export function NoteEditor({
       className="editor-pane"
       data-readable={readable ? "true" : undefined}
       data-zen={zen ? "true" : undefined}
+      data-mobile-format={showMobileFormatBar ? "true" : undefined}
       onDragOver={(e) => e.preventDefault()}
       onDrop={onDrop}
     >
@@ -2607,6 +2678,48 @@ export function NoteEditor({
           void onOpenNote(path);
         }}
       />
+      {showMobileFormatBar ? (
+        <MobileFormatBar
+          disabled={formatDisabled}
+          onUndo={() => {
+            const view = viewRef.current;
+            if (view) cmUndo(view);
+          }}
+          onRedo={() => {
+            const view = viewRef.current;
+            if (view) cmRedo(view);
+          }}
+          onCheckbox={() => applyLineEdit(ensureCheckboxAtLine)}
+          onBullet={() => applyFormat("list")}
+          onHeading={() => applyLineEdit(cycleHeadingAtLine)}
+          onBold={() => applyFormat("bold")}
+          onItalic={() => applyFormat("italic")}
+          onLink={() => applyFormat("link")}
+          onWiki={() => insertSnippet("[[]]", 2)}
+          onTag={() => insertSnippet("#")}
+          onCode={() => {
+            const view = viewRef.current;
+            if (!view) return;
+            const { from, to } = view.state.selection.main;
+            const result = wrapInlineCode(view.state.doc.toString(), from, to);
+            view.dispatch({
+              changes: {
+                from: 0,
+                to: view.state.doc.length,
+                insert: result.text,
+              },
+              selection: {
+                anchor: result.selection.from,
+                head: result.selection.to,
+              },
+            });
+            onContentChangeRef.current(result.text);
+            view.focus();
+          }}
+          onSlash={() => insertSnippet("/")}
+          onHideKeyboard={() => viewRef.current?.contentDOM.blur()}
+        />
+      ) : null}
       {onOpenShortcuts && (
         <EditorStatusBar
           notePath={notePath}

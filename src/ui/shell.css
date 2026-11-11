@@ -6516,3 +6516,103 @@ html[data-form-factor="phone"] .app-shell-main {
   overflow-x: hidden;
 }
 
+/* Phone format bar + preview targets (#140) */
+.mobile-format-bar {
+  display: none;
+}
+
+html[data-form-factor="phone"] .mobile-format-bar {
+  display: block;
+  position: fixed;
+  inset-inline: 0;
+  bottom: max(
+    var(--keyboard-inset, 0px),
+    calc(var(--mobile-nav-height) + var(--safe-bottom))
+  );
+  z-index: 42;
+  border-block-start: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--panel-solid) 94%, transparent);
+  backdrop-filter: blur(14px);
+  padding-inline: var(--safe-left) var(--safe-right);
+}
+
+.mobile-format-bar-scroll {
+  display: flex;
+  flex-direction: row;
+  gap: 0.15rem;
+  overflow-x: auto;
+  padding: 0.3rem 0.4rem;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.mobile-format-bar-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.mobile-format-bar-btn {
+  appearance: none;
+  flex: 0 0 auto;
+  min-width: var(--hit-min);
+  min-height: var(--hit-min);
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem;
+}
+
+.mobile-format-bar-btn:hover,
+.mobile-format-bar-btn:focus-visible {
+  background: var(--accent-soft);
+}
+
+.mobile-format-bar-btn:disabled {
+  opacity: 0.35;
+}
+
+.mobile-format-bar-text {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+html[data-form-factor="phone"] .editor-pane[data-mobile-format="true"] .editor-source,
+html[data-form-factor="phone"] .editor-pane[data-mobile-format="true"] .cm-scroller {
+  padding-bottom: calc(
+    3.25rem + max(var(--keyboard-inset, 0px), calc(var(--mobile-nav-height) + var(--safe-bottom)))
+  );
+}
+
+html[data-form-factor="phone"] .editor-status-bar {
+  display: none;
+}
+
+html[data-form-factor="phone"] .markdown-preview .task-list-item {
+  min-height: 2.75rem;
+  align-items: center;
+  padding-block: 0.35rem;
+}
+
+html[data-form-factor="phone"] .markdown-preview .task-list-item input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  margin-top: 0;
+}
+
+html[data-form-factor="phone"] .markdown-preview .wiki-link,
+html[data-form-factor="phone"] .markdown-preview .wiki-missing {
+  display: inline-block;
+  padding: 0.55rem 0.3rem;
+  margin: -0.55rem -0.3rem;
+  border-radius: 6px;
+  min-height: 2.75rem;
+  line-height: 1.6;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+

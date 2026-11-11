@@ -791,7 +791,17 @@
     "repeatYearly": "Yearly",
     "repeatWeekday": "Weekdays (Mon–Fri)",
     "repeat2Week": "Every 2 weeks",
-    "repeat3Month": "Every 3 months"
+    "repeat3Month": "Every 3 months",
+    "mobileFormatBar": "서식",
+    "undo": "실행 취소",
+    "redo": "다시 실행",
+    "checkbox": "체크박스",
+    "headingCycle": "제목 수준",
+    "wikiLink": "위키 링크",
+    "insertTag": "태그",
+    "inlineCode": "인라인 코드",
+    "slashMenu": "슬래시 명령",
+    "hideKeyboard": "키보드 숨기기"
   },
   "focus": {
     "pomodoro": "뽀모도로",

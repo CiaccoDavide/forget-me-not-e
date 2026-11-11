@@ -798,7 +798,17 @@
     "repeatYearly": "Yearly",
     "repeatWeekday": "Weekdays (Mon–Fri)",
     "repeat2Week": "Every 2 weeks",
-    "repeat3Month": "Every 3 months"
+    "repeat3Month": "Every 3 months",
+    "mobileFormatBar": "Formatting",
+    "undo": "Undo",
+    "redo": "Redo",
+    "checkbox": "Checkbox",
+    "headingCycle": "Heading level",
+    "wikiLink": "Wiki link",
+    "insertTag": "Tag",
+    "inlineCode": "Inline code",
+    "slashMenu": "Slash command",
+    "hideKeyboard": "Hide keyboard"
   },
   "notes": {
     "pinned": "Pinned",

@@ -791,7 +791,17 @@
     "repeatYearly": "Yearly",
     "repeatWeekday": "Weekdays (Mon–Fri)",
     "repeat2Week": "Every 2 weeks",
-    "repeat3Month": "Every 3 months"
+    "repeat3Month": "Every 3 months",
+    "mobileFormatBar": "التنسيق",
+    "undo": "تراجع",
+    "redo": "إعادة",
+    "checkbox": "مربع اختيار",
+    "headingCycle": "مستوى العنوان",
+    "wikiLink": "رابط ويكي",
+    "insertTag": "وسم",
+    "inlineCode": "رمز مضمن",
+    "slashMenu": "أمر شرطة مائلة",
+    "hideKeyboard": "إخفاء لوحة المفاتيح"
   },
   "focus": {
     "pomodoro": "Pomodoro",

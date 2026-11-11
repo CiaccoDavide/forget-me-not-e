@@ -791,7 +791,17 @@
     "repeatYearly": "Yearly",
     "repeatWeekday": "Weekdays (Mon–Fri)",
     "repeat2Week": "Every 2 weeks",
-    "repeat3Month": "Every 3 months"
+    "repeat3Month": "Every 3 months",
+    "mobileFormatBar": "Mise en forme",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "checkbox": "Case à cocher",
+    "headingCycle": "Niveau de titre",
+    "wikiLink": "Lien wiki",
+    "insertTag": "Tag",
+    "inlineCode": "Code en ligne",
+    "slashMenu": "Commande slash",
+    "hideKeyboard": "Masquer le clavier"
   },
   "focus": {
     "pomodoro": "Pomodoro",

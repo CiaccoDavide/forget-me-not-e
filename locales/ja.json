@@ -791,7 +791,17 @@
     "repeatYearly": "Yearly",
     "repeatWeekday": "Weekdays (Mon–Fri)",
     "repeat2Week": "Every 2 weeks",
-    "repeat3Month": "Every 3 months"
+    "repeat3Month": "Every 3 months",
+    "mobileFormatBar": "書式",
+    "undo": "元に戻す",
+    "redo": "やり直す",
+    "checkbox": "チェックボックス",
+    "headingCycle": "見出しレベル",
+    "wikiLink": "ウィキリンク",
+    "insertTag": "タグ",
+    "inlineCode": "インラインコード",
+    "slashMenu": "スラッシュコマンド",
+    "hideKeyboard": "キーボードを隠す"
   },
   "focus": {
     "pomodoro": "ポモドーロ",

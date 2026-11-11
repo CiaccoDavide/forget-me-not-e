@@ -791,7 +791,17 @@
     "repeatYearly": "Yearly",
     "repeatWeekday": "Weekdays (Mon–Fri)",
     "repeat2Week": "Every 2 weeks",
-    "repeat3Month": "Every 3 months"
+    "repeat3Month": "Every 3 months",
+    "mobileFormatBar": "Opmaak",
+    "undo": "Ongedaan maken",
+    "redo": "Opnieuw",
+    "checkbox": "Selectievakje",
+    "headingCycle": "Kopniveau",
+    "wikiLink": "Wiki-link",
+    "insertTag": "Tag",
+    "inlineCode": "Inline-code",
+    "slashMenu": "Slash-opdracht",
+    "hideKeyboard": "Toetsenbord verbergen"
   },
   "focus": {
     "pomodoro": "Pomodoro",

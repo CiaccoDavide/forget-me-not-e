@@ -791,7 +791,17 @@
     "repeatYearly": "Yearly",
     "repeatWeekday": "Weekdays (Mon–Fri)",
     "repeat2Week": "Every 2 weeks",
-    "repeat3Month": "Every 3 months"
+    "repeat3Month": "Every 3 months",
+    "mobileFormatBar": "格式",
+    "undo": "撤销",
+    "redo": "重做",
+    "checkbox": "复选框",
+    "headingCycle": "标题级别",
+    "wikiLink": "维基链接",
+    "insertTag": "标签",
+    "inlineCode": "行内代码",
+    "slashMenu": "斜杠命令",
+    "hideKeyboard": "隐藏键盘"
   },
   "focus": {
     "pomodoro": "番茄钟",
