@@ -28,6 +28,8 @@ export type GameProps = {
   reportResult: (result: GameResult) => void;
   /** Short text for the frame's status slot (score, timer, lives…). */
   setStatus: (text: string) => void;
+  /** Play the shared win moment over the stage (puzzle solved, board cleared). */
+  celebrate: () => void;
 };
 
 export type RelaxGame = {
@@ -38,6 +40,8 @@ export type RelaxGame = {
   /** Rules shown by the frame's "How to play". */
   howToKey: string;
   icon: LucideIcon;
+  /** How `GameStats.best` reads: a plain number (default) or seconds. */
+  bestKind?: "time";
   load: () => Promise<{ default: ComponentType<GameProps> }>;
 };
 
@@ -55,6 +59,7 @@ export const RELAX_GAMES: RelaxGame[] = [
     titleKey: "relax.games.grid.title",
     blurbKey: "relax.games.grid.blurb",
     howToKey: "relax.games.grid.howTo",
+    bestKind: "time",
     icon: Grid3x3,
     load: () => import("./games/grid/GridGame"),
   },
@@ -71,6 +76,7 @@ export const RELAX_GAMES: RelaxGame[] = [
     titleKey: "relax.games.sudoku.title",
     blurbKey: "relax.games.sudoku.blurb",
     howToKey: "relax.games.sudoku.howTo",
+    bestKind: "time",
     icon: Hash,
     load: () => import("./games/sudoku/SudokuGame"),
   },
@@ -91,6 +97,13 @@ export const RELAX_GAMES: RelaxGame[] = [
     load: () => import("./games/snake/SnakeGame"),
   },
 ];
+
+/** `GameStats.best` as the user should read it (m:ss for timed games). */
+export function formatBest(game: Pick<RelaxGame, "bestKind">, best: number): string {
+  if (game.bestKind !== "time") return String(best);
+  const total = Math.max(0, Math.round(best));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
 
 export function findRelaxGame(id: string | null): RelaxGame | null {
   return RELAX_GAMES.find((g) => g.id === id) ?? null;

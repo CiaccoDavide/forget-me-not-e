@@ -1,4 +1,5 @@
 /** Sudoku (#134): seeded generator with exactly one solution, and helpers. */
+import { dailySeed as sharedDailySeed } from "../../daily";
 
 export type Grid = number[]; // 81 cells, 0 = empty
 export type Difficulty = "easy" | "medium" | "hard";
@@ -145,12 +146,7 @@ export function generate(seed: number, difficulty: Difficulty): Puzzle {
 }
 
 export function dailySeed(dayKey: string, difficulty: Difficulty): number {
-  let h = 2166136261;
-  for (const ch of `${dayKey}:${difficulty}`) {
-    h ^= ch.charCodeAt(0);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
+  return sharedDailySeed(dayKey, difficulty);
 }
 
 /** Cells whose value clashes with a peer. */

@@ -1756,7 +1756,7 @@
       "grid": {
         "title": "Oczyść łąkę",
         "blurb": "Odkryj wszystkie bezpieczne pola dzięki liczbom; oznacz ukryte kolce.",
-        "howTo": "Każda liczba mówi, ile z ośmiu sąsiednich pól kryje kolec (✹).\n\nOdkryj: kliknięcie lub Enter/Spacja. Pierwsze pole jest zawsze bezpieczne.\nOznacz kolec (⚑): prawy przycisk, długie naciśnięcie lub F.\nNa odkrytej liczbie z pasującymi oznaczeniami odkryj ponownie, aby otworzyć resztę wokół.\nPoruszaj się strzałkami.\n\nZ opcją „Bez zgadywania” każdą planszę da się rozwiązać samą logiką."
+        "howTo": "Każda liczba mówi, ile z ośmiu sąsiednich pól kryje kolec (✹).\n\nOdkryj: kliknięcie lub Enter/Spacja. Pierwsze pole jest zawsze bezpieczne.\nOznacz kolec (⚑): prawy przycisk, długie naciśnięcie lub F.\nNa odkrytej liczbie z pasującymi oznaczeniami odkryj ponownie, aby otworzyć resztę wokół.\nPoruszaj się strzałkami.\n\nZ opcją „Bez zgadywania” każdą planszę da się rozwiązać samą logiką.\n„Plansza dnia” daje przez cały dzień tę samą planszę, rozwiązywalną samą logiką, z odkrytym środkowym polem."
       },
       "bricks": {
         "title": "Inkbreak",
@@ -1771,12 +1771,12 @@
       "pairs": {
         "title": "Pary",
         "blurb": "Odkrywaj po dwie karty i znajdź wszystkie pary.",
-        "howTo": "Odkryj dwie karty. Jeśli symbole są takie same, zostają odkryte; jeśli nie, odwracają się z powrotem.\nZnajdź wszystkie pary w jak najmniejszej liczbie ruchów.\n\nStrzałki przechodzą między kartami; Enter lub Spacja odkrywa kartę."
+        "howTo": "Odkryj dwie karty. Jeśli symbole są takie same, zostają odkryte; jeśli nie, odwracają się z powrotem.\nZnajdź wszystkie pary w jak najmniejszej liczbie ruchów.\n\nStrzałki przechodzą między kartami; Enter lub Spacja odkrywa kartę.\n\n„Rozdanie dnia” układa przez cały dzień te same karty."
       },
       "snake": {
         "title": "Wąż",
         "blurb": "Prowadź węża do jedzenia i nie wpadnij na siebie.",
-        "howTo": "Steruj strzałkami lub W A S D, przesuwając palcem po planszy albo przyciskami poniżej.\nKażdy zjedzony pierścień wydłuża węża. Wpadnięcie na własne ciało kończy grę, podobnie jak ściany, chyba że włączono „Przechodź przez ściany”."
+        "howTo": "Steruj strzałkami lub W A S D, przesuwając palcem po planszy albo przyciskami poniżej.\nKażdy zjedzony pierścień wydłuża węża. Wpadnięcie na własne ciało kończy grę, podobnie jak ściany, chyba że włączono „Przechodź przez ściany”.\nPo każdym piątym pierścieniu na chwilę pojawia się romb: jest wart 3 punkty i nie wydłuża węża."
       }
     },
     "words": {
@@ -1825,7 +1825,9 @@
       "cellFlagged": "oznaczone",
       "cellClear": "puste",
       "cellCount": "{{count}} w pobliżu",
-      "cellHazard": "kolec"
+      "cellHazard": "kolec",
+      "daily": "Plansza dnia",
+      "dailyNote": "Dzisiejsza plansza dnia. Środkowe pole jest już odkryte."
     },
     "bricks": {
       "status": "Życia {{lives}} · Wynik {{score}} · Poziom {{level}}",
@@ -1882,7 +1884,8 @@
       "undo": "Cofnij",
       "redo": "Ponów",
       "hint": "Podpowiedź",
-      "showConflicts": "Podświetlaj konflikty"
+      "showConflicts": "Podświetlaj konflikty",
+      "solvedIn": "Rozwiązano w {{time}}."
     },
     "pairs": {
       "size": "Rozmiar planszy",
@@ -1896,7 +1899,9 @@
       "cardMatched": "symbol {{n}}, dopasowana",
       "cardUp": "symbol {{n}}",
       "cardDown": "zakryta",
-      "best": "Najmniej ruchów: {{moves}}"
+      "best": "Najmniej ruchów: {{moves}}",
+      "daily": "Rozdanie dnia",
+      "dailyNote": "Dzisiejsze rozdanie dnia."
     },
     "snake": {
       "speed": "Prędkość",

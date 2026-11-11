@@ -1756,7 +1756,7 @@
       "grid": {
         "title": "Clear the meadow",
         "blurb": "Uncover every safe patch using the number clues; mark the hidden thorns.",
-        "howTo": "Each number tells how many of the eight surrounding cells hide a thorn (✹).\n\nReveal: click, or Enter/Space. The first reveal is always safe.\nMark a thorn (⚑): right-click, long-press, or F.\nOn an open number whose marks match it, reveal again to open the rest around it.\nMove with the arrow keys.\n\nWith “No guessing needed” on, every board can be solved by logic alone."
+        "howTo": "Each number tells how many of the eight surrounding cells hide a thorn (✹).\n\nReveal: click, or Enter/Space. The first reveal is always safe.\nMark a thorn (⚑): right-click, long-press, or F.\nOn an open number whose marks match it, reveal again to open the rest around it.\nMove with the arrow keys.\n\nWith “No guessing needed” on, every board can be solved by logic alone.\n“Daily board” gives everyone the same board all day, solvable by logic alone, with the centre cell already open."
       },
       "bricks": {
         "title": "Inkbreak",
@@ -1771,12 +1771,12 @@
       "pairs": {
         "title": "Pairs",
         "blurb": "Turn cards over two at a time and find every matching pair.",
-        "howTo": "Turn over two cards. If the symbols match they stay face up; if not, they turn back.\nFind all pairs in as few moves as you can.\n\nArrow keys move between cards; Enter or Space turns one over."
+        "howTo": "Turn over two cards. If the symbols match they stay face up; if not, they turn back.\nFind all pairs in as few moves as you can.\n\nArrow keys move between cards; Enter or Space turns one over.\n\n“Daily deal” lays out the same cards all day."
       },
       "snake": {
         "title": "Snake",
         "blurb": "Steer the snake to the food; don't run into yourself.",
-        "howTo": "Steer with the arrow keys or W A S D, swipe on the board, or use the buttons below it.\nEach ring you eat makes the snake longer. Running into your own body ends the game — and so do the walls, unless “Pass through walls” is on."
+        "howTo": "Steer with the arrow keys or W A S D, swipe on the board, or use the buttons below it.\nEach ring you eat makes the snake longer. Running into your own body ends the game — and so do the walls, unless “Pass through walls” is on.\nAfter every fifth ring a diamond appears for a short time: it is worth 3 points and does not make the snake longer."
       }
     },
     "words": {
@@ -1825,7 +1825,9 @@
       "cellFlagged": "marked",
       "cellClear": "clear",
       "cellCount": "{{count}} nearby",
-      "cellHazard": "thorn"
+      "cellHazard": "thorn",
+      "daily": "Daily board",
+      "dailyNote": "Today's daily board. The centre cell is already open."
     },
     "bricks": {
       "status": "Lives {{lives}} · Score {{score}} · Level {{level}}",
@@ -1882,7 +1884,8 @@
       "undo": "Undo",
       "redo": "Redo",
       "hint": "Hint",
-      "showConflicts": "Highlight conflicts"
+      "showConflicts": "Highlight conflicts",
+      "solvedIn": "Solved in {{time}}."
     },
     "pairs": {
       "size": "Board size",
@@ -1896,7 +1899,9 @@
       "cardMatched": "symbol {{n}}, matched",
       "cardUp": "symbol {{n}}",
       "cardDown": "face down",
-      "best": "Fewest moves: {{moves}}"
+      "best": "Fewest moves: {{moves}}",
+      "daily": "Daily deal",
+      "dailyNote": "Today's daily deal."
     },
     "snake": {
       "speed": "Speed",

@@ -1756,7 +1756,7 @@
       "grid": {
         "title": "Despeja el prado",
         "blurb": "Descubre todas las casillas seguras con las pistas numéricas; marca las espinas ocultas.",
-        "howTo": "Cada número indica cuántas de las ocho casillas vecinas esconden una espina (✹).\n\nDescubrir: clic, o Intro/Espacio. La primera casilla siempre es segura.\nMarcar una espina (⚑): clic derecho, pulsación larga o F.\nEn un número descubierto cuyas marcas coinciden, descubre otra vez para abrir el resto alrededor.\nMuévete con las flechas.\n\nCon «Sin adivinar», cada tablero se resuelve solo con lógica."
+        "howTo": "Cada número indica cuántas de las ocho casillas vecinas esconden una espina (✹).\n\nDescubrir: clic, o Intro/Espacio. La primera casilla siempre es segura.\nMarcar una espina (⚑): clic derecho, pulsación larga o F.\nEn un número descubierto cuyas marcas coinciden, descubre otra vez para abrir el resto alrededor.\nMuévete con las flechas.\n\nCon «Sin adivinar», cada tablero se resuelve solo con lógica.\n«Tablero del día» ofrece el mismo tablero todo el día, resoluble solo con lógica, con la casilla central ya abierta."
       },
       "bricks": {
         "title": "Inkbreak",
@@ -1771,12 +1771,12 @@
       "pairs": {
         "title": "Parejas",
         "blurb": "Da la vuelta a dos cartas cada vez y encuentra todas las parejas.",
-        "howTo": "Da la vuelta a dos cartas. Si los símbolos coinciden, se quedan boca arriba; si no, se vuelven a girar.\nEncuentra todas las parejas con los menos movimientos posibles.\n\nLas flechas mueven entre cartas; Intro o Espacio gira una."
+        "howTo": "Da la vuelta a dos cartas. Si los símbolos coinciden, se quedan boca arriba; si no, se vuelven a girar.\nEncuentra todas las parejas con los menos movimientos posibles.\n\nLas flechas mueven entre cartas; Intro o Espacio gira una.\n\n«Reparto del día» coloca las mismas cartas todo el día."
       },
       "snake": {
         "title": "Serpiente",
         "blurb": "Guía la serpiente hasta la comida sin chocar contigo.",
-        "howTo": "Dirige con las flechas o W A S D, deslizando sobre el tablero o con los botones de abajo.\nCada anillo que comes alarga la serpiente. Chocar con tu propio cuerpo termina la partida, igual que las paredes, salvo que «Atravesar paredes» esté activado."
+        "howTo": "Dirige con las flechas o W A S D, deslizando sobre el tablero o con los botones de abajo.\nCada anillo que comes alarga la serpiente. Chocar con tu propio cuerpo termina la partida, igual que las paredes, salvo que «Atravesar paredes» esté activado.\nCada cinco anillos aparece un rombo durante poco tiempo: vale 3 puntos y no alarga la serpiente."
       }
     },
     "words": {
@@ -1825,7 +1825,9 @@
       "cellFlagged": "marcada",
       "cellClear": "libre",
       "cellCount": "{{count}} cerca",
-      "cellHazard": "espina"
+      "cellHazard": "espina",
+      "daily": "Tablero del día",
+      "dailyNote": "El tablero de hoy. La casilla central ya está abierta."
     },
     "bricks": {
       "status": "Vidas {{lives}} · Puntos {{score}} · Nivel {{level}}",
@@ -1882,7 +1884,8 @@
       "undo": "Deshacer",
       "redo": "Rehacer",
       "hint": "Pista",
-      "showConflicts": "Resaltar conflictos"
+      "showConflicts": "Resaltar conflictos",
+      "solvedIn": "Resuelto en {{time}}."
     },
     "pairs": {
       "size": "Tamaño del tablero",
@@ -1896,7 +1899,9 @@
       "cardMatched": "símbolo {{n}}, emparejada",
       "cardUp": "símbolo {{n}}",
       "cardDown": "boca abajo",
-      "best": "Menos movimientos: {{moves}}"
+      "best": "Menos movimientos: {{moves}}",
+      "daily": "Reparto del día",
+      "dailyNote": "El reparto de hoy."
     },
     "snake": {
       "speed": "Velocidad",

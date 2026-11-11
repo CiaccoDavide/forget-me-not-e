@@ -4,18 +4,10 @@
  * and functions (no DOM), so the bookkeeping is testable. Nothing here
  * feeds back into the simulation.
  */
+import { sprayParticles, stepParticles, type Particle as BaseParticle } from "../../particles";
 import type { Ball, BrickKind, GameEvent } from "./physics";
 
-export type Particle = {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  life: number;
-  max: number;
-  size: number;
-  kind: BrickKind | "spark";
-};
+export type Particle = BaseParticle<BrickKind | "spark">;
 
 export type Fx = {
   particles: Particle[];
@@ -40,27 +32,12 @@ function spray(
   fx: Fx,
   x: number,
   y: number,
-  n: number,
+  count: number,
   speed: number,
   kind: Particle["kind"],
   rand: () => number,
 ): void {
-  for (let i = 0; i < n; i += 1) {
-    if (fx.particles.length >= MAX_PARTICLES) fx.particles.shift();
-    const a = rand() * Math.PI * 2;
-    const v = speed * (0.35 + rand() * 0.65);
-    const max = 0.35 + rand() * 0.35;
-    fx.particles.push({
-      x,
-      y,
-      vx: Math.cos(a) * v,
-      vy: Math.sin(a) * v - speed * 0.25,
-      life: max,
-      max,
-      size: 1.5 + rand() * 2,
-      kind,
-    });
-  }
+  sprayParticles(fx.particles, { x, y, count, speed, kind, rand, cap: MAX_PARTICLES });
 }
 
 export function fxConsume(fx: Fx, events: readonly GameEvent[], rand: () => number = Math.random): void {
@@ -89,15 +66,7 @@ export function fxConsume(fx: Fx, events: readonly GameEvent[], rand: () => numb
 }
 
 export function fxStep(fx: Fx, dt: number): void {
-  if (fx.particles.length > 0) {
-    for (const p of fx.particles) {
-      p.life -= dt;
-      p.vy += GRAVITY * dt;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-    }
-    fx.particles = fx.particles.filter((p) => p.life > 0);
-  }
+  fx.particles = stepParticles(fx.particles, dt, GRAVITY);
   fx.shake = fx.shake < 0.05 ? 0 : fx.shake * Math.exp(-dt * 14);
   if (fx.ring >= 0) {
     fx.ring += dt;

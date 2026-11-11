@@ -1756,7 +1756,7 @@
       "grid": {
         "title": "Wiese freiräumen",
         "blurb": "Decke mit den Zahlenhinweisen alle sicheren Felder auf und markiere die versteckten Dornen.",
-        "howTo": "Jede Zahl sagt, in wie vielen der acht Nachbarfelder ein Dorn (✹) steckt.\n\nAufdecken: Klick oder Enter/Leertaste. Das erste Feld ist immer sicher.\nDorn markieren (⚑): Rechtsklick, langes Drücken oder F.\nAuf einer offenen Zahl mit passenden Markierungen erneut aufdecken, um den Rest ringsum zu öffnen.\nBewegen mit den Pfeiltasten.\n\nMit „Ohne Raten lösbar“ lässt sich jedes Feld rein logisch lösen."
+        "howTo": "Jede Zahl sagt, in wie vielen der acht Nachbarfelder ein Dorn (✹) steckt.\n\nAufdecken: Klick oder Enter/Leertaste. Das erste Feld ist immer sicher.\nDorn markieren (⚑): Rechtsklick, langes Drücken oder F.\nAuf einer offenen Zahl mit passenden Markierungen erneut aufdecken, um den Rest ringsum zu öffnen.\nBewegen mit den Pfeiltasten.\n\nMit „Ohne Raten lösbar“ lässt sich jedes Feld rein logisch lösen.\n„Tagesfeld“ zeigt den ganzen Tag dasselbe Feld, allein mit Logik lösbar, mit bereits geöffneter mittlerer Zelle."
       },
       "bricks": {
         "title": "Inkbreak",
@@ -1771,12 +1771,12 @@
       "pairs": {
         "title": "Paare",
         "blurb": "Decke je zwei Karten auf und finde alle passenden Paare.",
-        "howTo": "Decke zwei Karten auf. Passen die Symbole, bleiben sie offen; sonst drehen sie sich wieder um.\nFinde alle Paare mit möglichst wenigen Zügen.\n\nPfeiltasten wechseln zwischen den Karten; Enter oder Leertaste deckt eine auf."
+        "howTo": "Decke zwei Karten auf. Passen die Symbole, bleiben sie offen; sonst drehen sie sich wieder um.\nFinde alle Paare mit möglichst wenigen Zügen.\n\nPfeiltasten wechseln zwischen den Karten; Enter oder Leertaste deckt eine auf.\n\n„Tagesblatt“ legt den ganzen Tag dieselben Karten aus."
       },
       "snake": {
         "title": "Schlange",
         "blurb": "Lenke die Schlange zum Futter und stoße nicht mit dir selbst zusammen.",
-        "howTo": "Steuere mit den Pfeiltasten oder W A S D, wische über das Feld oder nutze die Tasten darunter.\nJeder gefressene Ring macht die Schlange länger. Wer in den eigenen Körper läuft, verliert – ebenso an den Wänden, außer „Durch Wände gehen“ ist an."
+        "howTo": "Steuere mit den Pfeiltasten oder W A S D, wische über das Feld oder nutze die Tasten darunter.\nJeder gefressene Ring macht die Schlange länger. Wer in den eigenen Körper läuft, verliert – ebenso an den Wänden, außer „Durch Wände gehen“ ist an.\nNach jedem fünften Ring erscheint kurz eine Raute: Sie bringt 3 Punkte und macht die Schlange nicht länger."
       }
     },
     "words": {
@@ -1825,7 +1825,9 @@
       "cellFlagged": "markiert",
       "cellClear": "frei",
       "cellCount": "{{count}} in der Nähe",
-      "cellHazard": "Dorn"
+      "cellHazard": "Dorn",
+      "daily": "Tagesfeld",
+      "dailyNote": "Das heutige Tagesfeld. Die mittlere Zelle ist bereits offen."
     },
     "bricks": {
       "status": "Leben {{lives}} · Punkte {{score}} · Level {{level}}",
@@ -1882,7 +1884,8 @@
       "undo": "Rückgängig",
       "redo": "Wiederholen",
       "hint": "Hinweis",
-      "showConflicts": "Konflikte hervorheben"
+      "showConflicts": "Konflikte hervorheben",
+      "solvedIn": "Gelöst in {{time}}."
     },
     "pairs": {
       "size": "Feldgröße",
@@ -1896,7 +1899,9 @@
       "cardMatched": "Symbol {{n}}, gefunden",
       "cardUp": "Symbol {{n}}",
       "cardDown": "verdeckt",
-      "best": "Wenigste Züge: {{moves}}"
+      "best": "Wenigste Züge: {{moves}}",
+      "daily": "Tagesblatt",
+      "dailyNote": "Das heutige Tagesblatt."
     },
     "snake": {
       "speed": "Tempo",

@@ -7,10 +7,15 @@ import { ArrowLeft, CircleHelp, Pause, Play, RotateCcw } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { IconBtn } from "../ui/IconBtn";
+import { WinBurst } from "./WinBurst";
 
 type Props = {
   title: string;
   status: string;
+  /** Best result and streak for this game, already formatted (#154). */
+  facts?: string;
+  /** Bumped each time the game asks for a win moment; 0 = none yet. */
+  burst?: number;
   howTo: string;
   showHowTo: boolean;
   onToggleHowTo: (open: boolean) => void;
@@ -34,6 +39,8 @@ function isTypingTarget(target: EventTarget | null): boolean {
 export function GameFrame({
   title,
   status,
+  facts,
+  burst = 0,
   howTo,
   showHowTo,
   onToggleHowTo,
@@ -79,6 +86,7 @@ export function GameFrame({
               {status}
             </span>
           ) : null}
+          {facts ? <span className="relax-facts">{facts}</span> : null}
         </div>
         <div className="editor-toolbar-right">
           <IconBtn
@@ -114,6 +122,7 @@ export function GameFrame({
         ) : null}
         <div className="relax-game-stage" data-paused={paused || undefined}>
           {children}
+          {burst > 0 && !paused ? <WinBurst key={burst} /> : null}
           {paused ? (
             <div className="relax-paused">
               <div className="relax-paused-title">{t("relax.paused")}</div>

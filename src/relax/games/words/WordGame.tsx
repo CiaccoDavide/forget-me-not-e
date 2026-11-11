@@ -53,6 +53,7 @@ export default function WordGame({
   saveProgress,
   reportResult,
   setStatus,
+  celebrate,
 }: GameProps) {
   const { t } = useTranslation();
   const today = useMemo(() => localDayKey(), []);
@@ -182,8 +183,9 @@ export default function WordGame({
     if (count) {
       reportResult({ won: win, score: guesses.length, lowerIsBetter: true, day: today });
     }
+    if (win) celebrate();
     writeBoard({ ...board, guesses, counted: board.counted || count });
-  }, [board, draft, lists, mode, over, reportResult, t, today, writeBoard]);
+  }, [board, celebrate, draft, lists, mode, over, reportResult, t, today, writeBoard]);
 
   const press = useCallback(
     (key: string) => {

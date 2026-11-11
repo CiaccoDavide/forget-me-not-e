@@ -1756,7 +1756,7 @@
       "grid": {
         "title": "Libera il prato",
         "blurb": "Scopri tutte le zone sicure usando i numeri; segna le spine nascoste.",
-        "howTo": "Ogni numero indica quante delle otto celle intorno nascondono una spina (✹).\n\nScopri: clic, oppure Invio/Spazio. La prima cella è sempre sicura.\nSegna una spina (⚑): clic destro, pressione prolungata o F.\nSu un numero scoperto con i segni giusti intorno, scopri di nuovo per aprire il resto.\nMuoviti con i tasti freccia.\n\nCon “Senza tirare a indovinare” ogni schema si risolve con la sola logica."
+        "howTo": "Ogni numero indica quante delle otto celle intorno nascondono una spina (✹).\n\nScopri: clic, oppure Invio/Spazio. La prima cella è sempre sicura.\nSegna una spina (⚑): clic destro, pressione prolungata o F.\nSu un numero scoperto con i segni giusti intorno, scopri di nuovo per aprire il resto.\nMuoviti con i tasti freccia.\n\nCon “Senza tirare a indovinare” ogni schema si risolve con la sola logica.\n“Schema del giorno” propone lo stesso schema per tutto il giorno, risolvibile con la sola logica, con la cella centrale già scoperta."
       },
       "bricks": {
         "title": "Inkbreak",
@@ -1771,12 +1771,12 @@
       "pairs": {
         "title": "Coppie",
         "blurb": "Gira due carte alla volta e trova tutte le coppie uguali.",
-        "howTo": "Gira due carte. Se i simboli coincidono restano scoperte; altrimenti si rigirano.\nTrova tutte le coppie con meno mosse possibile.\n\nI tasti freccia spostano tra le carte; Invio o Spazio ne gira una."
+        "howTo": "Gira due carte. Se i simboli coincidono restano scoperte; altrimenti si rigirano.\nTrova tutte le coppie con meno mosse possibile.\n\nI tasti freccia spostano tra le carte; Invio o Spazio ne gira una.\n\n“Mano del giorno” dispone le stesse carte per tutto il giorno."
       },
       "snake": {
         "title": "Serpente",
         "blurb": "Guida il serpente verso il cibo senza scontrarti con te stesso.",
-        "howTo": "Guida con i tasti freccia o W A S D, con uno swipe sul campo o con i pulsanti sotto.\nOgni anello mangiato allunga il serpente. Urtare il proprio corpo fa finire la partita, e così i muri, a meno che “Attraversa i muri” sia attivo."
+        "howTo": "Guida con i tasti freccia o W A S D, con uno swipe sul campo o con i pulsanti sotto.\nOgni anello mangiato allunga il serpente. Urtare il proprio corpo fa finire la partita, e così i muri, a meno che “Attraversa i muri” sia attivo.\nOgni cinque anelli compare per poco tempo un rombo: vale 3 punti e non allunga il serpente."
       }
     },
     "words": {
@@ -1825,7 +1825,9 @@
       "cellFlagged": "segnata",
       "cellClear": "libera",
       "cellCount": "{{count}} vicine",
-      "cellHazard": "spina"
+      "cellHazard": "spina",
+      "daily": "Schema del giorno",
+      "dailyNote": "Lo schema di oggi. La cella centrale è già scoperta."
     },
     "bricks": {
       "status": "Vite {{lives}} · Punti {{score}} · Livello {{level}}",
@@ -1882,7 +1884,8 @@
       "undo": "Annulla",
       "redo": "Ripeti",
       "hint": "Suggerimento",
-      "showConflicts": "Evidenzia i conflitti"
+      "showConflicts": "Evidenzia i conflitti",
+      "solvedIn": "Risolto in {{time}}."
     },
     "pairs": {
       "size": "Dimensione",
@@ -1896,7 +1899,9 @@
       "cardMatched": "simbolo {{n}}, abbinata",
       "cardUp": "simbolo {{n}}",
       "cardDown": "coperta",
-      "best": "Meno mosse: {{moves}}"
+      "best": "Meno mosse: {{moves}}",
+      "daily": "Mano del giorno",
+      "dailyNote": "La mano di oggi."
     },
     "snake": {
       "speed": "Velocità",

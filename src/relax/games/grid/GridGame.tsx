@@ -1,7 +1,9 @@
 /** Clear the meadow (#132): mine-clearing grid puzzle, DOM grid for accessibility. */
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { dailySeed } from "../../daily";
 import type { GameProps } from "../../registry";
+import { localDayKey } from "../../stats";
 import {
   SIZES,
   chord,
@@ -82,7 +84,7 @@ const CellView = memo(function CellView({ cell, idx, hit, focused, label, ended 
   );
 });
 
-export default function GridGame({ paused, stats, saveProgress, reportResult, setStatus }: GameProps) {
+export default function GridGame({ paused, stats, saveProgress, reportResult, setStatus, celebrate }: GameProps) {
   const { t } = useTranslation();
   const [saved, setSaved] = useState<Saved>(() => readSaved(stats.progress));
   const [board, setBoard] = useState<Board>(() => {
@@ -91,6 +93,10 @@ export default function GridGame({ paused, stats, saveProgress, reportResult, se
   });
   const [seconds, setSeconds] = useState(0);
   const [focus, setFocus] = useState(0);
+  /** Day key while the board on screen is the daily board. */
+  const [daily, setDaily] = useState<string | null>(null);
+  /** The daily board starts with a cell open; its clock waits for the first move. */
+  const [touched, setTouched] = useState(true);
   const gridRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef(board);
   boardRef.current = board;
@@ -100,20 +106,31 @@ export default function GridGame({ paused, stats, saveProgress, reportResult, se
   secondsRef.current = seconds;
   const press = useRef<{ timer: number; idx: number; fired: boolean } | null>(null);
 
-  const startNew = useCallback((next: Saved) => {
+  const startNew = useCallback((next: Saved, day: string | null = null) => {
     savedRef.current = next;
     setSaved(next);
-    setBoard(createBoard(SIZES[next.size], newSeed(), next.noGuess));
+    setDaily(day);
+    setTouched(day == null);
+    if (day) {
+      // Daily board: one seed per day and size, always solvable by logic,
+      // with the centre cell opened for you so everyone gets the same board.
+      const size = SIZES[next.size];
+      const centre = Math.floor(size.h / 2) * size.w + Math.floor(size.w / 2);
+      setBoard(reveal(createBoard(size, dailySeed(day, `grid:${next.size}`), true), centre));
+      setFocus(centre);
+    } else {
+      setBoard(createBoard(SIZES[next.size], newSeed(), next.noGuess));
+      setFocus(0);
+    }
     setSeconds(0);
-    setFocus(0);
   }, []);
 
   // Timer: runs only while a game is in play and the frame is not paused.
   useEffect(() => {
-    if (board.state !== "playing" || paused) return;
+    if (board.state !== "playing" || paused || !touched) return;
     const id = window.setInterval(() => setSeconds((s) => s + 1), 1000);
     return () => window.clearInterval(id);
-  }, [board.state, paused]);
+  }, [board.state, paused, touched]);
 
   useEffect(() => {
     setStatus(`⚑ ${flagsLeft(board)} · ${formatTime(seconds)}`);
@@ -136,11 +153,12 @@ export default function GridGame({ paused, stats, saveProgress, reportResult, se
         savedRef.current = nextSaved;
         setSaved(nextSaved);
         reportResult({ won, score: time, lowerIsBetter: true });
+        if (won) celebrate();
         // reportResult clears progress; settings and per-size bests live there.
         saveProgress(nextSaved);
       }
     },
-    [reportResult, saveProgress],
+    [celebrate, reportResult, saveProgress],
   );
 
   const act = useCallback(
@@ -149,6 +167,7 @@ export default function GridGame({ paused, stats, saveProgress, reportResult, se
       const b = boardRef.current;
       const cell = b.cells[idx];
       if (!cell) return;
+      setTouched(true);
       if (action === "flag") apply(toggleFlag(b, idx));
       else if (cell.open) apply(chord(b, idx));
       else apply(reveal(b, idx));
@@ -239,7 +258,7 @@ export default function GridGame({ paused, stats, saveProgress, reportResult, se
               onClick={() => {
                 const next = { ...savedRef.current, size: id };
                 saveProgress(next);
-                startNew(next);
+                startNew(next, daily ? localDayKey() : null);
               }}
             >
               {t(`relax.grid.sizes.${id}`)}
@@ -258,6 +277,14 @@ export default function GridGame({ paused, stats, saveProgress, reportResult, se
           />
           <span>{t("relax.grid.noGuess")}</span>
         </label>
+        <button
+          type="button"
+          className="btn"
+          aria-pressed={daily != null}
+          onClick={() => startNew(savedRef.current, localDayKey())}
+        >
+          {t("relax.grid.daily")}
+        </button>
         <button type="button" className="btn" onClick={() => startNew(savedRef.current)}>
           {t("relax.grid.newGame")}
         </button>

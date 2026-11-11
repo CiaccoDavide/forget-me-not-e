@@ -23,10 +23,13 @@ type Saved = {
   notes: number[];
   showConflicts: boolean;
   done: boolean;
+  /** Time spent on this puzzle so far (#154). */
+  seconds: number;
 };
 
 const DIFFICULTIES: Difficulty[] = ["easy", "medium", "hard"];
 const randomSeed = () => (Math.random() * 0xffffffff) >>> 0;
+const formatTime = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
 function fresh(difficulty: Difficulty, day: string | null, showConflicts = true): Saved {
   const seed = day ? dailySeed(day, difficulty) : randomSeed();
@@ -38,6 +41,7 @@ function fresh(difficulty: Difficulty, day: string | null, showConflicts = true)
     notes: Array(81).fill(0),
     showConflicts,
     done: false,
+    seconds: 0,
   };
 }
 
@@ -62,10 +66,11 @@ function readSaved(raw: unknown, today: string): Saved {
     notes: s.notes!.map((v) => (Number.isInteger(v) ? v & 0x3fe : 0)),
     showConflicts: s.showConflicts !== false,
     done: s.done === true,
+    seconds: Number.isFinite(s.seconds) && Number(s.seconds) > 0 ? Math.floor(Number(s.seconds)) : 0,
   };
 }
 
-export default function SudokuGame({ paused, fresh: restarted, stats, saveProgress, reportResult, setStatus }: GameProps) {
+export default function SudokuGame({ paused, fresh: restarted, stats, saveProgress, reportResult, setStatus, celebrate }: GameProps) {
   const { t } = useTranslation();
   const today = useMemo(() => localDayKey(), []);
   const [game, setGame] = useState<Saved>(() => {
@@ -85,9 +90,20 @@ export default function SudokuGame({ paused, fresh: restarted, stats, saveProgre
   const bad = useMemo(() => conflicts(game.values), [game.values]);
   const filled = game.values.filter(Boolean).length;
 
+  // Clock: runs while the puzzle is open and unsolved. It is written to
+  // disk together with the next entry, not every second.
+  const [seconds, setSeconds] = useState(game.seconds);
+  const secondsRef = useRef(seconds);
+  secondsRef.current = seconds;
   useEffect(() => {
-    setStatus(`${filled}/81`);
-  }, [filled, setStatus]);
+    if (paused || game.done) return;
+    const id = window.setInterval(() => setSeconds((n) => n + 1), 1000);
+    return () => window.clearInterval(id);
+  }, [paused, game.done]);
+
+  useEffect(() => {
+    setStatus(`${filled}/81 · ${formatTime(seconds)}`);
+  }, [filled, seconds, setStatus]);
 
   const commit = useCallback(
     (next: Saved) => {
@@ -105,10 +121,14 @@ export default function SudokuGame({ paused, fresh: restarted, stats, saveProgre
       undo.current.push({ values: cur.values, notes: cur.notes });
       redo.current = [];
       const done = isSolved(values);
-      if (done) reportResult({ won: true });
-      commit({ ...cur, values, notes, done });
+      const spent = Math.max(1, secondsRef.current);
+      if (done) {
+        reportResult({ won: true, score: spent, lowerIsBetter: true });
+        celebrate();
+      }
+      commit({ ...cur, values, notes, done, seconds: spent });
     },
-    [commit, reportResult],
+    [celebrate, commit, reportResult],
   );
 
   const setDigit = useCallback(
@@ -139,7 +159,7 @@ export default function SudokuGame({ paused, fresh: restarted, stats, saveProgre
       const snap = from.pop();
       if (!snap || cur.done) return;
       to.push({ values: cur.values, notes: cur.notes });
-      commit({ ...cur, ...snap });
+      commit({ ...cur, ...snap, seconds: secondsRef.current });
     },
     [commit],
   );
@@ -161,6 +181,7 @@ export default function SudokuGame({ paused, fresh: restarted, stats, saveProgre
     undo.current = [];
     redo.current = [];
     commit(fresh(difficulty, day, gameRef.current.showConflicts));
+    setSeconds(0);
     setSel(40);
   };
 
@@ -218,7 +239,7 @@ export default function SudokuGame({ paused, fresh: restarted, stats, saveProgre
       </div>
 
       <p className="sdk-message" role="status" aria-live="polite">
-        {game.done ? t("relax.sudoku.solved") : game.day ? t("relax.sudoku.dailyNote") : " "}
+        {game.done ? t("relax.sudoku.solvedIn", { time: formatTime(game.seconds) }) : game.day ? t("relax.sudoku.dailyNote") : " "}
       </p>
 
       <div

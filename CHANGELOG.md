@@ -1,100 +1,182 @@
-# Changelog
-
-All notable changes to **Forget me not(e)** are documented here.
-Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
-Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`.
-
-**Forget me not(e) 1.0** is the first stable local-first release: markdown vault, sync, calendar/focus, on-device voice, and Assist.
-
----
-
 ## [Unreleased]
 
-### Fixed
+## [1.46.0] — 2026-11-11
 
-- Read aloud Sample and playback use Web Audio instead of HTMLAudioElement blob: URLs, avoiding WKWebView “Load failed”; failures map to localized messages (#159).
+_Navigation, undo, appearance, tree & lightbox_
 
 ### Added
 
-- Shared download ProgressBar for Assist, Dictation (Whisper) and Read aloud Voice installs — determinate when totals are known, indeterminate otherwise, with progressbar semantics (#158).
+- Relax: the game frame shows your best result and streak; solving a puzzle plays a short win burst (skipped with reduced motion). Clear the meadow and Pairs get a daily board that is the same all day; Sudoku times each puzzle and keeps a best time; Snake gets bonus food that expires and glides between cells (#154).
 - Collapsed mode rail shows user-pinned modes (default Notes / Brief / Calendar / Focus); right-click to pin, unpin, or reorder; badges include accessible names; prefs persist (#127).
-- Morning brief sections can be shown/hidden and reordered (Customize + Settings persistence), with a summary line, collapse toggles, optional hide-empty, and a wide two-column layout; Read aloud follows the same order (#126).
 - Preview lightbox for images and Mermaid diagrams (zoom, pan, ←/→, Copy, Reveal, Open in Library); optional `![alt|400](…)` width hint in preview and HTML export; Library thumbnails open the same viewer (#125).
 - Note tree multi-select: ⌘/Ctrl-click, Shift-click / Shift+arrows, ⌘A, Escape; selection bar for bulk move, tag, delete and export; multi-drag onto folders; one Undo toast for the batch (#124).
 - Appearance can follow the system light/dark setting or a daily schedule, with separate light and dark presets (#123).
 - Undo toast for Trash / move / rename / task toggle / board card moves and archives / calendar time-blocks; ⌘Z outside the editor; confirms dropped where Undo is available (#122).
+- Collapsed sidebar is an icon rail (⌘\\): every main mode stays one click away, logo/expand at the top, Settings pinned at the bottom; Notes opens a floating filter + pinned + recent + tree panel (#152).
+
+## [1.45.0] — 2026-11-11
+
+_Relax_
+
+### Added
+
+- Inkbreak: a faint liquid background that reacts to the ball, the paddle, broken bricks, caught tokens and cleared levels (off with “Visual effects”, with reduced motion, or without WebGL); particles, ball trails and a combo multiplier; eleven new power-ups including three hindrances (laser, sticky paddle, fireball, heavy ball, bomb, shield, magnet, fast ball, small paddle, reversed controls, fog) with a row of active effects; explosive, carrier and moving bricks; four more hand-made levels (#151).
+- Three more Relax games: Sudoku (three difficulties, a daily puzzle, pencil marks, conflict highlighting, undo/redo, hints, auto-save), Pairs (four board sizes) and Snake (three speeds, optional pass-through walls, keys, swipe or on-screen buttons) (#134).
+- Relax game Inkbreak: a brick-breaker with ten hand-made levels and an endless mode, two-hit and unbreakable bricks, four power-ups, mouse / touch / keyboard control, a “Slower ball” option, and colours taken from the active theme (#133).
+- Relax game Clear the meadow: a mine-clearing grid puzzle in three sizes with a safe first reveal, an optional “No guessing needed” mode whose boards are solvable by logic alone, keyboard play (arrows, Enter, F), long-press marking on touch, and best times per size (#132).
+- Relax game Letterbloom: guess a five-letter English word in six tries — Daily (one word per date, counts towards the streak) and Practice modes, hard mode, on-screen and physical keyboard, marks shown by shape and symbol as well as colour (#131).
+- Relax section (More → Relax, “open relax” in the Command overlay, Perspectives): a hub for small offline games with a shared game frame (pause, restart, how to play), per-vault stats, and an optional “Relax for the break” offer when a Focus pomodoro break starts (#129).
+
+## [1.44.0] — 2026-11-11
+
+_Morning brief & onboarding_
+
+### Added
+
+- Morning brief sections can be shown/hidden and reordered (Customize + Settings persistence), with a summary line, collapse toggles, optional hide-empty, and a wide two-column layout; Read aloud follows the same order (#126).
 - First-run onboarding: optional starter notes on Create vault, a dismissible Getting started checklist on the Morning brief and empty editor, and Settings → General to show it again (#121).
 - Morning brief resurfacing: On this day (week / month / prior years) and optional Rediscover of older notes; mute per note; Settings toggles; included in Read aloud when present (#120).
+- Fun fact of the day in Relax and on the Morning brief: 76 curated facts checked against a source, picked offline by date (same fact all day, no repeats until the list is used up); Another, Copy, Save to today's Daily note, Read aloud, hide a topic; “fun fact” in the Command overlay; included when the brief is read aloud (#130).
+
+## [1.43.0] — 2026-11-11
+
+_Command palette, meetings & vault doctor_
+
+### Added
+
 - Vault doctor checks broken heading anchors, missing media, malformed `@due`/`@event`, flashcards, frontmatter, orphan/empty notes, case-colliding paths, stale Assist/SRS/board/history meta, and cloud-folder conflict copies; severity filters, confirm-gated fixes, copy-as-markdown, Morning brief error badge, and Needle `run_vault_doctor` (#119).
 - Meeting capture: record (Insert / Needle `record_meeting`) or Library → Make meeting note → `Meetings/` note with audio, chunked on-device Whisper transcript (`[mm:ss]` seeks in preview), optional Assist summary/actions with a confirm step before tasks; cancel keeps the audio (#118).
 - Command palette from Quick open: type `>` (or ⌘⇧P) to run app actions by name without Needle; shortcuts and the cheatsheet share one chord table (#117).
-- Weather mode shows detailed Open-Meteo forecast: now (feels-like, wind, humidity, pressure, UV, sunrise/sunset), next-hour rain bars, 48 h hourly table, 14-day daily list, air quality, local attention lines, and multiple saved places (Brief still uses the primary); map/radar deferred to #157 (#153).
-- Collapsed sidebar is an icon rail (⌘\\): every main mode stays one click away, logo/expand at the top, Settings pinned at the bottom; Notes opens a floating filter + pinned + recent + tree panel (#152).
+
+## [1.42.0] — 2026-11-11
+
+_Templates, recurrence, rollover & history_
+
+### Added
+
 - Note templates expand `{{date}}` / `{{date±Nd}}` / `{{time}}` / `{{week}}` / `{{weekday}}` / `{{clipboard}}` / `{{selection}}` / `{{cursor}}` (slash insert and create); Settings → Vault can pick separate templates for Daily, Weekly, Quick capture and Clipping (#116).
 - Richer recurrence on `@due` / `@event`: `every:year`, intervals (`every:2week`, `every:3month`, …), `every:weekday`, and named weekdays (`every:mon,thu`); Calendar / Upcoming / completion advance, reminders after Quit, ICS import/export, and the Format → Repeat picker follow the same shorthand (#115).
 - Daily note rollover: Settings → General (Off / Ask / Always) can carry unfinished tasks from recent Daily notes into today under `## Carried over`; Move marks the source with strikethrough + a wiki link to today, Copy leaves sources open; Morning brief offers Carry over unfinished (#114).
-- Inkbreak: a faint liquid background that reacts to the ball, the paddle, broken bricks, caught tokens and cleared levels (off with “Visual effects”, with reduced motion, or without WebGL); particles, ball trails and a combo multiplier; eleven new power-ups including three hindrances (laser, sticky paddle, fireball, heavy ball, bomb, shield, magnet, fast ball, small paddle, reversed controls, fog) with a row of active effects; explosive, carrier and moving bricks; four more hand-made levels (#151).
 - Note history shows what a snapshot changed: a line diff against the current note (or against the previous snapshot), with unchanged stretches folded, Copy snapshot, and Copy lines only in the snapshot for partial recovery; ↑/↓ moves through snapshots (#113).
+
+## [1.41.0] — 2026-11-11
+
+_Flashcards_
+
+### Added
+
 - Assist recipe “Flashcards” (also `/cards` in the editor): drafts question-and-answer cards from the selection or the note; you tick, edit and insert the ones you want under a `## Flashcards` heading. Malformed drafts and cards the note already has are left out (#112).
 - Flashcards: cloze deletions (`{{answer}}`, `{{answer::hint}}`) and reversed cards (`reverse: true`) in a `tmn-card` fence; Review gains a 30-day due forecast, retention and streak, a new-cards-per-day cap, “this note only”, Undo, and keys (Space, 1–4, Z) (#111).
+
+### Fixed
+
+- Flashcard progress no longer resets when a card is added above another or its front is lightly edited: ids are based on the note and front, and existing progress is carried over (#111).
+
+## [1.40.0] — 2026-11-11
+
+_Search, wiki & editor_
+
+### Added
+
 - `tmn-query` views: optional `view: table|count|tasks`, `columns:`, `sort:`, `group:` and `limit:` lines before the query turn a fence into a table, a single count, or a task list with working checkboxes; HTML export writes the static equivalent. Fences without option lines are unchanged (#109).
 - Search language: `"exact phrase"`, negation (`-word`, `-#tag`, `-path:`), several tags at once, `path:` / `folder:`, `category:`, `modified:7d` / `modified:>date`, `is:open|done|waiting|deferred`, `due:today|week|YYYY-MM-DD` and top-level `OR` — in the Search panel (with a syntax help), Saved searches and `tmn-query`. Existing queries return the same results, except that `#a #b` now requires both tags (#108).
 - Wiki link peek: hovering or keyboard-focusing a wiki link in the preview shows the start of the target note (or the section of the linked heading) with an Open button; scripts, canvases and locked blocks appear as placeholders. Toggle in Settings, General (#107).
 - Renaming or moving a note offers to update the wiki links that would stop pointing to it (`[[Note]]`, aliases, heading anchors, transclusions; code is left alone). Updated notes get a Note history snapshot first (#106).
 - Editor autocomplete: `[[` suggests notes (fuzzy, with a “Create new note” row), `[[Note#` suggests that note's headings, `#` suggests existing tags, and frontmatter `tags:` / `category:` suggest existing values — never inside code (#105).
-- Three more Relax games: Sudoku (three difficulties, a daily puzzle, pencil marks, conflict highlighting, undo/redo, hints, auto-save), Pairs (four board sizes) and Snake (three speeds, optional pass-through walls, keys, swipe or on-screen buttons) (#134).
-- Relax game Inkbreak: a brick-breaker with ten hand-made levels and an endless mode, two-hit and unbreakable bricks, four power-ups, mouse / touch / keyboard control, a “Slower ball” option, and colours taken from the active theme (#133).
-- Relax game Clear the meadow: a mine-clearing grid puzzle in three sizes with a safe first reveal, an optional “No guessing needed” mode whose boards are solvable by logic alone, keyboard play (arrows, Enter, F), long-press marking on touch, and best times per size (#132).
-- Relax game Letterbloom: guess a five-letter English word in six tries — Daily (one word per date, counts towards the streak) and Practice modes, hard mode, on-screen and physical keyboard, marks shown by shape and symbol as well as colour (#131).
-- Fun fact of the day in Relax and on the Morning brief: 76 curated facts checked against a source, picked offline by date (same fact all day, no repeats until the list is used up); Another, Copy, Save to today's Daily note, Read aloud, hide a topic; “fun fact” in the Command overlay; included when the brief is read aloud (#130).
-- Relax section (More → Relax, “open relax” in the Command overlay, Perspectives): a hub for small offline games with a shared game frame (pause, restart, how to play), per-vault stats, and an optional “Relax for the break” offer when a Focus pomodoro break starts (#129).
+
+## [1.39.0] — 2026-11-11
+
+_Workspace shell, themes & resilience_
+
+### Added
+
 - Insight note graph: zoom/pan (+ reset), active-note pulse, find/jump, denser label/edge readability (#95).
 - Eight more theme presets (Ocean, Slate, Ember, Nord, Rose, Sand, Paper, Dusk) — 14 total (#104).
-- News starter pack: Space / astronomy feeds, more world/tech/science/AI sources, and a topic-grouped Follow picker (#97).
 - Sidebar note context menu: Open, Rename, Duplicate, Reveal, Delete (right-click / Shift+F10) (#94).
-- Command overlay: “open weather” and “what’s the weather” (Needle tools `open_weather` / `weather_report`) (#102).
-- Weather panel (`mainMode`): More menu entry, refresh, change city; same forecast strip as Morning Brief (#101).
-- Morning Brief shows a today + multi-day weather strip for the saved city (or a prompt to choose one in Settings) (#100).
-- Weather location in Settings (city search via Open-Meteo): save place + °C/°F, geocode and forecast commands with cache — nothing fetched until a city is set (#99).
-- Export a note or the Morning brief as a single offline WAV (speakable chunks, progress + cancel, save dialog) (#89).
-- Settings → Read aloud: download/delete Voices, sample offline, defaults (voice per language, speaker, speed, read code, paragraph pauses) — on-device only, never the OS speech engine (#88).
-- Read aloud player in the editor: toolbar controls, ⌘⌥R / Ctrl+Alt+R, sentence highlight, Command tool, Morning brief button; Dictation / note switch / vault close stop playback (#87).
-- Speakable text extraction for Read aloud: markdown → sentence chunks with source ranges (frontmatter, tasks, links, wiki-links, code/math skips, tables, CJK/Arabic) (#86).
-- Offline Read aloud engine: sherpa-onnx TTS sidecar, downloadable Voices (Kokoro + Piper), and `tts_synthesize` / download / cancel commands — no OS speech APIs (#85).
 
 ### Changed
 
 - Workspace editor content / dirty / save live in an editor session module; shell entry `Workspace.tsx` re-exports `workspace/WorkspaceApp.tsx` (#98).
-- Settings → AI tab: short intro, Assist → Dictation → Read aloud → Profile order, clearer section spacing (Profile visually secondary) (#93).
 - Theme preset chips in Settings show a two-square color preview instead of a yin-yang disc (#92).
 - Workspace main-mode panels (brief through note/canvas/empty) live in `src/app/workspace/MainModePanel.tsx` behind a workspace context bag — same behaviour, thinner shell (#80).
 - Settings is split into tab modules (General / AI / System / Vault) under `src/app/settings/`, with shared section ids and spacing helpers in `shell.css` — same behaviour, smaller shell (#81).
 
 ### Fixed
 
-- Read aloud Sample and playback no longer fail with “This operation is not supported” on macOS: synthesized WAVs play through a `blob:` URL instead of the asset protocol as `<audio src>` (#156).
-- Flashcard progress no longer resets when a card is added above another or its front is lightly edited: ids are based on the note and front, and existing progress is carried over (#111).
 - Theme preset chips show their two-square bg|accent swatches again (WebView rejected `to inline-end` gradients) (#103).
 - ⌘⇧N / Ctrl+Shift+N no longer steals the OS shortcut while the app is in the background; Quick capture works when focused, with an optional Settings toggle for global grab (off by default). Tray Capture is unchanged (#96).
 - A backend panic no longer silently kills the app: release builds unwind so long-running commands can return an error, every panic writes a local crash log, the next launch shows a notice with Open log / Copy / Dismiss, and Assist offers Retry when a thread was cut off mid-answer (#91).
-- Assist with Web search no longer quits when a results page contains accents, dashes or other non-ASCII text; snippets reach the model as correct UTF-8 (#90).
 - In release builds, the editor line-number gutter stacked above the note text instead of beside it: Tauri's CSP nonce was blocking CodeMirror's runtime styles. `style-src` is no longer nonced so `'unsafe-inline'` keeps working; script hashing is unchanged (#83).
-- Edits typed while a note was being saved could be marked as saved and lost; saves are now serialized and only mark the note clean when the editor matches what was written (#39).
-- Quitting from the tray, with ⌘Q, or by closing the window could drop the last edits still waiting to be saved; quit now saves first, and closing a vault no longer drops a pending save (#40).
-- Sync could commit and push conflict markers after a failed rebase. It now commits local work before pulling, refuses to run during a rebase, with unmerged files or on a detached HEAD, and stops on unexpected pull errors (#41).
-- The window no longer freezes during sync, GitHub sign-in, Assist, dictation, backups, exports or S3 uploads: those commands now run off the main thread, and git operations on the vault are serialized by one lock (#42).
-- A crash or power loss while saving could leave a note or settings file empty. Notes and app state are now written atomically, and an unreadable `settings.json` / `config.json` is kept as `*.corrupt-*`, reset to defaults, and reported once (#43).
-- Git, the AWS CLI, Whisper, Needle and Assist runtimes could hang forever or deadlock on noisy output. They now run with timeouts, stderr is read separately, the process and its "Still running…" ticker are always cleaned up, and SSH remotes fail fast instead of waiting on a hidden prompt (#44).
-- A sync flooded the app with thousands of file events, and a change landing right after a save could be missed. The watcher now ignores `.git/` and `.forgetmenote/`, sends one batch per burst, and the open note is reloaded whenever disk differs from what the app last wrote (#46).
-- Note history only covered the last few seconds of typing. Snapshots are now taken at most every 5 minutes (and always before a restore), 50 are kept, notes with similar paths no longer share history, and renaming a note keeps its history (#47).
-- Changing two settings at about the same time could silently undo one of them, and every note click rewrote `settings.json`. Settings changes now update only their own keys under a lock, and remembering the last open note is debounced (#48).
-- A rendering error in one block or panel (e.g. a malformed diagram) blanked the whole window. The preview, each main panel and the app now show a recovery card instead, after saving pending edits (#49).
-- Periodic backups left out flashcard progress, boards, history, trash and settings, could include earlier backups when the backup folder was inside the vault, and a failed run left a partial zip that pushed out good ones. Backups now include app data, skip the backup folder and symlinks, and only appear once complete. Exporting a vault zip for sharing still leaves app data out (#50).
-- Renaming a note only by letter case (`note.md` → `Note.md`) failed with "already exists" on macOS and Windows (#52).
-- Hardened vault path checks: a symlinked folder pointing outside the vault is caught even for new files, checks fail closed if the vault path can't be resolved, and notes can no longer be written as non-Markdown files or inside `.git/` or app data (#53).
-- Some failures were silent: a broken git repo looked "clean", index errors were dropped, and unreadable notes vanished from search, tasks and the calendar. These now show a message. The GitHub token file is now readable by your user account only (#54).
-- File export/import (ICS, agenda, note HTML/Word, vault and HTML zips, static site, Assist recipes) now uses dialogs opened by the app's backend, and the backend only reads or writes paths you picked there, so a compromised page can't touch arbitrary files (#79).
-- A checklist item inside a code block was counted as a task: it showed up in the task list and calendar, and clicking a later checkbox in the preview could toggle the wrong line. Tasks in fenced code are now ignored. `npm test` runs all selftests and `npm run test:rust` the Rust tests (#55).
+
+## [1.38.0] — 2026-11-11
+
+_Read aloud_
+
+### Added
+
+- Shared download ProgressBar for Assist, Dictation (Whisper) and Read aloud Voice installs — determinate when totals are known, indeterminate otherwise, with progressbar semantics (#158).
+- Export a note or the Morning brief as a single offline WAV (speakable chunks, progress + cancel, save dialog) (#89).
+- Settings → Read aloud: download/delete Voices, sample offline, defaults (voice per language, speaker, speed, read code, paragraph pauses) — on-device only, never the OS speech engine (#88).
+- Read aloud player in the editor: toolbar controls, ⌘⌥R / Ctrl+Alt+R, sentence highlight, Command tool, Morning brief button; Dictation / note switch / vault close stop playback (#87).
+- Speakable text extraction for Read aloud: markdown → sentence chunks with source ranges (frontmatter, tasks, links, wiki-links, code/math skips, tables, CJK/Arabic) (#86).
+- Offline Read aloud engine: sherpa-onnx TTS sidecar, downloadable Voices (Kokoro + Piper), and `tts_synthesize` / download / cancel commands — no OS speech APIs (#85).
+
+### Fixed
+
+- Read aloud Sample and playback use Web Audio instead of HTMLAudioElement blob: URLs, avoiding WKWebView “Load failed”; failures map to localized messages (#159).
+- Read aloud Sample and playback no longer fail with “This operation is not supported” on macOS: synthesized WAVs play through a `blob:` URL instead of the asset protocol as `<audio src>` (#156).
+
+## [1.37.0] — 2026-11-11
+
+_Weather_
+
+### Added
+
+- Weather mode shows detailed Open-Meteo forecast: now (feels-like, wind, humidity, pressure, UV, sunrise/sunset), next-hour rain bars, 48 h hourly table, 14-day daily list, air quality, local attention lines, and multiple saved places (Brief still uses the primary); map/radar deferred to #157 (#153).
+- Command overlay: “open weather” and “what’s the weather” (Needle tools `open_weather` / `weather_report`) (#102).
+- Weather panel (`mainMode`): More menu entry, refresh, change city; same forecast strip as Morning Brief (#101).
+- Morning Brief shows a today + multi-day weather strip for the saved city (or a prompt to choose one in Settings) (#100).
+- Weather location in Settings (city search via Open-Meteo): save place + °C/°F, geocode and forecast commands with cache — nothing fetched until a city is set (#99).
+
+## [1.36.0] — 2026-11-11
+
+_News, Profile & cloud sync_
+
+### Added
+
+- News starter pack: Space / astronomy feeds, more world/tech/science/AI sources, and a topic-grouped Follow picker (#97).
+- News: a built-in feed reader (More → News) for RSS, Atom and RDF feeds, with 18 suggested sources (world, Italy, tech, AI, science), OPML import/export, unread filter and Save to Inbox. It's off until you turn it on; then only the listed feeds are fetched, unchanged feeds cost a single request, and items are shown as plain text with no remote images (#76).
+- Profile (Settings → AI → Profile): tell Assist about yourself, your interests, topics to follow or mute, and your preferred tone and language. It's plain text in the vault (not synced), Assist follows it, and News uses it for ranking. Optional "learn from what I read" only suggests interests; nothing is added without your OK (#78).
+- Morning brief headlines: when News is on, the brief shows your top unread headlines (ranked by your profile, muted topics hidden) and can summarize them with Assist; the summary goes into your daily note only when you click Insert. Turn it off or change the count in News → Feeds (#77).
+- Offline sync: when GitHub can't be reached, edits stay committed on this device, the status shows "Offline · N waiting" instead of an error, and auto-sync retries (30 s, 1 m, 2 m, 5 m, then every 15 m, or right away when the connection returns). The Sync panel always shows how many changes are waiting to upload (#32).
+- Cloud folder: a vault inside iCloud Drive, Dropbox, Syncthing, OneDrive or Google Drive shows its provider on Sync, lists the conflict copies the cloud app creates (Keep original / Use this copy / Keep both; replaced files go to Trash), downloads iCloud files that aren't on this Mac yet, and warns when a `.git` folder sits inside the cloud folder (#31).
+- Web clipper: save a web page as a clean markdown note in `Clippings/`, tagged `read-later`, with a "Read later" saved search added the first time. Clip from Quick capture when the clipboard holds a link, from ⌘⇧K ("clip https://…"), from News ("Clip article"), or with the bookmarklet in Settings → Capture, which can send just your selection and always shows a preview before saving. Clips count as a profile signal when learning is on (#33).
+
+## [1.35.0] — 2026-11-11
+
+_Assist models & runtime_
+
+### Added
+
+- Add any GGUF model from Hugging Face: paste a repository, pick a quantization (split models handled), and it downloads with checksum verification; an optional token (stored in the Keychain on macOS) covers gated models. Settings also lists installed models with their size on disk so you can switch or delete them (#74).
+
+### Changed
+
+- Settings → AI tab: short intro, Assist → Dictation → Read aloud → Profile order, clearer section spacing (Profile visually secondary) (#93).
+- Model downloads (Assist GGUF models, dictation models) now resume after a dropped connection or restart instead of failing after 10 minutes, are checked for the expected size, refuse to start when the disk is too full, and can be cancelled from Settings (#71).
+- Assist now runs GGUF models through a bundled llama.cpp server that stays loaded between messages (the first reply loads the model, later ones start instantly), uses each model's own chat format, and has a Stop button. It's the default engine unless you picked cactus. The default model is now Qwen3.5 0.8B (download verified by checksum); the old SmolLM2 download links no longer worked (#72).
+- Assist offers models from 0.5 GB (Qwen3.5 0.8B) up to 21 GB (Qwen3.6 35B-A3B), shows each one's size, license and whether it fits this computer's memory, and by default suggests the best model that fits (e.g. Qwen3.6 35B-A3B on a 32 GB Mac, Qwen3.5 4B on 8 GB). Every download is checked against its published checksum (#73).
+- Long Assist chats no longer overflow the model: the oldest messages are left out to fit (instructions, note memory and your latest message are always kept), and the reply says so (#75).
+
+### Fixed
+
+- Assist with Web search no longer quits when a results page contains accents, dashes or other non-ASCII text; snippets reach the model as correct UTF-8 (#90).
+
+## [1.34.0] — 2026-11-11
+
+_Accessibility & localization_
+
+### Fixed
 
 - On Windows, AltGr+digit (used to type `{ [ ] }` on many layouts) was swallowed by the Perspective shortcut, even in the editor and when no Perspective used that slot (#57).
 - Error messages could appear behind open dialogs, showed raw system text, and weren't announced to screen readers; a success message could also vanish early. Messages now sit above every dialog, common errors read in plain words (raw text under "Details"), and they're announced (#58).
@@ -112,27 +194,34 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 - New shortcuts: ⌘, (Ctrl+,) opens Settings and ⌘1–⌘6 switch to Note, Calendar, Focus, Library, Brief and Insight. Settings tabs follow the standard keyboard pattern (arrow keys, Home/End, one Tab stop) (#70).
 - 105 interface strings (Settings tabs, themes, templates, history, saved searches, Perspectives, PDF pane and more) showed in English in every other language; they are now translated in all 11 locales, and a selftest catches untranslated keys (#35).
 
-### Added
+## [1.33.0] — 2026-11-11
 
-- Add any GGUF model from Hugging Face: paste a repository, pick a quantization (split models handled), and it downloads with checksum verification; an optional token (stored in the Keychain on macOS) covers gated models. Settings also lists installed models with their size on disk so you can switch or delete them (#74).
-- News: a built-in feed reader (More → News) for RSS, Atom and RDF feeds, with 18 suggested sources (world, Italy, tech, AI, science), OPML import/export, unread filter and Save to Inbox. It's off until you turn it on; then only the listed feeds are fetched, unchanged feeds cost a single request, and items are shown as plain text with no remote images (#76).
-- Profile (Settings → AI → Profile): tell Assist about yourself, your interests, topics to follow or mute, and your preferred tone and language. It's plain text in the vault (not synced), Assist follows it, and News uses it for ranking. Optional "learn from what I read" only suggests interests; nothing is added without your OK (#78).
-- Morning brief headlines: when News is on, the brief shows your top unread headlines (ranked by your profile, muted topics hidden) and can summarize them with Assist; the summary goes into your daily note only when you click Insert. Turn it off or change the count in News → Feeds (#77).
-- Offline sync: when GitHub can't be reached, edits stay committed on this device, the status shows "Offline · N waiting" instead of an error, and auto-sync retries (30 s, 1 m, 2 m, 5 m, then every 15 m, or right away when the connection returns). The Sync panel always shows how many changes are waiting to upload (#32).
-- Cloud folder: a vault inside iCloud Drive, Dropbox, Syncthing, OneDrive or Google Drive shows its provider on Sync, lists the conflict copies the cloud app creates (Keep original / Use this copy / Keep both; replaced files go to Trash), downloads iCloud files that aren't on this Mac yet, and warns when a `.git` folder sits inside the cloud folder (#31).
-- Web clipper: save a web page as a clean markdown note in `Clippings/`, tagged `read-later`, with a "Read later" saved search added the first time. Clip from Quick capture when the clipboard holds a link, from ⌘⇧K ("clip https://…"), from News ("Clip article"), or with the bookmarklet in Settings → Capture, which can send just your selection and always shows a preview before saving. Clips count as a profile signal when learning is on (#33).
+_Stability & vault integrity_
 
 ### Changed
 
 - Large vaults: re-indexing after a save no longer re-parses every note or scans the note list per link (5,000 notes: ~5.8 s → ~15 ms in the selftest), and opening a vault reads notes in batches (#45).
 - Typing no longer re-renders the note tree and upcoming-tasks sidebar on every keystroke (#51).
 - `npm run ci` runs all checks locally: typecheck, ESLint (React hooks rules), selftests, build, `cargo fmt --check`, `cargo clippy -D warnings` and `cargo test`. The Rust code was formatted once with `cargo fmt` (#56).
-- Model downloads (Assist GGUF models, dictation models) now resume after a dropped connection or restart instead of failing after 10 minutes, are checked for the expected size, refuse to start when the disk is too full, and can be cancelled from Settings (#71).
-- Assist now runs GGUF models through a bundled llama.cpp server that stays loaded between messages (the first reply loads the model, later ones start instantly), uses each model's own chat format, and has a Stop button. It's the default engine unless you picked cactus. The default model is now Qwen3.5 0.8B (download verified by checksum); the old SmolLM2 download links no longer worked (#72).
-- Assist offers models from 0.5 GB (Qwen3.5 0.8B) up to 21 GB (Qwen3.6 35B-A3B), shows each one's size, license and whether it fits this computer's memory, and by default suggests the best model that fits (e.g. Qwen3.6 35B-A3B on a 32 GB Mac, Qwen3.5 4B on 8 GB). Every download is checked against its published checksum (#73).
-- Long Assist chats no longer overflow the model: the oldest messages are left out to fit (instructions, note memory and your latest message are always kept), and the reply says so (#75).
 
----
+### Fixed
+
+- Edits typed while a note was being saved could be marked as saved and lost; saves are now serialized and only mark the note clean when the editor matches what was written (#39).
+- Quitting from the tray, with ⌘Q, or by closing the window could drop the last edits still waiting to be saved; quit now saves first, and closing a vault no longer drops a pending save (#40).
+- Sync could commit and push conflict markers after a failed rebase. It now commits local work before pulling, refuses to run during a rebase, with unmerged files or on a detached HEAD, and stops on unexpected pull errors (#41).
+- The window no longer freezes during sync, GitHub sign-in, Assist, dictation, backups, exports or S3 uploads: those commands now run off the main thread, and git operations on the vault are serialized by one lock (#42).
+- A crash or power loss while saving could leave a note or settings file empty. Notes and app state are now written atomically, and an unreadable `settings.json` / `config.json` is kept as `*.corrupt-*`, reset to defaults, and reported once (#43).
+- Git, the AWS CLI, Whisper, Needle and Assist runtimes could hang forever or deadlock on noisy output. They now run with timeouts, stderr is read separately, the process and its "Still running…" ticker are always cleaned up, and SSH remotes fail fast instead of waiting on a hidden prompt (#44).
+- A sync flooded the app with thousands of file events, and a change landing right after a save could be missed. The watcher now ignores `.git/` and `.forgetmenote/`, sends one batch per burst, and the open note is reloaded whenever disk differs from what the app last wrote (#46).
+- Note history only covered the last few seconds of typing. Snapshots are now taken at most every 5 minutes (and always before a restore), 50 are kept, notes with similar paths no longer share history, and renaming a note keeps its history (#47).
+- Changing two settings at about the same time could silently undo one of them, and every note click rewrote `settings.json`. Settings changes now update only their own keys under a lock, and remembering the last open note is debounced (#48).
+- A rendering error in one block or panel (e.g. a malformed diagram) blanked the whole window. The preview, each main panel and the app now show a recovery card instead, after saving pending edits (#49).
+- Periodic backups left out flashcard progress, boards, history, trash and settings, could include earlier backups when the backup folder was inside the vault, and a failed run left a partial zip that pushed out good ones. Backups now include app data, skip the backup folder and symlinks, and only appear once complete. Exporting a vault zip for sharing still leaves app data out (#50).
+- Renaming a note only by letter case (`note.md` → `Note.md`) failed with "already exists" on macOS and Windows (#52).
+- Hardened vault path checks: a symlinked folder pointing outside the vault is caught even for new files, checks fail closed if the vault path can't be resolved, and notes can no longer be written as non-Markdown files or inside `.git/` or app data (#53).
+- Some failures were silent: a broken git repo looked "clean", index errors were dropped, and unreadable notes vanished from search, tasks and the calendar. These now show a message. The GitHub token file is now readable by your user account only (#54).
+- File export/import (ICS, agenda, note HTML/Word, vault and HTML zips, static site, Assist recipes) now uses dialogs opened by the app's backend, and the backend only reads or writes paths you picked there, so a compromised page can't touch arbitrary files (#79).
+- A checklist item inside a code block was counted as a task: it showed up in the task list and calendar, and clicking a later checkbox in the preview could toggle the wrong line. Tasks in fenced code are now ignored. `npm test` runs all selftests and `npm run test:rust` the Rust tests (#55).
 
 ## [1.32.0] — 2026-11-06
 

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { GameProps } from "../../registry";
-import { createSnake, enqueue, tick, type Dir, type SnakeState } from "./engine";
+import { BONUS_TICKS, createSnake, enqueue, tick, type Dir, type SnakeState } from "./engine";
 import "./snake.css";
 
 type Speed = "slow" | "normal" | "fast";
@@ -35,6 +35,12 @@ export default function SnakeGame({ paused, stats, saveProgress, reportResult, s
   const savedRef = useRef(saved);
   savedRef.current = saved;
   const swipe = useRef<{ x: number; y: number } | null>(null);
+  /** Body before the last tick and when that tick happened, for smooth movement. */
+  const motion = useRef<{ prev: number[]; at: number; ms: number }>({ prev: [], at: 0, ms: 1 });
+
+  const reducedMotion = useRef(
+    typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true,
+  );
 
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
@@ -61,14 +67,46 @@ export default function SnakeGame({ paused, stats, saveProgress, reportResult, s
       ctx.arc(fx, fy, CELL / 2 - 4, 0, Math.PI * 2);
       ctx.stroke();
     }
+    // Bonus food: a diamond, with an arc that runs down as it expires.
+    if (s.bonus >= 0) {
+      const bx = (s.bonus % s.w) * CELL + CELL / 2;
+      const by = Math.floor(s.bonus / s.w) * CELL + CELL / 2;
+      const r = CELL / 2 - 4;
+      ctx.fillStyle = v("--ok", "#7faf96");
+      ctx.beginPath();
+      ctx.moveTo(bx, by - r);
+      ctx.lineTo(bx + r, by);
+      ctx.lineTo(bx, by + r);
+      ctx.lineTo(bx - r, by);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = v("--text", "#eee");
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(bx, by, CELL / 2 - 1.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (s.bonusLeft / BONUS_TICKS));
+      ctx.stroke();
+    }
+    // Each segment glides from where it was to where it is now. Jumps
+    // (wrap-around, a segment that just appeared) are not interpolated.
+    const { prev, at, ms } = motion.current;
+    const k = reducedMotion.current ? 1 : Math.max(0, Math.min(1, (performance.now() - at) / ms));
     s.body.forEach((idx, i) => {
-      const x = (idx % s.w) * CELL;
-      const y = Math.floor(idx / s.w) * CELL;
+      let x = idx % s.w;
+      let y = Math.floor(idx / s.w);
+      const from = prev[i];
+      if (k < 1 && from != null) {
+        const px = from % s.w;
+        const py = Math.floor(from / s.w);
+        if (Math.abs(px - x) + Math.abs(py - y) === 1) {
+          x = px + (x - px) * k;
+          y = py + (y - py) * k;
+        }
+      }
       ctx.fillStyle = i === 0 ? v("--text", "#eee") : v("--accent", "#8eb4d8");
-      ctx.fillRect(x + 1, y + 1, CELL - 2, CELL - 2);
+      ctx.fillRect(x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2);
       if (i === 0) {
         ctx.fillStyle = v("--bg", "#000");
-        ctx.fillRect(x + CELL / 2 - 3, y + CELL / 2 - 3, 6, 6);
+        ctx.fillRect(x * CELL + CELL / 2 - 3, y * CELL + CELL / 2 - 3, 6, 6);
       }
     });
   }, []);
@@ -87,9 +125,20 @@ export default function SnakeGame({ paused, stats, saveProgress, reportResult, s
   // Game clock: stops while paused, before the first move and after the end.
   useEffect(() => {
     if (paused || !started || !alive) return;
+    const ms = TICK_MS[saved.speed];
+    // Redraw every frame between ticks so the snake glides instead of hopping.
+    let raf = 0;
+    const glide = () => {
+      draw();
+      raf = requestAnimationFrame(glide);
+    };
+    if (!reducedMotion.current) raf = requestAnimationFrame(glide);
     const id = window.setInterval(() => {
-      const next = tick(stateRef.current!);
+      const before = stateRef.current!;
+      const next = tick(before);
       stateRef.current = next;
+      // A dead snake stays where it stopped.
+      motion.current = next.alive ? { prev: before.body, at: performance.now(), ms } : { prev: [], at: 0, ms: 1 };
       setScore(next.score);
       draw();
       if (!next.alive) {
@@ -98,8 +147,11 @@ export default function SnakeGame({ paused, stats, saveProgress, reportResult, s
         // reportResult clears progress; keep the settings.
         saveProgress(savedRef.current);
       }
-    }, TICK_MS[saved.speed]);
-    return () => window.clearInterval(id);
+    }, ms);
+    return () => {
+      window.clearInterval(id);
+      cancelAnimationFrame(raf);
+    };
   }, [alive, draw, paused, reportResult, saveProgress, saved.speed, started]);
 
   const turn = useCallback(
@@ -115,6 +167,7 @@ export default function SnakeGame({ paused, stats, saveProgress, reportResult, s
     savedRef.current = next;
     setSaved(next);
     stateRef.current = createSnake(GRID, GRID, next.wrap, seed());
+    motion.current = { prev: [], at: 0, ms: 1 };
     setStarted(false);
     setAlive(true);
     setScore(0);

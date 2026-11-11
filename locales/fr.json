@@ -1756,7 +1756,7 @@
       "grid": {
         "title": "Dégager le pré",
         "blurb": "Découvrez toutes les cases sûres grâce aux chiffres ; marquez les épines cachées.",
-        "howTo": "Chaque chiffre indique combien des huit cases voisines cachent une épine (✹).\n\nDécouvrir : clic, ou Entrée/Espace. La première case est toujours sûre.\nMarquer une épine (⚑) : clic droit, appui long ou F.\nSur un chiffre découvert dont les marques correspondent, découvrez à nouveau pour ouvrir le reste autour.\nDéplacez-vous avec les flèches.\n\nAvec « Sans deviner », chaque grille se résout par la seule logique."
+        "howTo": "Chaque chiffre indique combien des huit cases voisines cachent une épine (✹).\n\nDécouvrir : clic, ou Entrée/Espace. La première case est toujours sûre.\nMarquer une épine (⚑) : clic droit, appui long ou F.\nSur un chiffre découvert dont les marques correspondent, découvrez à nouveau pour ouvrir le reste autour.\nDéplacez-vous avec les flèches.\n\nAvec « Sans deviner », chaque grille se résout par la seule logique.\n« Grille du jour » propose la même grille toute la journée, résoluble par la seule logique, avec la case centrale déjà ouverte."
       },
       "bricks": {
         "title": "Inkbreak",
@@ -1771,12 +1771,12 @@
       "pairs": {
         "title": "Paires",
         "blurb": "Retournez deux cartes à la fois et trouvez toutes les paires.",
-        "howTo": "Retournez deux cartes. Si les symboles sont identiques, elles restent visibles ; sinon, elles se retournent.\nTrouvez toutes les paires en un minimum de coups.\n\nLes flèches passent d’une carte à l’autre ; Entrée ou Espace en retourne une."
+        "howTo": "Retournez deux cartes. Si les symboles sont identiques, elles restent visibles ; sinon, elles se retournent.\nTrouvez toutes les paires en un minimum de coups.\n\nLes flèches passent d’une carte à l’autre ; Entrée ou Espace en retourne une.\n\n« Donne du jour » dispose les mêmes cartes toute la journée."
       },
       "snake": {
         "title": "Serpent",
         "blurb": "Guidez le serpent vers la nourriture sans vous mordre la queue.",
-        "howTo": "Dirigez avec les flèches ou W A S D, en glissant sur le plateau ou avec les boutons dessous.\nChaque anneau mangé allonge le serpent. Toucher son propre corps met fin à la partie, tout comme les murs, sauf si « Traverser les murs » est activé."
+        "howTo": "Dirigez avec les flèches ou W A S D, en glissant sur le plateau ou avec les boutons dessous.\nChaque anneau mangé allonge le serpent. Toucher son propre corps met fin à la partie, tout comme les murs, sauf si « Traverser les murs » est activé.\nTous les cinq anneaux, un losange apparaît brièvement : il vaut 3 points et n'allonge pas le serpent."
       }
     },
     "words": {
@@ -1825,7 +1825,9 @@
       "cellFlagged": "marquée",
       "cellClear": "libre",
       "cellCount": "{{count}} à proximité",
-      "cellHazard": "épine"
+      "cellHazard": "épine",
+      "daily": "Grille du jour",
+      "dailyNote": "La grille du jour. La case centrale est déjà ouverte."
     },
     "bricks": {
       "status": "Vies {{lives}} · Score {{score}} · Niveau {{level}}",
@@ -1882,7 +1884,8 @@
       "undo": "Annuler",
       "redo": "Rétablir",
       "hint": "Indice",
-      "showConflicts": "Signaler les conflits"
+      "showConflicts": "Signaler les conflits",
+      "solvedIn": "Résolu en {{time}}."
     },
     "pairs": {
       "size": "Taille du plateau",
@@ -1896,7 +1899,9 @@
       "cardMatched": "symbole {{n}}, trouvée",
       "cardUp": "symbole {{n}}",
       "cardDown": "face cachée",
-      "best": "Moins de coups : {{moves}}"
+      "best": "Moins de coups : {{moves}}",
+      "daily": "Donne du jour",
+      "dailyNote": "La donne du jour."
     },
     "snake": {
       "speed": "Vitesse",

@@ -1,7 +1,9 @@
 /** Memory pairs (#134): find the matching symbols. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { dailySeed } from "../../daily";
 import type { GameProps } from "../../registry";
+import { localDayKey } from "../../stats";
 import { SIZES, deal, flip, isDone, settle, type PairsState, type SizeId } from "./engine";
 import "./pairs.css";
 
@@ -27,13 +29,15 @@ function readSaved(raw: unknown): Saved {
 
 const pairsOf = (id: SizeId) => (SIZES[id].cols * SIZES[id].rows) / 2;
 
-export default function PairsGame({ paused, stats, saveProgress, reportResult, setStatus }: GameProps) {
+export default function PairsGame({ paused, stats, saveProgress, reportResult, setStatus, celebrate }: GameProps) {
   const { t } = useTranslation();
   const [saved, setSaved] = useState<Saved>(() => readSaved(stats.progress));
   const [state, setState] = useState<PairsState>(() => deal(pairsOf(readSaved(stats.progress).size), seed()));
   const [seconds, setSeconds] = useState(0);
   const [focus, setFocus] = useState(0);
   const [announce, setAnnounce] = useState("");
+  /** Day key while the board on screen is the daily deal. */
+  const [daily, setDaily] = useState<string | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const savedRef = useRef(saved);
   savedRef.current = saved;
@@ -59,10 +63,12 @@ export default function PairsGame({ paused, stats, saveProgress, reportResult, s
     setStatus(t("relax.pairs.status", { moves: state.moves, seconds }));
   }, [state.moves, seconds, setStatus, t]);
 
-  const startNew = useCallback((next: Saved) => {
+  const startNew = useCallback((next: Saved, day: string | null = null) => {
     savedRef.current = next;
     setSaved(next);
-    setState(deal(pairsOf(next.size), seed()));
+    setDaily(day);
+    // The daily deal is the same all day for a given board size.
+    setState(deal(pairsOf(next.size), day ? dailySeed(day, `pairs:${next.size}`) : seed()));
     setSeconds(0);
     setFocus(0);
     setAnnounce("");
@@ -86,6 +92,7 @@ export default function PairsGame({ paused, stats, saveProgress, reportResult, s
       savedRef.current = nextSaved;
       setSaved(nextSaved);
       reportResult({ won: true, score: next.moves, lowerIsBetter: true });
+      celebrate();
       saveProgress(nextSaved);
     }
   };
@@ -120,13 +127,21 @@ export default function PairsGame({ paused, stats, saveProgress, reportResult, s
               onClick={() => {
                 const next = { ...savedRef.current, size: id };
                 saveProgress(next);
-                startNew(next);
+                startNew(next, daily ? localDayKey() : null);
               }}
             >
               {SIZES[id].cols}×{SIZES[id].rows}
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          className="btn"
+          aria-pressed={daily != null}
+          onClick={() => startNew(savedRef.current, localDayKey())}
+        >
+          {t("relax.pairs.daily")}
+        </button>
         <button type="button" className="btn" onClick={() => startNew(savedRef.current)}>
           {t("relax.pairs.newGame")}
         </button>

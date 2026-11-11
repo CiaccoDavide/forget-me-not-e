@@ -16,7 +16,7 @@ import { Spinner } from "../ui/Spinner";
 import { readRelaxState, writeRelaxState } from "./api";
 import { getAcceptedBreak, setAcceptedBreak } from "./breakOffer";
 import { GameFrame } from "./GameFrame";
-import { RELAX_GAMES, findRelaxGame, type RelaxGame } from "./registry";
+import { RELAX_GAMES, findRelaxGame, formatBest, type RelaxGame } from "./registry";
 import {
   emptyRelaxState,
   gameStats,
@@ -66,6 +66,8 @@ export function RelaxView({
   const [round, setRound] = useState(0);
   const [fresh, setFresh] = useState(false);
   const [breakOver, setBreakOver] = useState(false);
+  const [burst, setBurst] = useState(0);
+  const celebrate = useCallback(() => setBurst((n) => n + 1), []);
   const stateRef = useRef(state);
 
   useEffect(() => {
@@ -122,6 +124,7 @@ export function RelaxView({
     setPaused(false);
     setShowHowTo(false);
     setFresh(false);
+    setBurst(0);
     setRound((n) => n + 1);
     setActiveId(id);
   };
@@ -162,12 +165,21 @@ export function RelaxView({
   ) : null;
 
   if (active && Game) {
+    const live = gameStats(state, active.id);
+    const frameFacts = [
+      live.best != null ? t("relax.statsBest", { value: formatBest(active, live.best) }) : "",
+      live.streak > 0 ? t("relax.statsStreak", { count: live.streak }) : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
     return (
       <>
         {breakBanner}
         <GameFrame
           title={t(active.titleKey)}
           status={status}
+          facts={frameFacts}
+          burst={burst}
           howTo={t(active.howToKey)}
           showHowTo={showHowTo}
           onToggleHowTo={setShowHowTo}
@@ -175,6 +187,7 @@ export function RelaxView({
           onPausedChange={setPaused}
           onRestart={() => {
             setFresh(true);
+            setBurst(0);
             setStatus("");
             setPaused(false);
             setRound((n) => n + 1);
@@ -190,6 +203,7 @@ export function RelaxView({
               saveProgress={saveProgress}
               reportResult={reportResult}
               setStatus={setStatus}
+              celebrate={celebrate}
             />
           </Suspense>
         </GameFrame>
@@ -240,7 +254,7 @@ export function RelaxView({
               const stats = gameStats(state, game.id);
               const Icon = game.icon;
               const facts: string[] = [];
-              if (stats.best != null) facts.push(t("relax.statsBest", { value: stats.best }));
+              if (stats.best != null) facts.push(t("relax.statsBest", { value: formatBest(game, stats.best) }));
               if (stats.streak > 0) facts.push(t("relax.statsStreak", { count: stats.streak }));
               if (stats.plays > 0) facts.push(t("relax.statsPlays", { count: stats.plays }));
               return (

@@ -1756,7 +1756,7 @@
       "grid": {
         "title": "Maak de weide vrij",
         "blurb": "Onthul alle veilige vakjes met de cijferhints; markeer de verborgen doorns.",
-        "howTo": "Elk cijfer zegt in hoeveel van de acht omliggende vakjes een doorn (✹) zit.\n\nOnthullen: klik, of Enter/Spatie. Het eerste vakje is altijd veilig.\nDoorn markeren (⚑): rechtsklik, lang indrukken of F.\nOp een open cijfer waarvan de markeringen kloppen: onthul opnieuw om de rest eromheen te openen.\nBeweeg met de pijltjestoetsen.\n\nMet ‘Zonder gokken’ is elk bord puur logisch op te lossen."
+        "howTo": "Elk cijfer zegt in hoeveel van de acht omliggende vakjes een doorn (✹) zit.\n\nOnthullen: klik, of Enter/Spatie. Het eerste vakje is altijd veilig.\nDoorn markeren (⚑): rechtsklik, lang indrukken of F.\nOp een open cijfer waarvan de markeringen kloppen: onthul opnieuw om de rest eromheen te openen.\nBeweeg met de pijltjestoetsen.\n\nMet ‘Zonder gokken’ is elk bord puur logisch op te lossen.\n‘Dagbord’ geeft de hele dag hetzelfde bord, oplosbaar met alleen logica, met het middelste vak al open."
       },
       "bricks": {
         "title": "Inkbreak",
@@ -1771,12 +1771,12 @@
       "pairs": {
         "title": "Paren",
         "blurb": "Draai telkens twee kaarten om en vind alle paren.",
-        "howTo": "Draai twee kaarten om. Zijn de symbolen gelijk, dan blijven ze open; anders draaien ze terug.\nVind alle paren in zo weinig mogelijk zetten.\n\nPijltjestoetsen wisselen tussen kaarten; Enter of Spatie draait er één om."
+        "howTo": "Draai twee kaarten om. Zijn de symbolen gelijk, dan blijven ze open; anders draaien ze terug.\nVind alle paren in zo weinig mogelijk zetten.\n\nPijltjestoetsen wisselen tussen kaarten; Enter of Spatie draait er één om.\n\n‘Dagspel’ legt de hele dag dezelfde kaarten neer."
       },
       "snake": {
         "title": "Slang",
         "blurb": "Stuur de slang naar het eten en bots niet tegen jezelf.",
-        "howTo": "Stuur met de pijltjestoetsen of W A S D, door te vegen op het bord of met de knoppen eronder.\nElke ring die je eet maakt de slang langer. Tegen je eigen lijf botsen beëindigt het spel, net als de muren, tenzij ‘Door muren heen’ aan staat."
+        "howTo": "Stuur met de pijltjestoetsen of W A S D, door te vegen op het bord of met de knoppen eronder.\nElke ring die je eet maakt de slang langer. Tegen je eigen lijf botsen beëindigt het spel, net als de muren, tenzij ‘Door muren heen’ aan staat.\nNa elke vijfde ring verschijnt kort een ruit: die is 3 punten waard en maakt de slang niet langer."
       }
     },
     "words": {
@@ -1825,7 +1825,9 @@
       "cellFlagged": "gemarkeerd",
       "cellClear": "vrij",
       "cellCount": "{{count}} dichtbij",
-      "cellHazard": "doorn"
+      "cellHazard": "doorn",
+      "daily": "Dagbord",
+      "dailyNote": "Het dagbord van vandaag. Het middelste vak is al open."
     },
     "bricks": {
       "status": "Levens {{lives}} · Score {{score}} · Level {{level}}",
@@ -1882,7 +1884,8 @@
       "undo": "Ongedaan maken",
       "redo": "Opnieuw",
       "hint": "Hint",
-      "showConflicts": "Conflicten markeren"
+      "showConflicts": "Conflicten markeren",
+      "solvedIn": "Opgelost in {{time}}."
     },
     "pairs": {
       "size": "Bordgrootte",
@@ -1896,7 +1899,9 @@
       "cardMatched": "symbool {{n}}, gevonden",
       "cardUp": "symbool {{n}}",
       "cardDown": "dicht",
-      "best": "Minste zetten: {{moves}}"
+      "best": "Minste zetten: {{moves}}",
+      "daily": "Dagspel",
+      "dailyNote": "Het dagspel van vandaag."
     },
     "snake": {
       "speed": "Snelheid",

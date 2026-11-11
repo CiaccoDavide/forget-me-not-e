@@ -1756,7 +1756,7 @@
       "grid": {
         "title": "Limpar o prado",
         "blurb": "Descubra todas as casas seguras com as pistas numéricas; marque os espinhos escondidos.",
-        "howTo": "Cada número indica quantas das oito casas vizinhas escondem um espinho (✹).\n\nDescobrir: clique, ou Enter/Espaço. A primeira casa é sempre segura.\nMarcar um espinho (⚑): clique direito, toque longo ou F.\nNum número descoberto cujas marcas coincidem, descubra de novo para abrir o resto à volta.\nMova-se com as setas.\n\nCom «Sem adivinhar», cada tabuleiro resolve-se só com lógica."
+        "howTo": "Cada número indica quantas das oito casas vizinhas escondem um espinho (✹).\n\nDescobrir: clique, ou Enter/Espaço. A primeira casa é sempre segura.\nMarcar um espinho (⚑): clique direito, toque longo ou F.\nNum número descoberto cujas marcas coincidem, descubra de novo para abrir o resto à volta.\nMova-se com as setas.\n\nCom «Sem adivinhar», cada tabuleiro resolve-se só com lógica.\n“Tabuleiro do dia” dá o mesmo tabuleiro durante todo o dia, resolúvel apenas com lógica, com a casa central já aberta."
       },
       "bricks": {
         "title": "Inkbreak",
@@ -1771,12 +1771,12 @@
       "pairs": {
         "title": "Pares",
         "blurb": "Vire duas cartas de cada vez e encontre todos os pares.",
-        "howTo": "Vire duas cartas. Se os símbolos forem iguais ficam à vista; senão, voltam a virar-se.\nEncontre todos os pares com o mínimo de jogadas.\n\nAs setas movem entre cartas; Enter ou Espaço vira uma."
+        "howTo": "Vire duas cartas. Se os símbolos forem iguais ficam à vista; senão, voltam a virar-se.\nEncontre todos os pares com o mínimo de jogadas.\n\nAs setas movem entre cartas; Enter ou Espaço vira uma.\n\n“Mão do dia” dispõe as mesmas cartas durante todo o dia."
       },
       "snake": {
         "title": "Cobra",
         "blurb": "Guie a cobra até à comida sem bater em si própria.",
-        "howTo": "Conduza com as setas ou W A S D, deslizando no tabuleiro ou com os botões por baixo.\nCada anel comido aumenta a cobra. Bater no próprio corpo termina o jogo, tal como as paredes, a não ser que «Atravessar paredes» esteja ligado."
+        "howTo": "Conduza com as setas ou W A S D, deslizando no tabuleiro ou com os botões por baixo.\nCada anel comido aumenta a cobra. Bater no próprio corpo termina o jogo, tal como as paredes, a não ser que «Atravessar paredes» esteja ligado.\nA cada cinco anéis aparece um losango durante pouco tempo: vale 3 pontos e não aumenta a cobra."
       }
     },
     "words": {
@@ -1825,7 +1825,9 @@
       "cellFlagged": "marcada",
       "cellClear": "livre",
       "cellCount": "{{count}} por perto",
-      "cellHazard": "espinho"
+      "cellHazard": "espinho",
+      "daily": "Tabuleiro do dia",
+      "dailyNote": "O tabuleiro de hoje. A casa central já está aberta."
     },
     "bricks": {
       "status": "Vidas {{lives}} · Pontos {{score}} · Nível {{level}}",
@@ -1882,7 +1884,8 @@
       "undo": "Anular",
       "redo": "Refazer",
       "hint": "Dica",
-      "showConflicts": "Realçar conflitos"
+      "showConflicts": "Realçar conflitos",
+      "solvedIn": "Resolvido em {{time}}."
     },
     "pairs": {
       "size": "Tamanho do tabuleiro",
@@ -1896,7 +1899,9 @@
       "cardMatched": "símbolo {{n}}, emparelhada",
       "cardUp": "símbolo {{n}}",
       "cardDown": "virada para baixo",
-      "best": "Menos jogadas: {{moves}}"
+      "best": "Menos jogadas: {{moves}}",
+      "daily": "Mão do dia",
+      "dailyNote": "A mão de hoje."
     },
     "snake": {
       "speed": "Velocidade",
