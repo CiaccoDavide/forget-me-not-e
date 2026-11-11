@@ -1540,6 +1540,21 @@
         "title": "Inkbreak",
         "blurb": "Laat de bal van je batje stuiteren en breek alle stenen.",
         "howTo": "Beweeg het batje met de muis of je vinger, of met ← → (A / D). Druk op Spatie of tik om te starten.\n\nWaar de bal het batje raakt bepaalt de richting: de randen sturen hem opzij.\n\nStenen: effen stenen breken na één tik; omlijste hebben er twee nodig (ze barsten na de eerste); gearceerde breken nooit.\nVang vallende fiches: ↔ breder batje, ⁂ extra ballen, ◷ tragere bal, ♥ extra leven."
+      },
+      "sudoku": {
+        "title": "Sudoku",
+        "blurb": "Vul het rooster zodat elke rij, kolom en elk blok 1 tot 9 bevat.",
+        "howTo": "Elke rij, kolom en elk 3×3-blok moet de cijfers 1 tot 9 precies één keer bevatten.\n\nKies een vakje en typ een cijfer of gebruik het cijferblok. Pijltjestoetsen verplaatsen de selectie.\nN zet potloodnotities aan of uit (of houd Shift ingedrukt bij het typen).\nBackspace wist, Z maakt ongedaan, Y herhaalt, H vult één vakje voor je in.\n\nJe puzzel wordt onderweg opgeslagen."
+      },
+      "pairs": {
+        "title": "Paren",
+        "blurb": "Draai telkens twee kaarten om en vind alle paren.",
+        "howTo": "Draai twee kaarten om. Zijn de symbolen gelijk, dan blijven ze open; anders draaien ze terug.\nVind alle paren in zo weinig mogelijk zetten.\n\nPijltjestoetsen wisselen tussen kaarten; Enter of Spatie draait er één om."
+      },
+      "snake": {
+        "title": "Slang",
+        "blurb": "Stuur de slang naar het eten en bots niet tegen jezelf.",
+        "howTo": "Stuur met de pijltjestoetsen of W A S D, door te vegen op het bord of met de knoppen eronder.\nElke ring die je eet maakt de slang langer. Tegen je eigen lijf botsen beëindigt het spel, net als de muren, tenzij ‘Door muren heen’ aan staat."
       }
     },
     "words": {
@@ -1601,6 +1616,65 @@
       "slowerBall": "Tragere bal",
       "bestLevel": "Verste level: {{level}}",
       "canvasLabel": "Speelveld van Inkbreak. Levens, score en level staan in de werkbalk."
+    },
+    "sudoku": {
+      "difficulty": "Moeilijkheid",
+      "levels": {
+        "easy": "Makkelijk",
+        "medium": "Gemiddeld",
+        "hard": "Moeilijk"
+      },
+      "daily": "Dagpuzzel",
+      "newPuzzle": "Nieuwe puzzel",
+      "dailyNote": "De dagpuzzel van vandaag.",
+      "solved": "Opgelost!",
+      "board": "Sudokurooster",
+      "cellAt": "Rij {{row}}, kolom {{col}}",
+      "given": "gegeven",
+      "conflict": "conflict",
+      "empty": "leeg",
+      "pad": "Cijfers",
+      "erase": "Wissen",
+      "notes": "Potloodnotities",
+      "undo": "Ongedaan maken",
+      "redo": "Opnieuw",
+      "hint": "Hint",
+      "showConflicts": "Conflicten markeren"
+    },
+    "pairs": {
+      "size": "Bordgrootte",
+      "newGame": "Nieuw spel",
+      "status": "Zetten {{moves}} · {{seconds}} s",
+      "match": "Paar gevonden.",
+      "noMatch": "Geen paar.",
+      "done": "Alle paren gevonden in {{moves}} zetten.",
+      "board": "Kaarten",
+      "cardAt": "Rij {{row}}, kolom {{col}}",
+      "cardMatched": "symbool {{n}}, gevonden",
+      "cardUp": "symbool {{n}}",
+      "cardDown": "dicht",
+      "best": "Minste zetten: {{moves}}"
+    },
+    "snake": {
+      "speed": "Snelheid",
+      "speeds": {
+        "slow": "Langzaam",
+        "normal": "Normaal",
+        "fast": "Snel"
+      },
+      "wrap": "Door muren heen",
+      "status": "Score {{score}}",
+      "ready": "Druk op een pijltjestoets of veeg om te beginnen.",
+      "over": "Game over — score {{score}}.",
+      "playAgain": "Opnieuw spelen",
+      "canvasLabel": "Slangenbord. De score staat in de werkbalk.",
+      "pad": "Richting",
+      "dirs": {
+        "up": "Omhoog",
+        "down": "Omlaag",
+        "left": "Links",
+        "right": "Rechts"
+      }
     }
   },
   "funfact": {

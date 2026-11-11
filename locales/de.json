@@ -1540,6 +1540,21 @@
         "title": "Inkbreak",
         "blurb": "Lass den Ball vom Schläger abprallen und zerstöre alle Steine.",
         "howTo": "Bewege den Schläger mit Maus oder Finger oder mit ← → (A / D). Leertaste oder Tippen startet den Ball.\n\nWo der Ball den Schläger trifft, bestimmt die Richtung: Die Ränder lenken ihn zur Seite.\n\nSteine: einfarbige brechen nach einem Treffer; gerahmte brauchen zwei (sie reißen nach dem ersten); schraffierte brechen nie.\nFange fallende Marken: ↔ breiterer Schläger, ⁂ zusätzliche Bälle, ◷ langsamerer Ball, ♥ Extraleben."
+      },
+      "sudoku": {
+        "title": "Sudoku",
+        "blurb": "Fülle das Gitter so, dass jede Zeile, Spalte und Box 1 bis 9 enthält.",
+        "howTo": "Jede Zeile, Spalte und 3×3-Box muss die Ziffern 1 bis 9 genau einmal enthalten.\n\nWähle ein Feld und tippe eine Ziffer oder nutze das Ziffernfeld. Pfeiltasten bewegen die Auswahl.\nN schaltet Notizen ein oder aus (oder Umschalt beim Tippen halten).\nRücktaste löscht, Z macht rückgängig, Y wiederholt, H füllt ein Feld für dich.\n\nDein Rätsel wird laufend gespeichert."
+      },
+      "pairs": {
+        "title": "Paare",
+        "blurb": "Decke je zwei Karten auf und finde alle passenden Paare.",
+        "howTo": "Decke zwei Karten auf. Passen die Symbole, bleiben sie offen; sonst drehen sie sich wieder um.\nFinde alle Paare mit möglichst wenigen Zügen.\n\nPfeiltasten wechseln zwischen den Karten; Enter oder Leertaste deckt eine auf."
+      },
+      "snake": {
+        "title": "Schlange",
+        "blurb": "Lenke die Schlange zum Futter und stoße nicht mit dir selbst zusammen.",
+        "howTo": "Steuere mit den Pfeiltasten oder W A S D, wische über das Feld oder nutze die Tasten darunter.\nJeder gefressene Ring macht die Schlange länger. Wer in den eigenen Körper läuft, verliert – ebenso an den Wänden, außer „Durch Wände gehen“ ist an."
       }
     },
     "words": {
@@ -1601,6 +1616,65 @@
       "slowerBall": "Langsamerer Ball",
       "bestLevel": "Weitestes Level: {{level}}",
       "canvasLabel": "Inkbreak-Spielfeld. Leben, Punkte und Level stehen in der Werkzeugleiste."
+    },
+    "sudoku": {
+      "difficulty": "Schwierigkeit",
+      "levels": {
+        "easy": "Leicht",
+        "medium": "Mittel",
+        "hard": "Schwer"
+      },
+      "daily": "Tagesrätsel",
+      "newPuzzle": "Neues Rätsel",
+      "dailyNote": "Das heutige Tagesrätsel.",
+      "solved": "Gelöst!",
+      "board": "Sudoku-Gitter",
+      "cellAt": "Zeile {{row}}, Spalte {{col}}",
+      "given": "vorgegeben",
+      "conflict": "Konflikt",
+      "empty": "leer",
+      "pad": "Ziffern",
+      "erase": "Löschen",
+      "notes": "Notizen",
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "hint": "Hinweis",
+      "showConflicts": "Konflikte hervorheben"
+    },
+    "pairs": {
+      "size": "Feldgröße",
+      "newGame": "Neues Spiel",
+      "status": "Züge {{moves}} · {{seconds}} s",
+      "match": "Paar gefunden.",
+      "noMatch": "Kein Paar.",
+      "done": "Alle Paare in {{moves}} Zügen gefunden.",
+      "board": "Karten",
+      "cardAt": "Zeile {{row}}, Spalte {{col}}",
+      "cardMatched": "Symbol {{n}}, gefunden",
+      "cardUp": "Symbol {{n}}",
+      "cardDown": "verdeckt",
+      "best": "Wenigste Züge: {{moves}}"
+    },
+    "snake": {
+      "speed": "Tempo",
+      "speeds": {
+        "slow": "Langsam",
+        "normal": "Normal",
+        "fast": "Schnell"
+      },
+      "wrap": "Durch Wände gehen",
+      "status": "Punkte {{score}}",
+      "ready": "Pfeiltaste drücken oder wischen, um zu starten.",
+      "over": "Spiel vorbei – {{score}} Punkte.",
+      "playAgain": "Nochmal spielen",
+      "canvasLabel": "Schlangen-Spielfeld. Der Punktestand steht in der Werkzeugleiste.",
+      "pad": "Richtung",
+      "dirs": {
+        "up": "Hoch",
+        "down": "Runter",
+        "left": "Links",
+        "right": "Rechts"
+      }
     }
   },
   "funfact": {

@@ -1540,6 +1540,21 @@
         "title": "Inkbreak",
         "blurb": "Odbijaj piłkę paletką, aby zbić wszystkie cegły.",
         "howTo": "Ruszaj paletką myszą lub palcem albo klawiszami ← → (A / D). Naciśnij Spację lub dotknij, aby wystrzelić piłkę.\n\nMiejsce odbicia na paletce nadaje kierunek: krawędzie posyłają piłkę w bok.\n\nCegły: jednolite pękają po jednym trafieniu; z ramką wymagają dwóch (pękają po pierwszym); zakreskowane są niezniszczalne.\nŁap spadające żetony: ↔ szersza paletka, ⁂ dodatkowe piłki, ◷ wolniejsza piłka, ♥ dodatkowe życie."
+      },
+      "sudoku": {
+        "title": "Sudoku",
+        "blurb": "Wypełnij planszę tak, aby każdy wiersz, kolumna i kwadrat zawierały cyfry 1–9.",
+        "howTo": "Każdy wiersz, kolumna i kwadrat 3×3 musi zawierać cyfry od 1 do 9 dokładnie raz.\n\nWybierz pole, a potem wpisz cyfrę lub użyj klawiatury ekranowej. Strzałki przesuwają zaznaczenie.\nN włącza lub wyłącza notatki (albo przytrzymaj Shift podczas wpisywania).\nBackspace kasuje, Z cofa, Y ponawia, H wypełnia jedno pole za ciebie.\n\nŁamigłówka zapisuje się na bieżąco."
+      },
+      "pairs": {
+        "title": "Pary",
+        "blurb": "Odkrywaj po dwie karty i znajdź wszystkie pary.",
+        "howTo": "Odkryj dwie karty. Jeśli symbole są takie same, zostają odkryte; jeśli nie, odwracają się z powrotem.\nZnajdź wszystkie pary w jak najmniejszej liczbie ruchów.\n\nStrzałki przechodzą między kartami; Enter lub Spacja odkrywa kartę."
+      },
+      "snake": {
+        "title": "Wąż",
+        "blurb": "Prowadź węża do jedzenia i nie wpadnij na siebie.",
+        "howTo": "Steruj strzałkami lub W A S D, przesuwając palcem po planszy albo przyciskami poniżej.\nKażdy zjedzony pierścień wydłuża węża. Wpadnięcie na własne ciało kończy grę, podobnie jak ściany, chyba że włączono „Przechodź przez ściany”."
       }
     },
     "words": {
@@ -1601,6 +1616,65 @@
       "slowerBall": "Wolniejsza piłka",
       "bestLevel": "Najdalszy poziom: {{level}}",
       "canvasLabel": "Pole gry Inkbreak. Życia, wynik i poziom są na pasku narzędzi."
+    },
+    "sudoku": {
+      "difficulty": "Trudność",
+      "levels": {
+        "easy": "Łatwy",
+        "medium": "Średni",
+        "hard": "Trudny"
+      },
+      "daily": "Łamigłówka dnia",
+      "newPuzzle": "Nowa łamigłówka",
+      "dailyNote": "Dzisiejsza łamigłówka dnia.",
+      "solved": "Rozwiązane!",
+      "board": "Plansza Sudoku",
+      "cellAt": "Wiersz {{row}}, kolumna {{col}}",
+      "given": "dana",
+      "conflict": "konflikt",
+      "empty": "puste",
+      "pad": "Cyfry",
+      "erase": "Wymaż",
+      "notes": "Notatki",
+      "undo": "Cofnij",
+      "redo": "Ponów",
+      "hint": "Podpowiedź",
+      "showConflicts": "Podświetlaj konflikty"
+    },
+    "pairs": {
+      "size": "Rozmiar planszy",
+      "newGame": "Nowa gra",
+      "status": "Ruchy {{moves}} · {{seconds}} s",
+      "match": "Para.",
+      "noMatch": "Brak pary.",
+      "done": "Wszystkie pary w {{moves}} ruchach.",
+      "board": "Karty",
+      "cardAt": "Wiersz {{row}}, kolumna {{col}}",
+      "cardMatched": "symbol {{n}}, dopasowana",
+      "cardUp": "symbol {{n}}",
+      "cardDown": "zakryta",
+      "best": "Najmniej ruchów: {{moves}}"
+    },
+    "snake": {
+      "speed": "Prędkość",
+      "speeds": {
+        "slow": "Wolno",
+        "normal": "Normalnie",
+        "fast": "Szybko"
+      },
+      "wrap": "Przechodź przez ściany",
+      "status": "Wynik {{score}}",
+      "ready": "Naciśnij strzałkę lub przesuń palcem, aby zacząć.",
+      "over": "Koniec gry — wynik {{score}}.",
+      "playAgain": "Zagraj ponownie",
+      "canvasLabel": "Plansza węża. Wynik jest na pasku narzędzi.",
+      "pad": "Kierunek",
+      "dirs": {
+        "up": "Góra",
+        "down": "Dół",
+        "left": "Lewo",
+        "right": "Prawo"
+      }
     }
   },
   "funfact": {

@@ -12,6 +12,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Three more Relax games: Sudoku (three difficulties, a daily puzzle, pencil marks, conflict highlighting, undo/redo, hints, auto-save), Pairs (four board sizes) and Snake (three speeds, optional pass-through walls, keys, swipe or on-screen buttons) (#134).
 - Relax game Inkbreak: a brick-breaker with ten hand-made levels and an endless mode, two-hit and unbreakable bricks, four power-ups, mouse / touch / keyboard control, a “Slower ball” option, and colours taken from the active theme (#133).
 - Relax game Clear the meadow: a mine-clearing grid puzzle in three sizes with a safe first reveal, an optional “No guessing needed” mode whose boards are solvable by logic alone, keyboard play (arrows, Enter, F), long-press marking on touch, and best times per size (#132).
 - Relax game Letterbloom: guess a five-letter English word in six tries — Daily (one word per date, counts towards the streak) and Practice modes, hard mode, on-screen and physical keyboard, marks shown by shape and symbol as well as colour (#131).

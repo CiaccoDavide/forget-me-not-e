@@ -1540,6 +1540,21 @@
         "title": "Inkbreak",
         "blurb": "Haz rebotar la bola en la pala para romper todos los ladrillos.",
         "howTo": "Mueve la pala con el ratón o el dedo, o con ← → (A / D). Pulsa Espacio o toca para lanzar.\n\nEl punto donde la bola toca la pala la dirige: los bordes la mandan de lado.\n\nLadrillos: los lisos se rompen de un golpe; los enmarcados necesitan dos (se agrietan tras el primero); los rayados no se rompen nunca.\nAtrapa las fichas que caen: ↔ pala más ancha, ⁂ bolas extra, ◷ bola más lenta, ♥ vida extra."
+      },
+      "sudoku": {
+        "title": "Sudoku",
+        "blurb": "Rellena la cuadrícula para que cada fila, columna y caja tenga del 1 al 9.",
+        "howTo": "Cada fila, columna y caja de 3×3 debe contener las cifras del 1 al 9 una sola vez.\n\nSelecciona una casilla y escribe una cifra o usa el teclado numérico. Las flechas mueven la selección.\nN activa o desactiva las notas (o mantén Mayús al escribir).\nRetroceso borra, Z deshace, Y rehace, H rellena una casilla por ti.\n\nEl tablero se guarda sobre la marcha."
+      },
+      "pairs": {
+        "title": "Parejas",
+        "blurb": "Da la vuelta a dos cartas cada vez y encuentra todas las parejas.",
+        "howTo": "Da la vuelta a dos cartas. Si los símbolos coinciden, se quedan boca arriba; si no, se vuelven a girar.\nEncuentra todas las parejas con los menos movimientos posibles.\n\nLas flechas mueven entre cartas; Intro o Espacio gira una."
+      },
+      "snake": {
+        "title": "Serpiente",
+        "blurb": "Guía la serpiente hasta la comida sin chocar contigo.",
+        "howTo": "Dirige con las flechas o W A S D, deslizando sobre el tablero o con los botones de abajo.\nCada anillo que comes alarga la serpiente. Chocar con tu propio cuerpo termina la partida, igual que las paredes, salvo que «Atravesar paredes» esté activado."
       }
     },
     "words": {
@@ -1601,6 +1616,65 @@
       "slowerBall": "Bola más lenta",
       "bestLevel": "Nivel más lejano: {{level}}",
       "canvasLabel": "Campo de juego de Inkbreak. Vidas, puntos y nivel están en la barra superior."
+    },
+    "sudoku": {
+      "difficulty": "Dificultad",
+      "levels": {
+        "easy": "Fácil",
+        "medium": "Medio",
+        "hard": "Difícil"
+      },
+      "daily": "Sudoku del día",
+      "newPuzzle": "Nuevo sudoku",
+      "dailyNote": "El sudoku de hoy.",
+      "solved": "¡Resuelto!",
+      "board": "Cuadrícula de Sudoku",
+      "cellAt": "Fila {{row}}, columna {{col}}",
+      "given": "dada",
+      "conflict": "conflicto",
+      "empty": "vacía",
+      "pad": "Cifras",
+      "erase": "Borrar",
+      "notes": "Notas",
+      "undo": "Deshacer",
+      "redo": "Rehacer",
+      "hint": "Pista",
+      "showConflicts": "Resaltar conflictos"
+    },
+    "pairs": {
+      "size": "Tamaño del tablero",
+      "newGame": "Nueva partida",
+      "status": "Movimientos {{moves}} · {{seconds}} s",
+      "match": "Pareja.",
+      "noMatch": "No coinciden.",
+      "done": "Todas las parejas en {{moves}} movimientos.",
+      "board": "Cartas",
+      "cardAt": "Fila {{row}}, columna {{col}}",
+      "cardMatched": "símbolo {{n}}, emparejada",
+      "cardUp": "símbolo {{n}}",
+      "cardDown": "boca abajo",
+      "best": "Menos movimientos: {{moves}}"
+    },
+    "snake": {
+      "speed": "Velocidad",
+      "speeds": {
+        "slow": "Lenta",
+        "normal": "Normal",
+        "fast": "Rápida"
+      },
+      "wrap": "Atravesar paredes",
+      "status": "Puntos {{score}}",
+      "ready": "Pulsa una flecha o desliza para empezar.",
+      "over": "Fin de la partida — {{score}} puntos.",
+      "playAgain": "Jugar otra vez",
+      "canvasLabel": "Tablero de la serpiente. La puntuación está en la barra superior.",
+      "pad": "Dirección",
+      "dirs": {
+        "up": "Arriba",
+        "down": "Abajo",
+        "left": "Izquierda",
+        "right": "Derecha"
+      }
     }
   },
   "funfact": {

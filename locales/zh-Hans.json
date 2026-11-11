@@ -1540,6 +1540,21 @@
         "title": "Inkbreak",
         "blurb": "用挡板弹球，击碎所有砖块。",
         "howTo": "用鼠标或手指移动挡板，也可以按 ← →（A / D）。按空格或点击发球。\n\n球落在挡板上的位置决定方向：打在边缘会斜着飞出。\n\n砖块：纯色砖一击即碎；带边框的需要两击（第一击后出现裂纹）；斜线砖无法击碎。\n接住掉落的道具：↔ 加宽挡板，⁂ 增加小球，◷ 小球减速，♥ 增加生命。"
+      },
+      "sudoku": {
+        "title": "Sudoku",
+        "blurb": "填满格子，使每行、每列和每宫都包含 1 到 9。",
+        "howTo": "每一行、每一列和每个 3×3 宫都必须包含数字 1 到 9 各一次。\n\n选中一格后输入数字，或使用数字键盘。方向键移动选择。\n按 N 开关笔记（或输入时按住 Shift）。\n退格键清除，Z 撤销，Y 重做，H 帮你填一格。\n\n进度会自动保存。"
+      },
+      "pairs": {
+        "title": "翻牌配对",
+        "blurb": "每次翻两张牌，找出所有相同的一对。",
+        "howTo": "翻开两张牌。图案相同就保持翻开，不同则翻回去。\n用尽量少的步数找出所有配对。\n\n方向键在牌之间移动；回车或空格翻牌。"
+      },
+      "snake": {
+        "title": "贪吃蛇",
+        "blurb": "引导小蛇吃到食物，别撞到自己。",
+        "howTo": "用方向键或 W A S D 控制，也可以在棋盘上滑动或使用下方按钮。\n每吃掉一个圆环，蛇就变长。撞到自己的身体游戏结束；撞墙也一样，除非开启“穿墙”。"
       }
     },
     "words": {
@@ -1601,6 +1616,65 @@
       "slowerBall": "减慢球速",
       "bestLevel": "最远关卡：{{level}}",
       "canvasLabel": "Inkbreak 游戏区域。生命、分数和关卡显示在工具栏中。"
+    },
+    "sudoku": {
+      "difficulty": "难度",
+      "levels": {
+        "easy": "简单",
+        "medium": "中等",
+        "hard": "困难"
+      },
+      "daily": "每日一题",
+      "newPuzzle": "新题目",
+      "dailyNote": "今天的每日一题。",
+      "solved": "完成！",
+      "board": "数独棋盘",
+      "cellAt": "第 {{row}} 行第 {{col}} 列",
+      "given": "题目数字",
+      "conflict": "冲突",
+      "empty": "空",
+      "pad": "数字",
+      "erase": "清除",
+      "notes": "笔记",
+      "undo": "撤销",
+      "redo": "重做",
+      "hint": "提示",
+      "showConflicts": "高亮冲突"
+    },
+    "pairs": {
+      "size": "棋盘大小",
+      "newGame": "新游戏",
+      "status": "步数 {{moves}} · {{seconds}} 秒",
+      "match": "配对成功。",
+      "noMatch": "不匹配。",
+      "done": "用 {{moves}} 步找出了所有配对。",
+      "board": "卡牌",
+      "cardAt": "第 {{row}} 行第 {{col}} 列",
+      "cardMatched": "图案 {{n}}，已配对",
+      "cardUp": "图案 {{n}}",
+      "cardDown": "背面朝上",
+      "best": "最少步数：{{moves}}"
+    },
+    "snake": {
+      "speed": "速度",
+      "speeds": {
+        "slow": "慢",
+        "normal": "正常",
+        "fast": "快"
+      },
+      "wrap": "穿墙",
+      "status": "得分 {{score}}",
+      "ready": "按方向键或滑动开始。",
+      "over": "游戏结束——得分 {{score}}。",
+      "playAgain": "再玩一次",
+      "canvasLabel": "贪吃蛇棋盘。得分显示在工具栏中。",
+      "pad": "方向",
+      "dirs": {
+        "up": "上",
+        "down": "下",
+        "left": "左",
+        "right": "右"
+      }
     }
   },
   "funfact": {

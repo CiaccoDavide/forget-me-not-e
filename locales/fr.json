@@ -1540,6 +1540,21 @@
         "title": "Inkbreak",
         "blurb": "Faites rebondir la balle sur la raquette pour casser toutes les briques.",
         "howTo": "Déplacez la raquette à la souris ou au doigt, ou avec ← → (A / D). Appuyez sur Espace ou touchez pour lancer.\n\nL’endroit où la balle touche la raquette l’oriente : les bords l’envoient sur le côté.\n\nBriques : les pleines cassent en un coup ; les encadrées en demandent deux (elles se fissurent au premier) ; les hachurées ne cassent jamais.\nAttrapez les jetons qui tombent : ↔ raquette plus large, ⁂ balles en plus, ◷ balle plus lente, ♥ vie en plus."
+      },
+      "sudoku": {
+        "title": "Sudoku",
+        "blurb": "Remplissez la grille pour que chaque ligne, colonne et bloc contienne 1 à 9.",
+        "howTo": "Chaque ligne, colonne et bloc 3×3 doit contenir les chiffres de 1 à 9 une seule fois.\n\nSélectionnez une case puis tapez un chiffre ou utilisez le pavé. Les flèches déplacent la sélection.\nN active ou désactive les annotations (ou maintenez Maj en tapant).\nRetour arrière efface, Z annule, Y rétablit, H remplit une case pour vous.\n\nVotre grille est enregistrée au fur et à mesure."
+      },
+      "pairs": {
+        "title": "Paires",
+        "blurb": "Retournez deux cartes à la fois et trouvez toutes les paires.",
+        "howTo": "Retournez deux cartes. Si les symboles sont identiques, elles restent visibles ; sinon, elles se retournent.\nTrouvez toutes les paires en un minimum de coups.\n\nLes flèches passent d’une carte à l’autre ; Entrée ou Espace en retourne une."
+      },
+      "snake": {
+        "title": "Serpent",
+        "blurb": "Guidez le serpent vers la nourriture sans vous mordre la queue.",
+        "howTo": "Dirigez avec les flèches ou W A S D, en glissant sur le plateau ou avec les boutons dessous.\nChaque anneau mangé allonge le serpent. Toucher son propre corps met fin à la partie, tout comme les murs, sauf si « Traverser les murs » est activé."
       }
     },
     "words": {
@@ -1601,6 +1616,65 @@
       "slowerBall": "Balle plus lente",
       "bestLevel": "Niveau le plus loin : {{level}}",
       "canvasLabel": "Terrain de jeu Inkbreak. Les vies, le score et le niveau sont dans la barre d’outils."
+    },
+    "sudoku": {
+      "difficulty": "Difficulté",
+      "levels": {
+        "easy": "Facile",
+        "medium": "Moyen",
+        "hard": "Difficile"
+      },
+      "daily": "Grille du jour",
+      "newPuzzle": "Nouvelle grille",
+      "dailyNote": "La grille du jour.",
+      "solved": "Résolu !",
+      "board": "Grille de Sudoku",
+      "cellAt": "Ligne {{row}}, colonne {{col}}",
+      "given": "donné",
+      "conflict": "conflit",
+      "empty": "vide",
+      "pad": "Chiffres",
+      "erase": "Effacer",
+      "notes": "Annotations",
+      "undo": "Annuler",
+      "redo": "Rétablir",
+      "hint": "Indice",
+      "showConflicts": "Signaler les conflits"
+    },
+    "pairs": {
+      "size": "Taille du plateau",
+      "newGame": "Nouvelle partie",
+      "status": "Coups {{moves}} · {{seconds}} s",
+      "match": "Paire trouvée.",
+      "noMatch": "Pas de paire.",
+      "done": "Toutes les paires trouvées en {{moves}} coups.",
+      "board": "Cartes",
+      "cardAt": "Ligne {{row}}, colonne {{col}}",
+      "cardMatched": "symbole {{n}}, trouvée",
+      "cardUp": "symbole {{n}}",
+      "cardDown": "face cachée",
+      "best": "Moins de coups : {{moves}}"
+    },
+    "snake": {
+      "speed": "Vitesse",
+      "speeds": {
+        "slow": "Lente",
+        "normal": "Normale",
+        "fast": "Rapide"
+      },
+      "wrap": "Traverser les murs",
+      "status": "Score {{score}}",
+      "ready": "Appuyez sur une flèche ou glissez pour commencer.",
+      "over": "Partie terminée — score {{score}}.",
+      "playAgain": "Rejouer",
+      "canvasLabel": "Plateau du serpent. Le score est affiché dans la barre d’outils.",
+      "pad": "Direction",
+      "dirs": {
+        "up": "Haut",
+        "down": "Bas",
+        "left": "Gauche",
+        "right": "Droite"
+      }
     }
   },
   "funfact": {

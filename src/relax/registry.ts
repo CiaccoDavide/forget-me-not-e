@@ -3,7 +3,15 @@
  * under `src/relax/games/`. `load` must be a dynamic import so game code
  * stays out of the startup bundle.
  */
-import { BrickWall, Flower2, Grid3x3, type LucideIcon } from "lucide-react";
+import {
+  BrickWall,
+  Copy,
+  Flower2,
+  Grid3x3,
+  Hash,
+  Worm,
+  type LucideIcon,
+} from "lucide-react";
 import type { ComponentType } from "react";
 import type { GameResult, GameStats } from "./stats";
 
@@ -57,6 +65,30 @@ export const RELAX_GAMES: RelaxGame[] = [
     howToKey: "relax.games.bricks.howTo",
     icon: BrickWall,
     load: () => import("./games/bricks/BricksGame"),
+  },
+  {
+    id: "sudoku",
+    titleKey: "relax.games.sudoku.title",
+    blurbKey: "relax.games.sudoku.blurb",
+    howToKey: "relax.games.sudoku.howTo",
+    icon: Hash,
+    load: () => import("./games/sudoku/SudokuGame"),
+  },
+  {
+    id: "pairs",
+    titleKey: "relax.games.pairs.title",
+    blurbKey: "relax.games.pairs.blurb",
+    howToKey: "relax.games.pairs.howTo",
+    icon: Copy,
+    load: () => import("./games/pairs/PairsGame"),
+  },
+  {
+    id: "snake",
+    titleKey: "relax.games.snake.title",
+    blurbKey: "relax.games.snake.blurb",
+    howToKey: "relax.games.snake.howTo",
+    icon: Worm,
+    load: () => import("./games/snake/SnakeGame"),
   },
 ];
 

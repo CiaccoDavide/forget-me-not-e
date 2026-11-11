@@ -1,0 +1,89 @@
+/* Memory pairs (#134). Face-down cards are hatched; matched ones are framed. */
+.mp {
+  --mp-card: 3.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.mp-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.mp .mp-seg {
+  grid-template-columns: repeat(4, auto);
+}
+
+.mp .mp-seg button {
+  padding: 0.45rem 0.7rem;
+}
+
+.mp-message,
+.mp-foot {
+  margin: 0;
+  min-height: 1.3rem;
+  text-align: center;
+}
+
+.mp-foot {
+  font-size: 0.8rem;
+}
+
+.mp-grid {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.mp-card {
+  appearance: none;
+  width: var(--mp-card);
+  height: var(--mp-card);
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: repeating-linear-gradient(45deg, var(--accent-soft) 0 6px, transparent 6px 12px);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.mp-card[data-up],
+.mp-card[data-matched] {
+  background: var(--panel-solid);
+}
+
+.mp-card[data-up] {
+  border: 2px solid var(--accent);
+}
+
+.mp-card[data-matched] {
+  border: 2px double var(--ok);
+  color: var(--text-dim);
+  cursor: default;
+}
+
+.mp-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-card {
+    transition: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .mp {
+    --mp-card: 2.7rem;
+  }
+}

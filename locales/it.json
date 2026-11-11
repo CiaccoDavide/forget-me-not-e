@@ -1540,6 +1540,21 @@
         "title": "Inkbreak",
         "blurb": "Fai rimbalzare la palla sulla racchetta per rompere tutti i mattoni.",
         "howTo": "Muovi la racchetta con il mouse o il dito, oppure con ← → (A / D). Premi Spazio o tocca per lanciare.\n\nIl punto in cui la palla tocca la racchetta la dirige: i bordi la mandano di lato.\n\nMattoni: quelli a tinta unita si rompono con un colpo; quelli con cornice ne richiedono due (si crepano dopo il primo); quelli tratteggiati non si rompono mai.\nRaccogli i gettoni che cadono: ↔ racchetta più larga, ⁂ palle extra, ◷ palla più lenta, ♥ vita extra."
+      },
+      "sudoku": {
+        "title": "Sudoku",
+        "blurb": "Riempi la griglia in modo che ogni riga, colonna e riquadro contenga i numeri da 1 a 9.",
+        "howTo": "Ogni riga, colonna e riquadro 3×3 deve contenere le cifre da 1 a 9 una sola volta.\n\nSeleziona una cella, poi digita una cifra o usa il tastierino. I tasti freccia spostano la selezione.\nN attiva o disattiva gli appunti (oppure tieni premuto Maiusc mentre digiti).\nBackspace cancella, Z annulla, Y ripete, H riempie una cella al posto tuo.\n\nLo schema viene salvato man mano."
+      },
+      "pairs": {
+        "title": "Coppie",
+        "blurb": "Gira due carte alla volta e trova tutte le coppie uguali.",
+        "howTo": "Gira due carte. Se i simboli coincidono restano scoperte; altrimenti si rigirano.\nTrova tutte le coppie con meno mosse possibile.\n\nI tasti freccia spostano tra le carte; Invio o Spazio ne gira una."
+      },
+      "snake": {
+        "title": "Serpente",
+        "blurb": "Guida il serpente verso il cibo senza scontrarti con te stesso.",
+        "howTo": "Guida con i tasti freccia o W A S D, con uno swipe sul campo o con i pulsanti sotto.\nOgni anello mangiato allunga il serpente. Urtare il proprio corpo fa finire la partita, e così i muri, a meno che “Attraversa i muri” sia attivo."
       }
     },
     "words": {
@@ -1601,6 +1616,65 @@
       "slowerBall": "Palla più lenta",
       "bestLevel": "Livello massimo: {{level}}",
       "canvasLabel": "Campo di gioco di Inkbreak. Vite, punti e livello sono nella barra in alto."
+    },
+    "sudoku": {
+      "difficulty": "Difficoltà",
+      "levels": {
+        "easy": "Facile",
+        "medium": "Medio",
+        "hard": "Difficile"
+      },
+      "daily": "Schema del giorno",
+      "newPuzzle": "Nuovo schema",
+      "dailyNote": "Lo schema di oggi.",
+      "solved": "Risolto!",
+      "board": "Griglia del Sudoku",
+      "cellAt": "Riga {{row}}, colonna {{col}}",
+      "given": "dato",
+      "conflict": "conflitto",
+      "empty": "vuota",
+      "pad": "Cifre",
+      "erase": "Cancella",
+      "notes": "Appunti",
+      "undo": "Annulla",
+      "redo": "Ripeti",
+      "hint": "Suggerimento",
+      "showConflicts": "Evidenzia i conflitti"
+    },
+    "pairs": {
+      "size": "Dimensione",
+      "newGame": "Nuova partita",
+      "status": "Mosse {{moves}} · {{seconds}} s",
+      "match": "Coppia trovata.",
+      "noMatch": "Nessuna coppia.",
+      "done": "Tutte le coppie trovate in {{moves}} mosse.",
+      "board": "Carte",
+      "cardAt": "Riga {{row}}, colonna {{col}}",
+      "cardMatched": "simbolo {{n}}, abbinata",
+      "cardUp": "simbolo {{n}}",
+      "cardDown": "coperta",
+      "best": "Meno mosse: {{moves}}"
+    },
+    "snake": {
+      "speed": "Velocità",
+      "speeds": {
+        "slow": "Lenta",
+        "normal": "Normale",
+        "fast": "Veloce"
+      },
+      "wrap": "Attraversa i muri",
+      "status": "Punti {{score}}",
+      "ready": "Premi un tasto freccia o fai swipe per iniziare.",
+      "over": "Fine partita — punti {{score}}.",
+      "playAgain": "Gioca ancora",
+      "canvasLabel": "Campo del serpente. Il punteggio è nella barra in alto.",
+      "pad": "Direzione",
+      "dirs": {
+        "up": "Su",
+        "down": "Giù",
+        "left": "Sinistra",
+        "right": "Destra"
+      }
     }
   },
   "funfact": {

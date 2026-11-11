@@ -1540,6 +1540,21 @@
         "title": "Inkbreak",
         "blurb": "Bounce the ball off your paddle to break every brick.",
         "howTo": "Move the paddle with the mouse or finger, or with ← → (A / D). Press Space or tap to launch.\n\nWhere the ball lands on the paddle steers it: the edges send it sideways.\n\nBricks: solid colour breaks in one hit; framed bricks need two (they crack after the first); hatched bricks never break.\nCatch falling tokens: ↔ wider paddle, ⁂ extra balls, ◷ slower ball, ♥ extra life."
+      },
+      "sudoku": {
+        "title": "Sudoku",
+        "blurb": "Fill the grid so every row, column and box holds 1 to 9.",
+        "howTo": "Every row, column and 3×3 box must contain the digits 1 to 9 once each.\n\nSelect a cell, then type a digit or use the pad. Arrow keys move.\nN switches pencil marks on or off (or hold Shift while typing a digit).\nBackspace erases, Z undoes, Y redoes, H fills in one cell for you.\n\nYour puzzle is saved as you go."
+      },
+      "pairs": {
+        "title": "Pairs",
+        "blurb": "Turn cards over two at a time and find every matching pair.",
+        "howTo": "Turn over two cards. If the symbols match they stay face up; if not, they turn back.\nFind all pairs in as few moves as you can.\n\nArrow keys move between cards; Enter or Space turns one over."
+      },
+      "snake": {
+        "title": "Snake",
+        "blurb": "Steer the snake to the food; don't run into yourself.",
+        "howTo": "Steer with the arrow keys or W A S D, swipe on the board, or use the buttons below it.\nEach ring you eat makes the snake longer. Running into your own body ends the game — and so do the walls, unless “Pass through walls” is on."
       }
     },
     "words": {
@@ -1601,6 +1616,65 @@
       "slowerBall": "Slower ball",
       "bestLevel": "Furthest level: {{level}}",
       "canvasLabel": "Inkbreak playing field. Lives, score and level are shown in the toolbar."
+    },
+    "sudoku": {
+      "difficulty": "Difficulty",
+      "levels": {
+        "easy": "Easy",
+        "medium": "Medium",
+        "hard": "Hard"
+      },
+      "daily": "Daily puzzle",
+      "newPuzzle": "New puzzle",
+      "dailyNote": "Today's daily puzzle.",
+      "solved": "Solved!",
+      "board": "Sudoku grid",
+      "cellAt": "Row {{row}}, column {{col}}",
+      "given": "given",
+      "conflict": "conflict",
+      "empty": "empty",
+      "pad": "Digits",
+      "erase": "Erase",
+      "notes": "Pencil marks",
+      "undo": "Undo",
+      "redo": "Redo",
+      "hint": "Hint",
+      "showConflicts": "Highlight conflicts"
+    },
+    "pairs": {
+      "size": "Board size",
+      "newGame": "New game",
+      "status": "Moves {{moves}} · {{seconds}} s",
+      "match": "Match.",
+      "noMatch": "No match.",
+      "done": "All pairs found in {{moves}} moves.",
+      "board": "Cards",
+      "cardAt": "Row {{row}}, column {{col}}",
+      "cardMatched": "symbol {{n}}, matched",
+      "cardUp": "symbol {{n}}",
+      "cardDown": "face down",
+      "best": "Fewest moves: {{moves}}"
+    },
+    "snake": {
+      "speed": "Speed",
+      "speeds": {
+        "slow": "Slow",
+        "normal": "Normal",
+        "fast": "Fast"
+      },
+      "wrap": "Pass through walls",
+      "status": "Score {{score}}",
+      "ready": "Press an arrow key or swipe to start.",
+      "over": "Game over — score {{score}}.",
+      "playAgain": "Play again",
+      "canvasLabel": "Snake board. The score is shown in the toolbar.",
+      "pad": "Direction",
+      "dirs": {
+        "up": "Up",
+        "down": "Down",
+        "left": "Left",
+        "right": "Right"
+      }
     }
   },
   "funfact": {

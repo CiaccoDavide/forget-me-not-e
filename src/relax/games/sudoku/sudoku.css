@@ -1,0 +1,125 @@
+/* Sudoku (#134). Given digits are heavier; conflicts are underlined too. */
+.sdk {
+  --sdk-cell: 2.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.sdk-top,
+.sdk-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.sdk .sdk-seg {
+  grid-template-columns: repeat(3, auto);
+}
+
+.sdk .sdk-seg button {
+  padding: 0.45rem 0.8rem;
+}
+
+.sdk-message {
+  margin: 0;
+  min-height: 1.3rem;
+  text-align: center;
+}
+
+.sdk-grid {
+  display: grid;
+  grid-template-columns: repeat(9, var(--sdk-cell));
+  border: 2px solid var(--text-dim);
+  border-radius: 6px;
+  overflow: hidden;
+  direction: ltr;
+}
+
+.sdk-cell {
+  appearance: none;
+  width: var(--sdk-cell);
+  height: var(--sdk-cell);
+  padding: 0;
+  border: 0;
+  border-inline-end: 1px solid var(--line);
+  border-block-end: 1px solid var(--line);
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+.sdk-cell[data-br] {
+  border-inline-end: 2px solid var(--text-dim);
+}
+
+.sdk-cell[data-bb] {
+  border-block-end: 2px solid var(--text-dim);
+}
+
+.sdk-cell[data-given] {
+  color: var(--text);
+  font-weight: 700;
+  background: var(--surface-inset);
+}
+
+.sdk-cell[data-related] {
+  background: var(--accent-soft);
+}
+
+.sdk-cell[data-same] {
+  box-shadow: inset 0 0 0 2px var(--line-strong);
+}
+
+.sdk-cell[data-sel] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.sdk-cell:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.sdk-cell[data-conflict] {
+  color: var(--danger);
+  text-decoration: underline wavy;
+}
+
+.sdk-notes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  font-size: 0.55rem;
+  line-height: 1;
+  color: var(--muted);
+  align-items: center;
+}
+
+.sdk-pad {
+  display: grid;
+  grid-template-columns: repeat(9, auto);
+  gap: 0.25rem;
+}
+
+.sdk-key {
+  min-width: 2.1rem;
+  font-size: 1rem;
+  padding-inline: 0;
+}
+
+.sdk-opt {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .sdk {
+    --sdk-cell: 2rem;
+  }
+}

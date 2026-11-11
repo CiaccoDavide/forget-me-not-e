@@ -1540,6 +1540,21 @@
         "title": "Inkbreak",
         "blurb": "Faça a bola ressaltar na raquete para partir todos os tijolos.",
         "howTo": "Mova a raquete com o rato ou o dedo, ou com ← → (A / D). Prima Espaço ou toque para lançar.\n\nO ponto onde a bola toca na raquete orienta-a: as pontas mandam-na para o lado.\n\nTijolos: os lisos partem com um toque; os emoldurados precisam de dois (racham ao primeiro); os tracejados nunca partem.\nApanhe as fichas que caem: ↔ raquete mais larga, ⁂ bolas extra, ◷ bola mais lenta, ♥ vida extra."
+      },
+      "sudoku": {
+        "title": "Sudoku",
+        "blurb": "Preencha a grelha para que cada linha, coluna e caixa tenha de 1 a 9.",
+        "howTo": "Cada linha, coluna e caixa 3×3 deve conter os algarismos de 1 a 9 uma só vez.\n\nSelecione uma casa e escreva um algarismo ou use o teclado numérico. As setas movem a seleção.\nN liga ou desliga as notas (ou mantenha Shift ao escrever).\nBackspace apaga, Z anula, Y refaz, H preenche uma casa por si.\n\nO puzzle é guardado à medida que joga."
+      },
+      "pairs": {
+        "title": "Pares",
+        "blurb": "Vire duas cartas de cada vez e encontre todos os pares.",
+        "howTo": "Vire duas cartas. Se os símbolos forem iguais ficam à vista; senão, voltam a virar-se.\nEncontre todos os pares com o mínimo de jogadas.\n\nAs setas movem entre cartas; Enter ou Espaço vira uma."
+      },
+      "snake": {
+        "title": "Cobra",
+        "blurb": "Guie a cobra até à comida sem bater em si própria.",
+        "howTo": "Conduza com as setas ou W A S D, deslizando no tabuleiro ou com os botões por baixo.\nCada anel comido aumenta a cobra. Bater no próprio corpo termina o jogo, tal como as paredes, a não ser que «Atravessar paredes» esteja ligado."
       }
     },
     "words": {
@@ -1601,6 +1616,65 @@
       "slowerBall": "Bola mais lenta",
       "bestLevel": "Nível mais avançado: {{level}}",
       "canvasLabel": "Campo de jogo do Inkbreak. Vidas, pontos e nível estão na barra de ferramentas."
+    },
+    "sudoku": {
+      "difficulty": "Dificuldade",
+      "levels": {
+        "easy": "Fácil",
+        "medium": "Médio",
+        "hard": "Difícil"
+      },
+      "daily": "Puzzle do dia",
+      "newPuzzle": "Novo puzzle",
+      "dailyNote": "O puzzle de hoje.",
+      "solved": "Resolvido!",
+      "board": "Grelha de Sudoku",
+      "cellAt": "Linha {{row}}, coluna {{col}}",
+      "given": "dado",
+      "conflict": "conflito",
+      "empty": "vazia",
+      "pad": "Algarismos",
+      "erase": "Apagar",
+      "notes": "Notas",
+      "undo": "Anular",
+      "redo": "Refazer",
+      "hint": "Dica",
+      "showConflicts": "Realçar conflitos"
+    },
+    "pairs": {
+      "size": "Tamanho do tabuleiro",
+      "newGame": "Novo jogo",
+      "status": "Jogadas {{moves}} · {{seconds}} s",
+      "match": "Par encontrado.",
+      "noMatch": "Não é par.",
+      "done": "Todos os pares em {{moves}} jogadas.",
+      "board": "Cartas",
+      "cardAt": "Linha {{row}}, coluna {{col}}",
+      "cardMatched": "símbolo {{n}}, emparelhada",
+      "cardUp": "símbolo {{n}}",
+      "cardDown": "virada para baixo",
+      "best": "Menos jogadas: {{moves}}"
+    },
+    "snake": {
+      "speed": "Velocidade",
+      "speeds": {
+        "slow": "Lenta",
+        "normal": "Normal",
+        "fast": "Rápida"
+      },
+      "wrap": "Atravessar paredes",
+      "status": "Pontos {{score}}",
+      "ready": "Prima uma seta ou deslize para começar.",
+      "over": "Fim do jogo — {{score}} pontos.",
+      "playAgain": "Jogar de novo",
+      "canvasLabel": "Tabuleiro da cobra. A pontuação está na barra de ferramentas.",
+      "pad": "Direção",
+      "dirs": {
+        "up": "Cima",
+        "down": "Baixo",
+        "left": "Esquerda",
+        "right": "Direita"
+      }
     }
   },
   "funfact": {
