@@ -1178,7 +1178,13 @@
     "trimmedNote": "Se omitieron mensajes anteriores para caber en la memoria del modelo.",
     "stoppedNote": "Detenido.",
     "noReplyInterrupted": "Sin respuesta. La app se cerró al responder.",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "recipeFlashcards": "Tarjetas",
+    "cardsNone": "No hay tarjetas utilizables en esta respuesta. Inténtalo de nuevo o selecciona un pasaje más corto.",
+    "cardsInsert": "Insertar seleccionadas ({{count}})",
+    "cardsInserted": "Se añadieron {{count}} tarjetas a la nota.",
+    "cardsKeep": "Conservar la tarjeta {{n}}",
+    "cardsHeading": "Tarjetas"
   },
   "lock": {
     "title": "Encrypted block",

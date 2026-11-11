@@ -1178,7 +1178,13 @@
     "trimmedNote": "Eerdere berichten zijn weggelaten om in het geheugen van het model te passen.",
     "stoppedNote": "Gestopt.",
     "noReplyInterrupted": "Geen antwoord. De app sloot tijdens het antwoorden.",
-    "retry": "Opnieuw"
+    "retry": "Opnieuw",
+    "recipeFlashcards": "Flashcards",
+    "cardsNone": "Geen bruikbare flashcards in dit antwoord. Probeer het opnieuw of selecteer een korter stuk.",
+    "cardsInsert": "Selectie invoegen ({{count}})",
+    "cardsInserted": "{{count}} flashcards aan de notitie toegevoegd.",
+    "cardsKeep": "Kaart {{n}} behouden",
+    "cardsHeading": "Flashcards"
   },
   "lock": {
     "title": "Encrypted block",

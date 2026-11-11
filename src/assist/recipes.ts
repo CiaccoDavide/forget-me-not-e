@@ -1,5 +1,6 @@
 import type { TFunction } from "i18next";
 import { readAssistRecipes, writeAssistRecipes } from "../vault/api";
+import { CARD_DRAFT_PROMPT } from "./cardDrafts";
 
 export type AssistRecipeMode = "selection" | "note";
 
@@ -17,11 +18,15 @@ export type AssistRecipesFile = {
   recipes: AssistRecipe[];
 };
 
+/** Drafts `tmn-card` fences; its reply is shown as a card picker (#112). */
+export const FLASHCARDS_RECIPE_ID = "flashcards";
+
 const BUILTIN_IDS = new Set([
   "weekly-review",
   "meeting-actions",
   "eli5",
   "critique",
+  FLASHCARDS_RECIPE_ID,
 ]);
 
 /** Soft cap for note-mode body injected into a recipe prompt. */
@@ -61,6 +66,13 @@ const BUILTIN_DEFS: BuiltinDef[] = [
     prompt:
       "Critique this text: strengths, risks, and one concrete improvement. Be direct.",
     mode: "selection",
+  },
+  {
+    id: FLASHCARDS_RECIPE_ID,
+    titleKey: "assist.recipeFlashcards",
+    prompt: CARD_DRAFT_PROMPT,
+    // Uses the selection when there is one, otherwise the whole note.
+    mode: "note",
   },
 ];
 

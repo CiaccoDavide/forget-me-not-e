@@ -1178,7 +1178,13 @@
     "trimmedNote": "Les messages plus anciens ont été omis pour tenir dans la mémoire du modèle.",
     "stoppedNote": "Arrêté.",
     "noReplyInterrupted": "Pas de réponse. L’app s’est fermée pendant la réponse.",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "recipeFlashcards": "Cartes mémoire",
+    "cardsNone": "Aucune carte utilisable dans cette réponse. Réessayez ou sélectionnez un passage plus court.",
+    "cardsInsert": "Insérer la sélection ({{count}})",
+    "cardsInserted": "{{count}} cartes ajoutées à la note.",
+    "cardsKeep": "Garder la carte {{n}}",
+    "cardsHeading": "Cartes mémoire"
   },
   "lock": {
     "title": "Encrypted block",

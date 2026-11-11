@@ -1178,7 +1178,13 @@
     "trimmedNote": "I messaggi precedenti sono stati esclusi per stare nella memoria del modello.",
     "stoppedNote": "Interrotto.",
     "noReplyInterrupted": "Nessuna risposta. L’app si è chiusa durante la risposta.",
-    "retry": "Riprova"
+    "retry": "Riprova",
+    "recipeFlashcards": "Flashcard",
+    "cardsNone": "Nessuna flashcard utilizzabile in questa risposta. Riprova o seleziona un passaggio più breve.",
+    "cardsInsert": "Inserisci selezionate ({{count}})",
+    "cardsInserted": "Aggiunte {{count}} flashcard alla nota.",
+    "cardsKeep": "Mantieni la scheda {{n}}",
+    "cardsHeading": "Flashcard"
   },
   "lock": {
     "title": "Blocco cifrato",

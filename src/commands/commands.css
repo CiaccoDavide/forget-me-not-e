@@ -99,3 +99,68 @@
   margin-top: 0.15rem;
   flex-shrink: 0;
 }
+
+/* Assist flashcard drafts (#112) */
+.assist-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.assist-cards-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.assist-card-draft {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.assist-card-draft[data-off] {
+  opacity: 0.55;
+}
+
+.assist-card-draft > input {
+  margin-top: 0.3rem;
+}
+
+.assist-card-fields {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.assist-card-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.72rem;
+}
+
+.assist-card-fields textarea {
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.assist-cards-none {
+  margin: 0.4rem 0 0;
+  font-size: 0.82rem;
+}
+
+.assist-cards .btn {
+  align-self: flex-start;
+}

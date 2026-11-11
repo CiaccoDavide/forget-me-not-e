@@ -12,6 +12,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Assist recipe “Flashcards” (also `/cards` in the editor): drafts question-and-answer cards from the selection or the note; you tick, edit and insert the ones you want under a `## Flashcards` heading. Malformed drafts and cards the note already has are left out (#112).
 - Flashcards: cloze deletions (`{{answer}}`, `{{answer::hint}}`) and reversed cards (`reverse: true`) in a `tmn-card` fence; Review gains a 30-day due forecast, retention and streak, a new-cards-per-day cap, “this note only”, Undo, and keys (Space, 1–4, Z) (#111).
 - `tmn-query` views: optional `view: table|count|tasks`, `columns:`, `sort:`, `group:` and `limit:` lines before the query turn a fence into a table, a single count, or a task list with working checkboxes; HTML export writes the static equivalent. Fences without option lines are unchanged (#109).
 - Search language: `"exact phrase"`, negation (`-word`, `-#tag`, `-path:`), several tags at once, `path:` / `folder:`, `category:`, `modified:7d` / `modified:>date`, `is:open|done|waiting|deferred`, `due:today|week|YYYY-MM-DD` and top-level `OR` — in the Search panel (with a syntax help), Saved searches and `tmn-query`. Existing queries return the same results, except that `#a #b` now requires both tags (#108).

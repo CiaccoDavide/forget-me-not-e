@@ -51,6 +51,8 @@ import {
   type AssistActionProposal,
 } from "./actions";
 import { lineDiff } from "./lineDiff";
+import { CardDraftPicker } from "./CardDraftPicker";
+import type { CardDraft } from "./cardDrafts";
 import {
   formatMemoryInject,
   MEMORY_CAP_BYTES,
@@ -78,11 +80,15 @@ export type AssistSeed =
       prompt: string;
       body: string;
       selectionAction?: boolean;
+      /** Flashcards recipe: fronts already in the note, to skip duplicates (#112). */
+      cardFronts?: string[];
     };
 
 export type AssistSelectionActions = {
   replaceSelection: (text: string) => void;
   insertBelow: (text: string) => void;
+  /** Append accepted flashcard drafts to the open note (#112). */
+  appendCards?: (cards: CardDraft[]) => void;
 };
 
 type UiMessage = {
@@ -96,6 +102,8 @@ type UiMessage = {
   streaming?: boolean;
   /** Shown under the reply, never sent to the model (#75). */
   note?: string;
+  /** Reply holds flashcard drafts; value = fronts the note already has (#112). */
+  cardFronts?: string[];
 };
 
 type Props = {
@@ -435,7 +443,7 @@ export function AssistPanel({
     async (
       history: AssistChatMessage[],
       system: string,
-      opts?: { selectionAction?: boolean; diffOriginal?: string },
+      opts?: { selectionAction?: boolean; diffOriginal?: string; cardFronts?: string[] },
     ) => {
       setBusy(true);
       busyStartedRef.current = Date.now();
@@ -485,6 +493,7 @@ export function AssistPanel({
             content: "",
             selectionAction: opts?.selectionAction,
             diffOriginal: opts?.diffOriginal,
+            cardFronts: opts?.cardFronts,
             streaming: true,
           },
         ];
@@ -715,9 +724,11 @@ export function AssistPanel({
       void runCompletion(
         [{ role: "user", content: userContent }],
         SYSTEM_CHAT,
-        selectionAction
-          ? { selectionAction: true, diffOriginal: body || undefined }
-          : undefined,
+        seed.cardFronts
+          ? { cardFronts: seed.cardFronts }
+          : selectionAction
+            ? { selectionAction: true, diffOriginal: body || undefined }
+            : undefined,
       );
     } else if (seed.kind === "chat" && seed.prompt?.trim()) {
       const prompt = seed.prompt.trim();
@@ -996,6 +1007,13 @@ export function AssistPanel({
           >
             <div className="assist-bubble-text">{m.content}</div>
             {m.note && <div className="assist-bubble-note muted">{m.note}</div>}
+            {m.role === "assistant" && !m.error && !m.streaming && m.cardFronts && (
+              <CardDraftPicker
+                reply={m.content}
+                existingFronts={m.cardFronts}
+                onInsert={selectionActions?.appendCards}
+              />
+            )}
             {m.role === "assistant" &&
               !m.error &&
               !m.streaming &&

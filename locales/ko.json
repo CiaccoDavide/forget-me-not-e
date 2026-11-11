@@ -1178,7 +1178,13 @@
     "trimmedNote": "모델 메모리에 맞추기 위해 이전 메시지를 생략했습니다.",
     "stoppedNote": "중지됨.",
     "noReplyInterrupted": "응답이 없습니다. 답변하는 동안 앱이 종료되었습니다.",
-    "retry": "다시 시도"
+    "retry": "다시 시도",
+    "recipeFlashcards": "플래시카드",
+    "cardsNone": "이 답변에는 사용할 수 있는 카드가 없습니다. 다시 시도하거나 더 짧은 부분을 선택하세요.",
+    "cardsInsert": "선택한 카드 삽입({{count}})",
+    "cardsInserted": "카드 {{count}}장을 노트에 추가했습니다.",
+    "cardsKeep": "카드 {{n}} 유지",
+    "cardsHeading": "플래시카드"
   },
   "lock": {
     "title": "Encrypted block",

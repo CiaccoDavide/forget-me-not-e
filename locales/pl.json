@@ -1178,7 +1178,13 @@
     "trimmedNote": "Starsze wiadomości pominięto, aby zmieścić się w pamięci modelu.",
     "stoppedNote": "Zatrzymano.",
     "noReplyInterrupted": "Brak odpowiedzi. Aplikacja zamknęła się podczas odpowiadania.",
-    "retry": "Ponów"
+    "retry": "Ponów",
+    "recipeFlashcards": "Fiszki",
+    "cardsNone": "Brak użytecznych fiszek w tej odpowiedzi. Spróbuj ponownie lub zaznacz krótszy fragment.",
+    "cardsInsert": "Wstaw zaznaczone ({{count}})",
+    "cardsInserted": "Dodano fiszki do notatki: {{count}}.",
+    "cardsKeep": "Zachowaj fiszkę {{n}}",
+    "cardsHeading": "Fiszki"
   },
   "lock": {
     "title": "Encrypted block",

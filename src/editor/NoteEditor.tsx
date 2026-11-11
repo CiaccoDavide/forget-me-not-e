@@ -79,7 +79,9 @@ import type { EventItem } from "../events/types";
 import type { IndexedNote, VaultIndex } from "../meta/types";
 import { linkCompletionSource, type LinkCompletionData } from "./completions/linkSource";
 import { canvasFenceStub, hasCanvasFence } from "../canvas";
-import { cardFenceStub } from "../cards";
+import { cardFenceStub, collectCardsFromDocs } from "../cards";
+import { CARD_DRAFT_PROMPT, appendCardsToNote, type CardDraft } from "../assist/cardDrafts";
+import { FLASHCARDS_RECIPE_ID } from "../assist/recipes";
 import { scriptStub, type ScriptKind } from "../scripts";
 import {
   naturalDateToIso,
@@ -634,11 +636,13 @@ export function NoteEditor({
   const slashActionsRef = useRef<{
     applyFormat: (kind: FormatKind) => boolean;
     openAssist: (kind: "summarize" | "grammar") => void;
+    openCards: () => void;
     insertSnippet: (s: string) => void;
     templates: { id: string; name: string; body: string }[];
   }>({
     applyFormat,
     openAssist: () => {},
+    openCards: () => {},
     insertSnippet: () => {},
     templates: noteTemplates,
   });
@@ -785,6 +789,11 @@ export function NoteEditor({
                 label: "/summarize",
                 detail: "Assist summarize",
                 run: () => actions.openAssist("summarize"),
+              },
+              {
+                label: "/cards",
+                detail: "Assist flashcards",
+                run: () => actions.openCards(),
               },
               ...actions.templates.map((tmpl) => ({
                 label: `/template-${tmpl.name.replace(/\s+/g, "-")}`,
@@ -1099,8 +1108,42 @@ export function NoteEditor({
     [getSelectionText, onError, t],
   );
 
+  /** Flashcards recipe (#112): the selection if there is one, else the note. */
+  const openAssistCards = useCallback(
+    (recipe?: AssistRecipe) => {
+      const selected = getSelectionText().trim();
+      setAssistSeed({
+        kind: "recipe",
+        title: recipe?.title ?? t("assist.recipeFlashcards"),
+        prompt: recipe?.prompt ?? CARD_DRAFT_PROMPT,
+        body: selected || capRecipeBody(content),
+        selectionAction: false,
+        cardFronts: collectCardsFromDocs([{ path: notePath, body: content }]).map((c) => c.front),
+      });
+      setAssistOpen(true);
+    },
+    [content, getSelectionText, notePath, t],
+  );
+
+  const appendFlashcards = useCallback(
+    (cards: CardDraft[]) => {
+      const view = viewRef.current;
+      if (!view) return;
+      const doc = view.state.doc.toString();
+      const next = appendCardsToNote(doc, cards, t("assist.cardsHeading"));
+      if (next === doc) return;
+      view.dispatch({ changes: { from: 0, to: doc.length, insert: next } });
+      onContentChangeRef.current(next);
+    },
+    [t],
+  );
+
   const openAssistRecipe = useCallback(
     (recipe: AssistRecipe) => {
+      if (recipe.id === FLASHCARDS_RECIPE_ID) {
+        openAssistCards(recipe);
+        return;
+      }
       if (recipe.mode === "selection") {
         const selected = getSelectionText().trim();
         if (!selected) {
@@ -1126,7 +1169,7 @@ export function NoteEditor({
       });
       setAssistOpen(true);
     },
-    [content, getSelectionText, onError, t],
+    [content, getSelectionText, onError, openAssistCards, t],
   );
 
   useEffect(() => {
@@ -1159,6 +1202,7 @@ export function NoteEditor({
   slashActionsRef.current = {
     applyFormat,
     openAssist: openAssistWithSelection,
+    openCards: () => openAssistCards(),
     insertSnippet,
     templates: noteTemplates,
   };
@@ -2399,6 +2443,7 @@ export function NoteEditor({
                 selectionActions={{
                   replaceSelection,
                   insertBelow: insertBelowSelection,
+                  appendCards: appendFlashcards,
                 }}
                 onError={onError}
                 onMessage={onAssistMessage}
