@@ -363,21 +363,26 @@ html[data-os="macos"] .titlebar-drag {
 
 .mode-segmented {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(2.05rem, 1fr));
+  gap: 0.15rem;
   border: 1px solid var(--line);
   border-radius: 7px;
-  overflow: hidden;
+  padding: 0.2rem;
+  max-height: 7.5rem;
+  overflow: auto;
 }
 
 .mode-segmented button {
   appearance: none;
   border: none;
+  border-radius: 5px;
   background: transparent;
   color: var(--muted);
-  padding: 0.4rem 0.2rem;
+  padding: 0.35rem 0.15rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  position: relative;
   min-width: 0;
   overflow: hidden;
   line-height: 1;
@@ -391,13 +396,24 @@ html[data-os="macos"] .titlebar-drag {
   display: block;
 }
 
-.mode-segmented button + button {
-  border-inline-start: 1px solid var(--line);
-}
-
 .mode-segmented button.active {
   background: var(--accent-soft);
   color: var(--text);
+}
+
+.mode-segmented-badge {
+  position: absolute;
+  top: 0.05rem;
+  inset-inline-end: 0.05rem;
+  min-width: 0.7rem;
+  padding: 0 0.15rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 0.55rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 }
 
 .toolbar-menu {

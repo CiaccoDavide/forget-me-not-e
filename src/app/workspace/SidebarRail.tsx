@@ -16,7 +16,6 @@ import {
 import { useTranslation } from "react-i18next";
 import {
   MODE_NAV_BY_ID,
-  MODE_NAV_RAIL,
   MODE_NAV_SETTINGS,
   type ModeNavBadgeCtx,
   type ModeNavEntry,
@@ -24,6 +23,7 @@ import {
 import {
   DEFAULT_PINNED_MODES,
   movePinnedMode,
+  orderedRailModeIds,
   togglePinnedMode,
 } from "../pinnedModes";
 import { ContextMenu, type ContextMenuState } from "../../ui/ContextMenu";
@@ -54,11 +54,7 @@ function buildMiddleItems(pins: PerspectiveMainMode[]): RailItem[] {
     { kind: "action", id: "newNote" },
     { kind: "action", id: "quickOpen" },
   ];
-  const ordered =
-    pins.length > 0
-      ? pins
-      : (DEFAULT_PINNED_MODES as PerspectiveMainMode[]);
-  for (const id of ordered) {
+  for (const id of orderedRailModeIds(pins)) {
     if (id === "note") {
       items.push({ kind: "action", id: "notes" });
       continue;
@@ -210,16 +206,6 @@ export function SidebarRail({
             onPinnedModesChange(movePinnedMode(pinnedModes, modeId, 1)),
         },
       );
-    }
-    // Offer pinning modes that are not on the rail yet.
-    const unpinned = MODE_NAV_RAIL.filter((e) => !pinnedModes.includes(e.id));
-    for (const entry of unpinned.slice(0, 6)) {
-      items.push({
-        id: `pin-${entry.id}`,
-        label: t("sidebar.pinNamed", { name: t(entry.labelKey) }),
-        onSelect: () =>
-          onPinnedModesChange(togglePinnedMode(pinnedModes, entry.id)),
-      });
     }
     setMenu({
       x: e.clientX,

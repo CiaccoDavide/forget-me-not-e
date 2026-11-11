@@ -1,7 +1,7 @@
 import { MODE_NAV_RAIL } from "./modeNav";
 import type { PerspectiveMainMode } from "../vault/types";
 
-/** Default pins (#127) — Notes, Brief, Calendar, Focus. */
+/** Default pin *order* preference (#127) — phone bottom nav still uses this set. */
 export const DEFAULT_PINNED_MODES: PerspectiveMainMode[] = [
   "note",
   "brief",
@@ -33,14 +33,26 @@ export function resolvePinnedModes(
   return out.length > 0 ? out : DEFAULT_PINNED_MODES.slice();
 }
 
+/**
+ * Full desktop rail / expanded strip order (#161): pinned first (reorder),
+ * then every remaining `MODE_NAV_RAIL` entry so modes stay reachable.
+ */
+export function orderedRailModeIds(
+  pins: readonly PerspectiveMainMode[],
+): PerspectiveMainMode[] {
+  const preferred = pins.filter(isPinnableMode);
+  const seen = new Set(preferred);
+  const rest = MODE_NAV_RAIL.map((e) => e.id).filter((id) => !seen.has(id));
+  return [...preferred, ...rest];
+}
+
 export function togglePinnedMode(
   pins: readonly PerspectiveMainMode[],
   id: PerspectiveMainMode,
 ): PerspectiveMainMode[] {
   if (!isPinnableMode(id)) return pins.slice();
   if (pins.includes(id)) {
-    const next = pins.filter((p) => p !== id);
-    return next.length > 0 ? next : DEFAULT_PINNED_MODES.slice();
+    return pins.filter((p) => p !== id);
   }
   return [...pins, id];
 }

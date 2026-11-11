@@ -4,19 +4,15 @@ import { sendNotification } from "@tauri-apps/plugin-notification";
 import {
   ArrowLeftRight,
   ArrowUpDown,
-  Calendar,
   FilePlus,
-  FileText,
   FolderOpen,
   FolderPlus,
-  Images,
   ListFilter,
   LogOut,
-  MoreHorizontal,
   PanelLeftClose,
   Pencil,
   Pin,
-  Timer,
+  Settings,
   Trash2,
 } from "lucide-react";
 import {
@@ -242,8 +238,10 @@ import { SidebarRail } from "./SidebarRail";
 import { MobileBottomNav } from "./MobileBottomNav";
 import {
   DEFAULT_PINNED_MODES,
+  orderedRailModeIds,
   resolvePinnedModes,
 } from "../pinnedModes";
+import { MODE_NAV_BY_ID } from "../modeNav";
 import { hasCapability, useFormFactor } from "../platform";
 import { NotesFlyout } from "./NotesFlyout";
 import { FolderPickDialog } from "../../ui/FolderPickDialog";
@@ -3537,72 +3535,6 @@ export function Workspace({
                 <PanelLeftClose size={16} strokeWidth={1.75} aria-hidden className="rtl-flip" />
               </button>
             ) : null}
-            {!isPhone ? (
-            <ToolbarMenu
-              label={t("common.more")}
-              icon={MoreHorizontal}
-              title={t("insight.moreViews")}
-              active={
-                mainMode === "brief" ||
-                mainMode === "insight" ||
-                mainMode === "board" ||
-                mainMode === "review" ||
-                mainMode === "news" ||
-                mainMode === "weather" ||
-                mainMode === "relax" ||
-                mainMode === "sync" ||
-                mainMode === "settings"
-              }
-              align="right"
-              items={[
-                {
-                  id: "brief",
-                  label: t("brief.menu"),
-                  onSelect: () => setMainMode("brief"),
-                },
-                {
-                  id: "insight",
-                  label: t("insight.title"),
-                  onSelect: () => setMainMode("insight"),
-                },
-                {
-                  id: "board",
-                  label: t("board.menu"),
-                  onSelect: () => setMainMode("board"),
-                },
-                {
-                  id: "review",
-                  label: t("cards.menu"),
-                  onSelect: () => setMainMode("review"),
-                },
-                {
-                  id: "news",
-                  label: t("news.title"),
-                  onSelect: () => setMainMode("news"),
-                },
-                {
-                  id: "weather",
-                  label: t("weather.panelTitle"),
-                  onSelect: () => setMainMode("weather"),
-                },
-                {
-                  id: "relax",
-                  label: t("relax.title"),
-                  onSelect: () => setMainMode("relax"),
-                },
-                {
-                  id: "sync",
-                  label: t("common.sync"),
-                  onSelect: () => setMainMode("sync"),
-                },
-                {
-                  id: "settings",
-                  label: t("common.settings"),
-                  onSelect: () => setMainMode("settings"),
-                },
-              ]}
-            />
-            ) : null}
           </div>
           {perspectives.length > 0 && (
             <div className="space-chip-wrap">
@@ -3839,49 +3771,51 @@ export function Workspace({
             role="group"
             aria-label={t("insight.primaryViews")}
           >
-            <button
-              type="button"
-              className={mainMode === "note" ? "active" : ""}
-              title={t("common.notes")}
-              aria-label={t("common.notes")}
-              aria-pressed={mainMode === "note"}
-              onClick={() => setMainMode("note")}
-            >
-              <FileText aria-hidden />
-            </button>
-            <button
-              type="button"
-              className={mainMode === "calendar" ? "active" : ""}
-              title={t("common.calendar")}
-              aria-label={t("common.calendar")}
-              aria-pressed={mainMode === "calendar"}
-              onClick={() => setMainMode("calendar")}
-            >
-              <Calendar aria-hidden />
-            </button>
-            <button
-              type="button"
-              className={mainMode === "focus" ? "active" : ""}
-              title={t("common.focus")}
-              aria-label={t("common.focus")}
-              aria-pressed={mainMode === "focus"}
-              onClick={() => {
-                setFocusLaunch(null);
-                setMainMode("focus");
-              }}
-            >
-              <Timer aria-hidden />
-            </button>
-            <button
-              type="button"
-              className={mainMode === "library" ? "active" : ""}
-              title={t("common.library")}
-              aria-label={t("common.library")}
-              aria-pressed={mainMode === "library"}
-              onClick={() => setMainMode("library")}
-            >
-              <Images aria-hidden />
-            </button>
+            {orderedRailModeIds(pinnedModes)
+              .filter((id) => id !== "trash")
+              .map((id) => {
+                const entry = MODE_NAV_BY_ID[id];
+                if (!entry) return null;
+                const Icon = entry.icon;
+                const active = mainMode === id;
+                const rawBadge = entry.badge?.({
+                  openTaskCount,
+                  syncAttention: autoSyncHint?.pip === "sync-error",
+                  focusRunning: mainMode === "focus",
+                  cardsDue: null,
+                  newsUnread: null,
+                });
+                const badge =
+                  rawBadge == null || rawBadge === ""
+                    ? null
+                    : String(rawBadge);
+                const label = t(entry.labelKey);
+                const title =
+                  badge != null
+                    ? t("sidebar.railBadgeTitle", { name: label, badge })
+                    : label;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className={active ? "active" : ""}
+                    title={title}
+                    aria-label={title}
+                    aria-pressed={active}
+                    onClick={() => {
+                      if (id === "focus") setFocusLaunch(null);
+                      setMainMode(id);
+                    }}
+                  >
+                    <Icon aria-hidden />
+                    {badge != null ? (
+                      <span className="mode-segmented-badge" aria-hidden>
+                        {badge}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
           </div>
           {(tagFilter || categoryFilter) && (
             <div className="filter-chips filter-chips-active">
@@ -4155,6 +4089,13 @@ export function Workspace({
               active={mainMode === "trash"}
               aria-pressed={mainMode === "trash"}
               onClick={() => setMainMode("trash")}
+            />
+            <IconBtn
+              icon={Settings}
+              title={t("common.settings")}
+              active={mainMode === "settings"}
+              aria-pressed={mainMode === "settings"}
+              onClick={() => setMainMode("settings")}
             />
             <IconBtn
               icon={ArrowLeftRight}

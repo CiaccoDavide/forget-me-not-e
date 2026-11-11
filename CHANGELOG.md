@@ -7,6 +7,7 @@
 
 ### Changed
 
+- Sidebar shows every main mode on the collapsed rail and expanded icon strip; Settings sits in the footer; the ⋯ More menu for modes is gone. Pinning only reorders (#161).
 - Morning brief fills the main pane; wide layout uses a dense two-column grid with weather/headlines spanning full width (#165).
 - Weather fills the main pane width; daily + hourly sit side-by-side above ~960px; weather styles live in `weather.css` (Sync stays 44rem) (#164).
 - Appearance theme chips are compact two-square swatches without card borders, denser grid; added Mist, Ivory, Graphite, Copper, Moss, and Ink palettes (#163).
