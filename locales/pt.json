@@ -1033,7 +1033,8 @@
     "openSettings": "Configurações",
     "switchViews": "Nota · Calendário · Foco · Biblioteca · Resumo · Insight",
     "readAloud": "Ler em voz alta (iniciar / alternar)",
-    "readAloudKey": "⌘⌥R"
+    "readAloudKey": "⌘⌥R",
+    "commandPalette": "Paleta de comandos"
   },
   "canvas": {
     "title": "Quadro",
@@ -1863,5 +1864,52 @@
     "briefHelp": "Open tasks from recent Daily notes can move into today under “Carried over”.",
     "done": "Carried {{count}} task(s) into today",
     "none": "No unfinished tasks to carry over"
+  },
+  "palette": {
+    "commandTitle": "Command palette",
+    "commandPlaceholder": "> type a command…",
+    "noMatchingCommands": "No matching commands",
+    "hintCommands": "Type > for commands",
+    "groups": {
+      "navigate": "Navigate",
+      "create": "Create",
+      "note": "Note",
+      "view": "View",
+      "vault": "Vault",
+      "focus": "Focus"
+    },
+    "commands": {
+      "modeNote": "Go to Notes",
+      "modeBrief": "Go to Morning brief",
+      "modeInsight": "Go to Insight",
+      "modeLibrary": "Go to Library",
+      "modeCalendar": "Go to Calendar",
+      "modeFocus": "Go to Focus",
+      "modeBoard": "Go to Board",
+      "modeReview": "Go to Review",
+      "modeNews": "Go to News",
+      "modeWeather": "Go to Weather",
+      "modeRelax": "Go to Relax",
+      "modeSync": "Go to Sync",
+      "modeSettings": "Open Settings",
+      "modeTrash": "Go to Trash",
+      "createNote": "New note",
+      "createDaily": "Open Daily note",
+      "createWeekly": "Open Weekly note",
+      "quickCapture": "Quick capture",
+      "openInbox": "Open task inbox",
+      "openSearch": "Search vault",
+      "syncNow": "Sync now",
+      "switchVault": "Switch vault",
+      "exportPdf": "Export note as PDF",
+      "exportHtml": "Export note as HTML",
+      "exportDocx": "Export note as DOCX",
+      "readAloud": "Read aloud",
+      "toggleZen": "Toggle Zen mode",
+      "toggleReadable": "Toggle Readable mode",
+      "toggleSidebar": "Toggle sidebar",
+      "openAssist": "Open Assist",
+      "openShortcuts": "Keyboard shortcuts"
+    }
   }
 }

@@ -372,6 +372,7 @@ export function Workspace({
     kind: "idle",
   });
   const [quickOpenOpen, setQuickOpenOpen] = useState(false);
+  const [quickOpenCommands, setQuickOpenCommands] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [inboxOpen, setInboxOpen] = useState(false);
   const [inboxScope, setInboxScope] = useState<
@@ -2283,7 +2284,17 @@ export function Workspace({
         setSearchOpen(false);
         setShortcutsOpen(false);
         setCommandOpen(false);
+        setQuickOpenCommands(false);
         setQuickOpenOpen((open) => !open);
+        return;
+      }
+      if (key === "p" && e.shiftKey) {
+        e.preventDefault();
+        setSearchOpen(false);
+        setShortcutsOpen(false);
+        setCommandOpen(false);
+        setQuickOpenCommands(true);
+        setQuickOpenOpen(true);
         return;
       }
       if (key === "f" && e.shiftKey) {
@@ -3735,13 +3746,90 @@ export function Workspace({
       {quickOpenOpen && (
         <QuickOpen
           notes={notes}
-          onClose={() => setQuickOpenOpen(false)}
+          initialCommandMode={quickOpenCommands}
+          onClose={() => {
+            setQuickOpenOpen(false);
+            setQuickOpenCommands(false);
+          }}
           onSelect={(path) => {
             setQuickOpenOpen(false);
+            setQuickOpenCommands(false);
             void (async () => {
               await persist();
               await openNote(path);
             })();
+          }}
+          paletteCtx={{
+            hasOpenNote: Boolean(activePath),
+            zenMode,
+            readableMode,
+            sidebarCollapsed,
+          }}
+          paletteActions={{
+            setMainMode: (mode) => {
+              if (mode === "focus") setFocusLaunch(null);
+              setMainMode(mode as typeof mainMode);
+            },
+            newNote: () => void handleNewNote(),
+            openDaily: () => void openOrCreateDailyNote(dayKey(new Date())),
+            openWeekly: () => void openOrCreateWeeklyNote(),
+            quickCapture: () => void handleQuickCapture(false),
+            openInbox: () => openInboxGlobal(),
+            openSearch: () => {
+              setSearchInitialQuery("");
+              setSearchOpen(true);
+            },
+            syncNow: () => {
+              void (async () => {
+                try {
+                  await githubSync();
+                  setOkMsg(t("sync.synced"), 2200);
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : String(err));
+                }
+              })();
+            },
+            exportPdf: () => {
+              void printNoteAsPdf(
+                notes.find((n) => n.path === activePath)?.name ?? "note",
+                contentRef.current,
+              );
+            },
+            exportHtml: () => {
+              void exportNoteAsHtml(
+                notes.find((n) => n.path === activePath)?.name ?? "note",
+                contentRef.current,
+              );
+            },
+            exportDocx: () => {
+              void exportNoteAsDocx(
+                notes.find((n) => n.path === activePath)?.name ?? "note",
+                contentRef.current,
+              );
+            },
+            readAloud: () => {
+              void startReadAloud(contentRef.current, "note");
+            },
+            toggleZen: () => {
+              if (zenMode) {
+                setZenMode(false);
+              } else {
+                setReadableMode(false);
+                setZenMode(true);
+              }
+            },
+            toggleReadable: () => {
+              if (readableMode) {
+                setReadableMode(false);
+              } else {
+                setZenMode(false);
+                setReadableMode(true);
+              }
+            },
+            toggleSidebar: () => setSidebarCollapsed((v) => !v),
+            openShortcuts: () => setShortcutsOpen(true),
+            switchVault: () => setSwitcherOpen(true),
+            openAssist: () => setAssistOpenRequest((n) => n + 1),
           }}
         />
       )}

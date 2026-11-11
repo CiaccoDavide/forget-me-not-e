@@ -3826,6 +3826,11 @@ html[dir="rtl"] .theme-preset-swatch {
   text-overflow: ellipsis;
 }
 
+.palette-hint {
+  padding: 0.35rem 0.75rem 0.55rem;
+  font-size: 0.75rem;
+  border-block-start: 1px solid var(--hairline);
+}
 .palette-empty {
   padding: 1rem 0.75rem;
   font-size: 0.85rem;
