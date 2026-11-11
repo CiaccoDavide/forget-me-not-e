@@ -100,6 +100,10 @@ pub struct AppConfig {
     pub brief_sections: Option<String>,
     /// Hide empty brief sections (#126).
     pub brief_hide_empty: Option<bool>,
+    /// JSON array of pinned mainMode ids for the icon rail (#127).
+    pub pinned_modes: Option<String>,
+    /// Show text labels on the mode rail when expanded (#127).
+    pub nav_labels: Option<bool>,
     /// Auto-run Needle mid-confidence commands without confirm (never deletions).
     pub needle_auto_allow: Option<bool>,
     /// Weather place label (city search pick); none = weather off (#99).
@@ -285,6 +289,8 @@ pub struct AppConfigView {
     pub brief_dismissed_day: Option<String>,
     pub brief_sections: Option<String>,
     pub brief_hide_empty: bool,
+    pub pinned_modes: Option<String>,
+    pub nav_labels: bool,
     pub needle_auto_allow: bool,
     pub weather_place_label: Option<String>,
     pub weather_latitude: Option<f64>,
@@ -563,6 +569,13 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
             .filter(|s| !s.is_empty())
             .map(|s| s.to_string()),
         brief_hide_empty: config.brief_hide_empty.unwrap_or(false),
+        pinned_modes: config
+            .pinned_modes
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_string()),
+        nav_labels: config.nav_labels.unwrap_or(false),
         needle_auto_allow: config.needle_auto_allow.unwrap_or(false),
         weather_place_label: config
             .weather_place_label
@@ -833,6 +846,25 @@ pub fn set_brief_prefs(
     }
     if let Some(hide) = brief_hide_empty {
         config.brief_hide_empty = Some(hide);
+    }
+    save_config(&config)
+}
+
+pub fn set_pinned_modes(
+    pinned_modes: Option<String>,
+    nav_labels: Option<bool>,
+) -> Result<(), String> {
+    let mut config = load_config()?;
+    if let Some(raw) = pinned_modes {
+        let trimmed = raw.trim().to_string();
+        config.pinned_modes = if trimmed.is_empty() {
+            None
+        } else {
+            Some(trimmed)
+        };
+    }
+    if let Some(labels) = nav_labels {
+        config.nav_labels = Some(labels);
     }
     save_config(&config)
 }

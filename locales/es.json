@@ -1498,7 +1498,14 @@
     "resize": "Cambiar tamaño de la barra lateral",
     "toggleKeys": "⌘\\ / Ctrl+\\",
     "railLabel": "Modos principales",
-    "notesFlyout": "Notas"
+    "notesFlyout": "Notas",
+    "pinMode": "Fijar en la barra",
+    "unpinMode": "Quitar de la barra",
+    "pinNamed": "Fijar {{name}}",
+    "moveModeUp": "Subir",
+    "moveModeDown": "Bajar",
+    "railMenu": "Barra de modos",
+    "railBadgeTitle": "{{name}}, {{badge}}"
   },
   "news": {
     "title": "Noticias",

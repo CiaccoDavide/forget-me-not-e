@@ -1498,7 +1498,14 @@
     "resize": "Zmień rozmiar paska bocznego",
     "toggleKeys": "⌘\\ / Ctrl+\\",
     "railLabel": "Główne tryby",
-    "notesFlyout": "Notatki"
+    "notesFlyout": "Notatki",
+    "pinMode": "Przypnij do paska",
+    "unpinMode": "Odepnij z paska",
+    "pinNamed": "Przypnij {{name}}",
+    "moveModeUp": "W górę",
+    "moveModeDown": "W dół",
+    "railMenu": "Pasek trybów",
+    "railBadgeTitle": "{{name}}, {{badge}}"
   },
   "news": {
     "title": "Wiadomości",

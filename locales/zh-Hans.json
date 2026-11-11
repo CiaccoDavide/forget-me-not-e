@@ -1498,7 +1498,14 @@
     "resize": "调整侧边栏宽度",
     "toggleKeys": "⌘\\ / Ctrl+\\",
     "railLabel": "主要模式",
-    "notesFlyout": "笔记"
+    "notesFlyout": "笔记",
+    "pinMode": "固定到栏",
+    "unpinMode": "从栏取消固定",
+    "pinNamed": "固定 {{name}}",
+    "moveModeUp": "上移",
+    "moveModeDown": "下移",
+    "railMenu": "模式栏",
+    "railBadgeTitle": "{{name}}，{{badge}}"
   },
   "news": {
     "title": "新闻",

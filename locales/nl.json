@@ -1498,7 +1498,14 @@
     "resize": "Zijbalk aanpassen",
     "toggleKeys": "⌘\\ / Ctrl+\\",
     "railLabel": "Hoofdmodi",
-    "notesFlyout": "Notities"
+    "notesFlyout": "Notities",
+    "pinMode": "Vastzetten op balk",
+    "unpinMode": "Losmaken van balk",
+    "pinNamed": "{{name}} vastzetten",
+    "moveModeUp": "Omhoog",
+    "moveModeDown": "Omlaag",
+    "railMenu": "Modusbalk",
+    "railBadgeTitle": "{{name}}, {{badge}}"
   },
   "news": {
     "title": "Nieuws",

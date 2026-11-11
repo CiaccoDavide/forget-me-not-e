@@ -1525,7 +1525,14 @@
     "resize": "Resize sidebar",
     "toggleKeys": "⌘\\ / Ctrl+\\",
     "railLabel": "Main modes",
-    "notesFlyout": "Notes"
+    "notesFlyout": "Notes",
+    "pinMode": "Pin to rail",
+    "unpinMode": "Unpin from rail",
+    "pinNamed": "Pin {{name}}",
+    "moveModeUp": "Move up",
+    "moveModeDown": "Move down",
+    "railMenu": "Mode rail",
+    "railBadgeTitle": "{{name}}, {{badge}}"
   },
   "news": {
     "title": "News",

@@ -158,6 +158,14 @@ pub fn set_brief_prefs(
 }
 
 #[tauri::command]
+pub fn set_pinned_modes(
+    pinned_modes: Option<String>,
+    nav_labels: Option<bool>,
+) -> Result<(), String> {
+    github::set_pinned_modes(pinned_modes, nav_labels)
+}
+
+#[tauri::command]
 pub fn set_rollover_prefs(
     mode: String,
     lookback_days: u32,

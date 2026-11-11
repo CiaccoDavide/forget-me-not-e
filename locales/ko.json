@@ -1498,7 +1498,14 @@
     "resize": "사이드바 크기 조정",
     "toggleKeys": "⌘\\ / Ctrl+\\",
     "railLabel": "주요 모드",
-    "notesFlyout": "노트"
+    "notesFlyout": "노트",
+    "pinMode": "레일에 고정",
+    "unpinMode": "레일에서 해제",
+    "pinNamed": "{{name}} 고정",
+    "moveModeUp": "위로",
+    "moveModeDown": "아래로",
+    "railMenu": "모드 레일",
+    "railBadgeTitle": "{{name}}, {{badge}}"
   },
   "news": {
     "title": "뉴스",

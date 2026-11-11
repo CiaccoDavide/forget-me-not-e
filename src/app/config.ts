@@ -163,6 +163,9 @@ export type AppConfig = {
   /** JSON of brief section order/visibility (#126). */
   briefSections: string | null;
   briefHideEmpty: boolean;
+  /** JSON array of pinned mainMode ids (#127). */
+  pinnedModes: string | null;
+  navLabels: boolean;
   /** Auto-run Needle mid-confidence commands; deletions still confirm. */
   needleAutoAllow: boolean;
   insightMapMode: InsightMapMode;
@@ -231,6 +234,8 @@ export async function getAppConfig(): Promise<AppConfig> {
     briefDismissedDay?: string | null;
     briefSections?: string | null;
     briefHideEmpty?: boolean;
+    pinnedModes?: string | null;
+    navLabels?: boolean;
     needleAutoAllow?: boolean;
     insightMapMode?: string;
     insightMapTag?: string | null;
@@ -328,6 +333,8 @@ export async function getAppConfig(): Promise<AppConfig> {
       : null,
     briefSections: raw.briefSections?.trim() ? raw.briefSections.trim() : null,
     briefHideEmpty: raw.briefHideEmpty === true,
+    pinnedModes: raw.pinnedModes?.trim() ? raw.pinnedModes.trim() : null,
+    navLabels: raw.navLabels === true,
     needleAutoAllow: raw.needleAutoAllow === true,
     insightMapMode: normalizeInsightMapMode(raw.insightMapMode),
     insightMapTag: raw.insightMapTag?.trim()
@@ -572,6 +579,17 @@ export async function setBriefPrefs(opts: {
     dismissedDay: opts.dismissedDay,
     briefSections: opts.sectionsJson === undefined ? null : opts.sectionsJson,
     briefHideEmpty: opts.hideEmpty === undefined ? null : opts.hideEmpty,
+  });
+}
+
+export async function setPinnedModesPrefs(opts: {
+  pinnedModesJson?: string | null;
+  navLabels?: boolean | null;
+}): Promise<void> {
+  await invoke("set_pinned_modes", {
+    pinnedModes:
+      opts.pinnedModesJson === undefined ? null : opts.pinnedModesJson,
+    navLabels: opts.navLabels === undefined ? null : opts.navLabels,
   });
 }
 

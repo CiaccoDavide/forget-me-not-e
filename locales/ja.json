@@ -1498,7 +1498,14 @@
     "resize": "サイドバーのサイズを変更",
     "toggleKeys": "⌘\\ / Ctrl+\\",
     "railLabel": "メインモード",
-    "notesFlyout": "ノート"
+    "notesFlyout": "ノート",
+    "pinMode": "レールにピン",
+    "unpinMode": "レールから外す",
+    "pinNamed": "{{name}} をピン",
+    "moveModeUp": "上へ",
+    "moveModeDown": "下へ",
+    "railMenu": "モードレール",
+    "railBadgeTitle": "{{name}}、{{badge}}"
   },
   "news": {
     "title": "ニュース",

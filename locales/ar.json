@@ -1498,7 +1498,14 @@
     "resize": "تغيير حجم الشريط الجانبي",
     "toggleKeys": "⌘\\ / Ctrl+\\",
     "railLabel": "الأوضاع الرئيسية",
-    "notesFlyout": "الملاحظات"
+    "notesFlyout": "الملاحظات",
+    "pinMode": "تثبيت على الشريط",
+    "unpinMode": "إزالة من الشريط",
+    "pinNamed": "تثبيت {{name}}",
+    "moveModeUp": "تحريك لأعلى",
+    "moveModeDown": "تحريك لأسفل",
+    "railMenu": "شريط الأوضاع",
+    "railBadgeTitle": "{{name}}، {{badge}}"
   },
   "news": {
     "title": "الأخبار",

@@ -1498,7 +1498,14 @@
     "resize": "Seitenleiste anpassen",
     "toggleKeys": "⌘\\ / Ctrl+\\",
     "railLabel": "Hauptmodi",
-    "notesFlyout": "Notizen"
+    "notesFlyout": "Notizen",
+    "pinMode": "An Leiste anheften",
+    "unpinMode": "Von Leiste lösen",
+    "pinNamed": "{{name}} anheften",
+    "moveModeUp": "Nach oben",
+    "moveModeDown": "Nach unten",
+    "railMenu": "Modusleiste",
+    "railBadgeTitle": "{{name}}, {{badge}}"
   },
   "news": {
     "title": "Nachrichten",

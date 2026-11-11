@@ -154,6 +154,7 @@ import { getVersion } from "@tauri-apps/api/app";
 import changelogMd from "../../../CHANGELOG.md?raw";
 import {
   getAppConfig,
+  setPinnedModesPrefs,
   setLastSeenVersion,
   setTrayTooltip,
 } from "../config";
@@ -234,6 +235,10 @@ import {
   sidebarResizeForKey,
 } from "../sidebarSize";
 import { SidebarRail } from "./SidebarRail";
+import {
+  DEFAULT_PINNED_MODES,
+  resolvePinnedModes,
+} from "../pinnedModes";
 import { NotesFlyout } from "./NotesFlyout";
 import { Toast } from "../../ui/Toast";
 import { useAppUndo } from "../useAppUndo";
@@ -261,6 +266,7 @@ import {
   type EditorViewMode,
   type NoteEntry,
   type NoteSort,
+  type PerspectiveMainMode,
 } from "../../vault/types";
 
 function normPath(p: string): string {
@@ -327,6 +333,9 @@ export function Workspace({
   /** In-session note trail (browser-like back/forward). */
   const [navStack, setNavStack] = useState<string[]>([]);
   const [navIndex, setNavIndex] = useState(-1);
+  const [pinnedModes, setPinnedModes] = useState<PerspectiveMainMode[]>(
+    () => DEFAULT_PINNED_MODES.slice(),
+  );
   const [error, setError] = useState<string | null>(null);
   const [rolloverScan, setRolloverScan] = useState<RolloverScan | null>(null);
   const [rolloverAskOpen, setRolloverAskOpen] = useState(false);
@@ -553,6 +562,14 @@ export function Workspace({
           getVersion().catch(() => "1.0.0"),
         ]);
         setEditorSpellcheck(cfg.editorSpellcheck !== false);
+        try {
+          const raw = cfg.pinnedModes
+            ? (JSON.parse(cfg.pinnedModes) as string[])
+            : null;
+          setPinnedModes(resolvePinnedModes(raw));
+        } catch {
+          setPinnedModes(DEFAULT_PINNED_MODES.slice());
+        }
         setWhatsNewVersion(version);
         const sections = parseChangelog(changelogMd);
         if (!cfg.lastSeenVersion || cfg.lastSeenVersion !== version) {
@@ -3303,9 +3320,17 @@ export function Workspace({
         {sidebarCollapsed ? (
           <SidebarRail
             activeMode={mainMode}
+            pinnedModes={pinnedModes}
+            onPinnedModesChange={(next) => {
+              setPinnedModes(next);
+              void setPinnedModesPrefs({
+                pinnedModesJson: JSON.stringify(next),
+              }).catch(() => {});
+            }}
             badges={{
               openTaskCount,
               syncAttention: autoSyncHint?.pip === "sync-error",
+              focusRunning: mainMode === "focus",
             }}
             notesFlyoutOpen={notesFlyoutOpen}
             notesButtonRef={notesRailBtnRef}

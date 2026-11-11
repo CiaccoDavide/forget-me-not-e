@@ -16,6 +16,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Collapsed mode rail shows user-pinned modes (default Notes / Brief / Calendar / Focus); right-click to pin, unpin, or reorder; badges include accessible names; prefs persist (#127).
 - Morning brief sections can be shown/hidden and reordered (Customize + Settings persistence), with a summary line, collapse toggles, optional hide-empty, and a wide two-column layout; Read aloud follows the same order (#126).
 - Preview lightbox for images and Mermaid diagrams (zoom, pan, ←/→, Copy, Reveal, Open in Library); optional `![alt|400](…)` width hint in preview and HTML export; Library thumbnails open the same viewer (#125).
 - Note tree multi-select: ⌘/Ctrl-click, Shift-click / Shift+arrows, ⌘A, Escape; selection bar for bulk move, tag, delete and export; multi-drag onto folders; one Undo toast for the batch (#124).
