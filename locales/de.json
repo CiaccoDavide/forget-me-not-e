@@ -1800,7 +1800,17 @@
       "legendLight": "schwach",
       "legendHeavy": "stark",
       "legendSatellite": "Infrarot: heller bedeutet kältere, höhere Wolkenobergrenzen"
-    }
+    },
+    "coordsTitle": "Über Koordinaten hinzufügen",
+    "coordsHelp": "Genaue Breite und Länge eingeben (Dezimalgrad). Speichern braucht kein Netz; die Vorhersage wird bei Bedarf geladen.",
+    "coordsLatPlaceholder": "Breite (−90…90)",
+    "coordsLonPlaceholder": "Länge (−180…180)",
+    "coordsLabelPlaceholder": "Name (optional)",
+    "coordsAdd": "Ort hinzufügen",
+    "coordsEmpty": "Breite und Länge eingeben.",
+    "coordsInvalid": "Koordinaten ungültig.",
+    "coordsLatRange": "Breite muss zwischen −90 und 90 liegen.",
+    "coordsLonRange": "Länge muss zwischen −180 und 180 liegen."
   },
   "relax": {
     "title": "Entspannen",

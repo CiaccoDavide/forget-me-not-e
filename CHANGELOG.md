@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Added
+
+- Weather: add a saved place by precise latitude/longitude (optional name), with validation and coords shown on each place row; city search unchanged (#169).
+
 ### Changed
 
 - Morning brief header: day title as pane hero, Dismiss today as the primary action, secondary actions (notes / read aloud / export / rollover) as quieter ghosts; help kept for screen readers without pushing content down (#155).

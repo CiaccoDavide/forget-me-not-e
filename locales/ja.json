@@ -1800,7 +1800,17 @@
       "legendLight": "弱い",
       "legendHeavy": "強い",
       "legendSatellite": "赤外画像：明るいほど雲頂が冷たく高いことを示します"
-    }
+    },
+    "coordsTitle": "座標で追加",
+    "coordsHelp": "正確な緯度・経度（十進）を入力します。保存にネットは不要で、予報は必要なときに取得します。",
+    "coordsLatPlaceholder": "緯度（−90…90）",
+    "coordsLonPlaceholder": "経度（−180…180）",
+    "coordsLabelPlaceholder": "名前（任意）",
+    "coordsAdd": "場所を追加",
+    "coordsEmpty": "緯度と経度を入力してください。",
+    "coordsInvalid": "座標を読めませんでした。",
+    "coordsLatRange": "緯度は −90〜90 の範囲です。",
+    "coordsLonRange": "経度は −180〜180 の範囲です。"
   },
   "relax": {
     "title": "リラックス",

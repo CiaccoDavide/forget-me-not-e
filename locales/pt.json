@@ -1800,7 +1800,17 @@
       "legendLight": "fraca",
       "legendHeavy": "forte",
       "legendSatellite": "Infravermelho: mais claro significa topos de nuvens mais frios e altos"
-    }
+    },
+    "coordsTitle": "Adicionar por coordenadas",
+    "coordsHelp": "Indique latitude e longitude precisas (graus decimais). Não é preciso rede para guardar; a previsão carrega quando for necessária.",
+    "coordsLatPlaceholder": "Latitude (−90…90)",
+    "coordsLonPlaceholder": "Longitude (−180…180)",
+    "coordsLabelPlaceholder": "Nome (opcional)",
+    "coordsAdd": "Adicionar lugar",
+    "coordsEmpty": "Indique latitude e longitude.",
+    "coordsInvalid": "Coordenadas inválidas.",
+    "coordsLatRange": "A latitude deve estar entre −90 e 90.",
+    "coordsLonRange": "A longitude deve estar entre −180 e 180."
   },
   "relax": {
     "title": "Relaxar",

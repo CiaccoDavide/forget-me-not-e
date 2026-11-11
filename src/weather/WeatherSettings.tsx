@@ -1,4 +1,4 @@
-/** Settings → Weather location picker (#99, #153 multi-place). */
+/** Settings → Weather location picker (#99, #153 multi-place, #169 coords). */
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getAppConfig } from "../app/config";
@@ -13,6 +13,11 @@ import {
   type WeatherUnits,
 } from "./api";
 import { clearTiles } from "./map/tiles";
+import {
+  formatCoordsLabel,
+  parseCoordNumber,
+  type ParseCoordsError,
+} from "./parseCoords";
 
 type Props = {
   onOk?: (msg: string) => void;
@@ -38,6 +43,23 @@ export function WeatherSettings({ onOk, onError }: Props) {
   const [busy, setBusy] = useState(false);
   const [searchBusy, setSearchBusy] = useState(false);
   const [mapEnabled, setMapEnabled] = useState(false);
+  const [coordLat, setCoordLat] = useState("");
+  const [coordLon, setCoordLon] = useState("");
+  const [coordLabel, setCoordLabel] = useState("");
+  const [coordError, setCoordError] = useState<string | null>(null);
+
+  const coordsErrorMessage = (err: ParseCoordsError): string => {
+    switch (err) {
+      case "empty":
+        return t("weather.coordsEmpty");
+      case "lat-range":
+        return t("weather.coordsLatRange");
+      case "lon-range":
+        return t("weather.coordsLonRange");
+      default:
+        return t("weather.coordsInvalid");
+    }
+  };
 
   useEffect(() => {
     void getAppConfig()
@@ -73,7 +95,7 @@ export function WeatherSettings({ onOk, onError }: Props) {
       .finally(() => setSearchBusy(false));
   };
 
-  const pick = (place: WeatherPlace) => {
+  const savePlace = (place: WeatherSavedPlace) => {
     setBusy(true);
     void setWeatherPrefs({
       placeLabel: place.label,
@@ -86,12 +108,45 @@ export function WeatherSettings({ onOk, onError }: Props) {
         setPrefs(next);
         setHits([]);
         setQuery("");
+        setCoordLat("");
+        setCoordLon("");
+        setCoordLabel("");
+        setCoordError(null);
         onOk?.(t("weather.saved", { place: next.placeLabel ?? place.label }));
       })
       .catch((err) =>
         onError?.(err instanceof Error ? err.message : String(err)),
       )
       .finally(() => setBusy(false));
+  };
+
+  const pick = (place: WeatherPlace) => {
+    savePlace({
+      label: place.label,
+      latitude: place.latitude,
+      longitude: place.longitude,
+    });
+  };
+
+  const addByCoords = () => {
+    const lat = parseCoordNumber(coordLat, "lat");
+    if (!lat.ok) {
+      setCoordError(coordsErrorMessage(lat.error));
+      return;
+    }
+    const lon = parseCoordNumber(coordLon, "lon");
+    if (!lon.ok) {
+      setCoordError(coordsErrorMessage(lon.error));
+      return;
+    }
+    setCoordError(null);
+    const label =
+      coordLabel.trim() || formatCoordsLabel(lat.value, lon.value);
+    savePlace({
+      label,
+      latitude: lat.value,
+      longitude: lon.value,
+    });
   };
 
   const setPrimary = (place: WeatherSavedPlace) => {
@@ -205,6 +260,10 @@ export function WeatherSettings({ onOk, onError }: Props) {
                   {isPrimary ? (
                     <span className="muted"> · {t("weather.primary")}</span>
                   ) : null}
+                  <span className="muted weather-saved-coords">
+                    {" "}
+                    ({formatCoordsLabel(p.latitude, p.longitude)})
+                  </span>
                 </span>
                 <span className="weather-saved-actions">
                   {!isPrimary ? (
@@ -281,6 +340,56 @@ export function WeatherSettings({ onOk, onError }: Props) {
           ))}
         </ul>
       ) : null}
+      <div className="insight-chart-title settings-mt-xl">{t("weather.coordsTitle")}</div>
+      <p className="sync-help muted">{t("weather.coordsHelp")}</p>
+      <div className="sync-row settings-row-wrap">
+        <input
+          className="field settings-flex-1"
+          value={coordLat}
+          inputMode="decimal"
+          placeholder={t("weather.coordsLatPlaceholder")}
+          aria-label={t("weather.coordsLatPlaceholder")}
+          onChange={(e) => {
+            setCoordLat(e.target.value);
+            setCoordError(null);
+          }}
+        />
+        <input
+          className="field settings-flex-1"
+          value={coordLon}
+          inputMode="decimal"
+          placeholder={t("weather.coordsLonPlaceholder")}
+          aria-label={t("weather.coordsLonPlaceholder")}
+          onChange={(e) => {
+            setCoordLon(e.target.value);
+            setCoordError(null);
+          }}
+        />
+      </div>
+      <div className="sync-row settings-row-wrap settings-mt">
+        <input
+          className="field settings-flex-1"
+          value={coordLabel}
+          placeholder={t("weather.coordsLabelPlaceholder")}
+          aria-label={t("weather.coordsLabelPlaceholder")}
+          onChange={(e) => setCoordLabel(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              addByCoords();
+            }
+          }}
+        />
+        <button
+          type="button"
+          className="btn"
+          disabled={busy || !coordLat.trim() || !coordLon.trim()}
+          onClick={addByCoords}
+        >
+          {t("weather.coordsAdd")}
+        </button>
+      </div>
+      {coordError ? <p className="sync-error">{coordError}</p> : null}
       <div className="insight-chart-title settings-mt-xl">{t("weather.units")}</div>
       <p className="sync-help muted">{t("weather.unitsHelp")}</p>
       <div className="sync-row settings-row-wrap">

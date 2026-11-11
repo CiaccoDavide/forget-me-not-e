@@ -1800,7 +1800,17 @@
       "legendLight": "弱",
       "legendHeavy": "强",
       "legendSatellite": "红外图像：越亮表示云顶越冷、越高"
-    }
+    },
+    "coordsTitle": "按坐标添加",
+    "coordsHelp": "输入精确的纬度和经度（十进制度）。保存无需联网；需要时再获取预报。",
+    "coordsLatPlaceholder": "纬度（−90…90）",
+    "coordsLonPlaceholder": "经度（−180…180）",
+    "coordsLabelPlaceholder": "名称（可选）",
+    "coordsAdd": "添加地点",
+    "coordsEmpty": "请输入纬度和经度。",
+    "coordsInvalid": "无法识别这些坐标。",
+    "coordsLatRange": "纬度须在 −90 到 90 之间。",
+    "coordsLonRange": "经度须在 −180 到 180 之间。"
   },
   "relax": {
     "title": "放松",

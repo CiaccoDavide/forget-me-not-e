@@ -1800,7 +1800,17 @@
       "legendLight": "خفيف",
       "legendHeavy": "غزير",
       "legendSatellite": "الأشعة تحت الحمراء: الأفتح يعني قمم غيوم أبرد وأعلى"
-    }
+    },
+    "coordsTitle": "إضافة بالإحداثيات",
+    "coordsHelp": "أدخل خط العرض وخط الطول بدقة (درجات عشرية). الحفظ لا يحتاج شبكة؛ يُجلب التوقع عند الحاجة.",
+    "coordsLatPlaceholder": "خط العرض (−90…90)",
+    "coordsLonPlaceholder": "خط الطول (−180…180)",
+    "coordsLabelPlaceholder": "الاسم (اختياري)",
+    "coordsAdd": "إضافة مكان",
+    "coordsEmpty": "أدخل خط العرض وخط الطول.",
+    "coordsInvalid": "تعذّر قراءة الإحداثيات.",
+    "coordsLatRange": "يجب أن يكون خط العرض بين −90 و90.",
+    "coordsLonRange": "يجب أن يكون خط الطول بين −180 و180."
   },
   "relax": {
     "title": "استرخاء",

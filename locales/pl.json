@@ -1800,7 +1800,17 @@
       "legendLight": "słabe",
       "legendHeavy": "silne",
       "legendSatellite": "Podczerwień: jaśniej oznacza chłodniejsze, wyższe wierzchołki chmur"
-    }
+    },
+    "coordsTitle": "Dodaj według współrzędnych",
+    "coordsHelp": "Podaj dokładną szerokość i długość (stopnie dziesiętne). Zapis nie wymaga sieci; prognoza pobiera się w razie potrzeby.",
+    "coordsLatPlaceholder": "Szerokość (−90…90)",
+    "coordsLonPlaceholder": "Długość (−180…180)",
+    "coordsLabelPlaceholder": "Nazwa (opcjonalnie)",
+    "coordsAdd": "Dodaj miejsce",
+    "coordsEmpty": "Podaj szerokość i długość.",
+    "coordsInvalid": "Nieprawidłowe współrzędne.",
+    "coordsLatRange": "Szerokość musi być między −90 a 90.",
+    "coordsLonRange": "Długość musi być między −180 a 180."
   },
   "relax": {
     "title": "Relaks",

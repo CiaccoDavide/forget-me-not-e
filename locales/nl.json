@@ -1800,7 +1800,17 @@
       "legendLight": "licht",
       "legendHeavy": "zwaar",
       "legendSatellite": "Infrarood: lichter betekent koudere, hogere wolkentoppen"
-    }
+    },
+    "coordsTitle": "Toevoegen via coördinaten",
+    "coordsHelp": "Voer precieze breedte- en lengtegraad in (decimale graden). Opslaan vereist geen netwerk; de voorspelling wordt bij behoefte geladen.",
+    "coordsLatPlaceholder": "Breedte (−90…90)",
+    "coordsLonPlaceholder": "Lengte (−180…180)",
+    "coordsLabelPlaceholder": "Naam (optioneel)",
+    "coordsAdd": "Plaats toevoegen",
+    "coordsEmpty": "Voer breedte en lengte in.",
+    "coordsInvalid": "Ongeldige coördinaten.",
+    "coordsLatRange": "Breedte moet tussen −90 en 90 liggen.",
+    "coordsLonRange": "Lengte moet tussen −180 en 180 liggen."
   },
   "relax": {
     "title": "Ontspannen",

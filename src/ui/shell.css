@@ -3725,6 +3725,11 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   border: 1px solid var(--hairline);
   border-radius: 8px;
 }
+.weather-saved-coords {
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .weather-saved-actions {
   display: flex;
   gap: 0.25rem;

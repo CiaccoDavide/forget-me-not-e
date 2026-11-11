@@ -1800,7 +1800,17 @@
       "legendLight": "faible",
       "legendHeavy": "forte",
       "legendSatellite": "Infrarouge : plus clair signifie des sommets nuageux plus froids et plus hauts"
-    }
+    },
+    "coordsTitle": "Ajouter par coordonnées",
+    "coordsHelp": "Saisissez latitude et longitude précises (degrés décimaux). Aucun réseau pour enregistrer ; la prévision est chargée à la demande.",
+    "coordsLatPlaceholder": "Latitude (−90…90)",
+    "coordsLonPlaceholder": "Longitude (−180…180)",
+    "coordsLabelPlaceholder": "Nom (facultatif)",
+    "coordsAdd": "Ajouter le lieu",
+    "coordsEmpty": "Saisissez latitude et longitude.",
+    "coordsInvalid": "Coordonnées invalides.",
+    "coordsLatRange": "La latitude doit être entre −90 et 90.",
+    "coordsLonRange": "La longitude doit être entre −180 et 180."
   },
   "relax": {
     "title": "Détente",

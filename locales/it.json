@@ -1800,7 +1800,17 @@
       "legendLight": "debole",
       "legendHeavy": "forte",
       "legendSatellite": "Infrarosso: più chiaro significa nubi più fredde e più alte"
-    }
+    },
+    "coordsTitle": "Aggiungi per coordinate",
+    "coordsHelp": "Inserisci latitudine e longitudine precise (gradi decimali). Non serve la rete per salvare; le previsioni si scaricano quando servono.",
+    "coordsLatPlaceholder": "Latitudine (−90…90)",
+    "coordsLonPlaceholder": "Longitudine (−180…180)",
+    "coordsLabelPlaceholder": "Nome (opzionale)",
+    "coordsAdd": "Aggiungi luogo",
+    "coordsEmpty": "Inserisci latitudine e longitudine.",
+    "coordsInvalid": "Coordinate non valide.",
+    "coordsLatRange": "La latitudine deve essere tra −90 e 90.",
+    "coordsLonRange": "La longitudine deve essere tra −180 e 180."
   },
   "relax": {
     "title": "Relax",
