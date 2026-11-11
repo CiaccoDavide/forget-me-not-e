@@ -5,8 +5,10 @@
 }
 
 .morning-brief-inner {
-  max-width: 42rem;
-  margin: 0 auto;
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  box-sizing: border-box;
   padding-bottom: var(--space-6);
 }
 
@@ -79,17 +81,23 @@
   grid-template-columns: 1fr;
   gap: 0 var(--space-5);
   padding: 0 var(--space-5) var(--space-5);
+  align-items: start;
 }
 
 @media (min-width: 900px) {
   .brief-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-flow: dense;
+    column-gap: var(--space-6);
   }
   .brief-section-primary {
     grid-column: 1;
   }
   .brief-section-secondary {
     grid-column: 2;
+  }
+  .brief-section-full {
+    grid-column: 1 / -1;
   }
 }
 

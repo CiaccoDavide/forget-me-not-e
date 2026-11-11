@@ -7,6 +7,7 @@
 
 ### Changed
 
+- Morning brief fills the main pane; wide layout uses a dense two-column grid with weather/headlines spanning full width (#165).
 - Weather fills the main pane width; daily + hourly sit side-by-side above ~960px; weather styles live in `weather.css` (Sync stays 44rem) (#164).
 - Appearance theme chips are compact two-square swatches without card borders, denser grid; added Mist, Ivory, Graphite, Copper, Moss, and Ink palettes (#163).
 - Android release close-out: `allowBackup=false`, privacy note covers capture permissions + keystore recovery; pipeline (`release-android.sh`, versionCode, signing via env) ready — keystore + first GitHub Release attach stay maintainer (#150).

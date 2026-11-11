@@ -100,18 +100,24 @@ export function setBriefSectionVisible(
   };
 }
 
+/** Wide layout: these sections span both columns (#165). */
+export const BRIEF_FULL_WIDTH = new Set<BriefSectionId>([
+  "weather",
+  "headlines",
+]);
+
 /** Which sections sit in the wide-layout “primary” (left) column. */
 export const BRIEF_PRIMARY_COLUMN = new Set<BriefSectionId>([
   "overdue",
   "todayEvents",
   "pins",
   "dailies",
-  "onThisDay",
-  "rediscover",
+  "priorities",
 ]);
 
-export function briefSectionColumn(
-  id: BriefSectionId,
-): "primary" | "secondary" {
+export type BriefSectionColumn = "primary" | "secondary" | "full";
+
+export function briefSectionColumn(id: BriefSectionId): BriefSectionColumn {
+  if (BRIEF_FULL_WIDTH.has(id)) return "full";
   return BRIEF_PRIMARY_COLUMN.has(id) ? "primary" : "secondary";
 }

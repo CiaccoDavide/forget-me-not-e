@@ -1065,7 +1065,7 @@ function BriefSection({
   id: BriefSectionId;
   title: string;
   count?: number | null;
-  column: "primary" | "secondary";
+  column: "primary" | "secondary" | "full";
   collapsed: boolean;
   onToggleCollapse: () => void;
   children: ReactNode;

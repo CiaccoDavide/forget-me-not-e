@@ -3,6 +3,7 @@
  */
 import {
   BRIEF_SECTION_IDS,
+  briefSectionColumn,
   defaultBriefLayout,
   moveBriefSection,
   resolveBriefLayout,
@@ -43,5 +44,10 @@ assert(layout.sections[0]?.id === "funfact", "move down");
 assert(layout.sections[1]?.id === "weather", "weather second");
 layout = setBriefSectionVisible(layout, "weather", false);
 assert(visibleBriefSectionIds(layout).includes("weather") === false, "toggle");
+
+assert(briefSectionColumn("weather") === "full", "weather spans");
+assert(briefSectionColumn("headlines") === "full", "headlines spans");
+assert(briefSectionColumn("overdue") === "primary", "overdue primary");
+assert(briefSectionColumn("funfact") === "secondary", "funfact secondary");
 
 console.log("briefSections.selftest: ok");
