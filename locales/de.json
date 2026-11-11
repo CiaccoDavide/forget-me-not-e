@@ -1603,7 +1603,7 @@
       "bricks": {
         "title": "Inkbreak",
         "blurb": "Lass den Ball vom Schläger abprallen und zerstöre alle Steine.",
-        "howTo": "Bewege den Schläger mit Maus oder Finger oder mit ← → (A / D). Leertaste oder Tippen startet den Ball.\n\nWo der Ball den Schläger trifft, bestimmt die Richtung: Die Ränder lenken ihn zur Seite.\n\nSteine: einfarbige brechen nach einem Treffer; gerahmte brauchen zwei (sie reißen nach dem ersten); schraffierte brechen nie.\nFange fallende Marken: ↔ breiterer Schläger, ⁂ zusätzliche Bälle, ◷ langsamerer Ball, ♥ Extraleben."
+        "howTo": "Bewege den Schläger mit Maus oder Finger oder mit ← → (A / D). Leertaste oder Tippen startet den Ball.\n\nWo der Ball den Schläger trifft, bestimmt die Richtung: Die Ränder lenken ihn zur Seite.\n\nSteine: einfarbige brechen nach einem Treffer; gerahmte brauchen zwei (sie reißen nach dem ersten); schraffierte brechen nie.\nSteine mit Stern explodieren und beschädigen ihre Nachbarn; Steine mit Ring lassen immer eine Marke fallen; umrandete Steine mit Pfeilen gleiten seitwärts und brauchen zwei Treffer.\nZerstöre mehrere Steine, bevor der Ball zum Schläger zurückkommt, um eine Kombo aufzubauen und deine Punkte zu vervielfachen.\n\nRunde Marken helfen: ↔ Breiter Schläger, ⁂ Zusätzliche Bälle, ◷ Langsamer Ball, ♥ Extraleben, ⇈ Laser, ⊙ Klebriger Schläger, ✹ Feuerball, ● Schwerer Ball, ✸ Bombe, ▂ Schild, ∩ Magnet, » Schneller Ball, doppelte Punkte.\nRautenförmige Marken stören: ›‹ Kleiner Schläger, ⇆ Umgekehrte Steuerung, ≋ Nebel."
       },
       "sudoku": {
         "title": "Sudoku",
@@ -1679,7 +1679,28 @@
       "playAgain": "Nochmal spielen",
       "slowerBall": "Langsamerer Ball",
       "bestLevel": "Weitestes Level: {{level}}",
-      "canvasLabel": "Inkbreak-Spielfeld. Leben, Punkte und Level stehen in der Werkzeugleiste."
+      "canvasLabel": "Inkbreak-Spielfeld. Leben, Punkte und Level stehen in der Werkzeugleiste.",
+      "combo": "Kombo ×{{mult}}",
+      "release": "Leertaste oder Tippen, um den Ball loszulassen.",
+      "visualEffects": "Visuelle Effekte",
+      "activeEffects": "Aktive Effekte",
+      "power": {
+        "wide": "Breiter Schläger",
+        "multi": "Zusätzliche Bälle",
+        "slow": "Langsamer Ball",
+        "life": "Extraleben",
+        "laser": "Laser",
+        "sticky": "Klebriger Schläger",
+        "fire": "Feuerball",
+        "heavy": "Schwerer Ball",
+        "bomb": "Bombe",
+        "shield": "Schild",
+        "magnet": "Magnet",
+        "fast": "Schneller Ball, doppelte Punkte",
+        "shrink": "Kleiner Schläger",
+        "reverse": "Umgekehrte Steuerung",
+        "fog": "Nebel"
+      }
     },
     "sudoku": {
       "difficulty": "Schwierigkeit",

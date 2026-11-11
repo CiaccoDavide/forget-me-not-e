@@ -1603,7 +1603,7 @@
       "bricks": {
         "title": "Inkbreak",
         "blurb": "Fai rimbalzare la palla sulla racchetta per rompere tutti i mattoni.",
-        "howTo": "Muovi la racchetta con il mouse o il dito, oppure con ← → (A / D). Premi Spazio o tocca per lanciare.\n\nIl punto in cui la palla tocca la racchetta la dirige: i bordi la mandano di lato.\n\nMattoni: quelli a tinta unita si rompono con un colpo; quelli con cornice ne richiedono due (si crepano dopo il primo); quelli tratteggiati non si rompono mai.\nRaccogli i gettoni che cadono: ↔ racchetta più larga, ⁂ palle extra, ◷ palla più lenta, ♥ vita extra."
+        "howTo": "Muovi la racchetta con il mouse o il dito, oppure con ← → (A / D). Premi Spazio o tocca per lanciare.\n\nIl punto in cui la palla tocca la racchetta la dirige: i bordi la mandano di lato.\n\nMattoni: quelli a tinta unita si rompono con un colpo; quelli con cornice ne richiedono due (si crepano dopo il primo); quelli tratteggiati non si rompono mai.\nI mattoni con la stella esplodono e danneggiano i vicini; quelli con l'anello lasciano sempre cadere un gettone; quelli con contorno e frecce scorrono di lato e richiedono due colpi.\nRompi più mattoni prima che la palla torni sulla racchetta per creare una combo e moltiplicare i punti.\n\nI gettoni rotondi aiutano: ↔ Racchetta larga, ⁂ Palle extra, ◷ Palla lenta, ♥ Vita extra, ⇈ Laser, ⊙ Racchetta adesiva, ✹ Palla di fuoco, ● Palla pesante, ✸ Bomba, ▂ Scudo, ∩ Calamita, » Palla veloce, punti doppi.\nI gettoni a rombo ti ostacolano: ›‹ Racchetta piccola, ⇆ Comandi invertiti, ≋ Nebbia."
       },
       "sudoku": {
         "title": "Sudoku",
@@ -1679,7 +1679,28 @@
       "playAgain": "Gioca ancora",
       "slowerBall": "Palla più lenta",
       "bestLevel": "Livello massimo: {{level}}",
-      "canvasLabel": "Campo di gioco di Inkbreak. Vite, punti e livello sono nella barra in alto."
+      "canvasLabel": "Campo di gioco di Inkbreak. Vite, punti e livello sono nella barra in alto.",
+      "combo": "Combo ×{{mult}}",
+      "release": "Premi Spazio o tocca per rilasciare la palla.",
+      "visualEffects": "Effetti visivi",
+      "activeEffects": "Effetti attivi",
+      "power": {
+        "wide": "Racchetta larga",
+        "multi": "Palle extra",
+        "slow": "Palla lenta",
+        "life": "Vita extra",
+        "laser": "Laser",
+        "sticky": "Racchetta adesiva",
+        "fire": "Palla di fuoco",
+        "heavy": "Palla pesante",
+        "bomb": "Bomba",
+        "shield": "Scudo",
+        "magnet": "Calamita",
+        "fast": "Palla veloce, punti doppi",
+        "shrink": "Racchetta piccola",
+        "reverse": "Comandi invertiti",
+        "fog": "Nebbia"
+      }
     },
     "sudoku": {
       "difficulty": "Difficoltà",

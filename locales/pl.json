@@ -1603,7 +1603,7 @@
       "bricks": {
         "title": "Inkbreak",
         "blurb": "Odbijaj piłkę paletką, aby zbić wszystkie cegły.",
-        "howTo": "Ruszaj paletką myszą lub palcem albo klawiszami ← → (A / D). Naciśnij Spację lub dotknij, aby wystrzelić piłkę.\n\nMiejsce odbicia na paletce nadaje kierunek: krawędzie posyłają piłkę w bok.\n\nCegły: jednolite pękają po jednym trafieniu; z ramką wymagają dwóch (pękają po pierwszym); zakreskowane są niezniszczalne.\nŁap spadające żetony: ↔ szersza paletka, ⁂ dodatkowe piłki, ◷ wolniejsza piłka, ♥ dodatkowe życie."
+        "howTo": "Ruszaj paletką myszą lub palcem albo klawiszami ← → (A / D). Naciśnij Spację lub dotknij, aby wystrzelić piłkę.\n\nMiejsce odbicia na paletce nadaje kierunek: krawędzie posyłają piłkę w bok.\n\nCegły: jednolite pękają po jednym trafieniu; z ramką wymagają dwóch (pękają po pierwszym); zakreskowane są niezniszczalne.\nCegły z gwiazdą wybuchają i uszkadzają sąsiednie; cegły z pierścieniem zawsze upuszczają żeton; cegły z obrysem i strzałkami przesuwają się w bok i wymagają dwóch trafień.\nRozbij kilka cegieł, zanim piłka wróci na paletkę, aby zbudować kombo i pomnożyć punkty.\n\nOkrągłe żetony pomagają: ↔ Szeroka paletka, ⁂ Dodatkowe piłki, ◷ Wolna piłka, ♥ Dodatkowe życie, ⇈ Laser, ⊙ Lepka paletka, ✹ Kula ognia, ● Ciężka piłka, ✸ Bomba, ▂ Tarcza, ∩ Magnes, » Szybka piłka, podwójne punkty.\nŻetony w kształcie rombu przeszkadzają: ›‹ Mała paletka, ⇆ Odwrócone sterowanie, ≋ Mgła."
       },
       "sudoku": {
         "title": "Sudoku",
@@ -1679,7 +1679,28 @@
       "playAgain": "Zagraj ponownie",
       "slowerBall": "Wolniejsza piłka",
       "bestLevel": "Najdalszy poziom: {{level}}",
-      "canvasLabel": "Pole gry Inkbreak. Życia, wynik i poziom są na pasku narzędzi."
+      "canvasLabel": "Pole gry Inkbreak. Życia, wynik i poziom są na pasku narzędzi.",
+      "combo": "Kombo ×{{mult}}",
+      "release": "Naciśnij spację lub dotknij, aby wypuścić piłkę.",
+      "visualEffects": "Efekty wizualne",
+      "activeEffects": "Aktywne efekty",
+      "power": {
+        "wide": "Szeroka paletka",
+        "multi": "Dodatkowe piłki",
+        "slow": "Wolna piłka",
+        "life": "Dodatkowe życie",
+        "laser": "Laser",
+        "sticky": "Lepka paletka",
+        "fire": "Kula ognia",
+        "heavy": "Ciężka piłka",
+        "bomb": "Bomba",
+        "shield": "Tarcza",
+        "magnet": "Magnes",
+        "fast": "Szybka piłka, podwójne punkty",
+        "shrink": "Mała paletka",
+        "reverse": "Odwrócone sterowanie",
+        "fog": "Mgła"
+      }
     },
     "sudoku": {
       "difficulty": "Trudność",

@@ -1603,7 +1603,7 @@
       "bricks": {
         "title": "Inkbreak",
         "blurb": "Laat de bal van je batje stuiteren en breek alle stenen.",
-        "howTo": "Beweeg het batje met de muis of je vinger, of met ← → (A / D). Druk op Spatie of tik om te starten.\n\nWaar de bal het batje raakt bepaalt de richting: de randen sturen hem opzij.\n\nStenen: effen stenen breken na één tik; omlijste hebben er twee nodig (ze barsten na de eerste); gearceerde breken nooit.\nVang vallende fiches: ↔ breder batje, ⁂ extra ballen, ◷ tragere bal, ♥ extra leven."
+        "howTo": "Beweeg het batje met de muis of je vinger, of met ← → (A / D). Druk op Spatie of tik om te starten.\n\nWaar de bal het batje raakt bepaalt de richting: de randen sturen hem opzij.\n\nStenen: effen stenen breken na één tik; omlijste hebben er twee nodig (ze barsten na de eerste); gearceerde breken nooit.\nStenen met een ster ontploffen en beschadigen hun buren; stenen met een ring laten altijd een fiche vallen; omlijnde stenen met pijlen schuiven opzij en hebben twee treffers nodig.\nBreek meerdere stenen voordat de bal terugkomt op het batje om een combo op te bouwen en je score te vermenigvuldigen.\n\nRonde fiches helpen: ↔ Breed batje, ⁂ Extra ballen, ◷ Langzame bal, ♥ Extra leven, ⇈ Laser, ⊙ Kleverig batje, ✹ Vuurbal, ● Zware bal, ✸ Bom, ▂ Schild, ∩ Magneet, » Snelle bal, dubbele score.\nRuitvormige fiches zitten je dwars: ›‹ Klein batje, ⇆ Omgekeerde besturing, ≋ Mist."
       },
       "sudoku": {
         "title": "Sudoku",
@@ -1679,7 +1679,28 @@
       "playAgain": "Opnieuw spelen",
       "slowerBall": "Tragere bal",
       "bestLevel": "Verste level: {{level}}",
-      "canvasLabel": "Speelveld van Inkbreak. Levens, score en level staan in de werkbalk."
+      "canvasLabel": "Speelveld van Inkbreak. Levens, score en level staan in de werkbalk.",
+      "combo": "Combo ×{{mult}}",
+      "release": "Druk op spatie of tik om de bal los te laten.",
+      "visualEffects": "Visuele effecten",
+      "activeEffects": "Actieve effecten",
+      "power": {
+        "wide": "Breed batje",
+        "multi": "Extra ballen",
+        "slow": "Langzame bal",
+        "life": "Extra leven",
+        "laser": "Laser",
+        "sticky": "Kleverig batje",
+        "fire": "Vuurbal",
+        "heavy": "Zware bal",
+        "bomb": "Bom",
+        "shield": "Schild",
+        "magnet": "Magneet",
+        "fast": "Snelle bal, dubbele score",
+        "shrink": "Klein batje",
+        "reverse": "Omgekeerde besturing",
+        "fog": "Mist"
+      }
     },
     "sudoku": {
       "difficulty": "Moeilijkheid",

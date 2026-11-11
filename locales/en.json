@@ -1603,7 +1603,7 @@
       "bricks": {
         "title": "Inkbreak",
         "blurb": "Bounce the ball off your paddle to break every brick.",
-        "howTo": "Move the paddle with the mouse or finger, or with ← → (A / D). Press Space or tap to launch.\n\nWhere the ball lands on the paddle steers it: the edges send it sideways.\n\nBricks: solid colour breaks in one hit; framed bricks need two (they crack after the first); hatched bricks never break.\nCatch falling tokens: ↔ wider paddle, ⁂ extra balls, ◷ slower ball, ♥ extra life."
+        "howTo": "Move the paddle with the mouse or finger, or with ← → (A / D). Press Space or tap to launch.\n\nWhere the ball lands on the paddle steers it: the edges send it sideways.\n\nBricks: solid colour breaks in one hit; framed bricks need two (they crack after the first); hatched bricks never break.\nBricks with a star explode and damage their neighbours; bricks with a ring always drop a token; outlined bricks with arrows slide sideways and need two hits.\nBreak several bricks before the ball comes back to the paddle to build a combo and multiply your score.\n\nRound tokens help: ↔ Wide paddle, ⁂ Extra balls, ◷ Slow ball, ♥ Extra life, ⇈ Laser, ⊙ Sticky paddle, ✹ Fireball, ● Heavy ball, ✸ Bomb, ▂ Shield, ∩ Magnet, » Fast ball, double score.\nDiamond tokens get in your way: ›‹ Small paddle, ⇆ Reversed controls, ≋ Fog."
       },
       "sudoku": {
         "title": "Sudoku",
@@ -1679,7 +1679,28 @@
       "playAgain": "Play again",
       "slowerBall": "Slower ball",
       "bestLevel": "Furthest level: {{level}}",
-      "canvasLabel": "Inkbreak playing field. Lives, score and level are shown in the toolbar."
+      "canvasLabel": "Inkbreak playing field. Lives, score and level are shown in the toolbar.",
+      "combo": "Combo ×{{mult}}",
+      "release": "Press Space or tap to release the ball.",
+      "visualEffects": "Visual effects",
+      "activeEffects": "Active effects",
+      "power": {
+        "wide": "Wide paddle",
+        "multi": "Extra balls",
+        "slow": "Slow ball",
+        "life": "Extra life",
+        "laser": "Laser",
+        "sticky": "Sticky paddle",
+        "fire": "Fireball",
+        "heavy": "Heavy ball",
+        "bomb": "Bomb",
+        "shield": "Shield",
+        "magnet": "Magnet",
+        "fast": "Fast ball, double score",
+        "shrink": "Small paddle",
+        "reverse": "Reversed controls",
+        "fog": "Fog"
+      }
     },
     "sudoku": {
       "difficulty": "Difficulty",

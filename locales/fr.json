@@ -1603,7 +1603,7 @@
       "bricks": {
         "title": "Inkbreak",
         "blurb": "Faites rebondir la balle sur la raquette pour casser toutes les briques.",
-        "howTo": "Déplacez la raquette à la souris ou au doigt, ou avec ← → (A / D). Appuyez sur Espace ou touchez pour lancer.\n\nL’endroit où la balle touche la raquette l’oriente : les bords l’envoient sur le côté.\n\nBriques : les pleines cassent en un coup ; les encadrées en demandent deux (elles se fissurent au premier) ; les hachurées ne cassent jamais.\nAttrapez les jetons qui tombent : ↔ raquette plus large, ⁂ balles en plus, ◷ balle plus lente, ♥ vie en plus."
+        "howTo": "Déplacez la raquette à la souris ou au doigt, ou avec ← → (A / D). Appuyez sur Espace ou touchez pour lancer.\n\nL’endroit où la balle touche la raquette l’oriente : les bords l’envoient sur le côté.\n\nBriques : les pleines cassent en un coup ; les encadrées en demandent deux (elles se fissurent au premier) ; les hachurées ne cassent jamais.\nLes briques à étoile explosent et abîment leurs voisines ; les briques à anneau lâchent toujours un jeton ; les briques à contour et flèches glissent sur le côté et demandent deux coups.\nCassez plusieurs briques avant que la balle ne revienne sur la raquette pour créer un combo et multiplier votre score.\n\nLes jetons ronds aident: ↔ Raquette large, ⁂ Balles supplémentaires, ◷ Balle lente, ♥ Vie supplémentaire, ⇈ Laser, ⊙ Raquette collante, ✹ Boule de feu, ● Balle lourde, ✸ Bombe, ▂ Bouclier, ∩ Aimant, » Balle rapide, score doublé.\nLes jetons en losange vous gênent: ›‹ Petite raquette, ⇆ Commandes inversées, ≋ Brouillard."
       },
       "sudoku": {
         "title": "Sudoku",
@@ -1679,7 +1679,28 @@
       "playAgain": "Rejouer",
       "slowerBall": "Balle plus lente",
       "bestLevel": "Niveau le plus loin : {{level}}",
-      "canvasLabel": "Terrain de jeu Inkbreak. Les vies, le score et le niveau sont dans la barre d’outils."
+      "canvasLabel": "Terrain de jeu Inkbreak. Les vies, le score et le niveau sont dans la barre d’outils.",
+      "combo": "Combo ×{{mult}}",
+      "release": "Appuyez sur Espace ou touchez pour relâcher la balle.",
+      "visualEffects": "Effets visuels",
+      "activeEffects": "Effets actifs",
+      "power": {
+        "wide": "Raquette large",
+        "multi": "Balles supplémentaires",
+        "slow": "Balle lente",
+        "life": "Vie supplémentaire",
+        "laser": "Laser",
+        "sticky": "Raquette collante",
+        "fire": "Boule de feu",
+        "heavy": "Balle lourde",
+        "bomb": "Bombe",
+        "shield": "Bouclier",
+        "magnet": "Aimant",
+        "fast": "Balle rapide, score doublé",
+        "shrink": "Petite raquette",
+        "reverse": "Commandes inversées",
+        "fog": "Brouillard"
+      }
     },
     "sudoku": {
       "difficulty": "Difficulté",

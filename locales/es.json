@@ -1603,7 +1603,7 @@
       "bricks": {
         "title": "Inkbreak",
         "blurb": "Haz rebotar la bola en la pala para romper todos los ladrillos.",
-        "howTo": "Mueve la pala con el ratón o el dedo, o con ← → (A / D). Pulsa Espacio o toca para lanzar.\n\nEl punto donde la bola toca la pala la dirige: los bordes la mandan de lado.\n\nLadrillos: los lisos se rompen de un golpe; los enmarcados necesitan dos (se agrietan tras el primero); los rayados no se rompen nunca.\nAtrapa las fichas que caen: ↔ pala más ancha, ⁂ bolas extra, ◷ bola más lenta, ♥ vida extra."
+        "howTo": "Mueve la pala con el ratón o el dedo, o con ← → (A / D). Pulsa Espacio o toca para lanzar.\n\nEl punto donde la bola toca la pala la dirige: los bordes la mandan de lado.\n\nLadrillos: los lisos se rompen de un golpe; los enmarcados necesitan dos (se agrietan tras el primero); los rayados no se rompen nunca.\nLos ladrillos con estrella explotan y dañan a sus vecinos; los que tienen un anillo siempre sueltan una ficha; los de contorno con flechas se deslizan de lado y necesitan dos golpes.\nRompe varios ladrillos antes de que la bola vuelva a la pala para crear un combo y multiplicar tus puntos.\n\nLas fichas redondas ayudan: ↔ Pala ancha, ⁂ Bolas extra, ◷ Bola lenta, ♥ Vida extra, ⇈ Láser, ⊙ Pala pegajosa, ✹ Bola de fuego, ● Bola pesada, ✸ Bomba, ▂ Escudo, ∩ Imán, » Bola rápida, puntos dobles.\nLas fichas en rombo estorban: ›‹ Pala pequeña, ⇆ Controles invertidos, ≋ Niebla."
       },
       "sudoku": {
         "title": "Sudoku",
@@ -1679,7 +1679,28 @@
       "playAgain": "Jugar otra vez",
       "slowerBall": "Bola más lenta",
       "bestLevel": "Nivel más lejano: {{level}}",
-      "canvasLabel": "Campo de juego de Inkbreak. Vidas, puntos y nivel están en la barra superior."
+      "canvasLabel": "Campo de juego de Inkbreak. Vidas, puntos y nivel están en la barra superior.",
+      "combo": "Combo ×{{mult}}",
+      "release": "Pulsa Espacio o toca para soltar la bola.",
+      "visualEffects": "Efectos visuales",
+      "activeEffects": "Efectos activos",
+      "power": {
+        "wide": "Pala ancha",
+        "multi": "Bolas extra",
+        "slow": "Bola lenta",
+        "life": "Vida extra",
+        "laser": "Láser",
+        "sticky": "Pala pegajosa",
+        "fire": "Bola de fuego",
+        "heavy": "Bola pesada",
+        "bomb": "Bomba",
+        "shield": "Escudo",
+        "magnet": "Imán",
+        "fast": "Bola rápida, puntos dobles",
+        "shrink": "Pala pequeña",
+        "reverse": "Controles invertidos",
+        "fog": "Niebla"
+      }
     },
     "sudoku": {
       "difficulty": "Dificultad",

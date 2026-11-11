@@ -1603,7 +1603,7 @@
       "bricks": {
         "title": "Inkbreak",
         "blurb": "Faça a bola ressaltar na raquete para partir todos os tijolos.",
-        "howTo": "Mova a raquete com o rato ou o dedo, ou com ← → (A / D). Prima Espaço ou toque para lançar.\n\nO ponto onde a bola toca na raquete orienta-a: as pontas mandam-na para o lado.\n\nTijolos: os lisos partem com um toque; os emoldurados precisam de dois (racham ao primeiro); os tracejados nunca partem.\nApanhe as fichas que caem: ↔ raquete mais larga, ⁂ bolas extra, ◷ bola mais lenta, ♥ vida extra."
+        "howTo": "Mova a raquete com o rato ou o dedo, ou com ← → (A / D). Prima Espaço ou toque para lançar.\n\nO ponto onde a bola toca na raquete orienta-a: as pontas mandam-na para o lado.\n\nTijolos: os lisos partem com um toque; os emoldurados precisam de dois (racham ao primeiro); os tracejados nunca partem.\nOs tijolos com estrela explodem e danificam os vizinhos; os que têm um anel largam sempre uma ficha; os de contorno com setas deslizam para o lado e precisam de dois toques.\nParta vários tijolos antes de a bola voltar à raquete para criar um combo e multiplicar os pontos.\n\nAs fichas redondas ajudam: ↔ Raquete larga, ⁂ Bolas extra, ◷ Bola lenta, ♥ Vida extra, ⇈ Laser, ⊙ Raquete pegajosa, ✹ Bola de fogo, ● Bola pesada, ✸ Bomba, ▂ Escudo, ∩ Íman, » Bola rápida, pontos a dobrar.\nAs fichas em losango atrapalham: ›‹ Raquete pequena, ⇆ Controlos invertidos, ≋ Nevoeiro."
       },
       "sudoku": {
         "title": "Sudoku",
@@ -1679,7 +1679,28 @@
       "playAgain": "Jogar de novo",
       "slowerBall": "Bola mais lenta",
       "bestLevel": "Nível mais avançado: {{level}}",
-      "canvasLabel": "Campo de jogo do Inkbreak. Vidas, pontos e nível estão na barra de ferramentas."
+      "canvasLabel": "Campo de jogo do Inkbreak. Vidas, pontos e nível estão na barra de ferramentas.",
+      "combo": "Combo ×{{mult}}",
+      "release": "Prima Espaço ou toque para soltar a bola.",
+      "visualEffects": "Efeitos visuais",
+      "activeEffects": "Efeitos ativos",
+      "power": {
+        "wide": "Raquete larga",
+        "multi": "Bolas extra",
+        "slow": "Bola lenta",
+        "life": "Vida extra",
+        "laser": "Laser",
+        "sticky": "Raquete pegajosa",
+        "fire": "Bola de fogo",
+        "heavy": "Bola pesada",
+        "bomb": "Bomba",
+        "shield": "Escudo",
+        "magnet": "Íman",
+        "fast": "Bola rápida, pontos a dobrar",
+        "shrink": "Raquete pequena",
+        "reverse": "Controlos invertidos",
+        "fog": "Nevoeiro"
+      }
     },
     "sudoku": {
       "difficulty": "Dificuldade",

@@ -8,13 +8,64 @@
   max-width: 480px;
 }
 
+.bb-field {
+  position: relative;
+  line-height: 0;
+}
+
 .bb-canvas {
+  position: relative;
   display: block;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
   background: var(--surface-inset);
   touch-action: none;
   cursor: crosshair;
+}
+
+/* Liquid background (#151): sits under the gameplay canvas, shown only
+   once WebGL is confirmed; otherwise the flat background above stays. */
+.bb-liquid {
+  display: none;
+  position: absolute;
+  inset: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  border-radius: 7px;
+  pointer-events: none;
+}
+
+.bb-field[data-fluid] .bb-liquid {
+  display: block;
+}
+
+.bb-field[data-fluid] .bb-canvas {
+  background: transparent;
+}
+
+.bb-effects {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem 0.4rem;
+  min-height: 1.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.78rem;
+}
+
+.bb-effect {
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Hindrances: dashed outline, not colour alone. */
+.bb-effect[data-bad] {
+  border-style: dashed;
+  border-color: var(--danger);
 }
 
 .bb-message,
