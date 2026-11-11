@@ -51,6 +51,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Fixed
 
+- Read aloud Sample and playback no longer fail with “This operation is not supported” on macOS: synthesized WAVs play through a `blob:` URL instead of the asset protocol as `<audio src>` (#156).
 - Flashcard progress no longer resets when a card is added above another or its front is lightly edited: ids are based on the note and front, and existing progress is carried over (#111).
 - Theme preset chips show their two-square bg|accent swatches again (WebView rejected `to inline-end` gradients) (#103).
 - ⌘⇧N / Ctrl+Shift+N no longer steals the OS shortcut while the app is in the background; Quick capture works when focused, with an optional Settings toggle for global grab (off by default). Tray Capture is unchanged (#96).

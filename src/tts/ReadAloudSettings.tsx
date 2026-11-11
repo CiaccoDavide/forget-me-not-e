@@ -9,10 +9,10 @@ import {
   ttsSynthesize,
   ttsVoiceDelete,
   ttsVoiceDownload,
-  ttsWavUrl,
   type TtsStatus,
   type TtsVoiceStatus,
 } from "./api";
+import { loadTtsWavBlobUrl, playHtmlAudio } from "./playWav";
 import { readAloudPlayer } from "./player";
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2] as const;
@@ -195,8 +195,12 @@ export function ReadAloudSettings() {
         speed,
         requestId: `sample-${voice.id}-${Date.now()}`,
       });
-      const audio = new Audio(ttsWavUrl(res.path));
-      await audio.play();
+      const loaded = await loadTtsWavBlobUrl(res.path);
+      try {
+        await playHtmlAudio(new Audio(), loaded.url);
+      } finally {
+        loaded.revoke();
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {

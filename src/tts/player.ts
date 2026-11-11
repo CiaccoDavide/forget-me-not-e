@@ -6,9 +6,9 @@ import {
   ttsCancel,
   ttsStatus,
   ttsSynthesize,
-  ttsWavUrl,
   type TtsVoiceStatus,
 } from "./api";
+import { loadTtsWavBlobUrl, playHtmlAudio } from "./playWav";
 import {
   toSpeakable,
   type SpeakableChunk,
@@ -57,12 +57,18 @@ export class ReadAloudPlayer {
   private paused = false;
   private error: string | null = null;
   private audio: HTMLAudioElement | null = null;
+  private objectUrlRevoke: (() => void) | null = null;
   private prefetch = new Map<number, { path: string; requestId: string }>();
   private inFlight: string | null = null;
   private listeners = new Set<Listener>();
   private labels: Partial<SpeakableLabels> | undefined;
   private generation = 0;
   private prefs: TtsPlaybackPrefs = { ...DEFAULT_PREFS };
+
+  private releaseObjectUrl() {
+    this.objectUrlRevoke?.();
+    this.objectUrlRevoke = null;
+  }
 
   onChange(fn: Listener): () => void {
     this.listeners.add(fn);
@@ -240,6 +246,7 @@ export class ReadAloudPlayer {
       this.audio.load();
       this.audio = null;
     }
+    this.releaseObjectUrl();
     this.chunks = [];
     this.index = 0;
     this.emit();
@@ -254,6 +261,7 @@ export class ReadAloudPlayer {
       this.audio.pause();
       this.audio.removeAttribute("src");
     }
+    this.releaseObjectUrl();
     this.paused = false;
     this.emit();
     void this.playLoop(this.generation);
@@ -338,28 +346,13 @@ export class ReadAloudPlayer {
     });
   }
 
-  private playFile(path: string): Promise<void> {
-    return new Promise((resolve, reject) => {
-      const audio = this.audio ?? new Audio();
-      this.audio = audio;
-      const url = ttsWavUrl(path);
-      const onEnded = () => {
-        cleanup();
-        resolve();
-      };
-      const onError = () => {
-        cleanup();
-        reject(new Error("audio playback failed"));
-      };
-      const cleanup = () => {
-        audio.removeEventListener("ended", onEnded);
-        audio.removeEventListener("error", onError);
-      };
-      audio.addEventListener("ended", onEnded);
-      audio.addEventListener("error", onError);
-      audio.src = url;
-      void audio.play().catch(onError);
-    });
+  private async playFile(path: string): Promise<void> {
+    this.releaseObjectUrl();
+    const loaded = await loadTtsWavBlobUrl(path);
+    this.objectUrlRevoke = loaded.revoke;
+    const audio = this.audio ?? new Audio();
+    this.audio = audio;
+    await playHtmlAudio(audio, loaded.url);
   }
 
   private async playLoop(gen: number) {
