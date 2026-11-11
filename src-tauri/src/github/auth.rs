@@ -114,6 +114,8 @@ pub struct AppConfig {
     pub weather_units: Option<String>,
     /// Extra saved Weather places; Brief uses the primary scalar fields (#153).
     pub weather_saved_places: Option<Vec<crate::weather::WeatherSavedPlace>>,
+    /// Weather map opt-in (#157, ADR-0009): contacts radar / satellite hosts.
+    pub weather_map_enabled: Option<bool>,
     /// When true, register OS-global ⌘⇧N / Ctrl+Shift+N for Quick capture while
     /// hidden (#96). Default false — in-app shortcut only when focused.
     pub global_quick_capture: Option<bool>,
@@ -297,6 +299,7 @@ pub struct AppConfigView {
     pub weather_longitude: Option<f64>,
     pub weather_units: String,
     pub weather_saved_places: Vec<crate::weather::WeatherSavedPlace>,
+    pub weather_map_enabled: bool,
     pub global_quick_capture: bool,
     pub rollover_mode: String,
     pub rollover_lookback_days: u32,
@@ -595,6 +598,7 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
             _ => "celsius".into(),
         },
         weather_saved_places,
+        weather_map_enabled: config.weather_map_enabled.unwrap_or(false),
         global_quick_capture: config.global_quick_capture.unwrap_or(false),
         rollover_mode: match config
             .rollover_mode

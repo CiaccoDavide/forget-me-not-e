@@ -28,6 +28,7 @@ mod tts;
 mod userfiles;
 mod vault;
 mod weather;
+mod weather_map;
 
 use state::AppState;
 use tauri::webview::{PermissionKind, PermissionResponse};
@@ -146,6 +147,10 @@ pub fn run() {
             weather::weather_geocode,
             weather::weather_forecast,
             weather::set_weather_prefs,
+            weather_map::weather_map_index,
+            weather_map::weather_map_tile,
+            weather_map::weather_map_grid,
+            weather_map::set_weather_map_enabled,
             global_hotkey::set_global_quick_capture,
             profile::profile_read,
             profile::profile_write,

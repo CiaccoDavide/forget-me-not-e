@@ -23,6 +23,7 @@ import {
   formatWind,
   windCompass,
 } from "./format";
+import { WeatherMap } from "./map/WeatherMap";
 import { WeatherSettings } from "./WeatherSettings";
 import { weatherCondition } from "./wmo";
 
@@ -42,6 +43,7 @@ export function WeatherView({ onClose, onError, onOk }: Props) {
   const [needsPlace, setNeedsPlace] = useState(false);
   const [editPlace, setEditPlace] = useState(false);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [mapEnabled, setMapEnabled] = useState(false);
 
   const load = useCallback(
     async (force: boolean, place?: WeatherSavedPlace | null) => {
@@ -51,6 +53,7 @@ export function WeatherView({ onClose, onError, onOk }: Props) {
         const c = await getAppConfig();
         const nextPrefs = prefsFromAppConfig(c);
         setPrefs(nextPrefs);
+        setMapEnabled(c.weatherMapEnabled === true);
         if (!nextPrefs.enabled && nextPrefs.savedPlaces.length === 0) {
           setNeedsPlace(true);
           setForecast(null);
@@ -334,6 +337,23 @@ export function WeatherView({ onClose, onError, onOk }: Props) {
                 </div>
               </section>
             ) : null}
+
+            <WeatherMap
+              place={{
+                label: forecast.placeLabel,
+                latitude: forecast.latitude,
+                longitude: forecast.longitude,
+              }}
+              others={(prefs?.savedPlaces ?? []).filter(
+                (p) =>
+                  Math.abs(p.latitude - forecast.latitude) > 0.01 ||
+                  Math.abs(p.longitude - forecast.longitude) > 0.01,
+              )}
+              units={units}
+              enabled={mapEnabled}
+              onEnabledChange={setMapEnabled}
+              onError={onError}
+            />
 
             <section className="sync-card weather-section" aria-labelledby="weather-daily-title">
               <div className="insight-chart-title" id="weather-daily-title">

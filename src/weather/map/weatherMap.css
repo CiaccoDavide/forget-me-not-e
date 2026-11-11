@@ -1,0 +1,155 @@
+/* Weather map (#157). Colours come from the theme tokens; the canvas reads them too. */
+.wmap-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.wmap .wmap-layers {
+  grid-template-columns: repeat(4, auto);
+}
+
+.wmap .wmap-layers button {
+  padding: 0.35rem 0.7rem;
+}
+
+.wmap-stage {
+  position: relative;
+  width: 100%;
+}
+
+.wmap-canvas {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface-inset);
+  touch-action: none;
+  cursor: grab;
+}
+
+.wmap-canvas:active {
+  cursor: grabbing;
+}
+
+.wmap-canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wmap-zoom {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--panel-solid);
+}
+
+.wmap-legend {
+  position: absolute;
+  inset-block-end: 0.5rem;
+  inset-inline-start: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.55rem;
+  max-width: calc(100% - 1rem);
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--panel-solid);
+  font-size: 0.72rem;
+}
+
+.wmap-legend-unit {
+  color: var(--muted);
+}
+
+.wmap-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.wmap-swatch {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+}
+
+.wmap-timeline {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.wmap-slider {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 1.1rem;
+}
+
+.wmap-slider input[type="range"] {
+  display: block;
+  width: 100%;
+  margin: 0;
+}
+
+/* "Now" tick under the slider. */
+.wmap-now {
+  position: absolute;
+  inset-block-end: 0;
+  transform: translateX(-50%);
+  padding-top: 0.3rem;
+  font-size: 0.7rem;
+  color: var(--muted);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.wmap-now::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  left: 50%;
+  width: 1px;
+  height: 0.3rem;
+  background: var(--muted);
+}
+
+.wmap-now-btn {
+  align-self: flex-start;
+}
+
+.wmap-frame {
+  margin: 0.4rem 0 0;
+  min-height: 1.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.wmap-note {
+  margin: 0.25rem 0 0;
+}
+
+.wmap-about {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.wmap-about summary {
+  cursor: pointer;
+  color: var(--muted);
+}

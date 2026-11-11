@@ -166,3 +166,53 @@ export function prefsFromAppConfig(c: {
     savedPlaces,
   };
 }
+
+// --- Weather map (#157, ADR-0009) ---
+
+export type WeatherMapIndex = {
+  /** Unix seconds of the radar frames on offer, oldest first. */
+  radarTimes: number[];
+  radarError: string | null;
+  fetchedAtMs: number;
+};
+
+export type WeatherMapGrid = {
+  /** Row latitudes, north to south. */
+  lats: number[];
+  /** Column longitudes, west to east. */
+  lons: number[];
+  /** Unix seconds per hourly step. */
+  times: number[];
+  /** One row-major array per time step; null where unknown. */
+  precipitation: (number | null)[][];
+  cloudCover: (number | null)[][];
+  temperature: (number | null)[][];
+  windSpeed: (number | null)[][];
+  windDirection: (number | null)[][];
+  units: WeatherUnits;
+  fetchedAtMs: number;
+  stale: boolean;
+};
+
+export async function weatherMapIndex(): Promise<WeatherMapIndex> {
+  return invoke<WeatherMapIndex>("weather_map_index");
+}
+
+/** PNG bytes of one radar or satellite tile. */
+export async function weatherMapTile(
+  layer: string,
+  time: number,
+  z: number,
+  x: number,
+  y: number,
+): Promise<ArrayBuffer> {
+  return invoke<ArrayBuffer>("weather_map_tile", { layer, time, z, x, y });
+}
+
+export async function weatherMapGrid(latitude: number, longitude: number): Promise<WeatherMapGrid> {
+  return invoke<WeatherMapGrid>("weather_map_grid", { latitude, longitude });
+}
+
+export async function setWeatherMapEnabled(enabled: boolean): Promise<boolean> {
+  return invoke<boolean>("set_weather_map_enabled", { enabled });
+}

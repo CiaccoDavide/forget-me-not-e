@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { getAppConfig } from "../app/config";
 import {
   prefsFromAppConfig,
+  setWeatherMapEnabled,
   setWeatherPrefs,
   weatherGeocode,
   type WeatherPlace,
@@ -11,6 +12,7 @@ import {
   type WeatherSavedPlace,
   type WeatherUnits,
 } from "./api";
+import { clearTiles } from "./map/tiles";
 
 type Props = {
   onOk?: (msg: string) => void;
@@ -35,12 +37,28 @@ export function WeatherSettings({ onOk, onError }: Props) {
   const [hits, setHits] = useState<WeatherPlace[]>([]);
   const [busy, setBusy] = useState(false);
   const [searchBusy, setSearchBusy] = useState(false);
+  const [mapEnabled, setMapEnabled] = useState(false);
 
   useEffect(() => {
     void getAppConfig()
-      .then((c) => setPrefs(prefsFromAppConfig(c)))
+      .then((c) => {
+        setPrefs(prefsFromAppConfig(c));
+        setMapEnabled(c.weatherMapEnabled === true);
+      })
       .catch(() => {});
   }, []);
+
+  const toggleMap = (next: boolean) => {
+    setBusy(true);
+    void setWeatherMapEnabled(next)
+      .then(() => {
+        setMapEnabled(next);
+        if (!next) clearTiles();
+        onOk?.(t(next ? "weather.map.turnedOn" : "weather.map.turnedOff"));
+      })
+      .catch((err) => onError?.(err instanceof Error ? err.message : String(err)))
+      .finally(() => setBusy(false));
+  };
 
   const search = () => {
     const q = query.trim();
@@ -285,6 +303,21 @@ export function WeatherSettings({ onOk, onError }: Props) {
           {t("weather.unitsF")}
         </button>
       </div>
+      <div className="insight-chart-title settings-mt-xl">{t("weather.map.title")}</div>
+      <label className="sync-check">
+        <input
+          type="checkbox"
+          checked={mapEnabled}
+          disabled={busy}
+          onChange={(e) => toggleMap(e.target.checked)}
+        />
+        <span>{t("weather.map.settingsToggle")}</span>
+      </label>
+      <p className="sync-help muted">
+        {t("weather.map.hosts", {
+          hosts: "api.rainviewer.com, tilecache.rainviewer.com, gibs.earthdata.nasa.gov, api.open-meteo.com",
+        })}
+      </p>
     </>
   );
 }
