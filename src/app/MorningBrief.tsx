@@ -36,7 +36,10 @@ import { startReadAloud, stopReadAloud } from "../tts/ReadAloudBar";
 import { readAloudPlayer } from "../tts/player";
 import { BriefFunFact, type FunFact } from "../funfact";
 import { parseFrontmatter } from "../meta/frontmatter";
+import { Card } from "../ui/Card";
+import { Row } from "../ui/Row";
 import { localVault, readSettings, patchSettings } from "../vault/api";
+import "./brief.css";
 import {
   buildResurface,
   onThisDayDailyPaths,
@@ -474,31 +477,27 @@ export function MorningBrief({
 
   const renderResurfaceCard = (card: ResurfaceCard) => (
     <li key={`${card.kind}:${card.path}`} className="brief-list-item">
-      <div style={{ flex: 1, minWidth: 0 }}>
+      <div className="brief-list-item-body">
         <button
           type="button"
-          className="btn btn-ghost"
-          style={{ padding: "0.1rem 0.35rem", fontSize: "0.85rem" }}
+          className="btn btn-ghost brief-link-btn"
           onClick={() => onOpenNote(card.path)}
         >
           {card.label}
         </button>
-        <span className="muted" style={{ fontSize: "0.75rem", marginLeft: "0.35rem" }}>
+        <span className="muted brief-meta">
           {card.reason}
           {card.openTasks > 0
             ? ` · ${t("brief.openTasksCount", { count: card.openTasks })}`
             : ""}
         </span>
         {card.preview ? (
-          <p className="muted" style={{ margin: "0.2rem 0 0", fontSize: "0.8rem" }}>
-            {card.preview}
-          </p>
+          <p className="muted brief-preview">{card.preview}</p>
         ) : null}
       </div>
       <button
         type="button"
-        className="btn btn-ghost"
-        style={{ padding: "0.1rem 0.35rem", fontSize: "0.75rem" }}
+        className="btn btn-ghost brief-link-btn-sm"
         onClick={() => void muteResurface(card.path)}
       >
         {t("brief.notThisOne")}
@@ -559,11 +558,11 @@ export function MorningBrief({
   return (
     <div className="editor-pane morning-brief">
       <div className="morning-brief-inner">
-        <div className="shortcuts-header" style={{ padding: "0.85rem 1rem 0" }}>
+        <div className="shortcuts-header brief-header">
           <div className="insight-chart-title" id="morning-brief-title">
             {t("brief.title", { day: model.dayKey })}
           </div>
-          <div className="sync-row" style={{ gap: "0.35rem", flexWrap: "wrap" }}>
+          <Row gap={2} wrap className="sync-row">
             {vaultDoctorErrors > 0 && onOpenVaultDoctor ? (
               <button
                 type="button"
@@ -651,12 +650,10 @@ export function MorningBrief({
                 {t("rollover.title")}
               </button>
             ) : null}
-          </div>
+          </Row>
         </div>
-        <p className="muted" style={{ margin: "0.35rem 1rem 0.35rem" }}>
-          {t("brief.help")}
-        </p>
-        <div className="brief-summary muted" style={{ margin: "0 1rem 0.75rem" }}>
+        <p className="muted brief-help">{t("brief.help")}</p>
+        <div className="brief-summary muted">
           <button type="button" className="btn btn-ghost" onClick={() => {
             document.getElementById("brief-sec-overdue")?.scrollIntoView({ block: "nearest" });
           }}>
@@ -682,8 +679,7 @@ export function MorningBrief({
           ) : null}
           <button
             type="button"
-            className="btn btn-ghost"
-            style={{ marginInlineStart: "auto" }}
+            className="btn btn-ghost brief-push-end"
             onClick={() => setCustomizeOpen((o) => !o)}
           >
             {t("brief.customize")}
@@ -691,9 +687,9 @@ export function MorningBrief({
         </div>
 
         {customizeOpen ? (
-          <section className="sync-card brief-customize" style={{ margin: "0 1rem 0.75rem" }}>
+          <Card className="brief-customize">
             <div className="insight-chart-title">{t("brief.customizeTitle")}</div>
-            <label className="sync-row" style={{ gap: "0.4rem", marginBottom: "0.5rem" }}>
+            <label className="sync-row brief-customize-hide">
               <input
                 type="checkbox"
                 checked={layout.hideEmpty}
@@ -706,7 +702,7 @@ export function MorningBrief({
             <ul className="session-log-list">
               {layout.sections.map((row, index) => (
                 <li key={row.id} className="brief-customize-row">
-                  <label className="sync-row" style={{ gap: "0.35rem", flex: 1 }}>
+                  <label className="sync-row brief-customize-label">
                     <input
                       type="checkbox"
                       checked={row.visible}
@@ -743,11 +739,11 @@ export function MorningBrief({
                 </li>
               ))}
             </ul>
-          </section>
+          </Card>
         ) : null}
 
         {onboardingNotes && onboardingCorpusDocs && onOnboardingStep ? (
-          <div style={{ padding: "0 1rem 0.75rem" }}>
+          <div className="brief-onboarding">
             <OnboardingHost
               notes={onboardingNotes}
               tasks={tasks}
@@ -850,14 +846,11 @@ export function MorningBrief({
                         <li key={`${row.notePath}:${row.lineIndex}`}>
                           <button
                             type="button"
-                            className="btn btn-ghost"
-                            style={{ textAlign: "left" }}
+                            className="btn btn-ghost brief-link-btn"
                             onClick={() => onOpenTask(row.notePath, row.lineIndex)}
                           >
                             {row.text}
-                            <span className="muted mono" style={{ marginInlineStart: "0.45rem" }}>
-                              {row.notePath}
-                            </span>
+                            <span className="muted mono brief-path">{row.notePath}</span>
                           </button>
                         </li>
                       ))}
@@ -872,8 +865,7 @@ export function MorningBrief({
                         <li key={`${row.notePath}:${row.lineIndex}:${row.startIso}`}>
                           <button
                             type="button"
-                            className="btn btn-ghost"
-                            style={{ textAlign: "left" }}
+                            className="btn btn-ghost brief-link-btn"
                             onClick={() => onOpenTask(row.notePath, row.lineIndex)}
                           >
                             <span className="mono muted">{row.startIso}</span>{" "}
@@ -903,7 +895,7 @@ export function MorningBrief({
                   );
                 case "dailies":
                   return (
-                    <div className="sync-row" style={{ gap: "0.4rem", flexWrap: "wrap" }}>
+                    <Row gap={2} wrap className="sync-row">
                       <DailyChip
                         label={t("brief.yesterday")}
                         path={model.yesterdayDaily}
@@ -922,7 +914,7 @@ export function MorningBrief({
                         exists={noteExists(model.todayDaily)}
                         onOpen={() => onOpenOrCreateDaily(model.dayKey)}
                       />
-                    </div>
+                    </Row>
                   );
                 case "headlines":
                   return (
@@ -932,14 +924,11 @@ export function MorningBrief({
                           <li key={it.id}>
                             <button
                               type="button"
-                              className="btn btn-ghost"
-                              style={{ textAlign: "start" }}
+                              className="btn btn-ghost brief-link-btn"
                               onClick={() => openHeadline(it)}
                             >
                               {it.title}
-                              <span className="muted" style={{ marginInlineStart: "0.45rem" }}>
-                                {it.feedTitle}
-                              </span>
+                              <span className="muted brief-path">{it.feedTitle}</span>
                             </button>
                           </li>
                         ))}
@@ -957,12 +946,9 @@ export function MorningBrief({
                         </button>
                       )}
                       {headlineProposal && (
-                        <div style={{ marginTop: "0.55rem" }}>
+                        <div className="brief-proposal">
                           <pre className="whats-new-md">{headlineProposal}</pre>
-                          <div
-                            className="sync-row"
-                            style={{ gap: "0.35rem", marginTop: "0.45rem" }}
-                          >
+                          <Row gap={2} className="sync-row brief-proposal-actions">
                             <button
                               type="button"
                               className="btn btn-primary"
@@ -981,7 +967,7 @@ export function MorningBrief({
                             >
                               {t("common.dismiss")}
                             </button>
-                          </div>
+                          </Row>
                         </div>
                       )}
                     </>
@@ -999,12 +985,9 @@ export function MorningBrief({
                       </button>
                       {assistError && <div className="sync-error">{assistError}</div>}
                       {proposal && (
-                        <div style={{ marginTop: "0.55rem" }}>
+                        <div className="brief-proposal">
                           <pre className="whats-new-md">{proposal}</pre>
-                          <div
-                            className="sync-row"
-                            style={{ gap: "0.35rem", marginTop: "0.45rem" }}
-                          >
+                          <Row gap={2} className="sync-row brief-proposal-actions">
                             <button
                               type="button"
                               className="btn"
@@ -1028,7 +1011,7 @@ export function MorningBrief({
                             >
                               {t("common.dismiss")}
                             </button>
-                          </div>
+                          </Row>
                         </div>
                       )}
                     </>
@@ -1076,10 +1059,9 @@ function BriefSection({
   children: ReactNode;
 }) {
   return (
-    <section
+    <Card
       id={`brief-sec-${id}`}
-      className={`sync-card brief-section brief-section-${column}`}
-      style={{ margin: "0 0 0.75rem" }}
+      className={`brief-section brief-section-block brief-section-${column}`}
     >
       <div className="brief-section-header">
         <button
@@ -1088,7 +1070,7 @@ function BriefSection({
           aria-expanded={!collapsed}
           onClick={onToggleCollapse}
         >
-          <span className="insight-chart-title" style={{ margin: 0 }}>
+          <span className="insight-chart-title">
             {title}
             {count != null && count > 0 ? (
               <span className="brief-section-badge">{count}</span>
@@ -1097,7 +1079,7 @@ function BriefSection({
         </button>
       </div>
       {!collapsed ? children : null}
-    </section>
+    </Card>
   );
 }
 
@@ -1116,7 +1098,7 @@ function DailyChip({
   return (
     <button type="button" className="btn" onClick={onOpen}>
       {label}
-      <span className="muted" style={{ marginInlineStart: "0.35rem" }}>
+      <span className="muted brief-daily-chip-meta">
         {path}
         {exists ? "" : ` · ${t("brief.create")}`}
       </span>

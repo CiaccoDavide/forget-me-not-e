@@ -38,4 +38,12 @@ for (const [, selector, body] of blocks) {
   }
 }
 assert(checked > 10, `only checked ${checked} pairs`);
+
+for (const n of [1, 2, 3, 4, 5, 6]) {
+  assert(
+    new RegExp(`--space-${n}:\\s*[\\d.]+rem`).test(css),
+    `missing --space-${n} (#128)`,
+  );
+}
+
 console.log(`tokens.selftest: ok (${checked} muted/surface pairs ≥ 4.5:1)`);

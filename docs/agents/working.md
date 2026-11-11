@@ -28,6 +28,13 @@ Per issue, follow the `issue-loop` skill (`.claude/skills/issue-loop/SKILL.md`):
 
 Per release (only when asked): bump the **same** version in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` (`name = "forget-me-note"`); rename `[Unreleased]` to `## [X.Y.Z] — <date>`; tick shipped DESIDERATA items. See ADR-0006.
 
+## Layout primitives (#128)
+
+- Spacing tokens: `--space-1` … `--space-6` in [`src/ui/tokens.css`](../../src/ui/tokens.css).
+- Primitives: [`Stack`](../../src/ui/Stack.tsx), [`Row`](../../src/ui/Row.tsx) (`gap` → `--space-N`), [`Card`](../../src/ui/Card.tsx) (same look as `.sync-card`). Styles in [`layout.css`](../../src/ui/layout.css).
+- Prefer classes / primitives over static `style={{ … }}`. Inline style only for runtime-computed values (positions, sizes from state).
+- Panel CSS next to the component when possible (pattern: [`brief.css`](../../src/app/brief.css), `board.css`). Leave `shell.css` for the app frame; migrate panels out in small laps.
+
 ## How to add a Morning brief section (#126)
 
 1. Append the id to `BRIEF_SECTION_IDS` in [`src/app/briefSections.ts`](../../src/app/briefSections.ts) (and a `sectionTitle` / render branch in `MorningBrief.tsx`).  

@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Changed
+
+- UI layout first lap: `--space-1…6` tokens, `Stack` / `Row` / `Card` primitives, Morning Brief static inline spacing moved to classes, Brief rules extracted to `brief.css` (other panels and inline-style lint still later) (#128).
+
 ### Fixed
 
 - ProgressBar uses determinate fill when the label has a known total — including unitless `done / total` from Voice/lexicon downloads — and Whisper model progress now emits done/total MB so the bar tracks instead of ping-ponging (#168).

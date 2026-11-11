@@ -32,6 +32,13 @@ html[data-theme="dark"] {
   --btn-pad-y: 0.35rem;
   --btn-pad-x: 0.7rem;
   --hit-min: 2rem;
+  /* Spacing scale for layout primitives (#128) */
+  --space-1: 0.25rem;
+  --space-2: 0.35rem;
+  --space-3: 0.5rem;
+  --space-4: 0.75rem;
+  --space-5: 1rem;
+  --space-6: 1.5rem;
   --ambient-fill: #0c0e12;
   /* Layout breakpoints (#139) — keep in sync with FORM_BREAKPOINTS in platform.ts */
   --bp-phone: 600px;

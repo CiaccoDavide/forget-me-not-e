@@ -1,0 +1,154 @@
+/* Morning brief panel styles (#128) — extracted from shell.css. */
+
+.morning-brief {
+  overflow: auto;
+}
+
+.morning-brief-inner {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding-bottom: var(--space-6);
+}
+
+.brief-header {
+  padding: 0.85rem var(--space-5) 0;
+}
+
+.brief-help {
+  margin: var(--space-2) var(--space-5);
+}
+
+.brief-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: 0.8rem;
+  margin: 0 var(--space-5) var(--space-4);
+}
+
+.brief-push-end {
+  margin-inline-start: auto;
+}
+
+.brief-customize {
+  margin: 0 var(--space-5) var(--space-4);
+}
+
+.brief-customize-hide {
+  margin-bottom: var(--space-3);
+}
+
+.brief-customize-label {
+  flex: 1;
+}
+
+.brief-onboarding {
+  padding: 0 var(--space-5) var(--space-4);
+}
+
+.brief-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 var(--space-5);
+  padding: 0 var(--space-5) var(--space-5);
+}
+
+@media (min-width: 900px) {
+  .brief-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .brief-section-primary {
+    grid-column: 1;
+  }
+  .brief-section-secondary {
+    grid-column: 2;
+  }
+}
+
+.brief-section-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.brief-section-toggle {
+  padding: 0.1rem 0.2rem !important;
+  text-align: start;
+}
+
+.brief-section-badge {
+  display: inline-block;
+  margin-inline-start: var(--space-2);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.05rem 0.35rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border-soft);
+  color: var(--text);
+  vertical-align: middle;
+}
+
+.brief-customize-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.brief-section-block {
+  margin: 0 0 var(--space-4);
+}
+
+.brief-section-block .insight-chart-title {
+  margin: 0;
+}
+
+.brief-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.brief-list-item-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.brief-link-btn {
+  padding: 0.1rem 0.35rem !important;
+  font-size: 0.85rem;
+  text-align: start;
+}
+
+.brief-link-btn-sm {
+  padding: 0.1rem 0.35rem !important;
+  font-size: 0.75rem;
+}
+
+.brief-meta {
+  font-size: 0.75rem;
+  margin-inline-start: var(--space-2);
+}
+
+.brief-preview {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+}
+
+.brief-path {
+  margin-inline-start: var(--space-3);
+}
+
+.brief-proposal {
+  margin-top: 0.55rem;
+}
+
+.brief-proposal-actions {
+  margin-top: var(--space-3);
+}
+
+.brief-daily-chip-meta {
+  margin-inline-start: var(--space-2);
+}
