@@ -12,6 +12,7 @@ import {
   loadTtsWavBytes,
   normalizeTtsPlaybackError,
   playWavBytes,
+  primeTtsAudioContext,
   type WavPlayControls,
 } from "./playWav";
 import {
@@ -176,6 +177,14 @@ export class ReadAloudPlayer {
     mode: ReadAloudMode,
     selection?: { from: number; to: number },
   ): Promise<boolean> {
+    // Unlock Web Audio on the user gesture before synthesize awaits (#162).
+    try {
+      await primeTtsAudioContext();
+    } catch (e) {
+      this.error = normalizeTtsPlaybackError(e);
+      this.emit();
+      return false;
+    }
     await this.stop();
     const gen = ++this.generation;
     this.speed = this.prefs.speed;

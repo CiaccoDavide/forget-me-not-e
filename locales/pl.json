@@ -1680,6 +1680,7 @@
     "errWavEmpty": "Zsyntetyzowany plik audio był pusty.",
     "errReadFailed": "Nie udało się odczytać zsyntetyzowanego pliku audio.",
     "errDecodeFailed": "Nie udało się zdekodować zsyntetyzowanego audio.",
+    "errAudioLocked": "Kliknij ponownie Próbka, aby odblokować odtwarzanie dźwięku.",
     "errPlaybackFailed": "Nie udało się odtworzyć zsyntetyzowanego audio."
   },
   "weather": {

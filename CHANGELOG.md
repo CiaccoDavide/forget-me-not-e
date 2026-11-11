@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Fixed
+
+- Read aloud Sample / player: unlock Web Audio on the click gesture before synthesis awaits (WKWebView was leaving AudioContext suspended and surfacing “Could not play…”); keep synthesize errors distinct from playback-stage messages (#162).
+
 ### Added
 
 - Android build/release first lap: `applicationId` matches desktop (`com.davidecondense.forgetmenote`), `versionCode` from semver (Tauri formula), `scripts/release-android.sh` / `npm run release:android` (APK+AAB → `dist/android/` + sha256; Gradle signs when `ANDROID_KEYSTORE_*` is set), `docs/android-privacy.md`, working.md ritual. Real keystore, GitHub Release attach, and store listings still later (#150).

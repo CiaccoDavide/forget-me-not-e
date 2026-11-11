@@ -1680,6 +1680,7 @@
     "errWavEmpty": "合成された音声ファイルが空でした。",
     "errReadFailed": "合成された音声ファイルを読み取れませんでした。",
     "errDecodeFailed": "合成された音声をデコードできませんでした。",
+    "errAudioLocked": "音声再生のロックを解除するには、もう一度サンプルをクリックしてください。",
     "errPlaybackFailed": "合成された音声を再生できませんでした。"
   },
   "weather": {

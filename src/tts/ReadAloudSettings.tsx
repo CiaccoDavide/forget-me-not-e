@@ -14,10 +14,10 @@ import {
   type TtsVoiceStatus,
 } from "./api";
 import {
+  formatTtsSampleError,
   loadTtsWavBytes,
-  normalizeTtsPlaybackError,
   playWavBytes,
-  ttsPlaybackErrorKey,
+  primeTtsAudioContext,
 } from "./playWav";
 import { readAloudPlayer } from "./player";
 
@@ -190,6 +190,8 @@ export function ReadAloudSettings() {
     setSampleBusy(true);
     setError(null);
     try {
+      // Unlock Web Audio while we still have the click gesture (#162).
+      await primeTtsAudioContext();
       const lang = primaryLang(voice);
       const text = sampleSentence(lang, t);
       const speaker =
@@ -204,7 +206,7 @@ export function ReadAloudSettings() {
       const bytes = await loadTtsWavBytes(res.path);
       await playWavBytes(bytes);
     } catch (e) {
-      setError(t(ttsPlaybackErrorKey(normalizeTtsPlaybackError(e))));
+      setError(formatTtsSampleError(e, t));
     } finally {
       setSampleBusy(false);
     }

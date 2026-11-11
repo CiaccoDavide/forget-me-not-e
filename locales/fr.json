@@ -1680,6 +1680,7 @@
     "errWavEmpty": "Le fichier audio synthétisé était vide.",
     "errReadFailed": "Impossible de lire le fichier audio synthétisé.",
     "errDecodeFailed": "Impossible de décoder l’audio synthétisé.",
+    "errAudioLocked": "Cliquez à nouveau sur Échantillon pour déverrouiller la lecture audio.",
     "errPlaybackFailed": "Impossible de lire l’audio synthétisé."
   },
   "weather": {

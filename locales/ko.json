@@ -1680,6 +1680,7 @@
     "errWavEmpty": "합성된 오디오 파일이 비어 있습니다.",
     "errReadFailed": "합성된 오디오 파일을 읽을 수 없습니다.",
     "errDecodeFailed": "합성된 오디오를 디코딩할 수 없습니다.",
+    "errAudioLocked": "오디오 재생을 잠금 해제하려면 샘플을 다시 클릭하세요.",
     "errPlaybackFailed": "합성된 오디오를 재생할 수 없습니다."
   },
   "weather": {

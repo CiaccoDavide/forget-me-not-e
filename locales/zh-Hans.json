@@ -1680,6 +1680,7 @@
     "errWavEmpty": "合成的音频文件为空。",
     "errReadFailed": "无法读取合成的音频文件。",
     "errDecodeFailed": "无法解码合成的音频。",
+    "errAudioLocked": "请再次点击试听以解锁音频播放。",
     "errPlaybackFailed": "无法播放合成的音频。"
   },
   "weather": {

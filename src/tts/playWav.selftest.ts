@@ -4,7 +4,13 @@
  * WAV helpers for Web Audio playback (#156 / #159).
  */
 import { encodeDecodedWav } from "./wavConcat";
-import { normalizeTtsPlaybackError, wavBlobUrl } from "./playWav";
+import {
+  formatTtsSampleError,
+  isTtsPlaybackErrorCode,
+  normalizeTtsPlaybackError,
+  ttsPlaybackErrorKey,
+  wavBlobUrl,
+} from "./playWav";
 
 function assert(cond: unknown, msg: string): asserts cond {
   if (!cond) throw new Error(msg);
@@ -28,5 +34,23 @@ fromAb.revoke();
 assert(normalizeTtsPlaybackError(new Error("Load failed")) === "playback-failed", "load failed");
 assert(normalizeTtsPlaybackError(new Error("wav-empty")) === "wav-empty", "passthrough");
 assert(normalizeTtsPlaybackError(new Error("NotSupportedError")) === "decode-failed", "not supported");
+assert(normalizeTtsPlaybackError(new Error("audio-locked")) === "audio-locked", "audio-locked");
+assert(normalizeTtsPlaybackError(new Error("NotAllowedError")) === "audio-locked", "NotAllowed");
+assert(isTtsPlaybackErrorCode(new Error("decode-failed")), "is playback code");
+assert(!isTtsPlaybackErrorCode(new Error("TTS timed out")), "synth is not playback code");
+assert(ttsPlaybackErrorKey("audio-locked") === "readAloud.errAudioLocked", "locked key");
+assert(
+  formatTtsSampleError(new Error("TTS timed out"), (k) => k) === "TTS timed out",
+  "synth message kept",
+);
+assert(
+  formatTtsSampleError(new Error("playback-failed"), (k) => k) === "readAloud.errPlaybackFailed",
+  "playback mapped",
+);
+assert(
+  formatTtsSampleError(new Error("sherpa-onnx-offline-tts sidecar missing"), (k) => k) ===
+    "readAloud.needVoice",
+  "sidecar → needVoice",
+);
 
 console.log("playWav.selftest: ok");

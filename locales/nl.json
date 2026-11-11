@@ -1680,6 +1680,7 @@
     "errWavEmpty": "Het gesynthetiseerde audiobestand was leeg.",
     "errReadFailed": "Kon het gesynthetiseerde audiobestand niet lezen.",
     "errDecodeFailed": "Kon de gesynthetiseerde audio niet decoderen.",
+    "errAudioLocked": "Klik opnieuw op Voorbeeld om audioweergave te ontgrendelen.",
     "errPlaybackFailed": "Kon de gesynthetiseerde audio niet afspelen."
   },
   "weather": {

@@ -1680,6 +1680,7 @@
     "errWavEmpty": "The synthesized audio file was empty.",
     "errReadFailed": "Could not read the synthesized audio file.",
     "errDecodeFailed": "Could not decode the synthesized audio.",
+    "errAudioLocked": "Click Sample again to unlock audio playback.",
     "errPlaybackFailed": "Could not play the synthesized audio."
   },
   "weather": {

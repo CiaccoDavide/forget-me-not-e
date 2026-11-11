@@ -1680,6 +1680,7 @@
     "errWavEmpty": "Il file audio sintetizzato era vuoto.",
     "errReadFailed": "Impossibile leggere il file audio sintetizzato.",
     "errDecodeFailed": "Impossibile decodificare l’audio sintetizzato.",
+    "errAudioLocked": "Fai di nuovo clic su Prova per sbloccare la riproduzione audio.",
     "errPlaybackFailed": "Impossibile riprodurre l’audio sintetizzato."
   },
   "weather": {

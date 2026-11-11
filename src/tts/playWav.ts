@@ -19,13 +19,23 @@ export type WavPlayControls = {
   stop: () => void;
 };
 
-/** Stable codes for UI localization (#159). */
+/** Stable codes for UI localization (#159 / #162). */
 export type TtsPlaybackErrorCode =
   | "wav-empty"
   | "read-failed"
   | "decode-failed"
   | "playback-failed"
-  | "decode-unsupported";
+  | "decode-unsupported"
+  | "audio-locked";
+
+const PLAYBACK_CODES: ReadonlySet<string> = new Set([
+  "wav-empty",
+  "read-failed",
+  "decode-failed",
+  "playback-failed",
+  "decode-unsupported",
+  "audio-locked",
+]);
 
 let ttsCtx: AudioContext | null = null;
 
@@ -46,6 +56,28 @@ function ttsAudioContext(): AudioContext {
     ttsCtx = new Ctor();
   }
   return ttsCtx;
+}
+
+/**
+ * Unlock Web Audio during a user gesture (#162).
+ *
+ * WKWebView / Safari keep AudioContext suspended until create+resume run in the
+ * click/tap stack. Sample and Read aloud await synthesis first — if the context
+ * is only created after that await, resume fails and we mislabel it as playback.
+ * Call this synchronously at the start of the gesture handler (before awaits).
+ */
+export async function primeTtsAudioContext(): Promise<void> {
+  const ctx = ttsAudioContext();
+  if (ctx.state === "suspended") {
+    try {
+      await ctx.resume();
+    } catch (e) {
+      throw new Error("audio-locked", { cause: e });
+    }
+  }
+  if (ctx.state === "suspended") {
+    throw new Error("audio-locked");
+  }
 }
 
 /** Build a blob: URL for a WAV byte buffer (kept for tests / non-playback uses). */
@@ -113,8 +145,11 @@ export async function playWavBytes(
     try {
       await ctx.resume();
     } catch (e) {
-      throw new Error("playback-failed", { cause: e });
+      throw new Error("audio-locked", { cause: e });
     }
+  }
+  if (ctx.state === "suspended") {
+    throw new Error("audio-locked");
   }
 
   let audioBuffer: AudioBuffer;
@@ -161,10 +196,17 @@ export async function playWavBytes(
 
     try {
       source.start(0);
-    } catch {
-      finish(() => reject(new Error("playback-failed")));
+    } catch (e) {
+      finish(() => reject(new Error("playback-failed", { cause: e })));
     }
   });
+}
+
+/** True when `err` is already a stable playback stage code. */
+export function isTtsPlaybackErrorCode(err: unknown): err is Error & {
+  message: TtsPlaybackErrorCode;
+} {
+  return err instanceof Error && PLAYBACK_CODES.has(err.message);
 }
 
 /** Map WebKit / helper failures to stable codes (and keep known codes). */
@@ -176,16 +218,11 @@ export function normalizeTtsPlaybackError(err: unknown): TtsPlaybackErrorCode {
         ? err.message
         : String(err);
   const msg = raw.trim() || "playback-failed";
-  if (
-    msg === "wav-empty" ||
-    msg === "read-failed" ||
-    msg === "decode-failed" ||
-    msg === "playback-failed" ||
-    msg === "decode-unsupported"
-  ) {
-    return msg;
+  if (PLAYBACK_CODES.has(msg)) {
+    return msg as TtsPlaybackErrorCode;
   }
   if (/load failed/i.test(msg)) return "playback-failed";
+  if (/audio.?locked|NotAllowedError|gesture/i.test(msg)) return "audio-locked";
   if (/not\s*supported|NotSupported|decode/i.test(msg)) return "decode-failed";
   return "playback-failed";
 }
@@ -234,8 +271,42 @@ export function ttsPlaybackErrorKey(code: string | null | undefined): string {
     case "decode-failed":
     case "decode-unsupported":
       return "readAloud.errDecodeFailed";
+    case "audio-locked":
+      return "readAloud.errAudioLocked";
     case "playback-failed":
+      return "readAloud.errPlaybackFailed";
     default:
       return "readAloud.errPlaybackFailed";
   }
+}
+
+/**
+ * Sample / Settings path: keep synthesize errors as their own message; only
+ * map known playback stage codes to i18n (#162).
+ */
+export function formatTtsSampleError(
+  err: unknown,
+  t: (key: string) => string,
+): string {
+  if (isTtsPlaybackErrorCode(err)) {
+    return t(ttsPlaybackErrorKey(err.message));
+  }
+  const raw =
+    err instanceof Error ? err.message.trim() : String(err ?? "").trim();
+  if (!raw) return t(ttsPlaybackErrorKey("playback-failed"));
+  if (PLAYBACK_CODES.has(raw)) {
+    return t(ttsPlaybackErrorKey(raw));
+  }
+  if (/sidecar|sherpa-onnx|Voice not installed|Unknown voice/i.test(raw)) {
+    return t("readAloud.needVoice");
+  }
+  if (/load failed/i.test(raw)) return t(ttsPlaybackErrorKey("playback-failed"));
+  if (/NotAllowed|audio.?locked|gesture/i.test(raw)) {
+    return t(ttsPlaybackErrorKey("audio-locked"));
+  }
+  if (/not\s*supported|NotSupported|decode/i.test(raw)) {
+    return t(ttsPlaybackErrorKey("decode-failed"));
+  }
+  // Synth / invoke / other — show the real message, not "Could not play…".
+  return raw;
 }
