@@ -15,6 +15,12 @@ export const APP_THEMES = [
   "sand",
   "paper",
   "dusk",
+  "mist",
+  "ivory",
+  "graphite",
+  "copper",
+  "moss",
+  "ink",
 ] as const;
 
 export type AppTheme = (typeof APP_THEMES)[number];
@@ -112,6 +118,42 @@ export const THEME_PRESETS: ThemePresetMeta[] = [
     mode: "dark",
     swatch: ["#16131f", "#a78bfa"],
     labelKey: "settings.themeDusk",
+  },
+  {
+    id: "mist",
+    mode: "light",
+    swatch: ["#e8eef4", "#3a5f7a"],
+    labelKey: "settings.themeMist",
+  },
+  {
+    id: "ivory",
+    mode: "light",
+    swatch: ["#f5f6f2", "#2d6a62"],
+    labelKey: "settings.themeIvory",
+  },
+  {
+    id: "graphite",
+    mode: "dark",
+    swatch: ["#1a1c1f", "#8a9aab"],
+    labelKey: "settings.themeGraphite",
+  },
+  {
+    id: "copper",
+    mode: "dark",
+    swatch: ["#1a1210", "#c48a5a"],
+    labelKey: "settings.themeCopper",
+  },
+  {
+    id: "moss",
+    mode: "dark",
+    swatch: ["#121610", "#8faf70"],
+    labelKey: "settings.themeMoss",
+  },
+  {
+    id: "ink",
+    mode: "dark",
+    swatch: ["#0a1018", "#4ec4d9"],
+    labelKey: "settings.themeInk",
   },
 ];
 

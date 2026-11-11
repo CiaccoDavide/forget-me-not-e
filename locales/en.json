@@ -644,7 +644,13 @@
     "themeScheduleLightAt": "Light from (HH:MM)",
     "themeScheduleDarkAt": "Dark from (HH:MM)",
     "backupsHelpMobile": "On this device, backups are zip files in the app’s private Backups folder (same place as vaults). Export a vault zip or use Sync to move them off-device — uninstall deletes them.",
-    "backupsFolderMobile": "Backup folder: app private storage (Backups/). No folder picker on this build."
+    "backupsFolderMobile": "Backup folder: app private storage (Backups/). No folder picker on this build.",
+    "themeMist": "Mist",
+    "themeIvory": "Ivory",
+    "themeGraphite": "Graphite",
+    "themeCopper": "Copper",
+    "themeMoss": "Moss",
+    "themeInk": "Ink"
   },
   "pdf": {
     "toggle": "Toggle PDF pane",

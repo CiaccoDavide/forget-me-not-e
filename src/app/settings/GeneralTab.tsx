@@ -40,6 +40,8 @@ export function GeneralTab() {
                 type="button"
                 role="option"
                 aria-selected={theme === preset.id}
+                aria-label={t(preset.labelKey)}
+                title={t(preset.labelKey)}
                 className={`theme-preset-chip${theme === preset.id ? " active" : ""}`}
                 onClick={() =>
                   void persistAppearance({
@@ -61,7 +63,7 @@ export function GeneralTab() {
                   }
                   aria-hidden
                 />
-                <span>{t(preset.labelKey)}</span>
+                <span className="theme-preset-label">{t(preset.labelKey)}</span>
               </button>
             ))}
           </div>

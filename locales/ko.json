@@ -644,7 +644,13 @@
     "themeScheduleLightAt": "Light from (HH:MM)",
     "themeScheduleDarkAt": "Dark from (HH:MM)",
     "backupsHelpMobile": "On this device, backups are zip files in the app’s private Backups folder (same place as vaults). Export a vault zip or use Sync to move them off-device — uninstall deletes them.",
-    "backupsFolderMobile": "Backup folder: app private storage (Backups/). No folder picker on this build."
+    "backupsFolderMobile": "Backup folder: app private storage (Backups/). No folder picker on this build.",
+    "themeMist": "미스트",
+    "themeIvory": "아이보리",
+    "themeGraphite": "그래파이트",
+    "themeCopper": "코퍼",
+    "themeMoss": "모스",
+    "themeInk": "잉크"
   },
   "vault": {
     "openFolder": "vault 폴더 열기",

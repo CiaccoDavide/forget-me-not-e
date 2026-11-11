@@ -3740,52 +3740,67 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
 
 .theme-preset-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-  gap: 0.45rem;
+  grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr));
+  gap: 0.35rem;
 }
 
+/* Two-square chips (#163): no card border — swatch dominates; name is secondary. */
 .theme-preset-chip {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.55rem;
-  text-align: start;
-  padding: 0.45rem 0.6rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface-inset);
-  color: var(--text);
-  font-size: 0.8rem;
+  gap: 0.2rem;
+  text-align: center;
+  padding: 0.3rem 0.2rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.65rem;
+  line-height: 1.15;
   cursor: pointer;
 }
 
 .theme-preset-chip:hover {
-  border-color: var(--line-strong);
   background: var(--hover-fill);
+  color: var(--text-dim);
 }
 
 .theme-preset-chip.active {
-  border-color: var(--accent-border);
   background: var(--accent-soft);
   color: var(--text);
+  box-shadow: 0 0 0 2px var(--accent-border);
 }
 
-/* Two-square palette preview: bg | accent (#92). Physical directions — `to
-   inline-end` is invalid in Tauri WebView and blanked every swatch (#103). */
+.theme-preset-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.theme-preset-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Two equal squares: bg | accent. Physical LTR/RTL — `to inline-end` is
+   invalid in Tauri WebView (#103). */
 .theme-preset-swatch {
   --swatch-a: #0c0e12;
   --swatch-b: #8eb4d8;
-  width: 1.7rem;
-  height: 1.7rem;
-  border-radius: 4px;
+  width: 2.4rem;
+  height: 1.2rem;
+  border-radius: 3px;
   flex-shrink: 0;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--line-strong) 70%, transparent);
+  border: none;
+  box-shadow: none;
   background: linear-gradient(
     to right,
     var(--swatch-a) 0 50%,
     var(--swatch-b) 50% 100%
   );
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--swatch-a) 25%, transparent);
 }
 html[dir="rtl"] .theme-preset-swatch {
   background: linear-gradient(
