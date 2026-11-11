@@ -3,8 +3,22 @@
 //! cache under `.forgetmenote/feeds/`. Off by default: nothing is fetched
 //! until the user enables news (ADR-0001). Item HTML is reduced to plain
 //! text, so remote images and scripts never reach the webview.
+//!
+//! # Thumbnails (#160)
+//!
+//! Supported remote image sources (first match wins), all HTTPS/HTTP only:
+//! - Media RSS `media:thumbnail` (`entry.media[].thumbnails`)
+//! - Media RSS `media:content` with an image MIME type
+//! - Atom/RSS enclosure / attachment `link` with `rel=enclosure` (or
+//!   attachment) and an image MIME type, or a link whose `href` looks like
+//!   an image path (`.jpg` / `.jpeg` / `.png` / `.webp` / `.gif`)
+//!
+//! Thumbnails are downloaded into `.forgetmenote/feeds/thumbs/` and shown
+//! via `convertFileSrc` (`asset:`). The webview never loads remote `https:`
+//! images directly.
 
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -12,6 +26,8 @@ use std::time::Duration;
 const ITEMS_PER_FEED: usize = 100;
 const READ_IDS_CAP: usize = 5000;
 const SUMMARY_CHARS: usize = 400;
+const THUMB_MAX_BYTES: usize = 512 * 1024;
+const THUMBS_PER_REFRESH: usize = 24;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -75,6 +91,12 @@ pub struct NewsItem {
     pub published: Option<i64>,
     #[serde(default)]
     pub read: bool,
+    /// Remote thumbnail URL from the feed (never loaded in the webview).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image_url: Option<String>,
+    /// Absolute path under the vault thumbs cache for `convertFileSrc`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image_path: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -186,6 +208,183 @@ pub fn to_text(html: &str, max: usize) -> String {
     }
 }
 
+fn looks_like_image_url(url: &str) -> bool {
+    let path = url.split('?').next().unwrap_or(url).to_ascii_lowercase();
+    path.ends_with(".jpg")
+        || path.ends_with(".jpeg")
+        || path.ends_with(".png")
+        || path.ends_with(".webp")
+        || path.ends_with(".gif")
+}
+
+fn is_http_url(url: &str) -> bool {
+    url.starts_with("https://") || url.starts_with("http://")
+}
+
+fn mime_is_image(mime: &str) -> bool {
+    let m = mime.trim().to_ascii_lowercase();
+    m.starts_with("image/")
+}
+
+/// Pick a CSP-safe candidate thumbnail URL from a feed entry (see module docs).
+pub fn entry_image_url(entry: &feed_rs::model::Entry) -> Option<String> {
+    // Prefer explicit thumbnails over larger media:content / enclosures.
+    for media in &entry.media {
+        for thumb in &media.thumbnails {
+            let uri = thumb.image.uri.trim();
+            if is_http_url(uri) {
+                return Some(uri.to_string());
+            }
+        }
+    }
+    for media in &entry.media {
+        for content in &media.content {
+            let Some(url) = content.url.as_ref() else {
+                continue;
+            };
+            let href = url.as_str();
+            if !is_http_url(href) {
+                continue;
+            }
+            let imageish = content
+                .content_type
+                .as_ref()
+                .map(|t| mime_is_image(t.as_ref()))
+                .unwrap_or_else(|| looks_like_image_url(href));
+            if imageish {
+                return Some(href.to_string());
+            }
+        }
+    }
+    for link in &entry.links {
+        let rel = link.rel.as_deref().unwrap_or("").to_ascii_lowercase();
+        let mime = link.media_type.as_deref().unwrap_or("");
+        let enclosure = rel == "enclosure" || rel == "attachment" || rel.contains("enclosure");
+        if enclosure
+            && is_http_url(&link.href)
+            && (mime_is_image(mime) || looks_like_image_url(&link.href))
+        {
+            return Some(link.href.clone());
+        }
+        if mime_is_image(mime) && is_http_url(&link.href) {
+            return Some(link.href.clone());
+        }
+    }
+    None
+}
+
+fn thumb_stem(url: &str) -> String {
+    let digest = Sha256::digest(url.as_bytes());
+    digest[..12].iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn thumbs_dir(vault: &Path) -> PathBuf {
+    dir(vault).join("thumbs")
+}
+
+fn existing_thumb(vault: &Path, url: &str) -> Option<String> {
+    let stem = thumb_stem(url);
+    let dir = thumbs_dir(vault);
+    for ext in ["jpg", "jpeg", "png", "webp", "gif", "img"] {
+        let p = dir.join(format!("{stem}.{ext}"));
+        if p.is_file() {
+            return Some(p.to_string_lossy().into_owned());
+        }
+    }
+    None
+}
+
+fn ext_for_mime(mime: &str) -> &'static str {
+    let m = mime.to_ascii_lowercase();
+    if m.contains("png") {
+        "png"
+    } else if m.contains("webp") {
+        "webp"
+    } else if m.contains("gif") {
+        "gif"
+    } else if m.contains("jpeg") || m.contains("jpg") {
+        "jpg"
+    } else {
+        "img"
+    }
+}
+
+fn download_thumb(vault: &Path, url: &str) -> Result<String, String> {
+    if let Some(p) = existing_thumb(vault, url) {
+        return Ok(p);
+    }
+    if !is_http_url(url) {
+        return Err("thumbnail URL must be http(s)".into());
+    }
+    let client = reqwest::blocking::Client::builder()
+        .connect_timeout(Duration::from_secs(8))
+        .timeout(Duration::from_secs(12))
+        .user_agent("ForgetMeNote-News/1 (+local feed reader)")
+        .build()
+        .map_err(|e| e.to_string())?;
+    let resp = client
+        .get(url)
+        .send()
+        .map_err(|e| format!("thumbnail fetch: {e}"))?;
+    if !resp.status().is_success() {
+        return Err(format!("thumbnail HTTP {}", resp.status()));
+    }
+    let mime = resp
+        .headers()
+        .get(reqwest::header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("")
+        .to_string();
+    if !mime.is_empty() && !mime_is_image(&mime) && !looks_like_image_url(url) {
+        return Err(format!("thumbnail not an image ({mime})"));
+    }
+    let bytes = resp.bytes().map_err(|e| e.to_string())?;
+    if bytes.is_empty() || bytes.len() > THUMB_MAX_BYTES {
+        return Err("thumbnail empty or too large".into());
+    }
+    let ext = if mime.is_empty() {
+        url.split('?')
+            .next()
+            .and_then(|p| p.rsplit('.').next())
+            .filter(|e| matches!(*e, "jpg" | "jpeg" | "png" | "webp" | "gif"))
+            .unwrap_or("img")
+    } else {
+        ext_for_mime(&mime)
+    };
+    let dir = thumbs_dir(vault);
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join(format!("{}.{ext}", thumb_stem(url)));
+    crate::atomic::write_atomic(&path, bytes.as_ref()).map_err(|e| e.to_string())?;
+    Ok(path.to_string_lossy().into_owned())
+}
+
+fn attach_thumb_paths(vault: &Path, items: &mut [NewsItem], download: bool) {
+    let mut downloaded = 0usize;
+    for it in items.iter_mut() {
+        let Some(url) = it.image_url.clone() else {
+            it.image_path = None;
+            continue;
+        };
+        if let Some(p) = existing_thumb(vault, &url) {
+            it.image_path = Some(p);
+            continue;
+        }
+        if !download || downloaded >= THUMBS_PER_REFRESH {
+            it.image_path = None;
+            continue;
+        }
+        match download_thumb(vault, &url) {
+            Ok(p) => {
+                it.image_path = Some(p);
+                downloaded += 1;
+            }
+            Err(_) => {
+                it.image_path = None;
+            }
+        }
+    }
+}
+
 /// Parse feed bytes (RSS 2.0, Atom, RDF/RSS 1.0, JSON Feed) into items.
 pub fn parse_items(feed_url: &str, bytes: &[u8]) -> Result<(String, Vec<NewsItem>), String> {
     let feed = feed_rs::parser::parse(bytes).map_err(|e| format!("Not a feed: {e}"))?;
@@ -198,6 +397,7 @@ pub fn parse_items(feed_url: &str, bytes: &[u8]) -> Result<(String, Vec<NewsItem
         .into_iter()
         .take(ITEMS_PER_FEED)
         .map(|e| {
+            let image_url = entry_image_url(&e);
             let link = e.links.first().map(|l| l.href.clone());
             let summary = e
                 .summary
@@ -222,6 +422,8 @@ pub fn parse_items(feed_url: &str, bytes: &[u8]) -> Result<(String, Vec<NewsItem
                 summary,
                 published: e.published.or(e.updated).map(|d| d.timestamp()),
                 read: false,
+                image_url,
+                image_path: None,
             }
         })
         .collect();
@@ -314,7 +516,12 @@ pub fn refresh(vault: &Path, force: bool) -> Result<Vec<NewsItem>, String> {
                 etag,
                 last_modified,
             }) => match parse_items(&src.url, &bytes) {
-                Ok((title, items)) => {
+                Ok((title, mut items)) => {
+                    attach_thumb_paths(vault, &mut items, true);
+                    // Persist remote URL only; paths are reattached on read.
+                    for it in &mut items {
+                        it.image_path = None;
+                    }
                     cache.title = if src.title.trim().is_empty() {
                         title
                     } else {
@@ -362,6 +569,7 @@ pub fn items(vault: &Path) -> Vec<NewsItem> {
         })
         .collect();
     out.sort_by_key(|it| std::cmp::Reverse(it.published.unwrap_or(0)));
+    attach_thumb_paths(vault, &mut out, false);
     out
 }
 
@@ -706,6 +914,7 @@ mod tests {
         );
         assert_eq!(items[0].link.as_deref(), Some("https://ex.com/1"));
         assert!(items[0].published.is_some());
+        assert!(items[0].image_url.is_none());
         assert!(items[1].link.is_none(), "javascript: links dropped");
         let (t, items) = parse_items("u2", ATOM.as_bytes()).unwrap();
         assert_eq!(
@@ -718,6 +927,37 @@ mod tests {
             ("RDF Feed", "RDF item")
         );
         assert!(parse_items("u4", b"<html>not a feed</html>").is_err());
+    }
+
+    #[test]
+    fn parses_media_rss_thumbnail() {
+        // feed-rs only emits a MediaRSS object when media:content (or a group)
+        // is present; thumbnail-only items are dropped by the parser.
+        const WITH_THUMB: &str = r#"<?xml version="1.0"?><rss version="2.0"
+          xmlns:media="http://search.yahoo.com/mrss/"><channel><title>T</title>
+          <item><title>Pix</title><link>https://ex.com/p</link><guid>p1</guid>
+          <media:thumbnail url="https://cdn.ex.com/thumb.jpg" width="120" height="80" />
+          <media:content url="https://cdn.ex.com/full.png" type="image/png" />
+          </item></channel></rss>"#;
+        let (_, items) = parse_items("u-thumb", WITH_THUMB.as_bytes()).unwrap();
+        assert_eq!(
+            items[0].image_url.as_deref(),
+            Some("https://cdn.ex.com/thumb.jpg"),
+            "media:thumbnail preferred over media:content"
+        );
+    }
+
+    #[test]
+    fn parses_enclosure_image() {
+        const ENC: &str = r#"<?xml version="1.0"?><rss version="2.0"><channel><title>T</title>
+          <item><title>Enc</title><link>https://ex.com/e</link><guid>e1</guid>
+          <enclosure url="https://cdn.ex.com/photo.webp" type="image/webp" length="9"/>
+          </item></channel></rss>"#;
+        let (_, items) = parse_items("u-enc", ENC.as_bytes()).unwrap();
+        assert_eq!(
+            items[0].image_url.as_deref(),
+            Some("https://cdn.ex.com/photo.webp")
+        );
     }
 
     #[test]

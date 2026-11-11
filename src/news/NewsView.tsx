@@ -1,3 +1,4 @@
+import { convertFileSrc } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { ArrowLeft, RefreshCw, Settings } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -222,8 +223,23 @@ export function NewsView({
                   return (
                     <li
                       key={it.id}
-                      className={`news-card${it.read ? " read" : ""}`}
+                      className={`news-card${it.read ? " read" : ""}${it.imagePath ? " has-thumb" : ""}`}
                     >
+                      {it.imagePath ? (
+                        <button
+                          type="button"
+                          className="news-card-thumb-btn"
+                          onClick={() => void open(it)}
+                          aria-label={it.title || it.link || t("common.open")}
+                        >
+                          <img
+                            className="news-card-thumb"
+                            src={convertFileSrc(it.imagePath)}
+                            alt=""
+                            loading="lazy"
+                          />
+                        </button>
+                      ) : null}
                       <button
                         type="button"
                         className="news-card-title"

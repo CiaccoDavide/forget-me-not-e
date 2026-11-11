@@ -57,8 +57,31 @@
   min-width: 0;
 }
 
+.news-card.has-thumb {
+  padding-top: 0;
+}
+
 .news-card.read {
   opacity: 0.72;
+}
+
+.news-card-thumb-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0 -0.85rem var(--space-1);
+  cursor: pointer;
+  border-radius: var(--radius) var(--radius) 0 0;
+  overflow: hidden;
+}
+
+.news-card-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--surface-toolbar);
 }
 
 .news-card-title {

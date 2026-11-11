@@ -7,6 +7,7 @@
 
 ### Changed
 
+- News cards show CSP-safe thumbnails: Media RSS / enclosure image URLs are cached under `.forgetmenote/feeds/thumbs/` and served via `asset:` (no remote `https:` images in the webview) (#160).
 - CI fails if `style={{` usage in `src/**/*.tsx` grows past the #128 ratchet (`scripts/check-inline-styles.mjs`); panel migrations should lower the baseline (Part of #128).
 - Sidebar shows every main mode on the collapsed rail and expanded icon strip; Settings sits in the footer; the ⋯ More menu for modes is gone. Pinning only reorders (#161).
 - Morning brief fills the main pane; wide layout uses a dense two-column grid with weather/headlines spanning full width (#165).

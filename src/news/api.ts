@@ -19,6 +19,10 @@ export type NewsItem = {
   summary: string;
   published?: number | null;
   read: boolean;
+  /** Remote feed image URL (never loaded in the webview). */
+  imageUrl?: string | null;
+  /** Absolute cached path under `.forgetmenote/feeds/thumbs/` for convertFileSrc. */
+  imagePath?: string | null;
 };
 export type NewsSnapshot = { config: NewsConfig; items: NewsItem[]; errors: Record<string, string> };
 
