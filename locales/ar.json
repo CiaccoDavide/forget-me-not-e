@@ -735,7 +735,11 @@
     "completeCreate": "إنشاء ملاحظة جديدة",
     "peekLabel": "معاينة {{name}}",
     "peekOpen": "فتح",
-    "peekEmpty": "هذه الملاحظة فارغة."
+    "peekEmpty": "هذه الملاحظة فارغة.",
+    "repeatYearly": "Yearly",
+    "repeatWeekday": "Weekdays (Mon–Fri)",
+    "repeat2Week": "Every 2 weeks",
+    "repeat3Month": "Every 3 months"
   },
   "focus": {
     "pomodoro": "Pomodoro",

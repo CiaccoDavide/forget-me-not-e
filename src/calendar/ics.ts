@@ -60,25 +60,84 @@ function uidFor(notePath: string, lineIndex: number, suffix = ""): string {
 }
 
 function rruleFor(recurrence: TaskItem["recurrence"]): string | null {
-  if (recurrence === "day") return "RRULE:FREQ=DAILY";
-  if (recurrence === "week") return "RRULE:FREQ=WEEKLY";
-  if (recurrence === "month") return "RRULE:FREQ=MONTHLY";
-  return null;
+  if (!recurrence) return null;
+  const parts: string[] = [];
+  if (recurrence.weekdays?.length) {
+    const map: Record<string, string> = {
+      mon: "MO",
+      tue: "TU",
+      wed: "WE",
+      thu: "TH",
+      fri: "FR",
+      sat: "SA",
+      sun: "SU",
+    };
+    parts.push("FREQ=WEEKLY");
+    if (recurrence.interval > 1) parts.push(`INTERVAL=${recurrence.interval}`);
+    parts.push(`BYDAY=${recurrence.weekdays.map((d) => map[d]).join(",")}`);
+    return `RRULE:${parts.join(";")}`;
+  }
+  const freq =
+    recurrence.unit === "day"
+      ? "DAILY"
+      : recurrence.unit === "week"
+        ? "WEEKLY"
+        : recurrence.unit === "month"
+          ? "MONTHLY"
+          : "YEARLY";
+  parts.push(`FREQ=${freq}`);
+  if (recurrence.interval > 1) parts.push(`INTERVAL=${recurrence.interval}`);
+  return `RRULE:${parts.join(";")}`;
 }
 
-function parseSimpleRrule(
-  value: string,
-): "day" | "week" | "month" | null {
+/** Map supported RRULEs to every: tokens (#115). */
+function parseSimpleRrule(value: string): string | null {
   const upper = value.toUpperCase().replace(/\s+/g, "");
-  if (!upper.startsWith("FREQ=")) return null;
-  // Reject complex rules (BYDAY, INTERVAL≠1, COUNT, UNTIL, etc.)
-  if (/BYDAY|BYMONTH|BYMONTHDAY|INTERVAL=[2-9]|COUNT=|UNTIL=/.test(upper)) {
-    return null;
+  if (!upper.includes("FREQ=")) return null;
+  if (/BYMONTH=|BYMONTHDAY=|COUNT=|UNTIL=|BYSETPOS=/.test(upper)) return null;
+
+  const freqM = upper.match(/FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)/);
+  if (!freqM) return null;
+  const intervalM = upper.match(/INTERVAL=(\d+)/);
+  const interval = intervalM ? Number(intervalM[1]) : 1;
+  if (!Number.isFinite(interval) || interval < 1 || interval > 366) return null;
+
+  const bydayM = upper.match(/BYDAY=([A-Z,]+)/);
+  if (bydayM) {
+    if (freqM[1] !== "WEEKLY") return null;
+    const map: Record<string, string> = {
+      MO: "mon",
+      TU: "tue",
+      WE: "wed",
+      TH: "thu",
+      FR: "fri",
+      SA: "sat",
+      SU: "sun",
+    };
+    const days = bydayM[1]!
+      .split(",")
+      .map((d) => map[d])
+      .filter(Boolean);
+    if (!days.length) return null;
+    if (
+      interval === 1 &&
+      days.join(",") === "mon,tue,wed,thu,fri"
+    ) {
+      return "weekday";
+    }
+    if (interval !== 1) return null; // every:N + named days not in shorthand
+    return days.join(",");
   }
-  if (upper.includes("FREQ=DAILY")) return "day";
-  if (upper.includes("FREQ=WEEKLY")) return "week";
-  if (upper.includes("FREQ=MONTHLY")) return "month";
-  return null;
+
+  const unit =
+    freqM[1] === "DAILY"
+      ? "day"
+      : freqM[1] === "WEEKLY"
+        ? "week"
+        : freqM[1] === "MONTHLY"
+          ? "month"
+          : "year";
+  return interval === 1 ? unit : `${interval}${unit}`;
 }
 
 function veventFromTask(task: TaskItem): string[] {
@@ -232,8 +291,8 @@ function dayKeyLocal(d: Date): string {
 type ParsedVEvent = {
   summary: string;
   startIso: string;
-  /** Mapped from simple FREQ=DAILY|WEEKLY|MONTHLY; complex rules stay notes. */
-  every: "day" | "week" | "month" | null;
+  /** Mapped every: token (#115); complex RRULEs stay notes. */
+  every: string | null;
   hasComplexRrule: boolean;
 };
 
@@ -276,7 +335,7 @@ export function parseIcsEvents(raw: string): ParsedVEvent[] {
   let inEvent = false;
   let summary = "";
   let startIso: string | null = null;
-  let every: "day" | "week" | "month" | null = null;
+  let every: string | null = null;
   let hasComplexRrule = false;
 
   const flush = () => {
@@ -335,7 +394,7 @@ export function icsEventsToMarkdown(events: ParsedVEvent[], importedOn: string):
   const lines = [
     `# Imported ${importedOn}`,
     "",
-    "Imported from `.ics`. Simple `FREQ=DAILY|WEEKLY|MONTHLY` maps to `every:*`; other RRULEs are noted.",
+    "Imported from `.ics`. Simple FREQ / INTERVAL / BYDAY / YEARLY map to `every:*`; other RRULEs are noted.",
     "",
   ];
   let skippedRrule = 0;

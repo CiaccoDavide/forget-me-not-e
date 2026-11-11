@@ -29,9 +29,9 @@ Canonical product vocabulary for Forget me not(e). Prefer these terms in issues,
 
 | Term | Meaning | Avoid |
 | --- | --- | --- |
-| **`@due(...)`** | Due date/datetime on a checklist task: `@due(YYYY-MM-DD[ HH:MM][ every:day\|week\|month])` | Inventing a parallel due syntax |
+| **`@due(...)`** | Due date/datetime on a checklist task: `@due(YYYY-MM-DD[ HH:MM][ every:…])` | Inventing a parallel due syntax |
 | **`@event(...)`** | Calendar event: `@event(YYYY-MM-DD[ HH:MM[-HH:MM]][ every:…][ title])` | Frontmatter `events:` (deferred) |
-| **Recurrence** | `every:day\|week\|month` inside `@due` / `@event` | RRULE |
+| **Recurrence** | `every:` shorthand on `@due` / `@event`: `day` / `week` / `month` / `year`, intervals (`2week`, `3month`, `10day`), `weekday`, or named days (`mon,thu`) | RRULE |
 | **`@focus(...)`** | Focus duration on a task (`25m`, `1h30m`, `90s`), links the task to a Focus session | |
 | **`@waiting(...)`** | Waiting-for person/thing on a task | |
 | **`@defer(...)`** | Defer-until datetime on a task | |

@@ -1,15 +1,18 @@
 import { dueHasTime, dueIsoToDate } from "../tasks/parse";
-import { isRecurrenceFreq } from "../tasks/types";
-import type { RecurrenceFreq } from "../tasks/types";
+import {
+  formatRecurrenceToken,
+  parseRecurrenceToken,
+  type RecurrenceRule,
+} from "../tasks/types";
 import type { EventItem } from "./types";
 
 /**
- * `@event(YYYY-MM-DD[ HH:MM[-HH:MM]][ every:day|week|month][ title])`
+ * `@event(YYYY-MM-DD[ HH:MM[-HH:MM]][ every:…][ title])` (#115).
  *
  * Groups: 1 date, 2 start time, 3 end time, 4 every, 5 title.
  */
 export const EVENT_RE =
-  /@event\((\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2})(?:-(\d{2}:\d{2}))?)?(?:\s+every:(day|week|month))?(?:\s+([^)]*?))?\)/i;
+  /@event\((\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2})(?:-(\d{2}:\d{2}))?)?(?:\s+every:([^\s)]+))?(?:\s+([^)]*?))?\)/i;
 
 const TIME_RE = /^(\d{2}):(\d{2})$/;
 
@@ -43,7 +46,7 @@ export function parseEventMatch(
   startIso: string;
   endTime: string | null;
   title: string;
-  recurrence: RecurrenceFreq | null;
+  recurrence: RecurrenceRule | null;
 } | null {
   const date = match[1]?.trim() ?? "";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !dueIsoToDate(date)) return null;
@@ -57,9 +60,7 @@ export function parseEventMatch(
     const endM = clockToMinutes(endClock);
     if (startM != null && endM != null && endM > startM) endTime = endClock;
   }
-  const rawEvery = match[4]?.toLowerCase();
-  const recurrence =
-    rawEvery && isRecurrenceFreq(rawEvery) ? rawEvery : null;
+  const recurrence = match[4] ? parseRecurrenceToken(match[4]) : null;
   const title = (match[5] ?? "").trim();
   return { startIso, endTime, title, recurrence };
 }
@@ -68,7 +69,7 @@ export function parseEvents(markdown: string, notePath?: string): EventItem[] {
   const events: EventItem[] = [];
   const lines = markdown.split("\n");
   for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i];
+    const line = lines[i]!;
     const re = new RegExp(EVENT_RE.source, "gi");
     let match: RegExpExecArray | null;
     while ((match = re.exec(line))) {
@@ -91,10 +92,12 @@ export function parseEvents(markdown: string, notePath?: string): EventItem[] {
 export function composeEventMarker(
   startIso: string,
   title?: string | null,
-  recurrence?: RecurrenceFreq | null,
+  recurrence?: RecurrenceRule | null,
   endTime?: string | null,
 ): string {
-  const every = recurrence ? ` every:${recurrence}` : "";
+  const every = recurrence
+    ? ` every:${formatRecurrenceToken(recurrence)}`
+    : "";
   const t = title?.trim();
   const end = normalizeClock(endTime);
   let when = startIso.trim().replace("T", " ");
@@ -115,12 +118,12 @@ export function setEventOnLine(
   lineIndex: number,
   startIso: string | null,
   title?: string | null,
-  recurrence?: RecurrenceFreq | null,
+  recurrence?: RecurrenceRule | null,
   endTime?: string | null,
 ): string {
   const lines = markdown.split("\n");
   if (lineIndex < 0 || lineIndex >= lines.length) return markdown;
-  let line = lines[lineIndex];
+  let line = lines[lineIndex]!;
   line = line
     .replace(new RegExp(EVENT_RE.source, "gi"), "")
     .replace(/\s{2,}/g, " ")

@@ -94,7 +94,10 @@ import type {
   UpdateBlockPayload,
 } from "../../calendar/TimeGrid";
 import { dueIsoToDate, setDueOnLine } from "../../tasks/parse";
-import type { RecurrenceFreq } from "../../tasks/types";
+import {
+  parseRecurrenceToken,
+  type RecurrenceRule,
+} from "../../tasks/types";
 import {
   boardCardsToCalendarTasks,
   findDoneColumnId,
@@ -3845,7 +3848,10 @@ export function Workspace({
                 dayKey: day,
                 startIso,
                 title: trimmed,
-                recurrence: recurrence ?? null,
+                recurrence:
+                  typeof recurrence === "string"
+                    ? parseRecurrenceToken(recurrence)
+                    : (recurrence ?? null),
               });
               setExpandedFolders((prev) => new Set(prev).add("Daily"));
               setMainMode("calendar");
@@ -3915,14 +3921,11 @@ export function Workspace({
                   throw new Error(t("commands.eventBadTime"));
                 }
               }
-              let nextRecurrence: RecurrenceFreq | null = target.recurrence;
+              let nextRecurrence: RecurrenceRule | null = target.recurrence;
               if (recurrence === "none") nextRecurrence = null;
-              else if (
-                recurrence === "day" ||
-                recurrence === "week" ||
-                recurrence === "month"
-              ) {
-                nextRecurrence = recurrence;
+              else if (typeof recurrence === "string" && recurrence.trim()) {
+                const parsed = parseRecurrenceToken(recurrence);
+                if (parsed) nextRecurrence = parsed;
               }
               const nextTitle =
                 newTitle != null && String(newTitle).trim()

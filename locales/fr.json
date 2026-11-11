@@ -735,7 +735,11 @@
     "completeCreate": "Créer une nouvelle note",
     "peekLabel": "Aperçu de {{name}}",
     "peekOpen": "Ouvrir",
-    "peekEmpty": "Cette note est vide."
+    "peekEmpty": "Cette note est vide.",
+    "repeatYearly": "Yearly",
+    "repeatWeekday": "Weekdays (Mon–Fri)",
+    "repeat2Week": "Every 2 weeks",
+    "repeat3Month": "Every 3 months"
   },
   "focus": {
     "pomodoro": "Pomodoro",

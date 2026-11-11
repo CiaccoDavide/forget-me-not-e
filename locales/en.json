@@ -742,7 +742,11 @@
     "completeCreate": "Create new note",
     "peekLabel": "Preview of {{name}}",
     "peekOpen": "Open",
-    "peekEmpty": "This note is empty."
+    "peekEmpty": "This note is empty.",
+    "repeatYearly": "Yearly",
+    "repeatWeekday": "Weekdays (Mon–Fri)",
+    "repeat2Week": "Every 2 weeks",
+    "repeat3Month": "Every 3 months"
   },
   "notes": {
     "pinned": "Pinned",

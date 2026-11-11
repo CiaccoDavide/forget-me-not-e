@@ -1,15 +1,16 @@
 import { nextOccurrence } from "./recurrence";
 import {
-  isRecurrenceFreq,
+  formatRecurrenceToken,
+  parseRecurrenceToken,
   type DueUrgency,
-  type RecurrenceFreq,
+  type RecurrenceRule,
   type TaskItem,
 } from "./types";
 
 export const TASK_LINE_RE = /^(\s*[-*+]\s+)\[([ xX])\](\s+)(.*)$/;
-/** Captures date/time and optional `every:day|week|month` inside `@due(...)`. */
+/** Captures date/time and optional `every:…` inside `@due(...)` (#115). */
 export const DUE_RE =
-  /@due\((\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?)(?:\s+every:(day|week|month))?\)/i;
+  /@due\((\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2})?)(?:\s+every:([^\s)]+))?\)/i;
 /** `@waiting(Name)` — park without a fake due date. */
 export const WAITING_RE = /@waiting\(([^)\n]+)\)/i;
 /** `@defer(YYYY-MM-DD[ HH:MM])` — surface again on/after this instant. */
@@ -22,11 +23,11 @@ export function parseDueIso(text: string): string | null {
   return match[1].replace("T", " ");
 }
 
-export function parseRecurrence(text: string): RecurrenceFreq | null {
+export function parseRecurrence(text: string): RecurrenceRule | null {
   const match = text.match(DUE_RE);
-  const raw = match?.[2]?.toLowerCase();
-  if (!raw || !isRecurrenceFreq(raw)) return null;
-  return raw;
+  const raw = match?.[2];
+  if (!raw) return null;
+  return parseRecurrenceToken(raw);
 }
 
 /** True when `dueIso` includes a time component. */
@@ -155,7 +156,7 @@ export function formatDueLabel(
 export function composeDueIso(
   datePart: string,
   timePart?: string | null,
-  recurrence?: RecurrenceFreq | null,
+  recurrence?: RecurrenceRule | string | null,
 ): string | null {
   const d = datePart.trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
@@ -167,24 +168,28 @@ export function composeDueIso(
     if (hh > 23 || mm > 59) return null;
     base = `${d} ${t}`;
   }
-  if (recurrence) return `${base} every:${recurrence}`;
+  if (recurrence) {
+    const token =
+      typeof recurrence === "string"
+        ? recurrence
+        : formatRecurrenceToken(recurrence);
+    return `${base} every:${token}`;
+  }
   return base;
 }
 
 /** Split a stored `@due` payload into datetime + recurrence. */
 export function splitDuePayload(payload: string): {
   dueIso: string;
-  recurrence: RecurrenceFreq | null;
+  recurrence: RecurrenceRule | null;
 } | null {
   const trimmed = payload.trim().replace("T", " ");
   const m = trimmed.match(
-    /^(\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2})?)(?:\s+every:(day|week|month))?$/i,
+    /^(\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2})?)(?:\s+every:([^\s]+))?$/i,
   );
   if (!m) return null;
-  const dueIso = m[1];
-  const raw = m[2]?.toLowerCase();
-  const recurrence =
-    raw && isRecurrenceFreq(raw) ? (raw as RecurrenceFreq) : null;
+  const dueIso = m[1]!;
+  const recurrence = m[2] ? parseRecurrenceToken(m[2]) : null;
   return { dueIso, recurrence };
 }
 
@@ -259,7 +264,8 @@ function advanceRecurringLine(
   if (!recurrence || !dueIso) return null;
   const nextIso = nextOccurrence(dueIso, recurrence);
   if (!nextIso) return null;
-  const nextBody = text.replace(DUE_RE, `@due(${nextIso} every:${recurrence})`);
+  const token = formatRecurrenceToken(recurrence);
+  const nextBody = text.replace(DUE_RE, `@due(${nextIso} every:${token})`);
   return `${match[1]}[ ]${match[3]}${nextBody}`;
 }
 
@@ -351,7 +357,7 @@ export function setDueOnLine(
 export function setRecurrenceOnLine(
   markdown: string,
   lineIndex: number,
-  recurrence: RecurrenceFreq | null,
+  recurrence: RecurrenceRule | null,
 ): string {
   const lines = markdown.split("\n");
   if (lineIndex < 0 || lineIndex >= lines.length) return markdown;
@@ -360,7 +366,9 @@ export function setRecurrenceOnLine(
   const body = match[4] ?? "";
   const dueIso = parseDueIso(body);
   if (!dueIso) return markdown;
-  const payload = recurrence ? `${dueIso} every:${recurrence}` : dueIso;
+  const payload = recurrence
+    ? `${dueIso} every:${formatRecurrenceToken(recurrence)}`
+    : dueIso;
   return setDueOnLine(markdown, lineIndex, payload);
 }
 

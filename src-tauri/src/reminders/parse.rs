@@ -8,10 +8,20 @@ pub enum DueUrgency {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Recurrence {
+enum RecurrenceUnit {
     Day,
     Week,
     Month,
+    Year,
+}
+
+/// Mirrors `src/tasks/types.ts` RecurrenceRule (#115).
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Recurrence {
+    unit: RecurrenceUnit,
+    interval: u32,
+    /// Mon=0 … Sun=6 (chrono `num_days_from_monday`).
+    weekdays: Vec<u32>,
 }
 
 #[derive(Debug, Clone)]
@@ -23,7 +33,7 @@ pub struct TaskHit {
     pub urgency: DueUrgency,
 }
 
-/// GFM task lines with `@due(YYYY-MM-DD[ HH:MM][ every:day|week|month])` — mirrors `src/tasks/parse.ts`.
+/// GFM task lines with `@due(… every:…)` — mirrors `src/tasks/parse.ts` (#115).
 pub fn parse_due_tasks(markdown: &str, note_path: &str) -> Vec<TaskHit> {
     let mut out = Vec::new();
     let now = Local::now();
@@ -85,6 +95,78 @@ fn match_task_line(line: &str) -> Option<(bool, &str)> {
     Some((checked, text))
 }
 
+fn weekday_token(tok: &str) -> Option<u32> {
+    match tok {
+        "mon" => Some(0),
+        "tue" => Some(1),
+        "wed" => Some(2),
+        "thu" => Some(3),
+        "fri" => Some(4),
+        "sat" => Some(5),
+        "sun" => Some(6),
+        _ => None,
+    }
+}
+
+fn parse_recurrence_token(token: &str) -> Option<Recurrence> {
+    let token = token.trim().to_ascii_lowercase();
+    if token.is_empty() {
+        return None;
+    }
+    if token == "weekday" {
+        return Some(Recurrence {
+            unit: RecurrenceUnit::Week,
+            interval: 1,
+            weekdays: vec![0, 1, 2, 3, 4],
+        });
+    }
+    if token.contains(',') {
+        let mut days = Vec::new();
+        for part in token.split(',') {
+            let d = weekday_token(part.trim())?;
+            if !days.contains(&d) {
+                days.push(d);
+            }
+        }
+        days.sort_unstable();
+        if days.is_empty() {
+            return None;
+        }
+        return Some(Recurrence {
+            unit: RecurrenceUnit::Week,
+            interval: 1,
+            weekdays: days,
+        });
+    }
+    if let Some(d) = weekday_token(&token) {
+        return Some(Recurrence {
+            unit: RecurrenceUnit::Week,
+            interval: 1,
+            weekdays: vec![d],
+        });
+    }
+    // Optional interval + unit
+    let idx = token.find(|c: char| c.is_ascii_alphabetic())?;
+    let (num, unit_str) = (&token[..idx], &token[idx..]);
+    let interval = if num.is_empty() {
+        1
+    } else {
+        num.parse::<u32>().ok().filter(|n| *n >= 1 && *n <= 366)?
+    };
+    let unit = match unit_str {
+        "day" => RecurrenceUnit::Day,
+        "week" => RecurrenceUnit::Week,
+        "month" => RecurrenceUnit::Month,
+        "year" => RecurrenceUnit::Year,
+        _ => return None,
+    };
+    Some(Recurrence {
+        unit,
+        interval,
+        weekdays: Vec::new(),
+    })
+}
+
 /// Only `@due(...)` drives after-Quit reminders. `@waiting` / `@defer` are UI-only.
 fn extract_due(text: &str) -> Option<(String, Option<Recurrence>)> {
     let lower = text.to_ascii_lowercase();
@@ -101,13 +183,8 @@ fn extract_due(text: &str) -> Option<(String, Option<Recurrence>)> {
     let mut recurrence: Option<Recurrence> = None;
     for part in parts.iter().skip(1) {
         let lower_part = part.to_ascii_lowercase();
-        if lower_part.starts_with("every:") {
-            recurrence = match lower_part.as_str() {
-                "every:day" => Some(Recurrence::Day),
-                "every:week" => Some(Recurrence::Week),
-                "every:month" => Some(Recurrence::Month),
-                _ => None,
-            };
+        if let Some(rest) = lower_part.strip_prefix("every:") {
+            recurrence = parse_recurrence_token(rest);
         } else if part.contains(':') && time_part.is_none() {
             time_part = Some(part);
         }
@@ -127,7 +204,48 @@ fn extract_due(text: &str) -> Option<(String, Option<Recurrence>)> {
     Some((due_iso, recurrence))
 }
 
-fn next_occurrence_once(due_iso: &str, freq: Recurrence) -> Option<String> {
+fn add_months_clamped(naive: NaiveDateTime, months: i32) -> Option<NaiveDateTime> {
+    let mut y = naive.year();
+    let mut m = naive.month() as i32 + months;
+    while m > 12 {
+        m -= 12;
+        y += 1;
+    }
+    while m < 1 {
+        m += 12;
+        y -= 1;
+    }
+    let day = naive.day();
+    let last = last_day_of_month(y, m as u32);
+    let d = day.min(last);
+    Some(NaiveDate::from_ymd_opt(y, m as u32, d)?.and_time(naive.time()))
+}
+
+fn add_years_clamped(naive: NaiveDateTime, years: i32) -> Option<NaiveDateTime> {
+    let y = naive.year() + years;
+    let m = naive.month();
+    let day = naive.day();
+    let last = last_day_of_month(y, m);
+    let d = day.min(last);
+    Some(NaiveDate::from_ymd_opt(y, m, d)?.and_time(naive.time()))
+}
+
+fn next_matching_weekday(after: NaiveDateTime, weekdays: &[u32]) -> Option<NaiveDateTime> {
+    if weekdays.is_empty() {
+        return None;
+    }
+    let mut cursor = after + Duration::days(1);
+    for _ in 0..14 {
+        let wd = cursor.weekday().num_days_from_monday();
+        if weekdays.contains(&wd) {
+            return Some(cursor);
+        }
+        cursor += Duration::days(1);
+    }
+    None
+}
+
+fn next_occurrence_once(due_iso: &str, freq: &Recurrence) -> Option<String> {
     let has_time = due_iso.contains(' ');
     let naive = if has_time {
         NaiveDateTime::parse_from_str(due_iso, "%Y-%m-%d %H:%M").ok()?
@@ -136,20 +254,14 @@ fn next_occurrence_once(due_iso: &str, freq: Recurrence) -> Option<String> {
         date.and_hms_opt(0, 0, 0)?
     };
 
-    let next = match freq {
-        Recurrence::Day => naive + Duration::days(1),
-        Recurrence::Week => naive + Duration::days(7),
-        Recurrence::Month => {
-            let mut y = naive.year();
-            let mut m = naive.month() as i32 + 1;
-            if m > 12 {
-                m = 1;
-                y += 1;
-            }
-            let day = naive.day();
-            let last = last_day_of_month(y, m as u32);
-            let d = day.min(last);
-            NaiveDate::from_ymd_opt(y, m as u32, d)?.and_time(naive.time())
+    let next = if !freq.weekdays.is_empty() {
+        next_matching_weekday(naive, &freq.weekdays)?
+    } else {
+        match freq.unit {
+            RecurrenceUnit::Day => naive + Duration::days(freq.interval as i64),
+            RecurrenceUnit::Week => naive + Duration::days(7 * freq.interval as i64),
+            RecurrenceUnit::Month => add_months_clamped(naive, freq.interval as i32)?,
+            RecurrenceUnit::Year => add_years_clamped(naive, freq.interval as i32)?,
         }
     };
 
@@ -187,8 +299,8 @@ fn effective_due_iso(
         return Some(due_iso.to_string());
     }
     let mut iso = due_iso.to_string();
-    for _ in 0..400 {
-        iso = next_occurrence_once(&iso, freq)?;
+    for _ in 0..800 {
+        iso = next_occurrence_once(&iso, &freq)?;
         let next_deadline = due_deadline_local(&iso)?;
         if next_deadline >= now {
             return Some(iso);
@@ -282,5 +394,28 @@ mod tests {
             assert_ne!(hit.due_iso, "2020-01-01");
             assert!(hit.due_iso.len() >= 10);
         }
+    }
+
+    #[test]
+    fn parses_extended_every_tokens() {
+        assert_eq!(
+            next_occurrence_once("2026-01-05", &parse_recurrence_token("2week").unwrap())
+                .as_deref(),
+            Some("2026-01-19")
+        );
+        assert_eq!(
+            next_occurrence_once("2024-02-29", &parse_recurrence_token("year").unwrap()).as_deref(),
+            Some("2025-02-28")
+        );
+        assert_eq!(
+            next_occurrence_once("2026-11-13", &parse_recurrence_token("weekday").unwrap())
+                .as_deref(),
+            Some("2026-11-16")
+        );
+        assert_eq!(
+            next_occurrence_once("2026-11-10", &parse_recurrence_token("mon,thu").unwrap())
+                .as_deref(),
+            Some("2026-11-12")
+        );
     }
 }

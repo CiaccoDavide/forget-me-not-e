@@ -735,7 +735,11 @@
     "completeCreate": "새 노트 만들기",
     "peekLabel": "{{name}} 미리보기",
     "peekOpen": "열기",
-    "peekEmpty": "이 노트는 비어 있습니다."
+    "peekEmpty": "이 노트는 비어 있습니다.",
+    "repeatYearly": "Yearly",
+    "repeatWeekday": "Weekdays (Mon–Fri)",
+    "repeat2Week": "Every 2 weeks",
+    "repeat3Month": "Every 3 months"
   },
   "focus": {
     "pomodoro": "뽀모도로",

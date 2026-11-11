@@ -515,7 +515,8 @@ export type AddCalendarEventArgs = {
   title: string;
   date?: string;
   time?: string;
-  recurrence?: "day" | "week" | "month";
+  /** `every:` token (day, 2week, weekday, mon,thu, …) */
+  recurrence?: string;
 };
 
 export type UpdateCalendarEventArgs = {
@@ -524,7 +525,8 @@ export type UpdateCalendarEventArgs = {
   newTitle?: string;
   newDate?: string;
   newTime?: string;
-  recurrence?: "day" | "week" | "month" | "none";
+  /** `every:` token or `none` to clear */
+  recurrence?: string;
 };
 
 export type DeleteCalendarEventArgs = {
@@ -721,10 +723,10 @@ export async function executeCommandCalls(
           date: asString(args.date),
           time: asString(args.time),
           recurrence:
-            recurrence === "day" ||
-            recurrence === "week" ||
-            recurrence === "month"
-              ? recurrence
+            typeof recurrence === "string" &&
+            recurrence !== "none" &&
+            recurrence.trim()
+              ? recurrence.trim()
               : undefined,
         });
         done.push("add_calendar_event");
@@ -741,11 +743,8 @@ export async function executeCommandCalls(
           newDate: asString(args.new_date),
           newTime: asString(args.new_time),
           recurrence:
-            recurrence === "day" ||
-            recurrence === "week" ||
-            recurrence === "month" ||
-            recurrence === "none"
-              ? recurrence
+            typeof recurrence === "string" && recurrence.trim()
+              ? recurrence.trim()
               : undefined,
         });
         done.push("update_calendar_event");

@@ -103,7 +103,11 @@ import {
   toggleTaskAt,
   toggleTaskAtCursorLine,
 } from "../tasks/parse";
-import type { RecurrenceFreq, TaskItem } from "../tasks/types";
+import {
+  parseRecurrenceToken,
+  type RecurrenceRule,
+  type TaskItem,
+} from "../tasks/types";
 import { IconBtn } from "../ui/IconBtn";
 import { ToolbarMenu } from "../ui/ToolbarMenu";
 import { useDialog } from "../ui/useDialog";
@@ -512,7 +516,7 @@ export function NoteEditor({
     [applyDueDate],
   );
 
-  const applyRecurrence = useCallback((freq: RecurrenceFreq | null) => {
+  const applyRecurrence = useCallback((freq: RecurrenceRule | null) => {
     const view = viewRef.current;
     if (!view) return;
     const line = view.state.doc.lineAt(view.state.selection.main.head);
@@ -1816,11 +1820,11 @@ export function NoteEditor({
                     defaultValue=""
                     onChange={(e) => {
                       const v = e.target.value;
-                      applyRecurrence(
-                        v === "day" || v === "week" || v === "month"
-                          ? v
-                          : null,
-                      );
+                      if (v === "none" || v === "") {
+                        applyRecurrence(null);
+                      } else {
+                        applyRecurrence(parseRecurrenceToken(v));
+                      }
                       e.target.value = "";
                     }}
                   >
@@ -1831,6 +1835,10 @@ export function NoteEditor({
                     <option value="day">{t("common.daily")}</option>
                     <option value="week">{t("common.weekly")}</option>
                     <option value="month">{t("common.monthly")}</option>
+                    <option value="year">{t("editor.repeatYearly")}</option>
+                    <option value="weekday">{t("editor.repeatWeekday")}</option>
+                    <option value="2week">{t("editor.repeat2Week")}</option>
+                    <option value="3month">{t("editor.repeat3Month")}</option>
                   </select>
                 </div>
                 <div className="format-menu-row">

@@ -735,7 +735,11 @@
     "completeCreate": "新建笔记",
     "peekLabel": "{{name}} 的预览",
     "peekOpen": "打开",
-    "peekEmpty": "这篇笔记是空的。"
+    "peekEmpty": "这篇笔记是空的。",
+    "repeatYearly": "Yearly",
+    "repeatWeekday": "Weekdays (Mon–Fri)",
+    "repeat2Week": "Every 2 weeks",
+    "repeat3Month": "Every 3 months"
   },
   "focus": {
     "pomodoro": "番茄钟",

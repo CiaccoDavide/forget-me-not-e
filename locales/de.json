@@ -735,7 +735,11 @@
     "completeCreate": "Neue Notiz anlegen",
     "peekLabel": "Vorschau von {{name}}",
     "peekOpen": "Öffnen",
-    "peekEmpty": "Diese Notiz ist leer."
+    "peekEmpty": "Diese Notiz ist leer.",
+    "repeatYearly": "Yearly",
+    "repeatWeekday": "Weekdays (Mon–Fri)",
+    "repeat2Week": "Every 2 weeks",
+    "repeat3Month": "Every 3 months"
   },
   "focus": {
     "pomodoro": "Pomodoro",

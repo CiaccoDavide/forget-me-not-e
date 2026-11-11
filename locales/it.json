@@ -735,7 +735,11 @@
     "completeCreate": "Crea nuova nota",
     "peekLabel": "Anteprima di {{name}}",
     "peekOpen": "Apri",
-    "peekEmpty": "Questa nota è vuota."
+    "peekEmpty": "Questa nota è vuota.",
+    "repeatYearly": "Yearly",
+    "repeatWeekday": "Weekdays (Mon–Fri)",
+    "repeat2Week": "Every 2 weeks",
+    "repeat3Month": "Every 3 months"
   },
   "focus": {
     "pomodoro": "Pomodoro",

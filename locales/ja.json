@@ -735,7 +735,11 @@
     "completeCreate": "新しいノートを作成",
     "peekLabel": "{{name}} のプレビュー",
     "peekOpen": "開く",
-    "peekEmpty": "このノートは空です。"
+    "peekEmpty": "このノートは空です。",
+    "repeatYearly": "Yearly",
+    "repeatWeekday": "Weekdays (Mon–Fri)",
+    "repeat2Week": "Every 2 weeks",
+    "repeat3Month": "Every 3 months"
   },
   "focus": {
     "pomodoro": "ポモドーロ",

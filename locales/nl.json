@@ -735,7 +735,11 @@
     "completeCreate": "Nieuwe notitie maken",
     "peekLabel": "Voorbeeld van {{name}}",
     "peekOpen": "Openen",
-    "peekEmpty": "Deze notitie is leeg."
+    "peekEmpty": "Deze notitie is leeg.",
+    "repeatYearly": "Yearly",
+    "repeatWeekday": "Weekdays (Mon–Fri)",
+    "repeat2Week": "Every 2 weeks",
+    "repeat3Month": "Every 3 months"
   },
   "focus": {
     "pomodoro": "Pomodoro",

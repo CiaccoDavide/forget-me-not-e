@@ -1,4 +1,10 @@
-import type { RecurrenceFreq, TaskItem } from "./types";
+import {
+  formatRecurrenceToken,
+  type RecurrenceRule,
+  type TaskItem,
+  type WeekdayCode,
+  WEEKDAY_CODES,
+} from "./types";
 
 export function dueIsoToDateLocal(iso: string): Date | null {
   const trimmed = iso.trim().replace("T", " ");
@@ -49,10 +55,49 @@ function partsFromIso(iso: string): {
   };
 }
 
+/** JS getDay(): 0=Sun … 6=Sat → our WeekdayCode. */
+export function weekdayCodeFromDate(d: Date): WeekdayCode {
+  return WEEKDAY_CODES[(d.getDay() + 6) % 7]!;
+}
+
+function addMonthsClamped(base: Date, months: number): Date {
+  const day = base.getDate();
+  const next = new Date(base);
+  next.setMonth(next.getMonth() + months);
+  if (next.getDate() !== day) next.setDate(0);
+  return next;
+}
+
+function addYearsClamped(base: Date, years: number): Date {
+  const y = base.getFullYear() + years;
+  const mo = base.getMonth();
+  const day = base.getDate();
+  // Feb 29 → Feb 28 in non-leap years
+  const next = new Date(y, mo, 1, base.getHours(), base.getMinutes(), 0, 0);
+  const dim = new Date(y, mo + 1, 0).getDate();
+  next.setDate(Math.min(day, dim));
+  return next;
+}
+
+function nextMatchingWeekday(
+  after: Date,
+  weekdays: WeekdayCode[],
+): Date | null {
+  if (!weekdays.length) return null;
+  const set = new Set(weekdays);
+  const cursor = new Date(after);
+  cursor.setDate(cursor.getDate() + 1);
+  for (let i = 0; i < 14; i += 1) {
+    if (set.has(weekdayCodeFromDate(cursor))) return new Date(cursor);
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  return null;
+}
+
 /** Advance exactly one period from `dueIso`. */
 export function nextOccurrenceOnce(
   dueIso: string,
-  freq: RecurrenceFreq,
+  rule: RecurrenceRule,
 ): string | null {
   const parts = partsFromIso(dueIso);
   if (!parts) return null;
@@ -67,20 +112,27 @@ export function nextOccurrenceOnce(
   );
   if (Number.isNaN(base.getTime())) return null;
 
-  if (freq === "day") {
-    base.setDate(base.getDate() + 1);
-  } else if (freq === "week") {
-    base.setDate(base.getDate() + 7);
+  let next: Date;
+  if (rule.weekdays?.length) {
+    const hit = nextMatchingWeekday(base, rule.weekdays);
+    if (!hit) return null;
+    next = hit;
+  } else if (rule.unit === "day") {
+    next = new Date(base);
+    next.setDate(next.getDate() + rule.interval);
+  } else if (rule.unit === "week") {
+    next = new Date(base);
+    next.setDate(next.getDate() + 7 * rule.interval);
+  } else if (rule.unit === "month") {
+    next = addMonthsClamped(base, rule.interval);
   } else {
-    const day = base.getDate();
-    base.setMonth(base.getMonth() + 1);
-    if (base.getDate() !== day) base.setDate(0);
+    next = addYearsClamped(base, rule.interval);
   }
 
   return formatDueParts(
-    base.getFullYear(),
-    base.getMonth() + 1,
-    base.getDate(),
+    next.getFullYear(),
+    next.getMonth() + 1,
+    next.getDate(),
     parts.hh,
     parts.mm,
   );
@@ -93,12 +145,12 @@ export function nextOccurrenceOnce(
  */
 export function nextOccurrence(
   dueIso: string,
-  freq: RecurrenceFreq,
+  rule: RecurrenceRule,
   from = new Date(),
 ): string | null {
-  let iso = nextOccurrenceOnce(dueIso, freq);
+  let iso = nextOccurrenceOnce(dueIso, rule);
   if (!iso) return null;
-  for (let i = 0; i < 400; i += 1) {
+  for (let i = 0; i < 800; i += 1) {
     const d = dueIsoToDateLocal(iso);
     if (!d) return null;
     const parts = partsFromIso(iso);
@@ -107,18 +159,24 @@ export function nextOccurrence(
         ? from
         : new Date(from.getFullYear(), from.getMonth(), from.getDate());
     if (d.getTime() >= threshold.getTime()) return iso;
-    const advanced = nextOccurrenceOnce(iso, freq);
+    const advanced = nextOccurrenceOnce(iso, rule);
     if (!advanced) return null;
     iso = advanced;
   }
   return iso;
 }
 
-export function recurrenceLabel(freq: RecurrenceFreq | null | undefined): string {
-  if (freq === "day") return "Daily";
-  if (freq === "week") return "Weekly";
-  if (freq === "month") return "Monthly";
-  return "";
+export function recurrenceLabel(
+  rule: RecurrenceRule | null | undefined,
+): string {
+  if (!rule) return "";
+  const token = formatRecurrenceToken(rule);
+  if (token === "day") return "Daily";
+  if (token === "week") return "Weekly";
+  if (token === "month") return "Monthly";
+  if (token === "year") return "Yearly";
+  if (token === "weekday") return "Weekdays";
+  return `Every ${token}`;
 }
 
 /** Expand a task into dated occurrences within `[rangeStart, rangeEnd]`. */
@@ -134,9 +192,8 @@ export function expandInRange(
     return [task];
   }
 
-  // Fast-forward past occurrences before the visible window.
   let iso = task.dueIso;
-  for (let i = 0; i < 400; i += 1) {
+  for (let i = 0; i < 800; i += 1) {
     const d = dueIsoToDateLocal(iso);
     if (!d) return [];
     if (d.getTime() >= rangeStart.getTime()) break;
@@ -146,7 +203,7 @@ export function expandInRange(
   }
 
   const out: TaskItem[] = [];
-  for (let i = 0; i < 400; i += 1) {
+  for (let i = 0; i < 800; i += 1) {
     const d = dueIsoToDateLocal(iso);
     if (!d) break;
     if (d.getTime() > rangeEnd.getTime()) break;
@@ -179,7 +236,6 @@ export function expandForHorizon(
   for (const task of tasks) {
     if (task.checked) continue;
 
-    // Waiting-only (no due, no defer): stay out of Upcoming.
     if (task.waitingFor && !task.dueIso && !task.deferIso) continue;
 
     if (task.dueIso) {
@@ -191,13 +247,11 @@ export function expandForHorizon(
       continue;
     }
 
-    // Defer-only: list when defer deadline is overdue or within horizon.
     if (task.deferIso && task.defer) {
       const deferAt = task.defer.getTime();
       if (deferAt <= end.getTime()) {
         out.push({
           ...task,
-          // Surface using defer as the sort/display datetime when no @due.
           due: task.defer,
           dueIso: task.deferIso,
         });
