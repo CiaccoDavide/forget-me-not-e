@@ -136,7 +136,15 @@
     "readyForFocus": "Klaar voor een nieuw focusblok?",
     "timerReachedZero": "Timer bereikte nul.",
     "phaseCompleteQuiet": "Fase voltooid (stille uren — geen melding)",
-    "phaseCompleteBlocked": "Fase voltooid (meldingen geblokkeerd)"
+    "phaseCompleteBlocked": "Fase voltooid (meldingen geblokkeerd)",
+    "channelTasks": "Taken",
+    "channelTasksHelp": "Vervallen of binnenkort te doen checklist-items",
+    "channelEvents": "Gebeurtenissen",
+    "channelEventsHelp": "Agenda-@event-herinneringen",
+    "channelAlarms": "Alarmen",
+    "channelAlarmsHelp": "Benoemde alarmen",
+    "channelFocus": "Focus",
+    "channelFocusHelp": "Focus-timer afgelopen"
   },
   "dictation": {
     "downloadingModel": "{{name}} downloaden (~142 MB)…",

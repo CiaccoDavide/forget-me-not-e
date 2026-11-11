@@ -136,7 +136,15 @@
     "readyForFocus": "准备好再来一轮专注了吗？",
     "timerReachedZero": "计时器已归零。",
     "phaseCompleteQuiet": "阶段完成（免打扰时段 — 无通知）",
-    "phaseCompleteBlocked": "阶段完成（通知被阻止）"
+    "phaseCompleteBlocked": "阶段完成（通知被阻止）",
+    "channelTasks": "任务",
+    "channelTasksHelp": "已到期或即将到期的清单项",
+    "channelEvents": "事件",
+    "channelEventsHelp": "日历 @event 提醒",
+    "channelAlarms": "闹钟",
+    "channelAlarmsHelp": "命名闹钟",
+    "channelFocus": "Focus",
+    "channelFocusHelp": "Focus 计时结束"
   },
   "dictation": {
     "downloadingModel": "正在下载 {{name}}（约 142 MB）…",

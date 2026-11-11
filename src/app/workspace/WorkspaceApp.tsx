@@ -249,7 +249,10 @@ import { recordProfileSignal } from "../../profile/api";
 import { ClipPreview } from "../../clip/ClipPreview";
 import { READ_LATER_QUERY, clipClipboardUrl, clipFetch, clipSave, type Clip } from "../../clip/api";
 import { diskChangeAction, mergeChangedPaths } from "../diskChange";
-import { VAULT_RESUME_EVENT } from "../lifecycle";
+import {
+  SCHEDULE_NOTIFICATIONS_EVENT,
+  VAULT_RESUME_EVENT,
+} from "../lifecycle";
 import {
   buildNoteTree,
   collectFolderPaths,
@@ -1311,6 +1314,18 @@ export function Workspace({
     window.addEventListener(VAULT_RESUME_EVENT, onResume);
     return () => window.removeEventListener(VAULT_RESUME_EVENT, onResume);
   }, [refreshNotes]);
+
+  // Mobile: refresh OS due-task schedules on background (#143).
+  useEffect(() => {
+    const onSchedule = () => {
+      void import("../../tasks/scheduleNotifications")
+        .then((m) => m.rescheduleDueTaskNotifications())
+        .catch(() => {});
+    };
+    window.addEventListener(SCHEDULE_NOTIFICATIONS_EVENT, onSchedule);
+    return () =>
+      window.removeEventListener(SCHEDULE_NOTIFICATIONS_EVENT, onSchedule);
+  }, []);
 
   useEffect(() => {
     let debounce: number | null = null;

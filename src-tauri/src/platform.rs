@@ -91,7 +91,8 @@ impl Capabilities {
             hover: false,
             physical_keyboard: false,
             share_target: false,
-            scheduled_notifications: false,
+            // OS schedule API (#143 first lap); Focus FGS / boot receiver later.
+            scheduled_notifications: true,
         }
     }
 
@@ -125,5 +126,6 @@ mod tests {
         let c = Capabilities::mobile();
         assert!(!c.tray && !c.sidecars && !c.git_sync && !c.folder_picker);
         assert!(c.print_to_pdf);
+        assert!(c.scheduled_notifications);
     }
 }

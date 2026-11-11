@@ -136,7 +136,15 @@
     "readyForFocus": "Prêt pour un autre bloc de focus ?",
     "timerReachedZero": "Le minuteur est arrivé à zéro.",
     "phaseCompleteQuiet": "Phase terminée (heures silencieuses — pas de notification)",
-    "phaseCompleteBlocked": "Phase terminée (notifications bloquées)"
+    "phaseCompleteBlocked": "Phase terminée (notifications bloquées)",
+    "channelTasks": "Tâches",
+    "channelTasksHelp": "Éléments de liste à faire dus ou en retard",
+    "channelEvents": "Événements",
+    "channelEventsHelp": "Rappels @event du calendrier",
+    "channelAlarms": "Alarmes",
+    "channelAlarmsHelp": "Alarmes nommées",
+    "channelFocus": "Focus",
+    "channelFocusHelp": "Minuteur Focus terminé"
   },
   "dictation": {
     "downloadingModel": "Téléchargement de {{name}} (~142 MB)…",

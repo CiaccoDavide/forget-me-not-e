@@ -136,7 +136,15 @@
     "readyForFocus": "Ready for another focus block?",
     "timerReachedZero": "Timer reached zero.",
     "phaseCompleteQuiet": "Phase complete (quiet hours — no notification)",
-    "phaseCompleteBlocked": "Phase complete (notifications blocked)"
+    "phaseCompleteBlocked": "Phase complete (notifications blocked)",
+    "channelTasks": "Tasks",
+    "channelTasksHelp": "Due and overdue checklist items",
+    "channelEvents": "Events",
+    "channelEventsHelp": "Calendar @event reminders",
+    "channelAlarms": "Alarms",
+    "channelAlarmsHelp": "Named alarms",
+    "channelFocus": "Focus",
+    "channelFocusHelp": "Focus timer finished"
   },
   "dictation": {
     "downloadingModel": "Downloading {{name}} (~142 MB)…",

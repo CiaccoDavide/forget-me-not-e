@@ -136,7 +136,15 @@
     "readyForFocus": "Pronto para outro bloco de foco?",
     "timerReachedZero": "O temporizador chegou a zero.",
     "phaseCompleteQuiet": "Fase concluída (horas silenciosas — sem notificação)",
-    "phaseCompleteBlocked": "Fase concluída (notificações bloqueadas)"
+    "phaseCompleteBlocked": "Fase concluída (notificações bloqueadas)",
+    "channelTasks": "Tarefas",
+    "channelTasksHelp": "Itens de lista vencidos ou próximos",
+    "channelEvents": "Eventos",
+    "channelEventsHelp": "Lembretes @event do calendário",
+    "channelAlarms": "Alarmes",
+    "channelAlarmsHelp": "Alarmes com nome",
+    "channelFocus": "Focus",
+    "channelFocusHelp": "Temporizador Focus concluído"
   },
   "dictation": {
     "downloadingModel": "A transferir {{name}} (~142 MB)…",

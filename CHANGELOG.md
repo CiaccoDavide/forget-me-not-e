@@ -2,6 +2,7 @@
 
 ### Added
 
+- Android scheduled due-task notifications: channels (Tasks / Events / Alarms / Focus), permission, and cancel+reschedule of the next ~24 `@due` alerts on poll and when the app is backgrounded (ADR-free first lap). Exact alarms, Focus FGS, and boot re-register still later (#143).
 - Sync backend seam for Android: `SyncBackend` trait with desktop `CliGit` (system git) and an Android stub until in-process libgit2; ADR-0012 picks `git2` over gitoxide (no push/rebase yet) and GitHub REST. LibGit implementation and Keystore tokens still later (#142).
 - Touch first lap for tree actions: long-press opens a bottom action sheet on phone (right-click still works on desktop), Move to… uses a folder picker instead of a text prompt, HTML5 drag disabled off desktop, and hover-only chrome stays visible when `(hover: none)`. Board/calendar drag and swipe gestures still later (#141).
 - Phone format bar above the keyboard (bold/italic/link/list/heading/checkbox/wiki/tag/code/slash, undo/redo, hide keyboard), `visualViewport` inset so the caret stays visible, larger preview tap targets for tasks and wiki links; status bar hidden on phone. Date pickers, autocomplete strip, and selection chrome still later (#140).

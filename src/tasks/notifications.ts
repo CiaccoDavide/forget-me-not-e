@@ -96,6 +96,19 @@ export async function checkAndNotifyAlarms(): Promise<void> {
 }
 
 export async function checkAndNotifyTasks(): Promise<void> {
+  // Mobile: keep OS schedules fresh whenever we would have polled (#143).
+  try {
+    const { usesOsScheduledNotifications, rescheduleDueTaskNotifications } =
+      await import("./scheduleNotifications");
+    if (usesOsScheduledNotifications()) {
+      await rescheduleDueTaskNotifications();
+      await checkAndNotifyAlarms();
+      return;
+    }
+  } catch {
+    /* fall through to desktop poll */
+  }
+
   if (isQuietHours()) return;
 
   const granted = await ensureNotificationPermission();

@@ -136,7 +136,15 @@
     "readyForFocus": "もう一度フォーカスしますか？",
     "timerReachedZero": "タイマーがゼロになりました。",
     "phaseCompleteQuiet": "フェーズ完了（おやすみ時間 — 通知なし）",
-    "phaseCompleteBlocked": "フェーズ完了（通知ブロック中）"
+    "phaseCompleteBlocked": "フェーズ完了（通知ブロック中）",
+    "channelTasks": "タスク",
+    "channelTasksHelp": "期限切れ・まもなく期限のチェック項目",
+    "channelEvents": "イベント",
+    "channelEventsHelp": "カレンダーの @event リマインダー",
+    "channelAlarms": "アラーム",
+    "channelAlarmsHelp": "名前付きアラーム",
+    "channelFocus": "Focus",
+    "channelFocusHelp": "Focus タイマー終了"
   },
   "dictation": {
     "downloadingModel": "{{name}} をダウンロード中 (~142 MB)…",

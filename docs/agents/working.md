@@ -103,6 +103,8 @@ Touch gestures (#141 first lap): `useLongPress` on the note tree; `ContextMenu` 
 
 Sync backends (#142 / ADR-0012): `src-tauri/src/sync/` — `CliGit` on desktop, `UnavailableBackend` on Android until `LibGit` (`git2`). Commands use `default_backend()`.
 
+Scheduled notifications (#143 first lap): mobile `scheduledNotifications` + no `backgroundAgent` → `rescheduleDueTaskNotifications` (`Schedule.at`, channels `fmn-*`). Desktop keeps the in-app poll loop.
+
 ## Tests
 
 - Prefer `*.selftest.ts` next to the module (plain asserts, no framework).

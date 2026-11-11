@@ -136,7 +136,15 @@
     "readyForFocus": "다음 포커스 블록을 시작할까요?",
     "timerReachedZero": "타이머가 0에 도달했습니다.",
     "phaseCompleteQuiet": "단계 완료 (방해 금지 시간 — 알림 없음)",
-    "phaseCompleteBlocked": "단계 완료 (알림 차단됨)"
+    "phaseCompleteBlocked": "단계 완료 (알림 차단됨)",
+    "channelTasks": "작업",
+    "channelTasksHelp": "기한 지남·임박 체크리스트 항목",
+    "channelEvents": "일정",
+    "channelEventsHelp": "캘린더 @event 알림",
+    "channelAlarms": "알람",
+    "channelAlarmsHelp": "이름 있는 알람",
+    "channelFocus": "Focus",
+    "channelFocusHelp": "Focus 타이머 종료"
   },
   "dictation": {
     "downloadingModel": "{{name}} 다운로드 중 (~142 MB)…",

@@ -136,7 +136,15 @@
     "readyForFocus": "هل أنت مستعد لكتلة تركيز أخرى؟",
     "timerReachedZero": "وصل المؤقت إلى الصفر.",
     "phaseCompleteQuiet": "اكتملت المرحلة (ساعات الهدوء — بدون إشعار)",
-    "phaseCompleteBlocked": "اكتملت المرحلة (الإشعارات محظورة)"
+    "phaseCompleteBlocked": "اكتملت المرحلة (الإشعارات محظورة)",
+    "channelTasks": "المهام",
+    "channelTasksHelp": "عناصر قائمة مستحقة أو متأخرة",
+    "channelEvents": "الأحداث",
+    "channelEventsHelp": "تذكيرات @event في التقويم",
+    "channelAlarms": "التنبيهات",
+    "channelAlarmsHelp": "تنبيهات مسماة",
+    "channelFocus": "Focus",
+    "channelFocusHelp": "انتهى مؤقت Focus"
   },
   "dictation": {
     "downloadingModel": "جارٍ تنزيل {{name}} (~142 MB)…",
