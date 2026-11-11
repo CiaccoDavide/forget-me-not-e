@@ -4,6 +4,7 @@ import { startQuitFlushListener } from "./app/flushOnQuit";
 import { applyAppearance, getAppConfig } from "./app/config";
 import { applyCustomCss } from "./app/customCss";
 import { applyPlatformDataset } from "./app/platform";
+import { ThemeSync, applyResolvedAppearance } from "./app/ThemeSync";
 import { VaultGate } from "./app/VaultGate";
 import { Workspace } from "./app/Workspace";
 import { changeUiLocale } from "./i18n";
@@ -35,6 +36,14 @@ export default function App() {
           previewFont: cfg.previewFont,
           accentColor: cfg.accentColor,
           density: cfg.uiDensity,
+        });
+        applyResolvedAppearance({
+          policy: cfg.themePolicy,
+          theme: cfg.theme,
+          themeLight: cfg.themeLight,
+          themeDark: cfg.themeDark,
+          scheduleLightAt: cfg.themeScheduleLightAt,
+          scheduleDarkAt: cfg.themeScheduleDarkAt,
         });
         await applyCustomCss(cfg.customCssPath);
         await changeUiLocale(cfg.uiLocale);
@@ -89,6 +98,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <ThemeSync />
       <div className="titlebar-drag" data-tauri-drag-region />
       <AmbientShader />
       <div className="app-shell-content">
@@ -102,7 +112,16 @@ export default function App() {
           <VaultGate onOpened={setVaultPath} />
         )}
         {switchError && (
-          <div className="vault-gate-error" style={{ position: "fixed", bottom: "1rem", left: "50%", transform: "translateX(-50%)", zIndex: 50 }}>
+          <div
+            className="vault-gate-error"
+            style={{
+              position: "fixed",
+              bottom: "1rem",
+              left: "50%",
+              transform: "translateX(-50%)",
+              zIndex: 50,
+            }}
+          >
             {switchError}
           </div>
         )}

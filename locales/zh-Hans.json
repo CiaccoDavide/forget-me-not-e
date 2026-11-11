@@ -314,8 +314,8 @@
     "appearanceHelp": "Theme is app-wide. More palettes and fonts are on the roadmap.",
     "appearanceSaved": "外观已保存",
     "themePresets": "主题预设",
-    "themeDark": "深色",
-    "themeLight": "浅色",
+    "themeDark": "Dark preset",
+    "themeLight": "Light preset",
     "themeMidnight": "午夜",
     "themeForest": "森林",
     "themeChalk": "粉笔",
@@ -624,7 +624,14 @@
     "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default.",
     "showGettingStarted": "再次显示开始使用",
     "showGettingStartedHelp": "在晨间简报和空编辑器中重新显示首次清单。",
-    "showGettingStartedDone": "此仓库将再次显示「开始使用」卡片。"
+    "showGettingStartedDone": "此仓库将再次显示「开始使用」卡片。",
+    "themePolicy": "Theme mode",
+    "themePolicyHelp": "Use one preset, follow the system light/dark setting, or switch on a daily schedule.",
+    "themePolicy_fixed": "Fixed",
+    "themePolicy_system": "System",
+    "themePolicy_schedule": "Schedule",
+    "themeScheduleLightAt": "Light from (HH:MM)",
+    "themeScheduleDarkAt": "Dark from (HH:MM)"
   },
   "vault": {
     "openFolder": "打开 vault 文件夹",

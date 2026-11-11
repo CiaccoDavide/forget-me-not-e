@@ -14,8 +14,11 @@ import {
   normalizeEditorFont,
   normalizePreviewFont,
   normalizeTheme,
+  normalizeThemePolicy,
   normalizeUiFont,
+  parseScheduleHm,
   type AppTheme,
+  type ThemePolicy,
   type EditorFontId,
   type PreviewFontId,
   type UiFontId,
@@ -24,6 +27,7 @@ import {
 export type {
   UiLocale,
   AppTheme,
+  ThemePolicy,
   EditorFontId,
   PreviewFontId,
   UiFontId,
@@ -114,6 +118,12 @@ export type AppConfig = {
   quietHoursEnd: string | null;
   recentVaults: string[];
   theme: AppTheme;
+  /** fixed | system | schedule (#123). */
+  themePolicy: ThemePolicy;
+  themeLight: AppTheme;
+  themeDark: AppTheme;
+  themeScheduleLightAt: string;
+  themeScheduleDarkAt: string;
   uiFont: UiFontId;
   editorFont: EditorFontId;
   previewFont: PreviewFontId;
@@ -234,6 +244,11 @@ export async function getAppConfig(): Promise<AppConfig> {
     rolloverLookbackDays?: number;
     rolloverStyle?: string;
     rolloverDoneDay?: string | null;
+    themePolicy?: string;
+    themeLight?: string;
+    themeDark?: string;
+    themeScheduleLightAt?: string;
+    themeScheduleDarkAt?: string;
     clientId: string | null;
     runInBackground: boolean;
     launchAgentReminders: boolean;
@@ -245,6 +260,23 @@ export async function getAppConfig(): Promise<AppConfig> {
   return {
     ...raw,
     theme: normalizeTheme(raw.theme),
+    themePolicy: normalizeThemePolicy(raw.themePolicy),
+    themeLight: normalizeTheme(raw.themeLight ?? "light"),
+    themeDark: normalizeTheme(raw.themeDark ?? "dark"),
+    themeScheduleLightAt: (() => {
+      const n = parseScheduleHm(raw.themeScheduleLightAt);
+      if (n == null) return "07:00";
+      const h = Math.floor(n / 60);
+      const m = n % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    })(),
+    themeScheduleDarkAt: (() => {
+      const n = parseScheduleHm(raw.themeScheduleDarkAt);
+      if (n == null) return "19:00";
+      const h = Math.floor(n / 60);
+      const m = n % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    })(),
     uiFont: normalizeUiFont(raw.uiFont),
     editorFont: normalizeEditorFont(raw.editorFont),
     previewFont: normalizePreviewFont(raw.previewFont),
@@ -460,6 +492,22 @@ export async function setTrayTooltip(tooltip: string): Promise<void> {
 
 export async function setTheme(theme: AppTheme): Promise<void> {
   await invoke("set_theme", { theme });
+}
+
+export async function setThemePolicy(opts: {
+  policy: ThemePolicy;
+  themeLight: AppTheme;
+  themeDark: AppTheme;
+  scheduleLightAt: string;
+  scheduleDarkAt: string;
+}): Promise<void> {
+  await invoke("set_theme_policy", {
+    policy: opts.policy,
+    themeLight: opts.themeLight,
+    themeDark: opts.themeDark,
+    scheduleLightAt: opts.scheduleLightAt,
+    scheduleDarkAt: opts.scheduleDarkAt,
+  });
 }
 
 export async function setAppearance(opts: {

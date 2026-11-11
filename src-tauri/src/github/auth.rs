@@ -117,6 +117,16 @@ pub struct AppConfig {
     pub rollover_style: Option<String>,
     /// Local day key when auto rollover already ran (`YYYY-MM-DD`).
     pub rollover_done_day: Option<String>,
+    /// Theme selection policy: fixed | system | schedule (#123).
+    pub theme_policy: Option<String>,
+    /// Preset used for light / day (#123).
+    pub theme_light: Option<String>,
+    /// Preset used for dark / night (#123).
+    pub theme_dark: Option<String>,
+    /// HH:MM when schedule switches to light (#123).
+    pub theme_schedule_light_at: Option<String>,
+    /// HH:MM when schedule switches to dark (#123).
+    pub theme_schedule_dark_at: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -280,6 +290,11 @@ pub struct AppConfigView {
     pub rollover_lookback_days: u32,
     pub rollover_style: String,
     pub rollover_done_day: Option<String>,
+    pub theme_policy: String,
+    pub theme_light: String,
+    pub theme_dark: String,
+    pub theme_schedule_light_at: String,
+    pub theme_schedule_dark_at: String,
 }
 
 pub fn normalize_theme(value: Option<&str>) -> String {
@@ -289,8 +304,45 @@ pub fn normalize_theme(value: Option<&str>) -> String {
         Some("forest") => "forest".into(),
         Some("chalk") => "chalk".into(),
         Some("contrast") => "contrast".into(),
+        Some("ocean") => "ocean".into(),
+        Some("slate") => "slate".into(),
+        Some("ember") => "ember".into(),
+        Some("nord") => "nord".into(),
+        Some("rose") => "rose".into(),
+        Some("sand") => "sand".into(),
+        Some("paper") => "paper".into(),
+        Some("dusk") => "dusk".into(),
         _ => "dark".into(),
     }
+}
+
+pub fn normalize_theme_policy(value: Option<&str>) -> String {
+    match value.map(|s| s.trim().to_ascii_lowercase()).as_deref() {
+        Some("system") => "system".into(),
+        Some("schedule") => "schedule".into(),
+        _ => "fixed".into(),
+    }
+}
+
+pub fn normalize_schedule_hm(value: Option<&str>, default: &str) -> String {
+    let raw = value
+        .map(|s| s.trim())
+        .filter(|s| !s.is_empty())
+        .unwrap_or(default);
+    let parts: Vec<_> = raw.split(':').collect();
+    if parts.len() != 2 {
+        return default.into();
+    }
+    let Ok(h) = parts[0].parse::<u32>() else {
+        return default.into();
+    };
+    let Ok(m) = parts[1].parse::<u32>() else {
+        return default.into();
+    };
+    if h > 23 || m > 59 {
+        return default.into();
+    }
+    format!("{h:02}:{m:02}")
 }
 
 pub fn normalize_ui_font(value: Option<&str>) -> String {
@@ -544,6 +596,17 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .map(|s| s.to_string()),
+        theme_policy: normalize_theme_policy(config.theme_policy.as_deref()),
+        theme_light: normalize_theme(config.theme_light.as_deref().or(Some("light"))),
+        theme_dark: normalize_theme(config.theme_dark.as_deref().or(Some("dark"))),
+        theme_schedule_light_at: normalize_schedule_hm(
+            config.theme_schedule_light_at.as_deref(),
+            "07:00",
+        ),
+        theme_schedule_dark_at: normalize_schedule_hm(
+            config.theme_schedule_dark_at.as_deref(),
+            "19:00",
+        ),
     })
 }
 
@@ -579,6 +642,22 @@ pub fn mark_backup_completed(at_ms: i64) -> Result<(), String> {
 pub fn set_theme(theme: String) -> Result<(), String> {
     let mut config = load_config()?;
     config.theme = Some(normalize_theme(Some(&theme)));
+    save_config(&config)
+}
+
+pub fn set_theme_policy(
+    policy: String,
+    theme_light: String,
+    theme_dark: String,
+    schedule_light_at: String,
+    schedule_dark_at: String,
+) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.theme_policy = Some(normalize_theme_policy(Some(&policy)));
+    config.theme_light = Some(normalize_theme(Some(&theme_light)));
+    config.theme_dark = Some(normalize_theme(Some(&theme_dark)));
+    config.theme_schedule_light_at = Some(normalize_schedule_hm(Some(&schedule_light_at), "07:00"));
+    config.theme_schedule_dark_at = Some(normalize_schedule_hm(Some(&schedule_dark_at), "19:00"));
     save_config(&config)
 }
 

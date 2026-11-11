@@ -386,3 +386,73 @@ export function applyTheme(theme: AppTheme) {
     accentColor: el.dataset.accentColor ?? null,
   });
 }
+
+/** How the active theme is chosen (#123). */
+export type ThemePolicy = "fixed" | "system" | "schedule";
+
+export function normalizeThemePolicy(
+  value: string | null | undefined,
+): ThemePolicy {
+  const v = value?.trim().toLowerCase();
+  if (v === "system" || v === "schedule") return v;
+  return "fixed";
+}
+
+/** HH:MM local time → minutes from midnight; invalid → null. */
+export function parseScheduleHm(value: string | null | undefined): number | null {
+  const m = value?.trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+  return h * 60 + min;
+}
+
+export function formatScheduleHm(minutes: number): string {
+  const h = Math.floor(minutes / 60) % 24;
+  const m = minutes % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+export type ThemeResolutionInput = {
+  policy: ThemePolicy;
+  /** Fixed-mode preset (also legacy single theme). */
+  theme: AppTheme;
+  lightTheme: AppTheme;
+  darkTheme: AppTheme;
+  /** Prefer dark when policy is system. */
+  prefersDark: boolean;
+  /** Minutes from local midnight. */
+  nowMinutes: number;
+  /** Local time when light preset starts (inclusive). */
+  scheduleLightAt: number;
+  /** Local time when dark preset starts (inclusive). */
+  scheduleDarkAt: number;
+};
+
+/**
+ * Resolve which preset is active for the current policy (#123).
+ * Schedule: from lightAt until darkAt → light; otherwise dark.
+ * If lightAt === darkAt, treat as always darkTheme.
+ */
+export function resolveActiveTheme(input: ThemeResolutionInput): AppTheme {
+  const light = normalizeTheme(input.lightTheme);
+  const dark = normalizeTheme(input.darkTheme);
+  if (input.policy === "fixed") return normalizeTheme(input.theme);
+  if (input.policy === "system") return input.prefersDark ? dark : light;
+  const { scheduleLightAt: lightAt, scheduleDarkAt: darkAt, nowMinutes } = input;
+  if (lightAt === darkAt) return dark;
+  if (lightAt < darkAt) {
+    return nowMinutes >= lightAt && nowMinutes < darkAt ? light : dark;
+  }
+  return nowMinutes >= lightAt || nowMinutes < darkAt ? light : dark;
+}
+
+export function systemPrefersDark(): boolean {
+  if (typeof window === "undefined" || !window.matchMedia) return true;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+export function localNowMinutes(d = new Date()): number {
+  return d.getHours() * 60 + d.getMinutes();
+}

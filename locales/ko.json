@@ -314,8 +314,8 @@
     "appearanceHelp": "Theme is app-wide. More palettes and fonts are on the roadmap.",
     "appearanceSaved": "모양을 저장했습니다",
     "themePresets": "테마 프리셋",
-    "themeDark": "다크",
-    "themeLight": "라이트",
+    "themeDark": "Dark preset",
+    "themeLight": "Light preset",
     "themeMidnight": "미드나이트",
     "themeForest": "포레스트",
     "themeChalk": "초크",
@@ -624,7 +624,14 @@
     "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default.",
     "showGettingStarted": "시작하기 다시 보기",
     "showGettingStartedHelp": "첫 실행 체크리스트를 모닝 브리프와 빈 편집기에 다시 표시합니다.",
-    "showGettingStartedDone": "이 볼트에서 시작하기 카드가 다시 표시됩니다."
+    "showGettingStartedDone": "이 볼트에서 시작하기 카드가 다시 표시됩니다.",
+    "themePolicy": "Theme mode",
+    "themePolicyHelp": "Use one preset, follow the system light/dark setting, or switch on a daily schedule.",
+    "themePolicy_fixed": "Fixed",
+    "themePolicy_system": "System",
+    "themePolicy_schedule": "Schedule",
+    "themeScheduleLightAt": "Light from (HH:MM)",
+    "themeScheduleDarkAt": "Dark from (HH:MM)"
   },
   "vault": {
     "openFolder": "vault 폴더 열기",

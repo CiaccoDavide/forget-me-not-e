@@ -314,8 +314,8 @@
     "appearanceHelp": "Theme is app-wide. More palettes and fonts are on the roadmap.",
     "appearanceSaved": "外観を保存しました",
     "themePresets": "テーマのプリセット",
-    "themeDark": "ダーク",
-    "themeLight": "ライト",
+    "themeDark": "Dark preset",
+    "themeLight": "Light preset",
     "themeMidnight": "ミッドナイト",
     "themeForest": "フォレスト",
     "themeChalk": "チョーク",
@@ -624,7 +624,14 @@
     "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default.",
     "showGettingStarted": "はじめにを再表示",
     "showGettingStartedHelp": "初回チェックリストをモーニングブリーフと空のエディタに戻します。",
-    "showGettingStartedDone": "この Vault で「はじめに」カードが再表示されます。"
+    "showGettingStartedDone": "この Vault で「はじめに」カードが再表示されます。",
+    "themePolicy": "Theme mode",
+    "themePolicyHelp": "Use one preset, follow the system light/dark setting, or switch on a daily schedule.",
+    "themePolicy_fixed": "Fixed",
+    "themePolicy_system": "System",
+    "themePolicy_schedule": "Schedule",
+    "themeScheduleLightAt": "Light from (HH:MM)",
+    "themeScheduleDarkAt": "Dark from (HH:MM)"
   },
   "vault": {
     "openFolder": "vault フォルダを開く",

@@ -5,6 +5,9 @@ import {
   APP_THEMES,
   THEME_PRESETS,
   normalizeTheme,
+  normalizeThemePolicy,
+  parseScheduleHm,
+  resolveActiveTheme,
   themeBootBg,
   themeMode,
 } from "./appearance";
@@ -31,5 +34,38 @@ for (const p of THEME_PRESETS) {
 }
 assert(normalizeTheme("nope") === "dark", "unknown → dark");
 assert(normalizeTheme(null) === "dark", "null → dark");
+
+assert(normalizeThemePolicy("system") === "system", "policy system");
+assert(normalizeThemePolicy("x") === "fixed", "policy default");
+assert(parseScheduleHm("7:30") === 7 * 60 + 30, "parse hm");
+assert(parseScheduleHm("25:00") === null, "bad hm");
+
+const base = {
+  theme: "dark" as const,
+  lightTheme: "light" as const,
+  darkTheme: "midnight" as const,
+  scheduleLightAt: 7 * 60,
+  scheduleDarkAt: 19 * 60,
+};
+assert(
+  resolveActiveTheme({ ...base, policy: "fixed", prefersDark: true, nowMinutes: 12 * 60 }) === "dark",
+  "fixed",
+);
+assert(
+  resolveActiveTheme({ ...base, policy: "system", prefersDark: true, nowMinutes: 12 * 60 }) === "midnight",
+  "system dark",
+);
+assert(
+  resolveActiveTheme({ ...base, policy: "system", prefersDark: false, nowMinutes: 12 * 60 }) === "light",
+  "system light",
+);
+assert(
+  resolveActiveTheme({ ...base, policy: "schedule", prefersDark: true, nowMinutes: 12 * 60 }) === "light",
+  "schedule noon",
+);
+assert(
+  resolveActiveTheme({ ...base, policy: "schedule", prefersDark: true, nowMinutes: 20 * 60 }) === "midnight",
+  "schedule evening",
+);
 
 console.log(`appearance.selftest: ok (${APP_THEMES.length} themes)`);

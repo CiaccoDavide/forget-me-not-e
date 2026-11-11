@@ -314,8 +314,8 @@
     "appearanceHelp": "Theme is app-wide. More palettes and fonts are on the roadmap.",
     "appearanceSaved": "Apariencia guardada",
     "themePresets": "Temas predefinidos",
-    "themeDark": "Oscuro",
-    "themeLight": "Claro",
+    "themeDark": "Dark preset",
+    "themeLight": "Light preset",
     "themeMidnight": "Medianoche",
     "themeForest": "Bosque",
     "themeChalk": "Tiza",
@@ -624,7 +624,14 @@
     "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default.",
     "showGettingStarted": "Mostrar Primeros pasos otra vez",
     "showGettingStartedHelp": "Vuelve a mostrar la checklist del primer uso en el Brief matutino y el editor vacío.",
-    "showGettingStartedDone": "La tarjeta Primeros pasos volverá a mostrarse en este vault."
+    "showGettingStartedDone": "La tarjeta Primeros pasos volverá a mostrarse en este vault.",
+    "themePolicy": "Theme mode",
+    "themePolicyHelp": "Use one preset, follow the system light/dark setting, or switch on a daily schedule.",
+    "themePolicy_fixed": "Fixed",
+    "themePolicy_system": "System",
+    "themePolicy_schedule": "Schedule",
+    "themeScheduleLightAt": "Light from (HH:MM)",
+    "themeScheduleDarkAt": "Dark from (HH:MM)"
   },
   "vault": {
     "openFolder": "Abrir carpeta del vault",

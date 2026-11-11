@@ -78,17 +78,20 @@ import {
   type VaultHealthIssue,
   type VaultHealthReport,
 } from "../vault/vaultHealth";
+import { applyResolvedAppearance } from "./ThemeSync";
 import {
   THEME_PRESETS,
   type AppTheme,
   type EditorFontId,
   type PreviewFontId,
+  type ThemePolicy,
   type UiFontId,
 } from "./appearance";
 import {
   applyAppearance,
   checkGithubRelease,
   getAppConfig,
+  setThemePolicy,
   listFocusSessions,
   readTextFile,
   runVaultBackup,
@@ -231,6 +234,11 @@ export function SettingsPanel({
   const [quietEnd, setQuietEnd] = useState("");
   const [notifGranted, setNotifGranted] = useState<boolean | null>(null);
   const [theme, setThemeState] = useState<AppTheme>("dark");
+  const [themePolicy, setThemePolicyState] = useState<ThemePolicy>("fixed");
+  const [themeLight, setThemeLight] = useState<AppTheme>("light");
+  const [themeDark, setThemeDark] = useState<AppTheme>("dark");
+  const [themeScheduleLightAt, setThemeScheduleLightAt] = useState("07:00");
+  const [themeScheduleDarkAt, setThemeScheduleDarkAt] = useState("19:00");
   const [uiFont, setUiFontState] = useState<UiFontId>("geist");
   const [editorFont, setEditorFontState] = useState<EditorFontId>("geist-mono");
   const [previewFont, setPreviewFontState] =
@@ -349,6 +357,11 @@ export function SettingsPanel({
         setQuietStart(c.quietHoursStart ?? "");
         setQuietEnd(c.quietHoursEnd ?? "");
         setThemeState(c.theme);
+        setThemePolicyState(c.themePolicy);
+        setThemeLight(c.themeLight);
+        setThemeDark(c.themeDark);
+        setThemeScheduleLightAt(c.themeScheduleLightAt);
+        setThemeScheduleDarkAt(c.themeScheduleDarkAt);
         setUiFontState(c.uiFont);
         setEditorFontState(c.editorFont);
         setPreviewFontState(c.previewFont);
@@ -520,6 +533,34 @@ export function SettingsPanel({
     setTabDraft(String(tabWidth));
     setDebounceDraft(String(saveDebounceMs));
   }, [fontSize, tabWidth, saveDebounceMs]);
+
+  const persistThemePolicy = async (next: {
+    policy: ThemePolicy;
+    themeLight: AppTheme;
+    themeDark: AppTheme;
+    scheduleLightAt: string;
+    scheduleDarkAt: string;
+  }) => {
+    setThemePolicyState(next.policy);
+    setThemeLight(next.themeLight);
+    setThemeDark(next.themeDark);
+    setThemeScheduleLightAt(next.scheduleLightAt);
+    setThemeScheduleDarkAt(next.scheduleDarkAt);
+    try {
+      await setThemePolicy(next);
+      applyResolvedAppearance({
+        policy: next.policy,
+        theme,
+        themeLight: next.themeLight,
+        themeDark: next.themeDark,
+        scheduleLightAt: next.scheduleLightAt,
+        scheduleDarkAt: next.scheduleDarkAt,
+      });
+      setOkMsg(t("settings.appearanceSaved"));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
 
   const persistAppearance = async (next: {
     theme: AppTheme;
@@ -1560,6 +1601,13 @@ export function SettingsPanel({
         quickCaptureTemplateId,
         weeklyTemplateId,
         theme,
+        themePolicy,
+        themeLight,
+        themeDark,
+        themeScheduleLightAt,
+        themeScheduleDarkAt,
+        setThemePolicyState,
+        persistThemePolicy,
         trashDailyExtras,
         fixBrokenAnchors,
         pruneStaleMeta,

@@ -19,7 +19,7 @@ export function GeneralTab() {
     setEditorSpellcheckState, setError, setFontDraft, setNeedle, setNeedleAutoAllow,
     setNeedleAutoAllowState, setNeedleBusy, setNeedleProgress, setOkMsg, setTabDraft,
     setUiDensity, setUiDensityState, show, t, tabDraft,
-    theme, uiDensity, uiFont, uiLocale, i18n,
+    theme, themePolicy, themeLight, themeDark, themeScheduleLightAt, themeScheduleDarkAt, setThemePolicyState, persistThemePolicy, uiDensity, uiFont, uiLocale, i18n,
   } = useSettingsCtx();
   return (
     <>
@@ -64,6 +64,117 @@ export function GeneralTab() {
               </button>
             ))}
           </div>
+
+          <div className="insight-chart-title settings-mt-xl">
+            {t("settings.themePolicy")}
+          </div>
+          <p className="sync-help muted">{t("settings.themePolicyHelp")}</p>
+          <div className="sync-row settings-row-wrap">
+            {(["fixed", "system", "schedule"] as const).map((id) => (
+              <button
+                key={id}
+                type="button"
+                className={`btn ${themePolicy === id ? "btn-primary" : ""}`}
+                aria-pressed={themePolicy === id}
+                onClick={() => {
+                  setThemePolicyState(id);
+                  void persistThemePolicy({
+                    policy: id,
+                    themeLight,
+                    themeDark,
+                    scheduleLightAt: themeScheduleLightAt,
+                    scheduleDarkAt: themeScheduleDarkAt,
+                  });
+                }}
+              >
+                {t(`settings.themePolicy_${id}`)}
+              </button>
+            ))}
+          </div>
+          {themePolicy !== "fixed" ? (
+            <>
+              <div className="sync-row settings-mt-lg" style={{ gap: "0.65rem", flexWrap: "wrap" }}>
+                <label className="meta-field settings-flex-1">
+                  <span className="meta-label">{t("settings.themeLight")}</span>
+                  <select
+                    className="field"
+                    value={themeLight}
+                    onChange={(e) => {
+                      const next = e.target.value as typeof themeLight;
+                      void persistThemePolicy({
+                        policy: themePolicy,
+                        themeLight: next,
+                        themeDark,
+                        scheduleLightAt: themeScheduleLightAt,
+                        scheduleDarkAt: themeScheduleDarkAt,
+                      });
+                    }}
+                  >
+                    {THEME_PRESETS.filter((p) => p.mode === "light").map((p) => (
+                      <option key={p.id} value={p.id}>{t(p.labelKey)}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="meta-field settings-flex-1">
+                  <span className="meta-label">{t("settings.themeDark")}</span>
+                  <select
+                    className="field"
+                    value={themeDark}
+                    onChange={(e) => {
+                      const next = e.target.value as typeof themeDark;
+                      void persistThemePolicy({
+                        policy: themePolicy,
+                        themeLight,
+                        themeDark: next,
+                        scheduleLightAt: themeScheduleLightAt,
+                        scheduleDarkAt: themeScheduleDarkAt,
+                      });
+                    }}
+                  >
+                    {THEME_PRESETS.filter((p) => p.mode === "dark").map((p) => (
+                      <option key={p.id} value={p.id}>{t(p.labelKey)}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              {themePolicy === "schedule" ? (
+                <div className="sync-row settings-mt-lg" style={{ gap: "0.65rem", flexWrap: "wrap" }}>
+                  <label className="meta-field settings-flex-1">
+                    <span className="meta-label">{t("settings.themeScheduleLightAt")}</span>
+                    <input
+                      className="field mono"
+                      value={themeScheduleLightAt}
+                      onChange={(e) =>
+                        void persistThemePolicy({
+                          policy: themePolicy,
+                          themeLight,
+                          themeDark,
+                          scheduleLightAt: e.target.value,
+                          scheduleDarkAt: themeScheduleDarkAt,
+                        })
+                      }
+                    />
+                  </label>
+                  <label className="meta-field settings-flex-1">
+                    <span className="meta-label">{t("settings.themeScheduleDarkAt")}</span>
+                    <input
+                      className="field mono"
+                      value={themeScheduleDarkAt}
+                      onChange={(e) =>
+                        void persistThemePolicy({
+                          policy: themePolicy,
+                          themeLight,
+                          themeDark,
+                          scheduleLightAt: themeScheduleLightAt,
+                          scheduleDarkAt: e.target.value,
+                        })
+                      }
+                    />
+                  </label>
+                </div>
+              ) : null}
+            </>
+          ) : null}
 
           <div className="insight-chart-title settings-mt-xl">
             {t("settings.accentColor")}

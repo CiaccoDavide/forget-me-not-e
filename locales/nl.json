@@ -314,8 +314,8 @@
     "appearanceHelp": "Theme is app-wide. More palettes and fonts are on the roadmap.",
     "appearanceSaved": "Weergave opgeslagen",
     "themePresets": "Themavoorinstellingen",
-    "themeDark": "Donker",
-    "themeLight": "Licht",
+    "themeDark": "Dark preset",
+    "themeLight": "Light preset",
     "themeMidnight": "Middernacht",
     "themeForest": "Bos",
     "themeChalk": "Krijt",
@@ -624,7 +624,14 @@
     "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default.",
     "showGettingStarted": "Aan de slag opnieuw tonen",
     "showGettingStartedHelp": "Toont de checklist van de eerste keer weer op het Ochtendbrief en lege editor.",
-    "showGettingStartedDone": "De Aan de slag-kaart verschijnt weer voor deze vault."
+    "showGettingStartedDone": "De Aan de slag-kaart verschijnt weer voor deze vault.",
+    "themePolicy": "Theme mode",
+    "themePolicyHelp": "Use one preset, follow the system light/dark setting, or switch on a daily schedule.",
+    "themePolicy_fixed": "Fixed",
+    "themePolicy_system": "System",
+    "themePolicy_schedule": "Schedule",
+    "themeScheduleLightAt": "Light from (HH:MM)",
+    "themeScheduleDarkAt": "Dark from (HH:MM)"
   },
   "vault": {
     "openFolder": "Vault-map openen",

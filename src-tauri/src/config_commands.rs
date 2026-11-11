@@ -166,3 +166,20 @@ pub fn set_backup_prefs(
 ) -> Result<(), String> {
     github::set_backup_prefs(enabled, folder, interval_hours, retain)
 }
+
+#[tauri::command]
+pub fn set_theme_policy(
+    policy: String,
+    theme_light: String,
+    theme_dark: String,
+    schedule_light_at: String,
+    schedule_dark_at: String,
+) -> Result<(), String> {
+    github::set_theme_policy(
+        policy,
+        theme_light,
+        theme_dark,
+        schedule_light_at,
+        schedule_dark_at,
+    )
+}

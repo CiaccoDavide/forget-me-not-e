@@ -16,6 +16,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Appearance can follow the system light/dark setting or a daily schedule, with separate light and dark presets (#123).
 - Undo toast for Trash / move / rename / task toggle / board card moves and archives / calendar time-blocks; ⌘Z outside the editor; confirms dropped where Undo is available (#122).
 - First-run onboarding: optional starter notes on Create vault, a dismissible Getting started checklist on the Morning brief and empty editor, and Settings → General to show it again (#121).
 - Morning brief resurfacing: On this day (week / month / prior years) and optional Rediscover of older notes; mute per note; Settings toggles; included in Read aloud when present (#120).
