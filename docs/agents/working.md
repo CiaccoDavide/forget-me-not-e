@@ -109,6 +109,8 @@ Capture (#144 first lap): `tauri-plugin-deep-link` on Android (`forgetmenote` sc
 
 External files (#145 first lap): `userfiles` allow-list stores path **or** content URI tokens; mobile save/open dialogs enabled (folder picker still off). Vault zip export copies through `tauri-plugin-fs` to the picked URI; VaultGate import unzip into `Vaults/<name>/`.
 
+On-device AI (ADR-0013 / #146): Android keeps `assist` / `dictation` / `readAloud` / `needle` false until in-process engines land. Direction: sherpa-onnx for TTS+STT (#147), llama.cpp in-process for Assist (#148), Needle optional with palette fallback. No OS speech fallback (ADR-0008).
+
 ## Tests
 
 - Prefer `*.selftest.ts` next to the module (plain asserts, no framework).

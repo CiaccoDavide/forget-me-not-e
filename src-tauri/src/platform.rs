@@ -78,6 +78,7 @@ impl Capabilities {
             global_shortcut: false,
             background_agent: false,
             sidecars: false,
+            // On-device AI engines: ADR-0013 — stay off until #147 / #148.
             assist: false,
             dictation: false,
             read_aloud: false,

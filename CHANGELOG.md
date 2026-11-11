@@ -2,6 +2,7 @@
 
 ### Added
 
+- ADR-0013: Android on-device AI direction — sherpa-onnx for Dictation/Read aloud later, llama.cpp in-process for Assist later, Needle optional with command-palette fallback; keep ADR-0008 (no OS speech); mobile AI capabilities stay off until #147/#148. Device benchmarks still open on #146 (#146).
 - Android portable vault zip first lap: dialog allow-list remembers content URIs as well as paths, `tauri-plugin-fs` writes/reads those URIs, Settings → Export vault zip works via Save on mobile, and VaultGate can import a zip into a named managed vault. ICS/OPML/HTML Share, backups SAF, and PDF print still later (#145).
 - Android capture first lap: `forgetmenote://` deep links on mobile, disk-backed capture queue (text / URL / clip) drained when a vault opens, `shareTarget` capability, and Quick capture in the phone More sheet. Share-sheet `ACTION_SEND`, app shortcuts, and camera/mic still later (#144).
 - Android scheduled due-task notifications: channels (Tasks / Events / Alarms / Focus), permission, and cancel+reschedule of the next ~24 `@due` alerts on poll and when the app is backgrounded (ADR-free first lap). Exact alarms, Focus FGS, and boot re-register still later (#143).
