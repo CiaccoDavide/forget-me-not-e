@@ -144,7 +144,9 @@
     "channelAlarms": "알람",
     "channelAlarmsHelp": "이름 있는 알람",
     "channelFocus": "Focus",
-    "channelFocusHelp": "Focus 타이머 종료"
+    "channelFocusHelp": "Focus 타이머 종료",
+    "eventStarting": "Event starting",
+    "phaseComplete": "Focus phase complete"
   },
   "dictation": {
     "downloadingModel": "{{name}} 다운로드 중 (~142 MB)…",

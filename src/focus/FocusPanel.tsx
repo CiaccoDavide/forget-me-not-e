@@ -157,6 +157,14 @@ export function FocusPanel({
       ) {
         await clearFocusEnd();
         await setTrayTooltip(brand);
+        try {
+          const { scheduleFocusPhaseEnd } = await import(
+            "../tasks/scheduleNotifications"
+          );
+          await scheduleFocusPhaseEnd({ endAtMs: null, label: "" });
+        } catch {
+          /* desktop / plugin */
+        }
         return;
       }
       const label =
@@ -172,6 +180,18 @@ export function FocusPanel({
         notePath: primary.notePath,
       });
       await setTrayTooltip(`${label} ${formatTrayLeft(left)}`);
+      try {
+        const { scheduleFocusPhaseEnd } = await import(
+          "../tasks/scheduleNotifications"
+        );
+        await scheduleFocusPhaseEnd({
+          endAtMs: primary.endAtMs,
+          label,
+          notePath: primary.notePath,
+        });
+      } catch {
+        /* desktop / plugin */
+      }
     },
     [brand, t],
   );

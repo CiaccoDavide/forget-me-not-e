@@ -144,7 +144,9 @@
     "channelAlarms": "闹钟",
     "channelAlarmsHelp": "命名闹钟",
     "channelFocus": "Focus",
-    "channelFocusHelp": "Focus 计时结束"
+    "channelFocusHelp": "Focus 计时结束",
+    "eventStarting": "Event starting",
+    "phaseComplete": "Focus phase complete"
   },
   "dictation": {
     "downloadingModel": "正在下载 {{name}}（约 142 MB）…",

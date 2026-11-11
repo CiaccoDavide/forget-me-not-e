@@ -1,7 +1,10 @@
 import {
   notificationIdFor,
+  planAlarmNotifications,
   planDueTaskNotifications,
+  planEventNotifications,
 } from "./schedulePlan";
+import type { EventItem } from "../events/types";
 import type { TaskItem } from "./types";
 
 function assert(cond: unknown, msg: string): asserts cond {
@@ -74,6 +77,46 @@ function task(
     "overdue delayed",
   );
   assert(planned[1]!.label === "tomorrow", "future second");
+}
+
+{
+  const now = new Date("2026-06-01T12:00:00");
+  const events: EventItem[] = [
+    {
+      lineIndex: 0,
+      raw: "@event(2026-06-01 13:00 Meet)",
+      startIso: "2026-06-01 13:00",
+      title: "Meet",
+      recurrence: null,
+      notePath: "e.md",
+    },
+    {
+      lineIndex: 1,
+      raw: "@event(2026-12-01 Far)",
+      startIso: "2026-12-01",
+      title: "Far",
+      recurrence: null,
+      notePath: "e.md",
+    },
+  ];
+  const planned = planEventNotifications(events, now, {
+    horizonMs: 7 * 24 * 60 * 60 * 1000,
+  });
+  assert(planned.length === 1, `events expected 1 got ${planned.length}`);
+  assert(planned[0]!.label === "Meet", "event label");
+}
+
+{
+  const now = new Date("2026-06-01T12:00:00");
+  const planned = planAlarmNotifications(
+    [
+      { id: "a1", at: "2026-06-01 14:00", label: "pill", fired: false },
+      { id: "a2", at: "2026-06-01 10:00", label: "old", fired: true },
+    ],
+    now,
+  );
+  assert(planned.length === 1, `alarms expected 1 got ${planned.length}`);
+  assert(planned[0]!.alarmId === "a1", "alarm id");
 }
 
 console.log("schedulePlan.selftest.ts: ok");

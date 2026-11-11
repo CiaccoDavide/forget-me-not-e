@@ -144,7 +144,9 @@
     "channelAlarms": "Sveglie",
     "channelAlarmsHelp": "Sveglie con nome",
     "channelFocus": "Focus",
-    "channelFocusHelp": "Timer Focus terminato"
+    "channelFocusHelp": "Timer Focus terminato",
+    "eventStarting": "Event starting",
+    "phaseComplete": "Focus phase complete"
   },
   "dictation": {
     "downloadingModel": "Download di {{name}} (~142 MB)…",

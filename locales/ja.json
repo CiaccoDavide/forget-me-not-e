@@ -144,7 +144,9 @@
     "channelAlarms": "アラーム",
     "channelAlarmsHelp": "名前付きアラーム",
     "channelFocus": "Focus",
-    "channelFocusHelp": "Focus タイマー終了"
+    "channelFocusHelp": "Focus タイマー終了",
+    "eventStarting": "Event starting",
+    "phaseComplete": "Focus phase complete"
   },
   "dictation": {
     "downloadingModel": "{{name}} をダウンロード中 (~142 MB)…",

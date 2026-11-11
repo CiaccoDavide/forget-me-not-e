@@ -144,7 +144,9 @@
     "channelAlarms": "Alarmas",
     "channelAlarmsHelp": "Alarmas con nombre",
     "channelFocus": "Focus",
-    "channelFocusHelp": "Temporizador Focus terminado"
+    "channelFocusHelp": "Temporizador Focus terminado",
+    "eventStarting": "Event starting",
+    "phaseComplete": "Focus phase complete"
   },
   "dictation": {
     "downloadingModel": "Descargando {{name}} (~142 MB)…",

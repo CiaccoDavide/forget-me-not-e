@@ -144,7 +144,9 @@
     "channelAlarms": "التنبيهات",
     "channelAlarmsHelp": "تنبيهات مسماة",
     "channelFocus": "Focus",
-    "channelFocusHelp": "انتهى مؤقت Focus"
+    "channelFocusHelp": "انتهى مؤقت Focus",
+    "eventStarting": "Event starting",
+    "phaseComplete": "Focus phase complete"
   },
   "dictation": {
     "downloadingModel": "جارٍ تنزيل {{name}} (~142 MB)…",

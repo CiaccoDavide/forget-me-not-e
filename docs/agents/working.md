@@ -110,7 +110,7 @@ Touch gestures (#141): `useLongPress` on the note tree; `ContextMenu` as a botto
 
 Sync backends (#142 / ADR-0012): `src-tauri/src/sync/` — `CliGit` on desktop, `LibGit` (`git2` + vendored libgit2) on Android. Commands use `default_backend()`; mobile `gitSync` capability is on.
 
-Scheduled notifications (#143 first lap): mobile `scheduledNotifications` + no `backgroundAgent` → `rescheduleDueTaskNotifications` (`Schedule.at`, channels `fmn-*`). Desktop keeps the in-app poll loop.
+Scheduled notifications (#143): mobile `scheduledNotifications` + no `backgroundAgent` → `rescheduleDueTaskNotifications` schedules tasks / events / alarms (`Schedule.at`, channels `fmn-*`); Focus phase-end via `scheduleFocusPhaseEnd`. Boot re-register and exact-alarm policy still device/OEM. Desktop keeps the in-app poll loop.
 
 Capture (#144 first lap): `tauri-plugin-deep-link` on Android (`forgetmenote` scheme); disk queue `{app_data_dir}/capture-queue.jsonl`; `shareTarget` gates phone Quick capture. `ACTION_SEND` share target still later.
 

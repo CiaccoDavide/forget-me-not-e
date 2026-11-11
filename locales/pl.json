@@ -144,7 +144,9 @@
     "channelAlarms": "Alarmy",
     "channelAlarmsHelp": "Nazwane alarmy",
     "channelFocus": "Focus",
-    "channelFocusHelp": "Koniec timera Focus"
+    "channelFocusHelp": "Koniec timera Focus",
+    "eventStarting": "Event starting",
+    "phaseComplete": "Focus phase complete"
   },
   "dictation": {
     "downloadingModel": "Pobieranie {{name}} (~142 MB)…",
