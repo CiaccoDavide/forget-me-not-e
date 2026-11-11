@@ -339,9 +339,16 @@ pub fn clip_fetch(url: String) -> Result<Clip, String> {
 /// The clipboard text when it is a single http(s) link (Quick capture offers "Clip page").
 #[tauri::command(async)]
 pub fn clip_clipboard_url() -> Option<String> {
-    let text = arboard::Clipboard::new().ok()?.get_text().ok()?;
-    let t = text.trim();
-    is_web_url(t).then(|| t.to_string())
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    {
+        return None;
+    }
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    {
+        let text = arboard::Clipboard::new().ok()?.get_text().ok()?;
+        let t = text.trim();
+        is_web_url(t).then(|| t.to_string())
+    }
 }
 
 #[tauri::command(async)]

@@ -91,39 +91,63 @@ fn builder(
 /// Save dialog run from Rust; the chosen path may then be written (#79).
 #[tauri::command(async)]
 pub fn pick_save_path(app: AppHandle, options: PickOptions) -> Result<Option<String>, String> {
-    let mut b = builder(&app, &options);
-    if let Some(name) = &options.default_name {
-        b = b.set_file_name(name);
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    {
+        let _ = (app, options);
+        return crate::platform::unavailable();
     }
-    let Some(picked) = b.blocking_save_file() else {
-        return Ok(None);
-    };
-    let path = picked.into_path().map_err(|e| e.to_string())?;
-    remember(&path);
-    Ok(Some(path.to_string_lossy().into_owned()))
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    {
+        let mut b = builder(&app, &options);
+        if let Some(name) = &options.default_name {
+            b = b.set_file_name(name);
+        }
+        let Some(picked) = b.blocking_save_file() else {
+            return Ok(None);
+        };
+        let path = picked.into_path().map_err(|e| e.to_string())?;
+        remember(&path);
+        Ok(Some(path.to_string_lossy().into_owned()))
+    }
 }
 
 /// Open dialog run from Rust; the chosen file may then be read (#79).
 #[tauri::command(async)]
 pub fn pick_open_path(app: AppHandle, options: PickOptions) -> Result<Option<String>, String> {
-    let Some(picked) = builder(&app, &options).blocking_pick_file() else {
-        return Ok(None);
-    };
-    let path = picked.into_path().map_err(|e| e.to_string())?;
-    remember(&path);
-    Ok(Some(path.to_string_lossy().into_owned()))
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    {
+        let _ = (app, options);
+        return crate::platform::unavailable();
+    }
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    {
+        let Some(picked) = builder(&app, &options).blocking_pick_file() else {
+            return Ok(None);
+        };
+        let path = picked.into_path().map_err(|e| e.to_string())?;
+        remember(&path);
+        Ok(Some(path.to_string_lossy().into_owned()))
+    }
 }
 
 /// Folder dialog run from Rust; the chosen folder may be used as an export
 /// destination (static site publish).
 #[tauri::command(async)]
 pub fn pick_folder_path(app: AppHandle, options: PickOptions) -> Result<Option<String>, String> {
-    let Some(picked) = builder(&app, &options).blocking_pick_folder() else {
-        return Ok(None);
-    };
-    let path = picked.into_path().map_err(|e| e.to_string())?;
-    remember(&path);
-    Ok(Some(path.to_string_lossy().into_owned()))
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    {
+        let _ = (app, options);
+        return crate::platform::unavailable();
+    }
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    {
+        let Some(picked) = builder(&app, &options).blocking_pick_folder() else {
+            return Ok(None);
+        };
+        let path = picked.into_path().map_err(|e| e.to_string())?;
+        remember(&path);
+        Ok(Some(path.to_string_lossy().into_owned()))
+    }
 }
 
 #[cfg(test)]

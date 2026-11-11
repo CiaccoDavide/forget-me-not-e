@@ -241,13 +241,22 @@ fn capture_text(snippet: Option<String>) -> Result<String, VaultError> {
             Ok(t)
         }
         None => {
-            let mut clipboard = arboard::Clipboard::new()
-                .map_err(|e| VaultError::Message(format!("Clipboard unavailable: {e}")))?;
-            let t = clipboard.get_text().unwrap_or_default().trim().to_string();
-            if t.is_empty() {
-                return Err(VaultError::Message("Clipboard is empty".into()));
+            #[cfg(any(target_os = "android", target_os = "ios"))]
+            {
+                return Err(VaultError::Message(
+                    crate::platform::UNAVAILABLE.to_string(),
+                ));
             }
-            Ok(t)
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
+            {
+                let mut clipboard = arboard::Clipboard::new()
+                    .map_err(|e| VaultError::Message(format!("Clipboard unavailable: {e}")))?;
+                let t = clipboard.get_text().unwrap_or_default().trim().to_string();
+                if t.is_empty() {
+                    return Err(VaultError::Message("Clipboard is empty".into()));
+                }
+                Ok(t)
+            }
         }
     }
 }
@@ -930,11 +939,19 @@ pub fn clear_focus_end(state: State<'_, AppState>) -> Result<(), VaultError> {
 
 #[tauri::command]
 pub fn set_tray_tooltip(app: tauri::AppHandle, tooltip: String) -> Result<(), String> {
-    if let Some(tray) = app.tray_by_id(crate::tray::TRAY_ID) {
-        tray.set_tooltip(Some(tooltip.as_str()))
-            .map_err(|e| e.to_string())?;
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    {
+        let _ = (app, tooltip);
+        return Ok(());
     }
-    Ok(())
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    {
+        if let Some(tray) = app.tray_by_id(crate::tray::TRAY_ID) {
+            tray.set_tooltip(Some(tooltip.as_str()))
+                .map_err(|e| e.to_string())?;
+        }
+        Ok(())
+    }
 }
 
 #[tauri::command]

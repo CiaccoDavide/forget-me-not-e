@@ -1,21 +1,29 @@
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 use notify::{Event, RecommendedWatcher, RecursiveMode, Watcher};
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 use parking_lot::Mutex;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use tauri::{AppHandle, Emitter};
+use tauri::AppHandle;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+use tauri::Emitter;
 
 /// Emit once the vault has been quiet this long…
+#[cfg_attr(any(target_os = "android", target_os = "ios"), allow(dead_code))]
 const QUIET: Duration = Duration::from_millis(250);
 /// …or at the latest this long after the first change of a burst.
+#[cfg_attr(any(target_os = "android", target_os = "ios"), allow(dead_code))]
 const MAX_WAIT: Duration = Duration::from_secs(1);
 
 pub struct VaultWatcher {
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     _watcher: Mutex<Option<RecommendedWatcher>>,
 }
 
+#[cfg_attr(any(target_os = "android", target_os = "ios"), allow(dead_code))]
 enum Msg {
     Paths(Vec<PathBuf>),
     Error(String),
@@ -23,6 +31,7 @@ enum Msg {
 
 /// Changes inside git internals and app meta never matter to the UI, and a
 /// sync touches thousands of `.git/objects` files (#46).
+#[cfg_attr(any(target_os = "android", target_os = "ios"), allow(dead_code))]
 fn is_ignored(vault: &Path, path: &Path) -> bool {
     let rel = path.strip_prefix(vault).unwrap_or(path);
     rel.components().any(|c| {
@@ -32,6 +41,7 @@ fn is_ignored(vault: &Path, path: &Path) -> bool {
 }
 
 /// Coalesce raw events into one batch per burst; returns when `rx` closes.
+#[cfg_attr(any(target_os = "android", target_os = "ios"), allow(dead_code))]
 fn run_batcher(
     rx: Receiver<Msg>,
     quiet: Duration,
@@ -81,67 +91,80 @@ fn run_batcher(
 impl VaultWatcher {
     pub fn new() -> Self {
         Self {
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
             _watcher: Mutex::new(None),
         }
     }
 
     pub fn watch(&self, app: AppHandle, vault: PathBuf) -> Result<(), String> {
-        let mut slot = self._watcher.lock();
-        // Drop previous watcher by replacing (its batcher thread then exits).
-        *slot = None;
+        #[cfg(any(target_os = "android", target_os = "ios"))]
+        {
+            let _ = (self, app, vault);
+            return Ok(());
+        }
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
+        {
+            let mut slot = self._watcher.lock();
+            // Drop previous watcher by replacing (its batcher thread then exits).
+            *slot = None;
 
-        let (tx, rx) = mpsc::channel::<Msg>();
-        let emit_app = app.clone();
-        std::thread::spawn(move || {
-            run_batcher(
-                rx,
-                QUIET,
-                MAX_WAIT,
-                |paths| {
-                    let _ = emit_app.emit(
-                        "vault-changed",
-                        serde_json::json!({ "kind": "batch", "paths": paths }),
-                    );
-                },
-                |err| {
-                    let _ = app.emit(
-                        "vault-changed",
-                        serde_json::json!({ "kind": "error", "paths": [err] }),
-                    );
-                },
-            )
-        });
+            let (tx, rx) = mpsc::channel::<Msg>();
+            let emit_app = app.clone();
+            std::thread::spawn(move || {
+                run_batcher(
+                    rx,
+                    QUIET,
+                    MAX_WAIT,
+                    |paths| {
+                        let _ = emit_app.emit(
+                            "vault-changed",
+                            serde_json::json!({ "kind": "batch", "paths": paths }),
+                        );
+                    },
+                    |err| {
+                        let _ = app.emit(
+                            "vault-changed",
+                            serde_json::json!({ "kind": "error", "paths": [err] }),
+                        );
+                    },
+                )
+            });
 
-        let root = vault.clone();
-        let mut watcher = notify::recommended_watcher(move |res: Result<Event, notify::Error>| {
-            let msg = match res {
-                Ok(event) => {
-                    let paths: Vec<PathBuf> = event
-                        .paths
-                        .into_iter()
-                        .filter(|p| !is_ignored(&root, p))
-                        .collect();
-                    if paths.is_empty() {
-                        return;
-                    }
-                    Msg::Paths(paths)
-                }
-                Err(err) => Msg::Error(err.to_string()),
-            };
-            let _ = tx.send(msg);
-        })
-        .map_err(|e| e.to_string())?;
+            let root = vault.clone();
+            let mut watcher =
+                notify::recommended_watcher(move |res: Result<Event, notify::Error>| {
+                    let msg = match res {
+                        Ok(event) => {
+                            let paths: Vec<PathBuf> = event
+                                .paths
+                                .into_iter()
+                                .filter(|p| !is_ignored(&root, p))
+                                .collect();
+                            if paths.is_empty() {
+                                return;
+                            }
+                            Msg::Paths(paths)
+                        }
+                        Err(err) => Msg::Error(err.to_string()),
+                    };
+                    let _ = tx.send(msg);
+                })
+                .map_err(|e| e.to_string())?;
 
-        watcher
-            .watch(&vault, RecursiveMode::Recursive)
-            .map_err(|e| e.to_string())?;
+            watcher
+                .watch(&vault, RecursiveMode::Recursive)
+                .map_err(|e| e.to_string())?;
 
-        *slot = Some(watcher);
-        Ok(())
+            *slot = Some(watcher);
+            Ok(())
+        }
     }
 
     pub fn stop(&self) {
-        *self._watcher.lock() = None;
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
+        {
+            *self._watcher.lock() = None;
+        }
     }
 }
 

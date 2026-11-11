@@ -180,18 +180,40 @@ struct TokenApiErr {
     error_description: Option<String>,
 }
 
+/// Optional override set from Tauri setup (`app.path().app_data_dir()`), required
+/// on Android/iOS where `$HOME` is not the app sandbox (#136).
+static APP_DATA_DIR_OVERRIDE: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+pub fn set_app_data_dir_override(dir: PathBuf) {
+    let _ = APP_DATA_DIR_OVERRIDE.set(dir);
+}
+
 pub fn app_data_dir() -> Result<PathBuf, String> {
-    let home = std::env::var_os("HOME")
-        .or_else(|| std::env::var_os("USERPROFILE"))
-        .ok_or_else(|| "Cannot resolve home directory".to_string())?;
-    let home = PathBuf::from(home);
-    let dir = home.join(".forgetmenote-app");
-    let legacy = home.join(".takemenote-app");
-    if !dir.exists() && legacy.exists() {
-        fs::rename(&legacy, &dir).map_err(|e| e.to_string())?;
+    if let Some(dir) = APP_DATA_DIR_OVERRIDE.get() {
+        fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+        return Ok(dir.clone());
     }
-    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    Ok(dir)
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    {
+        // Before setup injects the override (e.g. panic hook during boot).
+        let dir = std::env::temp_dir().join("forgetmenote-app");
+        fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        return Ok(dir);
+    }
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    {
+        let home = std::env::var_os("HOME")
+            .or_else(|| std::env::var_os("USERPROFILE"))
+            .ok_or_else(|| "Cannot resolve home directory".to_string())?;
+        let home = PathBuf::from(home);
+        let dir = home.join(".forgetmenote-app");
+        let legacy = home.join(".takemenote-app");
+        if !dir.exists() && legacy.exists() {
+            fs::rename(&legacy, &dir).map_err(|e| e.to_string())?;
+        }
+        fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        Ok(dir)
+    }
 }
 
 fn config_path() -> Result<PathBuf, String> {

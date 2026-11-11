@@ -74,6 +74,25 @@ Use `src/ui/Modal.tsx` (overlay, `role="dialog"`, accessible name, focus trap, E
   ```
   Dev-only command `debug_trigger_panic` (debug builds) exercises the hook + `catch_panic` path.
 
+## Android (Tauri 2) — #136 / ADR-0010
+
+Prerequisites (see [Tauri mobile prerequisites](https://v2.tauri.app/start/prerequisites/)): Android Studio; SDK Platform + Platform-Tools + Build-Tools + NDK (Side by side) + cmdline-tools; Rust targets `aarch64-linux-android` `armv7-linux-androideabi` `i686-linux-android` `x86_64-linux-android`.
+
+```bash
+export ANDROID_HOME="$HOME/Library/Android/sdk"          # macOS default
+export NDK_HOME="$ANDROID_HOME/ndk/$(ls -1 "$ANDROID_HOME/ndk" | tail -1)"
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+# First time only (already done in-repo): npm run tauri -- android init --ci
+npm run android:dev          # emulator or USB device; hot-reload frontend via devUrl
+# or a debug APK:
+npm run tauri -- android build --debug --target aarch64 --apk
+# APK: src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
+```
+
+Desktop `npm run ci` is unchanged. Folder pickers / tray / global hotkeys / sidecars return `"not available on this platform"` on Android until later issues. Vault files under the app sandbox are normal markdown (ADR-0001).
+
+Spike host numbers (2026-11-11, Apple Silicon, AVD `audioseq-test` API 35 / Android 15, WebView 124.0.6367.219, NDK 26.1, minSdk 24): debug APK ≈ **242 MB**; cold start (`am start -W`) ≈ **1.4–2.4 s**; Rust `dev` link for `aarch64-linux-android` ≈ **1–54 s** depending on cache.
+
 ## Tests
 
 - Prefer `*.selftest.ts` next to the module (plain asserts, no framework).

@@ -8,6 +8,8 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
+    "android:dev": "tauri android dev",
+    "android:build": "tauri android build",
     "build:macos": "bash scripts/build-macos-app.sh",
     "fetch-whisper": "bash scripts/fetch-whisper-sidecar.sh",
     "fetch-cactus": "bash scripts/fetch-cactus-runtime.sh",

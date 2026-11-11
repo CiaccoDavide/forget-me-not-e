@@ -18,6 +18,7 @@ mod media_remote;
 mod model_catalog;
 mod needle;
 mod news;
+mod platform;
 mod proc;
 mod profile;
 mod quit;
@@ -32,6 +33,7 @@ mod weather_map;
 
 use state::AppState;
 use tauri::webview::{PermissionKind, PermissionResponse};
+use tauri::Manager;
 
 /// Headless due-task / alarm scan used by OS schedulers (`--reminders-agent`).
 pub fn run_reminders_agent() {
@@ -40,15 +42,20 @@ pub fn run_reminders_agent() {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    // Before anything else: every panic writes ~/.forgetmenote-app/logs/crash-*.log (#91).
+    // Before anything else: every panic writes app-data logs/crash-*.log (#91).
     crash::install_panic_hook();
-    tauri::Builder::default()
+    #[allow(unused_mut)] // plugins added only on desktop
+    let mut builder = tauri::Builder::default();
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    {
         // First, so a second launch (e.g. a clip link on Windows/Linux) hands
         // its URL to the running app instead of opening another window (#33).
-        .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             tray::show_main_window(app);
-        }))
-        .plugin(tauri_plugin_deep_link::init())
+        }));
+        builder = builder.plugin(tauri_plugin_deep_link::init());
+    }
+    builder
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
@@ -60,7 +67,12 @@ pub fn run() {
             _ => PermissionResponse::Default,
         })
         .setup(|app| {
+            // Point app_data_dir() at the OS sandbox before any command runs (#136).
+            if let Ok(dir) = app.path().app_data_dir() {
+                github::set_app_data_dir_override(dir);
+            }
             tray::setup_tray(app.handle())?;
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
             {
                 // Bookmarklet clips: forgetmenote://clip?url=… (#33).
                 use tauri_plugin_deep_link::DeepLinkExt;
@@ -75,7 +87,7 @@ pub fn run() {
                 #[cfg(any(target_os = "linux", windows))]
                 let _ = app.deep_link().register_all();
             }
-            #[cfg(desktop)]
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
             {
                 // Plugin only — do not grab ⌘⇧N globally by default (#96).
                 // Opt-in via Settings → Background → global Quick capture.
