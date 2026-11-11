@@ -135,8 +135,8 @@ Android release (#150):
   npm run release:android
   ```
 
-- Privacy summary for stores / installers: [`docs/android-privacy.md`](../android-privacy.md).
-- Still human / later: generate & store the upload keystore, attach first APK to a GitHub Release, Play/F-Droid, in-app APK update checker, R8/data-extraction polish.
+- Privacy summary for stores / installers: [`docs/android-privacy.md`](../android-privacy.md) (`allowBackup=false`, cleartext off in release).
+- Human / later (do not block #150 agent close-out): generate & store the upload keystore, attach first signed APK+AAB to a GitHub Release (pre-release), Play/F-Droid listings, in-app APK update checker, R8 minify polish.
 
 ## Tests
 
