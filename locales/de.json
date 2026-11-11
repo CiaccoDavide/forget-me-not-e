@@ -1535,6 +1535,11 @@
         "title": "Wiese freiräumen",
         "blurb": "Decke mit den Zahlenhinweisen alle sicheren Felder auf und markiere die versteckten Dornen.",
         "howTo": "Jede Zahl sagt, in wie vielen der acht Nachbarfelder ein Dorn (✹) steckt.\n\nAufdecken: Klick oder Enter/Leertaste. Das erste Feld ist immer sicher.\nDorn markieren (⚑): Rechtsklick, langes Drücken oder F.\nAuf einer offenen Zahl mit passenden Markierungen erneut aufdecken, um den Rest ringsum zu öffnen.\nBewegen mit den Pfeiltasten.\n\nMit „Ohne Raten lösbar“ lässt sich jedes Feld rein logisch lösen."
+      },
+      "bricks": {
+        "title": "Inkbreak",
+        "blurb": "Lass den Ball vom Schläger abprallen und zerstöre alle Steine.",
+        "howTo": "Bewege den Schläger mit Maus oder Finger oder mit ← → (A / D). Leertaste oder Tippen startet den Ball.\n\nWo der Ball den Schläger trifft, bestimmt die Richtung: Die Ränder lenken ihn zur Seite.\n\nSteine: einfarbige brechen nach einem Treffer; gerahmte brauchen zwei (sie reißen nach dem ersten); schraffierte brechen nie.\nFange fallende Marken: ↔ breiterer Schläger, ⁂ zusätzliche Bälle, ◷ langsamerer Ball, ♥ Extraleben."
       }
     },
     "words": {
@@ -1584,6 +1589,18 @@
       "cellClear": "frei",
       "cellCount": "{{count}} in der Nähe",
       "cellHazard": "Dorn"
+    },
+    "bricks": {
+      "status": "Leben {{lives}} · Punkte {{score}} · Level {{level}}",
+      "serve": "Leertaste oder Tippen zum Starten.",
+      "cleared": "Level {{level}} geschafft.",
+      "over": "Spiel vorbei – {{score}} Punkte.",
+      "launch": "Starten",
+      "nextLevel": "Nächstes Level",
+      "playAgain": "Nochmal spielen",
+      "slowerBall": "Langsamerer Ball",
+      "bestLevel": "Weitestes Level: {{level}}",
+      "canvasLabel": "Inkbreak-Spielfeld. Leben, Punkte und Level stehen in der Werkzeugleiste."
     }
   },
   "funfact": {

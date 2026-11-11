@@ -1,0 +1,41 @@
+/* Inkbreak (#133). The canvas reads its colours from the theme tokens. */
+.bb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 480px;
+}
+
+.bb-canvas {
+  display: block;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface-inset);
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.bb-message,
+.bb-foot {
+  margin: 0;
+  min-height: 1.3rem;
+  text-align: center;
+}
+
+.bb-foot {
+  font-size: 0.8rem;
+}
+
+.bb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.bb-opt {
+  margin: 0;
+}

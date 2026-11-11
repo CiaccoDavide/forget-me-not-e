@@ -1535,6 +1535,11 @@
         "title": "Oczyść łąkę",
         "blurb": "Odkryj wszystkie bezpieczne pola dzięki liczbom; oznacz ukryte kolce.",
         "howTo": "Każda liczba mówi, ile z ośmiu sąsiednich pól kryje kolec (✹).\n\nOdkryj: kliknięcie lub Enter/Spacja. Pierwsze pole jest zawsze bezpieczne.\nOznacz kolec (⚑): prawy przycisk, długie naciśnięcie lub F.\nNa odkrytej liczbie z pasującymi oznaczeniami odkryj ponownie, aby otworzyć resztę wokół.\nPoruszaj się strzałkami.\n\nZ opcją „Bez zgadywania” każdą planszę da się rozwiązać samą logiką."
+      },
+      "bricks": {
+        "title": "Inkbreak",
+        "blurb": "Odbijaj piłkę paletką, aby zbić wszystkie cegły.",
+        "howTo": "Ruszaj paletką myszą lub palcem albo klawiszami ← → (A / D). Naciśnij Spację lub dotknij, aby wystrzelić piłkę.\n\nMiejsce odbicia na paletce nadaje kierunek: krawędzie posyłają piłkę w bok.\n\nCegły: jednolite pękają po jednym trafieniu; z ramką wymagają dwóch (pękają po pierwszym); zakreskowane są niezniszczalne.\nŁap spadające żetony: ↔ szersza paletka, ⁂ dodatkowe piłki, ◷ wolniejsza piłka, ♥ dodatkowe życie."
       }
     },
     "words": {
@@ -1584,6 +1589,18 @@
       "cellClear": "puste",
       "cellCount": "{{count}} w pobliżu",
       "cellHazard": "kolec"
+    },
+    "bricks": {
+      "status": "Życia {{lives}} · Wynik {{score}} · Poziom {{level}}",
+      "serve": "Naciśnij Spację lub dotknij, aby zacząć.",
+      "cleared": "Poziom {{level}} ukończony.",
+      "over": "Koniec gry — wynik {{score}}.",
+      "launch": "Start",
+      "nextLevel": "Następny poziom",
+      "playAgain": "Zagraj ponownie",
+      "slowerBall": "Wolniejsza piłka",
+      "bestLevel": "Najdalszy poziom: {{level}}",
+      "canvasLabel": "Pole gry Inkbreak. Życia, wynik i poziom są na pasku narzędzi."
     }
   },
   "funfact": {

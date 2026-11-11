@@ -1535,6 +1535,11 @@
         "title": "Maak de weide vrij",
         "blurb": "Onthul alle veilige vakjes met de cijferhints; markeer de verborgen doorns.",
         "howTo": "Elk cijfer zegt in hoeveel van de acht omliggende vakjes een doorn (✹) zit.\n\nOnthullen: klik, of Enter/Spatie. Het eerste vakje is altijd veilig.\nDoorn markeren (⚑): rechtsklik, lang indrukken of F.\nOp een open cijfer waarvan de markeringen kloppen: onthul opnieuw om de rest eromheen te openen.\nBeweeg met de pijltjestoetsen.\n\nMet ‘Zonder gokken’ is elk bord puur logisch op te lossen."
+      },
+      "bricks": {
+        "title": "Inkbreak",
+        "blurb": "Laat de bal van je batje stuiteren en breek alle stenen.",
+        "howTo": "Beweeg het batje met de muis of je vinger, of met ← → (A / D). Druk op Spatie of tik om te starten.\n\nWaar de bal het batje raakt bepaalt de richting: de randen sturen hem opzij.\n\nStenen: effen stenen breken na één tik; omlijste hebben er twee nodig (ze barsten na de eerste); gearceerde breken nooit.\nVang vallende fiches: ↔ breder batje, ⁂ extra ballen, ◷ tragere bal, ♥ extra leven."
       }
     },
     "words": {
@@ -1584,6 +1589,18 @@
       "cellClear": "vrij",
       "cellCount": "{{count}} dichtbij",
       "cellHazard": "doorn"
+    },
+    "bricks": {
+      "status": "Levens {{lives}} · Score {{score}} · Level {{level}}",
+      "serve": "Druk op Spatie of tik om te starten.",
+      "cleared": "Level {{level}} gehaald.",
+      "over": "Game over — score {{score}}.",
+      "launch": "Starten",
+      "nextLevel": "Volgend level",
+      "playAgain": "Opnieuw spelen",
+      "slowerBall": "Tragere bal",
+      "bestLevel": "Verste level: {{level}}",
+      "canvasLabel": "Speelveld van Inkbreak. Levens, score en level staan in de werkbalk."
     }
   },
   "funfact": {

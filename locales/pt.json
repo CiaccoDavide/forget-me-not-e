@@ -1535,6 +1535,11 @@
         "title": "Limpar o prado",
         "blurb": "Descubra todas as casas seguras com as pistas numéricas; marque os espinhos escondidos.",
         "howTo": "Cada número indica quantas das oito casas vizinhas escondem um espinho (✹).\n\nDescobrir: clique, ou Enter/Espaço. A primeira casa é sempre segura.\nMarcar um espinho (⚑): clique direito, toque longo ou F.\nNum número descoberto cujas marcas coincidem, descubra de novo para abrir o resto à volta.\nMova-se com as setas.\n\nCom «Sem adivinhar», cada tabuleiro resolve-se só com lógica."
+      },
+      "bricks": {
+        "title": "Inkbreak",
+        "blurb": "Faça a bola ressaltar na raquete para partir todos os tijolos.",
+        "howTo": "Mova a raquete com o rato ou o dedo, ou com ← → (A / D). Prima Espaço ou toque para lançar.\n\nO ponto onde a bola toca na raquete orienta-a: as pontas mandam-na para o lado.\n\nTijolos: os lisos partem com um toque; os emoldurados precisam de dois (racham ao primeiro); os tracejados nunca partem.\nApanhe as fichas que caem: ↔ raquete mais larga, ⁂ bolas extra, ◷ bola mais lenta, ♥ vida extra."
       }
     },
     "words": {
@@ -1584,6 +1589,18 @@
       "cellClear": "livre",
       "cellCount": "{{count}} por perto",
       "cellHazard": "espinho"
+    },
+    "bricks": {
+      "status": "Vidas {{lives}} · Pontos {{score}} · Nível {{level}}",
+      "serve": "Prima Espaço ou toque para lançar.",
+      "cleared": "Nível {{level}} concluído.",
+      "over": "Fim do jogo — {{score}} pontos.",
+      "launch": "Lançar",
+      "nextLevel": "Nível seguinte",
+      "playAgain": "Jogar de novo",
+      "slowerBall": "Bola mais lenta",
+      "bestLevel": "Nível mais avançado: {{level}}",
+      "canvasLabel": "Campo de jogo do Inkbreak. Vidas, pontos e nível estão na barra de ferramentas."
     }
   },
   "funfact": {

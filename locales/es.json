@@ -1535,6 +1535,11 @@
         "title": "Despeja el prado",
         "blurb": "Descubre todas las casillas seguras con las pistas numéricas; marca las espinas ocultas.",
         "howTo": "Cada número indica cuántas de las ocho casillas vecinas esconden una espina (✹).\n\nDescubrir: clic, o Intro/Espacio. La primera casilla siempre es segura.\nMarcar una espina (⚑): clic derecho, pulsación larga o F.\nEn un número descubierto cuyas marcas coinciden, descubre otra vez para abrir el resto alrededor.\nMuévete con las flechas.\n\nCon «Sin adivinar», cada tablero se resuelve solo con lógica."
+      },
+      "bricks": {
+        "title": "Inkbreak",
+        "blurb": "Haz rebotar la bola en la pala para romper todos los ladrillos.",
+        "howTo": "Mueve la pala con el ratón o el dedo, o con ← → (A / D). Pulsa Espacio o toca para lanzar.\n\nEl punto donde la bola toca la pala la dirige: los bordes la mandan de lado.\n\nLadrillos: los lisos se rompen de un golpe; los enmarcados necesitan dos (se agrietan tras el primero); los rayados no se rompen nunca.\nAtrapa las fichas que caen: ↔ pala más ancha, ⁂ bolas extra, ◷ bola más lenta, ♥ vida extra."
       }
     },
     "words": {
@@ -1584,6 +1589,18 @@
       "cellClear": "libre",
       "cellCount": "{{count}} cerca",
       "cellHazard": "espina"
+    },
+    "bricks": {
+      "status": "Vidas {{lives}} · Puntos {{score}} · Nivel {{level}}",
+      "serve": "Pulsa Espacio o toca para lanzar.",
+      "cleared": "Nivel {{level}} superado.",
+      "over": "Fin de la partida — {{score}} puntos.",
+      "launch": "Lanzar",
+      "nextLevel": "Siguiente nivel",
+      "playAgain": "Jugar otra vez",
+      "slowerBall": "Bola más lenta",
+      "bestLevel": "Nivel más lejano: {{level}}",
+      "canvasLabel": "Campo de juego de Inkbreak. Vidas, puntos y nivel están en la barra superior."
     }
   },
   "funfact": {

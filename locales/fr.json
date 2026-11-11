@@ -1535,6 +1535,11 @@
         "title": "Dégager le pré",
         "blurb": "Découvrez toutes les cases sûres grâce aux chiffres ; marquez les épines cachées.",
         "howTo": "Chaque chiffre indique combien des huit cases voisines cachent une épine (✹).\n\nDécouvrir : clic, ou Entrée/Espace. La première case est toujours sûre.\nMarquer une épine (⚑) : clic droit, appui long ou F.\nSur un chiffre découvert dont les marques correspondent, découvrez à nouveau pour ouvrir le reste autour.\nDéplacez-vous avec les flèches.\n\nAvec « Sans deviner », chaque grille se résout par la seule logique."
+      },
+      "bricks": {
+        "title": "Inkbreak",
+        "blurb": "Faites rebondir la balle sur la raquette pour casser toutes les briques.",
+        "howTo": "Déplacez la raquette à la souris ou au doigt, ou avec ← → (A / D). Appuyez sur Espace ou touchez pour lancer.\n\nL’endroit où la balle touche la raquette l’oriente : les bords l’envoient sur le côté.\n\nBriques : les pleines cassent en un coup ; les encadrées en demandent deux (elles se fissurent au premier) ; les hachurées ne cassent jamais.\nAttrapez les jetons qui tombent : ↔ raquette plus large, ⁂ balles en plus, ◷ balle plus lente, ♥ vie en plus."
       }
     },
     "words": {
@@ -1584,6 +1589,18 @@
       "cellClear": "libre",
       "cellCount": "{{count}} à proximité",
       "cellHazard": "épine"
+    },
+    "bricks": {
+      "status": "Vies {{lives}} · Score {{score}} · Niveau {{level}}",
+      "serve": "Appuyez sur Espace ou touchez pour lancer.",
+      "cleared": "Niveau {{level}} terminé.",
+      "over": "Partie terminée — score {{score}}.",
+      "launch": "Lancer",
+      "nextLevel": "Niveau suivant",
+      "playAgain": "Rejouer",
+      "slowerBall": "Balle plus lente",
+      "bestLevel": "Niveau le plus loin : {{level}}",
+      "canvasLabel": "Terrain de jeu Inkbreak. Les vies, le score et le niveau sont dans la barre d’outils."
     }
   },
   "funfact": {

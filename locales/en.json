@@ -1535,6 +1535,11 @@
         "title": "Clear the meadow",
         "blurb": "Uncover every safe patch using the number clues; mark the hidden thorns.",
         "howTo": "Each number tells how many of the eight surrounding cells hide a thorn (✹).\n\nReveal: click, or Enter/Space. The first reveal is always safe.\nMark a thorn (⚑): right-click, long-press, or F.\nOn an open number whose marks match it, reveal again to open the rest around it.\nMove with the arrow keys.\n\nWith “No guessing needed” on, every board can be solved by logic alone."
+      },
+      "bricks": {
+        "title": "Inkbreak",
+        "blurb": "Bounce the ball off your paddle to break every brick.",
+        "howTo": "Move the paddle with the mouse or finger, or with ← → (A / D). Press Space or tap to launch.\n\nWhere the ball lands on the paddle steers it: the edges send it sideways.\n\nBricks: solid colour breaks in one hit; framed bricks need two (they crack after the first); hatched bricks never break.\nCatch falling tokens: ↔ wider paddle, ⁂ extra balls, ◷ slower ball, ♥ extra life."
       }
     },
     "words": {
@@ -1584,6 +1589,18 @@
       "cellClear": "clear",
       "cellCount": "{{count}} nearby",
       "cellHazard": "thorn"
+    },
+    "bricks": {
+      "status": "Lives {{lives}} · Score {{score}} · Level {{level}}",
+      "serve": "Press Space or tap to launch.",
+      "cleared": "Level {{level}} cleared.",
+      "over": "Game over — score {{score}}.",
+      "launch": "Launch",
+      "nextLevel": "Next level",
+      "playAgain": "Play again",
+      "slowerBall": "Slower ball",
+      "bestLevel": "Furthest level: {{level}}",
+      "canvasLabel": "Inkbreak playing field. Lives, score and level are shown in the toolbar."
     }
   },
   "funfact": {

@@ -1535,6 +1535,11 @@
         "title": "Libera il prato",
         "blurb": "Scopri tutte le zone sicure usando i numeri; segna le spine nascoste.",
         "howTo": "Ogni numero indica quante delle otto celle intorno nascondono una spina (✹).\n\nScopri: clic, oppure Invio/Spazio. La prima cella è sempre sicura.\nSegna una spina (⚑): clic destro, pressione prolungata o F.\nSu un numero scoperto con i segni giusti intorno, scopri di nuovo per aprire il resto.\nMuoviti con i tasti freccia.\n\nCon “Senza tirare a indovinare” ogni schema si risolve con la sola logica."
+      },
+      "bricks": {
+        "title": "Inkbreak",
+        "blurb": "Fai rimbalzare la palla sulla racchetta per rompere tutti i mattoni.",
+        "howTo": "Muovi la racchetta con il mouse o il dito, oppure con ← → (A / D). Premi Spazio o tocca per lanciare.\n\nIl punto in cui la palla tocca la racchetta la dirige: i bordi la mandano di lato.\n\nMattoni: quelli a tinta unita si rompono con un colpo; quelli con cornice ne richiedono due (si crepano dopo il primo); quelli tratteggiati non si rompono mai.\nRaccogli i gettoni che cadono: ↔ racchetta più larga, ⁂ palle extra, ◷ palla più lenta, ♥ vita extra."
       }
     },
     "words": {
@@ -1584,6 +1589,18 @@
       "cellClear": "libera",
       "cellCount": "{{count}} vicine",
       "cellHazard": "spina"
+    },
+    "bricks": {
+      "status": "Vite {{lives}} · Punti {{score}} · Livello {{level}}",
+      "serve": "Premi Spazio o tocca per lanciare.",
+      "cleared": "Livello {{level}} completato.",
+      "over": "Fine partita — punti {{score}}.",
+      "launch": "Lancia",
+      "nextLevel": "Livello successivo",
+      "playAgain": "Gioca ancora",
+      "slowerBall": "Palla più lenta",
+      "bestLevel": "Livello massimo: {{level}}",
+      "canvasLabel": "Campo di gioco di Inkbreak. Vite, punti e livello sono nella barra in alto."
     }
   },
   "funfact": {

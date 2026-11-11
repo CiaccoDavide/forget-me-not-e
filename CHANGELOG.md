@@ -12,6 +12,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Relax game Inkbreak: a brick-breaker with ten hand-made levels and an endless mode, two-hit and unbreakable bricks, four power-ups, mouse / touch / keyboard control, a “Slower ball” option, and colours taken from the active theme (#133).
 - Relax game Clear the meadow: a mine-clearing grid puzzle in three sizes with a safe first reveal, an optional “No guessing needed” mode whose boards are solvable by logic alone, keyboard play (arrows, Enter, F), long-press marking on touch, and best times per size (#132).
 - Relax game Letterbloom: guess a five-letter English word in six tries — Daily (one word per date, counts towards the streak) and Practice modes, hard mode, on-screen and physical keyboard, marks shown by shape and symbol as well as colour (#131).
 - Fun fact of the day in Relax and on the Morning brief: 76 curated facts checked against a source, picked offline by date (same fact all day, no repeats until the list is used up); Another, Copy, Save to today's Daily note, Read aloud, hide a topic; “fun fact” in the Command overlay; included when the brief is read aloud (#130).
