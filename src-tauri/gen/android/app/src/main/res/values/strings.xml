@@ -1,4 +1,8 @@
 <resources>
     <string name="app_name">"Forget me not(e)"</string>
     <string name="main_activity_title">"Forget me not(e)"</string>
+    <string name="shortcut_capture_short">Capture</string>
+    <string name="shortcut_capture_long">Quick capture</string>
+    <string name="shortcut_inbox_short">Open</string>
+    <string name="shortcut_inbox_long">Open Forget me not(e)</string>
 </resources>

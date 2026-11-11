@@ -16,7 +16,5 @@
       }
     ]
   },
-  "plugins": {
-    "deep-link": null
-  }
+  "plugins": {}
 }

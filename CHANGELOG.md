@@ -7,6 +7,7 @@
 
 ### Changed
 
+- Android capture: Share sheet (`ACTION_SEND` text/images) routes into the capture queue via deep links; launcher shortcuts; mic/camera permissions declared. Destination sheet / camera insert still polish (#144).
 - Android notifications: schedule @due tasks, @event starts, and Focus alarms on their channels; Focus phase-end uses OS Schedule.at. Boot re-register / exact-alarm OEM policy still manual (#143).
 - Android Sync: in-process `LibGit` (vendored libgit2) behind `SyncBackend`; mobile `gitSync` capability on; desktop still uses system git. Keystore-backed tokens still later (#142).
 - Touch parity: Board cards move via column select without HTML5 drag; Calendar time grid creates/opens events on tap on phone so scrolling is not stolen; desktop drag unchanged (#141).

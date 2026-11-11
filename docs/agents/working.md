@@ -112,7 +112,7 @@ Sync backends (#142 / ADR-0012): `src-tauri/src/sync/` — `CliGit` on desktop, 
 
 Scheduled notifications (#143): mobile `scheduledNotifications` + no `backgroundAgent` → `rescheduleDueTaskNotifications` schedules tasks / events / alarms (`Schedule.at`, channels `fmn-*`); Focus phase-end via `scheduleFocusPhaseEnd`. Boot re-register and exact-alarm policy still device/OEM. Desktop keeps the in-app poll loop.
 
-Capture (#144 first lap): `tauri-plugin-deep-link` on Android (`forgetmenote` scheme); disk queue `{app_data_dir}/capture-queue.jsonl`; `shareTarget` gates phone Quick capture. `ACTION_SEND` share target still later.
+Capture (#144): `tauri-plugin-deep-link` on Android (`forgetmenote` scheme); disk queue `{app_data_dir}/capture-queue.jsonl`; `shareTarget` gates phone Quick capture; `ACTION_SEND` / `SEND_MULTIPLE` intent filters + MainActivity → deep-link enqueue; launcher shortcuts; mic/camera permissions in the manifest.
 
 External files (#145 first lap): `userfiles` allow-list stores path **or** content URI tokens; mobile save/open dialogs enabled (folder picker still off). Vault zip export copies through `tauri-plugin-fs` to the picked URI; VaultGate import unzip into `Vaults/<name>/`.
 

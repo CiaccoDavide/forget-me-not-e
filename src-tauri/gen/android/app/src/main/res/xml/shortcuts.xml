@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher long-press shortcuts (#144). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="quick_capture"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_capture_short"
+        android:shortcutLongLabel="@string/shortcut_capture_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.davidecondense.forgetmenote"
+            android:targetClass="com.davidecondense.forgetmenote.MainActivity"
+            android:data="forgetmenote://capture?text=%E2%80%A6" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="open_inbox"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_inbox_short"
+        android:shortcutLongLabel="@string/shortcut_inbox_long">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="com.davidecondense.forgetmenote"
+            android:targetClass="com.davidecondense.forgetmenote.MainActivity" />
+    </shortcut>
+</shortcuts>
