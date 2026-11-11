@@ -1,0 +1,405 @@
+/* Extracted from shell.css (#170) — assist */
+
+.assist-panel {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.55rem 0.45rem 0.75rem;
+  overflow: hidden;
+}
+
+.assist-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.assist-panel-header .heading-outline-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.assist-panel-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  position: relative;
+}
+
+.assist-threads-wrap {
+  position: relative;
+}
+
+.assist-threads-menu {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  z-index: 5;
+  min-width: 11rem;
+  max-width: 16rem;
+  max-height: 14rem;
+  overflow: auto;
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 18%, transparent);
+}
+
+.assist-threads-menu > .muted {
+  margin: 0.25rem 0.35rem;
+  font-size: 0.72rem;
+}
+
+.assist-threads-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  padding: 0.35rem 0.4rem;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+.assist-threads-item:hover {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.assist-threads-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.assist-threads-meta {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+}
+
+.lock-preview-card {
+  margin: 0.75rem 0;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 85%, var(--bg));
+}
+
+.lock-plain {
+  margin: 0.55rem 0 0;
+  white-space: pre-wrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+}
+
+.assist-meta,
+.assist-progress,
+.assist-empty,
+.assist-thinking {
+  font-size: 0.72rem;
+  margin: 0;
+  padding: 0 0.2rem;
+}
+
+.assist-interrupted {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0.35rem 0 0.75rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-inset);
+}
+
+.assist-interrupted p {
+  margin: 0;
+  flex: 1 1 12rem;
+}
+
+.assist-thinking p {
+  margin: 0;
+}
+
+.assist-thinking-elapsed {
+  opacity: 0.75;
+  margin-top: 0.15rem !important;
+}
+
+.assist-memory {
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--hover-fill);
+  overflow: hidden;
+}
+
+.assist-memory-toggle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.55rem;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  padding: 0.4rem 0.5rem;
+  cursor: pointer;
+  text-align: start;
+}
+
+.assist-memory-toggle:hover {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.assist-memory-meta {
+  margin-inline-start: auto;
+  font-weight: 500;
+  font-size: 0.68rem;
+  font-family: var(--font-mono);
+}
+
+.assist-memory-body {
+  padding: 0 0.5rem 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.assist-memory-hint {
+  margin: 0.4rem 0 0.35rem;
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.assist-memory-input {
+  width: 100%;
+  resize: vertical;
+  min-height: 4.5rem;
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  padding: 0.4rem 0.45rem;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--panel-solid);
+  color: var(--text);
+}
+
+.assist-memory-input:focus {
+  outline: none;
+  border-color: var(--accent-border);
+}
+
+.assist-memory-warn {
+  margin: 0.3rem 0 0;
+  font-size: 0.68rem;
+}
+
+.assist-memory-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.35rem;
+}
+
+.assist-memory-actions .btn {
+  font-size: 0.68rem;
+  padding: 0.2rem 0.45rem;
+}
+
+.assist-messages {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.15rem 0.1rem;
+}
+
+.assist-bubble {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 80%, var(--bg));
+  padding: 0.45rem 0.5rem;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.assist-bubble.assist-user {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+}
+
+.assist-bubble.assist-error {
+  border-color: color-mix(in srgb, #c44 50%, var(--line));
+  color: color-mix(in srgb, #c44 70%, var(--text));
+}
+
+.assist-bubble-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+}
+
+.assist-bubble-actions .btn {
+  font-size: 0.68rem;
+  padding: 0.2rem 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.assist-diff {
+  margin-top: 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--hover-fill);
+  outline: none;
+  max-height: 14rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.assist-diff:focus,
+.assist-diff-reviewed {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+
+.assist-diff-label {
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.45rem 0.15rem;
+}
+
+.assist-diff-truncated {
+  font-size: 0.68rem;
+  margin: 0;
+  padding: 0 0.45rem 0.25rem;
+}
+
+.assist-diff-body {
+  margin: 0;
+  padding: 0.15rem 0 0.35rem;
+  overflow: auto;
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.assist-diff-line {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.05rem 0.45rem;
+}
+
+.assist-diff-marker {
+  flex-shrink: 0;
+  width: 0.75rem;
+  opacity: 0.7;
+  user-select: none;
+}
+
+.assist-diff-add {
+  background: color-mix(in srgb, #3d9a6a 18%, transparent);
+  color: color-mix(in srgb, #2a7a50 40%, var(--text));
+}
+
+.assist-diff-del {
+  background: color-mix(in srgb, #c44 16%, transparent);
+  color: color-mix(in srgb, #a33 35%, var(--text));
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, #c44 40%, transparent);
+}
+
+.assist-diff-equal {
+  opacity: 0.78;
+}
+
+.assist-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.45rem;
+}
+
+.assist-composer-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.85rem;
+  align-items: center;
+}
+
+.assist-vault-hint {
+  margin: 0;
+  font-size: 0.72rem;
+}
+
+.assist-composer textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 4rem;
+  font: inherit;
+  font-size: 0.82rem;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 0.4rem 0.45rem;
+}
+
+.assist-web-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+  user-select: none;
+}
+
+/* Assist: Hugging Face models (#74) */
+.hf-models {
+  margin-top: 0.9rem;
+}
+.hf-model-list {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+.hf-model-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+.hf-model-row .mono {
+  overflow-wrap: anywhere;
+}
+
+/* Assist reply notes, e.g. history trimmed (#75) */
+.assist-bubble-note {
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  font-style: italic;
+}

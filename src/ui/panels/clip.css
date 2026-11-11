@@ -1,0 +1,14 @@
+/* Extracted from shell.css (#170) — clip */
+
+/* Bookmarklet clip preview (#33). */
+.clip-preview-excerpt {
+  max-height: 14rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 0.8rem;
+  background: var(--surface-inset);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.5rem 0.65rem;
+  margin: 0 0 0.75rem;
+}

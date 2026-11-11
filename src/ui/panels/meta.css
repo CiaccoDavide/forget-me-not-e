@@ -1,0 +1,101 @@
+/* Extracted from shell.css (#170) — meta */
+
+.meta-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.25rem 0.75rem 0.35rem;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--surface-toolbar);
+}
+
+.meta-bar-toggle {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  width: 100%;
+  text-align: start;
+}
+
+.meta-bar-toggle svg {
+  flex-shrink: 0;
+  stroke: currentColor;
+}
+
+.meta-bar-toggle:hover {
+  color: var(--text);
+}
+
+.meta-bar-summary {
+  flex: 1;
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  text-transform: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta-bar-caret {
+  margin-inline-start: auto;
+  display: inline-flex;
+  color: var(--muted);
+}
+
+.meta-bar-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.65rem;
+  align-items: center;
+}
+
+.meta-bar-body .meta-input {
+  width: 8.5rem;
+}
+
+.meta-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 10rem;
+}
+
+.meta-tags {
+  flex: 1;
+  min-width: 14rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.meta-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.meta-input {
+  padding: 0.35rem 0.55rem;
+  font-size: 0.82rem;
+}
+
+.meta-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.meta-tag-input {
+  width: 7.5rem;
+}

@@ -1,0 +1,180 @@
+/* Extracted from shell.css (#170) — chrome */
+.ambient-shader {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.panel {
+  background: var(--panel);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--text);
+  border-radius: 7px;
+  padding: var(--btn-pad-y) var(--btn-pad-x);
+  min-height: var(--hit-min);
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+  transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn:disabled,
+.btn:disabled:hover {
+  opacity: 0.35;
+  cursor: not-allowed;
+  border-color: var(--line);
+  color: var(--muted);
+  background: transparent;
+}
+
+.btn-primary {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--text);
+}
+
+.btn svg {
+  stroke: currentColor;
+  flex-shrink: 0;
+}
+
+.btn:has(svg) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.btn-primary:hover {
+  background: var(--accent-border-soft);
+  color: var(--text);
+}
+
+.btn-ghost {
+  border-color: transparent;
+  color: var(--text-dim);
+  padding: 0.3rem 0.45rem;
+}
+
+.btn-ghost:hover {
+  background: var(--accent-soft);
+  color: var(--text);
+  border-color: transparent;
+}
+
+.btn-danger {
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  color: var(--danger);
+}
+
+.btn-danger:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.btn.btn-icon,
+.btn-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  min-width: 1.75rem;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  flex-shrink: 0;
+  line-height: 1;
+  overflow: hidden;
+  gap: 0;
+}
+
+.btn.btn-icon svg,
+.btn-icon svg {
+  width: 1rem;
+  height: 1rem;
+  stroke: currentColor;
+  flex-shrink: 0;
+  display: block;
+}
+
+.field {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--surface-inset);
+  border-radius: 7px;
+  padding: 0.4rem 0.55rem;
+  color: var(--text);
+  outline: none;
+  font-size: 0.8125rem;
+}
+
+.field:focus {
+  border-color: var(--accent-border);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.clear-filters {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  color: var(--muted);
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.clear-filters:hover {
+  color: var(--accent);
+}
+
+.btn-ghost[aria-pressed="true"],
+.btn-ghost.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Touch / coarse pointer */
+@media (pointer: coarse) {
+  :root {
+    --hit-min: 2.75rem;
+    --btn-pad-y: 0.55rem;
+    --btn-pad-x: 0.9rem;
+  }
+
+  .btn,
+  .icon-btn,
+  .nav-item,
+  .palette-item {
+    min-height: var(--hit-min);
+  }
+
+  .sidebar .tree-row,
+  .note-tree-row {
+    min-height: 2.5rem;
+  }
+}
+
+/* Zen / typewriter */
+html[data-zen="true"] .ambient-shader {
+  display: none !important;
+}

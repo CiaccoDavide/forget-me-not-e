@@ -1,0 +1,235 @@
+/* Extracted from shell.css (#170) — settings */
+
+.settings-pane .sync-body {
+  max-width: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.settings-chrome {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  z-index: 2;
+  margin: 0;
+  padding: 0.65rem 1.1rem 0.7rem;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--surface-toolbar);
+}
+
+.settings-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  color: var(--muted);
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-inset);
+}
+
+.settings-search:focus-within {
+  border-color: var(--accent-border);
+}
+
+.settings-search .field {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 0.4rem 0;
+  box-shadow: none;
+}
+
+.settings-search .field:focus {
+  border-color: transparent;
+  outline: none;
+}
+
+.settings-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.settings-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.settings-tab-count {
+  font-size: 0.68rem;
+  font-family: var(--font-mono);
+  opacity: 0.75;
+  min-width: 1.1rem;
+  text-align: center;
+  border: 1px solid var(--line);
+  padding: 0.05rem 0.28rem;
+  border-radius: 4px;
+}
+
+.settings-section-tab {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  margin-bottom: 0.35rem;
+}
+
+/* Settings → AI tab hierarchy (#93) */
+.settings-ai-intro {
+  margin: 0 0 0.85rem;
+  max-width: 42rem;
+  line-height: 1.45;
+}
+.settings-ai-section + .settings-ai-section {
+  margin-top: 0.85rem;
+}
+.settings-ai-secondary {
+  margin-top: 1.15rem;
+  opacity: 0.92;
+  border-style: dashed;
+}
+
+/* Settings section spacing helpers (#81) — replace repeated inline styles */
+.settings-mt-sm {
+  margin-top: 0.45rem;
+}
+.settings-mt {
+  margin-top: 0.55rem;
+}
+.settings-mt-md {
+  margin-top: 0.65rem;
+}
+.settings-mt-lg {
+  margin-top: 0.75rem;
+}
+.settings-mt-xl {
+  margin-top: 0.85rem;
+}
+.settings-mt-2xl {
+  margin-top: 1rem;
+}
+.settings-mb-md {
+  margin-bottom: 0.65rem;
+}
+.settings-block-mt-sm {
+  display: block;
+  margin-top: 0.45rem;
+}
+.settings-block-mt {
+  display: block;
+  margin-top: 0.55rem;
+}
+.settings-flex-1 {
+  flex: 1;
+}
+.settings-row-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.settings-chip-mini {
+  padding: 0.1rem 0.35rem;
+  font-size: 0.75rem;
+}
+
+.theme-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr));
+  gap: 0.35rem;
+}
+
+/* Two-square chips (#163): no card border — swatch dominates; name is secondary. */
+.theme-preset-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  text-align: center;
+  padding: 0.3rem 0.2rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.65rem;
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.theme-preset-chip:hover {
+  background: var(--hover-fill);
+  color: var(--text-dim);
+}
+
+.theme-preset-chip.active {
+  background: var(--accent-soft);
+  color: var(--text);
+  box-shadow: 0 0 0 2px var(--accent-border);
+}
+
+.theme-preset-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.theme-preset-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Two equal squares: bg | accent. Physical LTR/RTL — `to inline-end` is
+   invalid in Tauri WebView (#103). */
+.theme-preset-swatch {
+  --swatch-a: #0c0e12;
+  --swatch-b: #8eb4d8;
+  width: 2.4rem;
+  height: 1.2rem;
+  border-radius: 3px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: none;
+  box-shadow: none;
+  background: linear-gradient(
+    to right,
+    var(--swatch-a) 0 50%,
+    var(--swatch-b) 50% 100%
+  );
+}
+html[dir="rtl"] .theme-preset-swatch {
+  background: linear-gradient(
+    to left,
+    var(--swatch-a) 0 50%,
+    var(--swatch-b) 50% 100%
+  );
+}
+
+.settings-accent-swatch {
+  width: 2.25rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* News (#76 / #160) → src/news/news.css */
+
+/* Profile (#78) */
+.profile-form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 36rem;
+}
+.profile-raw {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}

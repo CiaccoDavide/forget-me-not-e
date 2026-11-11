@@ -1,0 +1,30 @@
+/* Extracted from shell.css (#170) — search */
+
+/* Search language help (#108) */
+.search-syntax {
+  margin: 0 0.85rem 0.45rem;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.search-syntax summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.search-syntax dl {
+  margin: 0.35rem 0 0;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.search-syntax-row {
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) 1fr;
+  gap: 0.6rem;
+}
+
+.search-syntax dt,
+.search-syntax dd {
+  margin: 0;
+}

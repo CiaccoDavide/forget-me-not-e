@@ -1,0 +1,49 @@
+/* Extracted from shell.css (#170) — noteItem */
+
+.task-inbox-scope {
+  padding: 0.45rem 0.85rem 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
+
+.note-item {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: start;
+  border-radius: 7px;
+  padding: 0.45rem 0.5rem;
+  color: var(--text-dim);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.note-item:hover {
+  background: var(--hover-fill);
+  color: var(--text);
+}
+
+.note-item.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border-soft);
+  color: var(--text);
+}
+
+.note-item-title {
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.note-item-path {
+  font-size: 0.68rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+
+.note-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.2rem;
+}

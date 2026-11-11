@@ -1,0 +1,139 @@
+/* Extracted from shell.css (#170) — upcoming */
+
+.upcoming-strip {
+  border-top: 1px solid var(--hairline);
+  padding: 0.25rem 0.45rem 0.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.upcoming-strip.expanded {
+  max-height: 22%;
+  min-height: 0;
+}
+
+.upcoming-header {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.75rem;
+}
+
+.upcoming-toggle {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.2rem;
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+  text-align: start;
+}
+
+.upcoming-toggle:hover {
+  color: var(--text);
+}
+
+.upcoming-toggle svg {
+  width: 0.85rem;
+  height: 0.85rem;
+  stroke: currentColor;
+  flex-shrink: 0;
+}
+
+.upcoming-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: inherit;
+}
+
+.upcoming-count {
+  font-size: 0.68rem;
+  font-family: var(--font-mono);
+  color: var(--muted);
+}
+
+.upcoming-inbox-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.upcoming-inbox-badge {
+  position: absolute;
+  top: -0.15rem;
+  right: -0.2rem;
+  min-width: 0.9rem;
+  height: 0.9rem;
+  padding: 0 0.2rem;
+  border-radius: 2px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-size: 0.55rem;
+  font-family: var(--font-mono);
+  line-height: 0.9rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.upcoming-empty {
+  font-size: 0.72rem;
+  padding: 0.15rem 0.25rem;
+}
+
+.upcoming-list {
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-height: 0;
+}
+
+.upcoming-item {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: start;
+  border-radius: 6px;
+  padding: 0.18rem 0.3rem;
+  color: var(--text-dim);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.4rem;
+  align-items: center;
+}
+
+.upcoming-item:hover {
+  background: var(--hover-fill);
+  color: var(--text);
+}
+
+.upcoming-text {
+  font-size: 0.74rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upcoming-more {
+  appearance: none;
+  border: none;
+  background: transparent;
+  text-align: start;
+  font-size: 0.68rem;
+  padding: 0.1rem 0.3rem;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.upcoming-more:hover {
+  color: var(--accent);
+}

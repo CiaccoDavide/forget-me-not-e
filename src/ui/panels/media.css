@@ -1,0 +1,95 @@
+/* Extracted from shell.css (#170) — media */
+
+.media-library .media-search {
+  width: 11rem;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.82rem;
+}
+
+.media-grid {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 0.85rem;
+  align-content: start;
+}
+
+.media-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-inset);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.media-thumb {
+  aspect-ratio: 4 / 3;
+  background: var(--hover-fill);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.media-thumb img,
+.media-audio-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.media-audio-preview {
+  object-fit: contain;
+  height: auto;
+  min-height: 2.5rem;
+  padding: 0.5rem;
+  align-self: center;
+}
+
+.media-empty-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-top: 0.75rem;
+}
+
+.media-video-preview {
+  width: 100%;
+  max-height: 7.5rem;
+  display: block;
+  background: #000;
+}
+
+.media-thumb-fallback {
+  font-size: 0.75rem;
+}
+
+.media-card-body {
+  padding: 0.55rem 0.65rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.media-card-name {
+  font-size: 0.8rem;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-card-meta {
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.media-card-actions {
+  display: flex;
+  gap: 0.2rem;
+  margin-top: 0.15rem;
+}
