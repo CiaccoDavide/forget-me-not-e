@@ -630,7 +630,12 @@
     "renameTagPrompt": "Zmień tag «{{from}}» na",
     "inFolderLabel": "W",
     "pickTemplate": "Szablon ({{names}})",
-    "linkBack": "Also add a link back to this note"
+    "linkBack": "Also add a link back to this note",
+    "updateLinksTitle": "Zaktualizować linki?",
+    "updateLinksMessage": "Linki ({{links}}) w notatkach ({{notes}}) przestałyby wskazywać tę notatkę:\n{{list}}",
+    "updateLinksConfirm": "Zaktualizuj linki",
+    "updateLinksSkip": "Zostaw bez zmian",
+    "updateLinksDone": "Zaktualizowano linki w notatkach: {{notes}}."
   },
   "trash": {
     "permanentlyDeleteConfirm": "Trwale usunąć «{{name}}»? Nie można cofnąć.",

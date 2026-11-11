@@ -630,7 +630,12 @@
     "renameTagPrompt": "将标签「{{from}}」重命名为",
     "inFolderLabel": "位于",
     "pickTemplate": "模板（{{names}}）",
-    "linkBack": "Also add a link back to this note"
+    "linkBack": "Also add a link back to this note",
+    "updateLinksTitle": "更新链接？",
+    "updateLinksMessage": "{{notes}} 篇笔记中的 {{links}} 个链接将不再指向这篇笔记：\n{{list}}",
+    "updateLinksConfirm": "更新链接",
+    "updateLinksSkip": "保持不变",
+    "updateLinksDone": "已更新 {{notes}} 篇笔记中的链接。"
   },
   "trash": {
     "permanentlyDeleteConfirm": "永久删除「{{name}}」？无法撤销。",

@@ -630,7 +630,12 @@
     "renameTagPrompt": "タグ「{{from}}」の名前を変更",
     "inFolderLabel": "場所",
     "pickTemplate": "テンプレート ({{names}})",
-    "linkBack": "Also add a link back to this note"
+    "linkBack": "Also add a link back to this note",
+    "updateLinksTitle": "リンクを更新しますか？",
+    "updateLinksMessage": "{{notes}} 件のノートにある {{links}} 個のリンクが、このノートを指さなくなります：\n{{list}}",
+    "updateLinksConfirm": "リンクを更新",
+    "updateLinksSkip": "そのままにする",
+    "updateLinksDone": "{{notes}} 件のノートのリンクを更新しました。"
   },
   "trash": {
     "permanentlyDeleteConfirm": "「{{name}}」を完全に削除しますか？元に戻せません。",

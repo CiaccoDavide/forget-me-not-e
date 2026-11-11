@@ -630,7 +630,12 @@
     "renameTagPrompt": "Tag «{{from}}» hernoemen naar",
     "inFolderLabel": "In",
     "pickTemplate": "Sjabloon ({{names}})",
-    "linkBack": "Also add a link back to this note"
+    "linkBack": "Also add a link back to this note",
+    "updateLinksTitle": "Links bijwerken?",
+    "updateLinksMessage": "{{links}} links in {{notes}} notities zouden niet meer naar deze notitie verwijzen:\n{{list}}",
+    "updateLinksConfirm": "Links bijwerken",
+    "updateLinksSkip": "Zo laten",
+    "updateLinksDone": "Links bijgewerkt in {{notes}} notities."
   },
   "trash": {
     "permanentlyDeleteConfirm": "«{{name}}» permanent verwijderen? Kan niet ongedaan.",

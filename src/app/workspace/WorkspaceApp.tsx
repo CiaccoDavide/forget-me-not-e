@@ -116,6 +116,7 @@ import {
   type VaultCache,
 } from "../../meta";
 import type { VaultIndex } from "../../meta/types";
+import { planLinkUpdates } from "../../meta/renameLinks";
 import { QuickOpen } from "../../search/QuickOpen";
 import { SearchPanel } from "../../search/SearchPanel";
 import type { SearchCorpus } from "../../search/types";
@@ -180,6 +181,7 @@ import {
   closeVault,
   defaultInboxPath,
   localVault,
+  writeNoteWithSnapshot,
   quickCapture,
   readSettings,
   recoveredFiles,
@@ -2305,6 +2307,53 @@ export function Workspace({
     }
   };
 
+  /** After a rename/move: offer to fix wiki links that would break (#106). */
+  const offerLinkUpdates = async (
+    from: string,
+    to: string,
+    notesBefore: { path: string; name: string }[],
+    indexBefore: VaultIndex,
+  ): Promise<string[]> => {
+    const candidates = indexBefore.notes
+      .filter((n) => n.wikiPaths.includes(from))
+      .map((n) => (n.path === from ? to : n.path));
+    if (candidates.length === 0) return [];
+    const [notesAfter, texts] = await Promise.all([
+      localVault.listNotes(),
+      localVault.readNotes
+        ? localVault.readNotes(candidates)
+        : Promise.all(candidates.map((p) => localVault.readNote(p).catch(() => null))),
+    ]);
+    const plan = planLinkUpdates({
+      notesBefore,
+      notesAfter,
+      from,
+      to,
+      bodies: candidates.flatMap((path, i) =>
+        texts[i] == null ? [] : [{ path, body: texts[i] as string }],
+      ),
+    });
+    if (plan.length === 0) return [];
+    const names = plan.slice(0, 8).map((p) => `• ${p.path.replace(/\.md$/i, "")}`);
+    if (plan.length > names.length) names.push("…");
+    const ok = await confirm(
+      t("vault.updateLinksMessage", {
+        links: plan.reduce((n, p) => n + p.links, 0),
+        notes: plan.length,
+        list: names.join("\n"),
+      }),
+      {
+        title: t("vault.updateLinksTitle"),
+        confirmLabel: t("vault.updateLinksConfirm"),
+        cancelLabel: t("vault.updateLinksSkip"),
+      },
+    );
+    if (!ok) return [];
+    for (const p of plan) await writeNoteWithSnapshot(p.path, p.after);
+    setOkMsg(t("vault.updateLinksDone", { notes: plan.length }), 2600);
+    return plan.map((p) => p.path);
+  };
+
   const handleMoveNote = async (from: string, folderPath: string | null) => {
     const base = from.includes("/")
       ? from.slice(from.lastIndexOf("/") + 1)
@@ -2313,12 +2362,17 @@ export function Workspace({
     if (to === from) return;
     try {
       await persist();
+      const notesBefore = notesRef.current;
+      const indexBefore = index;
       const moved = await localVault.renameNote(from, to);
       if (folderPath) {
         setExpandedFolders((prev) => new Set(prev).add(folderPath));
       }
+      const updated = await offerLinkUpdates(from, moved.path, notesBefore, indexBefore);
       await refreshNotes(moved.path);
       if (activePath === from) await openNote(moved.path);
+      // The open note was one of those rewritten: load the new text.
+      else if (activePath && updated.includes(activePath)) await openNote(activePath);
       await refreshUpcoming();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -2330,7 +2384,10 @@ export function Workspace({
     if (!nextName || nextName === path) return;
     try {
       await persist();
+      const notesBefore = notesRef.current;
+      const indexBefore = index;
       const renamed = await localVault.renameNote(path, nextName);
+      await offerLinkUpdates(path, renamed.path, notesBefore, indexBefore);
       await refreshNotes(renamed.path);
       await openNote(renamed.path);
       await refreshUpcoming();

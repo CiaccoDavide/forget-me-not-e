@@ -284,3 +284,8 @@ export function writeAssistNoteMemory(
 export function clearAssistNoteMemory(path: string): Promise<void> {
   return invoke("clear_assist_note_memory", { path });
 }
+
+/** Write a note and always snapshot its previous text to Note history (#106). */
+export function writeNoteWithSnapshot(path: string, content: string): Promise<void> {
+  return invoke("write_note", { path, content, snapshot: true });
+}

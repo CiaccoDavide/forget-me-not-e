@@ -630,7 +630,12 @@
     "renameTagPrompt": "Rinomina tag «{{from}}» in",
     "inFolderLabel": "In",
     "pickTemplate": "Modello ({{names}})",
-    "linkBack": "Aggiungi anche un link a questa nota"
+    "linkBack": "Aggiungi anche un link a questa nota",
+    "updateLinksTitle": "Aggiornare i link?",
+    "updateLinksMessage": "{{links}} link in {{notes}} note non punterebbero più a questa nota:\n{{list}}",
+    "updateLinksConfirm": "Aggiorna i link",
+    "updateLinksSkip": "Lascia così",
+    "updateLinksDone": "Link aggiornati in {{notes}} note."
   },
   "trash": {
     "permanentlyDeleteConfirm": "Eliminare definitivamente «{{name}}»? Non si può annullare.",

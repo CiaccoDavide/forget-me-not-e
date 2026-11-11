@@ -630,7 +630,12 @@
     "renameTagPrompt": "Renomear etiqueta «{{from}}» para",
     "inFolderLabel": "Em",
     "pickTemplate": "Modelo ({{names}})",
-    "linkBack": "Also add a link back to this note"
+    "linkBack": "Also add a link back to this note",
+    "updateLinksTitle": "Atualizar ligações?",
+    "updateLinksMessage": "{{links}} ligações em {{notes}} notas deixariam de apontar para esta nota:\n{{list}}",
+    "updateLinksConfirm": "Atualizar ligações",
+    "updateLinksSkip": "Deixar como está",
+    "updateLinksDone": "Ligações atualizadas em {{notes}} notas."
   },
   "trash": {
     "permanentlyDeleteConfirm": "Eliminar «{{name}}» permanentemente? Não pode desfazer.",

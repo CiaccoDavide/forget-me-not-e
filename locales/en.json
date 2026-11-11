@@ -637,7 +637,12 @@
     "renameTagPrompt": "Rename tag “{{from}}” to",
     "inFolderLabel": "In",
     "pickTemplate": "Template ({{names}})",
-    "linkBack": "Also add a link back to this note"
+    "linkBack": "Also add a link back to this note",
+    "updateLinksTitle": "Update links?",
+    "updateLinksMessage": "{{links}} links in {{notes}} notes would stop pointing to this note:\n{{list}}",
+    "updateLinksConfirm": "Update links",
+    "updateLinksSkip": "Leave as is",
+    "updateLinksDone": "Updated links in {{notes}} notes."
   },
   "trash": {
     "permanentlyDeleteConfirm": "Permanently delete “{{name}}”? This cannot be undone.",

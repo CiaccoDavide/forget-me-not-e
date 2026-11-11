@@ -173,10 +173,15 @@ pub fn read_notes(
 pub fn write_note(
     path: String,
     content: String,
+    snapshot: Option<bool>,
     state: State<'_, AppState>,
 ) -> Result<(), VaultError> {
     let vault = require_vault(&state)?;
-    vault::write_note(&vault, &path, &content)
+    if snapshot.unwrap_or(false) {
+        vault::write_note_with_snapshot(&vault, &path, &content)
+    } else {
+        vault::write_note(&vault, &path, &content)
+    }
 }
 
 #[tauri::command]

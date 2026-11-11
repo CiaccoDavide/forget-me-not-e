@@ -630,7 +630,12 @@
     "renameTagPrompt": "Tag „{{from}}“ umbenennen in",
     "inFolderLabel": "In",
     "pickTemplate": "Vorlage ({{names}})",
-    "linkBack": "Also add a link back to this note"
+    "linkBack": "Also add a link back to this note",
+    "updateLinksTitle": "Links aktualisieren?",
+    "updateLinksMessage": "{{links}} Links in {{notes}} Notizen würden nicht mehr auf diese Notiz zeigen:\n{{list}}",
+    "updateLinksConfirm": "Links aktualisieren",
+    "updateLinksSkip": "So lassen",
+    "updateLinksDone": "Links in {{notes}} Notizen aktualisiert."
   },
   "trash": {
     "permanentlyDeleteConfirm": "„{{name}}“ endgültig löschen? Nicht rückgängig.",

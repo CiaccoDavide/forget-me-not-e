@@ -630,7 +630,12 @@
     "renameTagPrompt": "إعادة تسمية الوسم «{{from}}» إلى",
     "inFolderLabel": "في",
     "pickTemplate": "قالب ({{names}})",
-    "linkBack": "Also add a link back to this note"
+    "linkBack": "Also add a link back to this note",
+    "updateLinksTitle": "تحديث الروابط؟",
+    "updateLinksMessage": "{{links}} رابطًا في {{notes}} ملاحظة لن تشير بعد الآن إلى هذه الملاحظة:\n{{list}}",
+    "updateLinksConfirm": "تحديث الروابط",
+    "updateLinksSkip": "الإبقاء كما هي",
+    "updateLinksDone": "تم تحديث الروابط في {{notes}} ملاحظة."
   },
   "trash": {
     "permanentlyDeleteConfirm": "حذف «{{name}}» نهائيًا؟ لا يمكن التراجع.",

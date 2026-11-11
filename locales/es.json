@@ -630,7 +630,12 @@
     "renameTagPrompt": "Renombrar etiqueta «{{from}}» a",
     "inFolderLabel": "En",
     "pickTemplate": "Plantilla ({{names}})",
-    "linkBack": "Also add a link back to this note"
+    "linkBack": "Also add a link back to this note",
+    "updateLinksTitle": "¿Actualizar enlaces?",
+    "updateLinksMessage": "{{links}} enlaces en {{notes}} notas dejarían de apuntar a esta nota:\n{{list}}",
+    "updateLinksConfirm": "Actualizar enlaces",
+    "updateLinksSkip": "Dejar como está",
+    "updateLinksDone": "Enlaces actualizados en {{notes}} notas."
   },
   "trash": {
     "permanentlyDeleteConfirm": "¿Eliminar «{{name}}» permanentemente? No se puede deshacer.",

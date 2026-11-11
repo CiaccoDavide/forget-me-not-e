@@ -630,7 +630,12 @@
     "renameTagPrompt": "Renommer le tag « {{from}} » en",
     "inFolderLabel": "Dans",
     "pickTemplate": "Modèle ({{names}})",
-    "linkBack": "Also add a link back to this note"
+    "linkBack": "Also add a link back to this note",
+    "updateLinksTitle": "Mettre à jour les liens ?",
+    "updateLinksMessage": "{{links}} liens dans {{notes}} notes ne pointeraient plus vers cette note :\n{{list}}",
+    "updateLinksConfirm": "Mettre à jour les liens",
+    "updateLinksSkip": "Laisser tel quel",
+    "updateLinksDone": "Liens mis à jour dans {{notes}} notes."
   },
   "trash": {
     "permanentlyDeleteConfirm": "Supprimer définitivement « {{name}} » ? Irréversible.",

@@ -812,6 +812,16 @@ pub fn write_note(vault: &Path, relative: &str, content: &str) -> Result<(), Vau
     write_note_inner(vault, relative, content, false)
 }
 
+/// Write and always keep a history snapshot of the previous text, for
+/// app-made edits the user did not type (e.g. link updates after a rename, #106).
+pub fn write_note_with_snapshot(
+    vault: &Path,
+    relative: &str,
+    content: &str,
+) -> Result<(), VaultError> {
+    write_note_inner(vault, relative, content, true)
+}
+
 fn write_note_inner(
     vault: &Path,
     relative: &str,
