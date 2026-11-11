@@ -1,0 +1,686 @@
+[
+  {
+    "id": "octopus-hearts",
+    "category": "nature",
+    "text": "An octopus has three hearts: one sends blood around the body and two pump it through the gills.",
+    "source": {
+      "title": "Wikipedia: Octopus",
+      "url": "https://en.wikipedia.org/wiki/Octopus"
+    }
+  },
+  {
+    "id": "banana-berry",
+    "category": "food",
+    "text": "Botanically, a banana is a berry.",
+    "source": {
+      "title": "Wikipedia: Banana",
+      "url": "https://en.wikipedia.org/wiki/Banana"
+    }
+  },
+  {
+    "id": "strawberry-not-berry",
+    "category": "food",
+    "text": "Botanically, a strawberry is not a berry at all: it is an aggregate accessory fruit.",
+    "source": {
+      "title": "Wikipedia: Strawberry",
+      "url": "https://en.wikipedia.org/wiki/Strawberry"
+    }
+  },
+  {
+    "id": "tomato-berry",
+    "category": "food",
+    "text": "The fruit of the tomato plant is, botanically, a berry that we eat as a vegetable.",
+    "source": {
+      "title": "Wikipedia: Tomato",
+      "url": "https://en.wikipedia.org/wiki/Tomato"
+    }
+  },
+  {
+    "id": "peanut-legume",
+    "category": "food",
+    "text": "Peanuts are not nuts in the botanical sense. The peanut is a legume whose seeds grow in pods underground.",
+    "source": {
+      "title": "Wikipedia: Peanut",
+      "url": "https://en.wikipedia.org/wiki/Peanut"
+    }
+  },
+  {
+    "id": "coffee-seed",
+    "category": "food",
+    "text": "A coffee bean is not a bean: it is the seed of the Coffea plant.",
+    "source": {
+      "title": "Wikipedia: Coffee bean",
+      "url": "https://en.wikipedia.org/wiki/Coffee_bean"
+    }
+  },
+  {
+    "id": "cocoa-currency",
+    "category": "history",
+    "text": "Cacao beans were once a common currency in Mesoamerica.",
+    "source": {
+      "title": "Wikipedia: Cocoa bean",
+      "url": "https://en.wikipedia.org/wiki/Cocoa_bean"
+    }
+  },
+  {
+    "id": "honey-keeps",
+    "category": "food",
+    "text": "Properly stored honey does not spoil: its high sugar concentration and acidity stop most microorganisms from growing in it.",
+    "source": {
+      "title": "Wikipedia: Honey",
+      "url": "https://en.wikipedia.org/wiki/Honey"
+    }
+  },
+  {
+    "id": "venus-day",
+    "category": "space",
+    "text": "A day on Venus is longer than its year: the planet takes 243 Earth days to turn once on its axis but only about 225 to orbit the Sun.",
+    "source": {
+      "title": "Wikipedia: Venus",
+      "url": "https://en.wikipedia.org/wiki/Venus"
+    }
+  },
+  {
+    "id": "olympus-mons",
+    "category": "space",
+    "text": "Olympus Mons is the tallest volcano on Mars and one of the tallest mountains found so far in the Solar System.",
+    "source": {
+      "title": "Wikipedia: Olympus Mons",
+      "url": "https://en.wikipedia.org/wiki/Olympus_Mons"
+    }
+  },
+  {
+    "id": "sun-mass",
+    "category": "space",
+    "text": "The Sun holds about 99.86% of all the mass in the Solar System.",
+    "source": {
+      "title": "Wikipedia: Sun",
+      "url": "https://en.wikipedia.org/wiki/Sun"
+    }
+  },
+  {
+    "id": "saturn-density",
+    "category": "space",
+    "text": "Saturn is the only planet in the Solar System that is less dense than water.",
+    "source": {
+      "title": "Wikipedia: Saturn",
+      "url": "https://en.wikipedia.org/wiki/Saturn"
+    }
+  },
+  {
+    "id": "jupiter-spot",
+    "category": "space",
+    "text": "Jupiter's Great Red Spot is a giant storm that has been recorded since 1831.",
+    "source": {
+      "title": "Wikipedia: Jupiter",
+      "url": "https://en.wikipedia.org/wiki/Jupiter"
+    }
+  },
+  {
+    "id": "voyager-distance",
+    "category": "space",
+    "text": "Voyager 1, launched in 1977, is the most distant human-made object from Earth.",
+    "source": {
+      "title": "Wikipedia: Voyager 1",
+      "url": "https://en.wikipedia.org/wiki/Voyager_1"
+    }
+  },
+  {
+    "id": "halley-comet",
+    "category": "space",
+    "text": "Halley's Comet is the only known short-period comet regularly visible to the naked eye, returning roughly every 74 to 79 years.",
+    "source": {
+      "title": "Wikipedia: Halley's Comet",
+      "url": "https://en.wikipedia.org/wiki/Halley's_Comet"
+    }
+  },
+  {
+    "id": "milky-way-stars",
+    "category": "space",
+    "text": "The Milky Way is estimated to contain between 100 and 400 billion stars.",
+    "source": {
+      "title": "Wikipedia: Milky Way",
+      "url": "https://en.wikipedia.org/wiki/Milky_Way"
+    }
+  },
+  {
+    "id": "iss-altitude",
+    "category": "space",
+    "text": "The International Space Station orbits about 400 kilometres above the Earth.",
+    "source": {
+      "title": "Wikipedia: International Space Station",
+      "url": "https://en.wikipedia.org/wiki/International_Space_Station"
+    }
+  },
+  {
+    "id": "blue-whale",
+    "category": "nature",
+    "text": "The blue whale is the largest animal known to have ever existed.",
+    "source": {
+      "title": "Wikipedia: Blue whale",
+      "url": "https://en.wikipedia.org/wiki/Blue_whale"
+    }
+  },
+  {
+    "id": "cheetah-speed",
+    "category": "nature",
+    "text": "The cheetah is the fastest land animal, able to run at around 93 to 104 km/h.",
+    "source": {
+      "title": "Wikipedia: Cheetah",
+      "url": "https://en.wikipedia.org/wiki/Cheetah"
+    }
+  },
+  {
+    "id": "peregrine-stoop",
+    "category": "nature",
+    "text": "In its hunting dive, the peregrine falcon is reported to exceed 320 km/h, which would make it the fastest animal on the planet.",
+    "source": {
+      "title": "Wikipedia: Peregrine falcon",
+      "url": "https://en.wikipedia.org/wiki/Peregrine_falcon"
+    }
+  },
+  {
+    "id": "giraffe-tallest",
+    "category": "nature",
+    "text": "Giraffes are the tallest living land animals.",
+    "source": {
+      "title": "Wikipedia: Giraffe",
+      "url": "https://en.wikipedia.org/wiki/Giraffe"
+    }
+  },
+  {
+    "id": "tardigrade-space",
+    "category": "nature",
+    "text": "Tardigrades, tiny eight-legged animals also called water bears, have survived exposure to outer space.",
+    "source": {
+      "title": "Wikipedia: Tardigrade",
+      "url": "https://en.wikipedia.org/wiki/Tardigrade"
+    }
+  },
+  {
+    "id": "greenland-shark",
+    "category": "nature",
+    "text": "The Greenland shark has the longest lifespan of any known vertebrate, estimated at between 272 and 510 years.",
+    "source": {
+      "title": "Wikipedia: Greenland shark",
+      "url": "https://en.wikipedia.org/wiki/Greenland_shark"
+    }
+  },
+  {
+    "id": "wombat-cubes",
+    "category": "nature",
+    "text": "Wombats leave cube-shaped droppings.",
+    "source": {
+      "title": "Wikipedia: Wombat",
+      "url": "https://en.wikipedia.org/wiki/Wombat"
+    }
+  },
+  {
+    "id": "platypus-venom",
+    "category": "nature",
+    "text": "The platypus is one of the few venomous mammals: the male has a spur on each hind foot that delivers a very painful venom.",
+    "source": {
+      "title": "Wikipedia: Platypus",
+      "url": "https://en.wikipedia.org/wiki/Platypus"
+    }
+  },
+  {
+    "id": "axolotl-regrow",
+    "category": "nature",
+    "text": "Axolotls can regenerate body parts, including limbs, gills and parts of their eyes and brains.",
+    "source": {
+      "title": "Wikipedia: Axolotl",
+      "url": "https://en.wikipedia.org/wiki/Axolotl"
+    }
+  },
+  {
+    "id": "immortal-jellyfish",
+    "category": "nature",
+    "text": "The small jellyfish Turritopsis dohrnii is known as the immortal jellyfish because it is biologically immortal.",
+    "source": {
+      "title": "Wikipedia: Turritopsis dohrnii",
+      "url": "https://en.wikipedia.org/wiki/Turritopsis_dohrnii"
+    }
+  },
+  {
+    "id": "sloth-weekly",
+    "category": "nature",
+    "text": "Three-toed sloths climb down to the ground to relieve themselves only about once a week.",
+    "source": {
+      "title": "Wikipedia: Sloth",
+      "url": "https://en.wikipedia.org/wiki/Sloth"
+    }
+  },
+  {
+    "id": "emperor-penguin",
+    "category": "nature",
+    "text": "The emperor penguin is the tallest and heaviest of all living penguin species.",
+    "source": {
+      "title": "Wikipedia: Emperor penguin",
+      "url": "https://en.wikipedia.org/wiki/Emperor_penguin"
+    }
+  },
+  {
+    "id": "arctic-tern",
+    "category": "nature",
+    "text": "Arctic terns make by far the longest migrations known in the animal kingdom.",
+    "source": {
+      "title": "Wikipedia: Arctic tern",
+      "url": "https://en.wikipedia.org/wiki/Arctic_tern"
+    }
+  },
+  {
+    "id": "waggle-dance",
+    "category": "nature",
+    "text": "Honey bees perform a waggle dance to tell their nestmates the direction and distance of flowers, water or a new nest site.",
+    "source": {
+      "title": "Wikipedia: Waggle dance",
+      "url": "https://en.wikipedia.org/wiki/Waggle_dance"
+    }
+  },
+  {
+    "id": "bamboo-growth",
+    "category": "nature",
+    "text": "Bamboos include some of the fastest-growing plants in the world.",
+    "source": {
+      "title": "Wikipedia: Bamboo",
+      "url": "https://en.wikipedia.org/wiki/Bamboo"
+    }
+  },
+  {
+    "id": "general-sherman",
+    "category": "nature",
+    "text": "A giant sequoia called General Sherman is, by volume, the largest known living single-stem tree on Earth.",
+    "source": {
+      "title": "Wikipedia: General Sherman (tree)",
+      "url": "https://en.wikipedia.org/wiki/General_Sherman_(tree)"
+    }
+  },
+  {
+    "id": "pando",
+    "category": "nature",
+    "text": "Pando, a grove of quaking aspen in Utah, is a single organism and the heaviest known tree in the world.",
+    "source": {
+      "title": "Wikipedia: Pando (tree)",
+      "url": "https://en.wikipedia.org/wiki/Pando_(tree)"
+    }
+  },
+  {
+    "id": "great-barrier-reef",
+    "category": "earth",
+    "text": "The Great Barrier Reef is the world's largest coral reef system, made up of more than 2,900 individual reefs.",
+    "source": {
+      "title": "Wikipedia: Great Barrier Reef",
+      "url": "https://en.wikipedia.org/wiki/Great_Barrier_Reef"
+    }
+  },
+  {
+    "id": "sahara",
+    "category": "earth",
+    "text": "The Sahara is the largest hot desert in the world, but only the third-largest desert overall, after Antarctica and the Arctic.",
+    "source": {
+      "title": "Wikipedia: Sahara",
+      "url": "https://en.wikipedia.org/wiki/Sahara"
+    }
+  },
+  {
+    "id": "antarctica-desert",
+    "category": "earth",
+    "text": "Antarctica is mainly a polar desert.",
+    "source": {
+      "title": "Wikipedia: Antarctica",
+      "url": "https://en.wikipedia.org/wiki/Antarctica"
+    }
+  },
+  {
+    "id": "challenger-deep",
+    "category": "earth",
+    "text": "The Challenger Deep, in the Mariana Trench of the western Pacific, is the deepest known point of the Earth's seabed.",
+    "source": {
+      "title": "Wikipedia: Challenger Deep",
+      "url": "https://en.wikipedia.org/wiki/Challenger_Deep"
+    }
+  },
+  {
+    "id": "lake-baikal",
+    "category": "earth",
+    "text": "Lake Baikal in Siberia is the deepest lake in the world.",
+    "source": {
+      "title": "Wikipedia: Lake Baikal",
+      "url": "https://en.wikipedia.org/wiki/Lake_Baikal"
+    }
+  },
+  {
+    "id": "dead-sea",
+    "category": "earth",
+    "text": "The shores of the Dead Sea are the lowest land-based elevation on Earth.",
+    "source": {
+      "title": "Wikipedia: Dead Sea",
+      "url": "https://en.wikipedia.org/wiki/Dead_Sea"
+    }
+  },
+  {
+    "id": "angel-falls",
+    "category": "earth",
+    "text": "Angel Falls in Venezuela is the world's tallest uninterrupted waterfall, at 979 metres.",
+    "source": {
+      "title": "Wikipedia: Angel Falls",
+      "url": "https://en.wikipedia.org/wiki/Angel_Falls"
+    }
+  },
+  {
+    "id": "pacific-ocean",
+    "category": "earth",
+    "text": "The Pacific is both the largest and the deepest of the Earth's oceans.",
+    "source": {
+      "title": "Wikipedia: Pacific Ocean",
+      "url": "https://en.wikipedia.org/wiki/Pacific_Ocean"
+    }
+  },
+  {
+    "id": "everest-height",
+    "category": "earth",
+    "text": "Mount Everest was measured at 8,848.86 metres in a joint Nepalese and Chinese survey in 2020.",
+    "source": {
+      "title": "Wikipedia: Mount Everest",
+      "url": "https://en.wikipedia.org/wiki/Mount_Everest"
+    }
+  },
+  {
+    "id": "krakatoa-sound",
+    "category": "earth",
+    "text": "The 1883 eruption of Krakatoa produced the loudest known sound in history; it was heard about 4,800 kilometres away.",
+    "source": {
+      "title": "Wikipedia: 1883 eruption of Krakatoa",
+      "url": "https://en.wikipedia.org/wiki/1883_eruption_of_Krakatoa"
+    }
+  },
+  {
+    "id": "lightning-heat",
+    "category": "science",
+    "text": "The air around a lightning flash heats rapidly to about 30,000 °C.",
+    "source": {
+      "title": "Wikipedia: Lightning",
+      "url": "https://en.wikipedia.org/wiki/Lightning"
+    }
+  },
+  {
+    "id": "speed-of-light",
+    "category": "science",
+    "text": "The speed of light in a vacuum is exactly 299,792,458 metres per second.",
+    "source": {
+      "title": "Wikipedia: Speed of light",
+      "url": "https://en.wikipedia.org/wiki/Speed_of_light"
+    }
+  },
+  {
+    "id": "metre-definition",
+    "category": "science",
+    "text": "Since 2019 the metre has been defined as the distance light travels in a vacuum in 1/299,792,458 of a second.",
+    "source": {
+      "title": "Wikipedia: Metre",
+      "url": "https://en.wikipedia.org/wiki/Metre"
+    }
+  },
+  {
+    "id": "absolute-zero",
+    "category": "science",
+    "text": "Absolute zero, the bottom of the Kelvin scale, is −273.15 °C.",
+    "source": {
+      "title": "Wikipedia: Absolute zero",
+      "url": "https://en.wikipedia.org/wiki/Absolute_zero"
+    }
+  },
+  {
+    "id": "gallium-melts",
+    "category": "science",
+    "text": "The metal gallium melts at 29.76 °C, cooler than the human body.",
+    "source": {
+      "title": "Wikipedia: Gallium",
+      "url": "https://en.wikipedia.org/wiki/Gallium"
+    }
+  },
+  {
+    "id": "mercury-liquid",
+    "category": "science",
+    "text": "Mercury is the only metallic element known to be liquid at standard temperature and pressure.",
+    "source": {
+      "title": "Wikipedia: Mercury (element)",
+      "url": "https://en.wikipedia.org/wiki/Mercury_(element)"
+    }
+  },
+  {
+    "id": "diamond-hardest",
+    "category": "science",
+    "text": "Of all known substances, diamond packs the most atoms into a given volume, which is why it is both the hardest and the least compressible.",
+    "source": {
+      "title": "Wikipedia: Diamond",
+      "url": "https://en.wikipedia.org/wiki/Diamond"
+    }
+  },
+  {
+    "id": "helium-abundance",
+    "category": "science",
+    "text": "Helium is the second-lightest and second-most abundant element in the observable universe, after hydrogen.",
+    "source": {
+      "title": "Wikipedia: Helium",
+      "url": "https://en.wikipedia.org/wiki/Helium"
+    }
+  },
+  {
+    "id": "eiffel-sun",
+    "category": "science",
+    "text": "On sunny days the top of the Eiffel Tower can lean away from the Sun by up to 18 centimetres, because the metal on the sunlit side expands.",
+    "source": {
+      "title": "Wikipedia: Eiffel Tower",
+      "url": "https://en.wikipedia.org/wiki/Eiffel_Tower"
+    }
+  },
+  {
+    "id": "bones-count",
+    "category": "body",
+    "text": "A newborn has around 270 bones; an adult has about 206, because some fuse together while growing.",
+    "source": {
+      "title": "Wikipedia: Human skeleton",
+      "url": "https://en.wikipedia.org/wiki/Human_skeleton"
+    }
+  },
+  {
+    "id": "stapes",
+    "category": "body",
+    "text": "The stapes, in the middle ear, is the smallest and lightest bone in the human body.",
+    "source": {
+      "title": "Wikipedia: Stapes",
+      "url": "https://en.wikipedia.org/wiki/Stapes"
+    }
+  },
+  {
+    "id": "femur",
+    "category": "body",
+    "text": "The femur, or thigh bone, is the longest bone in the human body.",
+    "source": {
+      "title": "Wikipedia: Femur",
+      "url": "https://en.wikipedia.org/wiki/Femur"
+    }
+  },
+  {
+    "id": "tooth-enamel",
+    "category": "body",
+    "text": "Tooth enamel is the hardest substance in the human body.",
+    "source": {
+      "title": "Wikipedia: Tooth enamel",
+      "url": "https://en.wikipedia.org/wiki/Tooth_enamel"
+    }
+  },
+  {
+    "id": "cornea",
+    "category": "body",
+    "text": "A healthy cornea, the clear front of the eye, has no blood vessels.",
+    "source": {
+      "title": "Wikipedia: Cornea",
+      "url": "https://en.wikipedia.org/wiki/Cornea"
+    }
+  },
+  {
+    "id": "googol",
+    "category": "numbers",
+    "text": "A googol is the number 1 followed by one hundred zeros.",
+    "source": {
+      "title": "Wikipedia: Googol",
+      "url": "https://en.wikipedia.org/wiki/Googol"
+    }
+  },
+  {
+    "id": "rubiks-cube",
+    "category": "numbers",
+    "text": "A Rubik's Cube can be arranged in about 43 quintillion different ways.",
+    "source": {
+      "title": "Wikipedia: Rubik's Cube",
+      "url": "https://en.wikipedia.org/wiki/Rubik's_Cube"
+    }
+  },
+  {
+    "id": "shannon-number",
+    "category": "numbers",
+    "text": "The Shannon number, a conservative estimate of how many different games of chess are possible, is 10 to the power of 120.",
+    "source": {
+      "title": "Wikipedia: Shannon number",
+      "url": "https://en.wikipedia.org/wiki/Shannon_number"
+    }
+  },
+  {
+    "id": "pi-day",
+    "category": "numbers",
+    "text": "Pi Day is celebrated on March 14 because 3, 1 and 4 are the first three digits of π.",
+    "source": {
+      "title": "Wikipedia: Pi Day",
+      "url": "https://en.wikipedia.org/wiki/Pi_Day"
+    }
+  },
+  {
+    "id": "marathon-distance",
+    "category": "numbers",
+    "text": "A marathon is exactly 42.195 kilometres long.",
+    "source": {
+      "title": "Wikipedia: Marathon",
+      "url": "https://en.wikipedia.org/wiki/Marathon"
+    }
+  },
+  {
+    "id": "qwerty",
+    "category": "language",
+    "text": "The QWERTY keyboard layout is named after the first six letter keys on its top row.",
+    "source": {
+      "title": "Wikipedia: QWERTY",
+      "url": "https://en.wikipedia.org/wiki/QWERTY"
+    }
+  },
+  {
+    "id": "pangram",
+    "category": "language",
+    "text": "A pangram uses every letter of the alphabet. The best-known English one is “The quick brown fox jumps over the lazy dog”.",
+    "source": {
+      "title": "Wikipedia: Pangram",
+      "url": "https://en.wikipedia.org/wiki/Pangram"
+    }
+  },
+  {
+    "id": "hawaiian-alphabet",
+    "category": "language",
+    "text": "The official Hawaiian alphabet has just 13 letters: five vowels and eight consonants.",
+    "source": {
+      "title": "Wikipedia: Hawaiian alphabet",
+      "url": "https://en.wikipedia.org/wiki/Hawaiian_alphabet"
+    }
+  },
+  {
+    "id": "rotokas",
+    "category": "language",
+    "text": "The Rotokas alphabet is the smallest alphabet in use today.",
+    "source": {
+      "title": "Wikipedia: Rotokas alphabet",
+      "url": "https://en.wikipedia.org/wiki/Rotokas_alphabet"
+    }
+  },
+  {
+    "id": "png-languages",
+    "category": "language",
+    "text": "Papua New Guinea has about 840 known spoken languages, making it the most linguistically diverse country in the world.",
+    "source": {
+      "title": "Wikipedia: Papua New Guinea",
+      "url": "https://en.wikipedia.org/wiki/Papua_New_Guinea"
+    }
+  },
+  {
+    "id": "lego-name",
+    "category": "language",
+    "text": "The name Lego comes from the Danish phrase “leg godt”, which means “play well”.",
+    "source": {
+      "title": "Wikipedia: Lego",
+      "url": "https://en.wikipedia.org/wiki/Lego"
+    }
+  },
+  {
+    "id": "vatican",
+    "category": "history",
+    "text": "Vatican City is the smallest country in the world, both by area and by population.",
+    "source": {
+      "title": "Wikipedia: Vatican City",
+      "url": "https://en.wikipedia.org/wiki/Vatican_City"
+    }
+  },
+  {
+    "id": "russia-time-zones",
+    "category": "earth",
+    "text": "Russia spans eleven time zones.",
+    "source": {
+      "title": "Wikipedia: Russia",
+      "url": "https://en.wikipedia.org/wiki/Russia"
+    }
+  },
+  {
+    "id": "canada-coastline",
+    "category": "earth",
+    "text": "Canada has the longest coastline of any country.",
+    "source": {
+      "title": "Wikipedia: Canada",
+      "url": "https://en.wikipedia.org/wiki/Canada"
+    }
+  },
+  {
+    "id": "shortest-war",
+    "category": "history",
+    "text": "The Anglo-Zanzibar War of 1896 lasted between 38 and 45 minutes, the shortest recorded war in history.",
+    "source": {
+      "title": "Wikipedia: Anglo-Zanzibar War",
+      "url": "https://en.wikipedia.org/wiki/Anglo-Zanzibar_War"
+    }
+  },
+  {
+    "id": "ada-lovelace",
+    "category": "history",
+    "text": "Ada Lovelace is often considered the first computer programmer.",
+    "source": {
+      "title": "Wikipedia: Ada Lovelace",
+      "url": "https://en.wikipedia.org/wiki/Ada_Lovelace"
+    }
+  },
+  {
+    "id": "first-photograph",
+    "category": "history",
+    "text": "The oldest surviving photograph is “View from the Window at Le Gras”, made by Nicéphore Niépce in 1827.",
+    "source": {
+      "title": "Wikipedia: View from the Window at Le Gras",
+      "url": "https://en.wikipedia.org/wiki/View_from_the_Window_at_Le_Gras"
+    }
+  },
+  {
+    "id": "nintendo-cards",
+    "category": "history",
+    "text": "Nintendo was founded in 1889 to make handmade playing cards.",
+    "source": {
+      "title": "Wikipedia: Nintendo",
+      "url": "https://en.wikipedia.org/wiki/Nintendo"
+    }
+  }
+]

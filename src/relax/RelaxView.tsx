@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { FunFactCard } from "../funfact/FunFactCard";
 import { IconBtn } from "../ui/IconBtn";
 import { Spinner } from "../ui/Spinner";
 import { readRelaxState, writeRelaxState } from "./api";
@@ -19,6 +20,7 @@ import { RELAX_GAMES, findRelaxGame, type RelaxGame } from "./registry";
 import {
   emptyRelaxState,
   gameStats,
+  localDayKey,
   recordResult,
   withGame,
   type GameResult,
@@ -30,6 +32,9 @@ import "./relax.css";
 type Props = {
   onClose: () => void;
   onOpenFocus: () => void;
+  onInsertIntoDaily: (markdown: string) => Promise<void>;
+  onNeedReadAloudVoice?: () => void;
+  onOk?: (message: string) => void;
   onError?: (message: string) => void;
 };
 
@@ -43,7 +48,14 @@ function lazyGame(game: RelaxGame) {
   return cmp;
 }
 
-export function RelaxView({ onClose, onOpenFocus, onError }: Props) {
+export function RelaxView({
+  onClose,
+  onOpenFocus,
+  onInsertIntoDaily,
+  onNeedReadAloudVoice,
+  onOk,
+  onError,
+}: Props) {
   const { t } = useTranslation();
   const [state, setState] = useState<RelaxState>(emptyRelaxState);
   const [loaded, setLoaded] = useState(false);
@@ -195,6 +207,25 @@ export function RelaxView({ onClose, onOpenFocus, onError }: Props) {
       <div className="sync-body relax-hub">
         {breakBanner}
         <p className="sync-help muted">{t("relax.help")}</p>
+        {loaded ? (
+          <section className="sync-card relax-funfact">
+            <div className="insight-chart-title">{t("funfact.title")}</div>
+            <FunFactCard
+              dayKey={localDayKey()}
+              mutedCategories={state.prefs.mutedFactCategories}
+              onMutedChange={(next) =>
+                update((prev) => ({
+                  ...prev,
+                  prefs: { ...prev.prefs, mutedFactCategories: next },
+                }))
+              }
+              onInsertIntoDaily={onInsertIntoDaily}
+              onNeedReadAloudVoice={onNeedReadAloudVoice}
+              onOk={onOk}
+              onError={onError}
+            />
+          </section>
+        ) : null}
         {RELAX_GAMES.length === 0 ? (
           <div className="relax-empty muted">
             <Gamepad2 size={28} aria-hidden />
@@ -248,6 +279,20 @@ export function RelaxView({ onClose, onOpenFocus, onError }: Props) {
             <span>{t("relax.offerOnBreak")}</span>
           </label>
           <p className="sync-help muted">{t("relax.offerOnBreakHelp")}</p>
+          <label className="sync-check">
+            <input
+              type="checkbox"
+              checked={state.prefs.funFactOnBrief}
+              disabled={!loaded}
+              onChange={(e) =>
+                update((prev) => ({
+                  ...prev,
+                  prefs: { ...prev.prefs, funFactOnBrief: e.target.checked },
+                }))
+              }
+            />
+            <span>{t("funfact.showOnBrief")}</span>
+          </label>
         </section>
       </div>
     </div>

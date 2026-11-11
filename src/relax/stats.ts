@@ -16,6 +16,10 @@ export type GameStats = {
 export type RelaxPrefs = {
   /** Offer Relax when a Focus pomodoro break starts. Off by default. */
   offerOnBreak: boolean;
+  /** Show the Fun fact of the day on the Morning brief (#130). On by default. */
+  funFactOnBrief: boolean;
+  /** Fun fact categories the user asked to see less of. */
+  mutedFactCategories: string[];
 };
 
 export type RelaxState = {
@@ -46,7 +50,11 @@ export function emptyGameStats(): GameStats {
 }
 
 export function emptyRelaxState(): RelaxState {
-  return { version: 1, prefs: { offerOnBreak: false }, games: {} };
+  return {
+    version: 1,
+    prefs: { offerOnBreak: false, funFactOnBrief: true, mutedFactCategories: [] },
+    games: {},
+  };
 }
 
 function count(value: unknown): number {
@@ -60,8 +68,22 @@ export function normalizeRelaxState(raw: unknown): RelaxState {
   if (!raw || typeof raw !== "object") return out;
   const obj = raw as { prefs?: unknown; games?: unknown };
   if (obj.prefs && typeof obj.prefs === "object") {
-    out.prefs.offerOnBreak =
-      (obj.prefs as { offerOnBreak?: unknown }).offerOnBreak === true;
+    const p = obj.prefs as {
+      offerOnBreak?: unknown;
+      funFactOnBrief?: unknown;
+      mutedFactCategories?: unknown;
+    };
+    out.prefs.offerOnBreak = p.offerOnBreak === true;
+    out.prefs.funFactOnBrief = p.funFactOnBrief !== false;
+    if (Array.isArray(p.mutedFactCategories)) {
+      out.prefs.mutedFactCategories = [
+        ...new Set(
+          p.mutedFactCategories.filter(
+            (c): c is string => typeof c === "string" && c.length > 0,
+          ),
+        ),
+      ];
+    }
   }
   if (obj.games && typeof obj.games === "object" && !Array.isArray(obj.games)) {
     for (const [id, value] of Object.entries(

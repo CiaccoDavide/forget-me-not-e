@@ -49,6 +49,28 @@ export function MainModePanel() {
     settingsFocusSection, showInFolderLabel, syncConflictSession, t, tabWidth,
     togglePinnedNote, vaultPath, zenMode, zenTypewriter,
   } = useWorkspaceCtx();
+  const insertIntoDaily = async (markdown: string) => {
+    const key = dayKey(new Date());
+    const path = dailyNotePath(key);
+    await persist();
+    const exists = notesRef.current.some((n: any) => n.path === path);
+    if (!exists) {
+      try {
+        await localVault.createNote(path);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (!/already exists/i.test(msg)) throw err;
+      }
+    }
+    const body = await localVault.readNote(path);
+    const next = body.endsWith("\n")
+      ? `${body}\n${markdown.trim()}\n`
+      : `${body}\n\n${markdown.trim()}\n`;
+    await localVault.writeNote(path, next);
+    await refreshNotes(path);
+    await openNote(path);
+    setMainMode("note");
+  };
   return (
       <ErrorBoundary area={`panel:${mainMode}`} resetKeys={[mainMode, activePath]}>
       {mainMode === "brief" ? (
@@ -94,28 +116,7 @@ export function MainModePanel() {
           }}
           onOpenWeatherPanel={() => setMainMode("weather")}
           onError={setError}
-          onInsertIntoDaily={async (markdown) => {
-            const key = dayKey(new Date());
-            const path = dailyNotePath(key);
-            await persist();
-            const exists = notesRef.current.some((n: any) => n.path === path);
-            if (!exists) {
-              try {
-                await localVault.createNote(path);
-              } catch (err) {
-                const msg = err instanceof Error ? err.message : String(err);
-                if (!/already exists/i.test(msg)) throw err;
-              }
-            }
-            const body = await localVault.readNote(path);
-            const next = body.endsWith("\n")
-              ? `${body}\n${markdown.trim()}\n`
-              : `${body}\n\n${markdown.trim()}\n`;
-            await localVault.writeNote(path, next);
-            await refreshNotes(path);
-            await openNote(path);
-            setMainMode("note");
-          }}
+          onInsertIntoDaily={insertIntoDaily}
         />
       ) : mainMode === "insight" ? (
         <InsightView
@@ -331,6 +332,12 @@ export function MainModePanel() {
         <RelaxView
           onClose={() => setMainMode("note")}
           onOpenFocus={() => setMainMode("focus")}
+          onInsertIntoDaily={insertIntoDaily}
+          onNeedReadAloudVoice={() => {
+            setSettingsFocusSection("readAloud");
+            setMainMode("settings");
+          }}
+          onOk={(msg) => setOkMsg(msg)}
           onError={setError}
         />
       ) : mainMode === "trash" ? (

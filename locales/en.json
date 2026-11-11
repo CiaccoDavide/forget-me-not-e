@@ -1525,5 +1525,30 @@
     "breakOfferOpen": "Relax for the break",
     "breakOver": "Break over.",
     "breakOverBackToFocus": "Back to Focus"
+  },
+  "funfact": {
+    "title": "Fun fact of the day",
+    "heading": "Fun fact:",
+    "another": "Another",
+    "copy": "Copy",
+    "copied": "Fact copied.",
+    "saveToNote": "Save to today's note",
+    "readAloud": "Read aloud",
+    "source": "Source: {{title}}",
+    "muteCategory": "Fewer {{category}} facts",
+    "unmuteAll": "Show all topics",
+    "showOnBrief": "Show the fun fact on the Morning brief",
+    "englishOnly": "Facts are available in English for now.",
+    "categories": {
+      "body": "Human body",
+      "earth": "Earth",
+      "food": "Food",
+      "history": "History",
+      "language": "Language",
+      "nature": "Nature",
+      "numbers": "Numbers",
+      "science": "Science",
+      "space": "Space"
+    }
   }
 }

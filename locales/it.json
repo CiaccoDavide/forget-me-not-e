@@ -1525,5 +1525,30 @@
     "breakOfferOpen": "Relax per la pausa",
     "breakOver": "Pausa finita.",
     "breakOverBackToFocus": "Torna a Focus"
+  },
+  "funfact": {
+    "title": "Curiosità del giorno",
+    "heading": "Curiosità:",
+    "another": "Un'altra",
+    "copy": "Copia",
+    "copied": "Curiosità copiata.",
+    "saveToNote": "Salva nella nota di oggi",
+    "readAloud": "Leggi ad alta voce",
+    "source": "Fonte: {{title}}",
+    "muteCategory": "Meno curiosità su {{category}}",
+    "unmuteAll": "Mostra tutti gli argomenti",
+    "showOnBrief": "Mostra la curiosità nel Morning brief",
+    "englishOnly": "Per ora le curiosità sono disponibili in inglese.",
+    "categories": {
+      "body": "Corpo umano",
+      "earth": "Terra",
+      "food": "Cibo",
+      "history": "Storia",
+      "language": "Lingua",
+      "nature": "Natura",
+      "numbers": "Numeri",
+      "science": "Scienza",
+      "space": "Spazio"
+    }
   }
 }

@@ -90,6 +90,8 @@ export function briefToSpeakableMarkdown(
     pins: string;
     empty: string;
   },
+  /** Fun fact of the day, when shown on the brief (#130). */
+  funFact?: { heading: string; text: string } | null,
 ): string {
   const lines: string[] = [`# ${labels.title}`, "", `## ${labels.overdue}`];
   if (model.overdue.length === 0) lines.push(`- ${labels.empty}`);
@@ -104,6 +106,7 @@ export function briefToSpeakableMarkdown(
   lines.push("", `## ${labels.pins}`);
   if (model.pins.length === 0) lines.push(`- ${labels.empty}`);
   else for (const p of model.pins.slice(0, 20)) lines.push(`- ${p}`);
+  if (funFact?.text.trim()) lines.push("", `## ${funFact.heading}`, funFact.text.trim());
   return lines.join("\n");
 }
 

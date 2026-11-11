@@ -1525,5 +1525,30 @@
     "breakOfferOpen": "休息时放松一下",
     "breakOver": "休息结束。",
     "breakOverBackToFocus": "返回 Focus"
+  },
+  "funfact": {
+    "title": "每日趣闻",
+    "heading": "趣闻：",
+    "another": "换一条",
+    "copy": "复制",
+    "copied": "已复制趣闻。",
+    "saveToNote": "保存到今天的笔记",
+    "readAloud": "朗读",
+    "source": "来源：{{title}}",
+    "muteCategory": "减少“{{category}}”类趣闻",
+    "unmuteAll": "显示所有主题",
+    "showOnBrief": "在 Morning brief 中显示趣闻",
+    "englishOnly": "趣闻目前仅提供英文。",
+    "categories": {
+      "body": "人体",
+      "earth": "地球",
+      "food": "食物",
+      "history": "历史",
+      "language": "语言",
+      "nature": "自然",
+      "numbers": "数字",
+      "science": "科学",
+      "space": "太空"
+    }
   }
 }

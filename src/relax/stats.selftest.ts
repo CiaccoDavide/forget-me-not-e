@@ -27,6 +27,18 @@ for (const bad of [null, undefined, "x", 3, [], { games: [] }, { games: { a: 1 }
 assert(!normalizeRelaxState({ prefs: { offerOnBreak: "yes" } }).prefs.offerOnBreak, "pref strict");
 assert(normalizeRelaxState({ prefs: { offerOnBreak: true } }).prefs.offerOnBreak, "pref on");
 
+// Fun fact prefs (#130): on by default, muted categories de-duplicated.
+assert(emptyRelaxState().prefs.funFactOnBrief, "fun fact on by default");
+assert(!normalizeRelaxState({ prefs: { funFactOnBrief: false } }).prefs.funFactOnBrief, "fun fact off");
+assert(
+  same(
+    normalizeRelaxState({ prefs: { mutedFactCategories: ["space", 3, "space", ""] } }).prefs
+      .mutedFactCategories,
+    ["space"],
+  ),
+  "muted categories sanitised",
+);
+
 // Field sanitising.
 const dirty = normalizeRelaxState({
   games: {

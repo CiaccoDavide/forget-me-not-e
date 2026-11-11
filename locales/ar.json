@@ -1525,5 +1525,30 @@
     "breakOfferOpen": "استرخِ خلال الاستراحة",
     "breakOver": "انتهت الاستراحة.",
     "breakOverBackToFocus": "العودة إلى Focus"
+  },
+  "funfact": {
+    "title": "معلومة اليوم الطريفة",
+    "heading": "معلومة طريفة:",
+    "another": "معلومة أخرى",
+    "copy": "نسخ",
+    "copied": "تم نسخ المعلومة.",
+    "saveToNote": "حفظ في ملاحظة اليوم",
+    "readAloud": "قراءة بصوت عالٍ",
+    "source": "المصدر: {{title}}",
+    "muteCategory": "معلومات أقل عن {{category}}",
+    "unmuteAll": "إظهار كل المواضيع",
+    "showOnBrief": "إظهار المعلومة الطريفة في Morning brief",
+    "englishOnly": "المعلومات متاحة بالإنجليزية حاليًا.",
+    "categories": {
+      "body": "جسم الإنسان",
+      "earth": "الأرض",
+      "food": "الطعام",
+      "history": "التاريخ",
+      "language": "اللغة",
+      "nature": "الطبيعة",
+      "numbers": "الأرقام",
+      "science": "العلوم",
+      "space": "الفضاء"
+    }
   }
 }

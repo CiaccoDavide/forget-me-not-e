@@ -50,6 +50,9 @@ import {
 import { formatWeatherReport } from "../../weather/summary";
 import { weatherCondition } from "../../weather/wmo";
 import { RelaxBreakOffer } from "../../relax";
+import { readRelaxState } from "../../relax/api";
+import { localDayKey } from "../../relax/stats";
+import { factForDay, loadFunFacts } from "../../funfact/facts";
 import {
   startReadAloud,
   stopReadAloud,
@@ -3559,6 +3562,11 @@ export function Workspace({
             openSync: () => setMainMode("sync"),
             openWeather: () => setMainMode("weather"),
             openRelax: () => setMainMode("relax"),
+            funFact: async () => {
+              const [facts, relax] = await Promise.all([loadFunFacts(), readRelaxState()]);
+              const fact = factForDay(facts, localDayKey(), relax.prefs.mutedFactCategories);
+              return fact ? fact.text : "";
+            },
             weatherReport: async () => {
               const c = await getAppConfig();
               const prefs = prefsFromAppConfig(c);

@@ -1525,5 +1525,30 @@
     "breakOfferOpen": "Relaks na przerwę",
     "breakOver": "Koniec przerwy.",
     "breakOverBackToFocus": "Wróć do Focus"
+  },
+  "funfact": {
+    "title": "Ciekawostka dnia",
+    "heading": "Ciekawostka:",
+    "another": "Kolejna",
+    "copy": "Kopiuj",
+    "copied": "Skopiowano ciekawostkę.",
+    "saveToNote": "Zapisz w dzisiejszej notatce",
+    "readAloud": "Czytaj na głos",
+    "source": "Źródło: {{title}}",
+    "muteCategory": "Mniej ciekawostek: {{category}}",
+    "unmuteAll": "Pokaż wszystkie tematy",
+    "showOnBrief": "Pokazuj ciekawostkę w Morning brief",
+    "englishOnly": "Ciekawostki są na razie dostępne po angielsku.",
+    "categories": {
+      "body": "Ciało człowieka",
+      "earth": "Ziemia",
+      "food": "Jedzenie",
+      "history": "Historia",
+      "language": "Język",
+      "nature": "Przyroda",
+      "numbers": "Liczby",
+      "science": "Nauka",
+      "space": "Kosmos"
+    }
   }
 }

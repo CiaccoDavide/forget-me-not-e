@@ -1525,5 +1525,30 @@
     "breakOfferOpen": "In der Pause entspannen",
     "breakOver": "Pause vorbei.",
     "breakOverBackToFocus": "Zurück zu Focus"
+  },
+  "funfact": {
+    "title": "Wissenswertes des Tages",
+    "heading": "Wissenswertes:",
+    "another": "Noch eins",
+    "copy": "Kopieren",
+    "copied": "Fakt kopiert.",
+    "saveToNote": "In der heutigen Notiz speichern",
+    "readAloud": "Vorlesen",
+    "source": "Quelle: {{title}}",
+    "muteCategory": "Weniger zu {{category}}",
+    "unmuteAll": "Alle Themen anzeigen",
+    "showOnBrief": "Wissenswertes im Morning Brief anzeigen",
+    "englishOnly": "Die Fakten sind vorerst nur auf Englisch verfügbar.",
+    "categories": {
+      "body": "Menschlicher Körper",
+      "earth": "Erde",
+      "food": "Essen",
+      "history": "Geschichte",
+      "language": "Sprache",
+      "nature": "Natur",
+      "numbers": "Zahlen",
+      "science": "Wissenschaft",
+      "space": "Weltraum"
+    }
   }
 }

@@ -12,6 +12,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Fun fact of the day in Relax and on the Morning brief: 76 curated facts checked against a source, picked offline by date (same fact all day, no repeats until the list is used up); Another, Copy, Save to today's Daily note, Read aloud, hide a topic; “fun fact” in the Command overlay; included when the brief is read aloud (#130).
 - Relax section (More → Relax, “open relax” in the Command overlay, Perspectives): a hub for small offline games with a shared game frame (pause, restart, how to play), per-vault stats, and an optional “Relax for the break” offer when a Focus pomodoro break starts (#129).
 - Insight note graph: zoom/pan (+ reset), active-note pulse, find/jump, denser label/edge readability (#95).
 - Eight more theme presets (Ocean, Slate, Ember, Nord, Rose, Sand, Paper, Dusk) — 14 total (#104).

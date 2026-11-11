@@ -30,6 +30,7 @@ export type CommandToolName =
   | "read_aloud"
   | "open_weather"
   | "open_relax"
+  | "fun_fact"
   | "weather_report";
 
 export const COMMAND_TOOLS = [
@@ -187,6 +188,13 @@ export const COMMAND_TOOLS = [
       String.raw`\b(open|show|play)\b.*\b(relax|games?)\b`,
       String.raw`\brelax\b`,
     ],
+  },
+  {
+    name: "fun_fact",
+    description:
+      "Tell the user today's fun fact of the day from the bundled offline collection.",
+    parameters: { type: "object", properties: {}, required: [] as string[] },
+    triggers: [String.raw`\bfun fact\b`, String.raw`\bfact of the day\b`],
   },
   {
     name: "weather_report",
@@ -544,6 +552,8 @@ export type CommandHandlers = {
   openSync: () => void;
   openWeather: () => void;
   openRelax: () => void;
+  /** Today's fun fact text for the overlay reply. */
+  funFact: () => Promise<string> | string;
   /** Short forecast text for the overlay toast / reply. */
   weatherReport: () => Promise<string> | string;
   startFocus: (args?: StartFocusArgs) => void;
@@ -779,6 +789,11 @@ export async function executeCommandCalls(
         handlers.openRelax();
         done.push("open_relax");
         break;
+      case "fun_fact": {
+        const fact = await handlers.funFact();
+        done.push(fact.trim() || "fun_fact");
+        break;
+      }
       case "weather_report": {
         const summary = await handlers.weatherReport();
         done.push(summary.trim() || "weather_report");

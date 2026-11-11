@@ -1525,5 +1525,30 @@
     "breakOfferOpen": "休憩中にリラックス",
     "breakOver": "休憩終了です。",
     "breakOverBackToFocus": "Focus に戻る"
+  },
+  "funfact": {
+    "title": "今日の豆知識",
+    "heading": "豆知識：",
+    "another": "別の豆知識",
+    "copy": "コピー",
+    "copied": "豆知識をコピーしました。",
+    "saveToNote": "今日のノートに保存",
+    "readAloud": "読み上げ",
+    "source": "出典：{{title}}",
+    "muteCategory": "「{{category}}」を減らす",
+    "unmuteAll": "すべての話題を表示",
+    "showOnBrief": "Morning brief に豆知識を表示する",
+    "englishOnly": "豆知識は現在のところ英語のみです。",
+    "categories": {
+      "body": "人体",
+      "earth": "地球",
+      "food": "食べ物",
+      "history": "歴史",
+      "language": "言語",
+      "nature": "自然",
+      "numbers": "数",
+      "science": "科学",
+      "space": "宇宙"
+    }
   }
 }

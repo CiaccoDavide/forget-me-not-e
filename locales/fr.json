@@ -1525,5 +1525,30 @@
     "breakOfferOpen": "Se détendre pendant la pause",
     "breakOver": "Pause terminée.",
     "breakOverBackToFocus": "Retour à Focus"
+  },
+  "funfact": {
+    "title": "Le saviez-vous du jour",
+    "heading": "Le saviez-vous :",
+    "another": "Un autre",
+    "copy": "Copier",
+    "copied": "Fait copié.",
+    "saveToNote": "Enregistrer dans la note du jour",
+    "readAloud": "Lire à voix haute",
+    "source": "Source : {{title}}",
+    "muteCategory": "Moins de faits sur {{category}}",
+    "unmuteAll": "Afficher tous les sujets",
+    "showOnBrief": "Afficher le saviez-vous dans le Morning brief",
+    "englishOnly": "Les faits sont disponibles en anglais pour le moment.",
+    "categories": {
+      "body": "Corps humain",
+      "earth": "Terre",
+      "food": "Alimentation",
+      "history": "Histoire",
+      "language": "Langue",
+      "nature": "Nature",
+      "numbers": "Nombres",
+      "science": "Science",
+      "space": "Espace"
+    }
   }
 }

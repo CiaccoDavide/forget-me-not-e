@@ -1525,5 +1525,30 @@
     "breakOfferOpen": "Relax durante la pausa",
     "breakOver": "Pausa terminada.",
     "breakOverBackToFocus": "Volver a Focus"
+  },
+  "funfact": {
+    "title": "Dato curioso del día",
+    "heading": "Dato curioso:",
+    "another": "Otro",
+    "copy": "Copiar",
+    "copied": "Dato copiado.",
+    "saveToNote": "Guardar en la nota de hoy",
+    "readAloud": "Leer en voz alta",
+    "source": "Fuente: {{title}}",
+    "muteCategory": "Menos datos de {{category}}",
+    "unmuteAll": "Mostrar todos los temas",
+    "showOnBrief": "Mostrar el dato curioso en el Morning brief",
+    "englishOnly": "Por ahora los datos están disponibles en inglés.",
+    "categories": {
+      "body": "Cuerpo humano",
+      "earth": "Tierra",
+      "food": "Comida",
+      "history": "Historia",
+      "language": "Lengua",
+      "nature": "Naturaleza",
+      "numbers": "Números",
+      "science": "Ciencia",
+      "space": "Espacio"
+    }
   }
 }

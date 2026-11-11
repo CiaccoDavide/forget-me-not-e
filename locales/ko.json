@@ -1525,5 +1525,30 @@
     "breakOfferOpen": "휴식 시간에 쉬기",
     "breakOver": "휴식이 끝났습니다.",
     "breakOverBackToFocus": "Focus로 돌아가기"
+  },
+  "funfact": {
+    "title": "오늘의 재미있는 사실",
+    "heading": "재미있는 사실:",
+    "another": "다른 사실",
+    "copy": "복사",
+    "copied": "복사했습니다.",
+    "saveToNote": "오늘 노트에 저장",
+    "readAloud": "소리 내어 읽기",
+    "source": "출처: {{title}}",
+    "muteCategory": "{{category}} 주제 줄이기",
+    "unmuteAll": "모든 주제 표시",
+    "showOnBrief": "Morning brief에 재미있는 사실 표시",
+    "englishOnly": "현재 사실은 영어로만 제공됩니다.",
+    "categories": {
+      "body": "인체",
+      "earth": "지구",
+      "food": "음식",
+      "history": "역사",
+      "language": "언어",
+      "nature": "자연",
+      "numbers": "숫자",
+      "science": "과학",
+      "space": "우주"
+    }
   }
 }

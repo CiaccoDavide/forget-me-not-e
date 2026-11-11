@@ -1525,5 +1525,30 @@
     "breakOfferOpen": "Ontspannen tijdens de pauze",
     "breakOver": "Pauze voorbij.",
     "breakOverBackToFocus": "Terug naar Focus"
+  },
+  "funfact": {
+    "title": "Weetje van de dag",
+    "heading": "Weetje:",
+    "another": "Nog een",
+    "copy": "Kopiëren",
+    "copied": "Weetje gekopieerd.",
+    "saveToNote": "Opslaan in de notitie van vandaag",
+    "readAloud": "Voorlezen",
+    "source": "Bron: {{title}}",
+    "muteCategory": "Minder weetjes over {{category}}",
+    "unmuteAll": "Alle onderwerpen tonen",
+    "showOnBrief": "Weetje tonen in de Morning brief",
+    "englishOnly": "De weetjes zijn voorlopig alleen in het Engels beschikbaar.",
+    "categories": {
+      "body": "Menselijk lichaam",
+      "earth": "Aarde",
+      "food": "Eten",
+      "history": "Geschiedenis",
+      "language": "Taal",
+      "nature": "Natuur",
+      "numbers": "Getallen",
+      "science": "Wetenschap",
+      "space": "Ruimte"
+    }
   }
 }

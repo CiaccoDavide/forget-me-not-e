@@ -1,5 +1,5 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { newsGet, newsMarkRead, newsRefresh, type NewsItem, type NewsSnapshot } from "../news/api";
 import { headlinesPrompt, topHeadlines } from "../news/headlines";
 import { profileRead } from "../profile/api";
@@ -25,6 +25,7 @@ import { getAppConfig } from "./config";
 import { exportMarkdownAsAudio } from "../tts/exportAudio";
 import { startReadAloud, stopReadAloud } from "../tts/ReadAloudBar";
 import { readAloudPlayer } from "../tts/player";
+import { BriefFunFact, type FunFact } from "../funfact";
 
 type Props = {
   dayKey: string;
@@ -69,6 +70,10 @@ export function MorningBrief({
     [dayKey, tasks, events, pinnedNotes],
   );
   const [reading, setReading] = useState(false);
+  const funFactRef = useRef<FunFact | null>(null);
+  const setTodayFact = useCallback((fact: FunFact | null) => {
+    funFactRef.current = fact;
+  }, []);
   const [exportBusy, setExportBusy] = useState(false);
   const [wxForecast, setWxForecast] = useState<WeatherForecast | null>(null);
   const [wxLoading, setWxLoading] = useState(true);
@@ -219,7 +224,9 @@ export function MorningBrief({
                   todayEvents: t("brief.todayEvents"),
                   pins: t("brief.pins"),
                   empty: t("brief.empty"),
-                });
+                }, funFactRef.current
+                  ? { heading: t("funfact.title"), text: funFactRef.current.text }
+                  : null);
                 void startReadAloud(md, "note").then((ok) => {
                   if (ok) return;
                   const err = readAloudPlayer.snapshot().error;
@@ -247,7 +254,9 @@ export function MorningBrief({
                   todayEvents: t("brief.todayEvents"),
                   pins: t("brief.pins"),
                   empty: t("brief.empty"),
-                });
+                }, funFactRef.current
+                  ? { heading: t("funfact.title"), text: funFactRef.current.text }
+                  : null);
                 void exportMarkdownAsAudio(md, {
                   defaultName: `morning-brief-${model.dayKey}.wav`,
                   labels: {
@@ -293,6 +302,17 @@ export function MorningBrief({
             onOpenPanel={wxNeedsPlace ? undefined : onOpenWeatherPanel}
           />
         </BriefSection>
+
+        <BriefFunFact
+          dayKey={dayKey}
+          wrap={(children) => (
+            <BriefSection title={t("funfact.title")}>{children}</BriefSection>
+          )}
+          onInsertIntoDaily={onInsertIntoDaily}
+          onTodayFact={setTodayFact}
+          onNeedReadAloudVoice={onNeedReadAloudVoice}
+          onError={onError}
+        />
 
         <BriefSection title={t("brief.overdue")}>
           {model.overdue.length === 0 ? (
