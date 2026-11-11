@@ -25,6 +25,7 @@ mod profile;
 mod quit;
 mod reminders;
 mod state;
+mod sync;
 mod tray;
 mod tts;
 mod userfiles;

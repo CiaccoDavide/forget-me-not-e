@@ -101,6 +101,8 @@ Touch editor (#140 first lap): `MobileFormatBar` when `formFactor === "phone"` a
 
 Touch gestures (#141 first lap): `useLongPress` on the note tree; `ContextMenu` renders as a bottom sheet on phone; `FolderPickDialog` for Move to…; hover-only CSS gated with `@media (hover: none)`.
 
+Sync backends (#142 / ADR-0012): `src-tauri/src/sync/` — `CliGit` on desktop, `UnavailableBackend` on Android until `LibGit` (`git2`). Commands use `default_backend()`.
+
 ## Tests
 
 - Prefer `*.selftest.ts` next to the module (plain asserts, no framework).

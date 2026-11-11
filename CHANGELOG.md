@@ -2,6 +2,7 @@
 
 ### Added
 
+- Sync backend seam for Android: `SyncBackend` trait with desktop `CliGit` (system git) and an Android stub until in-process libgit2; ADR-0012 picks `git2` over gitoxide (no push/rebase yet) and GitHub REST. LibGit implementation and Keystore tokens still later (#142).
 - Touch first lap for tree actions: long-press opens a bottom action sheet on phone (right-click still works on desktop), Move to… uses a folder picker instead of a text prompt, HTML5 drag disabled off desktop, and hover-only chrome stays visible when `(hover: none)`. Board/calendar drag and swipe gestures still later (#141).
 - Phone format bar above the keyboard (bold/italic/link/list/heading/checkbox/wiki/tag/code/slash, undo/redo, hide keyboard), `visualViewport` inset so the caret stays visible, larger preview tap targets for tasks and wiki links; status bar hidden on phone. Date pickers, autocomplete strip, and selection chrome still later (#140).
 - Phone shell first lap: single-pane notes list ↔ note, bottom nav for pinned modes, safe-area padding, Edit/Preview only (no split), and window min size down to 320×480 so 360px layouts fit; desktop ≥1000px unchanged. Bottom sheets, hardware back, and per-mode polish still later (#139).

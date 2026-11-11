@@ -1,8 +1,13 @@
 use crate::github::{self, CreatedRepo, DeviceCodeResponse, GitHubAuth, GitInfo};
 use crate::state::AppState;
+use crate::sync::{default_backend, SyncBackend};
 use serde::Serialize;
 use std::path::PathBuf;
 use tauri::{Emitter, State};
+
+fn backend() -> Box<dyn SyncBackend> {
+    default_backend()
+}
 
 fn require_vault(state: &AppState) -> Result<PathBuf, String> {
     state
@@ -36,7 +41,7 @@ pub fn github_get_status(state: State<'_, AppState>) -> Result<GitHubStatus, Str
     let vault = state.vault_path.lock().clone();
     let git = vault
         .as_ref()
-        .map(|v| github::git_info(v))
+        .map(|v| backend().status(v))
         .unwrap_or(GitInfo {
             is_repo: false,
             remote: None,
@@ -104,7 +109,7 @@ pub fn github_set_remote(url: String, state: State<'_, AppState>) -> Result<(), 
     if trimmed.is_empty() {
         return Err("Remote URL is empty".into());
     }
-    github::with_git_lock(|| github::set_remote(&vault, trimmed))
+    github::with_git_lock(|| backend().set_remote(&vault, trimmed))
 }
 
 #[tauri::command(async)]
@@ -120,7 +125,7 @@ pub fn github_create_repo(
         return Err("Repo name is empty".into());
     }
     let created = github::create_repo(&token, repo_name, private)?;
-    github::with_git_lock(|| github::set_remote(&vault, &created.clone_url))?;
+    github::with_git_lock(|| backend().set_remote(&vault, &created.clone_url))?;
     Ok(created)
 }
 
@@ -133,7 +138,7 @@ pub fn github_sync(
     let token = github::require_token()?;
     crate::crash::catch_panic(std::panic::AssertUnwindSafe(|| {
         github::with_git_lock(|| {
-            github::sync_vault(&vault, &token, |msg| {
+            backend().sync(&vault, &token, &mut |msg| {
                 let _ = app.emit("github-sync-progress", msg);
             })
         })
@@ -143,7 +148,7 @@ pub fn github_sync(
 #[tauri::command(async)]
 pub fn github_conflict_state(state: State<'_, AppState>) -> Result<github::ConflictState, String> {
     let vault = require_vault(&state)?;
-    github::with_git_lock(|| github::conflict_state(&vault))
+    github::with_git_lock(|| backend().conflict_state(&vault))
 }
 
 #[tauri::command(async)]
@@ -153,7 +158,7 @@ pub fn github_conflict_checkout(
     state: State<'_, AppState>,
 ) -> Result<(), String> {
     let vault = require_vault(&state)?;
-    github::with_git_lock(|| github::checkout_conflict_side(&vault, &path, &side))
+    github::with_git_lock(|| backend().checkout_conflict_side(&vault, &path, &side))
 }
 
 #[tauri::command(async)]
@@ -163,19 +168,19 @@ pub fn github_show_stage(
     state: State<'_, AppState>,
 ) -> Result<String, String> {
     let vault = require_vault(&state)?;
-    github::with_git_lock(|| github::show_index_stage(&vault, &path, stage))
+    github::with_git_lock(|| backend().show_stage(&vault, &path, stage))
 }
 
 #[tauri::command(async)]
 pub fn github_rebase_continue(state: State<'_, AppState>) -> Result<String, String> {
     let vault = require_vault(&state)?;
-    github::with_git_lock(|| github::rebase_continue(&vault))
+    github::with_git_lock(|| backend().rebase_continue(&vault))
 }
 
 #[tauri::command(async)]
 pub fn github_rebase_abort(state: State<'_, AppState>) -> Result<(), String> {
     let vault = require_vault(&state)?;
-    github::with_git_lock(|| github::rebase_abort(&vault))
+    github::with_git_lock(|| backend().rebase_abort(&vault))
 }
 
 #[tauri::command(async)]
