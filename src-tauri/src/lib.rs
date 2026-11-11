@@ -107,6 +107,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::get_platform,
+            platform::get_capabilities,
             commands::start_os_dictation,
             commands::open_microphone_settings,
             dictation::whisper_status,

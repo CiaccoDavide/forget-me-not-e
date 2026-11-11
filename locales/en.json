@@ -10,7 +10,8 @@
     "permissionDenied": "Permission denied: the app isn't allowed to access that file or folder.",
     "notFound": "The file or folder wasn't found.",
     "diskFull": "The disk is full.",
-    "offline": "Couldn't reach the network. Check your connection and try again."
+    "offline": "Couldn't reach the network. Check your connection and try again.",
+    "unsupported": "This feature is not available on this device."
   },
   "common": {
     "cancel": "Cancel",

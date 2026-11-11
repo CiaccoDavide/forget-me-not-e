@@ -6,6 +6,7 @@
 type T = (key: string) => string;
 
 const RULES: Array<[RegExp, string]> = [
+  [/not available on this platform/i, "errors.unsupported"],
   [/git not found on PATH/i, "errors.gitMissing"],
   [/timed out/i, "errors.timedOut"],
   [/permission denied|os error 13|EACCES|EPERM/i, "errors.permissionDenied"],

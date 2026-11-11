@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { startQuitFlushListener } from "./app/flushOnQuit";
 import { applyAppearance, getAppConfig } from "./app/config";
 import { applyCustomCss } from "./app/customCss";
-import { applyPlatformDataset } from "./app/platform";
+import { applyPlatformDataset, loadCapabilities } from "./app/platform";
 import { ThemeSync, applyResolvedAppearance } from "./app/ThemeSync";
 import { VaultGate } from "./app/VaultGate";
 import { Workspace } from "./app/Workspace";
@@ -24,8 +24,14 @@ export default function App() {
     void (async () => {
       try {
         await applyPlatformDataset();
+        await loadCapabilities();
       } catch {
         document.documentElement.dataset.os = "unknown";
+        try {
+          await loadCapabilities();
+        } catch {
+          /* desktop defaults */
+        }
       }
       try {
         const cfg = await getAppConfig();

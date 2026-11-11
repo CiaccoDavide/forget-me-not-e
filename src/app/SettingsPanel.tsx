@@ -8,6 +8,11 @@ import { ArrowLeft, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  type CapabilityKey,
+  getCapabilities,
+  hasCapability,
+} from "./platform";
+import {
   ensureWhisperModel,
   onWhisperModelProgress,
 } from "../dictation/api";
@@ -731,6 +736,7 @@ export function SettingsPanel({
         {
           id: "commands" as const,
           tab: "ai" as const,
+          capability: "needle" as CapabilityKey,
           title: t("commands.settingsTitle"),
           terms: [
             t("commands.settingsTitle"),
@@ -758,6 +764,7 @@ export function SettingsPanel({
         {
           id: "assist" as const,
           tab: "ai" as const,
+          capability: "assist" as CapabilityKey,
           title: t("assist.settingsTitle"),
           terms: [
             t("assist.settingsTitle"),
@@ -778,6 +785,7 @@ export function SettingsPanel({
         {
           id: "dictation" as const,
           tab: "ai" as const,
+          capability: "dictation" as CapabilityKey,
           title: t("settings.dictation"),
           terms: [
             t("settings.dictation"),
@@ -795,6 +803,7 @@ export function SettingsPanel({
         {
           id: "readAloud" as const,
           tab: "ai" as const,
+          capability: "readAloud" as CapabilityKey,
           title: t("settings.readAloud"),
           terms: [
             t("settings.readAloud"),
@@ -824,6 +833,12 @@ export function SettingsPanel({
         {
           id: "background" as const,
           tab: "system" as const,
+          capability: [
+            "tray",
+            "globalShortcut",
+            "backgroundAgent",
+            "scheduledNotifications",
+          ] as CapabilityKey[],
           title: t("settings.background"),
           terms: [
             t("settings.background"),
@@ -974,16 +989,30 @@ export function SettingsPanel({
         tab: SettingsTabId;
         title: string;
         terms: string[];
+        capability?: CapabilityKey | CapabilityKey[];
       }[],
     [t, i18n.language],
   );
 
   const query = searchQuery.trim().toLowerCase();
   const searching = query.length > 0;
+  // Re-read when capabilities load (#137).
+  const caps = getCapabilities();
+
+  const sectionCapable = (section: {
+    capability?: CapabilityKey | CapabilityKey[];
+  }) => {
+    if (!section.capability) return true;
+    const keys = Array.isArray(section.capability)
+      ? section.capability
+      : [section.capability];
+    return keys.some((k) => hasCapability(k));
+  };
 
   const visibleSectionIds = useMemo(() => {
     const ids = new Set<SettingsSectionId>();
     for (const section of sectionCatalog) {
+      if (!sectionCapable(section)) continue;
       if (searching) {
         const haystack = section.terms.join(" ").toLowerCase();
         if (
@@ -997,7 +1026,7 @@ export function SettingsPanel({
       }
     }
     return ids;
-  }, [sectionCatalog, searching, query, activeTab]);
+  }, [sectionCatalog, searching, query, activeTab, caps]);
 
   const tabMatchCounts = useMemo(() => {
     const counts: Record<SettingsTabId, number> = {

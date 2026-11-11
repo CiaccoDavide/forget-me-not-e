@@ -12,6 +12,7 @@ import {
   removeRecentVault,
 } from "../vault/api";
 import { seedStarterNotes } from "./onboarding/starterNotes";
+import { hasCapability } from "./platform";
 
 type Props = {
   onOpened: (path: string) => void;
@@ -58,8 +59,11 @@ export function VaultGate({ onOpened }: Props) {
     }
   };
 
+  const canPickFolder = hasCapability("folderPicker");
+
   const handleOpen = () =>
     run(async () => {
+      if (!canPickFolder) throw new Error(t("errors.unsupported"));
       const selected = await open({
         directory: true,
         multiple: false,
@@ -73,6 +77,7 @@ export function VaultGate({ onOpened }: Props) {
 
   const handleCreate = () =>
     run(async () => {
+      if (!canPickFolder) throw new Error(t("errors.unsupported"));
       const selected = await open({
         directory: true,
         multiple: false,
@@ -157,11 +162,16 @@ export function VaultGate({ onOpened }: Props) {
           {t("vault.createWithStartersHelp")}
         </p>
 
+        {!canPickFolder && (
+          <p className="muted" style={{ margin: "0 0 0.5rem", fontSize: "0.85rem" }}>
+            {t("errors.unsupported")}
+          </p>
+        )}
         <div className="vault-gate-actions">
           <button
             type="button"
             className="btn btn-primary"
-            disabled={busy}
+            disabled={busy || !canPickFolder}
             onClick={handleOpen}
           >
             {t("vault.openVault")}
@@ -169,7 +179,7 @@ export function VaultGate({ onOpened }: Props) {
           <button
             type="button"
             className="btn"
-            disabled={busy}
+            disabled={busy || !canPickFolder}
             onClick={handleCreate}
           >
             {t("vault.createVault")}

@@ -15,9 +15,11 @@ export {
 export {
   buildCommandSystemFacts,
   callsIncludeDestructive,
+  availableCommandTools,
   COMMAND_KEYWORDS,
   COMMAND_TOOLS,
   executeCommandCalls,
+  TOOL_CAPABILITIES,
   isDestructiveCommand,
   whistleLanguage,
   type CommandHandlers,

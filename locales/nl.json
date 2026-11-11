@@ -10,7 +10,8 @@
     "permissionDenied": "Toegang geweigerd: de app mag dit bestand of deze map niet openen.",
     "notFound": "Bestand of map niet gevonden.",
     "diskFull": "De schijf is vol.",
-    "offline": "Kan het netwerk niet bereiken. Controleer je verbinding en probeer het opnieuw."
+    "offline": "Kan het netwerk niet bereiken. Controleer je verbinding en probeer het opnieuw.",
+    "unsupported": "Deze functie is niet beschikbaar op dit apparaat."
   },
   "common": {
     "cancel": "Annuleren",

@@ -29,7 +29,7 @@ import {
   buildCommandSystemFacts,
   callsIncludeDestructive,
   COMMAND_KEYWORDS,
-  COMMAND_TOOLS,
+  availableCommandTools,
   executeCommandCalls,
   whistleLanguage,
   type CommandHandlers,
@@ -250,7 +250,7 @@ export const CommandOverlay = forwardRef<CommandOverlayHandle, Props>(
           setPhase("think");
           setStatus(t("commands.thinking"));
           const result = await needleComplete({
-            tools: COMMAND_TOOLS,
+            tools: availableCommandTools(),
             query: trimmed || undefined,
             audioBase64: audioBase64 ?? null,
             system: buildCommandSystemFacts({ locale: uiLocale, vaultPath }),

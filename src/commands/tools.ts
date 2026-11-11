@@ -1,5 +1,10 @@
 /** Needle tool schemas + local executors for vault / workspace actions. */
 
+import {
+  type CapabilityKey,
+  hasCapability,
+} from "../app/platform";
+
 export type CommandToolName =
   | "create_note"
   | "open_note"
@@ -481,6 +486,22 @@ export const COMMAND_TOOLS = [
     triggers: [String.raw`\b(export|save)\b.*\b(docx|word)\b`],
   },
 ] as const;
+
+/** Capability required to expose a Needle tool (#137). Missing = always available. */
+export const TOOL_CAPABILITIES: Partial<Record<CommandToolName, CapabilityKey>> =
+  {
+    sync_now: "gitSync",
+    read_aloud: "readAloud",
+    record_meeting: "dictation",
+    export_pdf: "printToPdf",
+  };
+
+export function availableCommandTools(): (typeof COMMAND_TOOLS)[number][] {
+  return COMMAND_TOOLS.filter((tool) => {
+    const need = TOOL_CAPABILITIES[tool.name];
+    return !need || hasCapability(need);
+  });
+}
 
 export const COMMAND_KEYWORDS = [
   "note",

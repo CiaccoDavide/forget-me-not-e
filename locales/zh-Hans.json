@@ -10,7 +10,8 @@
     "permissionDenied": "权限被拒绝：应用无法访问该文件或文件夹。",
     "notFound": "未找到文件或文件夹。",
     "diskFull": "磁盘已满。",
-    "offline": "无法连接网络。请检查网络连接后重试。"
+    "offline": "无法连接网络。请检查网络连接后重试。",
+    "unsupported": "此功能在本设备上不可用。"
   },
   "common": {
     "cancel": "取消",

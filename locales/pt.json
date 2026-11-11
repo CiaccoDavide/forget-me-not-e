@@ -10,7 +10,8 @@
     "permissionDenied": "Permissão negada: o app não pode acessar esse arquivo ou pasta.",
     "notFound": "Arquivo ou pasta não encontrado.",
     "diskFull": "O disco está cheio.",
-    "offline": "Não foi possível acessar a rede. Verifique a conexão e tente novamente."
+    "offline": "Não foi possível acessar a rede. Verifique a conexão e tente novamente.",
+    "unsupported": "Esta funcionalidade não está disponível neste dispositivo."
   },
   "common": {
     "cancel": "Cancelar",

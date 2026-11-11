@@ -10,7 +10,8 @@
     "permissionDenied": "Odmowa dostępu: aplikacja nie ma dostępu do tego pliku lub folderu.",
     "notFound": "Nie znaleziono pliku ani folderu.",
     "diskFull": "Dysk jest pełny.",
-    "offline": "Brak połączenia z siecią. Sprawdź połączenie i spróbuj ponownie."
+    "offline": "Brak połączenia z siecią. Sprawdź połączenie i spróbuj ponownie.",
+    "unsupported": "Ta funkcja nie jest dostępna na tym urządzeniu."
   },
   "common": {
     "cancel": "Anuluj",

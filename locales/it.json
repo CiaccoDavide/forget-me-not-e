@@ -10,7 +10,8 @@
     "permissionDenied": "Permesso negato: l'app non può accedere a quel file o cartella.",
     "notFound": "File o cartella non trovati.",
     "diskFull": "Il disco è pieno.",
-    "offline": "Impossibile raggiungere la rete. Controlla la connessione e riprova."
+    "offline": "Impossibile raggiungere la rete. Controlla la connessione e riprova.",
+    "unsupported": "Questa funzione non è disponibile su questo dispositivo."
   },
   "common": {
     "cancel": "Annulla",

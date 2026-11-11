@@ -10,7 +10,8 @@
     "permissionDenied": "Zugriff verweigert: Die App darf nicht auf diese Datei oder diesen Ordner zugreifen.",
     "notFound": "Datei oder Ordner nicht gefunden.",
     "diskFull": "Der Datenträger ist voll.",
-    "offline": "Netzwerk nicht erreichbar. Prüfe die Verbindung und versuche es erneut."
+    "offline": "Netzwerk nicht erreichbar. Prüfe die Verbindung und versuche es erneut.",
+    "unsupported": "Diese Funktion ist auf diesem Gerät nicht verfügbar."
   },
   "common": {
     "cancel": "Abbrechen",

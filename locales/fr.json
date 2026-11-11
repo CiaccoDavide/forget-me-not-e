@@ -10,7 +10,8 @@
     "permissionDenied": "Permission refusée : l'app ne peut pas accéder à ce fichier ou dossier.",
     "notFound": "Fichier ou dossier introuvable.",
     "diskFull": "Le disque est plein.",
-    "offline": "Réseau injoignable. Vérifiez votre connexion et réessayez."
+    "offline": "Réseau injoignable. Vérifiez votre connexion et réessayez.",
+    "unsupported": "Cette fonctionnalité n’est pas disponible sur cet appareil."
   },
   "common": {
     "cancel": "Annuler",
