@@ -1,0 +1,127 @@
+/* Clear the meadow (#132). Numbers, glyphs and borders carry the meaning. */
+.mg {
+  --mg-cell: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+.mg-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.mg .mg-sizes {
+  grid-template-columns: repeat(3, auto);
+}
+
+.mg .mg-sizes button {
+  padding: 0.45rem 0.8rem;
+}
+
+.mg-opt {
+  margin: 0;
+}
+
+.mg-message,
+.mg-foot {
+  margin: 0;
+  min-height: 1.3rem;
+  text-align: center;
+}
+
+.mg-foot {
+  font-size: 0.8rem;
+}
+
+.mg-scroll {
+  max-width: 100%;
+  overflow: auto;
+  padding: 2px;
+}
+
+.mg-grid {
+  display: grid;
+  gap: 2px;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mg-cell {
+  appearance: none;
+  width: var(--mg-cell);
+  height: var(--mg-cell);
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+}
+
+.mg-cell:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  z-index: 1;
+}
+
+.mg-cell[data-kind="open"] {
+  background: transparent;
+  border-color: var(--line);
+  cursor: default;
+}
+
+.mg-cell[data-n] {
+  cursor: pointer;
+}
+
+/* Higher numbers get heavier treatment, not just a different hue. */
+.mg-cell[data-n="1"] { color: var(--accent); font-weight: 500; }
+.mg-cell[data-n="2"] { color: var(--ok); font-weight: 600; }
+.mg-cell[data-n="3"] { color: var(--warn); font-weight: 700; }
+.mg-cell[data-n="4"],
+.mg-cell[data-n="5"],
+.mg-cell[data-n="6"],
+.mg-cell[data-n="7"],
+.mg-cell[data-n="8"] { color: var(--danger); font-weight: 800; text-decoration: underline; }
+
+.mg-cell[data-kind="flag"] {
+  color: var(--warn);
+}
+
+.mg-cell[data-kind="wrongflag"] {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.mg-cell[data-kind="mine"] {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.mg-cell[data-kind="hit"] {
+  background: var(--danger);
+  border: 2px solid var(--text);
+  color: var(--bg);
+}
+
+.mg-grid[data-ended] .mg-cell {
+  cursor: default;
+}
+
+@media (pointer: coarse) {
+  .mg {
+    --mg-cell: 2.1rem;
+  }
+}

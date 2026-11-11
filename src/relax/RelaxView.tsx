@@ -64,6 +64,7 @@ export function RelaxView({
   const [showHowTo, setShowHowTo] = useState(false);
   const [status, setStatus] = useState("");
   const [round, setRound] = useState(0);
+  const [fresh, setFresh] = useState(false);
   const [breakOver, setBreakOver] = useState(false);
   const stateRef = useRef(state);
 
@@ -120,6 +121,7 @@ export function RelaxView({
     setStatus("");
     setPaused(false);
     setShowHowTo(false);
+    setFresh(false);
     setRound((n) => n + 1);
     setActiveId(id);
   };
@@ -172,7 +174,7 @@ export function RelaxView({
           paused={paused}
           onPausedChange={setPaused}
           onRestart={() => {
-            saveProgress(null);
+            setFresh(true);
             setStatus("");
             setPaused(false);
             setRound((n) => n + 1);
@@ -183,6 +185,7 @@ export function RelaxView({
             <Game
               key={`${active.id}:${round}`}
               paused={paused}
+              fresh={fresh}
               stats={roundStats}
               saveProgress={saveProgress}
               reportResult={reportResult}

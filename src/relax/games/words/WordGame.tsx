@@ -48,6 +48,7 @@ function readSaved(raw: unknown): Saved {
 
 export default function WordGame({
   paused,
+  fresh,
   stats,
   saveProgress,
   reportResult,
@@ -56,7 +57,11 @@ export default function WordGame({
   const { t } = useTranslation();
   const today = useMemo(() => localDayKey(), []);
   const [lists, setLists] = useState<{ answers: string[]; allowed: string } | null>(null);
-  const [saved, setSaved] = useState<Saved>(() => readSaved(stats.progress));
+  const [saved, setSaved] = useState<Saved>(() => {
+    const s = readSaved(stats.progress);
+    // Restart gives a new practice word; the daily word cannot be replayed.
+    return fresh ? { ...s, practice: undefined } : s;
+  });
   const [mode, setMode] = useState<Mode>(() => readSaved(stats.progress).mode ?? "daily");
   const [draft, setDraft] = useState("");
   const [message, setMessage] = useState("");

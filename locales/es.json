@@ -1530,6 +1530,11 @@
         "title": "Letterbloom",
         "blurb": "Adivina la palabra oculta de cinco letras en seis intentos.",
         "howTo": "Escribe una palabra inglesa de cinco letras y pulsa Intro. Cada letra se marca así:\n✓ casilla rellena — letra correcta en su sitio\n↔ casilla discontinua — está en la palabra, pero en otro lugar\ncasilla gris — no está en la palabra\n\nEl modo Diario tiene una palabra al día y cuenta para tu racha. La Práctica es ilimitada. En modo difícil, cada pista descubierta debe usarse en el siguiente intento."
+      },
+      "grid": {
+        "title": "Despeja el prado",
+        "blurb": "Descubre todas las casillas seguras con las pistas numéricas; marca las espinas ocultas.",
+        "howTo": "Cada número indica cuántas de las ocho casillas vecinas esconden una espina (✹).\n\nDescubrir: clic, o Intro/Espacio. La primera casilla siempre es segura.\nMarcar una espina (⚑): clic derecho, pulsación larga o F.\nEn un número descubierto cuyas marcas coinciden, descubre otra vez para abrir el resto alrededor.\nMuévete con las flechas.\n\nCon «Sin adivinar», cada tablero se resuelve solo con lógica."
       }
     },
     "words": {
@@ -1556,6 +1561,29 @@
         "present": "en otro lugar de la palabra",
         "absent": "no está en la palabra"
       }
+    },
+    "grid": {
+      "size": "Tamaño del tablero",
+      "sizes": {
+        "small": "Pequeño",
+        "medium": "Mediano",
+        "large": "Grande"
+      },
+      "noGuess": "Sin adivinar",
+      "newGame": "Nuevo tablero",
+      "ready": "Elige cualquier casilla para empezar: la primera siempre es segura.",
+      "won": "Prado despejado en {{time}}.",
+      "lost": "Has tocado una espina.",
+      "best": "Mejor tiempo {{time}}",
+      "noBest": "Aún sin mejor tiempo",
+      "seed": "Tablero {{seed}}",
+      "board": "Prado, {{cols}} por {{rows}}",
+      "cellAt": "Fila {{row}}, columna {{col}}",
+      "cellHidden": "oculta",
+      "cellFlagged": "marcada",
+      "cellClear": "libre",
+      "cellCount": "{{count}} cerca",
+      "cellHazard": "espina"
     }
   },
   "funfact": {

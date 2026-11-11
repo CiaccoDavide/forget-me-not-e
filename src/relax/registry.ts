@@ -3,14 +3,16 @@
  * under `src/relax/games/`. `load` must be a dynamic import so game code
  * stays out of the startup bundle.
  */
-import { Flower2, type LucideIcon } from "lucide-react";
+import { Flower2, Grid3x3, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import type { GameResult, GameStats } from "./stats";
 
 export type GameProps = {
   /** True while the frame is paused (window blurred, Pause pressed). */
   paused: boolean;
-  /** Stats as of when the game was opened; `progress` holds a saved game. */
+  /** True when this round was started with the frame's Restart button. */
+  fresh: boolean;
+  /** Stats as of when the round started; `progress` holds what the game saved. */
   stats: GameStats;
   /** Persist (or clear with null) an in-progress game. */
   saveProgress: (progress: unknown) => void;
@@ -39,6 +41,14 @@ export const RELAX_GAMES: RelaxGame[] = [
     howToKey: "relax.games.words.howTo",
     icon: Flower2,
     load: () => import("./games/words/WordGame"),
+  },
+  {
+    id: "grid",
+    titleKey: "relax.games.grid.title",
+    blurbKey: "relax.games.grid.blurb",
+    howToKey: "relax.games.grid.howTo",
+    icon: Grid3x3,
+    load: () => import("./games/grid/GridGame"),
   },
 ];
 

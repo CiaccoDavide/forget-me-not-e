@@ -1530,6 +1530,11 @@
         "title": "Letterbloom",
         "blurb": "Errate das versteckte Wort mit fünf Buchstaben in sechs Versuchen.",
         "howTo": "Tippe ein englisches Wort mit fünf Buchstaben und drücke Enter. Jeder Buchstabe wird dann markiert:\n✓ gefülltes Feld — richtiger Buchstabe, richtige Stelle\n↔ gestricheltes Feld — im Wort, aber woanders\ngraues Feld — nicht im Wort\n\nTäglich gibt es ein Wort pro Tag, das für deine Serie zählt. Üben ist unbegrenzt. Im schweren Modus muss jeder aufgedeckte Hinweis im nächsten Versuch verwendet werden."
+      },
+      "grid": {
+        "title": "Wiese freiräumen",
+        "blurb": "Decke mit den Zahlenhinweisen alle sicheren Felder auf und markiere die versteckten Dornen.",
+        "howTo": "Jede Zahl sagt, in wie vielen der acht Nachbarfelder ein Dorn (✹) steckt.\n\nAufdecken: Klick oder Enter/Leertaste. Das erste Feld ist immer sicher.\nDorn markieren (⚑): Rechtsklick, langes Drücken oder F.\nAuf einer offenen Zahl mit passenden Markierungen erneut aufdecken, um den Rest ringsum zu öffnen.\nBewegen mit den Pfeiltasten.\n\nMit „Ohne Raten lösbar“ lässt sich jedes Feld rein logisch lösen."
       }
     },
     "words": {
@@ -1556,6 +1561,29 @@
         "present": "an anderer Stelle im Wort",
         "absent": "nicht im Wort"
       }
+    },
+    "grid": {
+      "size": "Feldgröße",
+      "sizes": {
+        "small": "Klein",
+        "medium": "Mittel",
+        "large": "Groß"
+      },
+      "noGuess": "Ohne Raten lösbar",
+      "newGame": "Neues Feld",
+      "ready": "Wähle ein beliebiges Feld – das erste ist immer sicher.",
+      "won": "Wiese freigeräumt in {{time}}.",
+      "lost": "Du hast einen Dorn getroffen.",
+      "best": "Bestzeit {{time}}",
+      "noBest": "Noch keine Bestzeit",
+      "seed": "Feld {{seed}}",
+      "board": "Wiese, {{cols}} mal {{rows}}",
+      "cellAt": "Zeile {{row}}, Spalte {{col}}",
+      "cellHidden": "verdeckt",
+      "cellFlagged": "markiert",
+      "cellClear": "frei",
+      "cellCount": "{{count}} in der Nähe",
+      "cellHazard": "Dorn"
     }
   },
   "funfact": {

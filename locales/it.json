@@ -1530,6 +1530,11 @@
         "title": "Letterbloom",
         "blurb": "Indovina la parola nascosta di cinque lettere in sei tentativi.",
         "howTo": "Scrivi una parola inglese di cinque lettere e premi Invio. Ogni lettera viene poi segnata:\n✓ casella piena — lettera giusta al posto giusto\n↔ casella tratteggiata — presente nella parola, ma altrove\ncasella grigia — non presente\n\nLa modalità Giornaliera ha una parola al giorno e conta per la serie. La Pratica è illimitata. In modalità difficile ogni indizio scoperto va usato nel tentativo successivo."
+      },
+      "grid": {
+        "title": "Libera il prato",
+        "blurb": "Scopri tutte le zone sicure usando i numeri; segna le spine nascoste.",
+        "howTo": "Ogni numero indica quante delle otto celle intorno nascondono una spina (✹).\n\nScopri: clic, oppure Invio/Spazio. La prima cella è sempre sicura.\nSegna una spina (⚑): clic destro, pressione prolungata o F.\nSu un numero scoperto con i segni giusti intorno, scopri di nuovo per aprire il resto.\nMuoviti con i tasti freccia.\n\nCon “Senza tirare a indovinare” ogni schema si risolve con la sola logica."
       }
     },
     "words": {
@@ -1556,6 +1561,29 @@
         "present": "altrove nella parola",
         "absent": "non nella parola"
       }
+    },
+    "grid": {
+      "size": "Dimensione",
+      "sizes": {
+        "small": "Piccolo",
+        "medium": "Medio",
+        "large": "Grande"
+      },
+      "noGuess": "Senza tirare a indovinare",
+      "newGame": "Nuovo schema",
+      "ready": "Scegli una cella per iniziare: la prima è sempre sicura.",
+      "won": "Prato liberato in {{time}}.",
+      "lost": "Hai trovato una spina.",
+      "best": "Miglior tempo {{time}}",
+      "noBest": "Nessun miglior tempo",
+      "seed": "Schema {{seed}}",
+      "board": "Prato, {{cols}} per {{rows}}",
+      "cellAt": "Riga {{row}}, colonna {{col}}",
+      "cellHidden": "coperta",
+      "cellFlagged": "segnata",
+      "cellClear": "libera",
+      "cellCount": "{{count}} vicine",
+      "cellHazard": "spina"
     }
   },
   "funfact": {

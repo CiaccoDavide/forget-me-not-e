@@ -1530,6 +1530,11 @@
         "title": "Letterbloom",
         "blurb": "Odgadnij ukryte pięcioliterowe słowo w sześciu próbach.",
         "howTo": "Wpisz pięcioliterowe angielskie słowo i naciśnij Enter. Każda litera zostanie oznaczona:\n✓ wypełnione pole — dobra litera na dobrym miejscu\n↔ pole przerywane — jest w słowie, ale gdzie indziej\nszare pole — nie ma jej w słowie\n\nTryb Codzienny to jedno słowo dziennie, liczone do serii. Trening jest nieograniczony. W trybie trudnym każda odkryta wskazówka musi zostać użyta w następnej próbie."
+      },
+      "grid": {
+        "title": "Oczyść łąkę",
+        "blurb": "Odkryj wszystkie bezpieczne pola dzięki liczbom; oznacz ukryte kolce.",
+        "howTo": "Każda liczba mówi, ile z ośmiu sąsiednich pól kryje kolec (✹).\n\nOdkryj: kliknięcie lub Enter/Spacja. Pierwsze pole jest zawsze bezpieczne.\nOznacz kolec (⚑): prawy przycisk, długie naciśnięcie lub F.\nNa odkrytej liczbie z pasującymi oznaczeniami odkryj ponownie, aby otworzyć resztę wokół.\nPoruszaj się strzałkami.\n\nZ opcją „Bez zgadywania” każdą planszę da się rozwiązać samą logiką."
       }
     },
     "words": {
@@ -1556,6 +1561,29 @@
         "present": "w innym miejscu słowa",
         "absent": "nie ma w słowie"
       }
+    },
+    "grid": {
+      "size": "Rozmiar planszy",
+      "sizes": {
+        "small": "Mała",
+        "medium": "Średnia",
+        "large": "Duża"
+      },
+      "noGuess": "Bez zgadywania",
+      "newGame": "Nowa plansza",
+      "ready": "Wybierz dowolne pole – pierwsze jest zawsze bezpieczne.",
+      "won": "Łąka oczyszczona w {{time}}.",
+      "lost": "Trafiono na kolec.",
+      "best": "Najlepszy czas {{time}}",
+      "noBest": "Brak najlepszego czasu",
+      "seed": "Plansza {{seed}}",
+      "board": "Łąka, {{cols}} na {{rows}}",
+      "cellAt": "Wiersz {{row}}, kolumna {{col}}",
+      "cellHidden": "zakryte",
+      "cellFlagged": "oznaczone",
+      "cellClear": "puste",
+      "cellCount": "{{count}} w pobliżu",
+      "cellHazard": "kolec"
     }
   },
   "funfact": {

@@ -1530,6 +1530,11 @@
         "title": "Letterbloom",
         "blurb": "Guess the hidden five-letter word in six tries.",
         "howTo": "Type a five-letter English word and press Enter. Each letter is then marked:\n✓ filled tile — right letter, right place\n↔ dashed tile — in the word, but elsewhere\nplain grey tile — not in the word\n\nDaily has one word per day and counts towards your streak. Practice is unlimited. In hard mode, every hint you uncover must be used in the next guess."
+      },
+      "grid": {
+        "title": "Clear the meadow",
+        "blurb": "Uncover every safe patch using the number clues; mark the hidden thorns.",
+        "howTo": "Each number tells how many of the eight surrounding cells hide a thorn (✹).\n\nReveal: click, or Enter/Space. The first reveal is always safe.\nMark a thorn (⚑): right-click, long-press, or F.\nOn an open number whose marks match it, reveal again to open the rest around it.\nMove with the arrow keys.\n\nWith “No guessing needed” on, every board can be solved by logic alone."
       }
     },
     "words": {
@@ -1556,6 +1561,29 @@
         "present": "elsewhere in the word",
         "absent": "not in the word"
       }
+    },
+    "grid": {
+      "size": "Board size",
+      "sizes": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large"
+      },
+      "noGuess": "No guessing needed",
+      "newGame": "New board",
+      "ready": "Pick any cell to start — the first one is always safe.",
+      "won": "Meadow cleared in {{time}}.",
+      "lost": "You hit a thorn.",
+      "best": "Best time {{time}}",
+      "noBest": "No best time yet",
+      "seed": "Board {{seed}}",
+      "board": "Meadow, {{cols}} by {{rows}}",
+      "cellAt": "Row {{row}}, column {{col}}",
+      "cellHidden": "hidden",
+      "cellFlagged": "marked",
+      "cellClear": "clear",
+      "cellCount": "{{count}} nearby",
+      "cellHazard": "thorn"
     }
   },
   "funfact": {

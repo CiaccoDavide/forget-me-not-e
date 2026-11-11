@@ -1530,6 +1530,11 @@
         "title": "Letterbloom",
         "blurb": "Devinez le mot caché de cinq lettres en six essais.",
         "howTo": "Saisissez un mot anglais de cinq lettres puis appuyez sur Entrée. Chaque lettre est ensuite marquée :\n✓ case pleine — bonne lettre, bonne place\n↔ case en pointillés — dans le mot, mais ailleurs\ncase grise — absente du mot\n\nLe mode Quotidien propose un mot par jour et compte pour votre série. L’Entraînement est illimité. En mode difficile, chaque indice révélé doit être réutilisé à l’essai suivant."
+      },
+      "grid": {
+        "title": "Dégager le pré",
+        "blurb": "Découvrez toutes les cases sûres grâce aux chiffres ; marquez les épines cachées.",
+        "howTo": "Chaque chiffre indique combien des huit cases voisines cachent une épine (✹).\n\nDécouvrir : clic, ou Entrée/Espace. La première case est toujours sûre.\nMarquer une épine (⚑) : clic droit, appui long ou F.\nSur un chiffre découvert dont les marques correspondent, découvrez à nouveau pour ouvrir le reste autour.\nDéplacez-vous avec les flèches.\n\nAvec « Sans deviner », chaque grille se résout par la seule logique."
       }
     },
     "words": {
@@ -1556,6 +1561,29 @@
         "present": "ailleurs dans le mot",
         "absent": "absente du mot"
       }
+    },
+    "grid": {
+      "size": "Taille de la grille",
+      "sizes": {
+        "small": "Petite",
+        "medium": "Moyenne",
+        "large": "Grande"
+      },
+      "noGuess": "Sans deviner",
+      "newGame": "Nouvelle grille",
+      "ready": "Choisissez une case pour commencer : la première est toujours sûre.",
+      "won": "Pré dégagé en {{time}}.",
+      "lost": "Vous avez touché une épine.",
+      "best": "Meilleur temps {{time}}",
+      "noBest": "Pas encore de meilleur temps",
+      "seed": "Grille {{seed}}",
+      "board": "Pré, {{cols}} sur {{rows}}",
+      "cellAt": "Ligne {{row}}, colonne {{col}}",
+      "cellHidden": "cachée",
+      "cellFlagged": "marquée",
+      "cellClear": "libre",
+      "cellCount": "{{count}} à proximité",
+      "cellHazard": "épine"
     }
   },
   "funfact": {

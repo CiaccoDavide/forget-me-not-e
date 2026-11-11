@@ -1530,6 +1530,11 @@
         "title": "Letterbloom",
         "blurb": "Adivinhe a palavra escondida de cinco letras em seis tentativas.",
         "howTo": "Escreva uma palavra inglesa de cinco letras e prima Enter. Cada letra é depois marcada:\n✓ casa preenchida — letra certa no sítio certo\n↔ casa tracejada — está na palavra, mas noutro lugar\ncasa cinzenta — não está na palavra\n\nO modo Diário tem uma palavra por dia e conta para a sua sequência. A Prática é ilimitada. No modo difícil, cada pista revelada tem de ser usada na tentativa seguinte."
+      },
+      "grid": {
+        "title": "Limpar o prado",
+        "blurb": "Descubra todas as casas seguras com as pistas numéricas; marque os espinhos escondidos.",
+        "howTo": "Cada número indica quantas das oito casas vizinhas escondem um espinho (✹).\n\nDescobrir: clique, ou Enter/Espaço. A primeira casa é sempre segura.\nMarcar um espinho (⚑): clique direito, toque longo ou F.\nNum número descoberto cujas marcas coincidem, descubra de novo para abrir o resto à volta.\nMova-se com as setas.\n\nCom «Sem adivinhar», cada tabuleiro resolve-se só com lógica."
       }
     },
     "words": {
@@ -1556,6 +1561,29 @@
         "present": "noutro lugar da palavra",
         "absent": "não está na palavra"
       }
+    },
+    "grid": {
+      "size": "Tamanho do tabuleiro",
+      "sizes": {
+        "small": "Pequeno",
+        "medium": "Médio",
+        "large": "Grande"
+      },
+      "noGuess": "Sem adivinhar",
+      "newGame": "Novo tabuleiro",
+      "ready": "Escolha qualquer casa para começar: a primeira é sempre segura.",
+      "won": "Prado limpo em {{time}}.",
+      "lost": "Tocou num espinho.",
+      "best": "Melhor tempo {{time}}",
+      "noBest": "Ainda sem melhor tempo",
+      "seed": "Tabuleiro {{seed}}",
+      "board": "Prado, {{cols}} por {{rows}}",
+      "cellAt": "Linha {{row}}, coluna {{col}}",
+      "cellHidden": "oculta",
+      "cellFlagged": "marcada",
+      "cellClear": "livre",
+      "cellCount": "{{count}} por perto",
+      "cellHazard": "espinho"
     }
   },
   "funfact": {

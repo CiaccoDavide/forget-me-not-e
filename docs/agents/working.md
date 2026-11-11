@@ -50,7 +50,7 @@ Use `src/ui/Modal.tsx` (overlay, `role="dialog"`, accessible name, focus trap, E
 
 ## How to add a Relax game
 
-1. Create `src/relax/games/<id>/` with a pure engine module + `*.selftest.ts`, and a component whose default export takes `GameProps` (`src/relax/registry.ts`): `paused`, `stats` (with saved `progress`), `saveProgress`, `reportResult`, `setStatus`.
+1. Create `src/relax/games/<id>/` with a pure engine module + `*.selftest.ts`, and a component whose default export takes `GameProps` (`src/relax/registry.ts`): `paused`, `fresh` (round started by Restart), `stats` (with whatever the game saved in `progress`: an in-progress board, settings, per-level bests), `saveProgress`, `reportResult` (clears `progress`, so save again afterwards what must survive), `setStatus`.
 2. Add one entry to `RELAX_GAMES` with a dynamic `load: () => import("./games/<id>/…")` so the game stays out of the startup bundle.
 3. Strings under `relax.games.<id>.*` (title, blurb, howTo) in all 12 locales; `registry.selftest.ts` checks `en.json`.
 4. Rules: offline, keyboard-playable, theme tokens only, never colour-only, respect `prefers-reduced-motion`, pause when `paused` is true. Original names, visuals and data — no copies of a specific commercial game.
