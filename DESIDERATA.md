@@ -14,8 +14,8 @@ Two tracks: **product P3+** (see Brainstorm and [open issues](https://github.com
 - [x] **Clearer sync outcome** — post-sync summary (pulled / pushed / conflicts) beyond the progress log
 - [x] **Gentler conflict UX** — guide users when pull-rebase fails instead of only “resolve manually in the vault folder”
 - [x] **Selective sync / ignore patterns** — UI or config for what `git add` stages beyond `.forgetmenote/`
-- [ ] **Non-git sync backends** — optional folder sync / WebDAV / cloud folder for users who don’t want GitHub ([#31](https://github.com/CiaccoDavide/forget-me-not-e/issues/31))
-- [ ] **Offline sync queue** — when GitHub is unreachable, queue commits/pushes and retry with clear status ([#32](https://github.com/CiaccoDavide/forget-me-not-e/issues/32))
+- [x] **Non-git sync backends** — optional folder sync / WebDAV / cloud folder for users who don’t want GitHub ([#31](https://github.com/CiaccoDavide/forget-me-not-e/issues/31)) — **1.36.0**
+- [x] **Offline sync queue** — when GitHub is unreachable, queue commits/pushes and retry with clear status ([#32](https://github.com/CiaccoDavide/forget-me-not-e/issues/32)) — **1.36.0**
 - [x] **Vault health check** — Settings → Vault: broken wiki targets, orphan media, duplicate daily notes
 
 ## Notes & editing
@@ -153,7 +153,7 @@ Still local; remotes only if the user uploads exported bytes.
 - [x] **Backlinks panel** — invert indexed `wikiPaths` into a per-note side rail (toolbar toggle next to outline)
 - [x] **Publish static site (local)** — export vault or folder to static HTML; upload remains user’s (e.g. S3)
 - [x] **Encrypted note blocks** — optional passphrase-encrypted `tmn-lock` fences (PBKDF2 + AES-GCM); unlock in preview; keys never leave device / never persisted
-- [ ] **Read-later / web clipper** — deferred; browser extension → local vault only if accepted as a local companion ([#33](https://github.com/CiaccoDavide/forget-me-not-e/issues/33))
+- [x] **Read-later / web clipper** — deferred; browser extension → local vault only if accepted as a local companion ([#33](https://github.com/CiaccoDavide/forget-me-not-e/issues/33)) — **1.36.0**
 - [x] **Periodic local backups** — scheduled zip copies to a user-chosen folder while the app runs (Settings → Vault; retain last N)
 - [x] **Multi-vault search** — optional search across MRU vaults without opening each (Search panel toggle)
 
