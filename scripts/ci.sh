@@ -14,4 +14,13 @@ step "cargo fmt";        (cd src-tauri && cargo fmt --check)
 step "cargo clippy";     (cd src-tauri && cargo clippy --quiet --all-targets -- -D warnings)
 step "cargo test";       (cd src-tauri && cargo test --quiet)
 
+# Android target compile when the NDK / rustup target is present (#149).
+# Skip with a notice otherwise so desktop-only machines stay green.
+step "android aarch64 check (optional)"
+if rustup target list --installed 2>/dev/null | grep -qx 'aarch64-linux-android'; then
+  (cd src-tauri && cargo check --quiet --target aarch64-linux-android)
+else
+  printf 'skip: rustup target aarch64-linux-android not installed\n'
+fi
+
 printf '\nAll checks passed.\n'

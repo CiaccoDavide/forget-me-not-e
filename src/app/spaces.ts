@@ -41,7 +41,8 @@ const SPACE_ICONS: Record<SpaceIconId, LucideIcon> = {
   Layers,
 };
 
-const MAIN_MODES: PerspectiveMainMode[] = [
+/** All `mainMode` ids — keep in sync with `PerspectiveMainMode` / modeNav (#149). */
+export const MAIN_MODES: readonly PerspectiveMainMode[] = [
   "note",
   "brief",
   "insight",
@@ -56,7 +57,7 @@ const MAIN_MODES: PerspectiveMainMode[] = [
   "news",
   "weather",
   "relax",
-];
+] as const;
 
 export function normalizeSpaceIcon(
   value: string | null | undefined,

@@ -1,0 +1,460 @@
+{
+  "version": 1,
+  "updated": "2026-11-11",
+  "parentIssue": 135,
+  "statuses": {
+    "same": "Works like desktop",
+    "adapted": "Works with platform changes",
+    "later": "Planned; not ready yet",
+    "not": "Not on Android (by design or blocked)"
+  },
+  "rows": [
+    {
+      "id": "mode.note",
+      "kind": "mainMode",
+      "label": "Note",
+      "status": "adapted",
+      "issue": 139,
+      "reason": "Phone single-pane stack, format bar, touch tree (#139–#141)"
+    },
+    {
+      "id": "mode.brief",
+      "kind": "mainMode",
+      "label": "Morning brief",
+      "status": "same",
+      "issue": null,
+      "reason": "UI reuses desktop Brief; layout density adapted by shell"
+    },
+    {
+      "id": "mode.insight",
+      "kind": "mainMode",
+      "label": "Insight",
+      "status": "adapted",
+      "issue": 149,
+      "reason": "Graph/touch polish TBD; core panels load"
+    },
+    {
+      "id": "mode.library",
+      "kind": "mainMode",
+      "label": "Library",
+      "status": "adapted",
+      "issue": 145,
+      "reason": "Local media; S3 remote upload not on Android"
+    },
+    {
+      "id": "mode.calendar",
+      "kind": "mainMode",
+      "label": "Calendar",
+      "status": "adapted",
+      "issue": 141,
+      "reason": "Touch drag / time-block polish later"
+    },
+    {
+      "id": "mode.focus",
+      "kind": "mainMode",
+      "label": "Focus",
+      "status": "adapted",
+      "issue": 143,
+      "reason": "In-app timers; OS Focus FGS / exact end alert later"
+    },
+    {
+      "id": "mode.sync",
+      "kind": "mainMode",
+      "label": "Sync",
+      "status": "later",
+      "issue": 142,
+      "reason": "SyncBackend stub until LibGit (ADR-0012)"
+    },
+    {
+      "id": "mode.settings",
+      "kind": "mainMode",
+      "label": "Settings",
+      "status": "adapted",
+      "issue": 137,
+      "reason": "Capability-gated sections hide unavailable features"
+    },
+    {
+      "id": "mode.trash",
+      "kind": "mainMode",
+      "label": "Trash",
+      "status": "same",
+      "issue": null,
+      "reason": "Vault meta trash path unchanged"
+    },
+    {
+      "id": "mode.board",
+      "kind": "mainMode",
+      "label": "Task board",
+      "status": "adapted",
+      "issue": 141,
+      "reason": "Board drag later; browsing/editing works"
+    },
+    {
+      "id": "mode.review",
+      "kind": "mainMode",
+      "label": "Review",
+      "status": "same",
+      "issue": null,
+      "reason": "SRS review UI; no sidecars required"
+    },
+    {
+      "id": "mode.news",
+      "kind": "mainMode",
+      "label": "News",
+      "status": "same",
+      "issue": null,
+      "reason": "Feed fetch in Rust; Save to Inbox works"
+    },
+    {
+      "id": "mode.weather",
+      "kind": "mainMode",
+      "label": "Weather",
+      "status": "same",
+      "issue": null,
+      "reason": "Open-Meteo + optional map (ADR-0009)"
+    },
+    {
+      "id": "mode.relax",
+      "kind": "mainMode",
+      "label": "Relax",
+      "status": "adapted",
+      "issue": null,
+      "reason": "Touch-friendly; keyboard-first games still playable"
+    },
+    {
+      "id": "cap.tray",
+      "kind": "capability",
+      "label": "Tray",
+      "status": "not",
+      "issue": 137,
+      "reason": "No system tray on Android"
+    },
+    {
+      "id": "cap.globalShortcut",
+      "kind": "capability",
+      "label": "Global shortcut",
+      "status": "not",
+      "issue": 137,
+      "reason": "No global hotkeys; use app shortcuts later (#144)"
+    },
+    {
+      "id": "cap.backgroundAgent",
+      "kind": "capability",
+      "label": "Background agent",
+      "status": "not",
+      "issue": 143,
+      "reason": "No LaunchAgent; OS scheduled notifications instead"
+    },
+    {
+      "id": "cap.sidecars",
+      "kind": "capability",
+      "label": "Sidecar binaries",
+      "status": "not",
+      "issue": 146,
+      "reason": "externalBin not on Android; in-process engines later (ADR-0013)"
+    },
+    {
+      "id": "cap.assist",
+      "kind": "capability",
+      "label": "Assist",
+      "status": "later",
+      "issue": 148,
+      "reason": "llama.cpp in-process (ADR-0013)"
+    },
+    {
+      "id": "cap.dictation",
+      "kind": "capability",
+      "label": "Dictation",
+      "status": "later",
+      "issue": 147,
+      "reason": "sherpa-onnx ASR (ADR-0013)"
+    },
+    {
+      "id": "cap.readAloud",
+      "kind": "capability",
+      "label": "Read aloud",
+      "status": "later",
+      "issue": 147,
+      "reason": "sherpa-onnx TTS in-process (ADR-0008 / ADR-0013)"
+    },
+    {
+      "id": "cap.needle",
+      "kind": "capability",
+      "label": "Needle / Command overlay voice",
+      "status": "later",
+      "issue": 148,
+      "reason": "Palette always; libcactus optional (ADR-0013)"
+    },
+    {
+      "id": "cap.gitSync",
+      "kind": "capability",
+      "label": "Git Sync",
+      "status": "later",
+      "issue": 142,
+      "reason": "LibGit not implemented yet (ADR-0012)"
+    },
+    {
+      "id": "cap.s3Media",
+      "kind": "capability",
+      "label": "Remote media (S3)",
+      "status": "not",
+      "issue": 145,
+      "reason": "AWS CLI absent; HTTP path deferred"
+    },
+    {
+      "id": "cap.revealInFileManager",
+      "kind": "capability",
+      "label": "Reveal in file manager",
+      "status": "not",
+      "issue": 145,
+      "reason": "Replace with Share / Open with later"
+    },
+    {
+      "id": "cap.multiWindow",
+      "kind": "capability",
+      "label": "Multi-window",
+      "status": "not",
+      "issue": 137,
+      "reason": "Single activity"
+    },
+    {
+      "id": "cap.folderPicker",
+      "kind": "capability",
+      "label": "Folder picker",
+      "status": "not",
+      "issue": 138,
+      "reason": "Managed Vaults/ names (ADR-0011); SAF folder later"
+    },
+    {
+      "id": "cap.printToPdf",
+      "kind": "capability",
+      "label": "Print to PDF",
+      "status": "later",
+      "issue": 145,
+      "reason": "Capability true; WebView print needs device verify"
+    },
+    {
+      "id": "cap.hover",
+      "kind": "capability",
+      "label": "Hover chrome",
+      "status": "adapted",
+      "issue": 141,
+      "reason": "Hover-only CSS gated; long-press / ⋯ instead"
+    },
+    {
+      "id": "cap.physicalKeyboard",
+      "kind": "capability",
+      "label": "Physical keyboard",
+      "status": "adapted",
+      "issue": 140,
+      "reason": "Detected at runtime; format bar hides when present"
+    },
+    {
+      "id": "cap.shareTarget",
+      "kind": "capability",
+      "label": "Share target / capture",
+      "status": "adapted",
+      "issue": 144,
+      "reason": "Deep links + queue + Quick capture; ACTION_SEND later"
+    },
+    {
+      "id": "cap.scheduledNotifications",
+      "kind": "capability",
+      "label": "Scheduled notifications",
+      "status": "adapted",
+      "issue": 143,
+      "reason": "Due-task Schedule.at; alarms/Focus/boot later"
+    },
+    {
+      "id": "surface.vaultGate",
+      "kind": "surface",
+      "label": "Vault gate",
+      "status": "adapted",
+      "issue": 138,
+      "reason": "Named managed vaults + zip import (#145)"
+    },
+    {
+      "id": "surface.clipping",
+      "kind": "surface",
+      "label": "Clipping",
+      "status": "adapted",
+      "issue": 144,
+      "reason": "forgetmenote://clip on mobile; bookmarklet install N/A"
+    },
+    {
+      "id": "surface.commandOverlay",
+      "kind": "surface",
+      "label": "Command overlay",
+      "status": "later",
+      "issue": 148,
+      "reason": "needle false; palette path remains"
+    },
+    {
+      "id": "surface.backups",
+      "kind": "surface",
+      "label": "Backups",
+      "status": "later",
+      "issue": 145,
+      "reason": "App-private backups + Share; SAF folder later"
+    },
+    {
+      "id": "surface.portableZip",
+      "kind": "surface",
+      "label": "Portable vault zip",
+      "status": "adapted",
+      "issue": 145,
+      "reason": "Export Save + import into managed vault via content URI"
+    },
+    {
+      "id": "fence.tmn-card",
+      "kind": "fence",
+      "label": "tmn-card",
+      "status": "same",
+      "issue": null,
+      "reason": "Preview flip + Review; WebView OK"
+    },
+    {
+      "id": "fence.tmn-query",
+      "kind": "fence",
+      "label": "tmn-query",
+      "status": "same",
+      "issue": null,
+      "reason": "Local query; verify perf on device (#149 later)"
+    },
+    {
+      "id": "fence.tmn-canvas",
+      "kind": "fence",
+      "label": "tmn-canvas",
+      "status": "adapted",
+      "issue": 141,
+      "reason": "Touch interactions TBD"
+    },
+    {
+      "id": "fence.tmn-lock",
+      "kind": "fence",
+      "label": "tmn-lock",
+      "status": "later",
+      "issue": 149,
+      "reason": "Confirm WebCrypto on Android WebView"
+    },
+    {
+      "id": "fence.tmn-script",
+      "kind": "fence",
+      "label": "tmn-script",
+      "status": "later",
+      "issue": 149,
+      "reason": "Iframe sandbox / CSP audit on device"
+    },
+    {
+      "id": "fence.tmn-three",
+      "kind": "fence",
+      "label": "tmn-three",
+      "status": "later",
+      "issue": 149,
+      "reason": "Loads Three.js from network; audit + perf cap"
+    },
+    {
+      "id": "shell.phoneNav",
+      "kind": "shell",
+      "label": "Phone shell / bottom nav",
+      "status": "adapted",
+      "issue": 139,
+      "reason": "formFactor phone; hardware back later"
+    },
+    {
+      "id": "shell.iconRail",
+      "kind": "shell",
+      "label": "Icon rail",
+      "status": "adapted",
+      "issue": 139,
+      "reason": "Desktop/tablet; phone uses bottom nav"
+    }
+  ],
+  "deviceMatrix": [
+    {
+      "id": "minSdk",
+      "label": "Minimum SDK",
+      "target": "API 24 (Android 7) — ADR-0010",
+      "measured": null
+    },
+    {
+      "id": "lowEnd",
+      "label": "Low-end 4 GB",
+      "target": "TBD device",
+      "measured": null
+    },
+    {
+      "id": "midRange",
+      "label": "Mid-range",
+      "target": "TBD device",
+      "measured": null
+    },
+    {
+      "id": "flagship",
+      "label": "Flagship",
+      "target": "TBD device",
+      "measured": null
+    },
+    {
+      "id": "tablet",
+      "label": "Tablet",
+      "target": "TBD device",
+      "measured": null
+    },
+    {
+      "id": "oemSkin",
+      "label": "Aggressive battery OEM",
+      "target": "TBD (e.g. Xiaomi/OPPO)",
+      "measured": null
+    }
+  ],
+  "budgets": [
+    {
+      "id": "coldStart",
+      "label": "Cold start to interactive",
+      "budget": "TBD",
+      "measured": null
+    },
+    {
+      "id": "vault5k",
+      "label": "Open 5k-note vault (index)",
+      "budget": "TBD",
+      "measured": null
+    },
+    {
+      "id": "typing10k",
+      "label": "Typing latency in 10k-line note",
+      "budget": "TBD",
+      "measured": null
+    },
+    {
+      "id": "previewHeavy",
+      "label": "Preview heavy note",
+      "budget": "TBD",
+      "measured": null
+    },
+    {
+      "id": "memoryNoAi",
+      "label": "Memory ceiling without AI models",
+      "budget": "TBD",
+      "measured": null
+    },
+    {
+      "id": "apkSize",
+      "label": "APK size (arm64-v8a debug/release)",
+      "budget": "TBD",
+      "measured": null
+    }
+  ],
+  "releaseChecklist": [
+    "Install signed/debug APK on a physical device or emulator",
+    "Create named vault; create note; edit + preview",
+    "Add a task with @due; background app; confirm notification when scheduled (#143)",
+    "Export vault zip; import zip into a new named vault (#145)",
+    "Open forgetmenote://capture?text=hi (deep link) with vault open (#144)",
+    "Rotate device; process death + restore open note",
+    "RTL locale smoke; large font scale",
+    "TalkBack: open vault → create note → add task → check → search (later lap)",
+    "Sync both directions when LibGit lands (#142)"
+  ]
+}

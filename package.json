@@ -16,6 +16,7 @@
     "fetch-assist": "bash scripts/fetch-assist-runtime.sh",
     "fetch-llama": "bash scripts/fetch-llama-sidecar.sh",
     "ci": "bash scripts/ci.sh",
+    "parity:android": "node scripts/generate-android-parity.mjs",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/run-selftests.mjs",

@@ -111,12 +111,14 @@ External files (#145 first lap): `userfiles` allow-list stores path **or** conte
 
 On-device AI (ADR-0013 / #146): Android keeps `assist` / `dictation` / `readAloud` / `needle` false until in-process engines land. Direction: sherpa-onnx for TTS+STT (#147), llama.cpp in-process for Assist (#148), Needle optional with palette fallback. No OS speech fallback (ADR-0008).
 
+Android parity (#149): edit [`docs/android-parity.json`](../android-parity.json), then `npm run parity:android` to regenerate [`docs/android-parity.md`](../android-parity.md). Selftest enforces every `MAIN_MODES` / `CAPABILITY_KEYS` id has a row. `npm run ci` optionally runs `cargo check --target aarch64-linux-android` when that rustup target is installed.
+
 ## Tests
 
 - Prefer `*.selftest.ts` next to the module (plain asserts, no framework).
 - `npm test` runs them all (`scripts/run-selftests.mjs`); one file: `npx vite-node src/path/to/file.selftest.ts`.
 - `npm run test:rust` runs `cargo test` (Rust tests live in `#[cfg(test)]` modules; sync tests use a local bare git repo).
-- `npm run ci` before every commit: typecheck, lint, selftests, build, `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test` (`scripts/ci.sh`). Checks run locally only — no GitHub Actions for tests.
+- `npm run ci` before every commit: typecheck, lint, selftests, build, `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test` (`scripts/ci.sh`); optional Android target check. Checks run locally only — no GitHub Actions for tests.
 
 ## Do not
 
