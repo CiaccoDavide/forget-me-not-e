@@ -10,6 +10,7 @@
     "tauri": "tauri",
     "android:dev": "tauri android dev",
     "android:build": "tauri android build",
+    "android:apk": "bash scripts/android-debug-apk.sh",
     "release:android": "bash scripts/release-android.sh",
     "build:macos": "bash scripts/build-macos-app.sh",
     "fetch-whisper": "bash scripts/fetch-whisper-sidecar.sh",

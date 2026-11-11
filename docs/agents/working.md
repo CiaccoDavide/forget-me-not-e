@@ -92,9 +92,9 @@ export NDK_HOME="$ANDROID_HOME/ndk/$(ls -1 "$ANDROID_HOME/ndk" | tail -1)"
 export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 # First time only (already done in-repo): npm run tauri -- android init --ci
 npm run android:dev          # emulator or USB device; hot-reload frontend via devUrl
-# or a debug APK:
-npm run tauri -- android build --debug --target aarch64 --apk
-# APK: src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
+npm run android:apk          # debug APK (aarch64) + open its folder
+# APK: src-tauri/gen/android/app/build/outputs/apk/…/debug/*.apk
+# Flags: npm run android:apk -- --universal | --no-open
 ```
 
 Desktop `npm run ci` is unchanged. Folder pickers / tray / global hotkeys / sidecars return `"not available on this platform"` on Android until later issues. Vault files under the app sandbox are normal markdown (ADR-0001).
