@@ -690,7 +690,16 @@
     "updateLinksDone": "已更新 {{notes}} 篇笔记中的链接。",
     "gateExplain": "仓库只是本机上的一个文件夹。笔记保持纯 Markdown；在开启同步或远程媒体之前，内容不会离开本机。",
     "createWithStarters": "使用示例笔记开始",
-    "createWithStartersHelp": "添加 Welcome、Inbox 和今日 Daily 笔记。可随时删除。"
+    "createWithStartersHelp": "添加 Welcome、Inbox 和今日 Daily 笔记。可随时删除。",
+    "gateExplainMobile": "在本机上，库位于应用私有存储中的 Markdown 文件夹。用同步或（即将推出的）库压缩包把笔记带到其他设备。",
+    "mobileUninstallWarn": "卸载应用会删除这些库。移除前请先导出或同步。",
+    "managedVaults": "本机上的库",
+    "vaultName": "库名称",
+    "vaultNamePlaceholder": "例如 Personal",
+    "createNamedVault": "创建库",
+    "deleteVault": "删除库",
+    "deleteVaultConfirm": "删除库“{{name}}”及本机上的全部笔记？此操作无法撤销。",
+    "nameRequired": "请输入库名称。"
   },
   "trash": {
     "permanentlyDeleteConfirm": "永久删除「{{name}}」？无法撤销。",

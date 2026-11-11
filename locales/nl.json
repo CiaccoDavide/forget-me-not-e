@@ -690,7 +690,16 @@
     "updateLinksDone": "Links bijgewerkt in {{notes}} notities.",
     "gateExplain": "Een vault is gewoon een map op dit apparaat. Notities blijven platte Markdown; niets verlaat het apparaat tot je Sync of externe media aanzet.",
     "createWithStarters": "Begin met voorbeeldnotities",
-    "createWithStartersHelp": "Voegt Welcome, Inbox en de Daily van vandaag toe. Je kunt ze altijd verwijderen."
+    "createWithStartersHelp": "Voegt Welcome, Inbox en de Daily van vandaag toe. Je kunt ze altijd verwijderen.",
+    "gateExplainMobile": "Op deze telefoon staan vaults in de privé-opslag van de app als Markdown-mappen. Gebruik Sync of een vault-zip (binnenkort) om notities naar een ander apparaat te brengen.",
+    "mobileUninstallWarn": "De app verwijderen wist deze vaults. Exporteer of synchroniseer eerst.",
+    "managedVaults": "Vaults op dit apparaat",
+    "vaultName": "Vaultnaam",
+    "vaultNamePlaceholder": "bijv. Persoonlijk",
+    "createNamedVault": "Vault maken",
+    "deleteVault": "Vault verwijderen",
+    "deleteVaultConfirm": "Vault “{{name}}” en alle notities op dit apparaat verwijderen? Dit kan niet ongedaan.",
+    "nameRequired": "Voer een vaultnaam in."
   },
   "trash": {
     "permanentlyDeleteConfirm": "«{{name}}» permanent verwijderen? Kan niet ongedaan.",

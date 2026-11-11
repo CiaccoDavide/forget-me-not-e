@@ -690,7 +690,16 @@
     "updateLinksDone": "Link aggiornati in {{notes}} note.",
     "gateExplain": "Un vault è semplicemente una cartella su questo dispositivo. Le note restano Markdown in chiaro; nulla esce dal dispositivo finché non attivi Sync o i media remoti.",
     "createWithStarters": "Inizia con note di esempio",
-    "createWithStartersHelp": "Aggiunge Welcome, Inbox e la Daily di oggi. Puoi eliminarle quando vuoi."
+    "createWithStartersHelp": "Aggiunge Welcome, Inbox e la Daily di oggi. Puoi eliminarle quando vuoi.",
+    "gateExplainMobile": "Su questo telefono i vault stanno nello spazio privato dell’app come cartelle Markdown. Usa Sync o un zip del vault (in arrivo) per spostare le note su un altro dispositivo.",
+    "mobileUninstallWarn": "Disinstallare l’app cancella questi vault. Esporta o sincronizza prima di rimuoverla.",
+    "managedVaults": "Vault su questo dispositivo",
+    "vaultName": "Nome del vault",
+    "vaultNamePlaceholder": "es. Personale",
+    "createNamedVault": "Crea vault",
+    "deleteVault": "Elimina vault",
+    "deleteVaultConfirm": "Eliminare il vault “{{name}}” e tutte le sue note su questo dispositivo? Non si può annullare.",
+    "nameRequired": "Inserisci un nome per il vault."
   },
   "trash": {
     "permanentlyDeleteConfirm": "Eliminare definitivamente «{{name}}»? Non si può annullare.",

@@ -690,7 +690,16 @@
     "updateLinksDone": "Liens mis à jour dans {{notes}} notes.",
     "gateExplain": "Un vault n’est qu’un dossier sur cet appareil. Les notes restent en Markdown brut ; rien ne quitte l’appareil tant que Sync ou les médias distants ne sont pas activés.",
     "createWithStarters": "Commencer avec des notes d’exemple",
-    "createWithStartersHelp": "Ajoute Welcome, Inbox et la note Daily d’aujourd’hui. Vous pouvez les supprimer à tout moment."
+    "createWithStartersHelp": "Ajoute Welcome, Inbox et la note Daily d’aujourd’hui. Vous pouvez les supprimer à tout moment.",
+    "gateExplainMobile": "Sur ce téléphone, les coffres sont dans le stockage privé de l’app, en dossiers Markdown. Utilisez Sync ou un zip de coffre (bientôt) pour déplacer les notes.",
+    "mobileUninstallWarn": "Désinstaller l’app efface ces coffres. Exportez ou synchronisez avant de la supprimer.",
+    "managedVaults": "Coffres sur cet appareil",
+    "vaultName": "Nom du coffre",
+    "vaultNamePlaceholder": "ex. Perso",
+    "createNamedVault": "Créer un coffre",
+    "deleteVault": "Supprimer le coffre",
+    "deleteVaultConfirm": "Supprimer le coffre « {{name}} » et toutes ses notes sur cet appareil ? Irréversible.",
+    "nameRequired": "Saisissez un nom de coffre."
   },
   "trash": {
     "permanentlyDeleteConfirm": "Supprimer définitivement « {{name}} » ? Irréversible.",

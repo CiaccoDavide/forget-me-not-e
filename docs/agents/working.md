@@ -93,6 +93,8 @@ Desktop `npm run ci` is unchanged. Folder pickers / tray / global hotkeys / side
 
 Spike host numbers (2026-11-11, Apple Silicon, AVD `audioseq-test` API 35 / Android 15, WebView 124.0.6367.219, NDK 26.1, minSdk 24): debug APK ≈ **242 MB**; cold start (`am start -W`) ≈ **1.4–2.4 s**; Rust `dev` link for `aarch64-linux-android` ≈ **1–54 s** depending on cache.
 
+Vault storage (ADR-0011): on Android, VaultGate creates named vaults under `{app_data_dir}/Vaults/`. Uninstall deletes them. Zip import/export and “all files access” are not in this lap.
+
 ## Tests
 
 - Prefer `*.selftest.ts` next to the module (plain asserts, no framework).

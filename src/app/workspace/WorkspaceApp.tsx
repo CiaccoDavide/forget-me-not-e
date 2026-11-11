@@ -222,7 +222,7 @@ import {
   inboxWikiStem,
 } from "../inboxFile";
 import { useEditorSession } from "./editorSession";
-import { registerQuitFlush } from "../flushOnQuit";
+import { flushPendingSaves, registerQuitFlush } from "../flushOnQuit";
 import { useStableCallback } from "../useStableCallback";
 import { perspectiveSlotFromKey } from "../slotShortcut";
 import { viewShortcut } from "../viewShortcut";
@@ -246,6 +246,7 @@ import { recordProfileSignal } from "../../profile/api";
 import { ClipPreview } from "../../clip/ClipPreview";
 import { READ_LATER_QUERY, clipClipboardUrl, clipFetch, clipSave, type Clip } from "../../clip/api";
 import { diskChangeAction, mergeChangedPaths } from "../diskChange";
+import { VAULT_RESUME_EVENT } from "../lifecycle";
 import {
   buildNoteTree,
   collectFolderPaths,
@@ -1289,6 +1290,17 @@ export function Workspace({
       cancelAutoSync();
     };
   }, [openNote, refreshNotes, refreshUpcoming, t, vaultPath]);
+
+  // Android: no notify watcher yet — re-index when the app comes back (#138).
+  useEffect(() => {
+    const onResume = () => {
+      void flushPendingSaves().then(() =>
+        refreshNotes(activePathRef.current),
+      );
+    };
+    window.addEventListener(VAULT_RESUME_EVENT, onResume);
+    return () => window.removeEventListener(VAULT_RESUME_EVENT, onResume);
+  }, [refreshNotes]);
 
   useEffect(() => {
     let debounce: number | null = null;

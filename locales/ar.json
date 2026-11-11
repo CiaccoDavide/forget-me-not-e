@@ -690,7 +690,16 @@
     "updateLinksDone": "تم تحديث الروابط في {{notes}} ملاحظة.",
     "gateExplain": "الخزنة مجرد مجلد على هذا الجهاز. تبقى الملاحظات Markdown عاديًا؛ لا شيء يغادر الجهاز إلا بعد تفعيل المزامنة أو الوسائط البعيدة.",
     "createWithStarters": "البدء بملاحظات نموذجية",
-    "createWithStartersHelp": "يضيف Welcome وInbox وملاحظة اليوم Daily. يمكنك حذفها في أي وقت."
+    "createWithStartersHelp": "يضيف Welcome وInbox وملاحظة اليوم Daily. يمكنك حذفها في أي وقت.",
+    "gateExplainMobile": "على هذا الهاتف تعيش الخزائن في تخزين التطبيق الخاص كمجلدات Markdown. استخدم المزامنة أو ملف zip للخزينة (قريبًا) لنقل الملاحظات.",
+    "mobileUninstallWarn": "إلغاء تثبيت التطبيق يحذف هذه الخزائن. صدّر أو زامِن قبل الإزالة.",
+    "managedVaults": "الخزائن على هذا الجهاز",
+    "vaultName": "اسم الخزينة",
+    "vaultNamePlaceholder": "مثل Personal",
+    "createNamedVault": "إنشاء خزينة",
+    "deleteVault": "حذف الخزينة",
+    "deleteVaultConfirm": "حذف الخزينة «{{name}}» وجميع ملاحظاتها على هذا الجهاز؟ لا يمكن التراجع.",
+    "nameRequired": "أدخل اسم الخزينة."
   },
   "trash": {
     "permanentlyDeleteConfirm": "حذف «{{name}}» نهائيًا؟ لا يمكن التراجع.",

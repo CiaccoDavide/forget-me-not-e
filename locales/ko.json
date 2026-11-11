@@ -690,7 +690,16 @@
     "updateLinksDone": "노트 {{notes}}개의 링크를 업데이트했습니다.",
     "gateExplain": "볼트는 이 기기의 폴더일 뿐입니다. 노트는 일반 Markdown으로 남고, Sync나 원격 미디어를 켜기 전에는 기기를 떠나지 않습니다.",
     "createWithStarters": "예제 노트로 시작",
-    "createWithStartersHelp": "Welcome, Inbox, 오늘 Daily 노트를 추가합니다. 언제든 삭제할 수 있습니다."
+    "createWithStartersHelp": "Welcome, Inbox, 오늘 Daily 노트를 추가합니다. 언제든 삭제할 수 있습니다.",
+    "gateExplainMobile": "이 휴대폰에서 보관함은 앱 전용 저장소에 Markdown 폴더로 둡니다. 다른 기기로 옮기려면 Sync 또는(곧) 보관함 zip을 쓰세요.",
+    "mobileUninstallWarn": "앱을 삭제하면 이 보관함도 지워집니다. 삭제 전에 내보내기나 Sync를 하세요.",
+    "managedVaults": "이 기기의 보관함",
+    "vaultName": "보관함 이름",
+    "vaultNamePlaceholder": "예: Personal",
+    "createNamedVault": "보관함 만들기",
+    "deleteVault": "보관함 삭제",
+    "deleteVaultConfirm": "보관함 “{{name}}”와 이 기기의 노트를 모두 삭제할까요? 되돌릴 수 없습니다.",
+    "nameRequired": "보관함 이름을 입력하세요."
   },
   "trash": {
     "permanentlyDeleteConfirm": "«{{name}}»을(를) 영구 삭제할까요? 되돌릴 수 없습니다.",

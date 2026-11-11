@@ -5,9 +5,14 @@ import { useTranslation } from "react-i18next";
 import { BrandMark } from "../ui/BrandMark";
 import { IconBtn } from "../ui/IconBtn";
 import {
+  createManagedVault,
   createVault,
+  deleteManagedVault,
   getLastVault,
   getRecentVaults,
+  listManagedVaults,
+  type ManagedVault,
+  openManagedVault,
   openVault,
   removeRecentVault,
 } from "../vault/api";
@@ -30,21 +35,27 @@ export function VaultGate({ onOpened }: Props) {
   const [recent, setRecent] = useState<string[]>([]);
   const [hasLast, setHasLast] = useState(false);
   const [withStarters, setWithStarters] = useState(true);
+  const [managed, setManaged] = useState<ManagedVault[]>([]);
+  const [newName, setNewName] = useState("");
+  const canPickFolder = hasCapability("folderPicker");
+
+  const refreshLists = async () => {
+    const [list, last] = await Promise.all([
+      getRecentVaults(),
+      getLastVault(),
+    ]);
+    setRecent(list);
+    setHasLast(Boolean(last));
+    if (!canPickFolder) {
+      setManaged(await listManagedVaults().catch(() => []));
+    }
+  };
 
   useEffect(() => {
-    void (async () => {
-      try {
-        const [list, last] = await Promise.all([
-          getRecentVaults(),
-          getLastVault(),
-        ]);
-        setRecent(list);
-        setHasLast(Boolean(last));
-      } catch {
-        // ignore
-      }
-    })();
-  }, []);
+    void refreshLists().catch(() => {
+      /* ignore */
+    });
+  }, [canPickFolder]);
 
   const run = async (fn: () => Promise<string>) => {
     setBusy(true);
@@ -59,11 +70,8 @@ export function VaultGate({ onOpened }: Props) {
     }
   };
 
-  const canPickFolder = hasCapability("folderPicker");
-
   const handleOpen = () =>
     run(async () => {
-      if (!canPickFolder) throw new Error(t("errors.unsupported"));
       const selected = await open({
         directory: true,
         multiple: false,
@@ -77,7 +85,6 @@ export function VaultGate({ onOpened }: Props) {
 
   const handleCreate = () =>
     run(async () => {
-      if (!canPickFolder) throw new Error(t("errors.unsupported"));
       const selected = await open({
         directory: true,
         multiple: false,
@@ -100,6 +107,18 @@ export function VaultGate({ onOpened }: Props) {
       return openVault(last);
     });
 
+  const handleCreateNamed = () =>
+    run(async () => {
+      const name = newName.trim();
+      if (!name) throw new Error(t("vault.nameRequired"));
+      const path = await createManagedVault(name);
+      if (withStarters) {
+        await seedStarterNotes();
+      }
+      setNewName("");
+      return path;
+    });
+
   return (
     <div className="vault-gate">
       <div className="panel vault-gate-card">
@@ -109,11 +128,55 @@ export function VaultGate({ onOpened }: Props) {
             {t("vault.gateLead", { media: "media/" })}
           </p>
           <p className="muted" style={{ margin: "0.5rem 0 0", fontSize: "0.85rem" }}>
-            {t("vault.gateExplain")}
+            {canPickFolder ? t("vault.gateExplain") : t("vault.gateExplainMobile")}
           </p>
+          {!canPickFolder && (
+            <p
+              className="muted"
+              style={{ margin: "0.5rem 0 0", fontSize: "0.85rem" }}
+              role="note"
+            >
+              {t("vault.mobileUninstallWarn")}
+            </p>
+          )}
         </div>
 
-        {recent.length > 0 && (
+        {!canPickFolder && managed.length > 0 && (
+          <div className="recent-vault-list gate-recent">
+            <div className="insight-chart-title">{t("vault.managedVaults")}</div>
+            {managed.map((v) => (
+              <div key={v.path} className="recent-vault-row">
+                <button
+                  type="button"
+                  className="recent-vault-open"
+                  disabled={busy}
+                  title={v.path}
+                  onClick={() => run(() => openManagedVault(v.name))}
+                >
+                  <span className="recent-vault-name">{v.name}</span>
+                  <span className="recent-vault-path muted mono">{v.path}</span>
+                </button>
+                <IconBtn
+                  icon={X}
+                  title={t("vault.deleteVault")}
+                  disabled={busy}
+                  onClick={() => {
+                    if (!window.confirm(t("vault.deleteVaultConfirm", { name: v.name }))) {
+                      return;
+                    }
+                    void deleteManagedVault(v.name)
+                      .then(() => refreshLists())
+                      .catch((e) =>
+                        setError(e instanceof Error ? e.message : String(e)),
+                      );
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {canPickFolder && recent.length > 0 && (
           <div className="recent-vault-list gate-recent">
             <div className="insight-chart-title">{t("vault.recentVaults")}</div>
             {recent.map((path) => (
@@ -162,39 +225,72 @@ export function VaultGate({ onOpened }: Props) {
           {t("vault.createWithStartersHelp")}
         </p>
 
-        {!canPickFolder && (
-          <p className="muted" style={{ margin: "0 0 0.5rem", fontSize: "0.85rem" }}>
-            {t("errors.unsupported")}
-          </p>
-        )}
-        <div className="vault-gate-actions">
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={busy || !canPickFolder}
-            onClick={handleOpen}
-          >
-            {t("vault.openVault")}
-          </button>
-          <button
-            type="button"
-            className="btn"
-            disabled={busy || !canPickFolder}
-            onClick={handleCreate}
-          >
-            {t("vault.createVault")}
-          </button>
-          {hasLast && recent.length === 0 && (
+        {!canPickFolder ? (
+          <div style={{ display: "grid", gap: "0.5rem", marginTop: "0.75rem" }}>
+            <label className="field">
+              <span className="field-label">{t("vault.vaultName")}</span>
+              <input
+                type="text"
+                value={newName}
+                disabled={busy}
+                placeholder={t("vault.vaultNamePlaceholder")}
+                onChange={(e) => setNewName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") handleCreateNamed();
+                }}
+              />
+            </label>
+            <div className="vault-gate-actions">
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={busy || !newName.trim()}
+                onClick={handleCreateNamed}
+              >
+                {t("vault.createNamedVault")}
+              </button>
+              {hasLast && (
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  disabled={busy}
+                  onClick={handleResume}
+                >
+                  {t("vault.resumeLastVault")}
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="vault-gate-actions">
             <button
               type="button"
-              className="btn btn-ghost"
+              className="btn btn-primary"
               disabled={busy}
-              onClick={handleResume}
+              onClick={handleOpen}
             >
-              {t("vault.resumeLastVault")}
+              {t("vault.openVault")}
             </button>
-          )}
-        </div>
+            <button
+              type="button"
+              className="btn"
+              disabled={busy}
+              onClick={handleCreate}
+            >
+              {t("vault.createVault")}
+            </button>
+            {hasLast && recent.length === 0 && (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={busy}
+                onClick={handleResume}
+              >
+                {t("vault.resumeLastVault")}
+              </button>
+            )}
+          </div>
+        )}
 
         {error && <div className="vault-gate-error">{error}</div>}
       </div>

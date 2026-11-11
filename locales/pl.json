@@ -690,7 +690,16 @@
     "updateLinksDone": "Zaktualizowano linki w notatkach: {{notes}}.",
     "gateExplain": "Vault to po prostu folder na tym urządzeniu. Notatki zostają zwykłym Markdownem; nic nie opuszcza urządzenia, dopóki nie włączysz Sync lub zdalnych mediów.",
     "createWithStarters": "Zacznij od przykładowych notatek",
-    "createWithStartersHelp": "Dodaje Welcome, Inbox i dzisiejszą Daily. Możesz je usunąć w każdej chwili."
+    "createWithStartersHelp": "Dodaje Welcome, Inbox i dzisiejszą Daily. Możesz je usunąć w każdej chwili.",
+    "gateExplainMobile": "Na tym telefonie skarbce są w prywatnej pamięci aplikacji jako foldery Markdown. Użyj Sync lub zipa skarbca (wkrótce), by przenieść notatki na inne urządzenie.",
+    "mobileUninstallWarn": "Odinstalowanie aplikacji usuwa te skarbce. Najpierw wyeksportuj lub zsynchronizuj.",
+    "managedVaults": "Skarbce na tym urządzeniu",
+    "vaultName": "Nazwa skarbca",
+    "vaultNamePlaceholder": "np. Osobisty",
+    "createNamedVault": "Utwórz skarbiec",
+    "deleteVault": "Usuń skarbiec",
+    "deleteVaultConfirm": "Usunąć skarbiec „{{name}}” i wszystkie notatki na tym urządzeniu? Tego nie cofniesz.",
+    "nameRequired": "Podaj nazwę skarbca."
   },
   "trash": {
     "permanentlyDeleteConfirm": "Trwale usunąć «{{name}}»? Nie można cofnąć.",

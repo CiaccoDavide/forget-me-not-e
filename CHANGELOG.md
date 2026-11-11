@@ -2,6 +2,7 @@
 
 ### Added
 
+- Android vaults live under the app’s private `Vaults/<name>/` folder (ADR-0011): create / open / delete by name in VaultGate, uninstall warning, flush saves when the app is backgrounded, and re-scan the open vault on resume (folder picker and zip import/export still later) (#138).
 - Platform capability switchboard: one Rust command + TS store (`useCapability` / `IfCapable`) so Settings, Needle tools and VaultGate hide features this build cannot do; desktop stays unchanged; ad-hoc `os === "android"` checks are guarded in selftests (#137).
 - Android spike: Tauri 2 project under `src-tauri/gen/android/`, desktop-only modules gated, mobile capability, ADR-0010; debug APK boots on an emulator (VaultGate / note markdown in app storage). Layout, sync and on-device AI are later issues (#136).
 - Weather map (off until you turn it on): country outlines bundled with the app, with Precipitation (RainViewer radar for the past two hours, then the forecast), Clouds (NASA GIBS satellite infrared where a satellite covers the place, then the forecast), Temperature and Wind layers on one timeline — play / pause, a marked “Now”, the frame time and whether it is observed or forecast. Tiles and the forecast grid are fetched from Rust into a size-capped cache outside the vault; the CSP is unchanged. Sources and limits are in ADR-0009 (#157).

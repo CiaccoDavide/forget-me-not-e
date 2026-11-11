@@ -14,6 +14,7 @@ mod global_hotkey;
 mod hf;
 mod i18n;
 mod llama_server;
+mod managed_vaults;
 mod media_remote;
 mod model_catalog;
 mod needle;
@@ -108,6 +109,10 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::get_platform,
             platform::get_capabilities,
+            managed_vaults::list_managed_vaults,
+            managed_vaults::create_managed_vault,
+            managed_vaults::open_managed_vault,
+            managed_vaults::delete_managed_vault,
             commands::start_os_dictation,
             commands::open_microphone_settings,
             dictation::whisper_status,

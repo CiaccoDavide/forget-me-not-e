@@ -690,7 +690,16 @@
     "updateLinksDone": "Links in {{notes}} Notizen aktualisiert.",
     "gateExplain": "Ein Vault ist nur ein Ordner auf diesem Gerät. Notizen bleiben Plain-Markdown; nichts verlässt das Gerät, bis du Sync oder Remote-Medien einschaltest.",
     "createWithStarters": "Mit Beispielnotizen starten",
-    "createWithStartersHelp": "Fügt Welcome, Inbox und die heutige Daily-Notiz hinzu. Du kannst sie jederzeit löschen."
+    "createWithStartersHelp": "Fügt Welcome, Inbox und die heutige Daily-Notiz hinzu. Du kannst sie jederzeit löschen.",
+    "gateExplainMobile": "Vaults auf diesem Telefon liegen im privaten App-Speicher als normale Markdown-Ordner. Nutze Sync oder ein Vault-Zip (demnächst), um Notizen auf ein anderes Gerät zu bringen.",
+    "mobileUninstallWarn": "Beim Deinstallieren der App werden diese Vaults gelöscht. Vorher exportieren oder synchronisieren.",
+    "managedVaults": "Vaults auf diesem Gerät",
+    "vaultName": "Vault-Name",
+    "vaultNamePlaceholder": "z. B. Privat",
+    "createNamedVault": "Vault erstellen",
+    "deleteVault": "Vault löschen",
+    "deleteVaultConfirm": "Vault „{{name}}“ und alle Notizen auf diesem Gerät löschen? Das lässt sich nicht rückgängig machen.",
+    "nameRequired": "Gib einen Vault-Namen ein."
   },
   "trash": {
     "permanentlyDeleteConfirm": "„{{name}}“ endgültig löschen? Nicht rückgängig.",

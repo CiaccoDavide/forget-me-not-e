@@ -136,6 +136,29 @@ export async function createVault(path: string): Promise<string> {
   return created;
 }
 
+/** Named vaults under the app data dir (Android / iOS — #138). */
+export type ManagedVault = { name: string; path: string };
+
+export function listManagedVaults(): Promise<ManagedVault[]> {
+  return invoke("list_managed_vaults");
+}
+
+export async function createManagedVault(name: string): Promise<string> {
+  const created = await invoke<string>("create_managed_vault", { name });
+  await invoke("set_last_vault", { path: created });
+  return created;
+}
+
+export async function openManagedVault(name: string): Promise<string> {
+  const opened = await invoke<string>("open_managed_vault", { name });
+  await invoke("set_last_vault", { path: opened });
+  return opened;
+}
+
+export function deleteManagedVault(name: string): Promise<void> {
+  return invoke("delete_managed_vault", { name });
+}
+
 export async function closeVault(): Promise<void> {
   await invoke("close_vault");
 }

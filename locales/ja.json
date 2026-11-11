@@ -690,7 +690,16 @@
     "updateLinksDone": "{{notes}} 件のノートのリンクを更新しました。",
     "gateExplain": "Vault はこの端末上のフォルダです。ノートはプレーンな Markdown のまま。Sync やリモートメディアを有効にするまで端末から出ません。",
     "createWithStarters": "サンプルノートで始める",
-    "createWithStartersHelp": "Welcome、Inbox、今日の Daily を追加します。いつでも削除できます。"
+    "createWithStartersHelp": "Welcome、Inbox、今日の Daily を追加します。いつでも削除できます。",
+    "gateExplainMobile": "この端末ではボルトはアプリ専用領域に Markdown フォルダとして置かれます。別の端末へ移すには Sync か（近日）ボルト zip を使います。",
+    "mobileUninstallWarn": "アプリをアンインストールするとこれらのボルトは消えます。削除前に書き出しや Sync を。",
+    "managedVaults": "この端末のボルト",
+    "vaultName": "ボルト名",
+    "vaultNamePlaceholder": "例: Personal",
+    "createNamedVault": "ボルトを作成",
+    "deleteVault": "ボルトを削除",
+    "deleteVaultConfirm": "ボルト「{{name}}」とこの端末上のメモをすべて削除しますか？元に戻せません。",
+    "nameRequired": "ボルト名を入力してください。"
   },
   "trash": {
     "permanentlyDeleteConfirm": "「{{name}}」を完全に削除しますか？元に戻せません。",

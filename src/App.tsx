@@ -1,6 +1,7 @@
 import { listen } from "@tauri-apps/api/event";
 import { useEffect, useState } from "react";
 import { startQuitFlushListener } from "./app/flushOnQuit";
+import { startLifecycleListeners } from "./app/lifecycle";
 import { applyAppearance, getAppConfig } from "./app/config";
 import { applyCustomCss } from "./app/customCss";
 import { applyPlatformDataset, loadCapabilities } from "./app/platform";
@@ -69,9 +70,11 @@ export default function App() {
       if (cancelled) un();
       else stop = un;
     });
+    const stopLife = startLifecycleListeners();
     return () => {
       cancelled = true;
       stop?.();
+      stopLife();
     };
   }, []);
 

@@ -697,7 +697,16 @@
     "updateLinksDone": "Updated links in {{notes}} notes.",
     "gateExplain": "A vault is just a folder on this device. Notes stay as plain Markdown; nothing leaves the device unless you turn on Sync or remote media.",
     "createWithStarters": "Start with example notes",
-    "createWithStartersHelp": "Adds Welcome, Inbox, and today’s Daily note. You can delete them anytime."
+    "createWithStartersHelp": "Adds Welcome, Inbox, and today’s Daily note. You can delete them anytime.",
+    "gateExplainMobile": "Vaults on this phone live in the app’s private storage as plain Markdown folders. Use Sync or a vault zip (coming soon) to move notes to another device.",
+    "mobileUninstallWarn": "Uninstalling the app deletes these vaults. Export or Sync before you remove the app.",
+    "managedVaults": "Vaults on this device",
+    "vaultName": "Vault name",
+    "vaultNamePlaceholder": "e.g. Personal",
+    "createNamedVault": "Create vault",
+    "deleteVault": "Delete vault",
+    "deleteVaultConfirm": "Delete vault “{{name}}” and all its notes on this device? This cannot be undone.",
+    "nameRequired": "Enter a vault name."
   },
   "trash": {
     "permanentlyDeleteConfirm": "Permanently delete “{{name}}”? This cannot be undone.",
