@@ -45,3 +45,68 @@
   margin-top: 1.25rem;
   font-size: 1rem;
 }
+
+/* Session options and stats (#111) */
+.review-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 0.75rem;
+}
+
+.review-options .sync-check {
+  margin: 0;
+}
+
+.review-cap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+}
+
+.review-cap .field {
+  width: 4.5rem;
+}
+
+.review-grade-key {
+  font-size: 0.7rem;
+}
+
+.review-keys {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+}
+
+.review-stats {
+  margin-top: 1rem;
+}
+
+.review-stats-line {
+  margin: 0.35rem 0 0.6rem;
+}
+
+.review-forecast-title,
+.review-forecast-text {
+  font-size: 0.75rem;
+  margin: 0.25rem 0;
+}
+
+.review-forecast {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 3.5rem;
+}
+
+.review-forecast-bar {
+  flex: 1;
+  min-width: 2px;
+  background: var(--accent);
+  border-radius: 2px 2px 0 0;
+}
+
+.review-forecast-bar[data-empty] {
+  background: var(--line-strong);
+}

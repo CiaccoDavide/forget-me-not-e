@@ -1352,7 +1352,19 @@
     "gradeAgain": "Di nuovo",
     "gradeHard": "Difficile",
     "gradeGood": "Bene",
-    "gradeEasy": "Facile"
+    "gradeEasy": "Facile",
+    "clozeTag": "Cloze",
+    "reverseTag": "Invertita",
+    "scopeNote": "Solo le schede della nota aperta",
+    "newPerDay": "Nuove schede al giorno (0 = nessun limite)",
+    "undo": "Annulla l'ultimo voto",
+    "keysHint": "Spazio mostra · 1–4 voto · Z annulla",
+    "statsTitle": "Progressi",
+    "retention": "Ricordato il {{pct}}% di {{total}} ripassi negli ultimi 30 giorni",
+    "noReviewsYet": "Ancora nessun ripasso",
+    "streak": "Serie: {{count}} giorni",
+    "forecastTitle": "In scadenza nei prossimi {{days}} giorni",
+    "forecastSummary": "Oggi {{today}} · prossimi 7 giorni {{week}} · prossimi 30 giorni {{month}}"
   },
   "notes": {
     "pinned": "Fissate",

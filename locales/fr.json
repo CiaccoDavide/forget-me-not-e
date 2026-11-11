@@ -1352,7 +1352,19 @@
     "gradeAgain": "Again",
     "gradeHard": "Hard",
     "gradeGood": "Good",
-    "gradeEasy": "Easy"
+    "gradeEasy": "Easy",
+    "clozeTag": "Texte à trous",
+    "reverseTag": "Inversée",
+    "scopeNote": "Seulement les cartes de la note ouverte",
+    "newPerDay": "Nouvelles cartes par jour (0 = sans limite)",
+    "undo": "Annuler la dernière note",
+    "keysHint": "Espace révèle · 1–4 note · Z annule",
+    "statsTitle": "Progression",
+    "retention": "{{pct}} % retenus sur {{total}} révisions ces 30 derniers jours",
+    "noReviewsYet": "Aucune révision pour l’instant",
+    "streak": "Série : {{count}} jours",
+    "forecastTitle": "À réviser dans les {{days}} prochains jours",
+    "forecastSummary": "Aujourd’hui {{today}} · 7 prochains jours {{week}} · 30 prochains jours {{month}}"
   },
   "notes": {
     "pinned": "Épinglées",

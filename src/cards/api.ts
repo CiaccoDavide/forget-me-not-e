@@ -4,6 +4,7 @@ import {
   normalizeSrsFile,
   type SrsStateFile,
 } from "./srs";
+import { normalizeReviewLog, type ReviewLogEntry } from "./reviewStats";
 
 export async function readSrs(): Promise<SrsStateFile> {
   try {
@@ -16,4 +17,17 @@ export async function readSrs(): Promise<SrsStateFile> {
 
 export async function writeSrs(file: SrsStateFile): Promise<void> {
   await invoke("write_srs", { file });
+}
+
+/** Review log (#111): append-only `.forgetmenote/reviews.jsonl`. */
+export async function readReviewLog(): Promise<ReviewLogEntry[]> {
+  try {
+    return normalizeReviewLog(await invoke<unknown>("read_review_log"));
+  } catch {
+    return [];
+  }
+}
+
+export async function appendReviewLog(entry: ReviewLogEntry): Promise<void> {
+  await invoke("append_review_log", { entry });
 }

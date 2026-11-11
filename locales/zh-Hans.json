@@ -1352,7 +1352,19 @@
     "gradeAgain": "Again",
     "gradeHard": "Hard",
     "gradeGood": "Good",
-    "gradeEasy": "Easy"
+    "gradeEasy": "Easy",
+    "clozeTag": "填空",
+    "reverseTag": "反向",
+    "scopeNote": "仅当前笔记的卡片",
+    "newPerDay": "每天新卡片数（0 = 不限制）",
+    "undo": "撤销上次评分",
+    "keysHint": "空格显示答案 · 1–4 评分 · Z 撤销",
+    "statsTitle": "进度",
+    "retention": "最近 30 天 {{total}} 次复习中记住了 {{pct}}%",
+    "noReviewsYet": "还没有复习记录",
+    "streak": "连续：{{count}} 天",
+    "forecastTitle": "未来 {{days}} 天到期",
+    "forecastSummary": "今天 {{today}} · 7 天内 {{week}} · 30 天内 {{month}}"
   },
   "notes": {
     "pinned": "已置顶",

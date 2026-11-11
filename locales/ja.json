@@ -1352,7 +1352,19 @@
     "gradeAgain": "Again",
     "gradeHard": "Hard",
     "gradeGood": "Good",
-    "gradeEasy": "Easy"
+    "gradeEasy": "Easy",
+    "clozeTag": "穴埋め",
+    "reverseTag": "逆向き",
+    "scopeNote": "開いているノートのカードのみ",
+    "newPerDay": "1日の新規カード数（0 = 制限なし）",
+    "undo": "直前の評価を取り消す",
+    "keysHint": "Space で表示 · 1–4 で評価 · Z で取り消し",
+    "statsTitle": "進み具合",
+    "retention": "過去30日間の復習 {{total}} 回のうち {{pct}}% を覚えていました",
+    "noReviewsYet": "まだ復習がありません",
+    "streak": "連続：{{count}} 日",
+    "forecastTitle": "今後 {{days}} 日間の予定",
+    "forecastSummary": "今日 {{today}} · 7日以内 {{week}} · 30日以内 {{month}}"
   },
   "notes": {
     "pinned": "ピン留め",

@@ -1352,7 +1352,19 @@
     "gradeAgain": "Again",
     "gradeHard": "Hard",
     "gradeGood": "Good",
-    "gradeEasy": "Easy"
+    "gradeEasy": "Easy",
+    "clozeTag": "빈칸",
+    "reverseTag": "역방향",
+    "scopeNote": "열린 노트의 카드만",
+    "newPerDay": "하루 새 카드 수(0 = 제한 없음)",
+    "undo": "마지막 평가 취소",
+    "keysHint": "Space 공개 · 1–4 평가 · Z 취소",
+    "statsTitle": "진행 상황",
+    "retention": "최근 30일 복습 {{total}}회 중 {{pct}}% 기억",
+    "noReviewsYet": "아직 복습 기록이 없습니다",
+    "streak": "연속: {{count}}일",
+    "forecastTitle": "앞으로 {{days}}일 동안의 예정",
+    "forecastSummary": "오늘 {{today}} · 7일 이내 {{week}} · 30일 이내 {{month}}"
   },
   "notes": {
     "pinned": "고정됨",

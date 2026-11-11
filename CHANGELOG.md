@@ -12,6 +12,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Flashcards: cloze deletions (`{{answer}}`, `{{answer::hint}}`) and reversed cards (`reverse: true`) in a `tmn-card` fence; Review gains a 30-day due forecast, retention and streak, a new-cards-per-day cap, “this note only”, Undo, and keys (Space, 1–4, Z) (#111).
 - `tmn-query` views: optional `view: table|count|tasks`, `columns:`, `sort:`, `group:` and `limit:` lines before the query turn a fence into a table, a single count, or a task list with working checkboxes; HTML export writes the static equivalent. Fences without option lines are unchanged (#109).
 - Search language: `"exact phrase"`, negation (`-word`, `-#tag`, `-path:`), several tags at once, `path:` / `folder:`, `category:`, `modified:7d` / `modified:>date`, `is:open|done|waiting|deferred`, `due:today|week|YYYY-MM-DD` and top-level `OR` — in the Search panel (with a syntax help), Saved searches and `tmn-query`. Existing queries return the same results, except that `#a #b` now requires both tags (#108).
 - Wiki link peek: hovering or keyboard-focusing a wiki link in the preview shows the start of the target note (or the section of the linked heading) with an Open button; scripts, canvases and locked blocks appear as placeholders. Toggle in Settings, General (#107).
@@ -47,6 +48,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Fixed
 
+- Flashcard progress no longer resets when a card is added above another or its front is lightly edited: ids are based on the note and front, and existing progress is carried over (#111).
 - Theme preset chips show their two-square bg|accent swatches again (WebView rejected `to inline-end` gradients) (#103).
 - ⌘⇧N / Ctrl+Shift+N no longer steals the OS shortcut while the app is in the background; Quick capture works when focused, with an optional Settings toggle for global grab (off by default). Tray Capture is unchanged (#96).
 - A backend panic no longer silently kills the app: release builds unwind so long-running commands can return an error, every panic writes a local crash log, the next launch shows a notice with Open log / Copy / Dismiss, and Assist offers Retry when a thread was cut off mid-answer (#91).

@@ -1352,7 +1352,19 @@
     "gradeAgain": "Again",
     "gradeHard": "Hard",
     "gradeGood": "Good",
-    "gradeEasy": "Easy"
+    "gradeEasy": "Easy",
+    "clozeTag": "Luki",
+    "reverseTag": "Odwrócona",
+    "scopeNote": "Tylko fiszki z otwartej notatki",
+    "newPerDay": "Nowe fiszki dziennie (0 = bez limitu)",
+    "undo": "Cofnij ostatnią ocenę",
+    "keysHint": "Spacja odkrywa · 1–4 ocena · Z cofa",
+    "statsTitle": "Postępy",
+    "retention": "Zapamiętano {{pct}}% z {{total}} powtórek w ostatnich 30 dniach",
+    "noReviewsYet": "Brak powtórek",
+    "streak": "Seria: {{count}} dni",
+    "forecastTitle": "Do powtórki w ciągu {{days}} dni",
+    "forecastSummary": "Dziś {{today}} · najbliższe 7 dni {{week}} · najbliższe 30 dni {{month}}"
   },
   "notes": {
     "pinned": "Przypięte",

@@ -42,7 +42,7 @@ Canonical product vocabulary for Forget me not(e). Prefer these terms in issues,
 | Term | Meaning | Avoid |
 | --- | --- | --- |
 | **`tmn-query`** | Live Search query fence → preview results; optional leading option lines `view: list\|table\|count\|tasks`, `columns:`, `sort:`, `group:`, `limit:` pick the presentation (`view: tasks` has working checkboxes); HTML export expands to a static equivalent | “Dataview block” |
-| **`tmn-card`** | Flashcard fence: Front, a `---` line, Back | `Q::` / `A::` as the MVP format |
+| **`tmn-card`** | Flashcard fence: Front, a `---` line, Back; a first line `reverse: true` also asks Back → Front; with no `---`, each `{{answer}}` / `{{answer::hint}}` is a **cloze** deletion (one card each) | `Q::` / `A::` as the MVP format |
 | **`tmn-script` / `tmn-three`** | Sandboxed runnable preview canvases | |
 | **`tmn-canvas`** | Freehand / sticky board JSON fence | |
 | **`tmn-lock`** | Passphrase-encrypted block, PBKDF2 + AES-GCM (unlock in preview only) | |
@@ -101,7 +101,7 @@ Preview split order (see ADR-0002): **canvas → lock → query → card → scr
 | Term | Meaning | Avoid |
 | --- | --- | --- |
 | **Search language** | Mini-query: text (unquoted words = one phrase), `"exact phrase"`, `#tag` / `tag:` (several = all), `-word` / `-#tag` / `-path:`, `path:` / `folder:`, `category:`, `modified:7d\|>date\|<date`, `is:task\|event\|open\|done\|waiting\|deferred`, `due:overdue\|soon\|later\|none\|today\|week\|YYYY-MM-DD`, top-level `OR`. Unknown `key:value` is plain text. Same syntax in the Search panel, Saved searches, `tmn-query` and Needle `search_vault` | Assuming full Dataview; parentheses |
-| **SRS / `srs.json`** | Local spaced-repetition state for `tmn-card` ids under `.forgetmenote/srs.json` | Anki sync / shared decks |
+| **SRS / `srs.json`** | Local spaced-repetition state for `tmn-card` ids under `.forgetmenote/srs.json` (ids come from note + front, not position); every grade is also appended to the **review log** `.forgetmenote/reviews.jsonl`, which feeds retention, streak and the new-cards-per-day cap | Anki sync / shared decks |
 
 ## Principles (short)
 

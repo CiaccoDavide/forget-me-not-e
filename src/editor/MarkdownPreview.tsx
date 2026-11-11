@@ -631,6 +631,7 @@ export function MarkdownPreview({
                 return (
                   <CardBlock
                     key={cSeg.id}
+                    kind={cSeg.kind}
                     front={cSeg.front}
                     back={cSeg.back}
                     error={cSeg.error}

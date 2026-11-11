@@ -245,6 +245,8 @@ pub fn run() {
             commands::write_task_board,
             commands::read_srs,
             commands::write_srs,
+            commands::append_review_log,
+            commands::read_review_log,
             commands::read_relax_state,
             commands::write_relax_state,
             commands::read_assist_note_memory,

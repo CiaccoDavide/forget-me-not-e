@@ -1,4 +1,4 @@
-export { readSrs, writeSrs } from "./api";
+export { appendReviewLog, readReviewLog, readSrs, writeSrs } from "./api";
 export { CardBlock } from "./CardBlock";
 export {
   cardFenceStub,

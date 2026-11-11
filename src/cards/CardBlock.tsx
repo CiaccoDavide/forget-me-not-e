@@ -3,12 +3,14 @@ import { useTranslation } from "react-i18next";
 import "./cardBlock.css";
 
 type Props = {
+  /** How the fence was written; cloze and reversed cards get a small tag. */
+  kind?: "basic" | "cloze" | "reverse";
   front: string;
   back: string;
   error: string | null;
 };
 
-export function CardBlock({ front, back, error }: Props) {
+export function CardBlock({ kind = "basic", front, back, error }: Props) {
   const { t } = useTranslation();
   const [flipped, setFlipped] = useState(false);
 
@@ -38,7 +40,10 @@ export function CardBlock({ front, back, error }: Props) {
     >
       <div className="tmn-card-block-header">
         <div className="insight-chart-title">{t("cards.title")}</div>
-        <span className="muted">{flipped ? t("cards.back") : t("cards.front")}</span>
+        <span className="muted">
+          {kind === "cloze" ? `${t("cards.clozeTag")} · ` : kind === "reverse" ? `${t("cards.reverseTag")} · ` : ""}
+          {flipped ? t("cards.back") : t("cards.front")}
+        </span>
       </div>
       <div className="tmn-card-block-body">
         {flipped ? back || t("cards.emptyBack") : front}

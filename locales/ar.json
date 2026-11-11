@@ -1352,7 +1352,19 @@
     "gradeAgain": "Again",
     "gradeHard": "Hard",
     "gradeGood": "Good",
-    "gradeEasy": "Easy"
+    "gradeEasy": "Easy",
+    "clozeTag": "ملء الفراغ",
+    "reverseTag": "معكوسة",
+    "scopeNote": "بطاقات الملاحظة المفتوحة فقط",
+    "newPerDay": "بطاقات جديدة في اليوم (0 = بلا حد)",
+    "undo": "تراجع عن آخر تقييم",
+    "keysHint": "المسافة تكشف · 1–4 للتقييم · Z للتراجع",
+    "statsTitle": "التقدّم",
+    "retention": "تذكّرت {{pct}}% من {{total}} مراجعة في آخر 30 يومًا",
+    "noReviewsYet": "لا مراجعات بعد",
+    "streak": "السلسلة: {{count}} يومًا",
+    "forecastTitle": "المستحق خلال {{days}} يومًا القادمة",
+    "forecastSummary": "اليوم {{today}} · خلال 7 أيام {{week}} · خلال 30 يومًا {{month}}"
   },
   "notes": {
     "pinned": "المثبّتة",

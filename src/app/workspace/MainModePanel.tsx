@@ -162,6 +162,7 @@ export function MainModePanel() {
               body: d.lines.join("\n"),
             })),
           )}
+          activePath={activePath}
           onClose={() => setMainMode("note")}
           onOpenNote={(path) => {
             void (async () => {

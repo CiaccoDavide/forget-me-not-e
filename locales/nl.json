@@ -1352,7 +1352,19 @@
     "gradeAgain": "Again",
     "gradeHard": "Hard",
     "gradeGood": "Good",
-    "gradeEasy": "Easy"
+    "gradeEasy": "Easy",
+    "clozeTag": "Invuloefening",
+    "reverseTag": "Omgekeerd",
+    "scopeNote": "Alleen kaarten uit de geopende notitie",
+    "newPerDay": "Nieuwe kaarten per dag (0 = geen limiet)",
+    "undo": "Laatste beoordeling ongedaan maken",
+    "keysHint": "Spatie toont · 1–4 beoordeelt · Z maakt ongedaan",
+    "statsTitle": "Voortgang",
+    "retention": "{{pct}}% onthouden van {{total}} herhalingen in de laatste 30 dagen",
+    "noReviewsYet": "Nog geen herhalingen",
+    "streak": "Reeks: {{count}} dagen",
+    "forecastTitle": "Te herhalen in de komende {{days}} dagen",
+    "forecastSummary": "Vandaag {{today}} · komende 7 dagen {{week}} · komende 30 dagen {{month}}"
   },
   "notes": {
     "pinned": "Vastgezet",

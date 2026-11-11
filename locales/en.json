@@ -1381,7 +1381,19 @@
     "gradeAgain": "Again",
     "gradeHard": "Hard",
     "gradeGood": "Good",
-    "gradeEasy": "Easy"
+    "gradeEasy": "Easy",
+    "clozeTag": "Cloze",
+    "reverseTag": "Reversed",
+    "scopeNote": "Only cards from the open note",
+    "newPerDay": "New cards per day (0 = no limit)",
+    "undo": "Undo last grade",
+    "keysHint": "Space reveals · 1–4 grade · Z undoes",
+    "statsTitle": "Progress",
+    "retention": "Remembered {{pct}}% of {{total}} reviews in the last 30 days",
+    "noReviewsYet": "No reviews yet",
+    "streak": "Streak: {{count}} days",
+    "forecastTitle": "Due over the next {{days}} days",
+    "forecastSummary": "Today {{today}} · next 7 days {{week}} · next 30 days {{month}}"
   },
   "sidebar": {
     "show": "Show sidebar",

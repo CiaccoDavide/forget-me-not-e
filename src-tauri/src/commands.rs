@@ -1053,6 +1053,21 @@ pub fn write_task_board(
 }
 
 #[tauri::command]
+pub fn append_review_log(
+    entry: serde_json::Value,
+    state: State<'_, AppState>,
+) -> Result<(), VaultError> {
+    let vault = require_vault(&state)?;
+    vault::append_review_log(&vault, &entry)
+}
+
+#[tauri::command]
+pub fn read_review_log(state: State<'_, AppState>) -> Result<Vec<serde_json::Value>, VaultError> {
+    let vault = require_vault(&state)?;
+    vault::read_review_log(&vault)
+}
+
+#[tauri::command]
 pub fn read_relax_state(state: State<'_, AppState>) -> Result<serde_json::Value, VaultError> {
     let vault = require_vault(&state)?;
     vault::read_relax_state(&vault)

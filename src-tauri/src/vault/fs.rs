@@ -22,6 +22,8 @@ pub const ASSIST_MEMORY_CAP_BYTES: usize = 4096;
 pub const BOARDS_DIR: &str = "boards";
 pub const DEFAULT_BOARD_FILE: &str = "default.json";
 pub const SRS_FILE: &str = "srs.json";
+pub const SRS_VERSION: u32 = 2;
+pub const REVIEWS_FILE: &str = "reviews.jsonl";
 pub const RELAX_DIR: &str = "relax";
 pub const RELAX_STATS_FILE: &str = "stats.json";
 pub const WELCOME_NOTE: &str = "Welcome.md";
@@ -2202,12 +2204,21 @@ pub struct SrsCardState {
     pub interval_days: f64,
     pub repetitions: u32,
     pub due_ms: u64,
+    /// Note and front of the card when last graded, so progress can follow
+    /// an edited front (#111).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub front: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SrsStateFile {
     pub version: u32,
     pub cards: std::collections::BTreeMap<String, SrsCardState>,
+    /// Cap on never-graded cards introduced per day (#111).
+    #[serde(default, rename = "newPerDay", skip_serializing_if = "Option::is_none")]
+    pub new_per_day: Option<u32>,
 }
 
 fn srs_path(vault: &Path) -> PathBuf {
@@ -2216,8 +2227,9 @@ fn srs_path(vault: &Path) -> PathBuf {
 
 pub fn empty_srs_state() -> SrsStateFile {
     SrsStateFile {
-        version: 1,
+        version: SRS_VERSION,
         cards: std::collections::BTreeMap::new(),
+        new_per_day: None,
     }
 }
 
@@ -2239,9 +2251,103 @@ pub fn write_srs(vault: &Path, file: &SrsStateFile) -> Result<(), VaultError> {
     migrate_vault_meta(vault)?;
     fs::create_dir_all(vault.join(META_DIR))?;
     let mut saved = file.clone();
-    saved.version = 1;
+    saved.version = SRS_VERSION;
     crate::atomic::write_atomic(srs_path(vault), serde_json::to_string_pretty(&saved)?)?;
     Ok(())
+}
+
+const REVIEW_LOG_MAX_READ: usize = 20_000;
+
+/// Append one grade (or undo) to `.forgetmenote/reviews.jsonl` (#111).
+pub fn append_review_log(vault: &Path, entry: &serde_json::Value) -> Result<(), VaultError> {
+    migrate_vault_meta(vault)?;
+    if !entry.is_object() {
+        return Err(VaultError::Message(
+            "Review log entry must be an object".into(),
+        ));
+    }
+    fs::create_dir_all(vault.join(META_DIR))?;
+    let line = format!("{}\n", serde_json::to_string(entry)?);
+    use std::io::Write;
+    let mut file = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(vault.join(META_DIR).join(REVIEWS_FILE))?;
+    file.write_all(line.as_bytes())?;
+    Ok(())
+}
+
+/// Most recent review log entries, oldest first. Unreadable lines are skipped.
+pub fn read_review_log(vault: &Path) -> Result<Vec<serde_json::Value>, VaultError> {
+    migrate_vault_meta(vault)?;
+    let path = vault.join(META_DIR).join(REVIEWS_FILE);
+    if !path.exists() {
+        return Ok(Vec::new());
+    }
+    let raw = fs::read_to_string(&path)?;
+    let mut entries: Vec<serde_json::Value> = raw
+        .lines()
+        .filter_map(|line| serde_json::from_str::<serde_json::Value>(line.trim()).ok())
+        .filter(|v| v.is_object())
+        .collect();
+    if entries.len() > REVIEW_LOG_MAX_READ {
+        entries.drain(..entries.len() - REVIEW_LOG_MAX_READ);
+    }
+    Ok(entries)
+}
+
+#[cfg(test)]
+mod review_log_tests {
+    use super::*;
+
+    #[test]
+    fn appends_lines_and_skips_garbage() {
+        let vault = std::env::temp_dir().join(format!("fmn-reviews-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&vault);
+        fs::create_dir_all(vault.join(META_DIR)).unwrap();
+
+        assert!(read_review_log(&vault).unwrap().is_empty());
+        append_review_log(
+            &vault,
+            &serde_json::json!({ "ts": 1, "cardId": "a", "grade": "good" }),
+        )
+        .unwrap();
+        append_review_log(
+            &vault,
+            &serde_json::json!({ "ts": 2, "cardId": "a", "undo": true }),
+        )
+        .unwrap();
+        assert!(append_review_log(&vault, &serde_json::json!("nope")).is_err());
+
+        use std::io::Write;
+        let mut f = fs::OpenOptions::new()
+            .append(true)
+            .open(vault.join(META_DIR).join(REVIEWS_FILE))
+            .unwrap();
+        f.write_all(b"{ broken\n\n").unwrap();
+
+        let log = read_review_log(&vault).unwrap();
+        assert_eq!(log.len(), 2);
+        assert_eq!(log[1]["undo"], true);
+
+        // Old srs.json (version 1, no new fields) still loads; new fields round-trip.
+        fs::write(
+            srs_path(&vault),
+            r#"{"version":1,"cards":{"x":{"ease":2.5,"intervalDays":1,"repetitions":1,"dueMs":5}}}"#,
+        )
+        .unwrap();
+        let mut srs = read_srs(&vault).unwrap();
+        assert!(srs.cards["x"].note.is_none() && srs.new_per_day.is_none());
+        srs.new_per_day = Some(5);
+        srs.cards.get_mut("x").unwrap().front = Some("Q".into());
+        write_srs(&vault, &srs).unwrap();
+        let again = read_srs(&vault).unwrap();
+        assert_eq!(again.version, SRS_VERSION);
+        assert_eq!(again.new_per_day, Some(5));
+        assert_eq!(again.cards["x"].front.as_deref(), Some("Q"));
+
+        let _ = fs::remove_dir_all(&vault);
+    }
 }
 
 fn relax_stats_path(vault: &Path) -> PathBuf {
