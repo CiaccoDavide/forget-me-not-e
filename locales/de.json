@@ -580,7 +580,8 @@
     "globalQuickCapture": "Globaler Quick-capture-Hotkey im Hintergrund",
     "globalQuickCaptureHelp": "Registriert ⌘⇧N / Ctrl+Shift+N beim OS für andere Apps oder das Tray. Standardmäßig aus, damit andere Apps die Tastenkombination behalten.",
     "globalQuickCaptureOn": "Globaler Quick capture an",
-    "globalQuickCaptureOff": "Globaler Quick capture aus"
+    "globalQuickCaptureOff": "Globaler Quick capture aus",
+    "wikiPeek": "Wiki-Links beim Überfahren als Vorschau zeigen"
   },
   "vault": {
     "openFolder": "Vault-Ordner öffnen",
@@ -720,7 +721,10 @@
     "transclusionDepth": "Embed depth limit reached",
     "outline": "Gliederung",
     "noHeadings": "Keine Überschriften",
-    "completeCreate": "Neue Notiz anlegen"
+    "completeCreate": "Neue Notiz anlegen",
+    "peekLabel": "Vorschau von {{name}}",
+    "peekOpen": "Öffnen",
+    "peekEmpty": "Diese Notiz ist leer."
   },
   "focus": {
     "pomodoro": "Pomodoro",

@@ -145,6 +145,8 @@ export type AppConfig = {
   customCssPath: string | null;
   lastSeenVersion: string | null;
   editorSpellcheck: boolean;
+  /** Hover preview of wiki link targets (#107). */
+  wikiPeekEnabled: boolean;
   githubReleasesRepo: string | null;
   briefShowOnOpen: boolean;
   briefDismissedDay: string | null;
@@ -202,6 +204,7 @@ export async function getAppConfig(): Promise<AppConfig> {
     customCssPath?: string | null;
     lastSeenVersion?: string | null;
     editorSpellcheck?: boolean;
+    wikiPeekEnabled?: boolean;
     githubReleasesRepo?: string | null;
     briefShowOnOpen?: boolean;
     briefDismissedDay?: string | null;
@@ -261,6 +264,7 @@ export async function getAppConfig(): Promise<AppConfig> {
       ? raw.lastSeenVersion.trim()
       : null,
     editorSpellcheck: raw.editorSpellcheck !== false,
+    wikiPeekEnabled: raw.wikiPeekEnabled !== false,
     githubReleasesRepo: raw.githubReleasesRepo?.trim()
       ? raw.githubReleasesRepo.trim()
       : null,
@@ -442,6 +446,10 @@ export async function setCustomCssPath(path: string | null): Promise<void> {
 
 export async function setLastSeenVersion(version: string): Promise<void> {
   await invoke("set_last_seen_version", { version });
+}
+
+export async function setWikiPeekEnabled(enabled: boolean): Promise<void> {
+  await invoke("set_wiki_peek_enabled", { enabled });
 }
 
 export async function setEditorSpellcheck(enabled: boolean): Promise<void> {

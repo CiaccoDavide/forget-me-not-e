@@ -12,6 +12,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Wiki link peek: hovering or keyboard-focusing a wiki link in the preview shows the start of the target note (or the section of the linked heading) with an Open button; scripts, canvases and locked blocks appear as placeholders. Toggle in Settings, General (#107).
 - Renaming or moving a note offers to update the wiki links that would stop pointing to it (`[[Note]]`, aliases, heading anchors, transclusions; code is left alone). Updated notes get a Note history snapshot first (#106).
 - Editor autocomplete: `[[` suggests notes (fuzzy, with a “Create new note” row), `[[Note#` suggests that note's headings, `#` suggests existing tags, and frontmatter `tags:` / `category:` suggest existing values — never inside code (#105).
 - Three more Relax games: Sudoku (three difficulties, a daily puzzle, pencil marks, conflict highlighting, undo/redo, hints, auto-save), Pairs (four board sizes) and Snake (three speeds, optional pass-through walls, keys, swipe or on-screen buttons) (#134).

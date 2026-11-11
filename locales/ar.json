@@ -580,7 +580,8 @@
     "globalQuickCapture": "اختصار Quick capture العام أثناء الإخفاء",
     "globalQuickCaptureHelp": "يسجّل ⌘⇧N / Ctrl+Shift+N لدى النظام لاستخدامه من تطبيقات أخرى أو الشريط. معطّل افتراضيًا حتى لا يسرق الاختصار.",
     "globalQuickCaptureOn": "Quick capture العام مفعّل",
-    "globalQuickCaptureOff": "Quick capture العام معطّل"
+    "globalQuickCaptureOff": "Quick capture العام معطّل",
+    "wikiPeek": "معاينة روابط الويكي عند التمرير فوقها"
   },
   "vault": {
     "openFolder": "فتح مجلد vault",
@@ -720,7 +721,10 @@
     "transclusionDepth": "Embed depth limit reached",
     "outline": "المخطط",
     "noHeadings": "لا توجد عناوين",
-    "completeCreate": "إنشاء ملاحظة جديدة"
+    "completeCreate": "إنشاء ملاحظة جديدة",
+    "peekLabel": "معاينة {{name}}",
+    "peekOpen": "فتح",
+    "peekEmpty": "هذه الملاحظة فارغة."
   },
   "focus": {
     "pomodoro": "Pomodoro",

@@ -580,7 +580,8 @@
     "globalQuickCapture": "Globalny skrót Quick capture w tle",
     "globalQuickCaptureHelp": "Rejestruje ⌘⇧N / Ctrl+Shift+N w systemie dla innych aplikacji lub tray. Domyślnie wyłączone, by nie zabierać skrótu.",
     "globalQuickCaptureOn": "Globalny Quick capture włączony",
-    "globalQuickCaptureOff": "Globalny Quick capture wyłączony"
+    "globalQuickCaptureOff": "Globalny Quick capture wyłączony",
+    "wikiPeek": "Podgląd wiki linków po najechaniu"
   },
   "vault": {
     "openFolder": "Otwórz folder vault",
@@ -720,7 +721,10 @@
     "transclusionDepth": "Embed depth limit reached",
     "outline": "Konspekt",
     "noHeadings": "Brak nagłówków",
-    "completeCreate": "Utwórz nową notatkę"
+    "completeCreate": "Utwórz nową notatkę",
+    "peekLabel": "Podgląd: {{name}}",
+    "peekOpen": "Otwórz",
+    "peekEmpty": "Ta notatka jest pusta."
   },
   "focus": {
     "pomodoro": "Pomodoro",

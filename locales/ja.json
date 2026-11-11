@@ -580,7 +580,8 @@
     "globalQuickCapture": "非表示時のグローバル Quick capture",
     "globalQuickCaptureHelp": "⌘⇧N / Ctrl+Shift+N を OS に登録し、他アプリやトレイからも使えます。既定はオフで他アプリのショートカットを奪いません。",
     "globalQuickCaptureOn": "グローバル Quick capture オン",
-    "globalQuickCaptureOff": "グローバル Quick capture オフ"
+    "globalQuickCaptureOff": "グローバル Quick capture オフ",
+    "wikiPeek": "Wiki リンクにカーソルを合わせてプレビュー"
   },
   "vault": {
     "openFolder": "vault フォルダを開く",
@@ -720,7 +721,10 @@
     "transclusionDepth": "Embed depth limit reached",
     "outline": "アウトライン",
     "noHeadings": "見出しなし",
-    "completeCreate": "新しいノートを作成"
+    "completeCreate": "新しいノートを作成",
+    "peekLabel": "{{name}} のプレビュー",
+    "peekOpen": "開く",
+    "peekEmpty": "このノートは空です。"
   },
   "focus": {
     "pomodoro": "ポモドーロ",

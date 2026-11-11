@@ -580,7 +580,8 @@
     "globalQuickCapture": "Atalho global de Quick capture em segundo plano",
     "globalQuickCaptureHelp": "Regista ⌘⇧N / Ctrl+Shift+N no SO para outras apps ou a bandeja. Desligado por omissão para não roubar o atalho.",
     "globalQuickCaptureOn": "Quick capture global ligado",
-    "globalQuickCaptureOff": "Quick capture global desligado"
+    "globalQuickCaptureOff": "Quick capture global desligado",
+    "wikiPeek": "Pré-visualizar wiki links ao passar o cursor"
   },
   "vault": {
     "openFolder": "Abrir pasta do vault",
@@ -720,7 +721,10 @@
     "transclusionDepth": "Embed depth limit reached",
     "outline": "Estrutura",
     "noHeadings": "Sem títulos",
-    "completeCreate": "Criar nova nota"
+    "completeCreate": "Criar nova nota",
+    "peekLabel": "Pré-visualização de {{name}}",
+    "peekOpen": "Abrir",
+    "peekEmpty": "Esta nota está vazia."
   },
   "focus": {
     "pomodoro": "Pomodoro",

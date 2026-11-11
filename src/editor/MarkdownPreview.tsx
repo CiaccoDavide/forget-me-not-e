@@ -34,6 +34,7 @@ import {
   parseDueDate,
 } from "../tasks/parse";
 import { decorateCallouts } from "./callouts";
+import { WikiPeek } from "./WikiPeek";
 import { markdownToHtml, rewriteLocalImageSrcs } from "./markdownHtml";
 import { renderMermaidInElement } from "./mermaidRender";
 import "katex/dist/katex.min.css";
@@ -575,6 +576,7 @@ export function MarkdownPreview({
   }, [topSegments]);
 
   return (
+    <>
     <div ref={rootRef} className="markdown-preview">
       {topSegments.map((top, ti) => {
         if (top.type === "canvas") {
@@ -661,5 +663,7 @@ export function MarkdownPreview({
         });
       })}
     </div>
+    <WikiPeek rootRef={rootRef} corpus={corpus} onOpenNote={onOpenNote} />
+    </>
   );
 }

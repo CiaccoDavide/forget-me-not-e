@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /** Settings tab panels extracted from SettingsPanel (#81). */
+import { WikiPeekToggle } from "./WikiPeekToggle";
 import type { CSSProperties } from "react";
 import type { EditorFontId, PreviewFontId, UiFontId } from "../appearance";
 import { THEME_PRESETS, UI_FONTS, EDITOR_FONTS, PREVIEW_FONTS } from "../appearance";
@@ -522,6 +523,7 @@ export function GeneralTab() {
             />
             {t("settings.spellcheck")}
           </label>
+          <WikiPeekToggle onError={setError} />
         </section>
         )}
 

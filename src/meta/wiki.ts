@@ -120,6 +120,8 @@ export function decorateWikiLinks(
       if (resolved) {
         span.className = "wiki-link";
         span.setAttribute("data-wiki-path", resolved);
+        const heading = match[2]?.trim();
+        if (heading) span.setAttribute("data-wiki-heading", heading);
         span.setAttribute("role", "link");
         span.setAttribute("tabindex", "0");
         span.title = resolved;

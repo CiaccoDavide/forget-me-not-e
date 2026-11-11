@@ -217,6 +217,7 @@ pub fn run() {
             config_commands::set_custom_css_path,
             config_commands::set_last_seen_version,
             config_commands::set_editor_spellcheck,
+            config_commands::set_wiki_peek_enabled,
             config_commands::set_github_releases_repo,
             config_commands::set_brief_prefs,
             config_commands::set_needle_auto_allow,

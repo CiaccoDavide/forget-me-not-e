@@ -88,6 +88,8 @@ pub struct AppConfig {
     pub last_seen_version: Option<String>,
     /// CodeMirror / editor spellcheck (default true).
     pub editor_spellcheck: Option<bool>,
+    /// Hover preview of wiki link targets in the preview (default true, #107).
+    pub wiki_peek_enabled: Option<bool>,
     /// Optional `owner/repo` for GitHub Releases update checks.
     pub github_releases_repo: Option<String>,
     /// Show Morning brief when opening a vault (default true).
@@ -253,6 +255,7 @@ pub struct AppConfigView {
     pub custom_css_path: Option<String>,
     pub last_seen_version: Option<String>,
     pub editor_spellcheck: bool,
+    pub wiki_peek_enabled: bool,
     pub github_releases_repo: Option<String>,
     pub brief_show_on_open: bool,
     pub brief_dismissed_day: Option<String>,
@@ -465,6 +468,7 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
             .filter(|s| !s.is_empty())
             .map(|s| s.to_string()),
         editor_spellcheck: config.editor_spellcheck.unwrap_or(true),
+        wiki_peek_enabled: config.wiki_peek_enabled.unwrap_or(true),
         github_releases_repo: config
             .github_releases_repo
             .as_deref()
@@ -646,6 +650,12 @@ pub fn set_last_seen_version(version: String) -> Result<(), String> {
 pub fn set_editor_spellcheck(enabled: bool) -> Result<(), String> {
     let mut config = load_config()?;
     config.editor_spellcheck = Some(enabled);
+    save_config(&config)
+}
+
+pub fn set_wiki_peek_enabled(enabled: bool) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.wiki_peek_enabled = Some(enabled);
     save_config(&config)
 }
 

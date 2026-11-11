@@ -580,7 +580,8 @@
     "globalQuickCapture": "Scorciatoia globale di Quick capture da nascosto",
     "globalQuickCaptureHelp": "Registra ⌘⇧N / Ctrl+Shift+N a livello OS per usarla da altre app o dal tray. Disattivata di default così le altre app tengono la scorciatoia.",
     "globalQuickCaptureOn": "Quick capture globale attiva",
-    "globalQuickCaptureOff": "Quick capture globale disattivata"
+    "globalQuickCaptureOff": "Quick capture globale disattivata",
+    "wikiPeek": "Anteprima dei wiki link al passaggio del mouse"
   },
   "vault": {
     "openFolder": "Apri cartella vault",
@@ -720,7 +721,10 @@
     "transclusionDepth": "Limite di profondità raggiunto",
     "outline": "Struttura",
     "noHeadings": "Nessun titolo",
-    "completeCreate": "Crea nuova nota"
+    "completeCreate": "Crea nuova nota",
+    "peekLabel": "Anteprima di {{name}}",
+    "peekOpen": "Apri",
+    "peekEmpty": "Questa nota è vuota."
   },
   "focus": {
     "pomodoro": "Pomodoro",

@@ -580,7 +580,8 @@
     "globalQuickCapture": "Global Quick capture hotkey while hidden",
     "globalQuickCaptureHelp": "Registers ⌘⇧N / Ctrl+Shift+N with the OS so it works from other apps or the tray. Off by default so other apps keep that shortcut.",
     "globalQuickCaptureOn": "Global Quick capture on",
-    "globalQuickCaptureOff": "Global Quick capture off"
+    "globalQuickCaptureOff": "Global Quick capture off",
+    "wikiPeek": "Preview wiki links on hover"
   },
   "pdf": {
     "toggle": "Toggle PDF pane",
@@ -727,7 +728,10 @@
     "zenTypewriter": "Typewriter scroll",
     "outline": "Outline",
     "noHeadings": "No headings",
-    "completeCreate": "Create new note"
+    "completeCreate": "Create new note",
+    "peekLabel": "Preview of {{name}}",
+    "peekOpen": "Open",
+    "peekEmpty": "This note is empty."
   },
   "notes": {
     "pinned": "Pinned",

@@ -580,7 +580,8 @@
     "globalQuickCapture": "Globale Quick capture-sneltoets op de achtergrond",
     "globalQuickCaptureHelp": "Registreert ⌘⇧N / Ctrl+Shift+N bij het OS voor andere apps of het tray. Standaard uit zodat andere apps die sneltoets houden.",
     "globalQuickCaptureOn": "Globale Quick capture aan",
-    "globalQuickCaptureOff": "Globale Quick capture uit"
+    "globalQuickCaptureOff": "Globale Quick capture uit",
+    "wikiPeek": "Voorbeeld van wiki links bij aanwijzen"
   },
   "vault": {
     "openFolder": "Vault-map openen",
@@ -720,7 +721,10 @@
     "transclusionDepth": "Embed depth limit reached",
     "outline": "Overzicht",
     "noHeadings": "Geen koppen",
-    "completeCreate": "Nieuwe notitie maken"
+    "completeCreate": "Nieuwe notitie maken",
+    "peekLabel": "Voorbeeld van {{name}}",
+    "peekOpen": "Openen",
+    "peekEmpty": "Deze notitie is leeg."
   },
   "focus": {
     "pomodoro": "Pomodoro",

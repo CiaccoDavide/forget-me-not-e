@@ -580,7 +580,8 @@
     "globalQuickCapture": "Raccourci global Quick capture en arrière-plan",
     "globalQuickCaptureHelp": "Enregistre ⌘⇧N / Ctrl+Shift+N auprès du système pour les autres apps ou le menu. Désactivé par défaut pour ne pas voler le raccourci.",
     "globalQuickCaptureOn": "Quick capture global activé",
-    "globalQuickCaptureOff": "Quick capture global désactivé"
+    "globalQuickCaptureOff": "Quick capture global désactivé",
+    "wikiPeek": "Aperçu des wiki links au survol"
   },
   "vault": {
     "openFolder": "Ouvrir le dossier vault",
@@ -720,7 +721,10 @@
     "transclusionDepth": "Embed depth limit reached",
     "outline": "Plan",
     "noHeadings": "Aucun titre",
-    "completeCreate": "Créer une nouvelle note"
+    "completeCreate": "Créer une nouvelle note",
+    "peekLabel": "Aperçu de {{name}}",
+    "peekOpen": "Ouvrir",
+    "peekEmpty": "Cette note est vide."
   },
   "focus": {
     "pomodoro": "Pomodoro",
