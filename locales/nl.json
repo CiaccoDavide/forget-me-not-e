@@ -1285,7 +1285,19 @@
     "noMatches": "Geen resultaten.",
     "loading": "Wachten op vault-index…",
     "capped": "Eerste {{count}} resultaten.",
-    "open": "Openen"
+    "open": "Openen",
+    "badOption": "Onbekende optie {{key}}: {{value}}",
+    "taskMoved": "Die taak staat niet meer op dezelfde plek. Open de notitie om haar te wijzigen.",
+    "groupNoDue": "Geen datum",
+    "groupNoTag": "Geen tag",
+    "columns": {
+      "title": "Titel",
+      "path": "Pad",
+      "tags": "Tags",
+      "category": "Categorie",
+      "modified": "Gewijzigd",
+      "due": "Vervalt"
+    }
   },
   "import": {
     "title": "Importeren uit Obsidian / Logseq",

@@ -1285,7 +1285,19 @@
     "noMatches": "Sem resultados.",
     "loading": "A aguardar o índice do vault…",
     "capped": "A mostrar os primeiros {{count}} resultados.",
-    "open": "Abrir"
+    "open": "Abrir",
+    "badOption": "Opção {{key}} desconhecida: {{value}}",
+    "taskMoved": "Essa tarefa já não está onde estava. Abra a nota para a alterar.",
+    "groupNoDue": "Sem data",
+    "groupNoTag": "Sem etiqueta",
+    "columns": {
+      "title": "Título",
+      "path": "Caminho",
+      "tags": "Etiquetas",
+      "category": "Categoria",
+      "modified": "Modificada",
+      "due": "Prazo"
+    }
   },
   "import": {
     "title": "Importar do Obsidian / Logseq",

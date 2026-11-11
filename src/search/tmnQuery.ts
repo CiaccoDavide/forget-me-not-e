@@ -5,6 +5,12 @@ import type { VaultIndex } from "../meta/types";
 import type { TaskItem } from "../tasks/types";
 import { searchUnified } from "./corpus";
 import { isEmptyQuery } from "./query";
+import {
+  blockToMarkdown,
+  parseQueryFence,
+  runQueryBlock,
+  type QueryExportLabels,
+} from "./queryView";
 import type { SearchCorpus, SearchHit } from "./types";
 
 export const TMN_QUERY_LIMIT = 80;
@@ -127,14 +133,29 @@ export function hitsToMarkdownList(
   return lines.join("\n");
 }
 
-/** Replace every `` ```tmn-query `` fence with a static markdown list. */
+const EXPORT_LABELS: QueryExportLabels = {
+  none: "—",
+  noMatches: "(no matches)",
+  capped: (shown) => `Showing first ${shown} results.`,
+  column: (col) => col.charAt(0).toUpperCase() + col.slice(1),
+  optionError: (e) => `Unknown ${e.key} option: ${e.value}`,
+};
+
+/** Replace every `` ```tmn-query `` fence with static markdown. */
 export function expandTmnQueryFences(
   markdown: string,
   opts: TmnQueryExpandOpts,
+  labels: QueryExportLabels = EXPORT_LABELS,
 ): string {
   const re = new RegExp(FENCE_RE.source, "gm");
   return markdown.replace(re, (_full, body: string) => {
-    const query = (body ?? "").trim();
+    const raw = (body ?? "").trim();
+    const fence = parseQueryFence(raw);
+    if (fence.hasOptions) {
+      const block = runQueryBlock(raw, opts);
+      if (block.error !== "empty") return `\n${blockToMarkdown(block, labels)}`;
+    }
+    const query = fence.hasOptions ? fence.query : raw;
     const { hits, capped, error } = runTmnQuery(query, opts);
     if (error === "empty") {
       return ["", "**Query:** _(invalid / empty)_", "", "- _(enter a search query)_", ""].join(

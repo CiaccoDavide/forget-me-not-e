@@ -1285,7 +1285,19 @@
     "noMatches": "Aucun résultat.",
     "loading": "En attente de l’index du coffre…",
     "capped": "Affichage des {{count}} premiers résultats.",
-    "open": "Ouvrir"
+    "open": "Ouvrir",
+    "badOption": "Option {{key}} inconnue : {{value}}",
+    "taskMoved": "Cette tâche n’est plus au même endroit. Ouvrez la note pour la modifier.",
+    "groupNoDue": "Sans échéance",
+    "groupNoTag": "Sans tag",
+    "columns": {
+      "title": "Titre",
+      "path": "Chemin",
+      "tags": "Tags",
+      "category": "Catégorie",
+      "modified": "Modifiée",
+      "due": "Échéance"
+    }
   },
   "import": {
     "title": "Importer depuis Obsidian / Logseq",

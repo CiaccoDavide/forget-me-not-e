@@ -117,6 +117,12 @@ import {
 } from "../../meta";
 import type { VaultIndex } from "../../meta/types";
 import { planLinkUpdates } from "../../meta/renameLinks";
+import { toggleTaskAtCursorLine } from "../../tasks/parse";
+import {
+  TOGGLE_TASK_EVENT,
+  locateTaskLine,
+  type ToggleTaskDetail,
+} from "../../tasks/toggleBus";
 import { QuickOpen } from "../../search/QuickOpen";
 import { SearchPanel } from "../../search/SearchPanel";
 import type { SearchCorpus } from "../../search/types";
@@ -2306,6 +2312,33 @@ export function Workspace({
       setError(err instanceof Error ? err.message : String(err));
     }
   };
+
+  // A `tmn-query` task view (or any preview surface) asks to toggle a task
+  // in some note (#109): flush edits, rewrite that one line, reload.
+  const toggleTaskAt = useStableCallback(async (detail: ToggleTaskDetail) => {
+    try {
+      await persist();
+      const body = await localVault.readNote(detail.path);
+      const at = locateTaskLine(body, detail);
+      if (at < 0) {
+        setError(t("query.taskMoved"));
+        return;
+      }
+      const next = toggleTaskAtCursorLine(body, at);
+      if (next === body) return;
+      await localVault.writeNote(detail.path, next);
+      await refreshNotes(activePath ?? undefined, { forcePaths: new Set([detail.path]) });
+      if (activePath === detail.path) await openNote(detail.path);
+      await refreshUpcoming();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  });
+  useEffect(() => {
+    const onToggle = (e: Event) => void toggleTaskAt((e as CustomEvent<ToggleTaskDetail>).detail);
+    window.addEventListener(TOGGLE_TASK_EVENT, onToggle);
+    return () => window.removeEventListener(TOGGLE_TASK_EVENT, onToggle);
+  }, [toggleTaskAt]);
 
   /** After a rename/move: offer to fix wiki links that would break (#106). */
   const offerLinkUpdates = async (

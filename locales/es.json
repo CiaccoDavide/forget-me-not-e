@@ -1285,7 +1285,19 @@
     "noMatches": "Sin coincidencias.",
     "loading": "Esperando el índice del vault…",
     "capped": "Mostrando los primeros {{count}} resultados.",
-    "open": "Abrir"
+    "open": "Abrir",
+    "badOption": "Opción {{key}} desconocida: {{value}}",
+    "taskMoved": "Esa tarea ya no está donde estaba. Abre la nota para cambiarla.",
+    "groupNoDue": "Sin fecha",
+    "groupNoTag": "Sin etiqueta",
+    "columns": {
+      "title": "Título",
+      "path": "Ruta",
+      "tags": "Etiquetas",
+      "category": "Categoría",
+      "modified": "Modificada",
+      "due": "Vence"
+    }
   },
   "import": {
     "title": "Importar desde Obsidian / Logseq",

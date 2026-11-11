@@ -1314,7 +1314,19 @@
     "noMatches": "No matches.",
     "loading": "Waiting for vault index…",
     "capped": "Showing first {{count}} results.",
-    "open": "Open"
+    "open": "Open",
+    "badOption": "Unknown {{key}} option: {{value}}",
+    "taskMoved": "That task is no longer where it was. Open the note to change it.",
+    "groupNoDue": "No due date",
+    "groupNoTag": "No tag",
+    "columns": {
+      "title": "Title",
+      "path": "Path",
+      "tags": "Tags",
+      "category": "Category",
+      "modified": "Modified",
+      "due": "Due"
+    }
   },
   "import": {
     "title": "Import from Obsidian / Logseq",

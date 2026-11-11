@@ -1285,7 +1285,19 @@
     "noMatches": "一致なし。",
     "loading": "ボルト索引を待機中…",
     "capped": "最初の {{count}} 件を表示。",
-    "open": "開く"
+    "open": "開く",
+    "badOption": "不明な {{key}} オプション：{{value}}",
+    "taskMoved": "そのタスクは元の位置にありません。ノートを開いて変更してください。",
+    "groupNoDue": "期限なし",
+    "groupNoTag": "タグなし",
+    "columns": {
+      "title": "タイトル",
+      "path": "パス",
+      "tags": "タグ",
+      "category": "カテゴリー",
+      "modified": "更新日",
+      "due": "期限"
+    }
   },
   "import": {
     "title": "Obsidian / Logseq からインポート",

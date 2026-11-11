@@ -70,3 +70,92 @@
   margin: 0.45rem 0 0;
   font-size: 0.72rem;
 }
+
+/* Views (#109) */
+.tmn-query-option-error {
+  margin: 0 0 0.35rem;
+  font-size: 0.8rem;
+}
+
+.tmn-query-count {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.tmn-query-count-number {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.tmn-query-group {
+  margin-bottom: 0.5rem;
+}
+
+.tmn-query-group-title {
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin: 0.35rem 0 0.2rem;
+}
+
+.tmn-query-task {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.tmn-query-task input {
+  margin-top: 0.3rem;
+}
+
+.tmn-query-task-open,
+.tmn-query-cell-open {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.tmn-query-task-open {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.tmn-query-task-done {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.tmn-query-cell-open:hover,
+.tmn-query-task-open:hover span:first-child {
+  text-decoration: underline;
+}
+
+.tmn-query-table-wrap {
+  overflow-x: auto;
+}
+
+.tmn-query-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.tmn-query-table th,
+.tmn-query-table td {
+  padding: 0.25rem 0.5rem;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.tmn-query-table th {
+  color: var(--muted);
+  font-weight: 600;
+}

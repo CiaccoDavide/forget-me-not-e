@@ -1285,7 +1285,19 @@
     "noMatches": "Brak wyników.",
     "loading": "Oczekiwanie na indeks skarbca…",
     "capped": "Pierwsze {{count}} wyników.",
-    "open": "Otwórz"
+    "open": "Otwórz",
+    "badOption": "Nieznana opcja {{key}}: {{value}}",
+    "taskMoved": "To zadanie nie jest już w tym samym miejscu. Otwórz notatkę, aby je zmienić.",
+    "groupNoDue": "Bez terminu",
+    "groupNoTag": "Bez tagu",
+    "columns": {
+      "title": "Tytuł",
+      "path": "Ścieżka",
+      "tags": "Tagi",
+      "category": "Kategoria",
+      "modified": "Zmieniono",
+      "due": "Termin"
+    }
   },
   "import": {
     "title": "Import z Obsidian / Logseq",

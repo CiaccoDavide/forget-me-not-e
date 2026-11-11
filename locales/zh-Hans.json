@@ -1285,7 +1285,19 @@
     "noMatches": "无匹配。",
     "loading": "正在等待库索引…",
     "capped": "显示前 {{count}} 条结果。",
-    "open": "打开"
+    "open": "打开",
+    "badOption": "未知的 {{key}} 选项：{{value}}",
+    "taskMoved": "该任务已不在原来的位置。请打开笔记进行修改。",
+    "groupNoDue": "无截止日期",
+    "groupNoTag": "无标签",
+    "columns": {
+      "title": "标题",
+      "path": "路径",
+      "tags": "标签",
+      "category": "分类",
+      "modified": "修改时间",
+      "due": "截止"
+    }
   },
   "import": {
     "title": "从 Obsidian / Logseq 导入",

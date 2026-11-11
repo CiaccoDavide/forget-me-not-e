@@ -1285,7 +1285,19 @@
     "noMatches": "결과 없음.",
     "loading": "볼트 인덱스 대기 중…",
     "capped": "처음 {{count}}개 결과 표시.",
-    "open": "열기"
+    "open": "열기",
+    "badOption": "알 수 없는 {{key}} 옵션: {{value}}",
+    "taskMoved": "해당 작업이 원래 위치에 없습니다. 노트를 열어 변경하세요.",
+    "groupNoDue": "기한 없음",
+    "groupNoTag": "태그 없음",
+    "columns": {
+      "title": "제목",
+      "path": "경로",
+      "tags": "태그",
+      "category": "카테고리",
+      "modified": "수정일",
+      "due": "기한"
+    }
   },
   "import": {
     "title": "Obsidian / Logseq에서 가져오기",

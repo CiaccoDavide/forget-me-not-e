@@ -1285,7 +1285,19 @@
     "noMatches": "Nessun risultato.",
     "loading": "In attesa dell’indice del vault…",
     "capped": "Mostrati i primi {{count}} risultati.",
-    "open": "Apri"
+    "open": "Apri",
+    "badOption": "Opzione {{key}} sconosciuta: {{value}}",
+    "taskMoved": "L'attività non è più dove si trovava. Apri la nota per modificarla.",
+    "groupNoDue": "Senza scadenza",
+    "groupNoTag": "Senza tag",
+    "columns": {
+      "title": "Titolo",
+      "path": "Percorso",
+      "tags": "Tag",
+      "category": "Categoria",
+      "modified": "Modificata",
+      "due": "Scadenza"
+    }
   },
   "import": {
     "title": "Importa da Obsidian / Logseq",

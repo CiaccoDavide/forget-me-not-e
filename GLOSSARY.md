@@ -41,7 +41,7 @@ Canonical product vocabulary for Forget me not(e). Prefer these terms in issues,
 
 | Term | Meaning | Avoid |
 | --- | --- | --- |
-| **`tmn-query`** | Live Search query fence → preview hit list; HTML export expands to a static list | “Dataview block” |
+| **`tmn-query`** | Live Search query fence → preview results; optional leading option lines `view: list\|table\|count\|tasks`, `columns:`, `sort:`, `group:`, `limit:` pick the presentation (`view: tasks` has working checkboxes); HTML export expands to a static equivalent | “Dataview block” |
 | **`tmn-card`** | Flashcard fence: Front, a `---` line, Back | `Q::` / `A::` as the MVP format |
 | **`tmn-script` / `tmn-three`** | Sandboxed runnable preview canvases | |
 | **`tmn-canvas`** | Freehand / sticky board JSON fence | |

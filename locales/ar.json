@@ -1285,7 +1285,19 @@
     "noMatches": "لا نتائج.",
     "loading": "في انتظار فهرس الخزنة…",
     "capped": "عرض أول {{count}} نتيجة.",
-    "open": "فتح"
+    "open": "فتح",
+    "badOption": "خيار {{key}} غير معروف: {{value}}",
+    "taskMoved": "لم تعد هذه المهمة في مكانها. افتح الملاحظة لتغييرها.",
+    "groupNoDue": "بلا تاريخ استحقاق",
+    "groupNoTag": "بلا وسم",
+    "columns": {
+      "title": "العنوان",
+      "path": "المسار",
+      "tags": "الوسوم",
+      "category": "الفئة",
+      "modified": "آخر تعديل",
+      "due": "الاستحقاق"
+    }
   },
   "import": {
     "title": "استيراد من Obsidian / Logseq",

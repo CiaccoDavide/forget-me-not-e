@@ -1285,7 +1285,19 @@
     "noMatches": "Keine Treffer.",
     "loading": "Warte auf Vault-Index…",
     "capped": "Erste {{count}} Ergebnisse.",
-    "open": "Öffnen"
+    "open": "Öffnen",
+    "badOption": "Unbekannte Option {{key}}: {{value}}",
+    "taskMoved": "Diese Aufgabe steht nicht mehr an ihrer Stelle. Öffne die Notiz, um sie zu ändern.",
+    "groupNoDue": "Ohne Fälligkeit",
+    "groupNoTag": "Ohne Tag",
+    "columns": {
+      "title": "Titel",
+      "path": "Pfad",
+      "tags": "Tags",
+      "category": "Kategorie",
+      "modified": "Geändert",
+      "due": "Fällig"
+    }
   },
   "import": {
     "title": "Import aus Obsidian / Logseq",
