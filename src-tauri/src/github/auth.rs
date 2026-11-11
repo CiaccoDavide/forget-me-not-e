@@ -104,6 +104,8 @@ pub struct AppConfig {
     pub weather_longitude: Option<f64>,
     /// "celsius" (default) | "fahrenheit".
     pub weather_units: Option<String>,
+    /// Extra saved Weather places; Brief uses the primary scalar fields (#153).
+    pub weather_saved_places: Option<Vec<crate::weather::WeatherSavedPlace>>,
     /// When true, register OS-global ⌘⇧N / Ctrl+Shift+N for Quick capture while
     /// hidden (#96). Default false — in-app shortcut only when focused.
     pub global_quick_capture: Option<bool>,
@@ -272,6 +274,7 @@ pub struct AppConfigView {
     pub weather_latitude: Option<f64>,
     pub weather_longitude: Option<f64>,
     pub weather_units: String,
+    pub weather_saved_places: Vec<crate::weather::WeatherSavedPlace>,
     pub global_quick_capture: bool,
     pub rollover_mode: String,
     pub rollover_lookback_days: u32,
@@ -401,6 +404,7 @@ pub fn get_ui_locale() -> String {
 pub fn get_app_config_view() -> Result<AppConfigView, String> {
     let config = load_config()?;
     let recent_vaults = existing_recent_vaults(&config);
+    let weather_saved_places = crate::weather::weather_prefs_view(&config).saved_places;
     Ok(AppConfigView {
         client_id: config.client_id,
         run_in_background: config.run_in_background.unwrap_or(true),
@@ -512,6 +516,7 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
             Some("fahrenheit") | Some("f") => "fahrenheit".into(),
             _ => "celsius".into(),
         },
+        weather_saved_places,
         global_quick_capture: config.global_quick_capture.unwrap_or(false),
         rollover_mode: match config
             .rollover_mode

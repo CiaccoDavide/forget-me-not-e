@@ -1,16 +1,30 @@
-/** Weather mainMode panel (#101). */
+/** Weather mainMode panel (#101, #153). Brief strip unchanged. */
 import { ArrowLeft, RefreshCw } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getAppConfig } from "../app/config";
 import { IconBtn } from "../ui/IconBtn";
+import { deriveWeatherAlerts } from "./alerts";
 import {
   prefsFromAppConfig,
   weatherForecast,
   type WeatherForecast,
+  type WeatherPrefs,
+  type WeatherSavedPlace,
 } from "./api";
+import {
+  dayLengthLabel,
+  formatClock,
+  formatPrecip,
+  formatPressure,
+  formatTemp,
+  formatVisibility,
+  formatWeekday,
+  formatWind,
+  windCompass,
+} from "./format";
 import { WeatherSettings } from "./WeatherSettings";
-import { WeatherStrip } from "./WeatherStrip";
+import { weatherCondition } from "./wmo";
 
 type Props = {
   onClose: () => void;
@@ -19,28 +33,54 @@ type Props = {
 };
 
 export function WeatherView({ onClose, onError, onOk }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const [prefs, setPrefs] = useState<WeatherPrefs | null>(null);
+  const [viewPlace, setViewPlace] = useState<WeatherSavedPlace | null>(null);
   const [forecast, setForecast] = useState<WeatherForecast | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [needsPlace, setNeedsPlace] = useState(false);
   const [editPlace, setEditPlace] = useState(false);
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
   const load = useCallback(
-    async (force: boolean) => {
+    async (force: boolean, place?: WeatherSavedPlace | null) => {
       setLoading(true);
       setError(null);
       try {
         const c = await getAppConfig();
-        const prefs = prefsFromAppConfig(c);
-        if (!prefs.enabled) {
+        const nextPrefs = prefsFromAppConfig(c);
+        setPrefs(nextPrefs);
+        if (!nextPrefs.enabled && nextPrefs.savedPlaces.length === 0) {
           setNeedsPlace(true);
           setForecast(null);
           return;
         }
         setNeedsPlace(false);
-        const f = await weatherForecast(force);
+        const target =
+          place ??
+          viewPlace ??
+          (nextPrefs.latitude != null &&
+          nextPrefs.longitude != null &&
+          nextPrefs.placeLabel
+            ? {
+                label: nextPrefs.placeLabel,
+                latitude: nextPrefs.latitude,
+                longitude: nextPrefs.longitude,
+              }
+            : nextPrefs.savedPlaces[0] ?? null);
+        if (!target) {
+          setNeedsPlace(true);
+          setForecast(null);
+          return;
+        }
+        const f = await weatherForecast(force, {
+          latitude: target.latitude,
+          longitude: target.longitude,
+          placeLabel: target.label,
+        });
         setForecast(f);
+        setSelectedDay((prev) => prev ?? f.daily[0]?.date ?? null);
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         setError(msg);
@@ -49,12 +89,28 @@ export function WeatherView({ onClose, onError, onOk }: Props) {
         setLoading(false);
       }
     },
-    [onError],
+    [onError, viewPlace],
   );
 
   useEffect(() => {
     void load(false);
   }, [load]);
+
+  const alerts = useMemo(
+    () => (forecast ? deriveWeatherAlerts(forecast) : []),
+    [forecast],
+  );
+
+  const hourlyForDay = useMemo(() => {
+    if (!forecast?.hourly?.length) return [];
+    const day = selectedDay ?? forecast.daily[0]?.date ?? null;
+    if (!day) return forecast.hourly.slice(0, 48);
+    return forecast.hourly.filter((h) => h.time.startsWith(day)).slice(0, 24);
+  }, [forecast, selectedDay]);
+
+  const units = forecast?.units ?? prefs?.units ?? "celsius";
+  const today = forecast?.daily[0];
+  const dayLen = dayLengthLabel(today?.sunrise, today?.sunset);
 
   return (
     <div className="editor-pane sync-pane weather-pane">
@@ -78,20 +134,345 @@ export function WeatherView({ onClose, onError, onOk }: Props) {
         </div>
       </div>
       <div className="sync-body weather-panel-body">
-        <p className="sync-help muted">{t("weather.panelHelp")}</p>
-        <WeatherStrip
-          forecast={forecast}
-          loading={loading}
-          error={error}
-          needsPlace={needsPlace}
-          onChooseCity={() => setEditPlace(true)}
-        />
+        <p className="sync-help muted">{t("weather.panelHelpRich")}</p>
+
+        {prefs && prefs.savedPlaces.length > 0 ? (
+          <div className="weather-place-switcher" role="tablist" aria-label={t("weather.savedPlaces")}>
+            {prefs.savedPlaces.map((p) => {
+              const active =
+                (viewPlace ?? {
+                  label: prefs.placeLabel,
+                  latitude: prefs.latitude,
+                  longitude: prefs.longitude,
+                })?.label === p.label &&
+                Math.abs((viewPlace?.latitude ?? prefs.latitude ?? 0) - p.latitude) < 0.0002;
+              const isPrimary =
+                prefs.placeLabel === p.label &&
+                prefs.latitude != null &&
+                Math.abs(prefs.latitude - p.latitude) < 0.0002;
+              return (
+                <button
+                  key={`${p.label}-${p.latitude}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={Boolean(active)}
+                  className={`btn btn-ghost weather-place-chip${active ? " active" : ""}`}
+                  onClick={() => {
+                    setViewPlace(p);
+                    void load(false, p);
+                  }}
+                >
+                  {p.label}
+                  {isPrimary ? (
+                    <span className="muted"> · {t("weather.primary")}</span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+
+        {loading && !forecast ? (
+          <div className="weather-skeleton muted" aria-busy>
+            {t("weather.loading")}
+          </div>
+        ) : null}
+
+        {needsPlace ? (
+          <p className="sync-help">{t("weather.briefPrompt")}</p>
+        ) : null}
+
+        {error && !forecast ? (
+          <p className="sync-help" role="alert">
+            {error}
+          </p>
+        ) : null}
+
+        {forecast ? (
+          <>
+            <section className="sync-card weather-section" aria-labelledby="weather-now-title">
+              <div className="insight-chart-title" id="weather-now-title">
+                {t("weather.now")}
+              </div>
+              <div className="weather-now-row">
+                <div className="weather-now-main">
+                  <div className="weather-strip-temp">
+                    {formatTemp(forecast.current.temperature, units)}
+                  </div>
+                  <div className="muted">
+                    {t(weatherCondition(forecast.current.weatherCode).labelKey)}
+                    {forecast.current.feelsLike != null
+                      ? ` · ${t("weather.feelsLike", {
+                          temp: formatTemp(forecast.current.feelsLike, units),
+                        })}`
+                      : ""}
+                  </div>
+                  <div className="weather-strip-place muted">{forecast.placeLabel}</div>
+                </div>
+                <dl className="weather-detail-grid">
+                  <div>
+                    <dt>{t("weather.humidity")}</dt>
+                    <dd>
+                      {forecast.current.humidity != null
+                        ? `${Math.round(forecast.current.humidity)}%`
+                        : "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t("weather.wind")}</dt>
+                    <dd>
+                      {forecast.current.windSpeed != null
+                        ? `${formatWind(forecast.current.windSpeed, units)} ${windCompass(forecast.current.windDirection)}`
+                        : "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t("weather.gusts")}</dt>
+                    <dd>
+                      {forecast.current.windGusts != null
+                        ? formatWind(forecast.current.windGusts, units)
+                        : "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t("weather.pressure")}</dt>
+                    <dd>
+                      {forecast.current.pressure != null
+                        ? formatPressure(forecast.current.pressure)
+                        : "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t("weather.visibility")}</dt>
+                    <dd>
+                      {forecast.current.visibility != null
+                        ? formatVisibility(forecast.current.visibility, units)
+                        : "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t("weather.cloudCover")}</dt>
+                    <dd>
+                      {forecast.current.cloudCover != null
+                        ? `${Math.round(forecast.current.cloudCover)}%`
+                        : "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t("weather.uv")}</dt>
+                    <dd>
+                      {forecast.current.uvIndex != null
+                        ? forecast.current.uvIndex.toFixed(1)
+                        : "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t("weather.dewPoint")}</dt>
+                    <dd>
+                      {forecast.current.dewPoint != null
+                        ? formatTemp(forecast.current.dewPoint, units)
+                        : "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t("weather.sunrise")}</dt>
+                    <dd>{formatClock(today?.sunrise, i18n.language)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("weather.sunset")}</dt>
+                    <dd>{formatClock(today?.sunset, i18n.language)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t("weather.dayLength")}</dt>
+                    <dd>{dayLen ?? "—"}</dd>
+                  </div>
+                </dl>
+              </div>
+              <p className="sync-help muted settings-mt-sm">
+                {forecast.cached
+                  ? t("weather.offlineCache", {
+                      time: new Date(forecast.fetchedAtMs).toLocaleString(i18n.language),
+                    })
+                  : t("weather.updatedAt", {
+                      time: new Date(forecast.fetchedAtMs).toLocaleString(i18n.language),
+                    })}
+              </p>
+            </section>
+
+            {alerts.length > 0 ? (
+              <section className="sync-card weather-section weather-alerts" aria-label={t("weather.alertsTitle")}>
+                <div className="insight-chart-title">{t("weather.alertsTitle")}</div>
+                <p className="sync-help muted">{t("weather.alertsHelp")}</p>
+                <ul>
+                  {alerts.map((a) => (
+                    <li key={a.id}>{t(a.key)}</li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            {forecast.minutely && forecast.minutely.some((m) => m.precipitation > 0) ? (
+              <section className="sync-card weather-section" aria-labelledby="weather-rain-title">
+                <div className="insight-chart-title" id="weather-rain-title">
+                  {t("weather.nextHour")}
+                </div>
+                <div className="weather-minutely" role="list">
+                  {forecast.minutely.map((m) => (
+                    <div key={m.time} className="weather-minutely-bar" role="listitem" title={formatClock(m.time, i18n.language)}>
+                      <div
+                        className="weather-minutely-fill"
+                        style={{
+                          height: `${Math.min(100, m.precipitation * (units === "fahrenheit" ? 200 : 12))}%`,
+                        }}
+                      />
+                      <span className="visually-hidden">
+                        {formatClock(m.time, i18n.language)}:{" "}
+                        {formatPrecip(m.precipitation, units)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            <section className="sync-card weather-section" aria-labelledby="weather-daily-title">
+              <div className="insight-chart-title" id="weather-daily-title">
+                {t("weather.daily")}
+              </div>
+              <div className="weather-daily-list" role="listbox" aria-label={t("weather.daily")}>
+                {forecast.daily.map((d) => {
+                  const selected = d.date === selectedDay;
+                  const span = Math.max(1, d.tempMax - d.tempMin);
+                  const width = Math.min(100, Math.max(12, span * (units === "fahrenheit" ? 2.2 : 4)));
+                  return (
+                    <button
+                      key={d.date}
+                      type="button"
+                      role="option"
+                      aria-selected={selected}
+                      className={`weather-daily-row${selected ? " active" : ""}`}
+                      onClick={() => setSelectedDay(d.date)}
+                    >
+                      <span className="weather-daily-name">
+                        {formatWeekday(d.date, i18n.language)}
+                      </span>
+                      <span className="muted">
+                        {t(weatherCondition(d.weatherCode).labelKey)}
+                      </span>
+                      <span className="weather-daily-range" aria-hidden>
+                        <span
+                          className="weather-daily-range-bar"
+                          style={{ width: `${width}%` }}
+                        />
+                      </span>
+                      <span className="mono">
+                        {formatTemp(d.tempMax, units)}
+                        <span className="muted"> / {formatTemp(d.tempMin, units)}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            <section className="sync-card weather-section" aria-labelledby="weather-hourly-title">
+              <div className="insight-chart-title" id="weather-hourly-title">
+                {t("weather.hourly")}
+                {selectedDay ? ` · ${selectedDay}` : ""}
+              </div>
+              <div className="weather-hourly-scroll" tabIndex={0}>
+                <table className="weather-hourly-table">
+                  <caption className="visually-hidden">{t("weather.hourly")}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{t("weather.colTime")}</th>
+                      <th scope="col">{t("weather.colTemp")}</th>
+                      <th scope="col">{t("weather.colPrecip")}</th>
+                      <th scope="col">{t("weather.colWind")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {hourlyForDay.map((h) => (
+                      <tr key={h.time} className={h.isDay === false ? "night" : undefined}>
+                        <th scope="row">{formatClock(h.time, i18n.language)}</th>
+                        <td>{formatTemp(h.temperature, units)}</td>
+                        <td>
+                          {h.precipProbability != null
+                            ? `${Math.round(h.precipProbability)}%`
+                            : "—"}
+                          {h.precip != null && h.precip > 0
+                            ? ` · ${formatPrecip(h.precip, units)}`
+                            : ""}
+                        </td>
+                        <td>
+                          {h.windSpeed != null ? formatWind(h.windSpeed, units) : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            {forecast.airQuality ? (
+              <section className="sync-card weather-section" aria-labelledby="weather-aq-title">
+                <div className="insight-chart-title" id="weather-aq-title">
+                  {t("weather.airQuality")}
+                </div>
+                <dl className="weather-detail-grid">
+                  <div>
+                    <dt>{t("weather.aqiEu")}</dt>
+                    <dd>
+                      {forecast.airQuality.europeanAqi != null
+                        ? Math.round(forecast.airQuality.europeanAqi)
+                        : "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t("weather.aqiUs")}</dt>
+                    <dd>
+                      {forecast.airQuality.usAqi != null
+                        ? Math.round(forecast.airQuality.usAqi)
+                        : "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>PM2.5</dt>
+                    <dd>
+                      {forecast.airQuality.pm25 != null
+                        ? `${forecast.airQuality.pm25.toFixed(1)} µg/m³`
+                        : "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>PM10</dt>
+                    <dd>
+                      {forecast.airQuality.pm10 != null
+                        ? `${forecast.airQuality.pm10.toFixed(1)} µg/m³`
+                        : "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>O₃</dt>
+                    <dd>
+                      {forecast.airQuality.ozone != null
+                        ? `${forecast.airQuality.ozone.toFixed(1)} µg/m³`
+                        : "—"}
+                    </dd>
+                  </div>
+                </dl>
+              </section>
+            ) : null}
+          </>
+        ) : null}
+
         {(needsPlace || editPlace) && (
           <section className="sync-card settings-mt-xl">
             <WeatherSettings
               onOk={(msg) => {
                 onOk?.(msg);
                 setEditPlace(false);
+                setViewPlace(null);
                 void load(true);
               }}
               onError={onError}
@@ -104,7 +485,7 @@ export function WeatherView({ onClose, onError, onOk }: Props) {
             className="btn settings-mt"
             onClick={() => setEditPlace(true)}
           >
-            {t("weather.changeCity")}
+            {t("weather.managePlaces")}
           </button>
         ) : null}
       </div>

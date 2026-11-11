@@ -1,4 +1,4 @@
-/** Settings → Weather location picker (#99). */
+/** Settings → Weather location picker (#99, #153 multi-place). */
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getAppConfig } from "../app/config";
@@ -8,6 +8,7 @@ import {
   weatherGeocode,
   type WeatherPlace,
   type WeatherPrefs,
+  type WeatherSavedPlace,
   type WeatherUnits,
 } from "./api";
 
@@ -15,6 +16,10 @@ type Props = {
   onOk?: (msg: string) => void;
   onError?: (msg: string) => void;
 };
+
+function samePlace(a: WeatherSavedPlace, lat: number, lon: number): boolean {
+  return Math.abs(a.latitude - lat) < 0.00015 && Math.abs(a.longitude - lon) < 0.00015;
+}
 
 export function WeatherSettings({ onOk, onError }: Props) {
   const { t } = useTranslation();
@@ -24,6 +29,7 @@ export function WeatherSettings({ onOk, onError }: Props) {
     latitude: null,
     longitude: null,
     units: "celsius",
+    savedPlaces: [],
   });
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<WeatherPlace[]>([]);
@@ -56,12 +62,63 @@ export function WeatherSettings({ onOk, onError }: Props) {
       latitude: place.latitude,
       longitude: place.longitude,
       units: prefs.units,
+      makePrimary: true,
     })
       .then((next) => {
         setPrefs(next);
         setHits([]);
         setQuery("");
         onOk?.(t("weather.saved", { place: next.placeLabel ?? place.label }));
+      })
+      .catch((err) =>
+        onError?.(err instanceof Error ? err.message : String(err)),
+      )
+      .finally(() => setBusy(false));
+  };
+
+  const setPrimary = (place: WeatherSavedPlace) => {
+    setBusy(true);
+    void setWeatherPrefs({
+      placeLabel: place.label,
+      latitude: place.latitude,
+      longitude: place.longitude,
+      units: prefs.units,
+      makePrimary: true,
+    })
+      .then(setPrefs)
+      .catch((err) =>
+        onError?.(err instanceof Error ? err.message : String(err)),
+      )
+      .finally(() => setBusy(false));
+  };
+
+  const removePlace = (place: WeatherSavedPlace) => {
+    setBusy(true);
+    const nextSaved = prefs.savedPlaces.filter(
+      (p) => !samePlace(p, place.latitude, place.longitude),
+    );
+    const clearingPrimary =
+      prefs.latitude != null &&
+      prefs.longitude != null &&
+      samePlace(place, prefs.latitude, prefs.longitude);
+    const nextPrimary = clearingPrimary ? nextSaved[0] ?? null : null;
+    void setWeatherPrefs({
+      placeLabel: clearingPrimary
+        ? nextPrimary?.label ?? null
+        : prefs.placeLabel,
+      latitude: clearingPrimary
+        ? (nextPrimary?.latitude ?? null)
+        : prefs.latitude,
+      longitude: clearingPrimary
+        ? (nextPrimary?.longitude ?? null)
+        : prefs.longitude,
+      units: prefs.units,
+      savedPlaces: nextSaved,
+      makePrimary: clearingPrimary,
+    })
+      .then((next) => {
+        setPrefs(next);
+        onOk?.(t("weather.placeRemoved"));
       })
       .catch((err) =>
         onError?.(err instanceof Error ? err.message : String(err)),
@@ -76,6 +133,8 @@ export function WeatherSettings({ onOk, onError }: Props) {
       latitude: null,
       longitude: null,
       units: prefs.units,
+      savedPlaces: [],
+      makePrimary: true,
     })
       .then((next) => {
         setPrefs(next);
@@ -94,6 +153,7 @@ export function WeatherSettings({ onOk, onError }: Props) {
       latitude: prefs.latitude,
       longitude: prefs.longitude,
       units,
+      makePrimary: false,
     })
       .then(setPrefs)
       .catch((err) =>
@@ -113,6 +173,46 @@ export function WeatherSettings({ onOk, onError }: Props) {
       ) : (
         <p className="sync-help muted">{t("weather.noPlace")}</p>
       )}
+      {prefs.savedPlaces.length > 0 ? (
+        <ul className="weather-saved-list" aria-label={t("weather.savedPlaces")}>
+          {prefs.savedPlaces.map((p) => {
+            const isPrimary =
+              prefs.latitude != null &&
+              prefs.longitude != null &&
+              samePlace(p, prefs.latitude, prefs.longitude);
+            return (
+              <li key={`${p.label}-${p.latitude}`} className="weather-saved-row">
+                <span>
+                  {p.label}
+                  {isPrimary ? (
+                    <span className="muted"> · {t("weather.primary")}</span>
+                  ) : null}
+                </span>
+                <span className="weather-saved-actions">
+                  {!isPrimary ? (
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      disabled={busy}
+                      onClick={() => setPrimary(p)}
+                    >
+                      {t("weather.setPrimary")}
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    disabled={busy}
+                    onClick={() => removePlace(p)}
+                  >
+                    {t("common.delete")}
+                  </button>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
       <div className="sync-row settings-row-wrap">
         <input
           className="field settings-flex-1"
@@ -135,7 +235,7 @@ export function WeatherSettings({ onOk, onError }: Props) {
         >
           {searchBusy ? t("common.working") : t("weather.search")}
         </button>
-        {prefs.enabled ? (
+        {prefs.enabled || prefs.savedPlaces.length > 0 ? (
           <button
             type="button"
             className="btn"

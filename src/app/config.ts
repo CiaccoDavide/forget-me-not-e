@@ -160,6 +160,8 @@ export type AppConfig = {
   weatherLatitude: number | null;
   weatherLongitude: number | null;
   weatherUnits: "celsius" | "fahrenheit";
+  /** Extra saved Weather places (#153); Brief uses the primary scalar fields. */
+  weatherSavedPlaces: { label: string; latitude: number; longitude: number }[];
   /** OS-global ⌘⇧N while hidden; default false (#96). */
   globalQuickCapture: boolean;
   /** Daily note rollover (#114): off | ask | always. */
@@ -222,6 +224,11 @@ export async function getAppConfig(): Promise<AppConfig> {
     weatherLatitude?: number | null;
     weatherLongitude?: number | null;
     weatherUnits?: string | null;
+    weatherSavedPlaces?: {
+      label: string;
+      latitude: number;
+      longitude: number;
+    }[];
     globalQuickCapture?: boolean;
     rolloverMode?: string;
     rolloverLookbackDays?: number;
@@ -299,6 +306,16 @@ export async function getAppConfig(): Promise<AppConfig> {
       typeof raw.weatherLongitude === "number" ? raw.weatherLongitude : null,
     weatherUnits:
       raw.weatherUnits === "fahrenheit" ? "fahrenheit" : "celsius",
+    weatherSavedPlaces: Array.isArray(raw.weatherSavedPlaces)
+      ? raw.weatherSavedPlaces.filter(
+          (p) =>
+            p &&
+            typeof p.label === "string" &&
+            p.label.trim() &&
+            typeof p.latitude === "number" &&
+            typeof p.longitude === "number",
+        )
+      : [],
     globalQuickCapture: raw.globalQuickCapture === true,
     rolloverMode:
       raw.rolloverMode === "ask" || raw.rolloverMode === "always"
