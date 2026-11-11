@@ -15,7 +15,8 @@ export function VaultTab() {
     batchFolder, batchMode, batchTag, briefShowOnOpen, rolloverMode, setRolloverMode,
     rolloverLookbackDays, setRolloverLookbackDays, rolloverStyle, setRolloverStyle,
     setRolloverPrefs, captureStampFrontApp,
-    captureStampSource, captureToInbox, createStubForIssue, defaultTemplateId, exportBusy,
+    captureStampSource, captureToInbox, clippingTemplateId, createStubForIssue,
+    dailyTemplateId, defaultTemplateId, exportBusy,
     exportVaultZip, fixAllStubs, folders, getAppConfig,
     gitEmailDraft, gitNameDraft, healthBusy, healthReport, inboxFileBacklink,
     inboxPathDraft, mediaRemoteStatus, notes, onGitIdentityChange, onNoteTemplatesChange,
@@ -28,9 +29,11 @@ export function VaultTab() {
     setBatchTag, setBriefPrefs, setBriefShowOnOpen, setCaptureStampFrontApp, setCaptureStampSource,
     setCaptureToInbox, setDefaultTemplateId, setError, setExportBusy, setGitEmailDraft,
     setGitNameDraft, setHealthBusy, setImportWizardOpen, setInboxFileBacklink, setInboxPathDraft,
-    setOkMsg, setPublishBusy, setS3Bucket, setS3Busy, setS3Prefix,
+    setClippingTemplateId, setDailyTemplateId, setOkMsg, setPublishBusy,
+    setQuickCaptureTemplateId, setS3Bucket, setS3Busy, setS3Prefix,
     setS3Region, setS3Status, setS3UrlBase, setSelectedTemplateId, setTemplatesDraft,
-    show, t, templatesDraft, trashDailyExtras, trashOrphanMedia,
+    setWeeklyTemplateId, show, t, templatesDraft, quickCaptureTemplateId,
+    trashDailyExtras, trashOrphanMedia, weeklyTemplateId,
     vaultIndex, vaultPath,
   } = useSettingsCtx();
   return (
@@ -47,6 +50,9 @@ export function VaultTab() {
               </div>
               <p className="sync-help muted">
                 {t("settings.noteTemplatesHelp")}
+              </p>
+              <p className="sync-help muted mono settings-mt-sm">
+                {t("settings.templateVarsCheat")}
               </p>
               <div className="template-list">
                 {templatesDraft.map((tmpl: any) => (
@@ -160,14 +166,76 @@ export function VaultTab() {
                   </div>
                 );
               })()}
+              <div className="settings-mt-lg">
+                <div className="insight-chart-title">
+                  {t("settings.purposeTemplates")}
+                </div>
+                <p className="sync-help muted">
+                  {t("settings.purposeTemplatesHelp")}
+                </p>
+                {(
+                  [
+                    [
+                      "daily",
+                      dailyTemplateId,
+                      setDailyTemplateId,
+                      "settings.purposeDaily",
+                    ],
+                    [
+                      "weekly",
+                      weeklyTemplateId,
+                      setWeeklyTemplateId,
+                      "settings.purposeWeekly",
+                    ],
+                    [
+                      "quickCapture",
+                      quickCaptureTemplateId,
+                      setQuickCaptureTemplateId,
+                      "settings.purposeQuickCapture",
+                    ],
+                    [
+                      "clipping",
+                      clippingTemplateId,
+                      setClippingTemplateId,
+                      "settings.purposeClipping",
+                    ],
+                  ] as const
+                ).map(([key, value, setter, labelKey]) => (
+                  <label
+                    key={key}
+                    className="field-label settings-block-mt-sm"
+                    htmlFor={`tmpl-purpose-${key}`}
+                  >
+                    {t(labelKey)}
+                    <select
+                      id={`tmpl-purpose-${key}`}
+                      className="field"
+                      value={value}
+                      onChange={(e) => setter(e.target.value)}
+                      aria-label={t(labelKey)}
+                    >
+                      <option value="">
+                        {t("settings.purposeUseDefault")}
+                      </option>
+                      {templatesDraft.map((tmpl: NoteTemplateEntry) => (
+                        <option key={tmpl.id} value={tmpl.id}>
+                          {tmpl.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+              </div>
               <button
                 type="button"
                 className="btn settings-mt"
                 onClick={() => {
-                  void onNoteTemplatesChange(
-                    templatesDraft,
-                    defaultTemplateId,
-                  );
+                  void onNoteTemplatesChange(templatesDraft, defaultTemplateId, {
+                    dailyNoteTemplateId: dailyTemplateId || null,
+                    weeklyNoteTemplateId: weeklyTemplateId || null,
+                    quickCaptureTemplateId: quickCaptureTemplateId || null,
+                    clippingTemplateId: clippingTemplateId || null,
+                  });
                   setOkMsg(t("settings.templatesSaved"));
                 }}
               >

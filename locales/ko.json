@@ -377,7 +377,7 @@
     "noteTemplate": "새 노트 템플릿",
     "noteTemplateHelp": "노트 이름에 {{title}} 사용. 비우고 저장하면 기본값 복원.",
     "noteTemplates": "노트 템플릿",
-    "noteTemplatesHelp": "⌘N과 Needle용 이름 있는 템플릿입니다. 노트 이름에는 {{title}}을 쓰세요. 하나를 기본으로 지정하세요.",
+    "noteTemplatesHelp": "⌘N 및 Needle용 이름 있는 템플릿. 변수: {{title}}, {{date}}, {{time}}, {{week}}, {{cursor}}, …. 하나를 기본으로 표시.",
     "addTemplate": "템플릿 추가",
     "newTemplateName": "새 템플릿",
     "templateName": "템플릿 이름",
@@ -592,7 +592,15 @@
     "rolloverStyle": "When carrying",
     "rolloverStyleMove": "Move (mark source with strikethrough + link)",
     "rolloverStyleCopy": "Copy (leave source tasks open)",
-    "rolloverSaved": "Rollover settings saved"
+    "rolloverSaved": "Rollover settings saved",
+    "templateVarsCheat": "{{title}} {{date}} {{date:YYYY-MM-DD}} {{date±1d}} {{time}} {{week}} {{weekday}} {{clipboard}} {{selection}} {{cursor}}",
+    "purposeTemplates": "용도별 템플릿",
+    "purposeTemplatesHelp": "Daily, Weekly, Quick capture, Clipping용 선택 템플릿. 비우면 기본 템플릿.",
+    "purposeDaily": "Daily 노트",
+    "purposeWeekly": "Weekly 노트",
+    "purposeQuickCapture": "빠른 캡처",
+    "purposeClipping": "웹 클리핑",
+    "purposeUseDefault": "기본 템플릿"
   },
   "vault": {
     "openFolder": "vault 폴더 열기",

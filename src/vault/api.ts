@@ -43,10 +43,11 @@ export const localVault: VaultBackend = {
   readNote: (path) => invoke<string>("read_note", { path }),
   readNotes: (paths) => invoke<(string | null)[]>("read_notes", { paths }),
   writeNote: (path, content) => invoke("write_note", { path, content }),
-  createNote: (path, template) =>
+  createNote: (path, template, body) =>
     invoke<NoteEntry>("create_note", {
       path,
       template: template ?? null,
+      body: body ?? null,
     }),
   createFolder: (path) => invoke<string>("create_folder", { path }),
   deleteNote: (path) => invoke("delete_note", { path }),

@@ -377,7 +377,7 @@
     "noteTemplate": "Plantilla de nota nueva",
     "noteTemplateHelp": "Usa {{title}} para el nombre de la nota. Borra y guarda para restaurar el predeterminado.",
     "noteTemplates": "Plantillas de nota",
-    "noteTemplatesHelp": "Plantillas con nombre para ⌘N y Needle. Usa {{title}} para el nombre de la nota. Marca una como predeterminada.",
+    "noteTemplatesHelp": "Plantillas con nombre para ⌘N y Needle. Variables: {{title}}, {{date}}, {{time}}, {{week}}, {{cursor}}, …. Marca una como predeterminada.",
     "addTemplate": "Añadir plantilla",
     "newTemplateName": "Nueva plantilla",
     "templateName": "Nombre de la plantilla",
@@ -592,7 +592,15 @@
     "rolloverStyle": "When carrying",
     "rolloverStyleMove": "Move (mark source with strikethrough + link)",
     "rolloverStyleCopy": "Copy (leave source tasks open)",
-    "rolloverSaved": "Rollover settings saved"
+    "rolloverSaved": "Rollover settings saved",
+    "templateVarsCheat": "{{title}} {{date}} {{date:YYYY-MM-DD}} {{date±1d}} {{time}} {{week}} {{weekday}} {{clipboard}} {{selection}} {{cursor}}",
+    "purposeTemplates": "Plantillas por uso",
+    "purposeTemplatesHelp": "Sustituciones opcionales para Daily, Weekly, Quick capture y Clipping. Vacío usa la plantilla predeterminada.",
+    "purposeDaily": "Notas Daily",
+    "purposeWeekly": "Notas Weekly",
+    "purposeQuickCapture": "Quick capture",
+    "purposeClipping": "Recortes web",
+    "purposeUseDefault": "Plantilla predeterminada"
   },
   "vault": {
     "openFolder": "Abrir carpeta del vault",

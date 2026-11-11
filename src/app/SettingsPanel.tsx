@@ -146,6 +146,12 @@ type Props = {
   onNoteTemplatesChange: (
     templates: NoteTemplateEntry[],
     defaultId: string,
+    purposeIds?: {
+      dailyNoteTemplateId?: string | null;
+      weeklyNoteTemplateId?: string | null;
+      quickCaptureTemplateId?: string | null;
+      clippingTemplateId?: string | null;
+    },
   ) => void | Promise<void>;
   /** Called after user Assist recipes are saved/imported. */
   onAssistRecipesChange?: () => void | Promise<void>;
@@ -206,6 +212,10 @@ export function SettingsPanel({
   const [selectedTemplateId, setSelectedTemplateId] = useState(
     defaultNoteTemplateId || noteTemplates[0]?.id || "default",
   );
+  const [dailyTemplateId, setDailyTemplateId] = useState("");
+  const [weeklyTemplateId, setWeeklyTemplateId] = useState("");
+  const [quickCaptureTemplateId, setQuickCaptureTemplateId] = useState("");
+  const [clippingTemplateId, setClippingTemplateId] = useState("");
   const [gitNameDraft, setGitNameDraft] = useState(gitUserName);
   const [gitEmailDraft, setGitEmailDraft] = useState(gitUserEmail);
   const [sessions, setSessions] = useState<FocusSessionEntry[]>([]);
@@ -478,6 +488,19 @@ export function SettingsPanel({
         : defaultNoteTemplateId || noteTemplates[0]?.id || "default",
     );
   }, [noteTemplates, defaultNoteTemplateId]);
+
+  useEffect(() => {
+    void readSettings()
+      .then((s) => {
+        setDailyTemplateId(s.dailyNoteTemplateId?.trim() || "");
+        setWeeklyTemplateId(s.weeklyNoteTemplateId?.trim() || "");
+        setQuickCaptureTemplateId(s.quickCaptureTemplateId?.trim() || "");
+        setClippingTemplateId(s.clippingTemplateId?.trim() || "");
+      })
+      .catch(() => {
+        /* ignore */
+      });
+  }, [noteTemplates]);
 
   useEffect(() => {
     setGitNameDraft(gitUserName);
@@ -1247,7 +1270,9 @@ export function SettingsPanel({
         createStubForIssue,
         customCssPath,
         debounceDraft,
+        dailyTemplateId,
         defaultTemplateId,
+        clippingTemplateId,
         editorFont,
         editorSpellcheck,
         ensureAssistCactus,
@@ -1349,8 +1374,10 @@ export function SettingsPanel({
         setCaptureStampFrontApp,
         setCaptureStampSource,
         setCaptureToInbox,
+        setClippingTemplateId,
         setCustomCssPath,
         setCustomCssPathState,
+        setDailyTemplateId,
         setDebounceDraft,
         setDefaultTemplateId,
         setEditorSpellcheck,
@@ -1384,6 +1411,7 @@ export function SettingsPanel({
         setOkMsg,
         setPollMinutes,
         setPublishBusy,
+        setQuickCaptureTemplateId,
         setQuietEnd,
         setQuietStart,
         setRecipesBusy,
@@ -1403,6 +1431,7 @@ export function SettingsPanel({
         setSelectedTemplateId,
         setTabDraft,
         setTemplatesDraft,
+        setWeeklyTemplateId,
         setUiDensity,
         setUiDensityState,
         setUpdateBusy,
@@ -1416,6 +1445,8 @@ export function SettingsPanel({
         t,
         tabDraft,
         templatesDraft,
+        quickCaptureTemplateId,
+        weeklyTemplateId,
         theme,
         trashDailyExtras,
         trashOrphanMedia,

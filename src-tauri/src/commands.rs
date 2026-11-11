@@ -188,10 +188,11 @@ pub fn write_note(
 pub fn create_note(
     path: String,
     template: Option<String>,
+    body: Option<String>,
     state: State<'_, AppState>,
 ) -> Result<NoteEntry, VaultError> {
     let vault = require_vault(&state)?;
-    vault::create_note(&vault, &path, template.as_deref())
+    vault::create_note(&vault, &path, template.as_deref(), body.as_deref())
 }
 
 #[tauri::command]
@@ -363,7 +364,10 @@ pub fn quick_capture(
         if vault.join(&rel).exists() {
             let existing = vault::read_note(&vault, &rel)?;
             let next = if existing.trim().is_empty() {
-                let template = vault::resolve_template_body(&settings, None);
+                let template = vault::resolve_template_body(
+                    &settings,
+                    settings.quick_capture_template_id.as_deref(),
+                );
                 let headed = template.replace("{{title}}", "Inbox");
                 let base = if headed.trim_end().is_empty() {
                     "# Inbox\n".to_string()
@@ -380,7 +384,10 @@ pub fn quick_capture(
             };
             vault::write_note(&vault, &rel, &next)?;
         } else {
-            let template = vault::resolve_template_body(&settings, None);
+            let template = vault::resolve_template_body(
+                &settings,
+                settings.quick_capture_template_id.as_deref(),
+            );
             let headed = template.replace("{{title}}", "Inbox");
             let base = if headed.trim_end().is_empty() {
                 "# Inbox\n".to_string()
@@ -410,10 +417,23 @@ pub fn quick_capture(
     }
 
     let title = format!("Capture {title_time}");
-    let template = vault::resolve_template_body(&settings, None);
-    let headed = template.replace("{{title}}", &title);
+    let template_key = settings.quick_capture_template_id.as_deref();
+    let template = vault::resolve_template_body(&settings, template_key);
+    let mut headed = template.replace("{{title}}", &title);
+    let has_clipboard = headed.contains("{{clipboard}}");
+    headed = headed.replace("{{clipboard}}", &text);
+    // Minimal date/time so purpose templates work without the TS renderer.
+    let date = now.format("%Y-%m-%d").to_string();
+    let time = now.format("%H:%M").to_string();
+    headed = headed.replace("{{date}}", &date).replace("{{time}}", &time);
     let mut body = if headed.trim_end().is_empty() {
         format!("# {title}\n\n{text}\n")
+    } else if has_clipboard {
+        if headed.ends_with('\n') {
+            headed
+        } else {
+            format!("{headed}\n")
+        }
     } else if headed.ends_with('\n') {
         format!("{headed}{text}\n")
     } else {

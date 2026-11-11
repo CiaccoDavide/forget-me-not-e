@@ -12,6 +12,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Note templates expand `{{date}}` / `{{date±Nd}}` / `{{time}}` / `{{week}}` / `{{weekday}}` / `{{clipboard}}` / `{{selection}}` / `{{cursor}}` (slash insert and create); Settings → Vault can pick separate templates for Daily, Weekly, Quick capture and Clipping (#116).
 - Richer recurrence on `@due` / `@event`: `every:year`, intervals (`every:2week`, `every:3month`, …), `every:weekday`, and named weekdays (`every:mon,thu`); Calendar / Upcoming / completion advance, reminders after Quit, ICS import/export, and the Format → Repeat picker follow the same shorthand (#115).
 - Daily note rollover: Settings → General (Off / Ask / Always) can carry unfinished tasks from recent Daily notes into today under `## Carried over`; Move marks the source with strikethrough + a wiki link to today, Copy leaves sources open; Morning brief offers Carry over unfinished (#114).
 - Inkbreak: a faint liquid background that reacts to the ball, the paddle, broken bricks, caught tokens and cleared levels (off with “Visual effects”, with reduced motion, or without WebGL); particles, ball trails and a combo multiplier; eleven new power-ups including three hindrances (laser, sticky paddle, fireball, heavy ball, bomb, shield, magnet, fast ball, small paddle, reversed controls, fog) with a row of active effects; explosive, carrier and moving bricks; four more hand-made levels (#151).

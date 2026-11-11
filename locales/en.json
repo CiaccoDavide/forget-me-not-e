@@ -388,7 +388,7 @@
     "noteTemplate": "New note template",
     "noteTemplateHelp": "Use {{title}} for the note name. Clearing and saving restores the default.",
     "noteTemplates": "Note templates",
-    "noteTemplatesHelp": "Named starters for ⌘N and Needle. Use {{title}} for the note name. Mark one as default.",
+    "noteTemplatesHelp": "Named starters for ⌘N and Needle. Variables: {{title}}, {{date}}, {{time}}, {{week}}, {{cursor}}, …. Mark one as default.",
     "addTemplate": "Add template",
     "newTemplateName": "New template",
     "templateName": "Template name",
@@ -592,7 +592,15 @@
     "rolloverStyle": "When carrying",
     "rolloverStyleMove": "Move (mark source with strikethrough + link)",
     "rolloverStyleCopy": "Copy (leave source tasks open)",
-    "rolloverSaved": "Rollover settings saved"
+    "rolloverSaved": "Rollover settings saved",
+    "templateVarsCheat": "{{title}} {{date}} {{date:YYYY-MM-DD}} {{date±1d}} {{time}} {{week}} {{weekday}} {{clipboard}} {{selection}} {{cursor}}",
+    "purposeTemplates": "Purpose templates",
+    "purposeTemplatesHelp": "Optional overrides for Daily, Weekly, Quick capture, and Clipping. Empty uses the default template.",
+    "purposeDaily": "Daily notes",
+    "purposeWeekly": "Weekly notes",
+    "purposeQuickCapture": "Quick capture",
+    "purposeClipping": "Web clippings",
+    "purposeUseDefault": "Default template"
   },
   "pdf": {
     "toggle": "Toggle PDF pane",

@@ -377,7 +377,7 @@
     "noteTemplate": "Modello nuova nota",
     "noteTemplateHelp": "Usa {{title}} per il nome della nota. Svuota e salva per ripristinare il default.",
     "noteTemplates": "Modelli di nota",
-    "noteTemplatesHelp": "Modelli con nome per ⌘N e Needle. Usa {{title}} per il nome della nota. Segnane uno come predefinito.",
+    "noteTemplatesHelp": "Starter con nome per ⌘N e Needle. Variabili: {{title}}, {{date}}, {{time}}, {{week}}, {{cursor}}, …. Impostane uno come predefinito.",
     "addTemplate": "Aggiungi modello",
     "newTemplateName": "Nuovo modello",
     "templateName": "Nome del modello",
@@ -592,7 +592,15 @@
     "rolloverStyle": "When carrying",
     "rolloverStyleMove": "Move (mark source with strikethrough + link)",
     "rolloverStyleCopy": "Copy (leave source tasks open)",
-    "rolloverSaved": "Rollover settings saved"
+    "rolloverSaved": "Rollover settings saved",
+    "templateVarsCheat": "{{title}} {{date}} {{date:YYYY-MM-DD}} {{date±1d}} {{time}} {{week}} {{weekday}} {{clipboard}} {{selection}} {{cursor}}",
+    "purposeTemplates": "Modelli per scopo",
+    "purposeTemplatesHelp": "Sostituzioni opzionali per Daily, Weekly, Quick capture e Clipping. Vuoto usa il modello predefinito.",
+    "purposeDaily": "Note Daily",
+    "purposeWeekly": "Note Weekly",
+    "purposeQuickCapture": "Quick capture",
+    "purposeClipping": "Clipping web",
+    "purposeUseDefault": "Modello predefinito"
   },
   "vault": {
     "openFolder": "Apri cartella vault",

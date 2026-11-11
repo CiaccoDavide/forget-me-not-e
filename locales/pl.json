@@ -377,7 +377,7 @@
     "noteTemplate": "Szablon nowej notatki",
     "noteTemplateHelp": "Użyj {{title}} jako nazwy notatki. Wyczyść i zapisz, aby przywrócić domyślny.",
     "noteTemplates": "Szablony notatek",
-    "noteTemplatesHelp": "Nazwane szablony dla ⌘N i Needle. Użyj {{title}} jako nazwy notatki. Oznacz jeden jako domyślny.",
+    "noteTemplatesHelp": "Nazwane szablony dla ⌘N i Needle. Zmienne: {{title}}, {{date}}, {{time}}, {{week}}, {{cursor}}, …. Oznacz jeden jako domyślny.",
     "addTemplate": "Dodaj szablon",
     "newTemplateName": "Nowy szablon",
     "templateName": "Nazwa szablonu",
@@ -592,7 +592,15 @@
     "rolloverStyle": "When carrying",
     "rolloverStyleMove": "Move (mark source with strikethrough + link)",
     "rolloverStyleCopy": "Copy (leave source tasks open)",
-    "rolloverSaved": "Rollover settings saved"
+    "rolloverSaved": "Rollover settings saved",
+    "templateVarsCheat": "{{title}} {{date}} {{date:YYYY-MM-DD}} {{date±1d}} {{time}} {{week}} {{weekday}} {{clipboard}} {{selection}} {{cursor}}",
+    "purposeTemplates": "Szablony według celu",
+    "purposeTemplatesHelp": "Opcjonalne szablony dla Daily, Weekly, Quick capture i Clipping. Puste = domyślny szablon.",
+    "purposeDaily": "Notatki Daily",
+    "purposeWeekly": "Notatki Weekly",
+    "purposeQuickCapture": "Quick capture",
+    "purposeClipping": "Wycinki WWW",
+    "purposeUseDefault": "Domyślny szablon"
   },
   "vault": {
     "openFolder": "Otwórz folder vault",

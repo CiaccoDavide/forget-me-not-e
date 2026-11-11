@@ -391,6 +391,7 @@ export function Workspace({
     if (msg) okTimerRef.current = window.setTimeout(() => setOkMsgState(null), ms);
   }, []);
   const [revealLine, setRevealLine] = useState<number | null>(null);
+  const [revealCursor, setRevealCursor] = useState<number | null>(null);
   const filterInputRef = useRef<HTMLInputElement | null>(null);
   const activePathRef = useRef(activePath);
   const autoSyncOnSaveRef = useRef(autoSyncOnSave);
@@ -664,7 +665,7 @@ export function Workspace({
   const openNote = useCallback(
     async (
       path: string,
-      opts?: { line?: number; fromNav?: boolean },
+      opts?: { line?: number; fromNav?: boolean; cursor?: number | null },
     ) => {
       const text = await localVault.readNote(path);
       setActivePath(path);
@@ -672,6 +673,7 @@ export function Workspace({
       setMainMode("note");
       setBoardOpen(false);
       setRevealLine(opts?.line ?? null);
+      setRevealCursor(opts?.cursor ?? null);
       suppressDiskConflictForRef.current = null;
       if (!opts?.fromNav) {
         const prev = navStackRef.current;
@@ -740,7 +742,16 @@ export function Workspace({
   }, []);
 
   const handleNoteTemplatesChange = useCallback(
-    async (templates: NoteTemplateEntry[], defaultId: string) => {
+    async (
+      templates: NoteTemplateEntry[],
+      defaultId: string,
+      purposeIds?: {
+        dailyNoteTemplateId?: string | null;
+        weeklyNoteTemplateId?: string | null;
+        quickCaptureTemplateId?: string | null;
+        clippingTemplateId?: string | null;
+      },
+    ) => {
       const safe =
         templates.length > 0
           ? templates
@@ -757,6 +768,15 @@ export function Workspace({
         defaultNoteTemplateId: def,
         noteTemplate:
           safe.find((t) => t.id === def)?.body ?? DEFAULT_NOTE_TEMPLATE,
+        ...(purposeIds
+          ? {
+              dailyNoteTemplateId: purposeIds.dailyNoteTemplateId ?? null,
+              weeklyNoteTemplateId: purposeIds.weeklyNoteTemplateId ?? null,
+              quickCaptureTemplateId:
+                purposeIds.quickCaptureTemplateId ?? null,
+              clippingTemplateId: purposeIds.clippingTemplateId ?? null,
+            }
+          : {}),
       });
     },
     [],
@@ -1673,12 +1693,19 @@ export function Workspace({
     try {
       await persist();
       const path = joinFolder(selectedFolderPath, name);
-      const created = await localVault.createNote(path, templateKey);
+      const { createNoteFromTemplate } = await import(
+        "../../templates/createFromTemplate"
+      );
+      const created = await createNoteFromTemplate({
+        path,
+        purpose: "note",
+        templateId: templateKey,
+      });
       if (selectedFolderPath) {
         setExpandedFolders((prev) => new Set(prev).add(selectedFolderPath));
       }
-      await refreshNotes(created.path);
-      await openNote(created.path);
+      await refreshNotes(created.entry.path);
+      await openNote(created.entry.path, { cursor: created.cursorOffset });
       await refreshUpcoming();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -1742,9 +1769,18 @@ export function Workspace({
     try {
       await persist();
       const exists = notesRef.current.some((n) => n.path === path);
+      let cursorAt: number | null = null;
       if (!exists) {
         try {
-          await localVault.createNote(path);
+          const { createNoteFromTemplate } = await import(
+            "../../templates/createFromTemplate"
+          );
+          const created = await createNoteFromTemplate({
+            path,
+            purpose: "daily",
+            dayKey: key,
+          });
+          cursorAt = created.cursorOffset;
         } catch (err) {
           const msg = err instanceof Error ? err.message : String(err);
           if (!/already exists/i.test(msg)) throw err;
@@ -1752,7 +1788,7 @@ export function Workspace({
       }
       setExpandedFolders((prev) => new Set(prev).add("Daily"));
       await refreshNotes(path);
-      await openNote(path);
+      await openNote(path, { cursor: cursorAt });
       setMainMode("note");
       if (key === dayKey(new Date())) {
         void offerRollover();
@@ -1839,7 +1875,14 @@ export function Workspace({
         const exists = notesRef.current.some((n) => n.path === destPath);
         if (!exists) {
           try {
-            await localVault.createNote(destPath);
+            const { createNoteFromTemplate } = await import(
+              "../../templates/createFromTemplate"
+            );
+            await createNoteFromTemplate({
+              path: destPath,
+              purpose: "daily",
+              dayKey: dayKey(new Date()),
+            });
           } catch (err) {
             const msg = err instanceof Error ? err.message : String(err);
             if (!/already exists/i.test(msg)) throw err;
@@ -1856,7 +1899,10 @@ export function Workspace({
         const name = stem.toLowerCase().endsWith(".md") ? stem : `${stem}.md`;
         destPath = cleaned ? `${cleaned}/${name}` : name;
         try {
-          await localVault.createNote(destPath);
+          const { createNoteFromTemplate } = await import(
+            "../../templates/createFromTemplate"
+          );
+          await createNoteFromTemplate({ path: destPath, purpose: "note" });
         } catch (err) {
           const msg = err instanceof Error ? err.message : String(err);
           if (!/already exists/i.test(msg)) throw err;
@@ -1900,9 +1946,18 @@ export function Workspace({
     try {
       await persist();
       const exists = notesRef.current.some((n) => n.path === path);
+      let cursorAt: number | null = null;
       if (!exists) {
         try {
-          await localVault.createNote(path);
+          const { createNoteFromTemplate } = await import(
+            "../../templates/createFromTemplate"
+          );
+          const created = await createNoteFromTemplate({
+            path,
+            purpose: "weekly",
+            dayKey: dayKey(new Date()),
+          });
+          cursorAt = created.cursorOffset;
         } catch (err) {
           const msg = err instanceof Error ? err.message : String(err);
           if (!/already exists/i.test(msg)) throw err;
@@ -1910,7 +1965,7 @@ export function Workspace({
       }
       setExpandedFolders((prev) => new Set(prev).add("Weekly"));
       await refreshNotes(path);
-      await openNote(path);
+      await openNote(path, { cursor: cursorAt });
       setMainMode("note");
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -1953,8 +2008,17 @@ export function Workspace({
     }
     try {
       await persist();
+      let cursorAt: number | null = null;
       try {
-        await localVault.createNote(path, templateKey);
+        const { createNoteFromTemplate } = await import(
+          "../../templates/createFromTemplate"
+        );
+        const created = await createNoteFromTemplate({
+          path,
+          purpose: "note",
+          templateId: templateKey,
+        });
+        cursorAt = created.cursorOffset;
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         if (!/already exists/i.test(msg)) throw err;
@@ -1965,6 +2029,7 @@ export function Workspace({
         const next = appendBacklink(body, stem);
         if (next !== body) {
           await localVault.writeNote(path, next);
+          cursorAt = null;
         }
       }
       const folder = path.includes("/")
@@ -1974,7 +2039,7 @@ export function Workspace({
         setExpandedFolders((prev) => new Set(prev).add(folder));
       }
       await refreshNotes(path);
-      await openNote(path);
+      await openNote(path, { cursor: cursorAt });
       setMainMode("note");
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -3536,6 +3601,7 @@ export function Workspace({
           refreshAssistRecipes,
           refreshNotes,
           refreshUpcoming,
+          revealCursor,
           revealLine,
           saveDebounceMs,
           saveTimer,
@@ -3552,6 +3618,7 @@ export function Workspace({
           setMainMode,
           setMediaRefreshToken,
           setOkMsg,
+          setRevealCursor,
           setRevealLine,
           setSelectedFolderPath,
           setSettingsFocusSection,
@@ -3651,17 +3718,23 @@ export function Workspace({
               await persist();
               const name = title?.trim() || t("common.untitled");
               const path = joinFolder(selectedFolderPath, name);
-              const created = await localVault.createNote(
-                path,
-                template ?? null,
+              const { createNoteFromTemplate } = await import(
+                "../../templates/createFromTemplate"
               );
+              const created = await createNoteFromTemplate({
+                path,
+                purpose: "note",
+                templateId: template ?? null,
+              });
               if (selectedFolderPath) {
                 setExpandedFolders((prev) =>
                   new Set(prev).add(selectedFolderPath),
                 );
               }
-              await refreshNotes(created.path);
-              await openNote(created.path);
+              await refreshNotes(created.entry.path);
+              await openNote(created.entry.path, {
+                cursor: created.cursorOffset,
+              });
               setMainMode("note");
             },
             openNote: async (query) => {

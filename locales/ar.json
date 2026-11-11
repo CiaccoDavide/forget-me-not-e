@@ -377,7 +377,7 @@
     "noteTemplate": "قالب ملاحظة جديدة",
     "noteTemplateHelp": "استخدم {{title}} لاسم الملاحظة. المسح والحفظ يستعيد الافتراضي.",
     "noteTemplates": "قوالب الملاحظات",
-    "noteTemplatesHelp": "قوالب مسمّاة لـ ⌘N وNeedle. استخدم {{title}} لاسم الملاحظة. اجعل أحدها افتراضيًا.",
+    "noteTemplatesHelp": "قوالب مسماة لـ ⌘N وNeedle. المتغيرات: {{title}}, {{date}}, {{time}}, {{week}}, {{cursor}}, …. عيّن واحدًا كافتراضي.",
     "addTemplate": "إضافة قالب",
     "newTemplateName": "قالب جديد",
     "templateName": "اسم القالب",
@@ -592,7 +592,15 @@
     "rolloverStyle": "When carrying",
     "rolloverStyleMove": "Move (mark source with strikethrough + link)",
     "rolloverStyleCopy": "Copy (leave source tasks open)",
-    "rolloverSaved": "Rollover settings saved"
+    "rolloverSaved": "Rollover settings saved",
+    "templateVarsCheat": "{{title}} {{date}} {{date:YYYY-MM-DD}} {{date±1d}} {{time}} {{week}} {{weekday}} {{clipboard}} {{selection}} {{cursor}}",
+    "purposeTemplates": "قوالب حسب الغرض",
+    "purposeTemplatesHelp": "بدائل اختيارية لـ Daily وWeekly والالتقاط السريع والقصاصات. فارغ = القالب الافتراضي.",
+    "purposeDaily": "ملاحظات Daily",
+    "purposeWeekly": "ملاحظات Weekly",
+    "purposeQuickCapture": "التقاط سريع",
+    "purposeClipping": "قصاصات الويب",
+    "purposeUseDefault": "القالب الافتراضي"
   },
   "vault": {
     "openFolder": "فتح مجلد vault",

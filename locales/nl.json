@@ -377,7 +377,7 @@
     "noteTemplate": "Sjabloon nieuwe notitie",
     "noteTemplateHelp": "Gebruik {{title}} voor de notitienaam. Leegmaken en opslaan herstelt standaard.",
     "noteTemplates": "Notitiesjablonen",
-    "noteTemplatesHelp": "Benoemde sjablonen voor ⌘N en Needle. Gebruik {{title}} voor de notitienaam. Markeer er één als standaard.",
+    "noteTemplatesHelp": "Benoemde starters voor ⌘N en Needle. Variabelen: {{title}}, {{date}}, {{time}}, {{week}}, {{cursor}}, …. Markeer er één als standaard.",
     "addTemplate": "Sjabloon toevoegen",
     "newTemplateName": "Nieuw sjabloon",
     "templateName": "Sjabloonnaam",
@@ -592,7 +592,15 @@
     "rolloverStyle": "When carrying",
     "rolloverStyleMove": "Move (mark source with strikethrough + link)",
     "rolloverStyleCopy": "Copy (leave source tasks open)",
-    "rolloverSaved": "Rollover settings saved"
+    "rolloverSaved": "Rollover settings saved",
+    "templateVarsCheat": "{{title}} {{date}} {{date:YYYY-MM-DD}} {{date±1d}} {{time}} {{week}} {{weekday}} {{clipboard}} {{selection}} {{cursor}}",
+    "purposeTemplates": "Sjablonen per doel",
+    "purposeTemplatesHelp": "Optionele sjablonen voor Daily, Weekly, Quick capture en Clipping. Leeg = standaardsjabloon.",
+    "purposeDaily": "Daily-notities",
+    "purposeWeekly": "Weekly-notities",
+    "purposeQuickCapture": "Quick capture",
+    "purposeClipping": "Webknipsels",
+    "purposeUseDefault": "Standaardsjabloon"
   },
   "vault": {
     "openFolder": "Vault-map openen",

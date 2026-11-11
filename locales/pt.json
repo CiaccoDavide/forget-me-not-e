@@ -377,7 +377,7 @@
     "noteTemplate": "Modelo de nota nova",
     "noteTemplateHelp": "Use {{title}} para o nome da nota. Limpar e guardar restaura o padrão.",
     "noteTemplates": "Modelos de nota",
-    "noteTemplatesHelp": "Modelos nomeados para ⌘N e Needle. Use {{title}} para o nome da nota. Marque um como padrão.",
+    "noteTemplatesHelp": "Modelos com nome para ⌘N e Needle. Variáveis: {{title}}, {{date}}, {{time}}, {{week}}, {{cursor}}, …. Marque um como padrão.",
     "addTemplate": "Adicionar modelo",
     "newTemplateName": "Novo modelo",
     "templateName": "Nome do modelo",
@@ -592,7 +592,15 @@
     "rolloverStyle": "When carrying",
     "rolloverStyleMove": "Move (mark source with strikethrough + link)",
     "rolloverStyleCopy": "Copy (leave source tasks open)",
-    "rolloverSaved": "Rollover settings saved"
+    "rolloverSaved": "Rollover settings saved",
+    "templateVarsCheat": "{{title}} {{date}} {{date:YYYY-MM-DD}} {{date±1d}} {{time}} {{week}} {{weekday}} {{clipboard}} {{selection}} {{cursor}}",
+    "purposeTemplates": "Modelos por uso",
+    "purposeTemplatesHelp": "Substituições opcionais para Daily, Weekly, Quick capture e Clipping. Vazio usa o modelo padrão.",
+    "purposeDaily": "Notas Daily",
+    "purposeWeekly": "Notas Weekly",
+    "purposeQuickCapture": "Quick capture",
+    "purposeClipping": "Recortes web",
+    "purposeUseDefault": "Modelo padrão"
   },
   "vault": {
     "openFolder": "Abrir pasta do vault",

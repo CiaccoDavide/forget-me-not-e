@@ -178,6 +178,9 @@ type Props = {
   /** 0-based line to reveal once after open from search. */
   revealLine?: number | null;
   onRevealLineDone?: () => void;
+  /** UTF-16 caret offset after template create/insert (#116). */
+  revealCursor?: number | null;
+  onRevealCursorDone?: () => void;
   /** Open Focus panel with a countdown linked to this note. */
   /** Start focus countdown; duration in milliseconds. */
   onStartFocus?: (
@@ -251,6 +254,8 @@ export function NoteEditor({
   spellcheck = true,
   revealLine = null,
   onRevealLineDone,
+  revealCursor = null,
+  onRevealCursorDone,
   onStartFocus,
   onMediaSaved,
   onOpenBoard,
@@ -432,6 +437,8 @@ export function NoteEditor({
 
   const onRevealLineDoneRef = useRef(onRevealLineDone);
   onRevealLineDoneRef.current = onRevealLineDone;
+  const onRevealCursorDoneRef = useRef(onRevealCursorDone);
+  onRevealCursorDoneRef.current = onRevealCursorDone;
 
   useEffect(() => {
     if (revealLine == null || revealLine < 0) return;
@@ -447,6 +454,19 @@ export function NoteEditor({
     view.focus();
     onRevealLineDoneRef.current?.();
   }, [revealLine, notePath]);
+
+  useEffect(() => {
+    if (revealCursor == null || revealCursor < 0) return;
+    const view = viewRef.current;
+    if (!view) return;
+    const pos = Math.max(0, Math.min(revealCursor, view.state.doc.length));
+    view.dispatch({
+      selection: { anchor: pos },
+      effects: EditorView.scrollIntoView(pos, { y: "center" }),
+    });
+    view.focus();
+    onRevealCursorDoneRef.current?.();
+  }, [revealCursor, notePath]);
 
   const onToggleTask = useCallback(
     (taskIndex: number) => {
@@ -641,13 +661,15 @@ export function NoteEditor({
     applyFormat: (kind: FormatKind) => boolean;
     openAssist: (kind: "summarize" | "grammar") => void;
     openCards: () => void;
-    insertSnippet: (s: string) => void;
+    insertSnippet: (s: string, cursorOffset?: number | null) => void;
+    insertTemplate: (body: string) => void;
     templates: { id: string; name: string; body: string }[];
   }>({
     applyFormat,
     openAssist: () => {},
     openCards: () => {},
     insertSnippet: () => {},
+    insertTemplate: () => {},
     templates: noteTemplates,
   });
 
@@ -802,10 +824,7 @@ export function NoteEditor({
               ...actions.templates.map((tmpl) => ({
                 label: `/template-${tmpl.name.replace(/\s+/g, "-")}`,
                 detail: tmpl.name,
-                run: () =>
-                  actions.insertSnippet(
-                    tmpl.body.replace(/\{\{title\}\}/g, "Title"),
-                  ),
+                run: () => actions.insertTemplate(tmpl.body),
               })),
             );
             const filtered = opts.filter(
@@ -1021,13 +1040,20 @@ export function NoteEditor({
   };
 
   const insertSnippet = useCallback(
-    (snippet: string): { from: number; to: number } | null => {
+    (
+      snippet: string,
+      cursorOffset?: number | null,
+    ): { from: number; to: number } | null => {
       const view = viewRef.current;
+      const caret =
+        cursorOffset != null && cursorOffset >= 0
+          ? Math.min(cursorOffset, snippet.length)
+          : snippet.length;
       if (view) {
         const { from, to } = view.state.selection.main;
         view.dispatch({
           changes: { from, to, insert: snippet },
-          selection: { anchor: from + snippet.length },
+          selection: { anchor: from + caret },
         });
         return { from, to: from + snippet.length };
       }
@@ -1203,11 +1229,50 @@ export function NoteEditor({
     });
   }, [speakRange, editorEpoch]);
 
+  const insertTemplate = useCallback(
+    (body: string) => {
+      void (async () => {
+        const { renderTemplate } = await import("../templates/render");
+        const view = viewRef.current;
+        const sel = view
+          ? view.state.sliceDoc(
+              view.state.selection.main.from,
+              view.state.selection.main.to,
+            )
+          : "";
+        let clipboard = "";
+        try {
+          clipboard = await navigator.clipboard.readText();
+        } catch {
+          /* ignore */
+        }
+        const title =
+          noteName?.replace(/\.md$/i, "") ||
+          notePath
+            ?.replace(/\\/g, "/")
+            .split("/")
+            .pop()
+            ?.replace(/\.md$/i, "") ||
+          "Title";
+        const rendered = renderTemplate(body, {
+          title,
+          date: new Date(),
+          now: new Date(),
+          clipboard,
+          selection: sel,
+        });
+        insertSnippet(rendered.text, rendered.cursorOffset);
+      })();
+    },
+    [insertSnippet, noteName, notePath],
+  );
+
   slashActionsRef.current = {
     applyFormat,
     openAssist: openAssistWithSelection,
     openCards: () => openAssistCards(),
     insertSnippet,
+    insertTemplate,
     templates: noteTemplates,
   };
 

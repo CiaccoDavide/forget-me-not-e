@@ -41,10 +41,10 @@ export function MainModePanel() {
     index, mainMode, mediaRefreshToken, noteTemplate, noteTemplates,
     notes, notesRef, onContentChange, openNote, openOrCreateDailyNote, offerRollover,
     openOrCreateWeeklyNote, persist, pinnedNotes, readableMode, refreshAssistRecipes,
-    refreshNotes, refreshUpcoming, revealLine, saveDebounceMs, saveTimer,
+    refreshNotes, refreshUpcoming, revealCursor, revealLine, saveDebounceMs, saveTimer,
     saving, selectedFolderPath, setBoardOpen, setCategoryFilter, setContent,
     setDirty, setEditorSpellcheck, setError, setExpandedFolders, setFocusLaunch,
-    setMainMode, setMediaRefreshToken, setOkMsg, setRevealLine, setSelectedFolderPath,
+    setMainMode, setMediaRefreshToken, setOkMsg, setRevealCursor, setRevealLine, setSelectedFolderPath,
     setSettingsFocusSection, setShortcutsOpen, setSyncConflictSession, setTagFilter, setTaskBoard,
     settingsFocusSection, showInFolderLabel, syncConflictSession, t, tabWidth,
     togglePinnedNote, vaultPath, zenMode, zenTypewriter,
@@ -56,7 +56,14 @@ export function MainModePanel() {
     const exists = notesRef.current.some((n: any) => n.path === path);
     if (!exists) {
       try {
-        await localVault.createNote(path);
+        const { createNoteFromTemplate } = await import(
+          "../../templates/createFromTemplate"
+        );
+        await createNoteFromTemplate({
+          path,
+          purpose: "daily",
+          dayKey: key,
+        });
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         if (!/already exists/i.test(msg)) throw err;
@@ -431,6 +438,8 @@ export function MainModePanel() {
           spellcheck={editorSpellcheck}
           revealLine={revealLine}
           onRevealLineDone={() => setRevealLine(null)}
+          revealCursor={revealCursor}
+          onRevealCursorDone={() => setRevealCursor(null)}
           onStartFocus={(ms, opts) => {
             setFocusLaunch({
               initialMs: ms,
@@ -471,17 +480,23 @@ export function MainModePanel() {
               await persist();
               const name = title?.trim() || t("common.untitled");
               const path = joinFolder(selectedFolderPath, name);
-              const created = await localVault.createNote(
-                path,
-                template ?? null,
+              const { createNoteFromTemplate } = await import(
+                "../../templates/createFromTemplate"
               );
+              const created = await createNoteFromTemplate({
+                path,
+                purpose: "note",
+                templateId: template ?? null,
+              });
               if (selectedFolderPath) {
                 setExpandedFolders((prev: any) =>
                   new Set(prev).add(selectedFolderPath),
                 );
               }
-              await refreshNotes(created.path);
-              await openNote(created.path);
+              await refreshNotes(created.entry.path);
+              await openNote(created.entry.path, {
+                cursor: created.cursorOffset,
+              });
               setMainMode("note");
             },
             openDaily: async () => {

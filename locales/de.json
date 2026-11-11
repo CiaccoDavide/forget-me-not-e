@@ -377,7 +377,7 @@
     "noteTemplate": "Neue Notiz-Vorlage",
     "noteTemplateHelp": "{{title}} für den Notiznamen verwenden. Leeren und speichern stellt Standard wieder her.",
     "noteTemplates": "Notizvorlagen",
-    "noteTemplatesHelp": "Benannte Vorlagen für ⌘N und Needle. {{title}} steht für den Notiznamen. Markiere eine als Standard.",
+    "noteTemplatesHelp": "Benannte Starter für ⌘N und Needle. Variablen: {{title}}, {{date}}, {{time}}, {{week}}, {{cursor}}, …. Eine als Standard markieren.",
     "addTemplate": "Vorlage hinzufügen",
     "newTemplateName": "Neue Vorlage",
     "templateName": "Vorlagenname",
@@ -592,7 +592,15 @@
     "rolloverStyle": "When carrying",
     "rolloverStyleMove": "Move (mark source with strikethrough + link)",
     "rolloverStyleCopy": "Copy (leave source tasks open)",
-    "rolloverSaved": "Rollover settings saved"
+    "rolloverSaved": "Rollover settings saved",
+    "templateVarsCheat": "{{title}} {{date}} {{date:YYYY-MM-DD}} {{date±1d}} {{time}} {{week}} {{weekday}} {{clipboard}} {{selection}} {{cursor}}",
+    "purposeTemplates": "Vorlagen nach Zweck",
+    "purposeTemplatesHelp": "Optionale Vorlagen für Daily, Weekly, Quick Capture und Clipping. Leer = Standardvorlage.",
+    "purposeDaily": "Daily-Notizen",
+    "purposeWeekly": "Weekly-Notizen",
+    "purposeQuickCapture": "Quick Capture",
+    "purposeClipping": "Web-Clippings",
+    "purposeUseDefault": "Standardvorlage"
   },
   "vault": {
     "openFolder": "Vault-Ordner öffnen",

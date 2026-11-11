@@ -83,6 +83,11 @@ export type VaultSettings = {
   noteTemplates?: NoteTemplateEntry[] | null;
   /** Default template id within noteTemplates. */
   defaultNoteTemplateId?: string | null;
+  /** Per-purpose template ids (#116). */
+  dailyNoteTemplateId?: string | null;
+  weeklyNoteTemplateId?: string | null;
+  quickCaptureTemplateId?: string | null;
+  clippingTemplateId?: string | null;
   /** Default "modified". */
   noteSort?: NoteSort | null;
   /** Editor font size in px. Default 13.5. */
@@ -254,7 +259,12 @@ export type VaultBackend = {
   /** Batch read; `null` for notes that couldn't be read. */
   readNotes?(paths: string[]): Promise<(string | null)[]>;
   writeNote(path: string, content: string): Promise<void>;
-  createNote(path: string, template?: string | null): Promise<NoteEntry>;
+  createNote(
+    path: string,
+    template?: string | null,
+    /** Pre-rendered body (#116); when set, skips Rust {{title}}-only path. */
+    body?: string | null,
+  ): Promise<NoteEntry>;
   createFolder(path: string): Promise<string>;
   deleteNote(path: string): Promise<void>;
   renameNote(from: string, to: string): Promise<NoteEntry>;

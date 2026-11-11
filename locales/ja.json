@@ -377,7 +377,7 @@
     "noteTemplate": "新規ノートテンプレート",
     "noteTemplateHelp": "ノート名に {{title}} を使用。クリアして保存で既定に戻ります。",
     "noteTemplates": "ノートのテンプレート",
-    "noteTemplatesHelp": "⌘N と Needle 用の名前付きテンプレート。ノート名には {{title}} を使います。1 つを既定にしてください。",
+    "noteTemplatesHelp": "⌘N と Needle 用の名前付きテンプレート。変数: {{title}}, {{date}}, {{time}}, {{week}}, {{cursor}}, …. 1 つをデフォルトに。",
     "addTemplate": "テンプレートを追加",
     "newTemplateName": "新しいテンプレート",
     "templateName": "テンプレート名",
@@ -592,7 +592,15 @@
     "rolloverStyle": "When carrying",
     "rolloverStyleMove": "Move (mark source with strikethrough + link)",
     "rolloverStyleCopy": "Copy (leave source tasks open)",
-    "rolloverSaved": "Rollover settings saved"
+    "rolloverSaved": "Rollover settings saved",
+    "templateVarsCheat": "{{title}} {{date}} {{date:YYYY-MM-DD}} {{date±1d}} {{time}} {{week}} {{weekday}} {{clipboard}} {{selection}} {{cursor}}",
+    "purposeTemplates": "用途別テンプレート",
+    "purposeTemplatesHelp": "Daily / Weekly / Quick capture / Clipping 用の任意テンプレート。空欄はデフォルト。",
+    "purposeDaily": "Daily ノート",
+    "purposeWeekly": "Weekly ノート",
+    "purposeQuickCapture": "クイックキャプチャ",
+    "purposeClipping": "Web クリッピング",
+    "purposeUseDefault": "デフォルトテンプレート"
   },
   "vault": {
     "openFolder": "vault フォルダを開く",

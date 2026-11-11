@@ -377,7 +377,7 @@
     "noteTemplate": "Modèle de nouvelle note",
     "noteTemplateHelp": "Utilisez {{title}} pour le nom de la note. Effacer et enregistrer restaure le défaut.",
     "noteTemplates": "Modèles de note",
-    "noteTemplatesHelp": "Modèles nommés pour ⌘N et Needle. Utilisez {{title}} pour le nom de la note. Choisissez-en un par défaut.",
+    "noteTemplatesHelp": "Amorces nommées pour ⌘N et Needle. Variables : {{title}}, {{date}}, {{time}}, {{week}}, {{cursor}}, …. Marquez-en une par défaut.",
     "addTemplate": "Ajouter un modèle",
     "newTemplateName": "Nouveau modèle",
     "templateName": "Nom du modèle",
@@ -592,7 +592,15 @@
     "rolloverStyle": "When carrying",
     "rolloverStyleMove": "Move (mark source with strikethrough + link)",
     "rolloverStyleCopy": "Copy (leave source tasks open)",
-    "rolloverSaved": "Rollover settings saved"
+    "rolloverSaved": "Rollover settings saved",
+    "templateVarsCheat": "{{title}} {{date}} {{date:YYYY-MM-DD}} {{date±1d}} {{time}} {{week}} {{weekday}} {{clipboard}} {{selection}} {{cursor}}",
+    "purposeTemplates": "Modèles par usage",
+    "purposeTemplatesHelp": "Remplacements optionnels pour Daily, Weekly, Quick capture et Clipping. Vide = modèle par défaut.",
+    "purposeDaily": "Notes Daily",
+    "purposeWeekly": "Notes Weekly",
+    "purposeQuickCapture": "Quick capture",
+    "purposeClipping": "Coupures web",
+    "purposeUseDefault": "Modèle par défaut"
   },
   "vault": {
     "openFolder": "Ouvrir le dossier vault",

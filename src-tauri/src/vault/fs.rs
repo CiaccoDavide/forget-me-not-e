@@ -203,6 +203,14 @@ pub struct VaultSettings {
     pub note_templates: Option<Vec<NoteTemplateEntry>>,
     /// Id of the default template in `note_templates`.
     pub default_note_template_id: Option<String>,
+    /// Template id for Daily notes (#116); None → default note template.
+    pub daily_note_template_id: Option<String>,
+    /// Template id for Weekly notes (#116); None → default note template.
+    pub weekly_note_template_id: Option<String>,
+    /// Template id for Quick capture notes (#116).
+    pub quick_capture_template_id: Option<String>,
+    /// Template id for web clippings (#116).
+    pub clipping_template_id: Option<String>,
     /// Sidebar note order: "name" | "modified".
     pub note_sort: Option<String>,
     /// Editor font size in px (default 13.5).
@@ -845,10 +853,12 @@ fn write_note_inner(
     Ok(())
 }
 
+/// When `body_override` is set, it is written as-is (TS already rendered variables, #116).
 pub fn create_note(
     vault: &Path,
     relative: &str,
     template_key: Option<&str>,
+    body_override: Option<&str>,
 ) -> Result<NoteEntry, VaultError> {
     let mut rel = relative.trim().to_string();
     if rel.is_empty() {
@@ -868,9 +878,14 @@ pub fn create_note(
         .file_stem()
         .map(|s| s.to_string_lossy().to_string())
         .unwrap_or_else(|| "Untitled".into());
-    let settings = read_settings(vault).unwrap_or_default();
-    let template = resolve_template_body(&settings, template_key);
-    let body = template.replace("{{title}}", &title);
+    let body = if let Some(override_body) = body_override {
+        override_body.to_string()
+    } else {
+        let settings = read_settings(vault).unwrap_or_default();
+        let template = resolve_template_body(&settings, template_key);
+        // Minimal fallback when callers skip the TS renderer.
+        template.replace("{{title}}", &title)
+    };
     crate::atomic::write_atomic(&path, body)?;
     Ok(NoteEntry {
         path: rel.replace('\\', "/"),
@@ -2753,7 +2768,7 @@ mod path_safety_tests {
         assert!(write_note(&v, ".git/hooks/pre-commit.md", "x").is_err());
         assert!(write_note(&v, ".git/hooks/pre-commit", "#!/bin/sh").is_err());
         assert!(write_note(&v, ".forgetmenote/settings.md", "x").is_err());
-        assert!(create_note(&v, ".git/x", None).is_err());
+        assert!(create_note(&v, ".git/x", None, None).is_err());
         assert!(!v.join(".git/hooks/pre-commit").exists());
     }
 

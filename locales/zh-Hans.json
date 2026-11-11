@@ -377,7 +377,7 @@
     "noteTemplate": "新笔记模板",
     "noteTemplateHelp": "使用 {{title}} 作为笔记名称。清空并保存可恢复默认。",
     "noteTemplates": "笔记模板",
-    "noteTemplatesHelp": "用于 ⌘N 和 Needle 的命名模板。用 {{title}} 表示笔记名称。将其中一个设为默认。",
+    "noteTemplatesHelp": "用于 ⌘N 与 Needle 的命名模板。变量：{{title}}, {{date}}, {{time}}, {{week}}, {{cursor}}, …. 将其中一个标为默认。",
     "addTemplate": "添加模板",
     "newTemplateName": "新模板",
     "templateName": "模板名称",
@@ -592,7 +592,15 @@
     "rolloverStyle": "When carrying",
     "rolloverStyleMove": "Move (mark source with strikethrough + link)",
     "rolloverStyleCopy": "Copy (leave source tasks open)",
-    "rolloverSaved": "Rollover settings saved"
+    "rolloverSaved": "Rollover settings saved",
+    "templateVarsCheat": "{{title}} {{date}} {{date:YYYY-MM-DD}} {{date±1d}} {{time}} {{week}} {{weekday}} {{clipboard}} {{selection}} {{cursor}}",
+    "purposeTemplates": "按用途的模板",
+    "purposeTemplatesHelp": "Daily / Weekly / 快速捕获 / 网页剪藏的可选模板。留空则使用默认模板。",
+    "purposeDaily": "Daily 笔记",
+    "purposeWeekly": "Weekly 笔记",
+    "purposeQuickCapture": "快速捕获",
+    "purposeClipping": "网页剪藏",
+    "purposeUseDefault": "默认模板"
   },
   "vault": {
     "openFolder": "打开 vault 文件夹",
