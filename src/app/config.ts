@@ -160,6 +160,9 @@ export type AppConfig = {
   githubReleasesRepo: string | null;
   briefShowOnOpen: boolean;
   briefDismissedDay: string | null;
+  /** JSON of brief section order/visibility (#126). */
+  briefSections: string | null;
+  briefHideEmpty: boolean;
   /** Auto-run Needle mid-confidence commands; deletions still confirm. */
   needleAutoAllow: boolean;
   insightMapMode: InsightMapMode;
@@ -226,6 +229,8 @@ export async function getAppConfig(): Promise<AppConfig> {
     githubReleasesRepo?: string | null;
     briefShowOnOpen?: boolean;
     briefDismissedDay?: string | null;
+    briefSections?: string | null;
+    briefHideEmpty?: boolean;
     needleAutoAllow?: boolean;
     insightMapMode?: string;
     insightMapTag?: string | null;
@@ -321,6 +326,8 @@ export async function getAppConfig(): Promise<AppConfig> {
     briefDismissedDay: raw.briefDismissedDay?.trim()
       ? raw.briefDismissedDay.trim()
       : null,
+    briefSections: raw.briefSections?.trim() ? raw.briefSections.trim() : null,
+    briefHideEmpty: raw.briefHideEmpty === true,
     needleAutoAllow: raw.needleAutoAllow === true,
     insightMapMode: normalizeInsightMapMode(raw.insightMapMode),
     insightMapTag: raw.insightMapTag?.trim()
@@ -557,10 +564,14 @@ export async function setGithubReleasesRepo(
 export async function setBriefPrefs(opts: {
   showOnOpen: boolean;
   dismissedDay: string | null;
+  sectionsJson?: string | null;
+  hideEmpty?: boolean | null;
 }): Promise<void> {
   await invoke("set_brief_prefs", {
     showOnOpen: opts.showOnOpen,
     dismissedDay: opts.dismissedDay,
+    briefSections: opts.sectionsJson === undefined ? null : opts.sectionsJson,
+    briefHideEmpty: opts.hideEmpty === undefined ? null : opts.hideEmpty,
   });
 }
 

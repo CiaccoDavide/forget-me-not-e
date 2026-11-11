@@ -1305,7 +1305,17 @@
     "onThisDay": "On this day",
     "rediscover": "Rediscover",
     "notThisOne": "Not this one",
-    "openTasksCount": "{{count}} open"
+    "openTasksCount": "{{count}} open",
+    "customize": "自定义",
+    "customizeTitle": "简报分区",
+    "hideEmpty": "隐藏空分区",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "summaryOverdue_one": "{{count}} 项逾期",
+    "summaryOverdue_other": "{{count}} 项逾期",
+    "summaryEvents_one": "{{count}} 个日程",
+    "summaryEvents_other": "{{count}} 个日程",
+    "summaryWeather": "{{temp}}°"
   },
   "org": {
     "perspectives": "视角",

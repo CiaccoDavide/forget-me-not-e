@@ -21,7 +21,16 @@ import {
   buildMorningBrief,
   type MorningBriefModel,
 } from "./briefModel";
-import { getAppConfig } from "./config";
+import {
+  briefSectionColumn,
+  moveBriefSection,
+  resolveBriefLayout,
+  setBriefSectionVisible,
+  visibleBriefSectionIds,
+  type BriefLayoutPrefs,
+  type BriefSectionId,
+} from "./briefSections";
+import { getAppConfig, setBriefPrefs } from "./config";
 import { exportMarkdownAsAudio } from "../tts/exportAudio";
 import { startReadAloud, stopReadAloud } from "../tts/ReadAloudBar";
 import { readAloudPlayer } from "../tts/player";
@@ -93,6 +102,13 @@ export function MorningBrief({
   onOnboardingStep,
 }: Props) {
   const { t } = useTranslation();
+  const [layout, setLayout] = useState<BriefLayoutPrefs>(() =>
+    resolveBriefLayout(null),
+  );
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState<Partial<Record<BriefSectionId, boolean>>>(
+    {},
+  );
   const [vaultDoctorErrorsLocal, setVaultDoctorErrorsLocal] = useState(0);
   const vaultDoctorErrors =
     vaultDoctorErrorsProp ?? vaultDoctorErrorsLocal;
@@ -129,6 +145,71 @@ export function MorningBrief({
       setReading(s.playing || s.paused);
     });
   }, []);
+  useEffect(() => {
+    let cancelled = false;
+    void getAppConfig()
+      .then((c) => {
+        if (cancelled) return;
+        let sections: BriefLayoutPrefs["sections"] | undefined;
+        if (c.briefSections) {
+          try {
+            sections = JSON.parse(c.briefSections) as BriefLayoutPrefs["sections"];
+          } catch {
+            sections = undefined;
+          }
+        }
+        setLayout(
+          resolveBriefLayout({
+            sections,
+            hideEmpty: c.briefHideEmpty,
+          }),
+        );
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const persistLayout = useCallback(async (next: BriefLayoutPrefs) => {
+    setLayout(next);
+    const cfg = await getAppConfig();
+    await setBriefPrefs({
+      showOnOpen: cfg.briefShowOnOpen,
+      dismissedDay: cfg.briefDismissedDay,
+      sectionsJson: JSON.stringify(next.sections),
+      hideEmpty: next.hideEmpty,
+    });
+  }, []);
+
+  const sectionTitle = useCallback(
+    (id: BriefSectionId) => {
+      switch (id) {
+        case "weather":
+          return t("weather.briefTitle");
+        case "funfact":
+          return t("funfact.title");
+        case "onThisDay":
+          return t("brief.onThisDay");
+        case "rediscover":
+          return t("brief.rediscover");
+        case "overdue":
+          return t("brief.overdue");
+        case "todayEvents":
+          return t("brief.todayEvents");
+        case "pins":
+          return t("brief.pins");
+        case "dailies":
+          return t("brief.dailies");
+        case "headlines":
+          return t("brief.headlines");
+        case "priorities":
+          return t("brief.priorities");
+      }
+    },
+    [t],
+  );
+
   useEffect(() => {
     let cancelled = false;
     setWxLoading(true);
@@ -425,6 +506,35 @@ export function MorningBrief({
     </li>
   );
 
+  const speakableMd = () => {
+    const order = visibleBriefSectionIds(layout);
+    return briefToSpeakableMarkdown(
+      model,
+      {
+        title: t("brief.title", { day: model.dayKey }),
+        overdue: t("brief.overdue"),
+        todayEvents: t("brief.todayEvents"),
+        pins: t("brief.pins"),
+        empty: t("brief.empty"),
+        onThisDay: t("brief.onThisDay"),
+        rediscover: t("brief.rediscover"),
+        weather: t("weather.briefTitle"),
+        headlines: t("brief.headlines"),
+      },
+      funFactRef.current
+        ? { heading: t("funfact.title"), text: funFactRef.current.text }
+        : null,
+      resurface,
+      order,
+      {
+        weatherLine: wxForecast
+          ? `${Math.round(wxForecast.current.temperature)}°`
+          : null,
+        headlineTitles: headlines.map((h) => h.title),
+      },
+    );
+  };
+
   const suggest = async () => {
     setBusy(true);
     setAssistError(null);
@@ -479,25 +589,7 @@ export function MorningBrief({
                   void stopReadAloud();
                   return;
                 }
-                const md = briefToSpeakableMarkdown(
-                  model,
-                  {
-                    title: t("brief.title", { day: model.dayKey }),
-                    overdue: t("brief.overdue"),
-                    todayEvents: t("brief.todayEvents"),
-                    pins: t("brief.pins"),
-                    empty: t("brief.empty"),
-                    onThisDay: t("brief.onThisDay"),
-                    rediscover: t("brief.rediscover"),
-                  },
-                  funFactRef.current
-                    ? {
-                        heading: t("funfact.title"),
-                        text: funFactRef.current.text,
-                      }
-                    : null,
-                  resurface,
-                );
+                const md = speakableMd();
                 void startReadAloud(md, "note").then((ok) => {
                   if (ok) return;
                   const err = readAloudPlayer.snapshot().error;
@@ -519,25 +611,7 @@ export function MorningBrief({
               aria-label={t("readAloud.exportAudio")}
               onClick={() => {
                 setExportBusy(true);
-                const md = briefToSpeakableMarkdown(
-                  model,
-                  {
-                    title: t("brief.title", { day: model.dayKey }),
-                    overdue: t("brief.overdue"),
-                    todayEvents: t("brief.todayEvents"),
-                    pins: t("brief.pins"),
-                    empty: t("brief.empty"),
-                    onThisDay: t("brief.onThisDay"),
-                    rediscover: t("brief.rediscover"),
-                  },
-                  funFactRef.current
-                    ? {
-                        heading: t("funfact.title"),
-                        text: funFactRef.current.text,
-                      }
-                    : null,
-                  resurface,
-                );
+                const md = speakableMd();
                 void exportMarkdownAsAudio(md, {
                   defaultName: `morning-brief-${model.dayKey}.wav`,
                   labels: {
@@ -579,9 +653,98 @@ export function MorningBrief({
             ) : null}
           </div>
         </div>
-        <p className="muted" style={{ margin: "0.35rem 1rem 0.75rem" }}>
+        <p className="muted" style={{ margin: "0.35rem 1rem 0.35rem" }}>
           {t("brief.help")}
         </p>
+        <div className="brief-summary muted" style={{ margin: "0 1rem 0.75rem" }}>
+          <button type="button" className="btn btn-ghost" onClick={() => {
+            document.getElementById("brief-sec-overdue")?.scrollIntoView({ block: "nearest" });
+          }}>
+            {t("brief.summaryOverdue", { count: model.overdue.length })}
+          </button>
+          <span aria-hidden>·</span>
+          <button type="button" className="btn btn-ghost" onClick={() => {
+            document.getElementById("brief-sec-todayEvents")?.scrollIntoView({ block: "nearest" });
+          }}>
+            {t("brief.summaryEvents", { count: model.todayEvents.length })}
+          </button>
+          {wxForecast ? (
+            <>
+              <span aria-hidden>·</span>
+              <button type="button" className="btn btn-ghost" onClick={() => {
+                document.getElementById("brief-sec-weather")?.scrollIntoView({ block: "nearest" });
+              }}>
+                {t("brief.summaryWeather", {
+                  temp: Math.round(wxForecast.current.temperature),
+                })}
+              </button>
+            </>
+          ) : null}
+          <button
+            type="button"
+            className="btn btn-ghost"
+            style={{ marginInlineStart: "auto" }}
+            onClick={() => setCustomizeOpen((o) => !o)}
+          >
+            {t("brief.customize")}
+          </button>
+        </div>
+
+        {customizeOpen ? (
+          <section className="sync-card brief-customize" style={{ margin: "0 1rem 0.75rem" }}>
+            <div className="insight-chart-title">{t("brief.customizeTitle")}</div>
+            <label className="sync-row" style={{ gap: "0.4rem", marginBottom: "0.5rem" }}>
+              <input
+                type="checkbox"
+                checked={layout.hideEmpty}
+                onChange={(e) => {
+                  void persistLayout({ ...layout, hideEmpty: e.target.checked });
+                }}
+              />
+              {t("brief.hideEmpty")}
+            </label>
+            <ul className="session-log-list">
+              {layout.sections.map((row, index) => (
+                <li key={row.id} className="brief-customize-row">
+                  <label className="sync-row" style={{ gap: "0.35rem", flex: 1 }}>
+                    <input
+                      type="checkbox"
+                      checked={row.visible}
+                      onChange={(e) => {
+                        void persistLayout(
+                          setBriefSectionVisible(layout, row.id, e.target.checked),
+                        );
+                      }}
+                    />
+                    {sectionTitle(row.id)}
+                  </label>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    disabled={index === 0}
+                    aria-label={t("brief.moveUp")}
+                    onClick={() => {
+                      void persistLayout(moveBriefSection(layout, row.id, -1));
+                    }}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    disabled={index === layout.sections.length - 1}
+                    aria-label={t("brief.moveDown")}
+                    onClick={() => {
+                      void persistLayout(moveBriefSection(layout, row.id, 1));
+                    }}
+                  >
+                    ↓
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         {onboardingNotes && onboardingCorpusDocs && onOnboardingStep ? (
           <div style={{ padding: "0 1rem 0.75rem" }}>
@@ -594,238 +757,346 @@ export function MorningBrief({
           </div>
         ) : null}
 
-        <BriefSection title={t("weather.briefTitle")}>
-          <WeatherStrip
-            forecast={wxForecast}
-            loading={wxLoading}
-            error={wxError}
-            needsPlace={wxNeedsPlace}
-            onChooseCity={onOpenWeatherSettings}
-            onOpenPanel={wxNeedsPlace ? undefined : onOpenWeatherPanel}
-          />
-        </BriefSection>
-
-        <BriefFunFact
-          dayKey={dayKey}
-          wrap={(children) => (
-            <BriefSection title={t("funfact.title")}>{children}</BriefSection>
-          )}
-          onInsertIntoDaily={onInsertIntoDaily}
-          onTodayFact={setTodayFact}
-          onNeedReadAloudVoice={onNeedReadAloudVoice}
-          onError={onError}
-        />
-
-        {resurface.onThisDay.length > 0 ? (
-          <BriefSection title={t("brief.onThisDay")}>
-            <ul className="session-log-list">
-              {resurface.onThisDay.map(renderResurfaceCard)}
-            </ul>
-          </BriefSection>
-        ) : null}
-
-        {resurface.rediscover.length > 0 ? (
-          <BriefSection title={t("brief.rediscover")}>
-            <ul className="session-log-list">
-              {resurface.rediscover.map(renderResurfaceCard)}
-            </ul>
-          </BriefSection>
-        ) : null}
-
-        <BriefSection title={t("brief.overdue")}>
-          {model.overdue.length === 0 ? (
-            <p className="muted">{t("brief.empty")}</p>
-          ) : (
-            <ul className="session-log-list">
-              {model.overdue.map((row) => (
-                <li key={`${row.notePath}:${row.lineIndex}`}>
-                  <button
-                    type="button"
-                    className="btn btn-ghost"
-                    style={{ textAlign: "left" }}
-                    onClick={() => onOpenTask(row.notePath, row.lineIndex)}
-                  >
-                    {row.text}
-                    <span className="muted mono" style={{ marginInlineStart: "0.45rem" }}>
-                      {row.notePath}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </BriefSection>
-
-        <BriefSection title={t("brief.todayEvents")}>
-          {model.todayEvents.length === 0 ? (
-            <p className="muted">{t("brief.empty")}</p>
-          ) : (
-            <ul className="session-log-list">
-              {model.todayEvents.map((row) => (
-                <li key={`${row.notePath}:${row.lineIndex}:${row.startIso}`}>
-                  <button
-                    type="button"
-                    className="btn btn-ghost"
-                    style={{ textAlign: "left" }}
-                    onClick={() => onOpenTask(row.notePath, row.lineIndex)}
-                  >
-                    <span className="mono muted">{row.startIso}</span>{" "}
-                    {row.title}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </BriefSection>
-
-        <BriefSection title={t("brief.pins")}>
-          {model.pins.length === 0 ? (
-            <p className="muted">{t("brief.empty")}</p>
-          ) : (
-            <ul className="session-log-list">
-              {model.pins.map((path) => (
-                <li key={path}>
-                  <button
-                    type="button"
-                    className="btn btn-ghost"
-                    onClick={() => onOpenNote(path)}
-                  >
-                    {path}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </BriefSection>
-
-        <BriefSection title={t("brief.dailies")}>
-          <div className="sync-row" style={{ gap: "0.4rem", flexWrap: "wrap" }}>
-            <DailyChip
-              label={t("brief.yesterday")}
-              path={model.yesterdayDaily}
-              exists={noteExists(model.yesterdayDaily)}
-              onOpen={() =>
-                onOpenOrCreateDaily(model.yesterdayDaily.replace(/^Daily\//, "").replace(/\.md$/i, ""))
+        <div className="brief-grid">
+          {visibleBriefSectionIds(layout).map((id) => {
+            const title = sectionTitle(id);
+            const isCollapsed = collapsed[id] === true;
+            const countBadge = (() => {
+              switch (id) {
+                case "overdue":
+                  return model.overdue.length;
+                case "todayEvents":
+                  return model.todayEvents.length;
+                case "pins":
+                  return model.pins.length;
+                case "onThisDay":
+                  return resurface.onThisDay.length;
+                case "rediscover":
+                  return resurface.rediscover.length;
+                case "headlines":
+                  return headlines.length;
+                default:
+                  return null;
               }
-            />
-            <DailyChip
-              label={t("brief.today")}
-              path={model.todayDaily}
-              exists={noteExists(model.todayDaily)}
-              onOpen={() => onOpenOrCreateDaily(model.dayKey)}
-            />
-          </div>
-        </BriefSection>
+            })();
+            const empty = (() => {
+              switch (id) {
+                case "overdue":
+                  return model.overdue.length === 0;
+                case "todayEvents":
+                  return model.todayEvents.length === 0;
+                case "pins":
+                  return model.pins.length === 0;
+                case "onThisDay":
+                  return resurface.onThisDay.length === 0;
+                case "rediscover":
+                  return resurface.rediscover.length === 0;
+                case "headlines":
+                  return headlines.length === 0;
+                case "priorities":
+                  return quiet;
+                default:
+                  return false;
+              }
+            })();
+            if (layout.hideEmpty && empty) return null;
+            if (id === "onThisDay" && resurface.onThisDay.length === 0) return null;
+            if (id === "rediscover" && resurface.rediscover.length === 0) return null;
+            if (id === "headlines" && headlines.length === 0) return null;
+            if (id === "priorities" && quiet) return null;
 
-        {headlines.length > 0 && (
-          <BriefSection title={t("brief.headlines")}>
-            <ul className="session-log-list">
-              {headlines.map((it) => (
-                <li key={it.id}>
-                  <button
-                    type="button"
-                    className="btn btn-ghost"
-                    style={{ textAlign: "start" }}
-                    onClick={() => openHeadline(it)}
-                  >
-                    {it.title}
-                    <span className="muted" style={{ marginInlineStart: "0.45rem" }}>
-                      {it.feedTitle}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {!quiet && (
-              <button
-                type="button"
-                className="btn"
-                disabled={headlineBusy}
-                onClick={() => void summarizeHeadlines()}
+            const body = (() => {
+              switch (id) {
+                case "weather":
+                  return (
+                    <WeatherStrip
+                      forecast={wxForecast}
+                      loading={wxLoading}
+                      error={wxError}
+                      needsPlace={wxNeedsPlace}
+                      onChooseCity={onOpenWeatherSettings}
+                      onOpenPanel={wxNeedsPlace ? undefined : onOpenWeatherPanel}
+                    />
+                  );
+                case "funfact":
+                  return (
+                    <BriefFunFact
+                      dayKey={dayKey}
+                      wrap={(children) => <>{children}</>}
+                      onInsertIntoDaily={onInsertIntoDaily}
+                      onTodayFact={setTodayFact}
+                      onNeedReadAloudVoice={onNeedReadAloudVoice}
+                      onError={onError}
+                    />
+                  );
+                case "onThisDay":
+                  return (
+                    <ul className="session-log-list">
+                      {resurface.onThisDay.map(renderResurfaceCard)}
+                    </ul>
+                  );
+                case "rediscover":
+                  return (
+                    <ul className="session-log-list">
+                      {resurface.rediscover.map(renderResurfaceCard)}
+                    </ul>
+                  );
+                case "overdue":
+                  return model.overdue.length === 0 ? (
+                    <p className="muted">{t("brief.empty")}</p>
+                  ) : (
+                    <ul className="session-log-list">
+                      {model.overdue.map((row) => (
+                        <li key={`${row.notePath}:${row.lineIndex}`}>
+                          <button
+                            type="button"
+                            className="btn btn-ghost"
+                            style={{ textAlign: "left" }}
+                            onClick={() => onOpenTask(row.notePath, row.lineIndex)}
+                          >
+                            {row.text}
+                            <span className="muted mono" style={{ marginInlineStart: "0.45rem" }}>
+                              {row.notePath}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  );
+                case "todayEvents":
+                  return model.todayEvents.length === 0 ? (
+                    <p className="muted">{t("brief.empty")}</p>
+                  ) : (
+                    <ul className="session-log-list">
+                      {model.todayEvents.map((row) => (
+                        <li key={`${row.notePath}:${row.lineIndex}:${row.startIso}`}>
+                          <button
+                            type="button"
+                            className="btn btn-ghost"
+                            style={{ textAlign: "left" }}
+                            onClick={() => onOpenTask(row.notePath, row.lineIndex)}
+                          >
+                            <span className="mono muted">{row.startIso}</span>{" "}
+                            {row.title}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  );
+                case "pins":
+                  return model.pins.length === 0 ? (
+                    <p className="muted">{t("brief.empty")}</p>
+                  ) : (
+                    <ul className="session-log-list">
+                      {model.pins.map((path) => (
+                        <li key={path}>
+                          <button
+                            type="button"
+                            className="btn btn-ghost"
+                            onClick={() => onOpenNote(path)}
+                          >
+                            {path}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  );
+                case "dailies":
+                  return (
+                    <div className="sync-row" style={{ gap: "0.4rem", flexWrap: "wrap" }}>
+                      <DailyChip
+                        label={t("brief.yesterday")}
+                        path={model.yesterdayDaily}
+                        exists={noteExists(model.yesterdayDaily)}
+                        onOpen={() =>
+                          onOpenOrCreateDaily(
+                            model.yesterdayDaily
+                              .replace(/^Daily\//, "")
+                              .replace(/\.md$/i, ""),
+                          )
+                        }
+                      />
+                      <DailyChip
+                        label={t("brief.today")}
+                        path={model.todayDaily}
+                        exists={noteExists(model.todayDaily)}
+                        onOpen={() => onOpenOrCreateDaily(model.dayKey)}
+                      />
+                    </div>
+                  );
+                case "headlines":
+                  return (
+                    <>
+                      <ul className="session-log-list">
+                        {headlines.map((it) => (
+                          <li key={it.id}>
+                            <button
+                              type="button"
+                              className="btn btn-ghost"
+                              style={{ textAlign: "start" }}
+                              onClick={() => openHeadline(it)}
+                            >
+                              {it.title}
+                              <span className="muted" style={{ marginInlineStart: "0.45rem" }}>
+                                {it.feedTitle}
+                              </span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                      {!quiet && (
+                        <button
+                          type="button"
+                          className="btn"
+                          disabled={headlineBusy}
+                          onClick={() => void summarizeHeadlines()}
+                        >
+                          {headlineBusy
+                            ? t("brief.prioritiesBusy")
+                            : t("brief.summarizeHeadlines")}
+                        </button>
+                      )}
+                      {headlineProposal && (
+                        <div style={{ marginTop: "0.55rem" }}>
+                          <pre className="whats-new-md">{headlineProposal}</pre>
+                          <div
+                            className="sync-row"
+                            style={{ gap: "0.35rem", marginTop: "0.45rem" }}
+                          >
+                            <button
+                              type="button"
+                              className="btn btn-primary"
+                              onClick={() => {
+                                void onInsertIntoDaily(headlineProposal).then(() =>
+                                  setHeadlineProposal(null),
+                                );
+                              }}
+                            >
+                              {t("brief.insertDaily")}
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-ghost"
+                              onClick={() => setHeadlineProposal(null)}
+                            >
+                              {t("common.dismiss")}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  );
+                case "priorities":
+                  return (
+                    <>
+                      <button
+                        type="button"
+                        className="btn"
+                        disabled={busy}
+                        onClick={() => void suggest()}
+                      >
+                        {busy ? t("brief.prioritiesBusy") : t("brief.suggestPriorities")}
+                      </button>
+                      {assistError && <div className="sync-error">{assistError}</div>}
+                      {proposal && (
+                        <div style={{ marginTop: "0.55rem" }}>
+                          <pre className="whats-new-md">{proposal}</pre>
+                          <div
+                            className="sync-row"
+                            style={{ gap: "0.35rem", marginTop: "0.45rem" }}
+                          >
+                            <button
+                              type="button"
+                              className="btn"
+                              onClick={() => void navigator.clipboard.writeText(proposal)}
+                            >
+                              {t("common.copy")}
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-primary"
+                              onClick={() => {
+                                void onInsertIntoDaily(proposal).then(() => setProposal(null));
+                              }}
+                            >
+                              {t("brief.insertDaily")}
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-ghost"
+                              onClick={() => setProposal(null)}
+                            >
+                              {t("common.dismiss")}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  );
+              }
+            })();
+
+            return (
+              <BriefSection
+                key={id}
+                id={id}
+                title={title}
+                count={countBadge}
+                column={briefSectionColumn(id)}
+                collapsed={isCollapsed}
+                onToggleCollapse={() =>
+                  setCollapsed((prev) => ({ ...prev, [id]: !prev[id] }))
+                }
               >
-                {headlineBusy ? t("brief.prioritiesBusy") : t("brief.summarizeHeadlines")}
-              </button>
-            )}
-            {headlineProposal && (
-              <div style={{ marginTop: "0.55rem" }}>
-                <pre className="whats-new-md">{headlineProposal}</pre>
-                <div className="sync-row" style={{ gap: "0.35rem", marginTop: "0.45rem" }}>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => {
-                      void onInsertIntoDaily(headlineProposal).then(() => setHeadlineProposal(null));
-                    }}
-                  >
-                    {t("brief.insertDaily")}
-                  </button>
-                  <button type="button" className="btn btn-ghost" onClick={() => setHeadlineProposal(null)}>
-                    {t("common.dismiss")}
-                  </button>
-                </div>
-              </div>
-            )}
-          </BriefSection>
-        )}
-        {!quiet && (
-          <BriefSection title={t("brief.priorities")}>
-            <button
-              type="button"
-              className="btn"
-              disabled={busy}
-              onClick={() => void suggest()}
-            >
-              {busy ? t("brief.prioritiesBusy") : t("brief.suggestPriorities")}
-            </button>
-            {assistError && <div className="sync-error">{assistError}</div>}
-            {proposal && (
-              <div style={{ marginTop: "0.55rem" }}>
-                <pre className="whats-new-md">{proposal}</pre>
-                <div className="sync-row" style={{ gap: "0.35rem", marginTop: "0.45rem" }}>
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => void navigator.clipboard.writeText(proposal)}
-                  >
-                    {t("common.copy")}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => {
-                      void onInsertIntoDaily(proposal).then(() => setProposal(null));
-                    }}
-                  >
-                    {t("brief.insertDaily")}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-ghost"
-                    onClick={() => setProposal(null)}
-                  >
-                    {t("common.dismiss")}
-                  </button>
-                </div>
-              </div>
-            )}
-          </BriefSection>
-        )}
+                {body}
+              </BriefSection>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
 }
 
 function BriefSection({
+  id,
   title,
+  count,
+  column,
+  collapsed,
+  onToggleCollapse,
   children,
 }: {
+  id: BriefSectionId;
   title: string;
+  count?: number | null;
+  column: "primary" | "secondary";
+  collapsed: boolean;
+  onToggleCollapse: () => void;
   children: ReactNode;
 }) {
   return (
-    <section className="sync-card" style={{ margin: "0 1rem 0.75rem" }}>
-      <div className="insight-chart-title">{title}</div>
-      {children}
+    <section
+      id={`brief-sec-${id}`}
+      className={`sync-card brief-section brief-section-${column}`}
+      style={{ margin: "0 0 0.75rem" }}
+    >
+      <div className="brief-section-header">
+        <button
+          type="button"
+          className="btn btn-ghost brief-section-toggle"
+          aria-expanded={!collapsed}
+          onClick={onToggleCollapse}
+        >
+          <span className="insight-chart-title" style={{ margin: 0 }}>
+            {title}
+            {count != null && count > 0 ? (
+              <span className="brief-section-badge">{count}</span>
+            ) : null}
+          </span>
+        </button>
+      </div>
+      {!collapsed ? children : null}
     </section>
   );
 }

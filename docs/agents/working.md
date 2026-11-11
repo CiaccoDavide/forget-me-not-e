@@ -28,6 +28,13 @@ Per issue, follow the `issue-loop` skill (`.claude/skills/issue-loop/SKILL.md`):
 
 Per release (only when asked): bump the **same** version in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` (`name = "forget-me-note"`); rename `[Unreleased]` to `## [X.Y.Z] — <date>`; tick shipped DESIDERATA items. See ADR-0006.
 
+## How to add a Morning brief section (#126)
+
+1. Append the id to `BRIEF_SECTION_IDS` in [`src/app/briefSections.ts`](../../src/app/briefSections.ts) (and a `sectionTitle` / render branch in `MorningBrief.tsx`).  
+2. New ids default to **visible at the end** of existing user layouts via `resolveBriefLayout`.  
+3. Put speakable content in `briefToSpeakableMarkdown` if Read aloud should cover it.  
+4. Add i18n under `brief.*` (or the section’s own namespace) in all 12 locales.
+
 ## How to add a fence
 
 1. Parse/split helpers (mirror `src/search/tmnQuery.ts` or `src/cards/parse.ts`).  

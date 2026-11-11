@@ -1395,7 +1395,17 @@
     "onThisDay": "On this day",
     "rediscover": "Rediscover",
     "notThisOne": "Not this one",
-    "openTasksCount": "{{count}} open"
+    "openTasksCount": "{{count}} open",
+    "customize": "Customize",
+    "customizeTitle": "Brief sections",
+    "hideEmpty": "Hide empty sections",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "summaryOverdue_one": "{{count}} overdue",
+    "summaryOverdue_other": "{{count}} overdue",
+    "summaryEvents_one": "{{count}} event",
+    "summaryEvents_other": "{{count}} events",
+    "summaryWeather": "{{temp}}°"
   },
   "board": {
     "title": "Task board",

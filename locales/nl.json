@@ -1305,7 +1305,17 @@
     "onThisDay": "On this day",
     "rediscover": "Rediscover",
     "notThisOne": "Not this one",
-    "openTasksCount": "{{count}} open"
+    "openTasksCount": "{{count}} open",
+    "customize": "Aanpassen",
+    "customizeTitle": "Briefsecties",
+    "hideEmpty": "Lege secties verbergen",
+    "moveUp": "Omhoog",
+    "moveDown": "Omlaag",
+    "summaryOverdue_one": "{{count}} te laat",
+    "summaryOverdue_other": "{{count}} te laat",
+    "summaryEvents_one": "{{count}} afspraak",
+    "summaryEvents_other": "{{count}} afspraken",
+    "summaryWeather": "{{temp}}°"
   },
   "org": {
     "perspectives": "Perspectieven",

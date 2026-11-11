@@ -6294,3 +6294,51 @@ html[dir="rtl"] .rtl-flip {
   bottom: auto;
   transform: none;
 }
+
+.brief-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.4rem;
+  font-size: 0.8rem;
+}
+.brief-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 1rem;
+  padding: 0 1rem 1rem;
+}
+@media (min-width: 900px) {
+  .brief-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .brief-section-primary { grid-column: 1; }
+  .brief-section-secondary { grid-column: 2; }
+}
+.brief-section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+.brief-section-toggle {
+  padding: 0.1rem 0.2rem !important;
+  text-align: start;
+}
+.brief-section-badge {
+  display: inline-block;
+  margin-inline-start: 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.05rem 0.35rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border-soft);
+  color: var(--text);
+  vertical-align: middle;
+}
+.brief-customize-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}

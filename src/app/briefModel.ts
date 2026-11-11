@@ -2,6 +2,10 @@ import { dailyNotePath } from "../calendar/dailyNote";
 import type { EventItem } from "../events/types";
 import { dueUrgency } from "../tasks/parse";
 import type { TaskItem } from "../tasks/types";
+import {
+  BRIEF_SECTION_IDS,
+  type BriefSectionId,
+} from "./briefSections";
 
 export type BriefTaskRow = {
   text: string;
@@ -80,7 +84,7 @@ export function buildMorningBrief(opts: {
   };
 }
 
-/** Plain markdown for Read aloud on the Morning brief (#87). */
+/** Plain markdown for Read aloud on the Morning brief (#87 / #126). */
 export function briefToSpeakableMarkdown(
   model: MorningBriefModel,
   labels: {
@@ -91,6 +95,10 @@ export function briefToSpeakableMarkdown(
     empty: string;
     onThisDay?: string;
     rediscover?: string;
+    weather?: string;
+    headlines?: string;
+    dailies?: string;
+    priorities?: string;
   },
   /** Fun fact of the day, when shown on the brief (#130). */
   funFact?: { heading: string; text: string } | null,
@@ -99,33 +107,92 @@ export function briefToSpeakableMarkdown(
     onThisDay: Array<{ label: string; reason: string }>;
     rediscover: Array<{ label: string }>;
   } | null,
+  /** Visible section order (#126); default = legacy fixed order. */
+  sectionOrder?: readonly BriefSectionId[] | null,
+  extras?: {
+    weatherLine?: string | null;
+    headlineTitles?: string[];
+  } | null,
 ): string {
-  const lines: string[] = [`# ${labels.title}`, "", `## ${labels.overdue}`];
-  if (model.overdue.length === 0) lines.push(`- ${labels.empty}`);
-  else for (const row of model.overdue.slice(0, 20)) lines.push(`- ${row.text}`);
-  lines.push("", `## ${labels.todayEvents}`);
-  if (model.todayEvents.length === 0) lines.push(`- ${labels.empty}`);
-  else {
-    for (const row of model.todayEvents.slice(0, 20)) {
-      lines.push(`- ${row.startIso} ${row.title}`);
+  const order = sectionOrder?.length
+    ? sectionOrder
+    : ([
+        "overdue",
+        "todayEvents",
+        "pins",
+        "onThisDay",
+        "rediscover",
+        "funfact",
+      ] as BriefSectionId[]);
+  const lines: string[] = [`# ${labels.title}`];
+  for (const id of order) {
+    if (!BRIEF_SECTION_IDS.includes(id)) continue;
+    switch (id) {
+      case "overdue": {
+        lines.push("", `## ${labels.overdue}`);
+        if (model.overdue.length === 0) lines.push(`- ${labels.empty}`);
+        else for (const row of model.overdue.slice(0, 20)) lines.push(`- ${row.text}`);
+        break;
+      }
+      case "todayEvents": {
+        lines.push("", `## ${labels.todayEvents}`);
+        if (model.todayEvents.length === 0) lines.push(`- ${labels.empty}`);
+        else {
+          for (const row of model.todayEvents.slice(0, 20)) {
+            lines.push(`- ${row.startIso} ${row.title}`);
+          }
+        }
+        break;
+      }
+      case "pins": {
+        lines.push("", `## ${labels.pins}`);
+        if (model.pins.length === 0) lines.push(`- ${labels.empty}`);
+        else for (const p of model.pins.slice(0, 20)) lines.push(`- ${p}`);
+        break;
+      }
+      case "onThisDay": {
+        if (resurface?.onThisDay.length && labels.onThisDay) {
+          lines.push("", `## ${labels.onThisDay}`);
+          for (const row of resurface.onThisDay.slice(0, 12)) {
+            lines.push(`- ${row.label} (${row.reason})`);
+          }
+        }
+        break;
+      }
+      case "rediscover": {
+        if (resurface?.rediscover.length && labels.rediscover) {
+          lines.push("", `## ${labels.rediscover}`);
+          for (const row of resurface.rediscover.slice(0, 6)) {
+            lines.push(`- ${row.label}`);
+          }
+        }
+        break;
+      }
+      case "funfact": {
+        if (funFact?.text.trim()) {
+          lines.push("", `## ${funFact.heading}`, funFact.text.trim());
+        }
+        break;
+      }
+      case "weather": {
+        if (extras?.weatherLine?.trim() && labels.weather) {
+          lines.push("", `## ${labels.weather}`, extras.weatherLine.trim());
+        }
+        break;
+      }
+      case "headlines": {
+        const titles = extras?.headlineTitles?.filter((x) => x.trim()) ?? [];
+        if (titles.length && labels.headlines) {
+          lines.push("", `## ${labels.headlines}`);
+          for (const title of titles.slice(0, 12)) lines.push(`- ${title}`);
+        }
+        break;
+      }
+      case "dailies":
+      case "priorities":
+        break;
     }
   }
-  lines.push("", `## ${labels.pins}`);
-  if (model.pins.length === 0) lines.push(`- ${labels.empty}`);
-  else for (const p of model.pins.slice(0, 20)) lines.push(`- ${p}`);
-  if (resurface?.onThisDay.length && labels.onThisDay) {
-    lines.push("", `## ${labels.onThisDay}`);
-    for (const row of resurface.onThisDay.slice(0, 12)) {
-      lines.push(`- ${row.label} (${row.reason})`);
-    }
-  }
-  if (resurface?.rediscover.length && labels.rediscover) {
-    lines.push("", `## ${labels.rediscover}`);
-    for (const row of resurface.rediscover.slice(0, 6)) {
-      lines.push(`- ${row.label}`);
-    }
-  }
-  if (funFact?.text.trim()) lines.push("", `## ${funFact.heading}`, funFact.text.trim());
   return lines.join("\n");
 }
 

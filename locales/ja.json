@@ -1305,7 +1305,17 @@
     "onThisDay": "On this day",
     "rediscover": "Rediscover",
     "notThisOne": "Not this one",
-    "openTasksCount": "{{count}} open"
+    "openTasksCount": "{{count}} open",
+    "customize": "カスタマイズ",
+    "customizeTitle": "ブリーフのセクション",
+    "hideEmpty": "空のセクションを隠す",
+    "moveUp": "上へ",
+    "moveDown": "下へ",
+    "summaryOverdue_one": "期限切れ {{count}}",
+    "summaryOverdue_other": "期限切れ {{count}}",
+    "summaryEvents_one": "予定 {{count}}",
+    "summaryEvents_other": "予定 {{count}}",
+    "summaryWeather": "{{temp}}°"
   },
   "org": {
     "perspectives": "パースペクティブ",

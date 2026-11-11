@@ -1305,7 +1305,17 @@
     "onThisDay": "On this day",
     "rediscover": "Rediscover",
     "notThisOne": "Not this one",
-    "openTasksCount": "{{count}} open"
+    "openTasksCount": "{{count}} open",
+    "customize": "사용자 지정",
+    "customizeTitle": "브리프 섹션",
+    "hideEmpty": "빈 섹션 숨기기",
+    "moveUp": "위로",
+    "moveDown": "아래로",
+    "summaryOverdue_one": "기한 지남 {{count}}",
+    "summaryOverdue_other": "기한 지남 {{count}}",
+    "summaryEvents_one": "일정 {{count}}",
+    "summaryEvents_other": "일정 {{count}}",
+    "summaryWeather": "{{temp}}°"
   },
   "org": {
     "perspectives": "관점",

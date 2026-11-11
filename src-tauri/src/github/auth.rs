@@ -96,6 +96,10 @@ pub struct AppConfig {
     pub brief_show_on_open: Option<bool>,
     /// Local calendar day (`YYYY-MM-DD`) the brief was dismissed for.
     pub brief_dismissed_day: Option<String>,
+    /// JSON array of `{ id, visible }` Morning brief section prefs (#126).
+    pub brief_sections: Option<String>,
+    /// Hide empty brief sections (#126).
+    pub brief_hide_empty: Option<bool>,
     /// Auto-run Needle mid-confidence commands without confirm (never deletions).
     pub needle_auto_allow: Option<bool>,
     /// Weather place label (city search pick); none = weather off (#99).
@@ -279,6 +283,8 @@ pub struct AppConfigView {
     pub github_releases_repo: Option<String>,
     pub brief_show_on_open: bool,
     pub brief_dismissed_day: Option<String>,
+    pub brief_sections: Option<String>,
+    pub brief_hide_empty: bool,
     pub needle_auto_allow: bool,
     pub weather_place_label: Option<String>,
     pub weather_latitude: Option<f64>,
@@ -550,6 +556,13 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
             .map(str::trim)
             .filter(|s| !s.is_empty())
             .map(|s| s.to_string()),
+        brief_sections: config
+            .brief_sections
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_string()),
+        brief_hide_empty: config.brief_hide_empty.unwrap_or(false),
         needle_auto_allow: config.needle_auto_allow.unwrap_or(false),
         weather_place_label: config
             .weather_place_label
@@ -799,12 +812,28 @@ pub fn set_assist_actions_enabled(enabled: bool) -> Result<(), String> {
     save_config(&config)
 }
 
-pub fn set_brief_prefs(show_on_open: bool, dismissed_day: Option<String>) -> Result<(), String> {
+pub fn set_brief_prefs(
+    show_on_open: bool,
+    dismissed_day: Option<String>,
+    brief_sections: Option<String>,
+    brief_hide_empty: Option<bool>,
+) -> Result<(), String> {
     let mut config = load_config()?;
     config.brief_show_on_open = Some(show_on_open);
     config.brief_dismissed_day = dismissed_day
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty());
+    if let Some(raw) = brief_sections {
+        let trimmed = raw.trim().to_string();
+        config.brief_sections = if trimmed.is_empty() {
+            None
+        } else {
+            Some(trimmed)
+        };
+    }
+    if let Some(hide) = brief_hide_empty {
+        config.brief_hide_empty = Some(hide);
+    }
     save_config(&config)
 }
 

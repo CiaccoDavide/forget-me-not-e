@@ -1305,7 +1305,17 @@
     "onThisDay": "On this day",
     "rediscover": "Rediscover",
     "notThisOne": "Not this one",
-    "openTasksCount": "{{count}} open"
+    "openTasksCount": "{{count}} open",
+    "customize": "Dostosuj",
+    "customizeTitle": "Sekcje briefu",
+    "hideEmpty": "Ukryj puste sekcje",
+    "moveUp": "W górę",
+    "moveDown": "W dół",
+    "summaryOverdue_one": "{{count}} zaległe",
+    "summaryOverdue_other": "{{count}} zaległe",
+    "summaryEvents_one": "{{count}} wydarzenie",
+    "summaryEvents_other": "{{count}} wydarzenia",
+    "summaryWeather": "{{temp}}°"
   },
   "org": {
     "perspectives": "Perspektywy",

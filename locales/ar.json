@@ -1305,7 +1305,17 @@
     "onThisDay": "On this day",
     "rediscover": "Rediscover",
     "notThisOne": "Not this one",
-    "openTasksCount": "{{count}} open"
+    "openTasksCount": "{{count}} open",
+    "customize": "تخصيص",
+    "customizeTitle": "أقسام الموجز",
+    "hideEmpty": "إخفاء الأقسام الفارغة",
+    "moveUp": "تحريك لأعلى",
+    "moveDown": "تحريك لأسفل",
+    "summaryOverdue_one": "{{count}} متأخر",
+    "summaryOverdue_other": "{{count}} متأخرة",
+    "summaryEvents_one": "{{count}} حدث",
+    "summaryEvents_other": "{{count}} أحداث",
+    "summaryWeather": "{{temp}}°"
   },
   "org": {
     "perspectives": "المنظورات",
