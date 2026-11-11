@@ -616,7 +616,11 @@
     "vaultHealthMetaPruned": "Pruned {{count}} stale meta item(s).",
     "vaultHealthCopyReport": "Copy report",
     "vaultHealthReportCopied": "Vault doctor report copied as markdown.",
-    "vaultHealthBriefBadge": "Vault doctor: {{count}} error(s)"
+    "vaultHealthBriefBadge": "Vault doctor: {{count}} error(s)",
+    "briefOnThisDay": "Show “On this day” in the Morning brief",
+    "briefOnThisDayHelp": "Daily notes from a week ago, a month ago, and the same date in earlier years.",
+    "briefRediscover": "Show “Rediscover” in the Morning brief",
+    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default."
   },
   "vault": {
     "openFolder": "vault 폴더 열기",
@@ -1282,7 +1286,11 @@
     "headlines": "헤드라인",
     "summarizeHeadlines": "헤드라인 요약",
     "readAloud": "브리프 읽기",
-    "exportAudio": "브리프를 오디오로보내기…"
+    "exportAudio": "브리프를 오디오로보내기…",
+    "onThisDay": "On this day",
+    "rediscover": "Rediscover",
+    "notThisOne": "Not this one",
+    "openTasksCount": "{{count}} open"
   },
   "org": {
     "perspectives": "관점",

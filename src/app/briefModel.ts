@@ -89,9 +89,16 @@ export function briefToSpeakableMarkdown(
     todayEvents: string;
     pins: string;
     empty: string;
+    onThisDay?: string;
+    rediscover?: string;
   },
   /** Fun fact of the day, when shown on the brief (#130). */
   funFact?: { heading: string; text: string } | null,
+  /** Resurface sections (#120); omitted from speech when empty. */
+  resurface?: {
+    onThisDay: Array<{ label: string; reason: string }>;
+    rediscover: Array<{ label: string }>;
+  } | null,
 ): string {
   const lines: string[] = [`# ${labels.title}`, "", `## ${labels.overdue}`];
   if (model.overdue.length === 0) lines.push(`- ${labels.empty}`);
@@ -106,6 +113,18 @@ export function briefToSpeakableMarkdown(
   lines.push("", `## ${labels.pins}`);
   if (model.pins.length === 0) lines.push(`- ${labels.empty}`);
   else for (const p of model.pins.slice(0, 20)) lines.push(`- ${p}`);
+  if (resurface?.onThisDay.length && labels.onThisDay) {
+    lines.push("", `## ${labels.onThisDay}`);
+    for (const row of resurface.onThisDay.slice(0, 12)) {
+      lines.push(`- ${row.label} (${row.reason})`);
+    }
+  }
+  if (resurface?.rediscover.length && labels.rediscover) {
+    lines.push("", `## ${labels.rediscover}`);
+    for (const row of resurface.rediscover.slice(0, 6)) {
+      lines.push(`- ${row.label}`);
+    }
+  }
   if (funFact?.text.trim()) lines.push("", `## ${funFact.heading}`, funFact.text.trim());
   return lines.join("\n");
 }

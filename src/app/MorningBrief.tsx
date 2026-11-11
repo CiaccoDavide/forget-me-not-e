@@ -26,6 +26,17 @@ import { exportMarkdownAsAudio } from "../tts/exportAudio";
 import { startReadAloud, stopReadAloud } from "../tts/ReadAloudBar";
 import { readAloudPlayer } from "../tts/player";
 import { BriefFunFact, type FunFact } from "../funfact";
+import { parseFrontmatter } from "../meta/frontmatter";
+import { localVault, readSettings, patchSettings } from "../vault/api";
+import {
+  buildResurface,
+  onThisDayDailyPaths,
+  openTaskCount,
+  pickRediscover,
+  previewFromBody,
+  type ResurfaceCard,
+  type ResurfaceModel,
+} from "./briefResurface";
 
 type Props = {
   dayKey: string;
@@ -199,6 +210,211 @@ export function MorningBrief({
   const [proposal, setProposal] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [assistError, setAssistError] = useState<string | null>(null);
+  const [resurface, setResurface] = useState<ResurfaceModel>({
+    onThisDay: [],
+    rediscover: [],
+  });
+  const [resurfaceTick, setResurfaceTick] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const settings = await readSettings();
+        const onThisDayOn = settings.briefOnThisDay !== false;
+        const rediscoverOn = settings.briefRediscover === true;
+        if (!onThisDayOn && !rediscoverOn) {
+          if (!cancelled) setResurface({ onThisDay: [], rediscover: [] });
+          return;
+        }
+        const muted = new Set(
+          (settings.briefMutedNotes ?? []).map((p) =>
+            p.replace(/\\/g, "/").toLowerCase(),
+          ),
+        );
+        const notes = await localVault.listNotes();
+        const exists = (path: string) =>
+          notes.some(
+            (n) => n.path.replace(/\\/g, "/").toLowerCase() === path.toLowerCase(),
+          );
+        const byPath = new Map(
+          notes.map((n) => [n.path.replace(/\\/g, "/"), n] as const),
+        );
+
+        const onThisDayRows: ResurfaceModel["onThisDay"] = [];
+        if (onThisDayOn) {
+          for (const row of onThisDayDailyPaths(dayKey, exists)) {
+            if (muted.has(row.path.toLowerCase())) continue;
+            let body = "";
+            try {
+              body = await localVault.readNote(row.path);
+            } catch {
+              continue;
+            }
+            onThisDayRows.push({
+              path: row.path,
+              label: row.dayKey,
+              preview: previewFromBody(body),
+              openTasks: openTaskCount(body),
+              kind: "on_this_day",
+              reason: row.reason,
+            });
+          }
+        }
+
+        let rediscoverRows: ResurfaceModel["rediscover"] = [];
+        if (rediscoverOn) {
+          const inbound = new Map<string, number>();
+          const candidates: Array<{
+            path: string;
+            modifiedMs: number | null;
+            tags: string[];
+            inboundLinks: number;
+            empty: boolean;
+            body: string;
+          }> = [];
+          const bodies = localVault.readNotes
+            ? await localVault.readNotes(notes.map((n) => n.path))
+            : await Promise.all(
+                notes.map((n) => localVault.readNote(n.path).catch(() => null)),
+              );
+          for (let i = 0; i < notes.length; i++) {
+            const note = notes[i]!;
+            const body = bodies[i];
+            if (body == null) continue;
+            const path = note.path.replace(/\\/g, "/");
+            const { meta, body: stripped } = parseFrontmatter(body);
+            for (const t of meta.tags) {
+              /* tags used below */
+              void t;
+            }
+            // inbound from wiki edges: count targets pointing here later
+            candidates.push({
+              path,
+              modifiedMs: note.modifiedMs ?? null,
+              tags: meta.tags,
+              inboundLinks: 0,
+              empty: !stripped.replace(/^#\s+[^\n]+\n?/, "").trim(),
+              body,
+            });
+          }
+          // Rough inbound: scan wiki links cheaply via [[Note]] stems
+          for (const c of candidates) {
+            const re = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g;
+            let m: RegExpExecArray | null;
+            while ((m = re.exec(c.body))) {
+              const target = m[1]!.trim().replace(/\\/g, "/").toLowerCase();
+              const hit = [...byPath.keys()].find(
+                (p) =>
+                  p.toLowerCase() === target ||
+                  p.toLowerCase() === `${target}.md` ||
+                  p.toLowerCase().endsWith(`/${target}.md`) ||
+                  p.toLowerCase().endsWith(`/${target}`),
+              );
+              if (hit) inbound.set(hit, (inbound.get(hit) ?? 0) + 1);
+            }
+          }
+          for (const c of candidates) {
+            c.inboundLinks = inbound.get(c.path) ?? 0;
+          }
+          const interests = profile.interests ?? [];
+          const picked = pickRediscover(
+            dayKey,
+            candidates.map(({ path, modifiedMs, tags, inboundLinks, empty }) => ({
+              path,
+              modifiedMs,
+              tags,
+              inboundLinks,
+              empty,
+            })),
+            { muted, interestTags: interests, count: 3 },
+          );
+          rediscoverRows = picked.map((path) => {
+            const c = candidates.find((x) => x.path === path)!;
+            return {
+              path,
+              label: path.replace(/\.md$/i, "").split("/").pop() ?? path,
+              preview: previewFromBody(c.body),
+              openTasks: openTaskCount(c.body),
+              kind: "rediscover" as const,
+              reason: t("brief.rediscover"),
+            };
+          });
+        }
+
+        if (!cancelled) {
+          setResurface(
+            buildResurface({
+              today: dayKey,
+              onThisDay: onThisDayRows.map((r) => ({
+                path: r.path,
+                reason: r.reason,
+                preview: r.preview,
+                openTasks: r.openTasks,
+              })),
+              rediscover: rediscoverRows.map((r) => ({
+                path: r.path,
+                preview: r.preview,
+                openTasks: r.openTasks,
+              })),
+              muted,
+            }),
+          );
+        }
+      } catch {
+        if (!cancelled) setResurface({ onThisDay: [], rediscover: [] });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [dayKey, profile.interests, resurfaceTick, t]);
+
+  const muteResurface = async (path: string) => {
+    try {
+      const settings = await readSettings();
+      const muted = new Set(settings.briefMutedNotes ?? []);
+      muted.add(path.replace(/\\/g, "/"));
+      await patchSettings({ briefMutedNotes: [...muted] });
+      setResurfaceTick((n) => n + 1);
+    } catch (err) {
+      onError?.(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const renderResurfaceCard = (card: ResurfaceCard) => (
+    <li key={`${card.kind}:${card.path}`} className="brief-list-item">
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          style={{ padding: "0.1rem 0.35rem", fontSize: "0.85rem" }}
+          onClick={() => onOpenNote(card.path)}
+        >
+          {card.label}
+        </button>
+        <span className="muted" style={{ fontSize: "0.75rem", marginLeft: "0.35rem" }}>
+          {card.reason}
+          {card.openTasks > 0
+            ? ` · ${t("brief.openTasksCount", { count: card.openTasks })}`
+            : ""}
+        </span>
+        {card.preview ? (
+          <p className="muted" style={{ margin: "0.2rem 0 0", fontSize: "0.8rem" }}>
+            {card.preview}
+          </p>
+        ) : null}
+      </div>
+      <button
+        type="button"
+        className="btn btn-ghost"
+        style={{ padding: "0.1rem 0.35rem", fontSize: "0.75rem" }}
+        onClick={() => void muteResurface(card.path)}
+      >
+        {t("brief.notThisOne")}
+      </button>
+    </li>
+  );
 
   const suggest = async () => {
     setBusy(true);
@@ -254,15 +470,25 @@ export function MorningBrief({
                   void stopReadAloud();
                   return;
                 }
-                const md = briefToSpeakableMarkdown(model, {
-                  title: t("brief.title", { day: model.dayKey }),
-                  overdue: t("brief.overdue"),
-                  todayEvents: t("brief.todayEvents"),
-                  pins: t("brief.pins"),
-                  empty: t("brief.empty"),
-                }, funFactRef.current
-                  ? { heading: t("funfact.title"), text: funFactRef.current.text }
-                  : null);
+                const md = briefToSpeakableMarkdown(
+                  model,
+                  {
+                    title: t("brief.title", { day: model.dayKey }),
+                    overdue: t("brief.overdue"),
+                    todayEvents: t("brief.todayEvents"),
+                    pins: t("brief.pins"),
+                    empty: t("brief.empty"),
+                    onThisDay: t("brief.onThisDay"),
+                    rediscover: t("brief.rediscover"),
+                  },
+                  funFactRef.current
+                    ? {
+                        heading: t("funfact.title"),
+                        text: funFactRef.current.text,
+                      }
+                    : null,
+                  resurface,
+                );
                 void startReadAloud(md, "note").then((ok) => {
                   if (ok) return;
                   const err = readAloudPlayer.snapshot().error;
@@ -284,15 +510,25 @@ export function MorningBrief({
               aria-label={t("readAloud.exportAudio")}
               onClick={() => {
                 setExportBusy(true);
-                const md = briefToSpeakableMarkdown(model, {
-                  title: t("brief.title", { day: model.dayKey }),
-                  overdue: t("brief.overdue"),
-                  todayEvents: t("brief.todayEvents"),
-                  pins: t("brief.pins"),
-                  empty: t("brief.empty"),
-                }, funFactRef.current
-                  ? { heading: t("funfact.title"), text: funFactRef.current.text }
-                  : null);
+                const md = briefToSpeakableMarkdown(
+                  model,
+                  {
+                    title: t("brief.title", { day: model.dayKey }),
+                    overdue: t("brief.overdue"),
+                    todayEvents: t("brief.todayEvents"),
+                    pins: t("brief.pins"),
+                    empty: t("brief.empty"),
+                    onThisDay: t("brief.onThisDay"),
+                    rediscover: t("brief.rediscover"),
+                  },
+                  funFactRef.current
+                    ? {
+                        heading: t("funfact.title"),
+                        text: funFactRef.current.text,
+                      }
+                    : null,
+                  resurface,
+                );
                 void exportMarkdownAsAudio(md, {
                   defaultName: `morning-brief-${model.dayKey}.wav`,
                   labels: {
@@ -359,6 +595,22 @@ export function MorningBrief({
           onNeedReadAloudVoice={onNeedReadAloudVoice}
           onError={onError}
         />
+
+        {resurface.onThisDay.length > 0 ? (
+          <BriefSection title={t("brief.onThisDay")}>
+            <ul className="session-log-list">
+              {resurface.onThisDay.map(renderResurfaceCard)}
+            </ul>
+          </BriefSection>
+        ) : null}
+
+        {resurface.rediscover.length > 0 ? (
+          <BriefSection title={t("brief.rediscover")}>
+            <ul className="session-log-list">
+              {resurface.rediscover.map(renderResurfaceCard)}
+            </ul>
+          </BriefSection>
+        ) : null}
 
         <BriefSection title={t("brief.overdue")}>
           {model.overdue.length === 0 ? (

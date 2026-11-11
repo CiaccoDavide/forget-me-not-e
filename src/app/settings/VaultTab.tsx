@@ -19,7 +19,8 @@ export function VaultTab() {
     const {
     absVaultPath, applyHealthReport, backupBusy, backupEnabled, backupFolder,
     backupIntervalHours, backupLastAtMs, backupRetain, batchBusy, batchExportHtmlZip,
-    batchFolder, batchMode, batchTag, briefShowOnOpen, rolloverMode, setRolloverMode,
+    batchFolder, batchMode, batchTag, briefShowOnOpen, briefOnThisDay, briefRediscover,
+    rolloverMode, setRolloverMode,
     rolloverLookbackDays, setRolloverLookbackDays, rolloverStyle, setRolloverStyle,
     setRolloverPrefs, captureStampFrontApp,
     captureStampSource, captureToInbox, clippingTemplateId, createStubForIssue,
@@ -33,7 +34,8 @@ export function VaultTab() {
     s3Status, s3UrlBase, searching, sectionTabLabel, selectedTemplateId,
     setBackupBusy, setBackupEnabled, setBackupFolder, setBackupIntervalHours, setBackupLastAtMs,
     setBackupPrefs, setBackupRetain, setBatchBusy, setBatchFolder, setBatchMode,
-    setBatchTag, setBriefPrefs, setBriefShowOnOpen, setCaptureStampFrontApp, setCaptureStampSource,
+    setBatchTag, setBriefPrefs, setBriefShowOnOpen, setBriefOnThisDay, setBriefRediscover,
+    setCaptureStampFrontApp, setCaptureStampSource,
     setCaptureToInbox, setDefaultTemplateId, setError, setExportBusy, setGitEmailDraft,
     setGitNameDraft, setHealthBusy, setImportWizardOpen, setInboxFileBacklink, setInboxPathDraft,
     setClippingTemplateId, setDailyTemplateId, setOkMsg, setPublishBusy,
@@ -841,6 +843,24 @@ export function VaultTab() {
             {t("settings.briefShowOnOpen")}
           </label>
           <p className="sync-help muted">{t("settings.briefShowOnOpenHelp")}</p>
+          <label className="sync-check settings-mt-md">
+            <input
+              type="checkbox"
+              checked={briefOnThisDay}
+              onChange={(e) => setBriefOnThisDay(e.target.checked)}
+            />
+            {t("settings.briefOnThisDay")}
+          </label>
+          <p className="sync-help muted">{t("settings.briefOnThisDayHelp")}</p>
+          <label className="sync-check settings-mt-md">
+            <input
+              type="checkbox"
+              checked={briefRediscover}
+              onChange={(e) => setBriefRediscover(e.target.checked)}
+            />
+            {t("settings.briefRediscover")}
+          </label>
+          <p className="sync-help muted">{t("settings.briefRediscoverHelp")}</p>
           <div className="insight-chart-title settings-mt-md">
             {t("settings.rollover")}
           </div>
@@ -896,6 +916,8 @@ export function VaultTab() {
                     inboxFileBacklink,
                     captureStampSource,
                     captureStampFrontApp,
+                    briefOnThisDay,
+                    briefRediscover,
                   });
                   const cfg = await getAppConfig();
                   await setBriefPrefs({

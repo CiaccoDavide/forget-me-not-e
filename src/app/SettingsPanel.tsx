@@ -304,6 +304,8 @@ export function SettingsPanel({
   const [captureStampSource, setCaptureStampSource] = useState(true);
   const [captureStampFrontApp, setCaptureStampFrontApp] = useState(false);
   const [briefShowOnOpen, setBriefShowOnOpen] = useState(true);
+  const [briefOnThisDay, setBriefOnThisDay] = useState(true);
+  const [briefRediscover, setBriefRediscover] = useState(false);
   const [rolloverMode, setRolloverMode] = useState<"off" | "ask" | "always">(
     "off",
   );
@@ -440,6 +442,8 @@ export function SettingsPanel({
         setCaptureStampSource(s.captureStampSource !== false);
         setCaptureStampFrontApp(s.captureStampFrontApp === true);
         setBoardCompleteToDoneState(s.boardCompleteToDone === true);
+        setBriefOnThisDay(s.briefOnThisDay !== false);
+        setBriefRediscover(s.briefRediscover === true);
       })
       .catch(() => setAssistPersistConversations(true));
     void loadUserRecipes()
@@ -1341,6 +1345,8 @@ export function SettingsPanel({
         batchTag,
         boardCompleteToDone,
         briefShowOnOpen,
+        briefOnThisDay,
+        briefRediscover,
         rolloverMode,
         setRolloverMode,
         rolloverLookbackDays,
@@ -1463,6 +1469,8 @@ export function SettingsPanel({
         setBoardCompleteToDoneState,
         setBriefPrefs,
         setBriefShowOnOpen,
+        setBriefOnThisDay,
+        setBriefRediscover,
         setCaptureStampFrontApp,
         setCaptureStampSource,
         setCaptureToInbox,

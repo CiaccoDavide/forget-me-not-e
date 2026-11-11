@@ -616,7 +616,11 @@
     "vaultHealthMetaPruned": "Pruned {{count}} stale meta item(s).",
     "vaultHealthCopyReport": "Copy report",
     "vaultHealthReportCopied": "Vault doctor report copied as markdown.",
-    "vaultHealthBriefBadge": "Vault doctor: {{count}} error(s)"
+    "vaultHealthBriefBadge": "Vault doctor: {{count}} error(s)",
+    "briefOnThisDay": "Show “On this day” in the Morning brief",
+    "briefOnThisDayHelp": "Daily notes from a week ago, a month ago, and the same date in earlier years.",
+    "briefRediscover": "Show “Rediscover” in the Morning brief",
+    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default."
   },
   "pdf": {
     "toggle": "Toggle PDF pane",
@@ -1340,7 +1344,11 @@
     "headlines": "Headlines",
     "summarizeHeadlines": "Summarize headlines",
     "readAloud": "Read my brief",
-    "exportAudio": "Export brief as audio…"
+    "exportAudio": "Export brief as audio…",
+    "onThisDay": "On this day",
+    "rediscover": "Rediscover",
+    "notThisOne": "Not this one",
+    "openTasksCount": "{{count}} open"
   },
   "board": {
     "title": "Task board",

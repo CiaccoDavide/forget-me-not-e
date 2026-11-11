@@ -132,6 +132,12 @@ export type VaultSettings = {
   captureStampSource?: boolean | null;
   /** Include frontmost app name when stamping (default false). */
   captureStampFrontApp?: boolean | null;
+  /** Morning brief: On this day section (default true) (#120). */
+  briefOnThisDay?: boolean | null;
+  /** Morning brief: Rediscover section (default false) (#120). */
+  briefRediscover?: boolean | null;
+  /** Muted resurface note paths (vault-relative) (#120). */
+  briefMutedNotes?: string[] | null;
   /** Preview-only readable mode (default false). */
   readableMode?: boolean | null;
   /** Distraction-free Zen writing mode (default false). */
