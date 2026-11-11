@@ -873,7 +873,19 @@
     "saveSearchQuery": "Query di ricerca",
     "searchSaved": "Ricerca salvata",
     "includeRecentVaults": "Includi vault recenti",
-    "scanningRecent": "Scansione vault recenti…"
+    "scanningRecent": "Scansione vault recenti…",
+    "syntaxTitle": "Sintassi di ricerca",
+    "syntax": {
+      "phrase": "Queste parole insieme, in quest'ordine",
+      "negate": "Escludi le note con questa parola, tag o cartella",
+      "tags": "Note che hanno tutti questi tag",
+      "path": "Solo le note in questa cartella",
+      "category": "Solo le note in questa categoria",
+      "modified": "Modificate negli ultimi 7 giorni / dopo una data (usa < per prima)",
+      "state": "Attività aperte, completate, in attesa di qualcuno o rimandate",
+      "due": "Attività in scadenza oggi, entro una settimana o in una data",
+      "or": "Basta che corrisponda uno dei due lati"
+    }
   },
   "media": {
     "title": "Media",

@@ -2,6 +2,8 @@ export type SearchDoc = {
   path: string;
   name: string;
   lines: string[];
+  /** File modification time, for `modified:` in the Search language. */
+  modifiedMs?: number | null;
 };
 
 export type SearchCorpus = {

@@ -4,7 +4,7 @@ import type { EventItem } from "../events/types";
 import type { VaultIndex } from "../meta/types";
 import type { TaskItem } from "../tasks/types";
 import { searchUnified } from "./corpus";
-import { parseSearchQuery } from "./query";
+import { isEmptyQuery } from "./query";
 import type { SearchCorpus, SearchHit } from "./types";
 
 export const TMN_QUERY_LIMIT = 80;
@@ -25,14 +25,7 @@ export type QueryPreviewSegment = QueryMarkdownSegment | QueryFenceSegment;
 const FENCE_RE = /^```tmn-query[ \t]*\r?\n([\s\S]*?)^```[ \t]*$/gm;
 
 export function isEmptySearchQuery(raw: string): boolean {
-  const parsed = parseSearchQuery(raw);
-  return (
-    !parsed.text &&
-    !parsed.tag &&
-    !parsed.isTask &&
-    !parsed.isEvent &&
-    !parsed.due
-  );
+  return isEmptyQuery(raw);
 }
 
 export function splitQueryBlocks(markdown: string): QueryPreviewSegment[] {

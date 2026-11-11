@@ -100,7 +100,7 @@ Preview split order (see ADR-0002): **canvas → lock → query → card → scr
 
 | Term | Meaning | Avoid |
 | --- | --- | --- |
-| **Search language** | Mini-query: text, `#tag` / `tag:`, `is:task`, `is:event`, `due:overdue\|soon\|later\|none` | Assuming full Dataview |
+| **Search language** | Mini-query: text (unquoted words = one phrase), `"exact phrase"`, `#tag` / `tag:` (several = all), `-word` / `-#tag` / `-path:`, `path:` / `folder:`, `category:`, `modified:7d\|>date\|<date`, `is:task\|event\|open\|done\|waiting\|deferred`, `due:overdue\|soon\|later\|none\|today\|week\|YYYY-MM-DD`, top-level `OR`. Unknown `key:value` is plain text. Same syntax in the Search panel, Saved searches, `tmn-query` and Needle `search_vault` | Assuming full Dataview; parentheses |
 | **SRS / `srs.json`** | Local spaced-repetition state for `tmn-card` ids under `.forgetmenote/srs.json` | Anki sync / shared decks |
 
 ## Principles (short)

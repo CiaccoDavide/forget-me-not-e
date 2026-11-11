@@ -873,7 +873,19 @@
     "saveSearchQuery": "Consulta",
     "searchSaved": "Pesquisa salva",
     "includeRecentVaults": "Include recent vaults",
-    "scanningRecent": "Scanning recent vaults…"
+    "scanningRecent": "Scanning recent vaults…",
+    "syntaxTitle": "Sintaxe de pesquisa",
+    "syntax": {
+      "phrase": "Estas palavras juntas, por esta ordem",
+      "negate": "Excluir notas com esta palavra, etiqueta ou pasta",
+      "tags": "Notas que têm todas estas etiquetas",
+      "path": "Apenas notas nesta pasta",
+      "category": "Apenas notas nesta categoria",
+      "modified": "Alteradas nos últimos 7 dias / depois de uma data (use < para antes)",
+      "state": "Tarefas abertas, concluídas, à espera de alguém ou adiadas",
+      "due": "Tarefas que vencem hoje, numa semana ou numa data",
+      "or": "Basta um dos lados corresponder"
+    }
   },
   "media": {
     "title": "Multimédia",

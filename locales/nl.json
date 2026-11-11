@@ -873,7 +873,19 @@
     "saveSearchQuery": "Zoekterm",
     "searchSaved": "Zoekopdracht opgeslagen",
     "includeRecentVaults": "Include recent vaults",
-    "scanningRecent": "Scanning recent vaults…"
+    "scanningRecent": "Scanning recent vaults…",
+    "syntaxTitle": "Zoeksyntaxis",
+    "syntax": {
+      "phrase": "Deze woorden samen, in deze volgorde",
+      "negate": "Notities met dit woord, deze tag of map weglaten",
+      "tags": "Notities die al deze tags hebben",
+      "path": "Alleen notities in deze map",
+      "category": "Alleen notities in deze categorie",
+      "modified": "Gewijzigd in de laatste 7 dagen / na een datum (gebruik < voor ervoor)",
+      "state": "Taken die open, klaar, wachtend op iemand of uitgesteld zijn",
+      "due": "Taken die vandaag, binnen een week of op een datum verlopen",
+      "or": "Een van beide kanten mag overeenkomen"
+    }
   },
   "media": {
     "title": "Media",

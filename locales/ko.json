@@ -873,7 +873,19 @@
     "saveSearchQuery": "검색어",
     "searchSaved": "검색을 저장했습니다",
     "includeRecentVaults": "Include recent vaults",
-    "scanningRecent": "Scanning recent vaults…"
+    "scanningRecent": "Scanning recent vaults…",
+    "syntaxTitle": "검색 문법",
+    "syntax": {
+      "phrase": "이 순서대로 붙어 있는 단어",
+      "negate": "이 단어, 태그, 폴더가 있는 노트 제외",
+      "tags": "이 태그를 모두 가진 노트",
+      "path": "이 폴더의 노트만",
+      "category": "이 카테고리의 노트만",
+      "modified": "최근 7일 이내 / 특정 날짜 이후에 변경(이전은 < 사용)",
+      "state": "열린, 완료된, 대기 중인, 미룬 작업",
+      "due": "오늘, 일주일 이내, 특정 날짜가 기한인 작업",
+      "or": "둘 중 하나만 일치하면 됨"
+    }
   },
   "media": {
     "title": "미디어",

@@ -873,7 +873,19 @@
     "saveSearchQuery": "Consulta de búsqueda",
     "searchSaved": "Búsqueda guardada",
     "includeRecentVaults": "Include recent vaults",
-    "scanningRecent": "Scanning recent vaults…"
+    "scanningRecent": "Scanning recent vaults…",
+    "syntaxTitle": "Sintaxis de búsqueda",
+    "syntax": {
+      "phrase": "Estas palabras juntas, en este orden",
+      "negate": "Excluir notas con esta palabra, etiqueta o carpeta",
+      "tags": "Notas que tienen todas estas etiquetas",
+      "path": "Solo notas de esta carpeta",
+      "category": "Solo notas de esta categoría",
+      "modified": "Modificadas en los últimos 7 días / después de una fecha (usa < para antes)",
+      "state": "Tareas abiertas, hechas, en espera de alguien o aplazadas",
+      "due": "Tareas que vencen hoy, en una semana o en una fecha",
+      "or": "Basta con que coincida uno de los lados"
+    }
   },
   "media": {
     "title": "Medios",

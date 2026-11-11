@@ -873,7 +873,19 @@
     "saveSearchQuery": "検索クエリ",
     "searchSaved": "検索を保存しました",
     "includeRecentVaults": "Include recent vaults",
-    "scanningRecent": "Scanning recent vaults…"
+    "scanningRecent": "Scanning recent vaults…",
+    "syntaxTitle": "検索の書き方",
+    "syntax": {
+      "phrase": "この順番で並んだ語句",
+      "negate": "この語・タグ・フォルダーを含むノートを除外",
+      "tags": "これらのタグをすべて持つノート",
+      "path": "このフォルダー内のノートのみ",
+      "category": "このカテゴリーのノートのみ",
+      "modified": "過去7日以内／指定日より後に変更（前は < を使用）",
+      "state": "未完了・完了・待ち・延期のタスク",
+      "due": "今日・1週間以内・指定日が期限のタスク",
+      "or": "どちらか一方に一致"
+    }
   },
   "media": {
     "title": "メディア",

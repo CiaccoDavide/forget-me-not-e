@@ -873,7 +873,19 @@
     "saveSearchQuery": "搜索查询",
     "searchSaved": "搜索已保存",
     "includeRecentVaults": "Include recent vaults",
-    "scanningRecent": "Scanning recent vaults…"
+    "scanningRecent": "Scanning recent vaults…",
+    "syntaxTitle": "搜索语法",
+    "syntax": {
+      "phrase": "按此顺序连在一起的词",
+      "negate": "排除含有该词、标签或文件夹的笔记",
+      "tags": "同时带有这些标签的笔记",
+      "path": "仅此文件夹中的笔记",
+      "category": "仅此分类的笔记",
+      "modified": "最近 7 天内 / 某日期之后修改（之前用 <）",
+      "state": "未完成、已完成、等待他人或已推迟的任务",
+      "due": "今天、一周内或某一天到期的任务",
+      "or": "任意一侧匹配即可"
+    }
   },
   "media": {
     "title": "媒体",

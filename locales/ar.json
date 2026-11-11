@@ -873,7 +873,19 @@
     "saveSearchQuery": "استعلام البحث",
     "searchSaved": "تم حفظ البحث",
     "includeRecentVaults": "Include recent vaults",
-    "scanningRecent": "Scanning recent vaults…"
+    "scanningRecent": "Scanning recent vaults…",
+    "syntaxTitle": "صيغة البحث",
+    "syntax": {
+      "phrase": "هذه الكلمات معًا وبهذا الترتيب",
+      "negate": "استبعاد الملاحظات التي تحتوي هذه الكلمة أو الوسم أو المجلد",
+      "tags": "الملاحظات التي تحمل كل هذه الوسوم",
+      "path": "الملاحظات في هذا المجلد فقط",
+      "category": "الملاحظات في هذه الفئة فقط",
+      "modified": "عُدّلت خلال آخر 7 أيام / بعد تاريخ (استخدم < لما قبله)",
+      "state": "مهام مفتوحة أو منجزة أو بانتظار شخص أو مؤجلة",
+      "due": "مهام تستحق اليوم أو خلال أسبوع أو في تاريخ محدد",
+      "or": "يكفي تطابق أحد الطرفين"
+    }
   },
   "media": {
     "title": "وسائط",

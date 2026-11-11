@@ -1,0 +1,134 @@
+{
+  "report": [
+    "100|Daily/2026-06-15.md|1|2026-06-15|Quick note about the Report Card app.",
+    "100|Home/Garden.md|5|Garden|Plant tomatoes and report the lemon tree.",
+    "100|Inbox.md|3|Inbox|report",
+    "100|Projects/Alpha plan.md|5|Alpha plan|Ship the quarterly report for alpha.",
+    "100|Projects/Alpha plan.md|6|Alpha plan|- [ ] Draft report @due(2026-06-10)",
+    "100|Projects/Beta notes.md|5|Beta notes|Old quarterly report draft. See [[Alpha plan]].",
+    "90|Projects/Alpha plan.md|6|Draft report|Draft report · 2026-06-10"
+  ],
+  "quarterly report": [
+    "100|Projects/Alpha plan.md|5|Alpha plan|Ship the quarterly report for alpha.",
+    "100|Projects/Beta notes.md|5|Beta notes|Old quarterly report draft. See [[Alpha plan]]."
+  ],
+  "REPORT": [
+    "100|Daily/2026-06-15.md|1|2026-06-15|Quick note about the Report Card app.",
+    "100|Home/Garden.md|5|Garden|Plant tomatoes and report the lemon tree.",
+    "100|Inbox.md|3|Inbox|report",
+    "100|Projects/Alpha plan.md|5|Alpha plan|Ship the quarterly report for alpha.",
+    "100|Projects/Alpha plan.md|6|Alpha plan|- [ ] Draft report @due(2026-06-10)",
+    "100|Projects/Beta notes.md|5|Beta notes|Old quarterly report draft. See [[Alpha plan]].",
+    "90|Projects/Alpha plan.md|6|Draft report|Draft report · 2026-06-10"
+  ],
+  "#work": [
+    "120|Projects/Alpha plan.md|0|Alpha plan|work, alpha",
+    "120|Projects/Beta notes.md|0|Beta notes|work, beta, archive",
+    "90|Projects/Alpha plan.md|6|Draft report|Draft report · 2026-06-10",
+    "90|Projects/Alpha plan.md|7|Review budget numbers|Review budget numbers · 2026-06-15 18:00",
+    "90|Projects/Alpha plan.md|9|Ask Maria for figures|Ask Maria for figures",
+    "90|Projects/Beta notes.md|6|Archive the repo|Archive the repo · 2026-07-30",
+    "90|Projects/Beta notes.md|7|Someday idea|Someday idea",
+    "88|Projects/Alpha plan.md|10|Alpha review|Alpha review · 2026-06-16 10:00"
+  ],
+  "tag:home": [
+    "120|Home/Garden.md|0|Garden|home",
+    "90|Home/Garden.md|6|Buy soil|Buy soil",
+    "90|Home/Garden.md|7|Water plants|Water plants · 2026-06-18",
+    "88|Home/Garden.md|8|Garden party|Garden party · 2026-06-20"
+  ],
+  "#work report": [
+    "100|Projects/Alpha plan.md|5|Alpha plan|Ship the quarterly report for alpha.",
+    "100|Projects/Alpha plan.md|6|Alpha plan|- [ ] Draft report @due(2026-06-10)",
+    "100|Projects/Beta notes.md|5|Beta notes|Old quarterly report draft. See [[Alpha plan]].",
+    "90|Projects/Alpha plan.md|6|Draft report|Draft report · 2026-06-10"
+  ],
+  "#work #home": [
+    "120|Home/Garden.md|0|Garden|home",
+    "90|Home/Garden.md|6|Buy soil|Buy soil",
+    "90|Home/Garden.md|7|Water plants|Water plants · 2026-06-18",
+    "88|Home/Garden.md|8|Garden party|Garden party · 2026-06-20"
+  ],
+  "is:task": [
+    "180|Daily/2026-06-15.md|2|Call the bank|Call the bank",
+    "180|Home/Garden.md|6|Buy soil|Buy soil",
+    "180|Home/Garden.md|7|Water plants|Water plants · 2026-06-18",
+    "180|Projects/Alpha plan.md|6|Draft report|Draft report · 2026-06-10",
+    "180|Projects/Alpha plan.md|7|Review budget numbers|Review budget numbers · 2026-06-15 18:00",
+    "180|Projects/Alpha plan.md|9|Ask Maria for figures|Ask Maria for figures",
+    "180|Projects/Beta notes.md|6|Archive the repo|Archive the repo · 2026-07-30",
+    "180|Projects/Beta notes.md|7|Someday idea|Someday idea"
+  ],
+  "is:task #work": [
+    "180|Projects/Alpha plan.md|6|Draft report|Draft report · 2026-06-10",
+    "180|Projects/Alpha plan.md|7|Review budget numbers|Review budget numbers · 2026-06-15 18:00",
+    "180|Projects/Alpha plan.md|9|Ask Maria for figures|Ask Maria for figures",
+    "180|Projects/Beta notes.md|6|Archive the repo|Archive the repo · 2026-07-30",
+    "180|Projects/Beta notes.md|7|Someday idea|Someday idea"
+  ],
+  "is:task budget": [
+    "180|Projects/Alpha plan.md|7|Review budget numbers|Review budget numbers · 2026-06-15 18:00"
+  ],
+  "is:event": [
+    "185|Home/Garden.md|8|Garden party|Garden party · 2026-06-20",
+    "185|Projects/Alpha plan.md|10|Alpha review|Alpha review · 2026-06-16 10:00"
+  ],
+  "is:event garden": [
+    "185|Home/Garden.md|8|Garden party|Garden party · 2026-06-20"
+  ],
+  "due:overdue": [
+    "180|Projects/Alpha plan.md|6|Draft report|Draft report · 2026-06-10"
+  ],
+  "due:soon": [
+    "180|Projects/Alpha plan.md|7|Review budget numbers|Review budget numbers · 2026-06-15 18:00"
+  ],
+  "due:later": [
+    "180|Home/Garden.md|7|Water plants|Water plants · 2026-06-18",
+    "180|Projects/Beta notes.md|6|Archive the repo|Archive the repo · 2026-07-30"
+  ],
+  "due:none": [
+    "180|Daily/2026-06-15.md|2|Call the bank|Call the bank",
+    "180|Home/Garden.md|6|Buy soil|Buy soil",
+    "180|Projects/Alpha plan.md|9|Ask Maria for figures|Ask Maria for figures",
+    "180|Projects/Beta notes.md|7|Someday idea|Someday idea"
+  ],
+  "is:task due:none": [
+    "180|Daily/2026-06-15.md|2|Call the bank|Call the bank",
+    "180|Home/Garden.md|6|Buy soil|Buy soil",
+    "180|Projects/Alpha plan.md|9|Ask Maria for figures|Ask Maria for figures",
+    "180|Projects/Beta notes.md|7|Someday idea|Someday idea"
+  ],
+  "alpha": [
+    "200|Projects/Alpha plan.md|0|Alpha plan|Alpha plan",
+    "100|Projects/Alpha plan.md|1|Alpha plan|tags: [work, alpha]",
+    "100|Projects/Alpha plan.md|4|Alpha plan|# Alpha plan",
+    "100|Projects/Alpha plan.md|5|Alpha plan|Ship the quarterly report for alpha.",
+    "100|Projects/Alpha plan.md|10|Alpha plan|@event(2026-06-16 10:00 Alpha review)",
+    "100|Projects/Beta notes.md|5|Beta notes|Old quarterly report draft. See [[Alpha plan]].",
+    "90|Projects/Alpha plan.md|6|Draft report|Draft report · 2026-06-10",
+    "90|Projects/Alpha plan.md|7|Review budget numbers|Review budget numbers · 2026-06-15 18:00",
+    "90|Projects/Alpha plan.md|9|Ask Maria for figures|Ask Maria for figures",
+    "88|Projects/Alpha plan.md|10|Alpha review|Alpha review · 2026-06-16 10:00"
+  ],
+  "Garden": [
+    "200|Home/Garden.md|0|Garden|Garden",
+    "100|Home/Garden.md|4|Garden|# Garden",
+    "100|Home/Garden.md|8|Garden|@event(2026-06-20 Garden party)",
+    "90|Home/Garden.md|6|Buy soil|Buy soil",
+    "90|Home/Garden.md|7|Water plants|Water plants · 2026-06-18",
+    "88|Home/Garden.md|8|Garden party|Garden party · 2026-06-20"
+  ],
+  "zzz-nothing": [],
+  "due:bogus": [],
+  "#": [
+    "100|Daily/2026-06-15.md|0|2026-06-15|# 2026-06-15",
+    "100|Home/Garden.md|4|Garden|# Garden",
+    "100|Inbox.md|0|Inbox|# Inbox",
+    "100|Projects/Alpha plan.md|4|Alpha plan|# Alpha plan",
+    "100|Projects/Beta notes.md|4|Beta notes|# Beta notes"
+  ],
+  "bank": [
+    "100|Daily/2026-06-15.md|2|2026-06-15|- [ ] Call the bank",
+    "90|Daily/2026-06-15.md|2|Call the bank|Call the bank"
+  ]
+}

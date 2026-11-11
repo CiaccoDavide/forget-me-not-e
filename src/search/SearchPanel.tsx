@@ -9,6 +9,19 @@ import { buildMruCorpora } from "./mruCorpus";
 import type { SearchCorpus, SearchHit } from "./types";
 import type { TaskItem } from "../tasks/types";
 
+/** Search language cheat-sheet rows: literal example + i18n key (#108). */
+const SYNTAX_ROWS: Array<[string, string]> = [
+  ['"exact phrase"', "phrase"],
+  ["-word  -#tag  -path:Archive", "negate"],
+  ["#work #urgent", "tags"],
+  ["path:Projects/", "path"],
+  ["category:work", "category"],
+  ["modified:7d  modified:>2026-01-01", "modified"],
+  ["is:open  is:done  is:waiting  is:deferred", "state"],
+  ["due:today  due:week  due:2026-12-31", "due"],
+  ["#work OR #home", "or"],
+];
+
 type Props = {
   corpus: SearchCorpus;
   index: VaultIndex;
@@ -189,6 +202,17 @@ export function SearchPanel({
             ) : null}
           </div>
         </div>
+        <details className="search-syntax">
+          <summary>{t("search.syntaxTitle")}</summary>
+          <dl>
+            {SYNTAX_ROWS.map(([example, key]) => (
+              <div key={key} className="search-syntax-row">
+                <dt className="mono">{example}</dt>
+                <dd>{t(`search.syntax.${key}`)}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
         {mruBusy && (
           <p className="muted" style={{ margin: "0 0.85rem 0.35rem", fontSize: "0.72rem" }}>
             {t("search.scanningRecent")}

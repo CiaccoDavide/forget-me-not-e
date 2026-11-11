@@ -5,7 +5,11 @@ import { dueUrgency } from "../tasks/parse";
 import type { TaskItem } from "../tasks/types";
 import { stripLockFencesForIndex } from "../crypto/tmnLock";
 import type { NoteEntry } from "../vault/types";
-import { parseSearchQuery } from "./query";
+import {
+  isEmptyParsed,
+  parseSearchAlternatives,
+  type ParsedSearchQuery,
+} from "./query";
 import type { QuickOpenHit, SearchCorpus, SearchDoc, SearchHit } from "./types";
 
 export function emptySearchCorpus(): SearchCorpus {
@@ -17,6 +21,7 @@ export function searchDocFromMarkdown(entry: NoteEntry, markdown: string): Searc
     path: entry.path,
     name: entry.name,
     lines: stripLockFencesForIndex(markdown).split("\n"),
+    modifiedMs: entry.modifiedMs ?? null,
   };
 }
 
@@ -84,44 +89,123 @@ export function searchCorpus(
   return hits.slice(0, limit);
 }
 
-/** Unified note-body + task/event search with `#tag` / `is:task` / `is:event` / `due:` scopes. */
-export function searchUnified(
+export type SearchContext = {
+  /** Modification times for notes whose corpus doc has none (path → ms). */
+  modifiedMs?: ReadonlyMap<string, number>;
+  /** Clock override for tests. */
+  now?: number;
+};
+
+const DAY_MS = 86_400_000;
+
+function localDayKey(ms: number): string {
+  const d = new Date(ms);
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+function dayKeyToMs(key: string): number {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y!, m! - 1, d!).getTime();
+}
+
+/** One alternative of the query (no `OR`). */
+function searchOne(
   corpus: SearchCorpus,
   index: VaultIndex,
   tasks: TaskItem[],
-  rawQuery: string,
-  limit = 80,
-  events: EventItem[] = [],
+  parsed: ParsedSearchQuery,
+  limit: number,
+  events: EventItem[],
+  ctx: SearchContext,
 ): SearchHit[] {
-  const parsed = parseSearchQuery(rawQuery);
-  if (
-    !parsed.text &&
-    !parsed.tag &&
-    !parsed.isTask &&
-    !parsed.isEvent &&
-    !parsed.due
-  ) {
-    return [];
-  }
-
   const hits: SearchHit[] = [];
-  const wantTag = parsed.tag ? tagKey(parsed.tag) : null;
+  const now = ctx.now ?? Date.now();
+  const wantTags = parsed.tags.map(tagKey).filter(Boolean);
+  const banTags = parsed.notTags.map(tagKey).filter(Boolean);
+  const wantPaths = parsed.paths.map((p) => p.replace(/\\/g, "/").toLowerCase());
+  const banPaths = parsed.notPaths.map((p) => p.replace(/\\/g, "/").toLowerCase());
+  const wantCategory = parsed.category?.toLowerCase() ?? null;
+  const phrases = parsed.phrases.map((p) => p.toLowerCase());
+  const banText = parsed.notText.map((p) => p.toLowerCase());
+  /** Filters that select notes on their own (like a tag did before #108). */
+  const noteScoped =
+    wantTags.length > 0 ||
+    wantPaths.length > 0 ||
+    wantCategory != null ||
+    parsed.modified != null ||
+    banTags.length > 0 ||
+    banPaths.length > 0 ||
+    banText.length > 0;
+  const hasText = Boolean(parsed.text) || phrases.length > 0;
 
-  const noteMatchesTag = (path: string) => {
-    if (!wantTag) return true;
-    const note = index.byPath.get(path);
-    return Boolean(note?.tagKeys.includes(wantTag));
+  const haystacks = new Map<string, string>();
+  const haystack = (path: string): string => {
+    let h = haystacks.get(path);
+    if (h == null) {
+      const doc = corpus.byPath.get(path);
+      h = doc ? `${doc.name}\n${doc.path}\n${doc.lines.join("\n")}`.toLowerCase() : path.toLowerCase();
+      haystacks.set(path, h);
+    }
+    return h;
   };
 
-  if (!parsed.isTask && !parsed.isEvent && parsed.due !== "none") {
-    if (parsed.text) {
-      for (const hit of searchCorpus(corpus, parsed.text, limit * 2)) {
-        if (!noteMatchesTag(hit.path)) continue;
+  const verdicts = new Map<string, boolean>();
+  const noteOk = (path: string): boolean => {
+    const cached = verdicts.get(path);
+    if (cached != null) return cached;
+    const verdict = ((): boolean => {
+      const lower = path.toLowerCase();
+      if (wantPaths.length > 0 && !wantPaths.some((p) => lower.startsWith(p))) return false;
+      if (banPaths.some((p) => lower.startsWith(p))) return false;
+      const note = index.byPath.get(path);
+      if (wantTags.length > 0 && !wantTags.every((t) => note?.tagKeys.includes(t))) return false;
+      if (banTags.some((t) => note?.tagKeys.includes(t))) return false;
+      if (wantCategory != null && (note?.category ?? "").toLowerCase() !== wantCategory) return false;
+      if (parsed.modified) {
+        const at = corpus.byPath.get(path)?.modifiedMs ?? ctx.modifiedMs?.get(path);
+        if (at == null) return false;
+        const m = parsed.modified;
+        if (m.kind === "within" && at < now - m.days * DAY_MS) return false;
+        if (m.kind === "after" && at < dayKeyToMs(m.dayKey) + DAY_MS) return false;
+        if (m.kind === "before" && at >= dayKeyToMs(m.dayKey)) return false;
+      }
+      if (phrases.length > 0 || banText.length > 0) {
+        const h = haystack(path);
+        if (!phrases.every((p) => h.includes(p))) return false;
+        if (banText.some((p) => h.includes(p))) return false;
+      }
+      return true;
+    })();
+    verdicts.set(path, verdict);
+    return verdict;
+  };
+
+  const taskOnly =
+    parsed.isTask || parsed.due != null || parsed.taskState != null || parsed.dueOn != null;
+
+  // Note hits keep their pre-#108 rule: shown unless the query is explicitly
+  // about tasks or events (`due:overdue report` still lists matching notes).
+  const includeNotes =
+    !parsed.isTask &&
+    !parsed.isEvent &&
+    parsed.due !== "none" &&
+    parsed.taskState == null &&
+    parsed.dueOn == null;
+
+  if (includeNotes) {
+    if (hasText) {
+      // Unquoted words stay one phrase; otherwise show where the first
+      // quoted phrase occurs (the others only have to be in the note).
+      const needle = parsed.text || parsed.phrases[0]!;
+      for (const hit of searchCorpus(corpus, needle, limit * 2)) {
+        if (!noteOk(hit.path)) continue;
         hits.push(hit);
       }
-    } else if (wantTag) {
+    } else if (noteScoped) {
       for (const note of index.notes) {
-        if (!note.tagKeys.includes(wantTag)) continue;
+        if (!noteOk(note.path)) continue;
         hits.push({
           path: note.path,
           name: note.name,
@@ -133,22 +217,30 @@ export function searchUnified(
     }
   }
 
-  const includeTasks =
-    parsed.isTask ||
-    parsed.due != null ||
-    (!parsed.isEvent && !parsed.text && wantTag != null) ||
-    (!parsed.isEvent && Boolean(parsed.text));
+  const includeTasks = taskOnly || (!parsed.isEvent && (hasText || noteScoped));
 
   if (includeTasks) {
+    const todayKey = localDayKey(now);
+    const weekEndKey = localDayKey(now + 7 * DAY_MS);
     for (const task of tasks) {
-      if (task.checked) continue;
+      const wantDone = parsed.taskState === "done";
+      if (task.checked !== wantDone) continue;
+      if (parsed.taskState === "waiting" && !task.waitingFor) continue;
+      if (parsed.taskState === "deferred" && !task.deferIso) continue;
       const path = task.notePath ?? "";
-      if (!path || !noteMatchesTag(path)) continue;
+      if (!path || !noteOk(path)) continue;
 
       if (parsed.due === "none" && task.dueIso) continue;
       if (parsed.due && parsed.due !== "none") {
-        if (dueUrgency(task.due, undefined, task.dueIso) !== parsed.due)
+        if (dueUrgency(task.due, ctx.now != null ? new Date(ctx.now) : undefined, task.dueIso) !== parsed.due)
           continue;
+      }
+      if (parsed.dueOn) {
+        const day = task.dueIso?.slice(0, 10);
+        if (!day) continue;
+        if (parsed.dueOn === "today" && day !== todayKey) continue;
+        if (parsed.dueOn === "week" && (day < todayKey || day > weekEndKey)) continue;
+        if (parsed.dueOn !== "today" && parsed.dueOn !== "week" && day !== parsed.dueOn) continue;
       }
 
       if (parsed.text) {
@@ -163,20 +255,17 @@ export function searchUnified(
         snippet: task.dueIso
           ? `${task.label} · ${task.dueIso}`
           : task.label || path,
-        score: parsed.isTask || parsed.due ? 180 : 90,
+        score: taskOnly ? 180 : 90,
       });
     }
   }
 
-  const includeEvents =
-    parsed.isEvent ||
-    (!parsed.isTask && !parsed.due && Boolean(parsed.text)) ||
-    (!parsed.isTask && !parsed.due && !parsed.text && wantTag != null);
+  const includeEvents = parsed.isEvent || (!taskOnly && (hasText || noteScoped));
 
   if (includeEvents) {
     for (const event of events) {
       const path = event.notePath ?? "";
-      if (!path || !noteMatchesTag(path)) continue;
+      if (!path || !noteOk(path)) continue;
       if (parsed.text) {
         const hay = `${event.title} ${event.startIso} ${path}`.toLowerCase();
         if (!hay.includes(parsed.text.toLowerCase())) continue;
@@ -190,6 +279,41 @@ export function searchUnified(
         score: parsed.isEvent ? 185 : 88,
       });
     }
+  }
+
+  return hits;
+}
+
+/**
+ * Unified note-body + task/event search. See `parseSearchQuery` for the
+ * Search language; alternatives joined by `OR` are merged.
+ */
+export function searchUnified(
+  corpus: SearchCorpus,
+  index: VaultIndex,
+  tasks: TaskItem[],
+  rawQuery: string,
+  limit = 80,
+  events: EventItem[] = [],
+  ctx: SearchContext = {},
+): SearchHit[] {
+  const alternatives = parseSearchAlternatives(rawQuery).filter((p) => !isEmptyParsed(p));
+  if (alternatives.length === 0) return [];
+
+  let hits: SearchHit[];
+  if (alternatives.length === 1) {
+    hits = searchOne(corpus, index, tasks, alternatives[0]!, limit, events, ctx);
+  } else {
+    // Same line found by several alternatives: keep the best-scored one.
+    const best = new Map<string, SearchHit>();
+    for (const parsed of alternatives) {
+      for (const hit of searchOne(corpus, index, tasks, parsed, limit, events, ctx)) {
+        const key = `${hit.path}\0${hit.lineIndex}\0${hit.name}`;
+        const prev = best.get(key);
+        if (!prev || hit.score > prev.score) best.set(key, hit);
+      }
+    }
+    hits = [...best.values()];
   }
 
   hits.sort(

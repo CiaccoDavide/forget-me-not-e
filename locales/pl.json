@@ -873,7 +873,19 @@
     "saveSearchQuery": "Zapytanie",
     "searchSaved": "Zapisano wyszukiwanie",
     "includeRecentVaults": "Include recent vaults",
-    "scanningRecent": "Scanning recent vaults…"
+    "scanningRecent": "Scanning recent vaults…",
+    "syntaxTitle": "Składnia wyszukiwania",
+    "syntax": {
+      "phrase": "Te słowa razem, w tej kolejności",
+      "negate": "Pomiń notatki z tym słowem, tagiem lub folderem",
+      "tags": "Notatki mające wszystkie te tagi",
+      "path": "Tylko notatki w tym folderze",
+      "category": "Tylko notatki w tej kategorii",
+      "modified": "Zmienione w ciągu ostatnich 7 dni / po dacie (użyj < dla wcześniejszych)",
+      "state": "Zadania otwarte, ukończone, oczekujące na kogoś lub odroczone",
+      "due": "Zadania z terminem dziś, w ciągu tygodnia lub w danym dniu",
+      "or": "Wystarczy dopasowanie jednej ze stron"
+    }
   },
   "media": {
     "title": "Media",

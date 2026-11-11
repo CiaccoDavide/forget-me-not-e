@@ -918,7 +918,19 @@
     "saveSearchQuery": "Search query",
     "searchSaved": "Search saved",
     "includeRecentVaults": "Include recent vaults",
-    "scanningRecent": "Scanning recent vaults…"
+    "scanningRecent": "Scanning recent vaults…",
+    "syntaxTitle": "Search syntax",
+    "syntax": {
+      "phrase": "These words together, in this order",
+      "negate": "Leave out notes with this word, tag or folder",
+      "tags": "Notes that have all of these tags",
+      "path": "Only notes in this folder",
+      "category": "Only notes in this category",
+      "modified": "Changed in the last 7 days / after a date (use < for before)",
+      "state": "Tasks that are open, done, waiting on someone, or deferred",
+      "due": "Tasks due today, within a week, or on a date",
+      "or": "Either side may match"
+    }
   },
   "media": {
     "title": "Media",

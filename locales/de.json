@@ -873,7 +873,19 @@
     "saveSearchQuery": "Suchanfrage",
     "searchSaved": "Suche gespeichert",
     "includeRecentVaults": "Include recent vaults",
-    "scanningRecent": "Scanning recent vaults…"
+    "scanningRecent": "Scanning recent vaults…",
+    "syntaxTitle": "Suchsyntax",
+    "syntax": {
+      "phrase": "Diese Wörter zusammen, in dieser Reihenfolge",
+      "negate": "Notizen mit diesem Wort, Tag oder Ordner auslassen",
+      "tags": "Notizen, die alle diese Tags haben",
+      "path": "Nur Notizen in diesem Ordner",
+      "category": "Nur Notizen in dieser Kategorie",
+      "modified": "In den letzten 7 Tagen / nach einem Datum geändert (< für davor)",
+      "state": "Aufgaben, die offen, erledigt, wartend oder zurückgestellt sind",
+      "due": "Aufgaben, die heute, innerhalb einer Woche oder an einem Datum fällig sind",
+      "or": "Eine der beiden Seiten muss passen"
+    }
   },
   "media": {
     "title": "Medien",
