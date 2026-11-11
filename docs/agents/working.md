@@ -33,7 +33,8 @@ Per release (only when asked): bump the **same** version in `package.json`, `src
 - Spacing tokens: `--space-1` … `--space-6` in [`src/ui/tokens.css`](../../src/ui/tokens.css).
 - Primitives: [`Stack`](../../src/ui/Stack.tsx), [`Row`](../../src/ui/Row.tsx) (`gap` → `--space-N`), [`Card`](../../src/ui/Card.tsx) (same look as `.sync-card`). Styles in [`layout.css`](../../src/ui/layout.css).
 - Prefer classes / primitives over static `style={{ … }}`. Inline style only for runtime-computed values (positions, sizes from state).
-- Panel CSS next to the component when possible (pattern: [`brief.css`](../../src/app/brief.css), `board.css`). Leave `shell.css` for the app frame; migrate panels out in small laps.
+- CI ratchet: `node scripts/check-inline-styles.mjs` (wired in `npm run ci`) fails if `style={{` count in `src/**/*.tsx` grows past the baseline — lower the constant in that script when a panel sheds styles.
+- Panel CSS next to the component when possible (pattern: [`brief.css`](../../src/app/brief.css), [`weather.css`](../../src/weather/weather.css), `board.css`). Leave `shell.css` for the app frame; migrate panels out in small laps.
 
 ## How to add a Morning brief section (#126)
 

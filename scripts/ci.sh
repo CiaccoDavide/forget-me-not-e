@@ -7,6 +7,7 @@ step() { printf '\n== %s\n' "$*"; }
 
 step "typecheck";        npm run --silent typecheck
 step "lint";             npm run --silent lint
+step "inline-styles";    node scripts/check-inline-styles.mjs
 step "selftests";        npm test --silent
 step "build";            npx vite build --logLevel warn
 step "fetch-tts script"; bash -n scripts/fetch-tts-sidecar.sh
