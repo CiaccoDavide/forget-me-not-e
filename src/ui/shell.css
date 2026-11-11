@@ -3926,6 +3926,23 @@ html[dir="rtl"] .theme-preset-swatch {
   max-height: min(36rem, 75vh);
 }
 
+/* Phone: Modals / palettes as bottom sheets (#139). */
+html[data-form-factor="phone"] .palette-overlay,
+.palette-overlay.palette-overlay-sheet {
+  align-items: flex-end;
+  justify-content: stretch;
+  padding: 0;
+}
+
+html[data-form-factor="phone"] .palette-panel,
+.palette-panel.palette-panel-sheet {
+  width: 100%;
+  max-width: none;
+  max-height: min(88vh, 40rem);
+  border-radius: 14px 14px 0 0;
+  padding-bottom: var(--safe-bottom);
+}
+
 .palette-input {
   border: none;
   border-bottom: 1px solid var(--line);

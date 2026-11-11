@@ -102,7 +102,7 @@ Spike host numbers (2026-11-11, Apple Silicon, AVD `audioseq-test` API 35 / Andr
 
 Vault storage (ADR-0011): on Android, VaultGate creates named vaults under `{app_data_dir}/Vaults/`. Uninstall deletes them. Zip import/export and “all files access” are not in this lap.
 
-Phone shell (#139 first lap): `formFactor` from `platform.ts` (`phone` &lt; 600px, with coarse-pointer heuristic); `html[data-form-factor="phone"]` drives single-pane stack + `MobileBottomNav`. Safe areas via `--safe-*` / `viewport-fit=cover`. Modals-as-sheets and Android hardware back are later laps.
+Phone shell (#139): `formFactor` from `platform.ts` (`phone` &lt; 600px, with coarse-pointer heuristic); `html[data-form-factor="phone"]` drives single-pane stack + `MobileBottomNav`. Safe areas via `--safe-*` / `viewport-fit=cover`. Modals/palettes are bottom sheets on phone; Android hardware/gesture back via `onBackButtonPress` (`phoneBack.ts`) pops overlays → note/mode stack (flush) → exit.
 
 Touch editor (#140 first lap): `MobileFormatBar` when `formFactor === "phone"` and not `physicalKeyboard`; `--keyboard-inset` from `visualViewport`. Preview checkbox/wiki hit areas enlarged on phone.
 

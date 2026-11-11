@@ -223,6 +223,10 @@ import {
 } from "../inboxFile";
 import { useEditorSession } from "./editorSession";
 import { flushPendingSaves, registerQuitFlush } from "../flushOnQuit";
+import {
+  registerPhoneBackHandler,
+  resolvePhoneBack,
+} from "../phoneBack";
 import { useStableCallback } from "../useStableCallback";
 import { perspectiveSlotFromKey } from "../slotShortcut";
 import { viewShortcut } from "../viewShortcut";
@@ -3395,6 +3399,65 @@ export function Workspace({
     setNotesFlyoutOpen(false);
     setEditorViewMode((prev) => (prev === "split" ? "edit" : prev));
   }, [isPhone]);
+
+  // Android hardware / gesture back → overlay → stack → exit (#139).
+  useEffect(() => {
+    if (!isPhone) return;
+    return registerPhoneBackHandler(async () => {
+      const overlayOpen =
+        searchOpen ||
+        commandOpen ||
+        quickOpenOpen ||
+        shortcutsOpen ||
+        spaceMenuOpen ||
+        switcherOpen ||
+        meetingCaptureOpen ||
+        inboxOpen ||
+        Boolean(whatsNewSections && whatsNewSections.length > 0);
+      const action = resolvePhoneBack({
+        overlayOpen,
+        phoneNoteOpen,
+        mainModeIsNote: mainMode === "note",
+      });
+      if (action === "close-overlay") {
+        setSearchOpen(false);
+        setCommandOpen(false);
+        setQuickOpenOpen(false);
+        setShortcutsOpen(false);
+        setSpaceMenuOpen(false);
+        setSwitcherOpen(false);
+        setMeetingCaptureOpen(false);
+        setInboxOpen(false);
+        setWhatsNewSections(null);
+        return;
+      }
+      await flushPendingSaves();
+      if (action === "mode-to-notes" || action === "note-to-list") {
+        setPhoneNoteOpen(false);
+        setMainMode("note");
+        return;
+      }
+      try {
+        const { exit } = await import("@tauri-apps/api/app");
+        await exit(0);
+      } catch {
+        /* browser / desktop */
+      }
+    });
+  }, [
+    isPhone,
+    searchOpen,
+    commandOpen,
+    quickOpenOpen,
+    shortcutsOpen,
+    spaceMenuOpen,
+    switcherOpen,
+    meetingCaptureOpen,
+    inboxOpen,
+    whatsNewSections,
+    phoneNoteOpen,
+    mainMode,
+  ]);
 
   useEffect(() => {
     if (!spaceMenuOpen) return;

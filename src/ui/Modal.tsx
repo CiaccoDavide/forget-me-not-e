@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { useFormFactor } from "../app/platform";
 import { useFocusTrap } from "./useFocusTrap";
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
 /**
  * Shared dialog shell (#60): overlay, `role="dialog"` + `aria-modal`,
  * accessible name, focus trap with focus restore, Escape and backdrop close.
+ * On phone (#139) the panel becomes a bottom sheet.
  * Use for new dialogs. Nested confirm dialogs (`useDialog`) should be rendered
  * outside `children`; they handle Escape first.
  */
@@ -32,6 +34,8 @@ export function Modal({
   children,
 }: Props) {
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const formFactor = useFormFactor();
+  const asSheet = formFactor === "phone";
   useFocusTrap(panelRef, open);
 
   useEffect(() => {
@@ -41,9 +45,17 @@ export function Modal({
   }, [open]);
 
   if (!open) return null;
+  const panelClass = [
+    "palette-panel",
+    wide ? "palette-panel-wide" : "app-dialog-panel",
+    asSheet ? "palette-panel-sheet" : "",
+    className ?? "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
     <div
-      className="palette-overlay"
+      className={`palette-overlay${asSheet ? " palette-overlay-sheet" : ""}`}
       role="presentation"
       onMouseDown={(e) => {
         if (closeOnBackdrop && e.target === e.currentTarget) onClose();
@@ -52,7 +64,7 @@ export function Modal({
       <div
         ref={panelRef}
         tabIndex={-1}
-        className={`palette-panel${wide ? " palette-panel-wide" : " app-dialog-panel"}${className ? ` ${className}` : ""}`}
+        className={panelClass}
         role="dialog"
         aria-modal="true"
         aria-label={labelledBy ? undefined : label}

@@ -2,6 +2,7 @@ import { listen } from "@tauri-apps/api/event";
 import { useEffect, useState } from "react";
 import { startQuitFlushListener } from "./app/flushOnQuit";
 import { startLifecycleListeners } from "./app/lifecycle";
+import { startPhoneBackListener } from "./app/phoneBack";
 import { applyAppearance, getAppConfig } from "./app/config";
 import { applyCustomCss } from "./app/customCss";
 import {
@@ -79,11 +80,17 @@ export default function App() {
       if (cancelled) un();
       else stop = un;
     });
+    let stopBack: (() => void) | undefined;
+    void startPhoneBackListener().then((un) => {
+      if (cancelled) un();
+      else stopBack = un;
+    });
     const stopLife = startLifecycleListeners();
     const stopFf = startFormFactorListener();
     return () => {
       cancelled = true;
       stop?.();
+      stopBack?.();
       stopLife();
       stopFf();
     };
