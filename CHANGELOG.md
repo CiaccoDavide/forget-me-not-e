@@ -2,6 +2,7 @@
 
 ### Changed
 
+- Morning brief header: day title as pane hero, Dismiss today as the primary action, secondary actions (notes / read aloud / export / rollover) as quieter ghosts; help kept for screen readers without pushing content down (#155).
 - UI layout first lap: `--space-1…6` tokens, `Stack` / `Row` / `Card` primitives, Morning Brief static inline spacing moved to classes, Brief rules extracted to `brief.css` (other panels and inline-style lint still later) (#128).
 
 ### Fixed

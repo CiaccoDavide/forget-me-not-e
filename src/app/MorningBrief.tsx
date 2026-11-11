@@ -558,11 +558,27 @@ export function MorningBrief({
   return (
     <div className="editor-pane morning-brief">
       <div className="morning-brief-inner">
-        <div className="shortcuts-header brief-header">
-          <div className="insight-chart-title" id="morning-brief-title">
-            {t("brief.title", { day: model.dayKey })}
+        <header className="brief-header">
+          <div className="brief-header-bar">
+            <h1
+              className="brief-title"
+              id="morning-brief-title"
+              aria-describedby="brief-help"
+            >
+              {t("brief.title", { day: model.dayKey })}
+            </h1>
+            <button
+              type="button"
+              className="btn btn-primary brief-dismiss"
+              onClick={onDismissToday}
+            >
+              {t("brief.dismissToday")}
+            </button>
           </div>
-          <Row gap={2} wrap className="sync-row">
+          <p id="brief-help" className="visually-hidden">
+            {t("brief.help")}
+          </p>
+          <Row gap={2} wrap className="brief-header-tools">
             {vaultDoctorErrors > 0 && onOpenVaultDoctor ? (
               <button
                 type="button"
@@ -574,12 +590,12 @@ export function MorningBrief({
                 })}
               </button>
             ) : null}
-            <button type="button" className="btn" onClick={onOpenNotes}>
+            <button type="button" className="btn btn-ghost" onClick={onOpenNotes}>
               {t("brief.openNotes")}
             </button>
             <button
               type="button"
-              className="btn"
+              className="btn btn-ghost"
               aria-label={
                 reading ? t("readAloud.stop") : t("brief.readAloud")
               }
@@ -605,7 +621,7 @@ export function MorningBrief({
             </button>
             <button
               type="button"
-              className="btn"
+              className="btn btn-ghost"
               disabled={exportBusy}
               aria-label={t("readAloud.exportAudio")}
               onClick={() => {
@@ -637,13 +653,10 @@ export function MorningBrief({
             >
               {exportBusy ? t("common.working") : t("brief.exportAudio")}
             </button>
-            <button type="button" className="btn btn-primary" onClick={onDismissToday}>
-              {t("brief.dismissToday")}
-            </button>
             {onCarryOverTasks ? (
               <button
                 type="button"
-                className="btn"
+                className="btn btn-ghost"
                 title={t("rollover.briefHelp")}
                 onClick={onCarryOverTasks}
               >
@@ -651,8 +664,7 @@ export function MorningBrief({
               </button>
             ) : null}
           </Row>
-        </div>
-        <p className="muted brief-help">{t("brief.help")}</p>
+        </header>
         <div className="brief-summary muted">
           <button type="button" className="btn btn-ghost" onClick={() => {
             document.getElementById("brief-sec-overdue")?.scrollIntoView({ block: "nearest" });
