@@ -21,9 +21,12 @@ import {
   transcribeMediaPath,
 } from "../audio";
 import { IconBtn } from "../ui/IconBtn";
+import { Lightbox, type LightboxSlide } from "../ui/Lightbox";
 import { useDialog } from "../ui/useDialog";
+import { absVaultPath, revealPath } from "../app/reveal";
 import {
   deleteMedia,
+  getVaultPath,
   listMediaWithRemote,
   localVault,
   mediaRemoteStatus,
@@ -57,12 +60,14 @@ function MediaThumb({
   audioSrc,
   videoSrc,
   onVisible,
+  onOpenLightbox,
 }: {
   item: MediaEntry;
   thumb?: string;
   audioSrc?: string;
   videoSrc?: string;
   onVisible: (path: string) => void;
+  onOpenLightbox?: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const asked = useRef(false);
@@ -94,7 +99,30 @@ function MediaThumb({
   }, [item.path, thumb, audioSrc, videoSrc, onVisible]);
 
   return (
-    <div className="media-thumb" ref={ref}>
+    <div
+      className={`media-thumb${thumb && onOpenLightbox ? " preview-lightbox-target" : ""}`}
+      ref={ref}
+      role={thumb && onOpenLightbox ? "button" : undefined}
+      tabIndex={thumb && onOpenLightbox ? 0 : undefined}
+      onClick={
+        thumb && onOpenLightbox
+          ? (e) => {
+              e.stopPropagation();
+              onOpenLightbox();
+            }
+          : undefined
+      }
+      onKeyDown={
+        thumb && onOpenLightbox
+          ? (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onOpenLightbox();
+              }
+            }
+          : undefined
+      }
+    >
       {thumb ? (
         <img src={thumb} alt={item.name} loading="lazy" />
       ) : videoSrc ? (
@@ -144,6 +172,10 @@ export function MediaLibrary({
   const [remote, setRemote] = useState<MediaRemoteStatus | null>(null);
   const [uploadBusyPath, setUploadBusyPath] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [lightbox, setLightbox] = useState<{
+    slides: LightboxSlide[];
+    index: number;
+  } | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -443,6 +475,28 @@ export function MediaLibrary({
                   audioSrc={audioSrcs[item.path]}
                   videoSrc={videoSrcs[item.path]}
                   onVisible={(path) => void loadThumb(path)}
+                  onOpenLightbox={
+                    thumbs[item.path]
+                      ? () => {
+                          const imageItems = filtered.filter(
+                            (x) => thumbs[x.path],
+                          );
+                          const slides: LightboxSlide[] = imageItems.map(
+                            (x) => ({
+                              kind: "image",
+                              src: thumbs[x.path]!,
+                              alt: x.name,
+                              mediaPath: x.path,
+                            }),
+                          );
+                          const index = Math.max(
+                            0,
+                            imageItems.findIndex((x) => x.path === item.path),
+                          );
+                          setLightbox({ slides, index });
+                        }
+                      : undefined
+                  }
                 />
                 <div className="media-card-body">
                   <div className="media-card-name" title={item.path}>
@@ -551,6 +605,22 @@ export function MediaLibrary({
         onMeetingNoteReady={(path) => {
           setMeetingFrom(null);
           onOpenNote?.(path);
+        }}
+      />
+      <Lightbox
+        open={Boolean(lightbox)}
+        slides={lightbox?.slides ?? []}
+        index={lightbox?.index ?? 0}
+        onIndexChange={(i) =>
+          setLightbox((cur) => (cur ? { ...cur, index: i } : cur))
+        }
+        onClose={() => setLightbox(null)}
+        onReveal={(mediaPath) => {
+          void (async () => {
+            const vault = await getVaultPath();
+            if (!vault) return;
+            await revealPath(absVaultPath(vault, mediaPath));
+          })();
         }}
       />
       {dialog}

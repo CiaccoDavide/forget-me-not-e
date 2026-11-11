@@ -2045,5 +2045,20 @@
     "boardMoved": "Tarjeta movida",
     "eventCreated": "Evento creado: {{title}}",
     "stale": "Nada que deshacer — la nota cambió desde entonces."
+  },
+  "lightbox": {
+    "title": "Visor de imágenes",
+    "untitled": "Sin título",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "resetZoom": "Ajustar",
+    "copyImage": "Copiar imagen",
+    "copySvg": "Copiar SVG",
+    "copiedImage": "Imagen copiada",
+    "copiedSvg": "SVG copiado",
+    "reveal": "Mostrar en carpeta",
+    "openLibrary": "Abrir en Biblioteca",
+    "prev": "Anterior",
+    "next": "Siguiente"
   }
 }

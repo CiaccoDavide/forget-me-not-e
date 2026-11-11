@@ -2045,5 +2045,20 @@
     "boardMoved": "Kartę przeniesiono",
     "eventCreated": "Utworzono wydarzenie: {{title}}",
     "stale": "Nie ma czego cofnąć — notatka się zmieniła."
+  },
+  "lightbox": {
+    "title": "Przeglądarka obrazów",
+    "untitled": "Bez tytułu",
+    "zoomIn": "Powiększ",
+    "zoomOut": "Pomniejsz",
+    "resetZoom": "Dopasuj",
+    "copyImage": "Kopiuj obraz",
+    "copySvg": "Kopiuj SVG",
+    "copiedImage": "Skopiowano obraz",
+    "copiedSvg": "Skopiowano SVG",
+    "reveal": "Pokaż w folderze",
+    "openLibrary": "Otwórz w Bibliotece",
+    "prev": "Poprzedni",
+    "next": "Następny"
   }
 }

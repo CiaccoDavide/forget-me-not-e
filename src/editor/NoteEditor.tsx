@@ -191,6 +191,8 @@ type Props = {
   onMediaSaved?: () => void;
   /** Open the full-pane tmn-canvas board editor. */
   onOpenBoard?: () => void;
+  /** Open Library from the preview lightbox (#125). */
+  onOpenLibrary?: (mediaPath: string) => void;
   modifiedMs?: number | null;
   onOpenShortcuts?: () => void;
   /** When false, hold-⌘L push-to-talk is disabled (e.g. command overlay open). */
@@ -259,6 +261,7 @@ export function NoteEditor({
   onStartFocus,
   onMediaSaved,
   onOpenBoard,
+  onOpenLibrary,
   modifiedMs = null,
   onOpenShortcuts,
   holdDictateEnabled = true,
@@ -2498,6 +2501,7 @@ export function NoteEditor({
                 onCreateWiki={onCreateWiki}
                 onStartFocus={onStartFocus}
                 onOpenBoard={onOpenBoard}
+                onOpenLibrary={onOpenLibrary}
                 speakHighlight={speakRange}
               />
               </ErrorBoundary>

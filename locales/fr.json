@@ -2045,5 +2045,20 @@
     "boardMoved": "Carte déplacée",
     "eventCreated": "Événement créé : {{title}}",
     "stale": "Rien à annuler — la note a changé depuis."
+  },
+  "lightbox": {
+    "title": "Visionneuse d’images",
+    "untitled": "Sans titre",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "resetZoom": "Ajuster",
+    "copyImage": "Copier l’image",
+    "copySvg": "Copier le SVG",
+    "copiedImage": "Image copiée",
+    "copiedSvg": "SVG copié",
+    "reveal": "Afficher dans le dossier",
+    "openLibrary": "Ouvrir dans la bibliothèque",
+    "prev": "Précédent",
+    "next": "Suivant"
   }
 }

@@ -523,6 +523,7 @@ export function MainModePanel() {
             }
             setBoardOpen(true);
           }}
+          onOpenLibrary={() => setMainMode("library")}
           modifiedMs={activeNote.modifiedMs}
           onOpenShortcuts={() => setShortcutsOpen(true)}
           holdDictateEnabled={!commandOpen}

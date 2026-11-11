@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { splitCanvasBlocks } from "../canvas";
 import {
@@ -40,8 +40,20 @@ import {
 } from "../audio/transcriptTimestamps";
 import { decorateCallouts } from "./callouts";
 import { WikiPeek } from "./WikiPeek";
-import { markdownToHtml, rewriteLocalImageSrcs } from "./markdownHtml";
+import {
+  markLightboxTargets,
+  markdownToHtml,
+  rewriteLocalImageSrcs,
+} from "./markdownHtml";
 import { renderMermaidInElement } from "./mermaidRender";
+import {
+  collectLightboxSlides,
+  Lightbox,
+  slideIndexForTarget,
+  type LightboxSlide,
+} from "../ui/Lightbox";
+import { absVaultPath, revealPath } from "../app/reveal";
+import { getVaultPath } from "../vault/api";
 import "katex/dist/katex.min.css";
 
 type NoteRef = { path: string; name: string };
@@ -66,6 +78,8 @@ type Props = {
   onOpenBoard?: () => void;
   /** Spoken sentence highlight for Read aloud (#87). */
   speakHighlight?: { from: number; to: number; text: string } | null;
+  /** Open Library focused on a media path (#125). */
+  onOpenLibrary?: (mediaPath: string) => void;
 };
 
 function decorateTaskMarkers(html: string): string {
@@ -338,7 +352,10 @@ function MarkdownChunk({
     const el = chunkRef.current;
     if (!el || !html) return;
     decorateTranscriptTimestamps(el);
-    void renderMermaidInElement(el);
+    void (async () => {
+      await renderMermaidInElement(el);
+      markLightboxTargets(el);
+    })();
   }, [html]);
 
   if (!html) return null;
@@ -431,10 +448,34 @@ export function MarkdownPreview({
   onStartFocus,
   onOpenBoard,
   speakHighlight = null,
+  onOpenLibrary,
 }: Props) {
   const { t } = useTranslation();
   const rootRef = useRef<HTMLDivElement>(null);
+  const [lightbox, setLightbox] = useState<{
+    slides: LightboxSlide[];
+    index: number;
+    returnFocus: HTMLElement | null;
+  } | null>(null);
   const [deferredMarkdown, setDeferredMarkdown] = useState(markdown);
+
+  const openLightboxFrom = useCallback(
+    (target: Element) => {
+      const root = rootRef.current;
+      if (!root) return;
+      markLightboxTargets(root);
+      const slides = collectLightboxSlides(root);
+      if (slides.length === 0) return;
+      const host =
+        target.closest("[data-lightbox], .preview-lightbox-target") ?? target;
+      setLightbox({
+        slides,
+        index: slideIndexForTarget(slides, host),
+        returnFocus: host instanceof HTMLElement ? host : null,
+      });
+    },
+    [],
+  );
   useEffect(() => {
     const id = window.setTimeout(() => setDeferredMarkdown(markdown), 200);
     return () => window.clearTimeout(id);
@@ -497,6 +538,16 @@ export function MarkdownPreview({
     const onClick = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
       if (!target) return;
+
+      const light = target.closest(
+        "[data-lightbox], .preview-lightbox-target",
+      ) as HTMLElement | null;
+      if (light && root.contains(light)) {
+        event.preventDefault();
+        event.stopPropagation();
+        openLightboxFrom(light);
+        return;
+      }
 
       const wiki = target.closest(".wiki-link") as HTMLElement | null;
       const openNote = onOpenNoteRef.current;
@@ -569,6 +620,14 @@ export function MarkdownPreview({
       if (event.key !== "Enter" && event.key !== " ") return;
       const target = event.target as HTMLElement | null;
       if (!target || !root.contains(target)) return;
+      const lightKey = target.closest(
+        "[data-lightbox], .preview-lightbox-target",
+      );
+      if (lightKey) {
+        event.preventDefault();
+        openLightboxFrom(lightKey);
+        return;
+      }
       const openNote = onOpenNoteRef.current;
       if (target.classList.contains("wiki-link") && openNote) {
         const path = target.getAttribute("data-wiki-path");
@@ -592,7 +651,7 @@ export function MarkdownPreview({
       root.removeEventListener("click", onClick);
       root.removeEventListener("keydown", onKey);
     };
-  }, [topSegments]);
+  }, [topSegments, openLightboxFrom]);
 
   return (
     <>
@@ -684,6 +743,27 @@ export function MarkdownPreview({
       })}
     </div>
     <WikiPeek rootRef={rootRef} corpus={corpus} onOpenNote={onOpenNote} />
+    <Lightbox
+      open={Boolean(lightbox)}
+      slides={lightbox?.slides ?? []}
+      index={lightbox?.index ?? 0}
+      onIndexChange={(i) =>
+        setLightbox((cur) => (cur ? { ...cur, index: i } : cur))
+      }
+      onClose={() => {
+        const focus = lightbox?.returnFocus;
+        setLightbox(null);
+        window.setTimeout(() => focus?.focus?.(), 0);
+      }}
+      onReveal={(mediaPath) => {
+        void (async () => {
+          const vault = await getVaultPath();
+          if (!vault) return;
+          await revealPath(absVaultPath(vault, mediaPath));
+        })();
+      }}
+      onOpenLibrary={onOpenLibrary}
+    />
     </>
   );
 }

@@ -2045,5 +2045,20 @@
     "boardMoved": "Kaart verplaatst",
     "eventCreated": "Gebeurtenis gemaakt: {{title}}",
     "stale": "Niets om ongedaan te maken — de notitie is veranderd."
+  },
+  "lightbox": {
+    "title": "Afbeeldingsviewer",
+    "untitled": "Naamloos",
+    "zoomIn": "Inzoomen",
+    "zoomOut": "Uitzoomen",
+    "resetZoom": "Passend",
+    "copyImage": "Afbeelding kopiëren",
+    "copySvg": "SVG kopiëren",
+    "copiedImage": "Afbeelding gekopieerd",
+    "copiedSvg": "SVG gekopieerd",
+    "reveal": "Toon in map",
+    "openLibrary": "Open in Bibliotheek",
+    "prev": "Vorige",
+    "next": "Volgende"
   }
 }

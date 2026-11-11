@@ -2045,5 +2045,20 @@
     "boardMoved": "Karte verschoben",
     "eventCreated": "Termin erstellt: {{title}}",
     "stale": "Nichts rückgängig — die Notiz hat sich geändert."
+  },
+  "lightbox": {
+    "title": "Bildansicht",
+    "untitled": "Ohne Titel",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "resetZoom": "Einpassen",
+    "copyImage": "Bild kopieren",
+    "copySvg": "SVG kopieren",
+    "copiedImage": "Bild kopiert",
+    "copiedSvg": "SVG kopiert",
+    "reveal": "Im Ordner zeigen",
+    "openLibrary": "In Bibliothek öffnen",
+    "prev": "Zurück",
+    "next": "Weiter"
   }
 }

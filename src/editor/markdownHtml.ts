@@ -7,6 +7,7 @@ import remarkMath from "remark-math";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
 import { unified } from "unified";
+import { parseImageAltWidth } from "../media/embed";
 import { isLocalVideoPath, remoteVideoEmbed } from "../media/videoEmbed";
 import { mediaSrc } from "../vault/api";
 import { promoteMermaidBlocks } from "./mermaidRender";
@@ -159,6 +160,41 @@ export function rewriteRemoteVideoEmbeds(html: string): string {
   return doc.body.innerHTML;
 }
 
+/** Apply `![alt|width](…)` max-width; strip the hint from visible alt (#125). */
+export function applyImageAltWidthHints(doc: Document): void {
+  for (const img of Array.from(doc.querySelectorAll("img"))) {
+    const { alt, widthPx } = parseImageAltWidth(img.getAttribute("alt"));
+    img.setAttribute("alt", alt);
+    if (widthPx != null) {
+      const prev = img.getAttribute("style") ?? "";
+      const cleaned = prev.replace(/max-width\s*:\s*[^;]+;?/gi, "").trim();
+      img.setAttribute(
+        "style",
+        `${cleaned}${cleaned && !cleaned.endsWith(";") ? ";" : ""}max-width:${widthPx}px;height:auto`,
+      );
+    }
+  }
+}
+
+/** Mark images and Mermaid hosts as keyboard-activatable lightbox targets (#125). */
+export function markLightboxTargets(root: ParentNode): void {
+  for (const img of Array.from(root.querySelectorAll("img"))) {
+    img.classList.add("preview-lightbox-target");
+    img.setAttribute("tabindex", "0");
+    img.setAttribute("role", "button");
+    img.setAttribute("data-lightbox", "image");
+  }
+  for (const host of Array.from(root.querySelectorAll(".md-mermaid"))) {
+    host.classList.add("preview-lightbox-target");
+    host.setAttribute("tabindex", "0");
+    host.setAttribute("role", "button");
+    host.setAttribute("data-lightbox", "mermaid");
+    if (!host.getAttribute("aria-label")) {
+      host.setAttribute("aria-label", "Diagram");
+    }
+  }
+}
+
 export async function rewriteLocalImageSrcs(html: string): Promise<string> {
   const doc = new DOMParser().parseFromString(html, "text/html");
   const images = Array.from(doc.querySelectorAll("img"));
@@ -166,6 +202,7 @@ export async function rewriteLocalImageSrcs(html: string): Promise<string> {
     images.map(async (img) => {
       const src = img.getAttribute("src");
       if (!src || /^(https?:|data:|asset:|blob:)/i.test(src)) return;
+      img.setAttribute("data-media-path", src);
       try {
         img.setAttribute("src", await mediaSrc(src));
       } catch {
@@ -173,6 +210,7 @@ export async function rewriteLocalImageSrcs(html: string): Promise<string> {
       }
     }),
   );
+  applyImageAltWidthHints(doc);
 
   const anchors = Array.from(doc.querySelectorAll("a[href]"));
   await Promise.all(

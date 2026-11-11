@@ -2045,5 +2045,20 @@
     "boardMoved": "カードを移動しました",
     "eventCreated": "予定を作成: {{title}}",
     "stale": "元に戻せません — ノートがその後変更されています。"
+  },
+  "lightbox": {
+    "title": "画像ビューア",
+    "untitled": "無題",
+    "zoomIn": "拡大",
+    "zoomOut": "縮小",
+    "resetZoom": "フィット",
+    "copyImage": "画像をコピー",
+    "copySvg": "SVGをコピー",
+    "copiedImage": "画像をコピーしました",
+    "copiedSvg": "SVGをコピーしました",
+    "reveal": "フォルダで表示",
+    "openLibrary": "ライブラリで開く",
+    "prev": "前へ",
+    "next": "次へ"
   }
 }

@@ -2045,5 +2045,20 @@
     "boardMoved": "카드 이동됨",
     "eventCreated": "일정 생성: {{title}}",
     "stale": "취소할 수 없음 — 노트가 그 후 변경되었습니다."
+  },
+  "lightbox": {
+    "title": "이미지 뷰어",
+    "untitled": "제목 없음",
+    "zoomIn": "확대",
+    "zoomOut": "축소",
+    "resetZoom": "맞춤",
+    "copyImage": "이미지 복사",
+    "copySvg": "SVG 복사",
+    "copiedImage": "이미지 복사됨",
+    "copiedSvg": "SVG 복사됨",
+    "reveal": "폴더에서 보기",
+    "openLibrary": "라이브러리에서 열기",
+    "prev": "이전",
+    "next": "다음"
   }
 }

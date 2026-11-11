@@ -2045,5 +2045,20 @@
     "boardMoved": "卡片已移动",
     "eventCreated": "已创建事件：{{title}}",
     "stale": "无法撤销 — 之后笔记已更改。"
+  },
+  "lightbox": {
+    "title": "图片查看器",
+    "untitled": "未命名",
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "resetZoom": "适应",
+    "copyImage": "复制图片",
+    "copySvg": "复制 SVG",
+    "copiedImage": "已复制图片",
+    "copiedSvg": "已复制 SVG",
+    "reveal": "在文件夹中显示",
+    "openLibrary": "在媒体库中打开",
+    "prev": "上一张",
+    "next": "下一张"
   }
 }

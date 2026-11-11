@@ -2045,5 +2045,20 @@
     "boardMoved": "Card moved",
     "eventCreated": "Event created: {{title}}",
     "stale": "Nothing to undo — the note changed since then."
+  },
+  "lightbox": {
+    "title": "Image viewer",
+    "untitled": "Untitled",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "resetZoom": "Fit",
+    "copyImage": "Copy image",
+    "copySvg": "Copy SVG",
+    "copiedImage": "Image copied",
+    "copiedSvg": "SVG copied",
+    "reveal": "Show in folder",
+    "openLibrary": "Open in Library",
+    "prev": "Previous",
+    "next": "Next"
   }
 }

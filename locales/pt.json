@@ -2045,5 +2045,20 @@
     "boardMoved": "Cartão movido",
     "eventCreated": "Evento criado: {{title}}",
     "stale": "Nada a anular — a nota mudou entretanto."
+  },
+  "lightbox": {
+    "title": "Visualizador de imagens",
+    "untitled": "Sem título",
+    "zoomIn": "Ampliar",
+    "zoomOut": "Reduzir",
+    "resetZoom": "Ajustar",
+    "copyImage": "Copiar imagem",
+    "copySvg": "Copiar SVG",
+    "copiedImage": "Imagem copiada",
+    "copiedSvg": "SVG copiado",
+    "reveal": "Mostrar na pasta",
+    "openLibrary": "Abrir na Biblioteca",
+    "prev": "Anterior",
+    "next": "Seguinte"
   }
 }

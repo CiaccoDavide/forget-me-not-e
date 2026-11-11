@@ -2045,5 +2045,20 @@
     "boardMoved": "Scheda spostata",
     "eventCreated": "Evento creato: {{title}}",
     "stale": "Niente da annullare — la nota è cambiata nel frattempo."
+  },
+  "lightbox": {
+    "title": "Visualizzatore immagini",
+    "untitled": "Senza titolo",
+    "zoomIn": "Ingrandisci",
+    "zoomOut": "Riduci",
+    "resetZoom": "Adatta",
+    "copyImage": "Copia immagine",
+    "copySvg": "Copia SVG",
+    "copiedImage": "Immagine copiata",
+    "copiedSvg": "SVG copiato",
+    "reveal": "Mostra nella cartella",
+    "openLibrary": "Apri in Libreria",
+    "prev": "Precedente",
+    "next": "Successiva"
   }
 }

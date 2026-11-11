@@ -53,6 +53,24 @@ export function fileWithExt(file: File): File {
   });
 }
 
+/**
+ * Optional width hint in image alt: `![caption|400](media/x.png)` (#125).
+ * Trailing `|` + digits only; other tools see the full alt string harmlessly.
+ */
+export function parseImageAltWidth(raw: string | null | undefined): {
+  alt: string;
+  widthPx: number | null;
+} {
+  const text = (raw ?? "").trim();
+  const m = /^(.*?)\|(\d{2,4})\s*$/.exec(text);
+  if (!m) return { alt: text, widthPx: null };
+  const widthPx = Number(m[2]);
+  if (!Number.isFinite(widthPx) || widthPx < 16 || widthPx > 4000) {
+    return { alt: text, widthPx: null };
+  }
+  return { alt: m[1].trim(), widthPx };
+}
+
 export function mediaAltFor(file: File, relativePath: string): string {
   const name = file.name?.trim() || "";
   if (name && !/^image\.(png|jpe?g|gif|webp)$/i.test(name) && name !== "blob") {

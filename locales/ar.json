@@ -2045,5 +2045,20 @@
     "boardMoved": "نُقلت البطاقة",
     "eventCreated": "أُنشئ الحدث: {{title}}",
     "stale": "لا شيء للتراجع — تغيرت الملاحظة منذ ذلك الحين."
+  },
+  "lightbox": {
+    "title": "عارض الصور",
+    "untitled": "بدون عنوان",
+    "zoomIn": "تكبير",
+    "zoomOut": "تصغير",
+    "resetZoom": "ملائمة",
+    "copyImage": "نسخ الصورة",
+    "copySvg": "نسخ SVG",
+    "copiedImage": "تم نسخ الصورة",
+    "copiedSvg": "تم نسخ SVG",
+    "reveal": "إظهار في المجلد",
+    "openLibrary": "فتح في المكتبة",
+    "prev": "السابق",
+    "next": "التالي"
   }
 }
