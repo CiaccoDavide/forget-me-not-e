@@ -4,7 +4,12 @@ import { startQuitFlushListener } from "./app/flushOnQuit";
 import { startLifecycleListeners } from "./app/lifecycle";
 import { applyAppearance, getAppConfig } from "./app/config";
 import { applyCustomCss } from "./app/customCss";
-import { applyPlatformDataset, loadCapabilities } from "./app/platform";
+import {
+  applyPlatformDataset,
+  getFormFactor,
+  loadCapabilities,
+  startFormFactorListener,
+} from "./app/platform";
 import { ThemeSync, applyResolvedAppearance } from "./app/ThemeSync";
 import { VaultGate } from "./app/VaultGate";
 import { Workspace } from "./app/Workspace";
@@ -44,6 +49,10 @@ export default function App() {
           accentColor: cfg.accentColor,
           density: cfg.uiDensity,
         });
+        // Phone shell forces comfortable density (#139).
+        if (getFormFactor() === "phone") {
+          document.documentElement.dataset.density = "comfortable";
+        }
         applyResolvedAppearance({
           policy: cfg.themePolicy,
           theme: cfg.theme,
@@ -71,10 +80,12 @@ export default function App() {
       else stop = un;
     });
     const stopLife = startLifecycleListeners();
+    const stopFf = startFormFactorListener();
     return () => {
       cancelled = true;
       stop?.();
       stopLife();
+      stopFf();
     };
   }, []);
 

@@ -28,6 +28,12 @@ export type CapabilityKey = (typeof CAPABILITY_KEYS)[number];
 
 export type FormFactor = "desktop" | "tablet" | "phone";
 
+/** Layout breakpoints (#139) — phone &lt; 600, tablet &lt; 1000, else desktop. */
+export const FORM_BREAKPOINTS = {
+  phone: 600,
+  tablet: 1000,
+} as const;
+
 export type Capabilities = Record<CapabilityKey, boolean>;
 
 /** Desktop defaults — must match Rust `Capabilities::desktop()` (selftest). */
@@ -96,13 +102,46 @@ export function useFormFactor(): FormFactor {
 /** Viewport + pointer heuristic (does not replace compile-time caps). */
 export function detectFormFactor(): FormFactor {
   if (typeof window === "undefined") return "desktop";
+  const width = window.innerWidth;
   const coarse =
     typeof window.matchMedia === "function" &&
     window.matchMedia("(pointer: coarse)").matches;
-  const narrow = window.innerWidth < 700;
-  if (coarse && narrow) return "phone";
-  if (coarse || window.innerWidth < 1000) return "tablet";
+  if (width < FORM_BREAKPOINTS.phone) return "phone";
+  // Coarse + still fairly narrow → phone (typical portrait phone CSS px).
+  if (coarse && width < 700) return "phone";
+  if (width < FORM_BREAKPOINTS.tablet || coarse) return "tablet";
   return "desktop";
+}
+
+/** Recompute form factor (resize / orientation) and update `data-form-factor`. */
+export function refreshFormFactor(): FormFactor {
+  const next = detectFormFactor();
+  const changed = next !== formFactor;
+  formFactor = next;
+  if (typeof document !== "undefined") {
+    document.documentElement.dataset.formFactor = formFactor;
+    // Phone layout uses comfortable density (issue #139).
+    if (formFactor === "phone") {
+      document.documentElement.dataset.density = "comfortable";
+    }
+  }
+  if (changed) emit();
+  return formFactor;
+}
+
+/** Listen for viewport changes; returns unsubscribe. */
+export function startFormFactorListener(): () => void {
+  if (typeof window === "undefined") return () => {};
+  const onChange = () => {
+    refreshFormFactor();
+  };
+  window.addEventListener("resize", onChange);
+  window.addEventListener("orientationchange", onChange);
+  refreshFormFactor();
+  return () => {
+    window.removeEventListener("resize", onChange);
+    window.removeEventListener("orientationchange", onChange);
+  };
 }
 
 export async function applyPlatformDataset(): Promise<string> {
@@ -118,7 +157,7 @@ export async function loadCapabilities(): Promise<Capabilities> {
   } catch {
     caps = { ...DESKTOP_CAPABILITIES };
   }
-  formFactor = detectFormFactor();
+  refreshFormFactor();
   // Runtime pointer refinements for hover / keyboard on mobile WebViews.
   if (formFactor !== "desktop") {
     if (!window.matchMedia("(hover: hover)").matches) caps = { ...caps, hover: false };
@@ -126,7 +165,6 @@ export async function loadCapabilities(): Promise<Capabilities> {
       caps = { ...caps, physicalKeyboard: false };
     }
   }
-  document.documentElement.dataset.formFactor = formFactor;
   emit();
   return caps;
 }

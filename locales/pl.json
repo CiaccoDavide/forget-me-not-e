@@ -2133,5 +2133,8 @@
     "openLibrary": "Otwórz w Bibliotece",
     "prev": "Poprzedni",
     "next": "Następny"
+  },
+  "mobile": {
+    "nav": "Główna nawigacja"
   }
 }

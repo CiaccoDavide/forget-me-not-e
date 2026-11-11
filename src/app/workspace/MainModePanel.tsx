@@ -51,6 +51,7 @@ export function MainModePanel() {
     setSettingsFocusSection, setShortcutsOpen, setSyncConflictSession, setTagFilter, setTaskBoard,
     settingsFocusSection, showInFolderLabel, syncConflictSession, t, tabWidth,
     togglePinnedNote, vaultPath, zenMode, zenTypewriter,
+    allowSplit, onPhoneBackToNotes,
   } = useWorkspaceCtx();
   const insertIntoDaily = async (markdown: string) => {
     const key = dayKey(new Date());
@@ -463,6 +464,8 @@ export function MainModePanel() {
           indexedNotes={index.notes}
           viewMode={editorViewMode}
           onViewModeChange={handleViewModeChange}
+          allowSplit={allowSplit !== false}
+          onBack={onPhoneBackToNotes}
           readable={readableMode}
           onReadableChange={handleReadableChange}
           zen={zenMode}

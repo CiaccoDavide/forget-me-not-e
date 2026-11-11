@@ -33,6 +33,14 @@ html[data-theme="dark"] {
   --btn-pad-x: 0.7rem;
   --hit-min: 2rem;
   --ambient-fill: #0c0e12;
+  /* Layout breakpoints (#139) — keep in sync with FORM_BREAKPOINTS in platform.ts */
+  --bp-phone: 600px;
+  --bp-tablet: 1000px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --mobile-nav-height: 3.5rem;
 
   --surface-sidebar: rgba(10, 12, 16, 0.55);
   --surface-editor: rgba(8, 10, 14, 0.35);

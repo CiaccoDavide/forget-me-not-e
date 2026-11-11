@@ -6342,3 +6342,177 @@ html[dir="rtl"] .rtl-flip {
   align-items: center;
   gap: 0.25rem;
 }
+
+/* Phone shell (#139) — single pane + bottom nav + safe areas */
+.phone-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-main > * {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.mobile-bottom-nav {
+  display: none;
+}
+
+html[data-form-factor="phone"] .app-shell-content {
+  padding-top: max(var(--titlebar-height), var(--safe-top));
+}
+
+html[data-form-factor="phone"] .app-shell-main {
+  position: relative;
+  padding-inline-start: var(--safe-left);
+  padding-inline-end: var(--safe-right);
+  padding-bottom: calc(var(--mobile-nav-height) + var(--safe-bottom));
+}
+
+html[data-form-factor="phone"] .app-shell-main[data-zen="true"] {
+  padding-bottom: var(--safe-bottom);
+}
+
+html[data-form-factor="phone"] .app-shell-main .sidebar {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  border-inline-end: none;
+}
+
+html[data-form-factor="phone"] .app-shell-main[data-phone-pane="list"] .phone-main {
+  display: none;
+}
+
+html[data-form-factor="phone"] .app-shell-main[data-phone-pane="note"] .sidebar,
+html[data-form-factor="phone"] .app-shell-main[data-phone-pane="mode"] .sidebar {
+  display: none;
+}
+
+html[data-form-factor="phone"] .app-shell-main[data-phone-pane="list"] .sidebar {
+  display: flex;
+}
+
+html[data-form-factor="phone"] .mobile-bottom-nav {
+  display: flex;
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 40;
+  height: calc(var(--mobile-nav-height) + var(--safe-bottom));
+  padding: 0.25rem 0.35rem var(--safe-bottom);
+  gap: 0.15rem;
+  align-items: flex-start;
+  justify-content: space-around;
+  border-block-start: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--panel-solid) 92%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+html[data-form-factor="phone"][data-zen="true"] .mobile-bottom-nav {
+  display: none;
+}
+
+.mobile-bottom-nav-btn {
+  appearance: none;
+  position: relative;
+  flex: 1;
+  max-width: 4.5rem;
+  min-height: var(--hit-min);
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem;
+}
+
+.mobile-bottom-nav-btn:hover,
+.mobile-bottom-nav-btn.active {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+
+.mobile-bottom-nav-badge {
+  position: absolute;
+  top: 0.15rem;
+  inset-inline-end: 0.35rem;
+  min-width: 0.9rem;
+  height: 0.9rem;
+  padding: 0 0.2rem;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  line-height: 0.9rem;
+  text-align: center;
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.mobile-bottom-nav-more {
+  position: relative;
+  flex: 1;
+  max-width: 4.5rem;
+  display: flex;
+  justify-content: center;
+}
+
+.mobile-bottom-nav-sheet {
+  position: absolute;
+  bottom: calc(100% + 0.35rem);
+  inset-inline-end: 0;
+  min-width: 12rem;
+  max-height: min(60vh, 22rem);
+  overflow: auto;
+  padding: 0.35rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel-solid);
+  box-shadow: var(--shadow-popover);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  z-index: 45;
+}
+
+.mobile-bottom-nav-sheet-item {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  text-align: start;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: var(--hit-min);
+  padding: 0.35rem 0.55rem;
+  border-radius: 7px;
+  font-size: 0.875rem;
+}
+
+.mobile-bottom-nav-sheet-item:hover,
+.mobile-bottom-nav-sheet-item.active {
+  background: var(--accent-soft);
+}
+
+.mobile-bottom-nav-sheet-badge {
+  margin-inline-start: auto;
+  font-size: 0.7rem;
+  color: var(--accent);
+}
+
+html[data-form-factor="phone"] input,
+html[data-form-factor="phone"] textarea,
+html[data-form-factor="phone"] .cm-editor {
+  font-size: max(16px, 1em);
+}
+
+html[data-form-factor="phone"] .app-shell-main {
+  overflow-x: hidden;
+}
+

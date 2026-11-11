@@ -4,6 +4,7 @@ import { CAPABILITY_UI } from "./capabilityUi";
 import {
   CAPABILITY_KEYS,
   DESKTOP_CAPABILITIES,
+  FORM_BREAKPOINTS,
   detectFormFactor,
   getCapabilities,
   hasCapability,
@@ -30,6 +31,9 @@ assert(DESKTOP_CAPABILITIES.folderPicker, "desktop folderPicker on");
 assert(!DESKTOP_CAPABILITIES.shareTarget, "desktop shareTarget off");
 
 assert(hasCapability("tray") === getCapabilities().tray, "hasCapability mirrors store");
+
+assert(FORM_BREAKPOINTS.phone === 600, "phone breakpoint 600");
+assert(FORM_BREAKPOINTS.tablet === 1000, "tablet breakpoint 1000");
 
 const ff = detectFormFactor();
 assert(

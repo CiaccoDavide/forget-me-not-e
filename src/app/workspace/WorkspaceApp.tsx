@@ -235,10 +235,12 @@ import {
   sidebarResizeForKey,
 } from "../sidebarSize";
 import { SidebarRail } from "./SidebarRail";
+import { MobileBottomNav } from "./MobileBottomNav";
 import {
   DEFAULT_PINNED_MODES,
   resolvePinnedModes,
 } from "../pinnedModes";
+import { useFormFactor } from "../platform";
 import { NotesFlyout } from "./NotesFlyout";
 import { Toast } from "../../ui/Toast";
 import { useAppUndo } from "../useAppUndo";
@@ -374,6 +376,10 @@ export function Workspace({
   const [noteSort, setNoteSort] = useState<NoteSort>("modified");
   const [editorViewMode, setEditorViewMode] =
     useState<EditorViewMode>("split");
+  const formFactor = useFormFactor();
+  const isPhone = formFactor === "phone";
+  /** Phone notes stack: list vs open note (#139). */
+  const [phoneNoteOpen, setPhoneNoteOpen] = useState(false);
   const [readableMode, setReadableMode] = useState(false);
   const [zenMode, setZenMode] = useState(false);
   const [zenTypewriter, setZenTypewriter] = useState(true);
@@ -738,6 +744,7 @@ export function Workspace({
       setActivePath(path);
       showText(text);
       setMainMode("note");
+      setPhoneNoteOpen(true);
       setBoardOpen(false);
       setRevealLine(opts?.line ?? null);
       setRevealCursor(opts?.cursor ?? null);
@@ -1021,21 +1028,23 @@ export function Workspace({
   }, []);
 
   const handleViewModeChange = useCallback((mode: EditorViewMode) => {
-    setEditorViewMode(mode);
-    if (mode !== "preview") {
+    const next =
+      formFactor === "phone" && mode === "split" ? ("edit" as const) : mode;
+    setEditorViewMode(next);
+    if (next !== "preview") {
       setReadableMode(false);
     }
     void (async () => {
       try {
         await patchSettings({
-          editorViewMode: mode,
-          ...(mode !== "preview" ? { readableMode: false } : {}),
+          editorViewMode: next,
+          ...(next !== "preview" ? { readableMode: false } : {}),
         });
       } catch {
         /* keep UI mode even if persist fails */
       }
     })();
-  }, []);
+  }, [formFactor]);
 
   const handleReadableChange = useCallback((enabled: boolean) => {
     if (enabled) {
@@ -3308,6 +3317,14 @@ export function Workspace({
     };
   }, [zenMode]);
 
+  // Phone shell: always expand the notes list (no icon rail), no split view (#139).
+  useEffect(() => {
+    if (!isPhone) return;
+    setSidebarCollapsed(false);
+    setNotesFlyoutOpen(false);
+    setEditorViewMode((prev) => (prev === "split" ? "edit" : prev));
+  }, [isPhone]);
+
   useEffect(() => {
     if (!spaceMenuOpen) return;
     const onDown = (e: MouseEvent) => {
@@ -3319,17 +3336,26 @@ export function Workspace({
     return () => window.removeEventListener("mousedown", onDown);
   }, [spaceMenuOpen]);
 
+  const phonePane: "list" | "note" | "mode" | undefined = isPhone
+    ? mainMode !== "note"
+      ? "mode"
+      : phoneNoteOpen
+        ? "note"
+        : "list"
+    : undefined;
+
   return (
     <div
       className="app-shell-main"
       data-zen={zenMode ? "true" : undefined}
       data-sidebar={sidebarCollapsed ? "collapsed" : undefined}
+      data-phone-pane={phonePane}
       style={{
         ["--sidebar-width" as string]: `${sidebarCollapsed ? SIDEBAR_COLLAPSED : sidebarWidth}px`,
       }}
     >
       <aside className="sidebar">
-        {sidebarCollapsed ? (
+        {sidebarCollapsed && !isPhone ? (
           <SidebarRail
             activeMode={mainMode}
             pinnedModes={pinnedModes}
@@ -3366,15 +3392,18 @@ export function Workspace({
         <div className="sidebar-header">
           <div className="sidebar-brand-row">
             <BrandMark />
-            <button
-              type="button"
-              className="btn btn-ghost btn-icon"
-              title={`${t("sidebar.hide")} (${t("sidebar.toggleKeys")})`}
-              aria-label={t("sidebar.hide")}
-              onClick={() => setSidebarCollapsed(true)}
-            >
-              <PanelLeftClose size={16} strokeWidth={1.75} aria-hidden className="rtl-flip" />
-            </button>
+            {!isPhone ? (
+              <button
+                type="button"
+                className="btn btn-ghost btn-icon"
+                title={`${t("sidebar.hide")} (${t("sidebar.toggleKeys")})`}
+                aria-label={t("sidebar.hide")}
+                onClick={() => setSidebarCollapsed(true)}
+              >
+                <PanelLeftClose size={16} strokeWidth={1.75} aria-hidden className="rtl-flip" />
+              </button>
+            ) : null}
+            {!isPhone ? (
             <ToolbarMenu
               label={t("common.more")}
               icon={MoreHorizontal}
@@ -3439,6 +3468,7 @@ export function Workspace({
                 },
               ]}
             />
+            ) : null}
           </div>
           {perspectives.length > 0 && (
             <div className="space-chip-wrap">
@@ -4006,6 +4036,7 @@ export function Workspace({
         </div>
         </>
         )}
+        {!isPhone ? (
         <div
           className="sidebar-resize"
           role="separator"
@@ -4054,9 +4085,10 @@ export function Workspace({
             if (!next.collapsed) setSidebarWidth(next.width);
           }}
         />
+        ) : null}
       </aside>
       <NotesFlyout
-        open={notesFlyoutOpen && sidebarCollapsed && !zenMode}
+        open={notesFlyoutOpen && sidebarCollapsed && !zenMode && !isPhone}
         anchorRef={notesRailBtnRef}
         onClose={() => setNotesFlyoutOpen(false)}
         filter={filter}
@@ -4202,10 +4234,37 @@ export function Workspace({
           vaultPath,
           zenMode,
           zenTypewriter,
+          allowSplit: !isPhone,
+          onPhoneBackToNotes: isPhone
+            ? () => {
+                setPhoneNoteOpen(false);
+                setMainMode("note");
+              }
+            : undefined,
         }}
       >
-        <MainModePanel />
+        <div className="phone-main">
+          <MainModePanel />
+        </div>
       </WorkspaceCtxProvider>
+
+      {isPhone && !zenMode ? (
+        <MobileBottomNav
+          activeMode={mainMode}
+          pinnedModes={pinnedModes}
+          badges={{
+            openTaskCount,
+            syncAttention: autoSyncHint?.pip === "sync-error",
+            focusRunning: mainMode === "focus",
+          }}
+          onSelectMode={(mode) => {
+            if (mode === "focus") setFocusLaunch(null);
+            setMainMode(mode);
+            if (mode === "note") setPhoneNoteOpen(false);
+          }}
+          onNewNote={() => void handleNewNote()}
+        />
+      ) : null}
 
 
       {quickOpenOpen && (

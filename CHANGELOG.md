@@ -2,6 +2,7 @@
 
 ### Added
 
+- Phone shell first lap: single-pane notes list ↔ note, bottom nav for pinned modes, safe-area padding, Edit/Preview only (no split), and window min size down to 320×480 so 360px layouts fit; desktop ≥1000px unchanged. Bottom sheets, hardware back, and per-mode polish still later (#139).
 - Android vaults live under the app’s private `Vaults/<name>/` folder (ADR-0011): create / open / delete by name in VaultGate, uninstall warning, flush saves when the app is backgrounded, and re-scan the open vault on resume (folder picker and zip import/export still later) (#138).
 - Platform capability switchboard: one Rust command + TS store (`useCapability` / `IfCapable`) so Settings, Needle tools and VaultGate hide features this build cannot do; desktop stays unchanged; ad-hoc `os === "android"` checks are guarded in selftests (#137).
 - Android spike: Tauri 2 project under `src-tauri/gen/android/`, desktop-only modules gated, mobile capability, ADR-0010; debug APK boots on an emulator (VaultGate / note markdown in app storage). Layout, sync and on-device AI are later issues (#136).

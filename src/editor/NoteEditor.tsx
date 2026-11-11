@@ -12,6 +12,7 @@ import { EditorView, keymap } from "@codemirror/view";
 import CodeMirror from "@uiw/react-codemirror";
 import {
   AlignVerticalJustifyCenter,
+  ArrowLeft,
   BookOpen,
   CalendarClock,
   CalendarDays,
@@ -148,6 +149,10 @@ type Props = {
   indexedNotes?: IndexedNote[];
   viewMode: EditorViewMode;
   onViewModeChange: (mode: EditorViewMode) => void;
+  /** When false, hide the split toggle (phone shell — #139). */
+  allowSplit?: boolean;
+  /** Phone back control: return to the notes list (#139). */
+  onBack?: () => void;
   /** Preview-only readable mode. */
   readable?: boolean;
   onReadableChange?: (enabled: boolean) => void;
@@ -229,6 +234,8 @@ export function NoteEditor({
   indexedNotes = [],
   viewMode,
   onViewModeChange,
+  allowSplit = true,
+  onBack,
   readable = false,
   onReadableChange,
   zen = false,
@@ -1633,6 +1640,17 @@ export function NoteEditor({
     >
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
+          {onBack ? (
+            <button
+              type="button"
+              className="btn btn-ghost btn-icon mobile-back-btn"
+              title={t("common.backToNotes")}
+              aria-label={t("common.backToNotes")}
+              onClick={onBack}
+            >
+              <ArrowLeft size={18} strokeWidth={1.75} aria-hidden className="rtl-flip" />
+            </button>
+          ) : null}
           <div className="editor-title-stack">
             <div className="editor-title">{noteName}</div>
             {onSelectFolder && (
@@ -1707,16 +1725,18 @@ export function NoteEditor({
             >
               <SquarePen aria-hidden />
             </button>
-            <button
-              type="button"
-              className={`segmented-icon${mode === "split" ? " active" : ""}`}
-              title={t("editor.split")}
-              aria-label={t("editor.split")}
-              aria-pressed={mode === "split"}
-              onClick={() => onViewModeChange("split")}
-            >
-              <Columns2 aria-hidden />
-            </button>
+            {allowSplit ? (
+              <button
+                type="button"
+                className={`segmented-icon${mode === "split" ? " active" : ""}`}
+                title={t("editor.split")}
+                aria-label={t("editor.split")}
+                aria-pressed={mode === "split"}
+                onClick={() => onViewModeChange("split")}
+              >
+                <Columns2 aria-hidden />
+              </button>
+            ) : null}
             <button
               type="button"
               className={`segmented-icon${mode === "preview" ? " active" : ""}`}
