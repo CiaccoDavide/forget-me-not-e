@@ -1583,7 +1583,11 @@
     "exportStarting": "Preparando exportación de audio…",
     "exportProgress": "Sintetizando {{done}} / {{total}}…",
     "exportDone": "Audio guardado en {{path}}",
-    "exportCancelled": "Exportación de audio cancelada"
+    "exportCancelled": "Exportación de audio cancelada",
+    "errWavEmpty": "El archivo de audio sintetizado estaba vacío.",
+    "errReadFailed": "No se pudo leer el archivo de audio sintetizado.",
+    "errDecodeFailed": "No se pudo decodificar el audio sintetizado.",
+    "errPlaybackFailed": "No se pudo reproducir el audio sintetizado."
   },
   "weather": {
     "settingsTitle": "Tiempo",

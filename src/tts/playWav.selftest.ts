@@ -1,10 +1,10 @@
 /**
  * Run: npx vite-node src/tts/playWav.selftest.ts
  *
- * Ensures TTS playback builds a blob: URL (WKWebView cannot play asset: src — #156).
+ * WAV helpers for Web Audio playback (#156 / #159).
  */
 import { encodeDecodedWav } from "./wavConcat";
-import { wavBlobUrl } from "./playWav";
+import { normalizeTtsPlaybackError, wavBlobUrl } from "./playWav";
 
 function assert(cond: unknown, msg: string): asserts cond {
   if (!cond) throw new Error(msg);
@@ -24,5 +24,9 @@ revoke(); // idempotent
 const fromAb = wavBlobUrl(wav.buffer.slice(wav.byteOffset, wav.byteOffset + wav.byteLength));
 assert(fromAb.url.startsWith("blob:"), "ArrayBuffer path");
 fromAb.revoke();
+
+assert(normalizeTtsPlaybackError(new Error("Load failed")) === "playback-failed", "load failed");
+assert(normalizeTtsPlaybackError(new Error("wav-empty")) === "wav-empty", "passthrough");
+assert(normalizeTtsPlaybackError(new Error("NotSupportedError")) === "decode-failed", "not supported");
 
 console.log("playWav.selftest: ok");

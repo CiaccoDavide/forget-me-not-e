@@ -13,6 +13,7 @@ import {
   type PlayerSnapshot,
   type ReadAloudMode,
 } from "./player";
+import { ttsPlaybackErrorKey } from "./playWav";
 import "./readAloud.css";
 
 type Props = {
@@ -51,9 +52,9 @@ export function ReadAloudBar({
     if (snap.error === "no-voice" || snap.error === "sidecar-missing") {
       onNeedVoice();
     } else if (snap.error !== "empty") {
-      onError?.(snap.error);
+      onError?.(t(ttsPlaybackErrorKey(snap.error)));
     }
-  }, [snap.error, onNeedVoice, onError]);
+  }, [snap.error, onNeedVoice, onError, t]);
 
   useEffect(() => {
     if (!snap.error) lastErrorRef.current = null;

@@ -1583,7 +1583,11 @@
     "exportStarting": "Audio-export voorbereiden…",
     "exportProgress": "Synthese {{done}} / {{total}}…",
     "exportDone": "Audio opgeslagen in {{path}}",
-    "exportCancelled": "Audio-export geannuleerd"
+    "exportCancelled": "Audio-export geannuleerd",
+    "errWavEmpty": "Het gesynthetiseerde audiobestand was leeg.",
+    "errReadFailed": "Kon het gesynthetiseerde audiobestand niet lezen.",
+    "errDecodeFailed": "Kon de gesynthetiseerde audio niet decoderen.",
+    "errPlaybackFailed": "Kon de gesynthetiseerde audio niet afspelen."
   },
   "weather": {
     "settingsTitle": "Weer",

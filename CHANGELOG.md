@@ -10,6 +10,10 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ## [Unreleased]
 
+### Fixed
+
+- Read aloud Sample and playback use Web Audio instead of HTMLAudioElement blob: URLs, avoiding WKWebView “Load failed”; failures map to localized messages (#159).
+
 ### Added
 
 - First-run onboarding: optional starter notes on Create vault, a dismissible Getting started checklist on the Morning brief and empty editor, and Settings → General to show it again (#121).

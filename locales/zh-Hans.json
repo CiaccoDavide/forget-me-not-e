@@ -1583,7 +1583,11 @@
     "exportStarting": "正在准备音频导出…",
     "exportProgress": "正在合成 {{done}} / {{total}}…",
     "exportDone": "音频已保存到 {{path}}",
-    "exportCancelled": "已取消音频导出"
+    "exportCancelled": "已取消音频导出",
+    "errWavEmpty": "合成的音频文件为空。",
+    "errReadFailed": "无法读取合成的音频文件。",
+    "errDecodeFailed": "无法解码合成的音频。",
+    "errPlaybackFailed": "无法播放合成的音频。"
   },
   "weather": {
     "settingsTitle": "天气",

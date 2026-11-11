@@ -1583,7 +1583,11 @@
     "exportStarting": "音声書き出しを準備中…",
     "exportProgress": "合成中 {{done}} / {{total}}…",
     "exportDone": "音声を {{path}} に保存しました",
-    "exportCancelled": "音声書き出しをキャンセルしました"
+    "exportCancelled": "音声書き出しをキャンセルしました",
+    "errWavEmpty": "合成された音声ファイルが空でした。",
+    "errReadFailed": "合成された音声ファイルを読み取れませんでした。",
+    "errDecodeFailed": "合成された音声をデコードできませんでした。",
+    "errPlaybackFailed": "合成された音声を再生できませんでした。"
   },
   "weather": {
     "settingsTitle": "天気",

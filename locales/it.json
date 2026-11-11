@@ -1583,7 +1583,11 @@
     "exportStarting": "Preparazione esportazione audio…",
     "exportProgress": "Sintesi {{done}} / {{total}}…",
     "exportDone": "Audio salvato in {{path}}",
-    "exportCancelled": "Esportazione audio annullata"
+    "exportCancelled": "Esportazione audio annullata",
+    "errWavEmpty": "Il file audio sintetizzato era vuoto.",
+    "errReadFailed": "Impossibile leggere il file audio sintetizzato.",
+    "errDecodeFailed": "Impossibile decodificare l’audio sintetizzato.",
+    "errPlaybackFailed": "Impossibile riprodurre l’audio sintetizzato."
   },
   "weather": {
     "settingsTitle": "Meteo",

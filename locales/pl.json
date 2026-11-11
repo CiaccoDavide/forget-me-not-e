@@ -1583,7 +1583,11 @@
     "exportStarting": "Przygotowywanie eksportu audio…",
     "exportProgress": "Synteza {{done}} / {{total}}…",
     "exportDone": "Audio zapisane w {{path}}",
-    "exportCancelled": "Anulowano eksport audio"
+    "exportCancelled": "Anulowano eksport audio",
+    "errWavEmpty": "Zsyntetyzowany plik audio był pusty.",
+    "errReadFailed": "Nie udało się odczytać zsyntetyzowanego pliku audio.",
+    "errDecodeFailed": "Nie udało się zdekodować zsyntetyzowanego audio.",
+    "errPlaybackFailed": "Nie udało się odtworzyć zsyntetyzowanego audio."
   },
   "weather": {
     "settingsTitle": "Pogoda",

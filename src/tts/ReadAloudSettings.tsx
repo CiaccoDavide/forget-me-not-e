@@ -12,7 +12,12 @@ import {
   type TtsStatus,
   type TtsVoiceStatus,
 } from "./api";
-import { loadTtsWavBlobUrl, playHtmlAudio } from "./playWav";
+import {
+  loadTtsWavBytes,
+  normalizeTtsPlaybackError,
+  playWavBytes,
+  ttsPlaybackErrorKey,
+} from "./playWav";
 import { readAloudPlayer } from "./player";
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2] as const;
@@ -195,14 +200,10 @@ export function ReadAloudSettings() {
         speed,
         requestId: `sample-${voice.id}-${Date.now()}`,
       });
-      const loaded = await loadTtsWavBlobUrl(res.path);
-      try {
-        await playHtmlAudio(new Audio(), loaded.url);
-      } finally {
-        loaded.revoke();
-      }
+      const bytes = await loadTtsWavBytes(res.path);
+      await playWavBytes(bytes);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(t(ttsPlaybackErrorKey(normalizeTtsPlaybackError(e))));
     } finally {
       setSampleBusy(false);
     }
