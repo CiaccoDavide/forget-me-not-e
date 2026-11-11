@@ -59,6 +59,7 @@ Preview split order (see ADR-0002): **canvas → lock → query → card → scr
 | **Needle** | The on-device model that powers the Command overlay (“Needle 3”) | Using it as the overlay’s name |
 | **Whistle** | Needle’s on-device speech model for voice commands | Confusing with Dictation |
 | **Dictation** | On-device Whisper transcription into the note; no cloud STT | “Voice command” |
+| **Meeting capture** | Guided on-device flow: record (or Library audio) → Meetings note with embed → timed Whisper transcript → optional Assist summary/actions → confirm before tasks; `[mm:ss]` seeks preview audio | “meeting notes AI”, cloud transcription |
 | **Read aloud** | On-device text-to-speech of notes/selections (sherpa-onnx sidecar); never uses OS speech engines or cloud TTS | “Dictation” (speech → text), `speechSynthesis` |
 | **Voice** | A downloaded TTS model pack under `~/.forgetmenote-app/models/tts/<id>/` (catalog: `tts-voices.json`) | “speaker” alone (that’s a multi-speaker id inside a Voice) |
 | **Assist** | On-device chat rail (`⌘⇧A`) | Calling it “Needle” |

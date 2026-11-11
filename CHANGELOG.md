@@ -12,6 +12,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Meeting capture: record (Insert / Needle `record_meeting`) or Library → Make meeting note → `Meetings/` note with audio, chunked on-device Whisper transcript (`[mm:ss]` seeks in preview), optional Assist summary/actions with a confirm step before tasks; cancel keeps the audio (#118).
 - Command palette from Quick open: type `>` (or ⌘⇧P) to run app actions by name without Needle; shortcuts and the cheatsheet share one chord table (#117).
 - Weather mode shows detailed Open-Meteo forecast: now (feels-like, wind, humidity, pressure, UV, sunrise/sunset), next-hour rain bars, 48 h hourly table, 14-day daily list, air quality, local attention lines, and multiple saved places (Brief still uses the primary); map/radar deferred to #157 (#153).
 - Collapsed sidebar is an icon rail (⌘\\): every main mode stays one click away, logo/expand at the top, Settings pinned at the bottom; Notes opens a floating filter + pinned + recent + tree panel (#152).

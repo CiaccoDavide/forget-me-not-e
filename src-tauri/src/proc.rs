@@ -39,6 +39,7 @@ pub struct Supervised {
     child: Arc<Mutex<Child>>,
     done: Arc<AtomicBool>,
     timed_out: Arc<AtomicBool>,
+    cancelled: Arc<AtomicBool>,
     stderr: Option<JoinHandle<String>>,
     finished: bool,
 }
@@ -47,6 +48,7 @@ pub struct Finished {
     pub status: ExitStatus,
     pub stderr: String,
     pub timed_out: bool,
+    pub cancelled: bool,
 }
 
 impl Supervised {
@@ -56,6 +58,16 @@ impl Supervised {
         cmd: &mut Command,
         stdin: Option<&[u8]>,
         timeout: Duration,
+    ) -> io::Result<(Self, ChildStdout)> {
+        Self::spawn_cancel(cmd, stdin, timeout, None)
+    }
+
+    /// Like [`spawn`], also killed early when `cancel` is set.
+    pub fn spawn_cancel(
+        cmd: &mut Command,
+        stdin: Option<&[u8]>,
+        timeout: Duration,
+        cancel: Option<Arc<AtomicBool>>,
     ) -> io::Result<(Self, ChildStdout)> {
         cmd.stdin(if stdin.is_some() {
             Stdio::piped()
@@ -71,12 +83,26 @@ impl Supervised {
         let child = Arc::new(Mutex::new(child));
         let done = Arc::new(AtomicBool::new(false));
         let timed_out = Arc::new(AtomicBool::new(false));
+        let cancelled = Arc::new(AtomicBool::new(false));
 
         {
-            let (child, done, timed_out) = (child.clone(), done.clone(), timed_out.clone());
+            let (child, done, timed_out, cancelled) = (
+                child.clone(),
+                done.clone(),
+                timed_out.clone(),
+                cancelled.clone(),
+            );
+            let cancel = cancel.clone();
             thread::spawn(move || {
                 let deadline = Instant::now() + timeout;
                 while !done.load(Ordering::SeqCst) {
+                    if cancel.as_ref().is_some_and(|c| c.load(Ordering::SeqCst)) {
+                        cancelled.store(true, Ordering::SeqCst);
+                        if let Ok(mut c) = child.lock() {
+                            let _ = c.kill();
+                        }
+                        return;
+                    }
                     if Instant::now() >= deadline {
                         timed_out.store(true, Ordering::SeqCst);
                         if let Ok(mut c) = child.lock() {
@@ -93,6 +119,7 @@ impl Supervised {
             child,
             done,
             timed_out,
+            cancelled,
             stderr,
             finished: false,
         };
@@ -133,6 +160,7 @@ impl Supervised {
             status,
             stderr,
             timed_out: self.timed_out.load(Ordering::SeqCst),
+            cancelled: self.cancelled.load(Ordering::SeqCst),
         })
     }
 }
@@ -161,8 +189,18 @@ pub fn output_with_timeout(
     stdin: Option<&[u8]>,
     timeout: Duration,
 ) -> Result<Output, String> {
+    output_with_timeout_cancel(cmd, stdin, timeout, None)
+}
+
+/// Like [`output_with_timeout`], also stopped when `cancel` is set.
+pub fn output_with_timeout_cancel(
+    cmd: &mut Command,
+    stdin: Option<&[u8]>,
+    timeout: Duration,
+    cancel: Option<Arc<AtomicBool>>,
+) -> Result<Output, String> {
     let program = cmd.get_program().to_string_lossy().into_owned();
-    let (sup, mut stdout) = Supervised::spawn(cmd, stdin, timeout).map_err(|e| {
+    let (sup, mut stdout) = Supervised::spawn_cancel(cmd, stdin, timeout, cancel).map_err(|e| {
         if e.kind() == io::ErrorKind::NotFound {
             format!("{program} not found on PATH")
         } else {
@@ -174,6 +212,9 @@ pub fn output_with_timeout(
     let done = sup
         .finish()
         .map_err(|e| format!("{program} wait failed: {e}"))?;
+    if done.cancelled {
+        return Err(format!("{program} cancelled"));
+    }
     if done.timed_out {
         return Err(format!("{program} timed out after {}s", timeout.as_secs()));
     }

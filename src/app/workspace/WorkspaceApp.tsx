@@ -28,6 +28,7 @@ import {
   type CSSProperties,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { AudioCaptureOverlay } from "../../audio";
 import { CommandOverlay, type CommandOverlayHandle } from "../../commands";
 import "../../commands/commands.css";
 import {
@@ -383,6 +384,7 @@ export function Workspace({
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [assistOpenRequest, setAssistOpenRequest] = useState(0);
+  const [meetingCaptureOpen, setMeetingCaptureOpen] = useState(false);
   const [commandPtt, setCommandPtt] = useState(false);
   const commandOverlayRef = useRef<CommandOverlayHandle | null>(null);
   const commandPttHeld = useRef(false);
@@ -3969,6 +3971,9 @@ export function Workspace({
             openSync: () => setMainMode("sync"),
             openWeather: () => setMainMode("weather"),
             openRelax: () => setMainMode("relax"),
+            recordMeeting: () => {
+              setMeetingCaptureOpen(true);
+            },
             funFact: async () => {
               const [facts, relax] = await Promise.all([loadFunFacts(), readRelaxState()]);
               const fact = factForDay(facts, localDayKey(), relax.prefs.mutedFactCategories);
@@ -4318,6 +4323,25 @@ export function Workspace({
           }}
         />
       )}
+
+      <AudioCaptureOverlay
+        open={meetingCaptureOpen}
+        mode="meeting"
+        onClose={() => setMeetingCaptureOpen(false)}
+        onInsert={() => {
+          /* meeting writes its own note */
+        }}
+        onError={setError}
+        onSavedMedia={() => setMediaRefreshToken((n) => n + 1)}
+        onMeetingNoteReady={(path) => {
+          void (async () => {
+            await persist();
+            await refreshNotes(path);
+            await openNote(path);
+            setMainMode("note");
+          })();
+        }}
+      />
 
       {inboxOpen && (
         <TaskInbox

@@ -163,6 +163,13 @@ export function MainModePanel() {
             onContentChange(next);
             setMainMode("note");
           }}
+          onOpenNote={(path) => {
+            void (async () => {
+              await persist();
+              await openNote(path);
+              setMainMode("note");
+            })();
+          }}
         />
       ) : mainMode === "review" ? (
         <ReviewPanel

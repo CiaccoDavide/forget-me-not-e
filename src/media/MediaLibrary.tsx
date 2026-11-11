@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   CloudUpload,
   Mic,
+  NotebookPen,
   Plus,
   Trash2,
   Type,
@@ -46,6 +47,8 @@ type Props = {
   onClose: () => void;
   onError: (message: string) => void;
   refreshToken: number;
+  /** Open a meeting note created from Library (#118). */
+  onOpenNote?: (path: string) => void;
 };
 
 function MediaThumb({
@@ -121,6 +124,7 @@ export function MediaLibrary({
   onClose,
   onError,
   refreshToken,
+  onOpenNote,
 }: Props) {
   const { t } = useTranslation();
   const { confirm, dialog } = useDialog();
@@ -133,6 +137,10 @@ export function MediaLibrary({
   const [busy, setBusy] = useState(false);
   const [txBusyPath, setTxBusyPath] = useState<string | null>(null);
   const [recordOpen, setRecordOpen] = useState(false);
+  const [meetingFrom, setMeetingFrom] = useState<{
+    path: string;
+    label: string;
+  } | null>(null);
   const [remote, setRemote] = useState<MediaRemoteStatus | null>(null);
   const [uploadBusyPath, setUploadBusyPath] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -485,6 +493,19 @@ export function MediaLibrary({
                         onClick={() => void handleTranscribe(item)}
                       />
                     )}
+                    {canTx && (
+                      <IconBtn
+                        icon={NotebookPen}
+                        title={t("meeting.makeMeetingNote")}
+                        disabled={Boolean(meetingFrom)}
+                        onClick={() =>
+                          setMeetingFrom({
+                            path: item.path,
+                            label: item.name,
+                          })
+                        }
+                      />
+                    )}
                     <IconBtn
                       icon={Trash2}
                       title={t("media.deleteMedia")}
@@ -516,6 +537,21 @@ export function MediaLibrary({
         }}
         onError={onError}
         onSavedMedia={() => void refresh()}
+      />
+      <AudioCaptureOverlay
+        open={Boolean(meetingFrom)}
+        mode="meeting"
+        existingMedia={meetingFrom}
+        onClose={() => setMeetingFrom(null)}
+        onInsert={() => {
+          /* meeting writes its own note */
+        }}
+        onError={onError}
+        onSavedMedia={() => void refresh()}
+        onMeetingNoteReady={(path) => {
+          setMeetingFrom(null);
+          onOpenNote?.(path);
+        }}
       />
       {dialog}
     </div>

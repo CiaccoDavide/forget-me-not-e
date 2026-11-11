@@ -33,6 +33,11 @@ import {
   formatDueLabel,
   parseDueDate,
 } from "../tasks/parse";
+import {
+  decorateTranscriptTimestamps,
+  findSeekAudio,
+  seekPreviewAudio,
+} from "../audio/transcriptTimestamps";
 import { decorateCallouts } from "./callouts";
 import { WikiPeek } from "./WikiPeek";
 import { markdownToHtml, rewriteLocalImageSrcs } from "./markdownHtml";
@@ -332,6 +337,7 @@ function MarkdownChunk({
   useEffect(() => {
     const el = chunkRef.current;
     if (!el || !html) return;
+    decorateTranscriptTimestamps(el);
     void renderMermaidInElement(el);
   }, [html]);
 
@@ -525,6 +531,19 @@ export function MarkdownPreview({
           event.preventDefault();
           event.stopPropagation();
           startFocus(ms);
+          return;
+        }
+      }
+
+      const tsBtn = target.closest(".transcript-ts") as HTMLElement | null;
+      if (tsBtn && root.contains(tsBtn)) {
+        const raw = tsBtn.getAttribute("data-seek-sec");
+        const sec = raw != null ? Number(raw) : NaN;
+        if (Number.isFinite(sec) && sec >= 0) {
+          event.preventDefault();
+          event.stopPropagation();
+          const audio = findSeekAudio(tsBtn, root);
+          if (audio) seekPreviewAudio(audio, sec);
           return;
         }
       }

@@ -100,6 +100,8 @@ pub fn run() {
             dictation::ensure_whisper_model,
             dictation::transcribe_dictation,
             dictation::transcribe_media_path,
+            dictation::transcribe_media_timed,
+            dictation::cancel_whisper_transcribe,
             needle::needle_status,
             needle::ensure_needle_runtime,
             needle::needle_transcribe,

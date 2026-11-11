@@ -282,6 +282,43 @@ html[data-theme="light"] .audio-capture-backdrop {
   min-width: 5.5rem;
 }
 
+.audio-capture-panel.meeting-wide {
+  max-width: min(560px, calc(100vw - 2rem));
+}
+
+.meeting-review {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-height: min(70vh, 640px);
+  overflow: auto;
+}
+
+.meeting-action-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.meeting-action-row {
+  display: grid;
+  grid-template-columns: auto 1fr minmax(7rem, 8.5rem);
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.meeting-action-check {
+  display: inline-flex;
+  align-items: center;
+}
+
+.meeting-action-due {
+  font-size: 0.8125rem;
+}
+
 @media (max-width: 560px) {
   .audio-level-strip {
     grid-template-columns: 1fr;

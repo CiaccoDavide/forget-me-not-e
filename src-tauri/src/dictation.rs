@@ -1,12 +1,21 @@
 //! On-device dictation via whisper.cpp sidecar (no cloud STT).
 
 use crate::github::app_data_dir;
+use parking_lot::Mutex;
 use serde::Serialize;
 use std::fs;
+use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{Emitter, Manager};
+
+/// WAV chunk length for long meeting transcription progress/cancel (#118).
+const MEETING_CHUNK_SECS: u64 = 300;
+
+static TRANSCRIBE_CANCEL: Mutex<Option<Arc<AtomicBool>>> = Mutex::new(None);
 
 const HF_BASE: &str = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/";
 
@@ -286,25 +295,39 @@ fn unique_tmp_wav() -> Result<PathBuf, String> {
     Ok(tmp_dir()?.join(format!("dictate-{nanos}.wav")))
 }
 
-fn run_whisper(app: &tauri::AppHandle, model: &Path, wav: &Path) -> Result<String, String> {
+fn run_whisper(
+    app: &tauri::AppHandle,
+    model: &Path,
+    wav: &Path,
+    timestamps: bool,
+    cancel: Option<Arc<AtomicBool>>,
+) -> Result<String, String> {
     let bin = resolve_sidecar(app)?;
     let language = stt_language();
     let size = stt_size();
     let (_, _, lang_flag, _, _) = model_spec(&language, &size);
     let mut cmd = Command::new(&bin);
-    cmd.args([
-        "-m",
-        &model.to_string_lossy(),
-        "-f",
-        &wav.to_string_lossy(),
-        "-nt",
-        "-np",
-        "-l",
-        lang_flag,
-    ]);
+    let mut args = vec![
+        "-m".to_string(),
+        model.to_string_lossy().to_string(),
+        "-f".to_string(),
+        wav.to_string_lossy().to_string(),
+        "-np".to_string(),
+        "-l".to_string(),
+        lang_flag.to_string(),
+    ];
+    if !timestamps {
+        args.push("-nt".to_string());
+    }
+    cmd.args(&args);
     // Long recordings on the large model can take minutes; cap it (#44).
-    let output = crate::proc::output_with_timeout(&mut cmd, None, Duration::from_secs(20 * 60))
-        .map_err(|e| format!("whisper-cli: {e}"))?;
+    let output = crate::proc::output_with_timeout_cancel(
+        &mut cmd,
+        None,
+        Duration::from_secs(20 * 60),
+        cancel,
+    )
+    .map_err(|e| format!("whisper-cli: {e}"))?;
 
     if !output.status.success() {
         return Err(format!(
@@ -385,7 +408,7 @@ pub fn transcribe_dictation(app: tauri::AppHandle, wav_base64: String) -> Result
         let wav_path = unique_tmp_wav()?;
         fs::write(&wav_path, &bytes).map_err(|e| format!("Could not write temp WAV: {e}"))?;
 
-        let result = run_whisper(&app, &model, &wav_path);
+        let result = run_whisper(&app, &model, &wav_path, false, None);
         let _ = fs::remove_file(&wav_path);
 
         let raw = result?;
@@ -427,11 +450,416 @@ pub fn transcribe_media_path(
             );
         }
 
-        let raw = run_whisper(&app, &model, &full)?;
+        let raw = run_whisper(&app, &model, &full, false, None)?;
         let text = clean_transcript(&raw);
         if text.is_empty() {
             return Err(crate::i18n::t("dictation.noSpeech"));
         }
         Ok(text)
     }))
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TranscriptSegment {
+    pub start_ms: u64,
+    pub end_ms: u64,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TimedTranscript {
+    pub segments: Vec<TranscriptSegment>,
+    pub text: String,
+    pub cancelled: bool,
+}
+
+fn parse_ts_hms(raw: &str) -> Option<u64> {
+    let parts: Vec<&str> = raw.trim().split(':').collect();
+    if parts.len() != 3 {
+        return None;
+    }
+    let h: u64 = parts[0].parse().ok()?;
+    let m: u64 = parts[1].parse().ok()?;
+    let s_parts: Vec<&str> = parts[2].split('.').collect();
+    let s: u64 = s_parts.first()?.parse().ok()?;
+    let ms: u64 = if s_parts.len() > 1 {
+        let frac = s_parts[1];
+        let padded = format!("{:0<3}", &frac[..frac.len().min(3)]);
+        padded.parse().unwrap_or(0)
+    } else {
+        0
+    };
+    Some(h * 3_600_000 + m * 60_000 + s * 1_000 + ms)
+}
+
+/// Parse whisper.cpp timestamp lines: `[00:00:00.000 --> 00:00:04.000]  text`
+fn parse_whisper_segments(raw: &str, offset_ms: u64) -> Vec<TranscriptSegment> {
+    let mut out = Vec::new();
+    for line in raw.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty()
+            || trimmed.starts_with("whisper_")
+            || trimmed.starts_with("system_info")
+            || trimmed.starts_with("main:")
+            || trimmed.starts_with("ggml_")
+            || trimmed.contains("processing")
+            || trimmed.contains("load time")
+            || trimmed.contains("total time")
+        {
+            continue;
+        }
+        if !(trimmed.starts_with('[') && trimmed.contains("-->")) {
+            continue;
+        }
+        let Some(end_bracket) = trimmed.find(']') else {
+            continue;
+        };
+        let stamp = &trimmed[1..end_bracket];
+        let mut ends = stamp.split("-->");
+        let Some(start_raw) = ends.next() else {
+            continue;
+        };
+        let Some(end_raw) = ends.next() else {
+            continue;
+        };
+        let Some(start_base) = parse_ts_hms(start_raw.trim()) else {
+            continue;
+        };
+        let start_ms = start_base + offset_ms;
+        let end_ms = parse_ts_hms(end_raw.trim())
+            .map(|v| v + offset_ms)
+            .unwrap_or(start_ms);
+        let text = trimmed[end_bracket + 1..].trim();
+        if text.is_empty() {
+            continue;
+        }
+        out.push(TranscriptSegment {
+            start_ms,
+            end_ms,
+            text: text.to_string(),
+        });
+    }
+    out
+}
+
+struct WavInfo {
+    channels: u16,
+    sample_rate: u32,
+    bits_per_sample: u16,
+    data_offset: u64,
+    data_bytes: u64,
+}
+
+fn read_wav_info(path: &Path) -> Result<WavInfo, String> {
+    let mut f = fs::File::open(path).map_err(|e| format!("open wav: {e}"))?;
+    let mut header = [0u8; 12];
+    f.read_exact(&mut header)
+        .map_err(|e| format!("read wav header: {e}"))?;
+    if &header[0..4] != b"RIFF" || &header[8..12] != b"WAVE" {
+        return Err("Not a RIFF/WAVE file".into());
+    }
+    let mut channels = 0u16;
+    let mut sample_rate = 0u32;
+    let mut bits_per_sample = 0u16;
+    let mut data_offset = 0u64;
+    let mut data_bytes = 0u64;
+    loop {
+        let mut chunk_hdr = [0u8; 8];
+        if f.read_exact(&mut chunk_hdr).is_err() {
+            break;
+        }
+        let id = &chunk_hdr[0..4];
+        let size =
+            u32::from_le_bytes([chunk_hdr[4], chunk_hdr[5], chunk_hdr[6], chunk_hdr[7]]) as u64;
+        let pos = f.stream_position().map_err(|e| e.to_string())?;
+        if id == b"fmt " {
+            let mut fmt = vec![0u8; size as usize];
+            f.read_exact(&mut fmt)
+                .map_err(|e| format!("read fmt: {e}"))?;
+            if fmt.len() < 16 {
+                return Err("Malformed WAV fmt chunk".into());
+            }
+            let format = u16::from_le_bytes([fmt[0], fmt[1]]);
+            if format != 1 {
+                return Err("Only PCM WAV can be chunked for meeting capture".into());
+            }
+            channels = u16::from_le_bytes([fmt[2], fmt[3]]);
+            sample_rate = u32::from_le_bytes([fmt[4], fmt[5], fmt[6], fmt[7]]);
+            bits_per_sample = u16::from_le_bytes([fmt[14], fmt[15]]);
+        } else if id == b"data" {
+            data_offset = pos;
+            data_bytes = size;
+            break;
+        } else {
+            f.seek(SeekFrom::Current(size as i64))
+                .map_err(|e| e.to_string())?;
+        }
+        // WAV chunks are word-aligned
+        if size % 2 == 1 {
+            let _ = f.seek(SeekFrom::Current(1));
+        }
+    }
+    if sample_rate == 0 || channels == 0 || bits_per_sample == 0 || data_bytes == 0 {
+        return Err("Incomplete WAV header".into());
+    }
+    Ok(WavInfo {
+        channels,
+        sample_rate,
+        bits_per_sample,
+        data_offset,
+        data_bytes,
+    })
+}
+
+fn write_wav_chunk(
+    src: &Path,
+    info: &WavInfo,
+    start_byte: u64,
+    byte_len: u64,
+    dest: &Path,
+) -> Result<(), String> {
+    let mut input = fs::File::open(src).map_err(|e| e.to_string())?;
+    input
+        .seek(SeekFrom::Start(info.data_offset + start_byte))
+        .map_err(|e| e.to_string())?;
+    let mut pcm = vec![0u8; byte_len as usize];
+    input.read_exact(&mut pcm).map_err(|e| e.to_string())?;
+
+    let block_align = (info.channels as u32 * info.bits_per_sample as u32) / 8;
+    let byte_rate = info.sample_rate * block_align;
+    let mut out = fs::File::create(dest).map_err(|e| e.to_string())?;
+    let data_size = pcm.len() as u32;
+    let mut hdr = Vec::with_capacity(44);
+    hdr.extend_from_slice(b"RIFF");
+    hdr.extend_from_slice(&(36 + data_size).to_le_bytes());
+    hdr.extend_from_slice(b"WAVE");
+    hdr.extend_from_slice(b"fmt ");
+    hdr.extend_from_slice(&16u32.to_le_bytes());
+    hdr.extend_from_slice(&1u16.to_le_bytes());
+    hdr.extend_from_slice(&info.channels.to_le_bytes());
+    hdr.extend_from_slice(&info.sample_rate.to_le_bytes());
+    hdr.extend_from_slice(&byte_rate.to_le_bytes());
+    hdr.extend_from_slice(&(block_align as u16).to_le_bytes());
+    hdr.extend_from_slice(&info.bits_per_sample.to_le_bytes());
+    hdr.extend_from_slice(b"data");
+    hdr.extend_from_slice(&data_size.to_le_bytes());
+    out.write_all(&hdr).map_err(|e| e.to_string())?;
+    out.write_all(&pcm).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+fn emit_tx_progress(app: &tauri::AppHandle, message: &str) {
+    let _ = app.emit("whisper-transcribe-progress", message);
+}
+
+fn begin_transcribe_cancel() -> Arc<AtomicBool> {
+    let flag = Arc::new(AtomicBool::new(false));
+    *TRANSCRIBE_CANCEL.lock() = Some(flag.clone());
+    flag
+}
+
+fn end_transcribe_cancel() {
+    *TRANSCRIBE_CANCEL.lock() = None;
+}
+
+/// Cancel a running timed / chunked transcription (#118).
+#[tauri::command]
+pub fn cancel_whisper_transcribe() -> bool {
+    TRANSCRIBE_CANCEL
+        .lock()
+        .as_ref()
+        .map(|f| {
+            f.store(true, Ordering::SeqCst);
+            true
+        })
+        .unwrap_or(false)
+}
+
+fn join_segment_text(segments: &[TranscriptSegment]) -> String {
+    segments
+        .iter()
+        .map(|s| s.text.as_str())
+        .filter(|t| !t.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn transcribe_file_timed(
+    app: &tauri::AppHandle,
+    model: &Path,
+    full: &Path,
+) -> Result<TimedTranscript, String> {
+    let cancel = begin_transcribe_cancel();
+    let result = (|| {
+        let ext = full
+            .extension()
+            .and_then(|e| e.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+
+        // PCM WAV → chunk for progress/cancel on long meetings.
+        if ext == "wav" {
+            if let Ok(info) = read_wav_info(full) {
+                let frame_bytes = (info.channels as u64) * (info.bits_per_sample as u64 / 8).max(1);
+                let chunk_frames = (info.sample_rate as u64) * MEETING_CHUNK_SECS;
+                let chunk_bytes = chunk_frames * frame_bytes;
+                if chunk_bytes > 0 && info.data_bytes > chunk_bytes {
+                    let total_chunks = info.data_bytes.div_ceil(chunk_bytes).max(1);
+                    let mut all = Vec::new();
+                    let mut index = 0u64;
+                    let mut offset_bytes = 0u64;
+                    while offset_bytes < info.data_bytes {
+                        if cancel.load(Ordering::SeqCst) {
+                            return Ok(TimedTranscript {
+                                text: join_segment_text(&all),
+                                segments: all,
+                                cancelled: true,
+                            });
+                        }
+                        index += 1;
+                        let take = (info.data_bytes - offset_bytes).min(chunk_bytes);
+                        // Align to frame
+                        let take = take - (take % frame_bytes.max(1));
+                        if take == 0 {
+                            break;
+                        }
+                        emit_tx_progress(
+                            app,
+                            &format!("Transcribing chunk {index}/{total_chunks}…"),
+                        );
+                        let tmp = tmp_dir()?.join(format!(
+                            "meeting-chunk-{}-{}.wav",
+                            SystemTime::now()
+                                .duration_since(UNIX_EPOCH)
+                                .map(|d| d.as_nanos())
+                                .unwrap_or(0),
+                            index
+                        ));
+                        write_wav_chunk(full, &info, offset_bytes, take, &tmp)?;
+                        let offset_ms = (offset_bytes / frame_bytes.max(1)) * 1000
+                            / info.sample_rate.max(1) as u64;
+                        let raw = match run_whisper(app, model, &tmp, true, Some(cancel.clone())) {
+                            Ok(r) => r,
+                            Err(e) if e.contains("cancelled") => {
+                                let _ = fs::remove_file(&tmp);
+                                return Ok(TimedTranscript {
+                                    text: join_segment_text(&all),
+                                    segments: all,
+                                    cancelled: true,
+                                });
+                            }
+                            Err(e) => {
+                                let _ = fs::remove_file(&tmp);
+                                return Err(e);
+                            }
+                        };
+                        let _ = fs::remove_file(&tmp);
+                        all.extend(parse_whisper_segments(&raw, offset_ms));
+                        offset_bytes += take;
+                    }
+                    if all.is_empty() && !cancel.load(Ordering::SeqCst) {
+                        return Err(crate::i18n::t("dictation.noSpeech"));
+                    }
+                    return Ok(TimedTranscript {
+                        text: join_segment_text(&all),
+                        segments: all,
+                        cancelled: cancel.load(Ordering::SeqCst),
+                    });
+                }
+            }
+        }
+
+        emit_tx_progress(app, "Transcribing…");
+        let raw = match run_whisper(app, model, full, true, Some(cancel.clone())) {
+            Ok(r) => r,
+            Err(e) if e.contains("cancelled") => {
+                return Ok(TimedTranscript {
+                    segments: vec![],
+                    text: String::new(),
+                    cancelled: true,
+                });
+            }
+            Err(e) => return Err(e),
+        };
+        let segments = parse_whisper_segments(&raw, 0);
+        if segments.is_empty() {
+            // Fallback: no timestamps in output — treat as one block.
+            let text = clean_transcript(&raw);
+            if text.is_empty() {
+                return Err(crate::i18n::t("dictation.noSpeech"));
+            }
+            return Ok(TimedTranscript {
+                segments: vec![TranscriptSegment {
+                    start_ms: 0,
+                    end_ms: 0,
+                    text: text.clone(),
+                }],
+                text,
+                cancelled: false,
+            });
+        }
+        Ok(TimedTranscript {
+            text: join_segment_text(&segments),
+            segments,
+            cancelled: false,
+        })
+    })();
+    end_transcribe_cancel();
+    result
+}
+
+/// Timed / chunked transcription for meeting capture (#118). Emits
+/// `whisper-transcribe-progress`; cancel via `cancel_whisper_transcribe`.
+#[tauri::command(async)]
+pub fn transcribe_media_timed(
+    app: tauri::AppHandle,
+    relative: String,
+    state: tauri::State<'_, crate::state::AppState>,
+) -> Result<TimedTranscript, String> {
+    let vault = state
+        .vault_path
+        .lock()
+        .clone()
+        .ok_or_else(|| "No vault open".to_string())?;
+    crate::crash::catch_panic(std::panic::AssertUnwindSafe(|| {
+        let model = prepare_model(&app)?;
+        let cleaned = relative.trim_start_matches("./").replace('\\', "/");
+        if !cleaned.starts_with("media/") {
+            return Err("Can only transcribe files under media/".into());
+        }
+        let full = crate::vault::resolve_vault_file(&vault, &cleaned).map_err(|e| e.to_string())?;
+        if !full.is_file() {
+            return Err(format!("Media not found: {cleaned}"));
+        }
+        if !is_whisper_audio_ext(&full) {
+            return Err(
+                "Unsupported audio type — use wav, mp3, ogg, or flac for local transcription"
+                    .into(),
+            );
+        }
+        transcribe_file_timed(&app, &model, &full)
+    }))
+}
+
+#[cfg(test)]
+mod timed_tests {
+    use super::*;
+
+    #[test]
+    fn parses_whisper_timestamp_line() {
+        let raw = "[00:00:01.500 --> 00:00:04.000]  Hello there\nmain: stuff\n";
+        let segs = parse_whisper_segments(raw, 60_000);
+        assert_eq!(segs.len(), 1);
+        assert_eq!(segs[0].start_ms, 61_500);
+        assert_eq!(segs[0].end_ms, 64_000);
+        assert_eq!(segs[0].text, "Hello there");
+    }
+
+    #[test]
+    fn parse_ts_hms_basic() {
+        assert_eq!(parse_ts_hms("00:01:30.000"), Some(90_000));
+        assert_eq!(parse_ts_hms("1:00:00.5"), Some(3_600_500));
+    }
 }

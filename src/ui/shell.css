@@ -3053,6 +3053,25 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
   margin-bottom: 0.35rem;
 }
 
+.transcript-ts {
+  display: inline;
+  margin: 0;
+  padding: 0 0.15em;
+  border: none;
+  border-radius: 0.2em;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.transcript-ts:hover,
+.transcript-ts:focus-visible {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  outline: none;
+}
+
 .preview-audio {
   width: 100%;
   display: block;

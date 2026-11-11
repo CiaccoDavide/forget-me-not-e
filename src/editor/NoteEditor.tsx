@@ -287,6 +287,7 @@ export function NoteEditor({
   const onOpenReadAloudSettingsRef = useRef(onOpenReadAloudSettings);
   onOpenReadAloudSettingsRef.current = onOpenReadAloudSettings;
   const [audioCaptureOpen, setAudioCaptureOpen] = useState(false);
+  const [meetingCaptureOpen, setMeetingCaptureOpen] = useState(false);
   const [assistOpen, setAssistOpen] = useState(false);
   const [assistSeed, setAssistSeed] = useState<AssistSeed | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -2224,6 +2225,11 @@ export function NoteEditor({
                 onSelect: () => setAudioCaptureOpen(true),
               },
               {
+                id: "record-meeting",
+                label: t("meeting.recordMenu"),
+                onSelect: () => setMeetingCaptureOpen(true),
+              },
+              {
                 id: "dictate-local",
                 label: dictateRecording
                   ? t("dictation.stopDictate")
@@ -2563,6 +2569,19 @@ export function NoteEditor({
         }}
         onError={onError}
         onSavedMedia={onMediaSaved}
+      />
+      <AudioCaptureOverlay
+        open={meetingCaptureOpen}
+        mode="meeting"
+        onClose={() => setMeetingCaptureOpen(false)}
+        onInsert={() => {
+          /* meeting writes its own note */
+        }}
+        onError={onError}
+        onSavedMedia={onMediaSaved}
+        onMeetingNoteReady={(path) => {
+          void onOpenNote(path);
+        }}
       />
       {onOpenShortcuts && (
         <EditorStatusBar

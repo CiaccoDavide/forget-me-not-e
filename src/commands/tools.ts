@@ -31,7 +31,8 @@ export type CommandToolName =
   | "open_weather"
   | "open_relax"
   | "fun_fact"
-  | "weather_report";
+  | "weather_report"
+  | "record_meeting";
 
 export const COMMAND_TOOLS = [
   {
@@ -203,6 +204,16 @@ export const COMMAND_TOOLS = [
     parameters: { type: "object", properties: {}, required: [] as string[] },
     triggers: [
       String.raw`\b(weather|forecast|meteo|temperature)\b`,
+    ],
+  },
+  {
+    name: "record_meeting",
+    description:
+      "Start meeting capture: record (or process) audio into a Meetings note with transcript, summary, and confirmed action items. On-device only.",
+    parameters: { type: "object", properties: {}, required: [] as string[] },
+    triggers: [
+      String.raw`\b(record|start|capture)\b.*\bmeeting\b`,
+      String.raw`\bmeeting (note|capture|recording)\b`,
     ],
   },
   {
@@ -558,6 +569,8 @@ export type CommandHandlers = {
   funFact: () => Promise<string> | string;
   /** Short forecast text for the overlay toast / reply. */
   weatherReport: () => Promise<string> | string;
+  /** Open meeting capture overlay (#118). */
+  recordMeeting: () => void;
   startFocus: (args?: StartFocusArgs) => void;
   pauseFocus: (args?: FocusLabelArgs) => void;
   resumeFocus: (args?: FocusLabelArgs) => void;
@@ -793,6 +806,10 @@ export async function executeCommandCalls(
         done.push(fact.trim() || "fun_fact");
         break;
       }
+      case "record_meeting":
+        handlers.recordMeeting();
+        done.push("record_meeting");
+        break;
       case "weather_report": {
         const summary = await handlers.weatherReport();
         done.push(summary.trim() || "weather_report");
