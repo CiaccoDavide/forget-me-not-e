@@ -1502,5 +1502,28 @@
     "panelHelp": "Pronóstico de tu ciudad guardada. Cambia el lugar abajo.",
     "refresh": "Actualizar",
     "changeCity": "Cambiar ciudad"
+  },
+  "relax": {
+    "title": "Relax",
+    "help": "Un lugar para una pausa breve: pequeños juegos que funcionan por completo en este dispositivo.",
+    "noGames": "Los juegos están en camino.",
+    "play": "Jugar",
+    "continue": "Continuar",
+    "statsBest": "Récord {{value}}",
+    "statsStreak": "Racha {{count}}",
+    "statsPlays": "Partidas {{count}}",
+    "statsNone": "Aún sin jugar",
+    "pause": "Pausa",
+    "resume": "Reanudar",
+    "restart": "Reiniciar",
+    "howTo": "Cómo se juega",
+    "backToHub": "Volver a Relax",
+    "paused": "En pausa",
+    "offerOnBreak": "Ofrecer Relax cuando empiece una pausa de Focus",
+    "offerOnBreakHelp": "Muestra un pequeño aviso al terminar una fase de trabajo del pomodoro y te avisa cuando acaba la pausa.",
+    "breakOfferTitle": "Hora de una pausa.",
+    "breakOfferOpen": "Relax durante la pausa",
+    "breakOver": "Pausa terminada.",
+    "breakOverBackToFocus": "Volver a Focus"
   }
 }

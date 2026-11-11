@@ -12,6 +12,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Relax section (More → Relax, “open relax” in the Command overlay, Perspectives): a hub for small offline games with a shared game frame (pause, restart, how to play), per-vault stats, and an optional “Relax for the break” offer when a Focus pomodoro break starts (#129).
 - Insight note graph: zoom/pan (+ reset), active-note pulse, find/jump, denser label/edge readability (#95).
 - Eight more theme presets (Ocean, Slate, Ember, Nord, Rose, Sand, Paper, Dusk) — 14 total (#104).
 - News starter pack: Space / astronomy feeds, more world/tech/science/AI sources, and a topic-grouped Follow picker (#97).

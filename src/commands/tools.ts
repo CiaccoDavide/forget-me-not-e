@@ -29,6 +29,7 @@ export type CommandToolName =
   | "export_docx"
   | "read_aloud"
   | "open_weather"
+  | "open_relax"
   | "weather_report";
 
 export const COMMAND_TOOLS = [
@@ -175,6 +176,16 @@ export const COMMAND_TOOLS = [
     parameters: { type: "object", properties: {}, required: [] as string[] },
     triggers: [
       String.raw`\b(open|show)\b.*\b(weather|forecast|meteo)\b`,
+    ],
+  },
+  {
+    name: "open_relax",
+    description:
+      "Open the Relax section (small offline games and the fun fact of the day). Use when the user wants to relax, take a break, or play a game.",
+    parameters: { type: "object", properties: {}, required: [] as string[] },
+    triggers: [
+      String.raw`\b(open|show|play)\b.*\b(relax|games?)\b`,
+      String.raw`\brelax\b`,
     ],
   },
   {
@@ -532,6 +543,7 @@ export type CommandHandlers = {
   openReview: () => void;
   openSync: () => void;
   openWeather: () => void;
+  openRelax: () => void;
   /** Short forecast text for the overlay toast / reply. */
   weatherReport: () => Promise<string> | string;
   startFocus: (args?: StartFocusArgs) => void;
@@ -762,6 +774,10 @@ export async function executeCommandCalls(
       case "open_weather":
         handlers.openWeather();
         done.push("open_weather");
+        break;
+      case "open_relax":
+        handlers.openRelax();
+        done.push("open_relax");
         break;
       case "weather_report": {
         const summary = await handlers.weatherReport();

@@ -76,9 +76,10 @@ Preview split order (see ADR-0002): **canvas → lock → query → card → scr
 | **Review** | `mainMode` `review`: due flashcards + SRS grades | |
 | **Import wizard** | Settings → Vault: Obsidian/Logseq dry-run copy into the **open** vault | Opening the source folder as the active vault |
 | **Perspective** | Saved view: folders, filters, optional `accent` / `icon` / `shortcutSlot` (⌘⌃1–9) / `mainMode`. Type `Perspective` in `src/vault/types.ts` | “desk” (UI copy) and “space” (`spaces.ts`, `space-switcher`, i18n keys) in new docs |
-| **Main mode** | Which panel fills the main area (`MainMode` in `Workspace.tsx`): note, brief, insight, library, calendar, focus, sync, settings, trash, board, review, news, weather | “tab”, “page” |
+| **Main mode** | Which panel fills the main area (`MainMode` in `Workspace.tsx`): note, brief, insight, library, calendar, focus, sync, settings, trash, board, review, news, weather, relax | “tab”, “page” |
 | **Brief** | Morning brief mode: overdue tasks, today’s events, pinned notes, daily notes, optional weather strip; optional Assist priorities (insert-only) | |
 | **Weather** | `mainMode` `weather`: city forecast (Open-Meteo) for a user-chosen place; also on Morning Brief; prefs in Settings | “meteo” as the only product name |
+| **Relax** | `mainMode` `relax`: hub of small offline games (registry in `src/relax/registry.ts`, shared **game frame**) and the Fun fact of the day; stats in `.forgetmenote/relax/stats.json`; optional offer when a Focus break starts | “arcade”, “games mode” |
 | **Insight** | Graph / map modes / activity heatmap / weekly focus stats | |
 | **Library** | Media library (local `media/` + remote S3 uploads) | |
 | **Calendar** | Month / week / day over `@due` + `@event`; ICS import, agenda export; **time blocking** = drag to create `@event` on the daily note | |

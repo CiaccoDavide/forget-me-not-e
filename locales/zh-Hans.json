@@ -1502,5 +1502,28 @@
     "panelHelp": "已保存城市的预报。可在下方更改地点。",
     "refresh": "刷新预报",
     "changeCity": "更改城市"
+  },
+  "relax": {
+    "title": "放松",
+    "help": "小憩片刻的地方：小游戏完全在本设备上运行。",
+    "noGames": "游戏即将推出。",
+    "play": "开始",
+    "continue": "继续",
+    "statsBest": "最佳 {{value}}",
+    "statsStreak": "连胜 {{count}}",
+    "statsPlays": "已玩 {{count}} 次",
+    "statsNone": "尚未玩过",
+    "pause": "暂停",
+    "resume": "继续",
+    "restart": "重新开始",
+    "howTo": "玩法",
+    "backToHub": "返回放松",
+    "paused": "已暂停",
+    "offerOnBreak": "Focus 休息开始时提示放松",
+    "offerOnBreakHelp": "番茄钟工作阶段结束时显示小提示，并在休息结束时提醒你。",
+    "breakOfferTitle": "休息时间到了。",
+    "breakOfferOpen": "休息时放松一下",
+    "breakOver": "休息结束。",
+    "breakOverBackToFocus": "返回 Focus"
   }
 }

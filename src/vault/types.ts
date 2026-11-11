@@ -50,7 +50,8 @@ export type PerspectiveMainMode =
   | "board"
   | "review"
   | "news"
-  | "weather";
+  | "weather"
+  | "relax";
 
 export type Perspective = {
   id: string;

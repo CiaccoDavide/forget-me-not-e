@@ -1502,5 +1502,28 @@
     "panelHelp": "Prévisions pour votre ville. Changez le lieu ci-dessous.",
     "refresh": "Actualiser",
     "changeCity": "Changer de ville"
+  },
+  "relax": {
+    "title": "Détente",
+    "help": "Un endroit pour une courte pause : de petits jeux qui fonctionnent entièrement sur cet appareil.",
+    "noGames": "Les jeux arrivent bientôt.",
+    "play": "Jouer",
+    "continue": "Continuer",
+    "statsBest": "Record {{value}}",
+    "statsStreak": "Série {{count}}",
+    "statsPlays": "Parties {{count}}",
+    "statsNone": "Jamais joué",
+    "pause": "Pause",
+    "resume": "Reprendre",
+    "restart": "Recommencer",
+    "howTo": "Comment jouer",
+    "backToHub": "Retour à Détente",
+    "paused": "En pause",
+    "offerOnBreak": "Proposer Détente quand une pause Focus commence",
+    "offerOnBreakHelp": "Affiche un petit message à la fin d’une phase de travail pomodoro et vous prévient quand la pause est terminée.",
+    "breakOfferTitle": "C’est l’heure de la pause.",
+    "breakOfferOpen": "Se détendre pendant la pause",
+    "breakOver": "Pause terminée.",
+    "breakOverBackToFocus": "Retour à Focus"
   }
 }

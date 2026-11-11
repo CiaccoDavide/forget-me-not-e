@@ -1048,6 +1048,21 @@ pub fn write_task_board(
 }
 
 #[tauri::command]
+pub fn read_relax_state(state: State<'_, AppState>) -> Result<serde_json::Value, VaultError> {
+    let vault = require_vault(&state)?;
+    vault::read_relax_state(&vault)
+}
+
+#[tauri::command]
+pub fn write_relax_state(
+    state: serde_json::Value,
+    app_state: State<'_, AppState>,
+) -> Result<(), VaultError> {
+    let vault = require_vault(&app_state)?;
+    vault::write_relax_state(&vault, &state)
+}
+
+#[tauri::command]
 pub fn read_srs(state: State<'_, AppState>) -> Result<vault::SrsStateFile, VaultError> {
     let vault = require_vault(&state)?;
     vault::read_srs(&vault)

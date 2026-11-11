@@ -1502,5 +1502,28 @@
     "panelHelp": "保存した都市の予報。下で場所を変更できます。",
     "refresh": "予報を更新",
     "changeCity": "都市を変更"
+  },
+  "relax": {
+    "title": "リラックス",
+    "help": "ひと休みのための場所です。小さなゲームはすべてこのデバイス上で動きます。",
+    "noGames": "ゲームは準備中です。",
+    "play": "プレイ",
+    "continue": "続ける",
+    "statsBest": "ベスト {{value}}",
+    "statsStreak": "連続 {{count}}",
+    "statsPlays": "プレイ回数 {{count}}",
+    "statsNone": "未プレイ",
+    "pause": "一時停止",
+    "resume": "再開",
+    "restart": "やり直す",
+    "howTo": "遊び方",
+    "backToHub": "リラックスに戻る",
+    "paused": "一時停止中",
+    "offerOnBreak": "Focus の休憩開始時にリラックスを提案する",
+    "offerOnBreakHelp": "ポモドーロの作業フェーズが終わると小さな案内を表示し、休憩の終了も知らせます。",
+    "breakOfferTitle": "休憩の時間です。",
+    "breakOfferOpen": "休憩中にリラックス",
+    "breakOver": "休憩終了です。",
+    "breakOverBackToFocus": "Focus に戻る"
   }
 }

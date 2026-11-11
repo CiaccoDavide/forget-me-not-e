@@ -1502,5 +1502,28 @@
     "panelHelp": "저장한 도시의 예보입니다. 아래에서 위치를 바꿀 수 있습니다.",
     "refresh": "예보 새로고침",
     "changeCity": "도시 변경"
+  },
+  "relax": {
+    "title": "휴식",
+    "help": "잠깐 쉬어 가는 곳입니다. 작은 게임은 모두 이 기기에서만 실행됩니다.",
+    "noGames": "게임이 곧 추가됩니다.",
+    "play": "플레이",
+    "continue": "이어하기",
+    "statsBest": "최고 {{value}}",
+    "statsStreak": "연속 {{count}}",
+    "statsPlays": "플레이 {{count}}회",
+    "statsNone": "아직 플레이하지 않음",
+    "pause": "일시정지",
+    "resume": "계속",
+    "restart": "다시 시작",
+    "howTo": "게임 방법",
+    "backToHub": "휴식으로 돌아가기",
+    "paused": "일시정지됨",
+    "offerOnBreak": "Focus 휴식이 시작되면 휴식 제안",
+    "offerOnBreakHelp": "포모도로 작업 단계가 끝나면 작은 안내를 표시하고 휴식이 끝나면 알려 줍니다.",
+    "breakOfferTitle": "쉬는 시간입니다.",
+    "breakOfferOpen": "휴식 시간에 쉬기",
+    "breakOver": "휴식이 끝났습니다.",
+    "breakOverBackToFocus": "Focus로 돌아가기"
   }
 }

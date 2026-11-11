@@ -12,6 +12,7 @@ import { MorningBrief } from "../MorningBrief";
 import { NewsView } from "../../news/NewsView";
 import { NoteEditor } from "../../editor/NoteEditor";
 import { WeatherView } from "../../weather/WeatherView";
+import { RelaxView } from "../../relax";
 import { ReviewPanel, collectCardsFromDocs } from "../../cards";
 import { SettingsPanel } from "../SettingsPanel";
 import { SyncPanel } from "../../sync/SyncPanel";
@@ -325,6 +326,12 @@ export function MainModePanel() {
           onClose={() => setMainMode("note")}
           onError={setError}
           onOk={(msg) => setOkMsg(msg)}
+        />
+      ) : mainMode === "relax" ? (
+        <RelaxView
+          onClose={() => setMainMode("note")}
+          onOpenFocus={() => setMainMode("focus")}
+          onError={setError}
         />
       ) : mainMode === "trash" ? (
         <TrashPanel

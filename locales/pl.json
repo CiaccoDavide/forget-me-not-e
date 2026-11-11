@@ -1502,5 +1502,28 @@
     "panelHelp": "Prognoza dla zapisanego miasta. Zmień miejsce poniżej.",
     "refresh": "Odśwież",
     "changeCity": "Zmień miasto"
+  },
+  "relax": {
+    "title": "Relaks",
+    "help": "Miejsce na krótką przerwę: małe gry działające w całości na tym urządzeniu.",
+    "noGames": "Gry są w drodze.",
+    "play": "Graj",
+    "continue": "Kontynuuj",
+    "statsBest": "Rekord {{value}}",
+    "statsStreak": "Seria {{count}}",
+    "statsPlays": "Rozegrane {{count}}",
+    "statsNone": "Jeszcze nie grano",
+    "pause": "Pauza",
+    "resume": "Wznów",
+    "restart": "Od nowa",
+    "howTo": "Jak grać",
+    "backToHub": "Wróć do Relaksu",
+    "paused": "Wstrzymano",
+    "offerOnBreak": "Proponuj Relaks, gdy zaczyna się przerwa Focus",
+    "offerOnBreakHelp": "Pokazuje małą podpowiedź po zakończeniu fazy pracy pomodoro i informuje, kiedy przerwa się kończy.",
+    "breakOfferTitle": "Czas na przerwę.",
+    "breakOfferOpen": "Relaks na przerwę",
+    "breakOver": "Koniec przerwy.",
+    "breakOverBackToFocus": "Wróć do Focus"
   }
 }

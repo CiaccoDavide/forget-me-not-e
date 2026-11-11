@@ -49,6 +49,7 @@ import {
 } from "../../weather/api";
 import { formatWeatherReport } from "../../weather/summary";
 import { weatherCondition } from "../../weather/wmo";
+import { RelaxBreakOffer } from "../../relax";
 import {
   startReadAloud,
   stopReadAloud,
@@ -259,7 +260,8 @@ type MainMode =
   | "board"
   | "review"
   | "news"
-  | "weather";
+  | "weather"
+  | "relax";
 
 export function Workspace({
   vaultPath,
@@ -2659,6 +2661,7 @@ export function Workspace({
                 mainMode === "review" ||
                 mainMode === "news" ||
                 mainMode === "weather" ||
+                mainMode === "relax" ||
                 mainMode === "sync" ||
                 mainMode === "settings"
               }
@@ -2693,6 +2696,11 @@ export function Workspace({
                   id: "weather",
                   label: t("weather.panelTitle"),
                   onSelect: () => setMainMode("weather"),
+                },
+                {
+                  id: "relax",
+                  label: t("relax.title"),
+                  onSelect: () => setMainMode("relax"),
                 },
                 {
                   id: "sync",
@@ -3550,6 +3558,7 @@ export function Workspace({
             openReview: () => setMainMode("review"),
             openSync: () => setMainMode("sync"),
             openWeather: () => setMainMode("weather"),
+            openRelax: () => setMainMode("relax"),
             weatherReport: async () => {
               const c = await getAppConfig();
               const prefs = prefsFromAppConfig(c);
@@ -3946,6 +3955,10 @@ export function Workspace({
         />
       )}
 
+      <RelaxBreakOffer
+        inRelax={mainMode === "relax"}
+        onOpenRelax={() => setMainMode("relax")}
+      />
       <Toast
         error={error}
         ok={okMsg}

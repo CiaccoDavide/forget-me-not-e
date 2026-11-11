@@ -1502,5 +1502,28 @@
     "panelHelp": "Voorspelling voor je opgeslagen stad. Wijzig hieronder.",
     "refresh": "Vernieuwen",
     "changeCity": "Stad wijzigen"
+  },
+  "relax": {
+    "title": "Ontspannen",
+    "help": "Een plek voor een korte pauze: kleine spellen die volledig op dit apparaat draaien.",
+    "noGames": "Spellen komen eraan.",
+    "play": "Spelen",
+    "continue": "Doorgaan",
+    "statsBest": "Beste {{value}}",
+    "statsStreak": "Reeks {{count}}",
+    "statsPlays": "Gespeeld {{count}}",
+    "statsNone": "Nog niet gespeeld",
+    "pause": "Pauzeren",
+    "resume": "Hervatten",
+    "restart": "Opnieuw beginnen",
+    "howTo": "Zo speel je",
+    "backToHub": "Terug naar Ontspannen",
+    "paused": "Gepauzeerd",
+    "offerOnBreak": "Ontspannen aanbieden wanneer een Focus-pauze begint",
+    "offerOnBreakHelp": "Toont een kleine melding wanneer een pomodoro-werkfase eindigt en laat weten wanneer de pauze voorbij is.",
+    "breakOfferTitle": "Tijd voor pauze.",
+    "breakOfferOpen": "Ontspannen tijdens de pauze",
+    "breakOver": "Pauze voorbij.",
+    "breakOverBackToFocus": "Terug naar Focus"
   }
 }

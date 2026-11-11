@@ -1502,5 +1502,28 @@
     "panelHelp": "Forecast for your saved city. Change the place anytime below.",
     "refresh": "Refresh forecast",
     "changeCity": "Change city"
+  },
+  "relax": {
+    "title": "Relax",
+    "help": "A place for a short break: small games that run entirely on this device.",
+    "noGames": "Games are on their way.",
+    "play": "Play",
+    "continue": "Continue",
+    "statsBest": "Best {{value}}",
+    "statsStreak": "Streak {{count}}",
+    "statsPlays": "Played {{count}}",
+    "statsNone": "Not played yet",
+    "pause": "Pause",
+    "resume": "Resume",
+    "restart": "Restart",
+    "howTo": "How to play",
+    "backToHub": "Back to Relax",
+    "paused": "Paused",
+    "offerOnBreak": "Offer Relax when a Focus break starts",
+    "offerOnBreakHelp": "Shows a small prompt when a pomodoro work phase ends, and tells you when the break is over.",
+    "breakOfferTitle": "Break time.",
+    "breakOfferOpen": "Relax for the break",
+    "breakOver": "Break over.",
+    "breakOverBackToFocus": "Back to Focus"
   }
 }

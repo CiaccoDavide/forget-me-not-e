@@ -1,4 +1,5 @@
 import { sendNotification } from "@tauri-apps/plugin-notification";
+import { announceFocusBreak } from "../relax/breakOffer";
 import { ArrowLeft } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -337,6 +338,7 @@ export function FocusPanel({
             "break",
             Date.now(),
           );
+          if (next.endAtMs != null) announceFocusBreak(next.endAtMs);
           return next;
         }
         void notifyComplete(

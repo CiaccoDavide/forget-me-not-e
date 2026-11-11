@@ -22,6 +22,8 @@ pub const ASSIST_MEMORY_CAP_BYTES: usize = 4096;
 pub const BOARDS_DIR: &str = "boards";
 pub const DEFAULT_BOARD_FILE: &str = "default.json";
 pub const SRS_FILE: &str = "srs.json";
+pub const RELAX_DIR: &str = "relax";
+pub const RELAX_STATS_FILE: &str = "stats.json";
 pub const WELCOME_NOTE: &str = "Welcome.md";
 
 /// One-time rename `.takemenote` → `.forgetmenote` when opening an older vault.
@@ -2230,6 +2232,62 @@ pub fn write_srs(vault: &Path, file: &SrsStateFile) -> Result<(), VaultError> {
     saved.version = 1;
     crate::atomic::write_atomic(srs_path(vault), serde_json::to_string_pretty(&saved)?)?;
     Ok(())
+}
+
+fn relax_stats_path(vault: &Path) -> PathBuf {
+    vault.join(META_DIR).join(RELAX_DIR).join(RELAX_STATS_FILE)
+}
+
+/// Relax state (#129) is an opaque JSON document owned by the frontend.
+/// A missing, empty or corrupt file reads as `null` so the UI starts clean.
+pub fn read_relax_state(vault: &Path) -> Result<serde_json::Value, VaultError> {
+    migrate_vault_meta(vault)?;
+    let path = relax_stats_path(vault);
+    if !path.exists() {
+        return Ok(serde_json::Value::Null);
+    }
+    let raw = fs::read_to_string(&path)?;
+    Ok(serde_json::from_str(&raw).unwrap_or(serde_json::Value::Null))
+}
+
+pub fn write_relax_state(vault: &Path, state: &serde_json::Value) -> Result<(), VaultError> {
+    migrate_vault_meta(vault)?;
+    if !state.is_object() {
+        return Err(VaultError::Message(
+            "Relax state must be a JSON object".into(),
+        ));
+    }
+    let path = relax_stats_path(vault);
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    crate::atomic::write_atomic(path, serde_json::to_string_pretty(state)?)?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod relax_state_tests {
+    use super::*;
+
+    #[test]
+    fn missing_and_corrupt_read_as_null_and_objects_round_trip() {
+        let vault = std::env::temp_dir().join(format!("fmn-relax-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&vault);
+        fs::create_dir_all(vault.join(META_DIR)).unwrap();
+
+        assert!(read_relax_state(&vault).unwrap().is_null());
+
+        let state = serde_json::json!({ "version": 1, "games": { "g": { "plays": 2 } } });
+        write_relax_state(&vault, &state).unwrap();
+        assert_eq!(read_relax_state(&vault).unwrap(), state);
+
+        assert!(write_relax_state(&vault, &serde_json::json!([1, 2])).is_err());
+
+        fs::write(relax_stats_path(&vault), "{ not json").unwrap();
+        assert!(read_relax_state(&vault).unwrap().is_null());
+
+        let _ = fs::remove_dir_all(&vault);
+    }
 }
 
 #[cfg(test)]

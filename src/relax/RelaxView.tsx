@@ -1,0 +1,255 @@
+/** Relax mainMode (#129): hub of small offline games, plus the game frame. */
+import { ArrowLeft, Gamepad2 } from "lucide-react";
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useTranslation } from "react-i18next";
+import { IconBtn } from "../ui/IconBtn";
+import { Spinner } from "../ui/Spinner";
+import { readRelaxState, writeRelaxState } from "./api";
+import { getAcceptedBreak, setAcceptedBreak } from "./breakOffer";
+import { GameFrame } from "./GameFrame";
+import { RELAX_GAMES, findRelaxGame, type RelaxGame } from "./registry";
+import {
+  emptyRelaxState,
+  gameStats,
+  recordResult,
+  withGame,
+  type GameResult,
+  type GameStats,
+  type RelaxState,
+} from "./stats";
+import "./relax.css";
+
+type Props = {
+  onClose: () => void;
+  onOpenFocus: () => void;
+  onError?: (message: string) => void;
+};
+
+const lazyCache = new Map<string, ReturnType<typeof lazy>>();
+function lazyGame(game: RelaxGame) {
+  let cmp = lazyCache.get(game.id);
+  if (!cmp) {
+    cmp = lazy(game.load);
+    lazyCache.set(game.id, cmp);
+  }
+  return cmp;
+}
+
+export function RelaxView({ onClose, onOpenFocus, onError }: Props) {
+  const { t } = useTranslation();
+  const [state, setState] = useState<RelaxState>(emptyRelaxState);
+  const [loaded, setLoaded] = useState(false);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [paused, setPaused] = useState(false);
+  const [showHowTo, setShowHowTo] = useState(false);
+  const [status, setStatus] = useState("");
+  const [round, setRound] = useState(0);
+  const [breakOver, setBreakOver] = useState(false);
+  const stateRef = useRef(state);
+
+  useEffect(() => {
+    let alive = true;
+    void readRelaxState().then((s) => {
+      if (!alive) return;
+      stateRef.current = s;
+      setState(s);
+      setLoaded(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const update = useCallback(
+    (fn: (prev: RelaxState) => RelaxState) => {
+      const next = fn(stateRef.current);
+      stateRef.current = next;
+      setState(next);
+      writeRelaxState(next).catch((err) =>
+        onError?.(err instanceof Error ? err.message : String(err)),
+      );
+    },
+    [onError],
+  );
+
+  // Opened from a Focus break offer: say when the break is over.
+  useEffect(() => {
+    const endsAt = getAcceptedBreak();
+    if (endsAt == null) return;
+    const id = window.setTimeout(
+      () => {
+        setAcceptedBreak(null);
+        setBreakOver(true);
+      },
+      Math.max(0, endsAt - Date.now()),
+    );
+    return () => window.clearTimeout(id);
+  }, []);
+
+  const active = findRelaxGame(activeId);
+  const Game = useMemo(() => (active ? lazyGame(active) : null), [active]);
+  // Stats handed to the game are a snapshot taken when the round starts, so
+  // saving progress does not re-render the game with its own echo.
+  const roundStats = useMemo<GameStats>(
+    () => (activeId ? gameStats(stateRef.current, activeId) : gameStats(emptyRelaxState(), "")),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [activeId, round],
+  );
+
+  const openGame = (id: string) => {
+    setStatus("");
+    setPaused(false);
+    setShowHowTo(false);
+    setRound((n) => n + 1);
+    setActiveId(id);
+  };
+
+  const saveProgress = useCallback(
+    (progress: unknown) => {
+      if (!activeId) return;
+      update((prev) =>
+        withGame(prev, activeId, {
+          ...gameStats(prev, activeId),
+          progress: progress ?? null,
+        }),
+      );
+    },
+    [activeId, update],
+  );
+
+  const reportResult = useCallback(
+    (result: GameResult) => {
+      if (!activeId) return;
+      update((prev) =>
+        withGame(prev, activeId, recordResult(gameStats(prev, activeId), result)),
+      );
+    },
+    [activeId, update],
+  );
+
+  const breakBanner = breakOver ? (
+    <div className="relax-break-over" role="status">
+      <span>{t("relax.breakOver")}</span>
+      <button type="button" className="btn btn-primary" onClick={onOpenFocus}>
+        {t("relax.breakOverBackToFocus")}
+      </button>
+      <button type="button" className="btn btn-ghost" onClick={() => setBreakOver(false)}>
+        {t("common.dismiss")}
+      </button>
+    </div>
+  ) : null;
+
+  if (active && Game) {
+    return (
+      <>
+        {breakBanner}
+        <GameFrame
+          title={t(active.titleKey)}
+          status={status}
+          howTo={t(active.howToKey)}
+          showHowTo={showHowTo}
+          onToggleHowTo={setShowHowTo}
+          paused={paused}
+          onPausedChange={setPaused}
+          onRestart={() => {
+            saveProgress(null);
+            setStatus("");
+            setPaused(false);
+            setRound((n) => n + 1);
+          }}
+          onBack={() => setActiveId(null)}
+        >
+          <Suspense fallback={<Spinner />}>
+            <Game
+              key={`${active.id}:${round}`}
+              paused={paused}
+              stats={roundStats}
+              saveProgress={saveProgress}
+              reportResult={reportResult}
+              setStatus={setStatus}
+            />
+          </Suspense>
+        </GameFrame>
+      </>
+    );
+  }
+
+  return (
+    <div className="editor-pane sync-pane relax-pane">
+      <div className="editor-toolbar">
+        <div className="editor-toolbar-left">
+          <div className="editor-title">{t("relax.title")}</div>
+        </div>
+        <div className="editor-toolbar-right">
+          <IconBtn icon={ArrowLeft} flipInRtl title={t("common.back")} onClick={onClose} />
+        </div>
+      </div>
+      <div className="sync-body relax-hub">
+        {breakBanner}
+        <p className="sync-help muted">{t("relax.help")}</p>
+        {RELAX_GAMES.length === 0 ? (
+          <div className="relax-empty muted">
+            <Gamepad2 size={28} aria-hidden />
+            <p>{t("relax.noGames")}</p>
+          </div>
+        ) : (
+          <ul className="relax-grid">
+            {RELAX_GAMES.map((game) => {
+              const stats = gameStats(state, game.id);
+              const Icon = game.icon;
+              const facts: string[] = [];
+              if (stats.best != null) facts.push(t("relax.statsBest", { value: stats.best }));
+              if (stats.streak > 0) facts.push(t("relax.statsStreak", { count: stats.streak }));
+              if (stats.plays > 0) facts.push(t("relax.statsPlays", { count: stats.plays }));
+              return (
+                <li key={game.id} className="sync-card relax-card">
+                  <div className="relax-card-head">
+                    <Icon size={20} aria-hidden />
+                    <div className="relax-card-title">{t(game.titleKey)}</div>
+                  </div>
+                  <p className="muted relax-card-blurb">{t(game.blurbKey)}</p>
+                  <p className="muted relax-card-stats">
+                    {facts.length > 0 ? facts.join(" · ") : t("relax.statsNone")}
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={!loaded}
+                    onClick={() => openGame(game.id)}
+                  >
+                    {stats.progress != null ? t("relax.continue") : t("relax.play")}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <section className="sync-card relax-prefs">
+          <label className="sync-check">
+            <input
+              type="checkbox"
+              checked={state.prefs.offerOnBreak}
+              disabled={!loaded}
+              onChange={(e) =>
+                update((prev) => ({
+                  ...prev,
+                  prefs: { ...prev.prefs, offerOnBreak: e.target.checked },
+                }))
+              }
+            />
+            <span>{t("relax.offerOnBreak")}</span>
+          </label>
+          <p className="sync-help muted">{t("relax.offerOnBreakHelp")}</p>
+        </section>
+      </div>
+    </div>
+  );
+}
