@@ -104,7 +104,7 @@ Vault storage (ADR-0011): on Android, VaultGate creates named vaults under `{app
 
 Phone shell (#139): `formFactor` from `platform.ts` (`phone` &lt; 600px, with coarse-pointer heuristic); `html[data-form-factor="phone"]` drives single-pane stack + `MobileBottomNav`. Safe areas via `--safe-*` / `viewport-fit=cover`. Modals/palettes are bottom sheets on phone; Android hardware/gesture back via `onBackButtonPress` (`phoneBack.ts`) pops overlays → note/mode stack (flush) → exit.
 
-Touch editor (#140 first lap): `MobileFormatBar` when `formFactor === "phone"` and not `physicalKeyboard`; `--keyboard-inset` from `visualViewport`. Preview checkbox/wiki hit areas enlarged on phone.
+Touch editor (#140): `MobileFormatBar` when `formFactor === "phone"` and not `physicalKeyboard` (undo/redo, lists, heading, marks, wiki/tag/code, native due/event date pickers, slash, hide keyboard); `--keyboard-inset` from `visualViewport`. Preview checkbox/wiki hit areas enlarged on phone.
 
 Touch gestures (#141 first lap): `useLongPress` on the note tree; `ContextMenu` renders as a bottom sheet on phone; `FolderPickDialog` for Move to…; hover-only CSS gated with `@media (hover: none)`.
 

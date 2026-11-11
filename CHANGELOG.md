@@ -7,6 +7,7 @@
 
 ### Changed
 
+- Phone format bar: native due/event date pickers on the bar so Insert actions work without a physical keyboard; CJK/Gboard still a manual device check (#140).
 - Phone shell: Android hardware/gesture back pops overlays then note/mode stack (flush before leaving), Modals and palettes become bottom sheets on phone; per-mode screenshot matrix still manual (#139).
 - Android vault storage (ADR-0011): record that portable vault zip import/export is the supported uninstall-/device-move path; option C shared storage stays out of v1 (#138).
 - Morning brief header: day title as pane hero, Dismiss today as the primary action, secondary actions (notes / read aloud / export / rollover) as quieter ghosts; help kept for screen readers without pushing content down (#155).

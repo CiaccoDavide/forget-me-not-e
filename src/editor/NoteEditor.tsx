@@ -2716,6 +2716,13 @@ export function NoteEditor({
             onContentChangeRef.current(result.text);
             view.focus();
           }}
+          onDue={() => {
+            dueInputRef.current?.showPicker?.() ?? dueInputRef.current?.click();
+          }}
+          onEvent={() => {
+            eventInputRef.current?.showPicker?.() ??
+              eventInputRef.current?.click();
+          }}
           onSlash={() => insertSnippet("/")}
           onHideKeyboard={() => viewRef.current?.contentDOM.blur()}
         />

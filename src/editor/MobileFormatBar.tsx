@@ -3,6 +3,8 @@
  */
 import {
   Bold,
+  Calendar,
+  CalendarClock,
   CheckSquare,
   ChevronDown,
   Code2,
@@ -30,6 +32,8 @@ export type MobileFormatBarProps = {
   onWiki: () => void;
   onTag: () => void;
   onCode: () => void;
+  onDue: () => void;
+  onEvent: () => void;
   onSlash: () => void;
   onHideKeyboard: () => void;
 };
@@ -55,6 +59,8 @@ export function MobileFormatBar({
   onWiki,
   onTag,
   onCode,
+  onDue,
+  onEvent,
   onSlash,
   onHideKeyboard,
 }: MobileFormatBarProps) {
@@ -83,6 +89,18 @@ export function MobileFormatBar({
     },
     { id: "tag", labelKey: "editor.insertTag", icon: Hash, run: onTag },
     { id: "code", labelKey: "editor.inlineCode", icon: Code2, run: onCode },
+    {
+      id: "due",
+      labelKey: "editor.setDueDate",
+      icon: Calendar,
+      run: onDue,
+    },
+    {
+      id: "event",
+      labelKey: "editor.setEvent",
+      icon: CalendarClock,
+      run: onEvent,
+    },
     {
       id: "slash",
       labelKey: "editor.slashMenu",
