@@ -1386,7 +1386,8 @@
     "settingsTitle": "任务看板",
     "settingsHelp": "本地列与卡片保存在 .forgetmenote/boards/。",
     "completeToDone": "关联任务勾选后将卡片移到 Done",
-    "completeToDoneHelp": "需要名为 Done 的列。默认关闭。"
+    "completeToDoneHelp": "需要名为 Done 的列。默认关闭。",
+    "moveToColumn": "Move to column"
   },
   "query": {
     "title": "实时查询",

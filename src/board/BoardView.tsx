@@ -8,6 +8,7 @@ import {
 import { Modal } from "../ui/Modal";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useFormFactor } from "../app/platform";
 import { IconBtn } from "../ui/IconBtn";
 import { useDialog } from "../ui/useDialog";
 import type { TaskItem } from "../tasks/types";
@@ -57,6 +58,8 @@ export function BoardView({
 }: Props) {
   const { t } = useTranslation();
   const { prompt, dialog } = useDialog();
+  const formFactor = useFormFactor();
+  const allowHtml5Drag = formFactor === "desktop";
   const [board, setBoard] = useState<TaskBoard | null>(null);
   const [busy, setBusy] = useState(false);
   const [dragCardId, setDragCardId] = useState<string | null>(null);
@@ -143,21 +146,29 @@ export function BoardView({
     await apply((b) => renameColumn(b, columnId, title.trim()));
   };
 
-  const onDropOnColumn = async (
+  const moveCardTo = async (
+    cardId: string,
     columnId: string,
     beforeCardId?: string | null,
   ) => {
-    if (!dragCardId || !board) return;
-    const id = dragCardId;
+    if (!board) return;
     const prev = board;
     setDragCardId(null);
-    await apply((b) => moveCard(b, id, columnId, beforeCardId));
+    await apply((b) => moveCard(b, cardId, columnId, beforeCardId));
     onUndoable?.({
       message: t("undo.boardMoved"),
       undo: async () => {
         await persist(prev);
       },
     });
+  };
+
+  const onDropOnColumn = async (
+    columnId: string,
+    beforeCardId?: string | null,
+  ) => {
+    if (!dragCardId) return;
+    await moveCardTo(dragCardId, columnId, beforeCardId);
   };
 
   const openCard = (card: TaskBoardCard) => {
@@ -260,14 +271,22 @@ export function BoardView({
               <section
                 key={col.id}
                 className="board-column"
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  e.dataTransfer.dropEffect = "move";
-                }}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  void onDropOnColumn(col.id, null);
-                }}
+                onDragOver={
+                  allowHtml5Drag
+                    ? (e) => {
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = "move";
+                      }
+                    : undefined
+                }
+                onDrop={
+                  allowHtml5Drag
+                    ? (e) => {
+                        e.preventDefault();
+                        void onDropOnColumn(col.id, null);
+                      }
+                    : undefined
+                }
               >
                 <header className="board-column-header">
                   <button
@@ -310,22 +329,36 @@ export function BoardView({
                     <article
                       key={card.id}
                       className={`board-card${dragCardId === card.id ? " is-dragging" : ""}`}
-                      draggable
-                      onDragStart={(e) => {
-                        setDragCardId(card.id);
-                        e.dataTransfer.setData("text/plain", card.id);
-                        e.dataTransfer.effectAllowed = "move";
-                      }}
-                      onDragEnd={() => setDragCardId(null)}
-                      onDragOver={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                      }}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        void onDropOnColumn(col.id, card.id);
-                      }}
+                      draggable={allowHtml5Drag}
+                      onDragStart={
+                        allowHtml5Drag
+                          ? (e) => {
+                              setDragCardId(card.id);
+                              e.dataTransfer.setData("text/plain", card.id);
+                              e.dataTransfer.effectAllowed = "move";
+                            }
+                          : undefined
+                      }
+                      onDragEnd={
+                        allowHtml5Drag ? () => setDragCardId(null) : undefined
+                      }
+                      onDragOver={
+                        allowHtml5Drag
+                          ? (e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                            }
+                          : undefined
+                      }
+                      onDrop={
+                        allowHtml5Drag
+                          ? (e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              void onDropOnColumn(col.id, card.id);
+                            }
+                          : undefined
+                      }
                     >
                       <button
                         type="button"
@@ -346,6 +379,29 @@ export function BoardView({
                         )}
                       </button>
                       <div className="board-card-actions">
+                        {columns.length > 1 ? (
+                          <label className="board-card-move">
+                            <span className="visually-hidden">
+                              {t("board.moveToColumn")}
+                            </span>
+                            <select
+                              className="field board-card-move-select"
+                              value={col.id}
+                              aria-label={t("board.moveToColumn")}
+                              onChange={(e) => {
+                                const dest = e.target.value;
+                                if (dest === col.id) return;
+                                void moveCardTo(card.id, dest, null);
+                              }}
+                            >
+                              {columns.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                  {c.title}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        ) : null}
                         <button
                           type="button"
                           className="btn btn-ghost board-card-btn"

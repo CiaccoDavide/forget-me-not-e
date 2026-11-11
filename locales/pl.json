@@ -1386,7 +1386,8 @@
     "settingsTitle": "Tablica zadań",
     "settingsHelp": "Lokalne kolumny i karty w .forgetmenote/boards/.",
     "completeToDone": "Przenieś kartę do Done po odhaczeniu powiązanego zadania",
-    "completeToDoneHelp": "Wymaga kolumny o nazwie Done. Domyślnie wyłączone."
+    "completeToDoneHelp": "Wymaga kolumny o nazwie Done. Domyślnie wyłączone.",
+    "moveToColumn": "Move to column"
   },
   "query": {
     "title": "Zapytanie na żywo",

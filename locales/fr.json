@@ -1386,7 +1386,8 @@
     "settingsTitle": "Tableau de tâches",
     "settingsHelp": "Colonnes et cartes locales sous .forgetmenote/boards/.",
     "completeToDone": "Déplacer la carte vers Done quand la tâche liée est cochée",
-    "completeToDoneHelp": "Nécessite une colonne nommée Done. Désactivé par défaut."
+    "completeToDoneHelp": "Nécessite une colonne nommée Done. Désactivé par défaut.",
+    "moveToColumn": "Move to column"
   },
   "query": {
     "title": "Requête live",

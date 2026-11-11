@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useFormFactor } from "../app/platform";
 import type { EventItem } from "../events/types";
 import { DAY_HOUR_END, DAY_HOUR_START } from "./dates";
 import {
@@ -57,6 +58,8 @@ export function TimeGrid({
   onUpdateBlock,
 }: Props) {
   const { t } = useTranslation();
+  const formFactor = useFormFactor();
+  const touchFriendly = formFactor !== "desktop";
   const gridRef = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState<LiveDraft | null>(null);
   const liveRef = useRef<LiveDraft | null>(null);
@@ -169,6 +172,21 @@ export function TimeGrid({
         )
       : null;
 
+  const createAtClientY = (clientY: number) => {
+    const mins = resolvePointer(clientY);
+    if (mins == null) return;
+    const { startMins, endMins } = normalizeDragRange(
+      mins,
+      mins,
+      DEFAULT_BLOCK_MINUTES,
+    );
+    onCreateBlock({
+      dayKey,
+      startIso: rangeToStartIso(dayKey, startMins),
+      endTime: rangeToEndTime(endMins),
+    });
+  };
+
   return (
     <div
       className={`calendar-time-grid${compact ? " compact" : ""}`}
@@ -176,12 +194,19 @@ export function TimeGrid({
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         if ((e.target as HTMLElement).closest(".calendar-time-block")) return;
+        // Phone/tablet: keep vertical scroll free; create on tap instead of drag (#141).
+        if (touchFriendly) return;
         e.preventDefault();
         const mins = resolvePointer(e.clientY);
         if (mins == null) return;
         setLive({ kind: "create", a: mins, b: mins });
       }}
-      onPointerMove={onGridPointerMove}
+      onClick={(e) => {
+        if (!touchFriendly) return;
+        if ((e.target as HTMLElement).closest(".calendar-time-block")) return;
+        createAtClientY(e.clientY);
+      }}
+      onPointerMove={touchFriendly ? undefined : onGridPointerMove}
       role="presentation"
       title={t("calendar.timeBlockHint")}
     >
@@ -214,6 +239,8 @@ export function TimeGrid({
               onPointerDown={(e) => {
                 e.stopPropagation();
                 if (e.button !== 0) return;
+                // Phone/tablet: tap opens the event; drag-move/resize stays desktop (#141).
+                if (touchFriendly) return;
                 const handle = (e.target as HTMLElement).dataset.handle;
                 const pointerOrigin = resolvePointer(e.clientY);
                 if (pointerOrigin == null) return;
@@ -232,6 +259,11 @@ export function TimeGrid({
                   liveStart: block.startMins,
                   liveEnd: block.endMins,
                 });
+              }}
+              onClick={(e) => {
+                if (!touchFriendly) return;
+                e.stopPropagation();
+                onOpenEvent(block.event);
               }}
               onDoubleClick={(e) => {
                 e.stopPropagation();

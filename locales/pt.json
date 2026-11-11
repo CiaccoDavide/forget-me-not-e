@@ -1386,7 +1386,8 @@
     "settingsTitle": "Quadro de tarefas",
     "settingsHelp": "Colunas e cartões locais em .forgetmenote/boards/.",
     "completeToDone": "Mover cartão para Done ao assinalar a tarefa ligada",
-    "completeToDoneHelp": "Requer uma coluna chamada Done. Desligado por predefinição."
+    "completeToDoneHelp": "Requer uma coluna chamada Done. Desligado por predefinição.",
+    "moveToColumn": "Move to column"
   },
   "query": {
     "title": "Consulta ao vivo",

@@ -1386,7 +1386,8 @@
     "settingsTitle": "Board attività",
     "settingsHelp": "Colonne e card locali nel vault sotto .forgetmenote/boards/.",
     "completeToDone": "Sposta la card in Done quando l’attività collegata è spuntata",
-    "completeToDoneHelp": "Serve una colonna chiamata Done. Disattivo di default."
+    "completeToDoneHelp": "Serve una colonna chiamata Done. Disattivo di default.",
+    "moveToColumn": "Move to column"
   },
   "query": {
     "title": "Query live",

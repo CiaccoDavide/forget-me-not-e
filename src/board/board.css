@@ -127,6 +127,18 @@
   font-size: 0.68rem;
 }
 
+.board-card-move {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.board-card-move-select {
+  width: 100%;
+  min-height: var(--hit-min, 2.2rem);
+  font-size: 0.78rem;
+  padding: 0.25rem 0.4rem;
+}
+
 .board-add-card {
   justify-content: flex-start;
   width: 100%;

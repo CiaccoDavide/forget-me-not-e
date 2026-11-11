@@ -1464,7 +1464,8 @@
     "settingsTitle": "Task board",
     "settingsHelp": "Local columns and cards stored in the vault under .forgetmenote/boards/.",
     "completeToDone": "Move card to Done when linked task is checked",
-    "completeToDoneHelp": "Requires a column titled Done. Off by default."
+    "completeToDoneHelp": "Requires a column titled Done. Off by default.",
+    "moveToColumn": "Move to column"
   },
   "query": {
     "title": "Live query",

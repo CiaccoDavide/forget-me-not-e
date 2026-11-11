@@ -1386,7 +1386,8 @@
     "settingsTitle": "لوحة المهام",
     "settingsHelp": "أعمدة وبطاقات محلية في .forgetmenote/boards/.",
     "completeToDone": "نقل البطاقة إلى Done عند تحديد المهمة المرتبطة",
-    "completeToDoneHelp": "يتطلب عمودًا باسم Done. معطّل افتراضيًا."
+    "completeToDoneHelp": "يتطلب عمودًا باسم Done. معطّل افتراضيًا.",
+    "moveToColumn": "Move to column"
   },
   "query": {
     "title": "استعلام مباشر",

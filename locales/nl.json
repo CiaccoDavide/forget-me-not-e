@@ -1386,7 +1386,8 @@
     "settingsTitle": "Takenbord",
     "settingsHelp": "Lokale kolommen en kaarten onder .forgetmenote/boards/.",
     "completeToDone": "Kaart naar Done verplaatsen als gekoppelde taak is afgevinkt",
-    "completeToDoneHelp": "Vereist een kolom genaamd Done. Standaard uit."
+    "completeToDoneHelp": "Vereist een kolom genaamd Done. Standaard uit.",
+    "moveToColumn": "Move to column"
   },
   "query": {
     "title": "Live query",

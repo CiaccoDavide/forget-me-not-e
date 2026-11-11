@@ -106,7 +106,7 @@ Phone shell (#139): `formFactor` from `platform.ts` (`phone` &lt; 600px, with co
 
 Touch editor (#140): `MobileFormatBar` when `formFactor === "phone"` and not `physicalKeyboard` (undo/redo, lists, heading, marks, wiki/tag/code, native due/event date pickers, slash, hide keyboard); `--keyboard-inset` from `visualViewport`. Preview checkbox/wiki hit areas enlarged on phone.
 
-Touch gestures (#141 first lap): `useLongPress` on the note tree; `ContextMenu` renders as a bottom sheet on phone; `FolderPickDialog` for Move to…; hover-only CSS gated with `@media (hover: none)`.
+Touch gestures (#141): `useLongPress` on the note tree; `ContextMenu` as a bottom sheet on phone; `FolderPickDialog` for Move to…; HTML5 drag only on desktop (Board cards use Move to column; Calendar tap creates/opens blocks so scroll stays free); hover-only CSS gated with `@media (hover: none)`.
 
 Sync backends (#142 / ADR-0012): `src-tauri/src/sync/` — `CliGit` on desktop, `UnavailableBackend` on Android until `LibGit` (`git2`). Commands use `default_backend()`.
 

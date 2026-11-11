@@ -2717,11 +2717,14 @@ export function NoteEditor({
             view.focus();
           }}
           onDue={() => {
-            dueInputRef.current?.showPicker?.() ?? dueInputRef.current?.click();
+            const el = dueInputRef.current;
+            if (el && typeof el.showPicker === "function") el.showPicker();
+            else el?.click();
           }}
           onEvent={() => {
-            eventInputRef.current?.showPicker?.() ??
-              eventInputRef.current?.click();
+            const el = eventInputRef.current;
+            if (el && typeof el.showPicker === "function") el.showPicker();
+            else el?.click();
           }}
           onSlash={() => insertSnippet("/")}
           onHideKeyboard={() => viewRef.current?.contentDOM.blur()}

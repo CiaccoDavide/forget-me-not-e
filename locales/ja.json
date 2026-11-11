@@ -1386,7 +1386,8 @@
     "settingsTitle": "タスクボード",
     "settingsHelp": "保管庫の .forgetmenote/boards/ に保存されるローカルな列とカード。",
     "completeToDone": "リンクしたタスク完了時にカードを Done へ移動",
-    "completeToDoneHelp": "Done という列が必要です。既定はオフ。"
+    "completeToDoneHelp": "Done という列が必要です。既定はオフ。",
+    "moveToColumn": "Move to column"
   },
   "query": {
     "title": "ライブクエリ",

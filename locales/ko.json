@@ -1386,7 +1386,8 @@
     "settingsTitle": "작업 보드",
     "settingsHelp": ".forgetmenote/boards/에 저장되는 로컬 열과 카드.",
     "completeToDone": "연결된 작업 완료 시 카드를 Done으로 이동",
-    "completeToDoneHelp": "Done이라는 열이 필요합니다. 기본값은 끔."
+    "completeToDoneHelp": "Done이라는 열이 필요합니다. 기본값은 끔.",
+    "moveToColumn": "Move to column"
   },
   "query": {
     "title": "라이브 쿼리",
