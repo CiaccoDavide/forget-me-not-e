@@ -174,13 +174,12 @@ export function VaultTab() {
                     />
                     <label
                       className="field-label settings-block-mt-sm"
-                      htmlFor="tmpl-body"
-                    >
+                      htmlFor="tmpl-body">
                       {t("settings.templateBody")}
                     </label>
                     <textarea
                       id="tmpl-body"
-                      className="field mono"
+                      className="field mono tmn-textarea"
                       rows={5}
                       value={selected.body}
                       onChange={(e) => {
@@ -193,7 +192,6 @@ export function VaultTab() {
                       }}
                       spellCheck={false}
                       placeholder={DEFAULT_NOTE_TEMPLATE}
-                      style={{ width: "100%", resize: "vertical" }}
                       aria-label={t("settings.templateBody")}
                     />
                   </div>
@@ -483,8 +481,7 @@ export function VaultTab() {
               <p className="sync-help muted">{t("settings.publishSiteHelp")}</p>
               <button
                 type="button"
-                className="btn"
-                style={{ marginTop: "0.35rem" }}
+                className="btn tmn-mt-2"
                 disabled={
                   publishBusy ||
                   notes.length === 0 ||
@@ -656,8 +653,7 @@ export function VaultTab() {
             <span className="meta-label">{t("settings.backupsFolder")}</span>
             <div className="sync-row settings-row-wrap">
               <input
-                className="field"
-                style={{ flex: 1, minWidth: "12rem" }}
+                className="field tmn-flex-1 tmn-min-w-12"
                 value={backupFolder}
                 onChange={(e) => setBackupFolder(e.target.value)}
                 placeholder="/path/to/backups"
@@ -724,7 +720,7 @@ export function VaultTab() {
               })}
             </p>
           )}
-          <div className="sync-row" style={{ marginTop: "0.65rem", gap: "0.4rem", flexWrap: "wrap" }}>
+          <div className="sync-row tmn-row-wrap tmn-gap-2 tmn-mt-md">
             <button
               type="button"
               className="btn"
@@ -969,9 +965,7 @@ export function VaultTab() {
           <div className="insight-chart-title">{t("import.title")}</div>
           <p className="sync-help muted">{t("import.help")}</p>
           <div
-            className="sync-row"
-            style={{ flexWrap: "wrap", gap: "0.4rem", marginTop: "0.55rem" }}
-          >
+            className="sync-row tmn-row-wrap tmn-gap-2 tmn-mt">
             <button
               type="button"
               className="btn btn-primary"
@@ -993,9 +987,7 @@ export function VaultTab() {
           <div className="insight-chart-title">{t("settings.vaultHealth")}</div>
           <p className="sync-help muted">{t("settings.vaultHealthHelp")}</p>
           <div
-            className="sync-row"
-            style={{ flexWrap: "wrap", gap: "0.4rem", marginTop: "0.55rem" }}
-          >
+            className="sync-row tmn-row-wrap tmn-gap-2 tmn-mt">
             <button
               type="button"
               className="btn"
@@ -1058,7 +1050,7 @@ export function VaultTab() {
           </div>
           {healthReport && healthCounts && (
             <div className="settings-mt-lg">
-              <p className="muted" style={{ fontSize: "0.8rem" }}>
+              <p className="muted tmn-text-sm">
                 {t("settings.vaultHealthSummary", {
                   total: healthCounts.total,
                   errors: healthCounts.errors,
@@ -1067,9 +1059,7 @@ export function VaultTab() {
                 })}
               </p>
               <div
-                className="sync-row"
-                style={{ flexWrap: "wrap", gap: "0.35rem", margin: "0.45rem 0" }}
-              >
+                className="sync-row tmn-row-wrap tmn-gap-2 tmn-my-sm">
                 {(
                   [
                     ["all", t("settings.vaultHealthFilterAll")],
@@ -1081,8 +1071,7 @@ export function VaultTab() {
                   <button
                     key={id}
                     type="button"
-                    className={`btn btn-ghost${severityFilter === id ? " is-active" : ""}`}
-                    style={{ padding: "0.1rem 0.45rem", fontSize: "0.75rem" }}
+                    className={`btn btn-ghost${severityFilter === id ? " is-active" : ""} tmn-chip-mini`}
                     onClick={() => {
                       setSeverityFilter(id);
                       if (id === "info") setInfoOpen(true);
@@ -1096,8 +1085,7 @@ export function VaultTab() {
                 !infoOpen ? (
                   <button
                     type="button"
-                    className="btn btn-ghost"
-                    style={{ padding: "0.1rem 0.45rem", fontSize: "0.75rem" }}
+                    className="btn btn-ghost tmn-chip-mini"
                     onClick={() => setInfoOpen(true)}
                   >
                     {t("settings.vaultHealthShowInfo", {
@@ -1107,7 +1095,7 @@ export function VaultTab() {
                 ) : null}
               </div>
               {visibleIssues.length === 0 ? (
-                <p className="muted" style={{ fontSize: "0.8rem" }}>
+                <p className="muted tmn-text-sm">
                   {healthCounts.total === 0
                     ? t("settings.vaultHealthClean")
                     : t("settings.vaultHealthFilterEmpty")}
@@ -1120,25 +1108,17 @@ export function VaultTab() {
                     return (
                       <li
                         key={`${issue.kind}:${issue.notePath ?? ""}:${issue.detail}:${i}`}
-                        className="session-log-item"
-                        style={{
-                          display: "flex",
-                          flexWrap: "wrap",
-                          gap: "0.35rem",
-                          alignItems: "center",
-                        }}
-                      >
-                        <span className="mono muted" style={{ fontSize: "0.7rem" }}>
+                        className="session-log-item tmn-row-wrap tmn-gap-2 tmn-items-center">
+                        <span className="mono muted tmn-text-2xs">
                           {issue.severity}
                         </span>
-                        <span className="mono muted" style={{ fontSize: "0.7rem" }}>
+                        <span className="mono muted tmn-text-2xs">
                           {issue.kind}
                         </span>
                         {issue.notePath && onOpenNote ? (
                           <button
                             type="button"
-                            className="btn btn-ghost"
-                            style={{ padding: "0.1rem 0.35rem", fontSize: "0.75rem" }}
+                            className="btn btn-ghost tmn-chip-mini"
                             onClick={() =>
                               onOpenNote(issue.notePath!, {
                                 line: issue.line,
@@ -1153,8 +1133,7 @@ export function VaultTab() {
                         {issue.kind === "broken_wiki" ? (
                           <button
                             type="button"
-                            className="btn btn-ghost"
-                            style={{ padding: "0.1rem 0.35rem", fontSize: "0.75rem" }}
+                            className="btn btn-ghost tmn-chip-mini"
                             disabled={healthBusy}
                             onClick={() => void createStubForIssue(issue)}
                           >
@@ -1164,8 +1143,7 @@ export function VaultTab() {
                         {mediaPath && vaultPath ? (
                           <button
                             type="button"
-                            className="btn btn-ghost"
-                            style={{ padding: "0.1rem 0.35rem", fontSize: "0.75rem" }}
+                            className="btn btn-ghost tmn-chip-mini"
                             disabled={healthBusy}
                             onClick={() => {
                               void revealPath(
@@ -1185,8 +1163,7 @@ export function VaultTab() {
                         {issue.kind === "orphan_media" && mediaPath ? (
                           <button
                             type="button"
-                            className="btn btn-ghost"
-                            style={{ padding: "0.1rem 0.35rem", fontSize: "0.75rem" }}
+                            className="btn btn-ghost tmn-chip-mini"
                             disabled={healthBusy}
                             onClick={() => void trashOrphanMedia(mediaPath)}
                           >
@@ -1200,8 +1177,7 @@ export function VaultTab() {
                                 <button
                                   key={path}
                                   type="button"
-                                  className="btn btn-ghost"
-                                  style={{ padding: "0.1rem 0.35rem", fontSize: "0.75rem" }}
+                                  className="btn btn-ghost tmn-chip-mini"
                                   onClick={() => onOpenNote(path)}
                                 >
                                   {path}
@@ -1210,8 +1186,7 @@ export function VaultTab() {
                             )}
                             <button
                               type="button"
-                              className="btn btn-ghost"
-                              style={{ padding: "0.1rem 0.35rem", fontSize: "0.75rem" }}
+                              className="btn btn-ghost tmn-chip-mini"
                               disabled={healthBusy}
                               onClick={() => void trashDailyExtras(issue)}
                             >

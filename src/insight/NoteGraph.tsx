@@ -363,7 +363,7 @@ export function NoteGraph({
       <div className="insight-chart-title">
         {t("insight.graphTitle")}
         {truncated && (
-          <span className="muted" style={{ marginInlineStart: "0.5rem" }}>
+          <span className="muted tmn-ms-3">
             {t("insight.graphTruncated", { count: MAX_NODES })}
           </span>
         )}

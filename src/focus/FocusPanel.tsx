@@ -860,7 +860,7 @@ export function FocusPanel({
         <div className="editor-toolbar-left">
           <div className="editor-title">{t("common.focus")}</div>
           {headerNote && (
-            <span className="muted mono" style={{ fontSize: "0.75rem" }}>
+            <span className="muted mono tmn-text-xs">
               {headerNote}
             </span>
           )}
@@ -952,14 +952,14 @@ export function FocusPanel({
         </div>
 
         {status && (
-          <div className="sync-ok" style={{ marginTop: "0.75rem" }}>
+          <div className="sync-ok tmn-mt-4">
             {status}
           </div>
         )}
 
         <AlarmsSection onStatus={setStatus} />
 
-        <p className="sync-help muted" style={{ marginTop: "0.85rem" }}>
+        <p className="sync-help muted tmn-mt-xl">
           {t("focus.trayTimersHint", { marker: t("editor.focusMarker") })}
         </p>
       </div>

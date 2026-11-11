@@ -79,12 +79,11 @@ export function MeetingReview({
         </label>
         <textarea
           id="meeting-review-summary"
-          className="field mono"
+          className="field mono tmn-textarea"
           rows={5}
           value={summary}
           disabled={busy}
           onChange={(e) => setSummary(e.target.value)}
-          style={{ width: "100%", resize: "vertical" }}
         />
 
         <div className="field-label">{t("meeting.actionItems")}</div>

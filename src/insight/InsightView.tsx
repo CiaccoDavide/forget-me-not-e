@@ -45,7 +45,7 @@ export function InsightView({
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
           <div className="editor-title">{t("insight.title")}</div>
-          <span className="muted" style={{ fontSize: "0.8rem" }}>
+          <span className="muted tmn-text-sm">
             {t("insight.summary", {
               notes: index.notes.length,
               tags: index.tags.length,

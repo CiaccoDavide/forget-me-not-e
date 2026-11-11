@@ -122,8 +122,7 @@ export function TimerStage({
 
       <div
         className={`focus-ring-wrap${timer.running ? " is-running" : ""}`}
-        aria-live="polite"
-      >
+        aria-live="polite">
         {ratio != null && (
           <svg className="focus-ring" viewBox="0 0 128 128" aria-hidden>
             <circle
@@ -161,7 +160,7 @@ export function TimerStage({
           </span>
         )}
         {timer.isPrimary && (
-          <span className="focus-badge-pill" style={{ marginInlineStart: "0.45rem" }}>
+          <span className="focus-badge-pill tmn-ms-sm">
             {t("focus.primary")}
           </span>
         )}

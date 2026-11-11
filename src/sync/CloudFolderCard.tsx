@@ -74,7 +74,7 @@ export function CloudFolderCard({ onOpenNote, onMessage, onError }: Props) {
   return (
     <section className="sync-card">
       <div className="insight-chart-title">{t("sync.cloudTitle")}</div>
-      <div className="sync-meta" style={{ marginBottom: "0.4rem" }}>
+      <div className="sync-meta tmn-mb-2">
         {t("sync.cloudProvider", { provider: PROVIDER_NAMES[status.provider] })}
       </div>
       <p className="sync-help muted">{t("sync.cloudHelp")}</p>
@@ -82,7 +82,7 @@ export function CloudFolderCard({ onOpenNote, onMessage, onError }: Props) {
         {status.provider === "syncthing" ? t("sync.cloudSyncthingTip") : t("sync.cloudMetaTip")}
       </p>
       {status.gitInside && (
-        <p className="sync-help" role="alert" style={{ color: "var(--danger)" }}>
+        <p className="sync-help tmn-danger" role="alert">
           {t("sync.cloudGitWarning")}
         </p>
       )}
@@ -92,10 +92,10 @@ export function CloudFolderCard({ onOpenNote, onMessage, onError }: Props) {
       ) : (
         <ul className="hf-model-list" aria-busy={busy}>
           {status.conflicts.map((c) => (
-            <li key={c.copy} className="hf-model-row" style={{ flexWrap: "wrap", gap: "0.4rem" }}>
-              <div style={{ flex: "1 1 100%" }}>
+            <li key={c.copy} className="hf-model-row tmn-row-wrap tmn-gap-2">
+              <div className="tmn-flex-basis-full">
                 {fileLink(c.copy)}
-                <div className="muted" style={{ fontSize: "0.8rem" }}>
+                <div className="muted tmn-text-sm">
                   {c.originalExists ? (
                     <>
                       {t("sync.cloudConflictOf")} {fileLink(c.original)}
@@ -122,7 +122,7 @@ export function CloudFolderCard({ onOpenNote, onMessage, onError }: Props) {
       )}
 
       {status.placeholders.length > 0 && (
-        <div className="sync-row" style={{ gap: "0.5rem", marginTop: "0.5rem" }}>
+        <div className="sync-row tmn-row-gap-3 tmn-mt-3">
           <span className="muted">{t("sync.cloudPlaceholders", { count: status.placeholders.length })}</span>
           <button type="button" className="btn" disabled={busy} onClick={() => void download()}>
             {t("sync.cloudDownload")}

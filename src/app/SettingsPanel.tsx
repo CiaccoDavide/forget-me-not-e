@@ -1689,7 +1689,7 @@ export function SettingsPanel({
         {okMsg && <div className="sync-ok">{okMsg}</div>}
         {error && <div className="sync-error">{error}</div>}
 
-        <p className="sync-help muted" style={{ marginTop: "1.25rem" }}>
+        <p className="sync-help muted tmn-mt-2xl">
           {t("settings.appVersion", {
             version: appVersion ?? "1.0.0",
           })}

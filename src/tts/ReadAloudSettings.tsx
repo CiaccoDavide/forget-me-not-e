@@ -227,7 +227,7 @@ export function ReadAloudSettings() {
   return (
     <div className="read-aloud-settings">
       <p className="sync-help muted">{t("settings.readAloudHelp")}</p>
-      <p className="sync-help muted" style={{ marginTop: "0.55rem" }}>
+      <p className="sync-help muted tmn-mt">
         {!status
           ? t("common.loading")
           : status.sidecarPresent
@@ -253,9 +253,7 @@ export function ReadAloudSettings() {
       )}
 
       <div
-        className="sync-row"
-        style={{ marginTop: "0.75rem", flexWrap: "wrap", gap: "0.65rem" }}
-      >
+        className="sync-row tmn-row-wrap tmn-gap-md tmn-mt-4">
         <label className="meta-field">
           <span className="meta-label">{t("settings.readAloudDefaultSpeed")}</span>
           <select
@@ -275,7 +273,7 @@ export function ReadAloudSettings() {
             ))}
           </select>
         </label>
-        <label className="meta-field" style={{ display: "flex", gap: "0.4rem", alignItems: "center" }}>
+        <label className="meta-field tmn-inline-row tmn-gap-2">
           <input
             type="checkbox"
             checked={readCode}
@@ -287,7 +285,7 @@ export function ReadAloudSettings() {
           />
           <span className="meta-label">{t("settings.readAloudReadCode")}</span>
         </label>
-        <label className="meta-field" style={{ display: "flex", gap: "0.4rem", alignItems: "center" }}>
+        <label className="meta-field tmn-inline-row tmn-gap-2">
           <input
             type="checkbox"
             checked={pauseParagraphs}
@@ -302,43 +300,35 @@ export function ReadAloudSettings() {
       </div>
 
       {error && (
-        <p className="sync-help" role="alert" style={{ color: "var(--danger)", marginTop: "0.5rem" }}>
+        <p className="sync-help tmn-danger tmn-mt-3" role="alert">
           {error}
         </p>
       )}
       {progress && (
-        <div style={{ marginTop: "0.5rem" }} aria-live="polite">
+        <div className="tmn-mt-3"  aria-live="polite">
           <ProgressBar label={progress} />
         </div>
       )}
 
-      <div style={{ marginTop: "0.85rem", display: "grid", gap: "0.85rem" }}>
+      <div className="tmn-grid tmn-gap-xl tmn-mt-xl">
         {grouped.map(({ lang, voices }) => (
           <div key={lang}>
-            <div className="meta-label" style={{ marginBottom: "0.35rem" }}>
+            <div className="meta-label tmn-mb-2">
               {t(`settings.readAloudLang.${lang}`, {
                 defaultValue: lang.toUpperCase(),
               })}
             </div>
-            <ul className="session-log-list" style={{ margin: 0 }}>
+            <ul className="session-log-list tmn-m-0">
               {voices.map((voice) => {
                 const isDefault = voiceByLang[lang] === voice.id
                   || (!voiceByLang[lang] && voice.defaultFor.includes(lang));
                 const downloading = busyId === voice.id;
                 return (
                   <li
-                    key={voice.id}
-                    style={{
-                      display: "flex",
-                      flexWrap: "wrap",
-                      gap: "0.35rem 0.55rem",
-                      alignItems: "center",
-                      paddingBlock: "0.35rem",
-                    }}
-                  >
-                    <div style={{ flex: "1 1 12rem", minWidth: 0 }}>
+                    key={voice.id} className="tmn-chip-row">
+                    <div className="tmn-flex-basis-12">
                       <div>{voice.label}</div>
-                      <div className="muted" style={{ fontSize: "0.75rem" }}>
+                      <div className="muted tmn-text-xs">
                         {formatVoiceBytes(voice.sizeBytes)} · {voice.license}
                         {voice.family === "vits" ? ` · ${t("settings.readAloudQualityFast")}` : ` · ${t("settings.readAloudQualityRich")}`}
                         {voice.installed ? ` · ${t("settings.readAloudInstalled")}` : ""}

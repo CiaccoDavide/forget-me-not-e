@@ -14,7 +14,7 @@ export function TagManager({ tags, onRename, onMerge, onSelect }: Props) {
     <div className="tag-manager">
       <div className="insight-chart-title">{t("insight.manageTags")}</div>
       {tags.length === 0 ? (
-        <div className="muted" style={{ fontSize: "0.8rem" }}>
+        <div className="muted tmn-text-sm">
           {t("insight.noTags")}
         </div>
       ) : (

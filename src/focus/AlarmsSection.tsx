@@ -34,10 +34,10 @@ export function AlarmsSection({ onStatus }: Props) {
     <details className="details-block focus-alarms">
       <summary>{t("focus.alarms")}</summary>
       <div className="details-block-body">
-        <p className="sync-help muted" style={{ margin: 0 }}>
+        <p className="sync-help muted tmn-m-0">
           {t("focus.alarmsHelp")}
         </p>
-        <div className="sync-row" style={{ gap: "0.45rem", flexWrap: "wrap" }}>
+        <div className="sync-row tmn-row-wrap tmn-gap-sm">
           <input
             className="field"
             type="date"
@@ -53,11 +53,10 @@ export function AlarmsSection({ onStatus }: Props) {
             aria-label={t("focus.alarmTime")}
           />
           <input
-            className="field"
+            className="field tmn-flex-1 tmn-min-w-8"
             placeholder={t("common.label")}
             value={alarmLabel}
             onChange={(e) => setAlarmLabel(e.target.value)}
-            style={{ flex: 1, minWidth: "8rem" }}
           />
           <button
             type="button"
@@ -89,9 +88,9 @@ export function AlarmsSection({ onStatus }: Props) {
             alarms
               .filter((a) => !a.fired)
               .map((a) => (
-                <li key={a.id} className="sync-row" style={{ gap: "0.55rem" }}>
+                <li key={a.id} className="sync-row tmn-gap">
                   <span className="mono muted">{a.at}</span>
-                  <span style={{ flex: 1 }}>{a.label}</span>
+                  <span className="tmn-flex-1">{a.label}</span>
                   <IconBtn
                     icon={Trash2}
                     title={t("focus.deleteAlarm")}

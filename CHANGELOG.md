@@ -7,6 +7,7 @@
 
 ### Changed
 
+- Static `style={{…}}` spacing/type layout migrated to `tmn-*` utilities in `layout.css`; CI ratchet lowered to 27 dynamic-only uses (#171).
 - App frame styles stay in `shell.css` (~517 lines); Settings / Sync / Assist / sidebar / editor / calendar / Focus / and other panel rules live under `src/ui/panels/` and are imported from the shell; Mist / Graphite / Ink `--muted` nudged for WCAG AA on solid surfaces (#170).
 - News cards show CSP-safe thumbnails: Media RSS / enclosure image URLs are cached under `.forgetmenote/feeds/thumbs/` and served via `asset:` (no remote `https:` images in the webview) (#160).
 - CI fails if `style={{` usage in `src/**/*.tsx` grows past the #128 ratchet (`scripts/check-inline-styles.mjs`); panel migrations should lower the baseline (Part of #128).

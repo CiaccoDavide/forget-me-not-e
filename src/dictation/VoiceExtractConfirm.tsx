@@ -108,12 +108,11 @@ export function VoiceExtractConfirm({
         </label>
         <textarea
           id="voice-extract-body"
-          className="field mono"
+          className="field mono tmn-textarea"
           rows={4}
           value={body}
           disabled={busy}
           onChange={(e) => setBody(e.target.value)}
-          style={{ width: "100%", resize: "vertical" }}
         />
       </div>
       {preview ? (

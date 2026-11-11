@@ -648,7 +648,7 @@ export function MainModePanel() {
               >
                 {t("vault.newNote")}
               </button>
-              <div style={{ marginTop: "1rem", width: "min(36rem, 100%)", textAlign: "left" }}>
+              <div className="tmn-prose-block">
                 <OnboardingHost
                   notes={notes}
                   tasks={allTasks}

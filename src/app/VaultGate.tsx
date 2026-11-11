@@ -143,15 +143,13 @@ export function VaultGate({ onOpened }: Props) {
           <p className="vault-gate-lead">
             {t("vault.gateLead", { media: "media/" })}
           </p>
-          <p className="muted" style={{ margin: "0.5rem 0 0", fontSize: "0.85rem" }}>
+          <p className="muted tmn-mt-3 tmn-text-md">
             {canPickFolder ? t("vault.gateExplain") : t("vault.gateExplainMobile")}
           </p>
           {!canPickFolder && (
             <p
-              className="muted"
-              style={{ margin: "0.5rem 0 0", fontSize: "0.85rem" }}
-              role="note"
-            >
+              className="muted tmn-mt-3 tmn-text-md"
+              role="note">
               {t("vault.mobileUninstallWarn")}
             </p>
           )}
@@ -228,7 +226,7 @@ export function VaultGate({ onOpened }: Props) {
           </div>
         )}
 
-        <label className="sync-check" style={{ marginTop: "0.35rem" }}>
+        <label className="sync-check tmn-mt-2">
           <input
             type="checkbox"
             checked={withStarters}
@@ -237,12 +235,12 @@ export function VaultGate({ onOpened }: Props) {
           />
           {t("vault.createWithStarters")}
         </label>
-        <p className="muted" style={{ margin: "0.15rem 0 0", fontSize: "0.8rem" }}>
+        <p className="muted tmn-mt-1 tmn-text-sm">
           {t("vault.createWithStartersHelp")}
         </p>
 
         {!canPickFolder ? (
-          <div style={{ display: "grid", gap: "0.5rem", marginTop: "0.75rem" }}>
+          <div className="tmn-grid tmn-gap-3 tmn-mt-4">
             <label className="field">
               <span className="field-label">{t("vault.vaultName")}</span>
               <input
@@ -284,7 +282,7 @@ export function VaultGate({ onOpened }: Props) {
                 </button>
               )}
             </div>
-            <p className="muted" style={{ margin: "0.15rem 0 0", fontSize: "0.8rem" }}>
+            <p className="muted tmn-mt-1 tmn-text-sm">
               {t("vault.importZipHelp")}
             </p>
           </div>

@@ -105,7 +105,7 @@ export function PdfPane({ pdfPath, onClose }: Props) {
           >
             ‹
           </button>
-          <span className="muted mono" style={{ fontSize: "0.75rem" }}>
+          <span className="muted mono tmn-text-xs">
             {pageCount > 0 ? `${page} / ${pageCount}` : "—"}
           </span>
           <button
@@ -129,7 +129,7 @@ export function PdfPane({ pdfPath, onClose }: Props) {
       <p className="muted pdf-pane-hint">{t("pdf.annotateHint")}</p>
       {error && <div className="sync-error">{error}</div>}
       {busy && !error && (
-        <p className="muted" style={{ padding: "0.75rem" }}>
+        <p className="muted tmn-pad-4">
           {t("pdf.loading")}
         </p>
       )}

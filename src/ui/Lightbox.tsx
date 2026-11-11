@@ -143,8 +143,7 @@ export function Lightbox({
       onClose={onClose}
       label={t("lightbox.title")}
       closeOnBackdrop
-      className="lightbox-modal"
-    >
+      className="lightbox-modal">
       <div
         className="lightbox"
         onKeyDown={(e) => {

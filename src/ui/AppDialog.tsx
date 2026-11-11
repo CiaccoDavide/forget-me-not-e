@@ -161,7 +161,7 @@ export function AppDialog({ state }: Props) {
         ) : (
           <>
             {state.mode === "confirmCheck" && (
-              <label className="sync-check" style={{ margin: "0.55rem 0" }}>
+              <label className="sync-check tmn-my">
                 <input
                   type="checkbox"
                   checked={checked}

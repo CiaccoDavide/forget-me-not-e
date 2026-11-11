@@ -53,7 +53,7 @@ export function ClipPreview({ onSave, onError }: Props) {
       <p className="app-dialog-message">
         <strong>{clip.title || t("clip.untitled")}</strong>
         <br />
-        <span className="muted mono" style={{ wordBreak: "break-all" }}>
+        <span className="muted mono tmn-break-all">
           {clip.source}
         </span>
       </p>

@@ -470,7 +470,7 @@ function CanvasBoardInner({
           title={t("canvas.backToNote")}
           onClick={onClose}
         />
-        <span className="insight-chart-title" style={{ margin: "0 0.35rem" }}>
+        <span className="insight-chart-title tmn-mx-2">
           {t("canvas.title")}
         </span>
         {tools.map(({ id, label, icon: Icon }) => (
@@ -496,7 +496,7 @@ function CanvasBoardInner({
         >
           <Grid3x3 size={16} />
         </button>
-        <label className="sync-check" style={{ margin: 0, fontSize: "0.8rem" }}>
+        <label className="sync-check tmn-m-0 tmn-text-sm">
           <input
             type="checkbox"
             checked={grid.snap}

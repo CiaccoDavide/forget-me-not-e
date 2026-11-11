@@ -58,7 +58,7 @@ export function ProfileSection({ onError, onOk, confirm }: Props) {
             rows={14}
             aria-label={t("profile.title")}
           />
-          <div className="sync-row" style={{ gap: "0.4rem" }}>
+          <div className="sync-row tmn-gap-2">
             <button type="button" className="btn btn-primary" onClick={() => void save(parseProfile(raw), raw)}>
               {t("common.save")}
             </button>
@@ -103,7 +103,7 @@ export function ProfileSection({ onError, onOk, confirm }: Props) {
             <span className="meta-label">{t("profile.tone")}</span>
             <input className="field" name="tone" defaultValue={profile.tone} key={`t-${raw}`} placeholder={t("profile.tonePlaceholder")} />
           </label>
-          <div className="sync-row" style={{ gap: "0.4rem", flexWrap: "wrap" }}>
+          <div className="sync-row tmn-row-wrap tmn-gap-2">
             <button type="submit" className="btn btn-primary">
               {t("common.save")}
             </button>
@@ -133,7 +133,7 @@ export function ProfileSection({ onError, onOk, confirm }: Props) {
         </form>
       )}
 
-      <label className="assist-web-toggle" style={{ marginTop: "0.6rem" }}>
+      <label className="assist-web-toggle tmn-mt">
         <input
           type="checkbox"
           checked={learning.enabled}

@@ -275,7 +275,7 @@ export function SyncPanel({
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
           <div className="editor-title">{t("sync.githubSyncTitle")}</div>
-          <span className="muted" style={{ fontSize: "0.8rem" }}>
+          <span className="muted tmn-text-sm">
             {status?.loggedIn
               ? t("sync.signedInAs", { login: status.login ?? "user" })
               : t("sync.notSignedIn")}
@@ -319,7 +319,7 @@ export function SyncPanel({
 
         <section className="sync-card">
           <div className="insight-chart-title">{t("common.sync")}</div>
-          <div className="sync-meta muted mono" style={{ marginBottom: "0.55rem" }}>
+          <div className="sync-meta muted mono tmn-mb">
             {status?.loggedIn
               ? status.login ?? t("sync.signedInMeta")
               : t("sync.notSignedInMeta")}
@@ -328,12 +328,12 @@ export function SyncPanel({
             {status?.dirty ? ` · ${t("sync.dirtyMeta")}` : ""}
           </div>
           {status?.ahead ? (
-            <div className="sync-meta muted" style={{ marginBottom: "0.55rem" }}>
+            <div className="sync-meta muted tmn-mb">
               {t("sync.waiting", { count: status.ahead })}
             </div>
           ) : null}
           {status?.statusError ? (
-            <div className="sync-meta" role="alert" style={{ color: "var(--danger)", marginBottom: "0.55rem" }}>
+            <div className="sync-meta tmn-danger tmn-mb" role="alert">
               {t("sync.statusFailed", { error: status.statusError })}
             </div>
           ) : null}
@@ -369,7 +369,7 @@ export function SyncPanel({
               ))}
             </div>
           )}
-          <label className="sync-check" style={{ marginTop: "0.75rem" }}>
+          <label className="sync-check tmn-mt-4">
             <input
               type="checkbox"
               checked={autoSyncOnSave}
@@ -378,17 +378,17 @@ export function SyncPanel({
             {t("sync.autoSyncAfterSaves")}
           </label>
           {autoSyncStatus.kind === "syncing" && (
-            <div className="muted" style={{ marginTop: "0.45rem", fontSize: "0.8rem" }}>
+            <div className="muted tmn-mt-sm tmn-text-sm">
               {t("sync.syncing")}
             </div>
           )}
           {autoSyncStatus.kind === "ok" && (
-            <div className="sync-ok" style={{ marginTop: "0.45rem" }}>
+            <div className="sync-ok tmn-mt-sm">
               {autoSyncStatus.message}
             </div>
           )}
           {autoSyncStatus.kind === "offline" && (
-            <div className="muted" role="status" style={{ marginTop: "0.45rem", fontSize: "0.8rem" }}>
+            <div className="muted tmn-mt-sm tmn-text-sm" role="status">
               {autoSyncStatus.message}{" "}
               {t("sync.offlineRetryAt", {
                 time: new Date(autoSyncStatus.nextRetryAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
@@ -396,7 +396,7 @@ export function SyncPanel({
             </div>
           )}
           {autoSyncStatus.kind === "error" && (
-            <div className="sync-error" style={{ marginTop: "0.45rem" }}>
+            <div className="sync-error tmn-mt-sm">
               {autoSyncStatus.message}
             </div>
           )}
@@ -499,7 +499,7 @@ export function SyncPanel({
                   {t("sync.setRemote")}
                 </button>
               </div>
-              <div className="sync-row" style={{ marginTop: "0.55rem" }}>
+              <div className="sync-row tmn-mt">
                 <input
                   className="field"
                   value={repoName}
@@ -523,19 +523,17 @@ export function SyncPanel({
               <div className="insight-chart-title">{t("sync.ignorePatternsTitle")}</div>
               <p className="sync-help muted">{t("sync.ignorePatternsHelp")}</p>
               <textarea
-                className="field mono"
+                className="field mono tmn-textarea"
                 rows={4}
                 value={ignoreDraft}
                 onChange={(e) => setIgnoreDraft(e.target.value)}
                 spellCheck={false}
                 placeholder={"*.tmp\nprivate/\n"}
-                style={{ width: "100%", resize: "vertical" }}
                 aria-label={t("sync.ignorePatternsAria")}
               />
               <button
                 type="button"
-                className="btn"
-                style={{ marginTop: "0.55rem" }}
+                className="btn tmn-mt"
                 onClick={() => void saveIgnores()}
               >
                 {t("sync.saveIgnorePatterns")}
@@ -544,7 +542,7 @@ export function SyncPanel({
           </div>
         </details>
 
-        <p className="sync-help muted" style={{ marginTop: "0.75rem" }}>
+        <p className="sync-help muted tmn-mt-4">
           {t("sync.conflictEscapeHelp")}
         </p>
 

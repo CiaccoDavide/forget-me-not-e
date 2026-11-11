@@ -96,7 +96,7 @@ export function GeneralTab() {
           </div>
           {themePolicy !== "fixed" ? (
             <>
-              <div className="sync-row settings-mt-lg" style={{ gap: "0.65rem", flexWrap: "wrap" }}>
+              <div className="sync-row settings-mt-lg tmn-row-wrap tmn-gap-md">
                 <label className="meta-field settings-flex-1">
                   <span className="meta-label">{t("settings.themeLight")}</span>
                   <select
@@ -141,7 +141,7 @@ export function GeneralTab() {
                 </label>
               </div>
               {themePolicy === "schedule" ? (
-                <div className="sync-row settings-mt-lg" style={{ gap: "0.65rem", flexWrap: "wrap" }}>
+                <div className="sync-row settings-mt-lg tmn-row-wrap tmn-gap-md">
                   <label className="meta-field settings-flex-1">
                     <span className="meta-label">{t("settings.themeScheduleLightAt")}</span>
                     <input
@@ -183,7 +183,7 @@ export function GeneralTab() {
             {t("settings.accentColor")}
           </div>
           <p className="sync-help muted">{t("settings.accentColorHelp")}</p>
-          <div className="sync-row" style={{ flexWrap: "wrap", gap: "0.45rem" }}>
+          <div className="sync-row tmn-row-wrap tmn-gap-sm">
             <input
               type="color"
               className="settings-accent-swatch"
@@ -202,8 +202,7 @@ export function GeneralTab() {
               }}
             />
             <input
-              className="field mono"
-              style={{ maxWidth: "7.5rem" }}
+              className="field mono tmn-max-w-7"
               value={accentDraft}
               spellCheck={false}
               onChange={(e) => setAccentDraft(e.target.value)}
@@ -242,7 +241,7 @@ export function GeneralTab() {
             {t("settings.fonts")}
           </div>
           <p className="sync-help muted">{t("settings.fontsHelp")}</p>
-          <div className="sync-row" style={{ marginTop: "0.45rem", gap: "0.65rem" }}>
+          <div className="sync-row tmn-row-gap-md tmn-mt-sm">
             <label className="meta-field settings-flex-1">
               <span className="meta-label">{t("settings.uiFont")}</span>
               <select
@@ -358,8 +357,7 @@ export function GeneralTab() {
           <p className="sync-help muted">{t("settings.customCssHelp")}</p>
           <div className="sync-row settings-row-wrap">
             <input
-              className="field mono"
-              style={{ flex: 1, minWidth: "12rem" }}
+              className="field mono tmn-flex-1 tmn-min-w-12"
               value={customCssPath}
               onChange={(e) => setCustomCssPathState(e.target.value)}
               placeholder="/path/to/theme.css"
@@ -538,7 +536,7 @@ export function GeneralTab() {
             </button>
           </div>
           {needleProgress && (
-            <p className="sync-help muted" style={{ marginTop: "0.5rem" }}>
+            <p className="sync-help muted tmn-mt-3">
               {needleProgress}
             </p>
           )}
@@ -556,7 +554,7 @@ export function GeneralTab() {
             />
             <span>
               {t("commands.autoAllow")}
-              <span className="muted" style={{ display: "block", marginTop: "0.2rem" }}>
+              <span className="muted tmn-block tmn-mt-1">
                 {t("commands.autoAllowHelp")}
               </span>
             </span>
@@ -588,7 +586,7 @@ export function GeneralTab() {
             />
             <span>
               {t("board.completeToDone")}
-              <span className="muted" style={{ display: "block", marginTop: "0.2rem" }}>
+              <span className="muted tmn-block tmn-mt-1">
                 {t("board.completeToDoneHelp")}
               </span>
             </span>

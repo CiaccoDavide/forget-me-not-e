@@ -32,8 +32,7 @@ export function LiveListenHud({
     <div
       className={`live-listen-hud${className ? ` ${className}` : ""}`}
       role="status"
-      aria-live="polite"
-    >
+      aria-live="polite">
       <div className="live-listen-transcript">
         {text}
         {pending ? " …" : ""}

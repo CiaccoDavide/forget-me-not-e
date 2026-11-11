@@ -275,7 +275,7 @@ export function AudioCaptureOverlay({
             <div className="audio-transcript-body">
               {pipelineMsg || t("common.working")}
             </div>
-            <div className="audio-capture-actions" style={{ marginTop: "1rem" }}>
+            <div className="audio-capture-actions tmn-mt-5">
               <button
                 type="button"
                 className="btn btn-ghost"
@@ -329,7 +329,7 @@ export function AudioCaptureOverlay({
                 </label>
               )}
               {meeting && (
-                <span className="muted" style={{ fontSize: "0.8125rem" }}>
+                <span className="muted tmn-text-sm">
                   {t("meeting.recordHint")}
                 </span>
               )}

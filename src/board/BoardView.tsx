@@ -496,7 +496,7 @@ export function BoardView({
                 <div className="palette-empty muted">{t("board.noTasks")}</div>
               )}
             </div>
-            <div className="command-overlay-actions" style={{ marginTop: "0.55rem" }}>
+            <div className="command-overlay-actions tmn-mt">
               <button
                 type="button"
                 className="btn btn-ghost"

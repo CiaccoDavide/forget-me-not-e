@@ -141,7 +141,7 @@ export function ConflictTimeline({
       <div className="insight-chart-title">{t("sync.conflictTimeline")}</div>
       <p className="sync-help muted">{t("sync.conflictTimelineHelp")}</p>
       {state.rebaseInProgress && (
-        <p className="muted" style={{ fontSize: "0.8rem" }}>
+        <p className="muted tmn-text-sm">
           {t("sync.conflictRebaseActive")}
         </p>
       )}

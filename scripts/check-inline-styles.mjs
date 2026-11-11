@@ -7,8 +7,8 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-/** Current baseline after Brief migration; lower when panels shed static styles. */
-const MAX_INLINE_STYLES = 189;
+/** Current baseline after #171 static→class migration; lower when panels shed static styles. */
+const MAX_INLINE_STYLES = 27;
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {

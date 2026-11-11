@@ -19,7 +19,7 @@ function BarChart({
     <div className="insight-chart">
       <div className="insight-chart-title">{title}</div>
       {rows.length === 0 ? (
-        <div className="muted" style={{ fontSize: "0.8rem" }}>
+        <div className="muted tmn-text-sm">
           {t("insight.noneYet")}
         </div>
       ) : (

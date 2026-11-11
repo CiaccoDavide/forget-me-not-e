@@ -19,13 +19,13 @@ export function GettingStartedCard({ progress, onDismiss, onStep }: Props) {
       role="region"
       aria-label={t("onboarding.cardTitle")}
     >
-      <div className="sync-row" style={{ justifyContent: "space-between", gap: "0.5rem" }}>
+      <div className="sync-row tmn-row-between tmn-gap-3">
         <div className="insight-chart-title">{t("onboarding.cardTitle")}</div>
         <button type="button" className="btn btn-ghost" onClick={onDismiss}>
           {t("onboarding.dismiss")}
         </button>
       </div>
-      <p className="muted" style={{ margin: "0.25rem 0 0.55rem", fontSize: "0.85rem" }}>
+      <p className="muted tmn-lead tmn-text-md">
         {t("onboarding.cardHelp")}
       </p>
       <ul className="session-log-list">
@@ -34,14 +34,7 @@ export function GettingStartedCard({ progress, onDismiss, onStep }: Props) {
           return (
             <li
               key={id}
-              className="session-log-item"
-              style={{
-                display: "flex",
-                gap: "0.5rem",
-                alignItems: "center",
-                flexWrap: "wrap",
-              }}
-            >
+              className="session-log-item tmn-row-wrap tmn-gap-3 tmn-items-center">
               <span aria-hidden="true">{done ? "✓" : "○"}</span>
               <span className={done ? "muted" : undefined}>
                 {t(`onboarding.steps.${id}`)}
@@ -49,8 +42,7 @@ export function GettingStartedCard({ progress, onDismiss, onStep }: Props) {
               {!done ? (
                 <button
                   type="button"
-                  className="btn btn-ghost"
-                  style={{ padding: "0.1rem 0.4rem", fontSize: "0.75rem" }}
+                  className="btn btn-ghost tmn-chip-mini"
                   onClick={() => onStep(id)}
                 >
                   {t("onboarding.doStep")}
@@ -60,7 +52,7 @@ export function GettingStartedCard({ progress, onDismiss, onStep }: Props) {
           );
         })}
       </ul>
-      <p className="muted" style={{ margin: "0.55rem 0 0", fontSize: "0.8rem" }}>
+      <p className="muted tmn-mt tmn-text-sm">
         {t("onboarding.modelsHint")}
       </p>
     </div>

@@ -69,7 +69,7 @@ export function HfModelsSection({ activeModel, onChanged, onError, onOk, confirm
     <div className="hf-models">
       <div className="insight-chart-title">{t("assist.hfTitle")}</div>
       <p className="sync-help muted">{t("assist.hfHelp")}</p>
-      <div className="sync-row" style={{ gap: "0.4rem", flexWrap: "wrap" }}>
+      <div className="sync-row tmn-row-wrap tmn-gap-2">
         <input
           className="field"
           value={repo}
@@ -120,7 +120,7 @@ export function HfModelsSection({ activeModel, onChanged, onError, onOk, confirm
         </ul>
       )}
 
-      <div className="sync-row" style={{ gap: "0.4rem", flexWrap: "wrap", marginTop: "0.5rem" }}>
+      <div className="sync-row tmn-row-wrap tmn-gap-2 tmn-mt-3">
         <span className="muted">{hasToken ? t("assist.hfTokenSaved") : t("assist.hfTokenNone")}</span>
         <input
           className="field"
@@ -156,7 +156,7 @@ export function HfModelsSection({ activeModel, onChanged, onError, onOk, confirm
         )}
       </div>
 
-      <div className="insight-chart-title" style={{ marginTop: "0.75rem" }}>
+      <div className="insight-chart-title tmn-mt-4">
         {t("assist.installedTitle")}
       </div>
       {installed.length === 0 ? (

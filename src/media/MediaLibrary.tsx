@@ -386,7 +386,7 @@ export function MediaLibrary({
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
           <div className="editor-title">{t("media.libraryTitle")}</div>
-          <span className="muted" style={{ fontSize: "0.8rem" }}>
+          <span className="muted tmn-text-sm">
             {t("common.filesCount", { count: items.length })}
           </span>
         </div>

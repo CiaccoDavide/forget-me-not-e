@@ -563,8 +563,7 @@ export function MorningBrief({
             <h1
               className="brief-title"
               id="morning-brief-title"
-              aria-describedby="brief-help"
-            >
+              aria-describedby="brief-help">
               {t("brief.title", { day: model.dayKey })}
             </h1>
             <button

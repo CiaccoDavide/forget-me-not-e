@@ -669,8 +669,7 @@ function NoteTreeImpl({
         <div
           className="note-tree-selection-bar"
           role="status"
-          aria-live="polite"
-        >
+          aria-live="polite">
           <span className="note-tree-selection-count">
             {t("notes.selectedCount", { count: selectedCount })}
           </span>

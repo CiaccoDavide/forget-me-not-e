@@ -19,6 +19,7 @@ import { AmbientShader } from "./ui/AmbientShader";
 import { closeVault, openVault } from "./vault/api";
 import "./ui/fonts.css";
 import "./ui/tokens.css";
+import "./ui/layout.css";
 import "./ui/shell.css";
 import "./audio/audioCapture.css";
 
@@ -140,15 +141,7 @@ export default function App() {
         )}
         {switchError && (
           <div
-            className="vault-gate-error"
-            style={{
-              position: "fixed",
-              bottom: "1rem",
-              left: "50%",
-              transform: "translateX(-50%)",
-              zIndex: 50,
-            }}
-          >
+            className="vault-gate-error tmn-toast-anchor">
             {switchError}
           </div>
         )}

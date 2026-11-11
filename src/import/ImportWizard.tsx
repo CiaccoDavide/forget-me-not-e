@@ -307,7 +307,7 @@ export function ImportWizard({ onClose, onImported }: Props) {
         )}
 
         {error && (
-          <div className="sync-error" style={{ marginTop: "0.55rem" }}>
+          <div className="sync-error tmn-mt">
             {error}
           </div>
         )}

@@ -472,8 +472,7 @@ export const CommandOverlay = forwardRef<CommandOverlayHandle, Props>(
             <p
               className={`muted command-overlay-status${busy ? " is-busy" : ""}`}
               role="status"
-              aria-live="polite"
-            >
+              aria-live="polite">
               {phase === "think" && busy
                 ? t("commands.thinkingElapsed", { seconds: elapsedSec })
                 : phase === "install" && busy

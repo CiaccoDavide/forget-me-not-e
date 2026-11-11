@@ -105,7 +105,7 @@ export function TaskInbox({ tasks, onSelect, onClose, scopeLabel }: Props) {
           placeholder={t("tasks.filterOpenPlaceholder")}
           spellCheck={false}
         />
-        <div className="filter-chips" style={{ padding: "0 0.85rem 0.35rem" }}>
+        <div className="filter-chips tmn-pad-inline-panel">
           {dueFilters.map((f) => (
             <button
               key={f.id}

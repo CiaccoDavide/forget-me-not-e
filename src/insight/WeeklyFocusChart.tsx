@@ -72,12 +72,12 @@ export function WeeklyFocusChart({ notesCount }: Props) {
     <div className="insight-chart">
       <div className="insight-chart-title">
         {t("insight.weeklyFocus")}
-        <span className="muted" style={{ marginInlineStart: "0.5rem", fontWeight: 400 }}>
+        <span className="muted tmn-ms-3 tmn-fw-normal">
           {t("insight.weeklyFocusTotal", { count: total })}
         </span>
       </div>
       {total === 0 ? (
-        <div className="muted" style={{ fontSize: "0.8rem" }}>
+        <div className="muted tmn-text-sm">
           {t("insight.weeklyFocusEmpty")}
         </div>
       ) : (

@@ -489,7 +489,7 @@ export function CalendarView({
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
           <div className="editor-title">{t("calendar.title")}</div>
-          <span className="muted" style={{ fontSize: "0.8rem" }}>
+          <span className="muted tmn-text-sm">
             {countLabel}
           </span>
           <div
@@ -655,7 +655,7 @@ export function CalendarView({
                 />
               </div>
               {selectedEntries.length === 0 ? (
-                <div className="muted" style={{ marginTop: "0.5rem" }}>
+                <div className="muted tmn-mt-3">
                   {t("calendar.noEntriesDay")}
                 </div>
               ) : (
@@ -761,7 +761,7 @@ export function CalendarView({
             <div className="calendar-allday">
               <div className="insight-chart-title">{t("calendar.allDay")}</div>
               {dayAllDay.length === 0 ? (
-                <div className="muted" style={{ marginTop: "0.35rem" }}>
+                <div className="muted tmn-mt-2">
                   {t("calendar.none")}
                 </div>
               ) : (

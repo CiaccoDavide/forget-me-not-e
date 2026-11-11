@@ -142,7 +142,7 @@ export function ActivityHeatmap({ notes, onOpenDaily }: Props) {
     <section className="insight-chart insight-heatmap">
       <div className="insight-chart-title">
         {t("insight.activity")}
-        <span className="muted" style={{ marginInlineStart: "0.5rem" }}>
+        <span className="muted tmn-ms-3">
           {t("insight.streakSummary", {
             current: streaks.current,
             longest: streaks.longest,

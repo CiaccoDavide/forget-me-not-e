@@ -3705,8 +3705,7 @@ export function Workspace({
                         return (
                           <span
                             key={`t-${tag.key}`}
-                            className="filter-chip-with-rollup"
-                          >
+                            className="filter-chip-with-rollup">
                             <button
                               type="button"
                               className={`pill ${

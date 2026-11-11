@@ -11,10 +11,10 @@ export function BookmarkletLink({ onCopied }: { onCopied: (msg: string) => void 
     ref.current?.setAttribute("href", BOOKMARKLET);
   }, []);
   return (
-    <div style={{ marginTop: "0.75rem" }}>
+    <div className="tmn-mt-4">
       <div className="meta-label">{t("clip.bookmarkletTitle")}</div>
       <p className="sync-help muted">{t("clip.bookmarkletHelp")}</p>
-      <div className="sync-row" style={{ gap: "0.5rem", flexWrap: "wrap" }}>
+      <div className="sync-row tmn-row-wrap tmn-gap-3">
         <a ref={ref} className="btn" onClick={(e) => e.preventDefault()} draggable>
           {t("clip.bookmarkletLink")}
         </a>

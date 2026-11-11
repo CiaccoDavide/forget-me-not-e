@@ -382,7 +382,7 @@ function LockCard({
     return (
       <div className="lock-preview-card">
         <div className="insight-chart-title">{t("lock.title")}</div>
-        <p className="muted" style={{ margin: "0.35rem 0 0" }}>
+        <p className="muted tmn-mt-2">
           {t("lock.emptyHint")}
         </p>
       </div>
@@ -392,7 +392,7 @@ function LockCard({
   if (plain !== null) {
     return (
       <div className="lock-preview-card lock-unlocked">
-        <div className="sync-row" style={{ justifyContent: "space-between" }}>
+        <div className="sync-row tmn-row-between">
           <div className="insight-chart-title">{t("lock.unlocked")}</div>
           <button
             type="button"
@@ -410,7 +410,7 @@ function LockCard({
   return (
     <div className="lock-preview-card">
       <div className="insight-chart-title">{t("lock.title")}</div>
-      <p className="muted" style={{ margin: "0.35rem 0 0.55rem" }}>
+      <p className="muted tmn-my-tight">
         {t("lock.lockedHint")}
       </p>
       {err && <p className="sync-error">{err}</p>}
@@ -662,7 +662,7 @@ export function MarkdownPreview({
             <div key={`canvas-${ti}`} className="canvas-preview-card">
               <div>
                 <div className="insight-chart-title">{t("canvas.title")}</div>
-                <p className="muted" style={{ margin: "0.25rem 0 0" }}>
+                <p className="muted tmn-mt-1">
                   {t("canvas.previewHint")}
                 </p>
               </div>

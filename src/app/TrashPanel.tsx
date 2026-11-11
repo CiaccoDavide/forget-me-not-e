@@ -108,7 +108,7 @@ export function TrashPanel({ onClose, onRestored }: Props) {
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
           <div className="editor-title">{t("common.trash")}</div>
-          <span className="muted" style={{ fontSize: "0.8rem" }}>
+          <span className="muted tmn-text-sm">
             {t("trash.itemCount", { count: items.length })}
           </span>
         </div>
@@ -128,7 +128,7 @@ export function TrashPanel({ onClose, onRestored }: Props) {
         </div>
       </div>
 
-      {error && <div className="sync-error" style={{ margin: "0.75rem" }}>{error}</div>}
+      {error && <div className="sync-error tmn-m-4">{error}</div>}
 
       {listView(loaded, items.length) === "loading" ? (
         <div className="editor-empty">

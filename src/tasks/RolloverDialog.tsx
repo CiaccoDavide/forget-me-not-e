@@ -52,7 +52,7 @@ export function RolloverDialog({
           {t("rollover.title")}
         </h2>
         <p className="muted">{t("rollover.help", { count: candidates.length })}</p>
-        <div className="sync-row" style={{ gap: "0.5rem", marginBottom: "0.5rem" }}>
+        <div className="sync-row tmn-row-gap-3 tmn-mb-3">
           <button
             type="button"
             className="btn btn-ghost"
@@ -65,9 +65,9 @@ export function RolloverDialog({
             {allOn ? t("rollover.selectNone") : t("rollover.selectAll")}
           </button>
         </div>
-        <ul className="rollover-candidate-list" style={{ listStyle: "none", padding: 0, margin: 0, maxHeight: "40vh", overflow: "auto" }}>
+        <ul className="rollover-candidate-list tmn-scroll-list">
           {candidates.map((c) => (
-            <li key={c.id} style={{ marginBottom: "0.35rem" }}>
+            <li key={c.id} className="tmn-mb-2">
               <label className="sync-check">
                 <input
                   type="checkbox"
@@ -88,7 +88,7 @@ export function RolloverDialog({
             </li>
           ))}
         </ul>
-        <div className="sync-row" style={{ gap: "0.5rem", marginTop: "0.85rem" }}>
+        <div className="sync-row tmn-row-gap-3 tmn-mt-xl">
           <button type="button" className="btn" onClick={onCancel}>
             {t("common.cancel")}
           </button>

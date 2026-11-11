@@ -1737,8 +1737,7 @@ export function NoteEditor({
                   return (
                     <span
                       key={`${seg.kind}:${seg.folderPath ?? seg.label}:${i}`}
-                      className="editor-breadcrumb-item"
-                    >
+                      className="editor-breadcrumb-item">
                       {i > 0 && (
                         <span className="editor-breadcrumb-sep" aria-hidden>
                           /
@@ -1768,8 +1767,7 @@ export function NoteEditor({
           <span
             className={`save-status-pill save-status-pill--${statusKind}`}
             role="status"
-            aria-live="polite"
-          >
+            aria-live="polite">
             <span className="save-status-dot" aria-hidden />
             <span className="save-status-label">{status}</span>
           </span>
@@ -2004,8 +2002,7 @@ export function NoteEditor({
                 <div className="format-menu-row">
                   <input
                     type="text"
-                    className="event-title-input"
-                    style={{ flex: 1, minWidth: "10rem" }}
+                    className="event-title-input tmn-flex-1 tmn-min-w-10"
                     placeholder={t("editor.nlWhenDue")}
                     title={t("editor.nlWhenDueHelp")}
                     disabled={formatDisabled}
@@ -2026,8 +2023,7 @@ export function NoteEditor({
                 <div className="format-menu-row">
                   <input
                     type="text"
-                    className="event-title-input"
-                    style={{ flex: 1, minWidth: "8rem" }}
+                    className="event-title-input tmn-flex-1 tmn-min-w-8"
                     placeholder={t("editor.waitingFor")}
                     title={t("editor.waitingForHelp")}
                     disabled={formatDisabled}
@@ -2111,8 +2107,7 @@ export function NoteEditor({
                 <div className="format-menu-row">
                   <input
                     type="text"
-                    className="event-title-input"
-                    style={{ flex: 1, minWidth: "10rem" }}
+                    className="event-title-input tmn-flex-1 tmn-min-w-10"
                     placeholder={t("editor.nlWhenEvent")}
                     title={t("editor.nlWhenEventHelp")}
                     disabled={formatDisabled}
@@ -2456,8 +2451,7 @@ export function NoteEditor({
       {(dictatePhase !== "idle" || dictateHint || voiceInsert) && (
         <div
           className={`dictate-hint${dictatePhase === "error" ? " error" : ""}${dictateRecording ? " recording" : ""}`}
-          role="status"
-        >
+          role="status">
           {dictateRecording ? (
             <div className="dictate-hint-live">
               <LiveListenHud

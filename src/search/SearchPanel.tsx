@@ -171,18 +171,16 @@ export function SearchPanel({
           spellCheck={false}
         />
         <div
-          className="sync-row"
-          style={{ margin: "0 0.85rem 0.35rem", justifyContent: "space-between" }}
-        >
-          <p className="muted" style={{ margin: 0, fontSize: "0.72rem" }}>
+          className="sync-row tmn-toolbar-row">
+          <p className="muted tmn-m-0 tmn-text-2xs">
             {t("search.scopesPrefix")}{" "}
             <span className="mono">#tag</span>,{" "}
             <span className="mono">is:task</span>,{" "}
             <span className="mono">is:event</span>,{" "}
             <span className="mono">due:overdue|soon|later|none</span>
           </p>
-          <div className="sync-row" style={{ gap: "0.55rem" }}>
-            <label className="assist-web-toggle" style={{ fontSize: "0.75rem" }}>
+          <div className="sync-row tmn-gap">
+            <label className="assist-web-toggle tmn-text-xs">
               <input
                 type="checkbox"
                 checked={includeMru}
@@ -193,8 +191,7 @@ export function SearchPanel({
             {onSaveSearch && query.trim() ? (
               <button
                 type="button"
-                className="btn btn-ghost"
-                style={{ fontSize: "0.75rem", padding: "0.15rem 0.45rem" }}
+                className="btn btn-ghost tmn-chip-mini"
                 onClick={() => onSaveSearch(query.trim())}
               >
                 {t("search.saveSearch")}
@@ -214,7 +211,7 @@ export function SearchPanel({
           </dl>
         </details>
         {mruBusy && (
-          <p className="muted" style={{ margin: "0 0.85rem 0.35rem", fontSize: "0.72rem" }}>
+          <p className="muted tmn-toolbar-note tmn-text-2xs">
             {t("search.scanningRecent")}
           </p>
         )}
@@ -229,7 +226,7 @@ export function SearchPanel({
             >
               <div className="palette-item-row">
                 <span className="palette-item-name">{hit.name}</span>
-                <span className="muted" style={{ fontSize: "0.72rem" }}>
+                <span className="muted tmn-text-2xs">
                   {hit.vaultLabel ? `${hit.vaultLabel} · ` : ""}L
                   {hit.lineIndex + 1}
                 </span>

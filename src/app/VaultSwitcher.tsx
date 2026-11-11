@@ -134,21 +134,20 @@ export function VaultSwitcher({ currentPath, onSwitch, onClose }: Props) {
             );
           })}
           {recent.length === 0 && (
-            <div className="muted" style={{ fontSize: "0.85rem" }}>
+            <div className="muted tmn-text-md">
               {t("vault.noRecentVaultsYet")}
             </div>
           )}
         </div>
         <button
           type="button"
-          className="btn"
-          style={{ marginTop: "0.75rem" }}
+          className="btn tmn-mt-4"
           disabled={busy}
           onClick={() => void pickOther()}
         >
           {t("common.browse")}
         </button>
-        {error && <div className="sync-error" style={{ marginTop: "0.55rem" }}>{error}</div>}
+        {error && <div className="sync-error tmn-mt">{error}</div>}
       </div>
     </div>
   );

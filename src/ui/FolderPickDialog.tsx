@@ -40,8 +40,7 @@ export function FolderPickDialog({
       open={open}
       onClose={onClose}
       label={t("notes.moveToTitle")}
-      className="folder-pick-dialog"
-    >
+      className="folder-pick-dialog">
       <div className="folder-pick-header">
         <h2 className="folder-pick-title">{t("notes.moveToTitle")}</h2>
         <input

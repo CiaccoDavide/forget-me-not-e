@@ -104,7 +104,7 @@ export function AiTab() {
                 ))}
             </select>
           </label>
-          <p className="sync-help muted" style={{ marginTop: "0.35rem" }}>
+          <p className="sync-help muted tmn-mt-2">
             {t("assist.catalogHelp")}
           </p>
           <div className="sync-row settings-row-wrap">
@@ -135,7 +135,7 @@ export function AiTab() {
             >
               {assistBusy ? t("assist.installing") : t("assist.downloadModel")}
             </button>
-            <label className="assist-web-toggle" style={{ marginInlineStart: "0.25rem" }}>
+            <label className="assist-web-toggle tmn-ms-1">
               <input
                 type="checkbox"
                 checked={assist?.webEnabled === true}
@@ -152,9 +152,7 @@ export function AiTab() {
             </label>
           </div>
           <label
-            className="assist-web-toggle"
-            style={{ display: "inline-flex", marginTop: "0.55rem" }}
-          >
+            className="assist-web-toggle tmn-inline-flex tmn-mt">
             <input
               type="checkbox"
               checked={assistPersistConversations}
@@ -169,13 +167,11 @@ export function AiTab() {
             />
             {t("assist.persistConversations")}
           </label>
-          <p className="sync-help muted" style={{ marginTop: "0.25rem" }}>
+          <p className="sync-help muted tmn-mt-1">
             {t("assist.persistConversationsHelp")}
           </p>
           <label
-            className="assist-web-toggle"
-            style={{ display: "inline-flex", marginTop: "0.55rem" }}
-          >
+            className="assist-web-toggle tmn-inline-flex tmn-mt">
             <input
               type="checkbox"
               checked={assistActionsEnabled}
@@ -189,7 +185,7 @@ export function AiTab() {
             />
             {t("assist.actionsEnabled")}
           </label>
-          <p className="sync-help muted" style={{ marginTop: "0.25rem" }}>
+          <p className="sync-help muted tmn-mt-1">
             {t("assist.actionsEnabledHelp")}
           </p>
           <p className="sync-help muted settings-mt-sm">
@@ -217,7 +213,7 @@ export function AiTab() {
                     onClick={() => setSelectedRecipeId(recipe.id)}
                   >
                     {recipe.title}
-                    <span className="muted" style={{ marginInlineStart: "0.35rem" }}>
+                    <span className="muted tmn-ms-2">
                       {recipe.mode === "selection"
                         ? t("assist.recipeModeSelection")
                         : t("assist.recipeModeNote")}
@@ -241,7 +237,7 @@ export function AiTab() {
               ))
             )}
           </div>
-          <div className="sync-row" style={{ flexWrap: "wrap", gap: "0.4rem", marginTop: "0.45rem" }}>
+          <div className="sync-row tmn-row-wrap tmn-gap-2 tmn-mt-sm">
             <button
               type="button"
               className="btn"
@@ -383,8 +379,7 @@ export function AiTab() {
                 />
                 <label
                   className="field-label settings-block-mt-sm"
-                  htmlFor="recipe-mode"
-                >
+                  htmlFor="recipe-mode">
                   {t("assist.recipeMode")}
                 </label>
                 <select
@@ -409,13 +404,12 @@ export function AiTab() {
                 </select>
                 <label
                   className="field-label settings-block-mt-sm"
-                  htmlFor="recipe-prompt"
-                >
+                  htmlFor="recipe-prompt">
                   {t("assist.recipePrompt")}
                 </label>
                 <textarea
                   id="recipe-prompt"
-                  className="field mono"
+                  className="field mono tmn-textarea"
                   rows={4}
                   value={selected.prompt}
                   onChange={(e) => {
@@ -427,14 +421,13 @@ export function AiTab() {
                     );
                   }}
                   spellCheck
-                  style={{ width: "100%", resize: "vertical" }}
                   aria-label={t("assist.recipePrompt")}
                 />
               </div>
             );
           })()}
           {assistProgress && (
-            <div style={{ marginTop: "0.5rem" }}>
+            <div className="tmn-mt-3">
               <ProgressBar label={assistProgress} />
             </div>
           )}
@@ -445,9 +438,7 @@ export function AiTab() {
               {assist.llamaEnabled && (
                 <>
                   <div
-                    className="sync-row"
-                    style={{ marginTop: "0.5rem", flexWrap: "wrap", gap: "0.4rem" }}
-                  >
+                    className="sync-row tmn-row-wrap tmn-gap-2 tmn-mt-3">
                     {(
                       [
                         ["cactus", "assist.backendCactus"],
@@ -476,8 +467,7 @@ export function AiTab() {
                     ))}
                   </div>
                   <label
-                    className="meta-field settings-block-mt"
-                  >
+                    className="meta-field settings-block-mt">
                     <span className="meta-label">{t("assist.catalogLlama")}</span>
                     <select
                       className="field"
@@ -544,7 +534,7 @@ export function AiTab() {
                     const sel = assistCatalogEntries.find((e: any) => e.id === assist.llamaModel);
                     const rec = assistCatalogEntries.find((e: any) => e.id === hardware?.recommendedModel);
                     return (
-                      <p className="sync-help muted" style={{ marginTop: "0.4rem" }}>
+                      <p className="sync-help muted tmn-mt-2">
                         {sel?.license ? `${t("assist.modelLicense", { license: sel.license })} ` : ""}
                         {hardware?.ramGb && rec
                           ? t("assist.hardwareLine", { gb: hardware.ramGb, model: rec.label })
@@ -553,7 +543,7 @@ export function AiTab() {
                       </p>
                     );
                   })()}
-                  <p className="sync-help muted" style={{ marginTop: "0.4rem" }}>
+                  <p className="sync-help muted tmn-mt-2">
                     {assist.llamaReady
                       ? t("assist.llamaReady")
                       : t("assist.llamaMissing")}
@@ -573,9 +563,8 @@ export function AiTab() {
                   />
                   <button
                     type="button"
-                    className="btn"
+                    className="btn tmn-mt-2"
                     disabled={assistBusy}
-                    style={{ marginTop: "0.4rem" }}
                     onClick={() => {
                       setAssistBusy(true);
                       setAssistProgress(null);
@@ -606,8 +595,7 @@ export function AiTab() {
                   {assistBusy && (
                     <button
                       type="button"
-                      className="btn btn-ghost"
-                      style={{ marginTop: "0.4rem", marginInlineStart: "0.4rem" }}
+                      className="btn btn-ghost tmn-mt-2 tmn-ms-2"
                       onClick={() => void cancelModelDownload("assist-model")}
                     >
                       {t("common.cancelDownload")}
@@ -673,7 +661,7 @@ export function AiTab() {
             )}
           </div>
           {sttProgress && (
-            <div style={{ marginTop: "0.5rem" }}>
+            <div className="tmn-mt-3">
               <ProgressBar label={sttProgress} />
             </div>
           )}

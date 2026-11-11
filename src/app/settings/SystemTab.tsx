@@ -145,8 +145,8 @@ export function SystemTab() {
             {t("settings.notificationsHelp")}
           </p>
           {notifGranted === false && (
-            <div className="sync-row" style={{ marginBottom: "0.55rem" }}>
-              <span className="muted" style={{ fontSize: "0.8rem" }}>
+            <div className="sync-row tmn-mb">
+              <span className="muted tmn-text-sm">
                 {t("settings.notificationsOff")}
               </span>
               <button
@@ -167,7 +167,7 @@ export function SystemTab() {
               </button>
             </div>
           )}
-          <label className="meta-field" style={{ display: "block" }}>
+          <label className="meta-field tmn-block">
             <span className="meta-label">{t("settings.pollMinutes")}</span>
             <input
               className="field"
@@ -246,7 +246,7 @@ export function SystemTab() {
             {t("settings.focusLog")}
           </label>
           <div className="settings-field settings-mt-lg">
-            <div className="muted" style={{ marginBottom: "0.35rem" }}>
+            <div className="muted tmn-mb-2">
               {t("settings.focusMarkTaskDone")}
             </div>
             <div
@@ -283,7 +283,7 @@ export function SystemTab() {
                 </button>
               ))}
             </div>
-            <p className="muted" style={{ marginTop: "0.35rem", fontSize: "0.75rem" }}>
+            <p className="muted tmn-mt-2 tmn-text-xs">
               {t("settings.focusMarkTaskHelp")}
             </p>
           </div>
@@ -347,7 +347,7 @@ export function SystemTab() {
             <div className="session-log-panel">
               <div className="insight-chart-title settings-mt-xl">
                 {t("settings.recentSessions")}
-                <span className="muted" style={{ marginInlineStart: "0.5rem" }}>
+                <span className="muted tmn-ms-3">
                   {t("settings.minTotal", {
                     count: sessions.reduce(
                       (n: number, s: any) => n + s.minutes,
@@ -403,7 +403,7 @@ export function SystemTab() {
               spellCheck={false}
             />
           </label>
-          <div className="sync-row" style={{ marginTop: "0.55rem", gap: "0.4rem" }}>
+          <div className="sync-row tmn-row-gap-2 tmn-mt">
             <button
               type="button"
               className="btn"
