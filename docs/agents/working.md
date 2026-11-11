@@ -114,13 +114,13 @@ Scheduled notifications (#143): mobile `scheduledNotifications` + no `background
 
 Capture (#144): `tauri-plugin-deep-link` on Android (`forgetmenote` scheme); disk queue `{app_data_dir}/capture-queue.jsonl`; `shareTarget` gates phone Quick capture; `ACTION_SEND` / `SEND_MULTIPLE` intent filters + MainActivity → deep-link enqueue; launcher shortcuts; mic/camera permissions in the manifest.
 
-External files (#145 first lap): `userfiles` allow-list stores path **or** content URI tokens; mobile save/open dialogs enabled (folder picker still off). Vault zip export copies through `tauri-plugin-fs` to the picked URI; VaultGate import unzip into `Vaults/<name>/`.
+External files (#145): `userfiles` allow-list stores path **or** content URI tokens; mobile save/open dialogs enabled (folder picker still off). Vault zip export/import; ICS/OPML via Save picker; mobile backups default to app-private `Backups/`.
 
 On-device AI (ADR-0013 / #146): Android keeps `assist` / `dictation` / `readAloud` / `needle` false until in-process engines land. Direction: sherpa-onnx for TTS+STT (#147), llama.cpp in-process for Assist (#148), Needle optional with palette fallback. No OS speech fallback (ADR-0008).
 
-Android parity (#149): edit [`docs/android-parity.json`](../android-parity.json), then `npm run parity:android` to regenerate [`docs/android-parity.md`](../android-parity.md). Selftest enforces every `MAIN_MODES` / `CAPABILITY_KEYS` id has a row. `npm run ci` optionally runs `cargo check --target aarch64-linux-android` when that rustup target is installed.
+Android parity (#149): edit [`docs/android-parity.json`](../android-parity.json), then `npm run parity:android` to regenerate [`docs/android-parity.md`](../android-parity.md). Selftest enforces every `MAIN_MODES` / `CAPABILITY_KEYS` id has a row. Budgets start from the spike AVD baselines; fill `measured` on physical devices before a store ship. Release checklist lives in the generated markdown. `npm run ci` optionally runs `cargo check --target aarch64-linux-android` when that rustup target is installed. Icon buttons use `IconBtn` (`aria-label` from `title`); TalkBack core loop is a manual checklist item.
 
-Android release (#150 first lap):
+Android release (#150):
 
 - **applicationId** = desktop identifier `com.davidecondense.forgetmenote` (no `.android` suffix).
 - **versionName** = semver from `package.json` / `tauri.conf.json` (same bump ritual as desktop).

@@ -7,6 +7,7 @@
 
 ### Changed
 
+- Android parity close-out: matrix rows match shipped Sync/capture/notifications/backups/phone-back; provisional performance budgets from the spike AVD; expanded device release checklist (TalkBack + fence smoke remain manual) (#149).
 - Android backups: without a folder picker, zips go to app-private `Backups/` (uninstall warning); Settings hides the path field on mobile. Vault zip / ICS / OPML already use the Save picker (#145).
 - Android capture: Share sheet (`ACTION_SEND` text/images) routes into the capture queue via deep links; launcher shortcuts; mic/camera permissions declared. Destination sheet / camera insert still polish (#144).
 - Android notifications: schedule @due tasks, @event starts, and Focus alarms on their channels; Focus phase-end uses OS Schedule.at. Boot re-register / exact-alarm OEM policy still manual (#143).

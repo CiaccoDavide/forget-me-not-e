@@ -47,7 +47,7 @@
       "label": "Calendar",
       "status": "adapted",
       "issue": 141,
-      "reason": "Touch drag / time-block polish later"
+      "reason": "Tap creates/opens blocks on phone; drag remains desktop"
     },
     {
       "id": "mode.focus",
@@ -55,15 +55,15 @@
       "label": "Focus",
       "status": "adapted",
       "issue": 143,
-      "reason": "In-app timers; OS Focus FGS / exact end alert later"
+      "reason": "In-app timers + Schedule.at phase-end; FGS / exact-alarm OEM still device"
     },
     {
       "id": "mode.sync",
       "kind": "mainMode",
       "label": "Sync",
-      "status": "later",
+      "status": "adapted",
       "issue": 142,
-      "reason": "SyncBackend stub until LibGit (ADR-0012)"
+      "reason": "LibGit in-process; Keystore tokens still later"
     },
     {
       "id": "mode.settings",
@@ -87,7 +87,7 @@
       "label": "Task board",
       "status": "adapted",
       "issue": 141,
-      "reason": "Board drag later; browsing/editing works"
+      "reason": "Move-to-column select on phone; HTML5 drag desktop-only"
     },
     {
       "id": "mode.review",
@@ -189,9 +189,9 @@
       "id": "cap.gitSync",
       "kind": "capability",
       "label": "Git Sync",
-      "status": "later",
+      "status": "adapted",
       "issue": 142,
-      "reason": "LibGit not implemented yet (ADR-0012)"
+      "reason": "LibGit (git2) in-process; Keystore tokens still later"
     },
     {
       "id": "cap.s3Media",
@@ -255,7 +255,7 @@
       "label": "Share target / capture",
       "status": "adapted",
       "issue": 144,
-      "reason": "Deep links + queue + Quick capture; ACTION_SEND later"
+      "reason": "Deep links + ACTION_SEND → capture queue; Quick capture; destination sheet polish later"
     },
     {
       "id": "cap.scheduledNotifications",
@@ -263,7 +263,7 @@
       "label": "Scheduled notifications",
       "status": "adapted",
       "issue": 143,
-      "reason": "Due-task Schedule.at; alarms/Focus/boot later"
+      "reason": "Due / event / alarm / Focus Schedule.at; boot re-register still OEM/device"
     },
     {
       "id": "surface.vaultGate",
@@ -293,9 +293,9 @@
       "id": "surface.backups",
       "kind": "surface",
       "label": "Backups",
-      "status": "later",
+      "status": "adapted",
       "issue": 145,
-      "reason": "App-private backups + Share; SAF folder later"
+      "reason": "App-private Backups/ on mobile; SAF folder picker still not"
     },
     {
       "id": "surface.portableZip",
@@ -319,7 +319,7 @@
       "label": "tmn-query",
       "status": "same",
       "issue": null,
-      "reason": "Local query; verify perf on device (#149 later)"
+      "reason": "Local query; verify perf on device (release checklist)"
     },
     {
       "id": "fence.tmn-canvas",
@@ -335,7 +335,7 @@
       "label": "tmn-lock",
       "status": "later",
       "issue": 149,
-      "reason": "Confirm WebCrypto on Android WebView"
+      "reason": "Confirm WebCrypto on Android WebView (device)"
     },
     {
       "id": "fence.tmn-script",
@@ -351,7 +351,7 @@
       "label": "tmn-three",
       "status": "later",
       "issue": 149,
-      "reason": "Loads Three.js from network; audit + perf cap"
+      "reason": "Loads Three.js from network; audit + perf cap on device"
     },
     {
       "id": "shell.phoneNav",
@@ -359,7 +359,7 @@
       "label": "Phone shell / bottom nav",
       "status": "adapted",
       "issue": 139,
-      "reason": "formFactor phone; hardware back later"
+      "reason": "formFactor phone; onBackButtonPress stack + sheets"
     },
     {
       "id": "shell.iconRail",
@@ -375,36 +375,36 @@
       "id": "minSdk",
       "label": "Minimum SDK",
       "target": "API 24 (Android 7) — ADR-0010",
-      "measured": null
+      "measured": "Declared minSdk 24 (ADR-0010); physical API 24 smoke still open"
     },
     {
       "id": "lowEnd",
       "label": "Low-end 4 GB",
-      "target": "TBD device",
+      "target": "Physical ~4 GB RAM device",
       "measured": null
     },
     {
       "id": "midRange",
       "label": "Mid-range",
-      "target": "TBD device",
-      "measured": null
+      "target": "Physical mid-range + AVD API 35",
+      "measured": "Spike AVD audioseq-test API 35 / WebView 124 (2026-11-11 host)"
     },
     {
       "id": "flagship",
       "label": "Flagship",
-      "target": "TBD device",
+      "target": "Physical flagship",
       "measured": null
     },
     {
       "id": "tablet",
       "label": "Tablet",
-      "target": "TBD device",
+      "target": "≥600dp width (formFactor tablet/desktop)",
       "measured": null
     },
     {
       "id": "oemSkin",
       "label": "Aggressive battery OEM",
-      "target": "TBD (e.g. Xiaomi/OPPO)",
+      "target": "Xiaomi / OPPO / similar",
       "measured": null
     }
   ],
@@ -412,49 +412,54 @@
     {
       "id": "coldStart",
       "label": "Cold start to interactive",
-      "budget": "TBD",
-      "measured": null
+      "budget": "≤ 3 s on mid-range (am start -W)",
+      "measured": "Spike AVD ≈ 1.4–2.4 s (2026-11-11)"
     },
     {
       "id": "vault5k",
       "label": "Open 5k-note vault (index)",
-      "budget": "TBD",
+      "budget": "≤ 10 s to interactive list on mid-range",
       "measured": null
     },
     {
       "id": "typing10k",
       "label": "Typing latency in 10k-line note",
-      "budget": "TBD",
+      "budget": "No multi-frame stalls felt on mid-range",
       "measured": null
     },
     {
       "id": "previewHeavy",
       "label": "Preview heavy note",
-      "budget": "TBD",
+      "budget": "Mermaid + KaTeX sample note renders < 2 s",
       "measured": null
     },
     {
       "id": "memoryNoAi",
       "label": "Memory ceiling without AI models",
-      "budget": "TBD",
+      "budget": "≤ 512 MB RSS steady (no AI)",
       "measured": null
     },
     {
       "id": "apkSize",
       "label": "APK size (arm64-v8a debug/release)",
-      "budget": "TBD",
-      "measured": null
+      "budget": "Debug ≤ 300 MB; release arm64 track after first signed build",
+      "measured": "Spike debug universal ≈ 242 MB (2026-11-11)"
     }
   ],
   "releaseChecklist": [
     "Install signed/debug APK on a physical device or emulator",
     "Create named vault; create note; edit + preview",
     "Add a task with @due; background app; confirm notification when scheduled (#143)",
+    "Confirm @event / alarm / Focus phase-end notification channels fire (#143)",
     "Export vault zip; import zip into a new named vault (#145)",
+    "Confirm app-private Backups/ zip + uninstall warning (#145)",
     "Open forgetmenote://capture?text=hi (deep link) with vault open (#144)",
+    "Share text/image via ACTION_SEND into capture queue (#144)",
+    "Sync pull + push against a test remote (LibGit) (#142)",
     "Rotate device; process death + restore open note",
-    "RTL locale smoke; large font scale",
-    "TalkBack: open vault → create note → add task → check → search (later lap)",
-    "Sync both directions when LibGit lands (#142)"
+    "RTL locale smoke; large font scale / display size",
+    "TalkBack: open vault → create note → add task → check → search",
+    "Fence smoke: tmn-lock / tmn-script / tmn-three / heavy Mermaid on device WebView",
+    "Low storage + offline: open vault, edit note, Weather/News fail gracefully"
   ]
 }
