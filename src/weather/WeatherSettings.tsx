@@ -18,6 +18,7 @@ import {
   parseCoordNumber,
   type ParseCoordsError,
 } from "./parseCoords";
+import "./weather.css";
 
 type Props = {
   onOk?: (msg: string) => void;

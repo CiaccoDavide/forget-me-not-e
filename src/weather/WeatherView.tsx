@@ -26,6 +26,7 @@ import {
 import { WeatherMap } from "./map/WeatherMap";
 import { WeatherSettings } from "./WeatherSettings";
 import { weatherCondition } from "./wmo";
+import "./weather.css";
 
 type Props = {
   onClose: () => void;
@@ -355,84 +356,86 @@ export function WeatherView({ onClose, onError, onOk }: Props) {
               onError={onError}
             />
 
-            <section className="sync-card weather-section" aria-labelledby="weather-daily-title">
-              <div className="insight-chart-title" id="weather-daily-title">
-                {t("weather.daily")}
-              </div>
-              <div className="weather-daily-list" role="listbox" aria-label={t("weather.daily")}>
-                {forecast.daily.map((d) => {
-                  const selected = d.date === selectedDay;
-                  const span = Math.max(1, d.tempMax - d.tempMin);
-                  const width = Math.min(100, Math.max(12, span * (units === "fahrenheit" ? 2.2 : 4)));
-                  return (
-                    <button
-                      key={d.date}
-                      type="button"
-                      role="option"
-                      aria-selected={selected}
-                      className={`weather-daily-row${selected ? " active" : ""}`}
-                      onClick={() => setSelectedDay(d.date)}
-                    >
-                      <span className="weather-daily-name">
-                        {formatWeekday(d.date, i18n.language)}
-                      </span>
-                      <span className="muted">
-                        {t(weatherCondition(d.weatherCode).labelKey)}
-                      </span>
-                      <span className="weather-daily-range" aria-hidden>
-                        <span
-                          className="weather-daily-range-bar"
-                          style={{ width: `${width}%` }}
-                        />
-                      </span>
-                      <span className="mono">
-                        {formatTemp(d.tempMax, units)}
-                        <span className="muted"> / {formatTemp(d.tempMin, units)}</span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
+            <div className="weather-split">
+              <section className="sync-card weather-section" aria-labelledby="weather-daily-title">
+                <div className="insight-chart-title" id="weather-daily-title">
+                  {t("weather.daily")}
+                </div>
+                <div className="weather-daily-list" role="listbox" aria-label={t("weather.daily")}>
+                  {forecast.daily.map((d) => {
+                    const selected = d.date === selectedDay;
+                    const span = Math.max(1, d.tempMax - d.tempMin);
+                    const width = Math.min(100, Math.max(12, span * (units === "fahrenheit" ? 2.2 : 4)));
+                    return (
+                      <button
+                        key={d.date}
+                        type="button"
+                        role="option"
+                        aria-selected={selected}
+                        className={`weather-daily-row${selected ? " active" : ""}`}
+                        onClick={() => setSelectedDay(d.date)}
+                      >
+                        <span className="weather-daily-name">
+                          {formatWeekday(d.date, i18n.language)}
+                        </span>
+                        <span className="muted">
+                          {t(weatherCondition(d.weatherCode).labelKey)}
+                        </span>
+                        <span className="weather-daily-range" aria-hidden>
+                          <span
+                            className="weather-daily-range-bar"
+                            style={{ width: `${width}%` }}
+                          />
+                        </span>
+                        <span className="mono">
+                          {formatTemp(d.tempMax, units)}
+                          <span className="muted"> / {formatTemp(d.tempMin, units)}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
 
-            <section className="sync-card weather-section" aria-labelledby="weather-hourly-title">
-              <div className="insight-chart-title" id="weather-hourly-title">
-                {t("weather.hourly")}
-                {selectedDay ? ` · ${selectedDay}` : ""}
-              </div>
-              <div className="weather-hourly-scroll" tabIndex={0}>
-                <table className="weather-hourly-table">
-                  <caption className="visually-hidden">{t("weather.hourly")}</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">{t("weather.colTime")}</th>
-                      <th scope="col">{t("weather.colTemp")}</th>
-                      <th scope="col">{t("weather.colPrecip")}</th>
-                      <th scope="col">{t("weather.colWind")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {hourlyForDay.map((h) => (
-                      <tr key={h.time} className={h.isDay === false ? "night" : undefined}>
-                        <th scope="row">{formatClock(h.time, i18n.language)}</th>
-                        <td>{formatTemp(h.temperature, units)}</td>
-                        <td>
-                          {h.precipProbability != null
-                            ? `${Math.round(h.precipProbability)}%`
-                            : "—"}
-                          {h.precip != null && h.precip > 0
-                            ? ` · ${formatPrecip(h.precip, units)}`
-                            : ""}
-                        </td>
-                        <td>
-                          {h.windSpeed != null ? formatWind(h.windSpeed, units) : "—"}
-                        </td>
+              <section className="sync-card weather-section" aria-labelledby="weather-hourly-title">
+                <div className="insight-chart-title" id="weather-hourly-title">
+                  {t("weather.hourly")}
+                  {selectedDay ? ` · ${selectedDay}` : ""}
+                </div>
+                <div className="weather-hourly-scroll" tabIndex={0}>
+                  <table className="weather-hourly-table">
+                    <caption className="visually-hidden">{t("weather.hourly")}</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">{t("weather.colTime")}</th>
+                        <th scope="col">{t("weather.colTemp")}</th>
+                        <th scope="col">{t("weather.colPrecip")}</th>
+                        <th scope="col">{t("weather.colWind")}</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
+                    </thead>
+                    <tbody>
+                      {hourlyForDay.map((h) => (
+                        <tr key={h.time} className={h.isDay === false ? "night" : undefined}>
+                          <th scope="row">{formatClock(h.time, i18n.language)}</th>
+                          <td>{formatTemp(h.temperature, units)}</td>
+                          <td>
+                            {h.precipProbability != null
+                              ? `${Math.round(h.precipProbability)}%`
+                              : "—"}
+                            {h.precip != null && h.precip > 0
+                              ? ` · ${formatPrecip(h.precip, units)}`
+                              : ""}
+                          </td>
+                          <td>
+                            {h.windSpeed != null ? formatWind(h.windSpeed, units) : "—"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
 
             {forecast.airQuality ? (
               <section className="sync-card weather-section" aria-labelledby="weather-aq-title">

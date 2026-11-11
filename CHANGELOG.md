@@ -7,6 +7,7 @@
 
 ### Changed
 
+- Weather fills the main pane width; daily + hourly sit side-by-side above ~960px; weather styles live in `weather.css` (Sync stays 44rem) (#164).
 - Appearance theme chips are compact two-square swatches without card borders, denser grid; added Mist, Ivory, Graphite, Copper, Moss, and Ink palettes (#163).
 - Android release close-out: `allowBackup=false`, privacy note covers capture permissions + keystore recovery; pipeline (`release-android.sh`, versionCode, signing via env) ready — keystore + first GitHub Release attach stay maintainer (#150).
 - Android parity close-out: matrix rows match shipped Sync/capture/notifications/backups/phone-back; provisional performance budgets from the spike AVD; expanded device release checklist (TalkBack + fence smoke remain manual) (#149).
