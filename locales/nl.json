@@ -707,7 +707,10 @@
     "createNamedVault": "Vault maken",
     "deleteVault": "Vault verwijderen",
     "deleteVaultConfirm": "Vault “{{name}}” en alle notities op dit apparaat verwijderen? Dit kan niet ongedaan.",
-    "nameRequired": "Voer een vaultnaam in."
+    "nameRequired": "Voer een vaultnaam in.",
+    "importZip": "Vault-zip importeren",
+    "importZipHelp": "Kies een portable vault-zip van een ander apparaat. Vul eerst een naam in; notities komen in die vault.",
+    "noZipSelected": "Geen zip geselecteerd."
   },
   "trash": {
     "permanentlyDeleteConfirm": "«{{name}}» permanent verwijderen? Kan niet ongedaan.",

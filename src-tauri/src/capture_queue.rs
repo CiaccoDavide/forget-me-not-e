@@ -242,18 +242,27 @@ mod tests {
     }
 
     #[test]
-    fn queue_roundtrip_tmp_dir() {
+    fn queue_jsonl_roundtrip_without_global_override() {
+        // Don't call set_app_data_dir_override — OnceLock would poison other tests.
         let dir = std::env::temp_dir().join(format!("fmn-capture-{}", Uuid::new_v4()));
         fs::create_dir_all(&dir).unwrap();
-        crate::github::set_app_data_dir_override(dir.clone());
+        let path = dir.join("capture-queue.jsonl");
         let item = classify("buy milk").unwrap();
-        enqueue_item(item.clone()).unwrap();
-        let listed = read_all().unwrap();
-        assert_eq!(listed.len(), 1);
-        assert_eq!(listed[0].body, "buy milk");
-        let taken = capture_take_pending().unwrap();
-        assert_eq!(taken.len(), 1);
-        assert!(read_all().unwrap().is_empty());
+        {
+            let mut f = fs::File::create(&path).unwrap();
+            use std::io::Write;
+            writeln!(f, "{}", serde_json::to_string(&item).unwrap()).unwrap();
+        }
+        let mut out = Vec::new();
+        for line in BufReader::new(fs::File::open(&path).unwrap()).lines() {
+            let line = line.unwrap();
+            if line.trim().is_empty() {
+                continue;
+            }
+            out.push(serde_json::from_str::<CaptureQueued>(&line).unwrap());
+        }
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0].body, "buy milk");
         let _ = fs::remove_dir_all(dir);
     }
 }

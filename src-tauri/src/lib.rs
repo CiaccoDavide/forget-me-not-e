@@ -61,6 +61,7 @@ pub fn run() {
     builder
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_shell::init())
         .manage(AppState::new())
@@ -116,6 +117,7 @@ pub fn run() {
             managed_vaults::list_managed_vaults,
             managed_vaults::create_managed_vault,
             managed_vaults::open_managed_vault,
+            managed_vaults::import_managed_vault_zip,
             managed_vaults::delete_managed_vault,
             commands::start_os_dictation,
             commands::open_microphone_settings,

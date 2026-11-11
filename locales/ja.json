@@ -707,7 +707,10 @@
     "createNamedVault": "ボルトを作成",
     "deleteVault": "ボルトを削除",
     "deleteVaultConfirm": "ボルト「{{name}}」とこの端末上のメモをすべて削除しますか？元に戻せません。",
-    "nameRequired": "ボルト名を入力してください。"
+    "nameRequired": "ボルト名を入力してください。",
+    "importZip": "保管庫ZIPを読み込む",
+    "importZipHelp": "別の端末からのポータブル保管庫ZIPを選びます。先に名前を入力すると、その保管庫にノートが入ります。",
+    "noZipSelected": "ZIPが選択されていません。"
   },
   "trash": {
     "permanentlyDeleteConfirm": "「{{name}}」を完全に削除しますか？元に戻せません。",

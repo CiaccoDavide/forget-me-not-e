@@ -559,11 +559,32 @@ pub fn delete_media(path: String, state: State<'_, AppState>) -> Result<(), Vaul
 }
 
 #[tauri::command(async)]
-pub fn export_vault_zip(dest: String, state: State<'_, AppState>) -> Result<String, VaultError> {
+pub fn export_vault_zip(
+    app: tauri::AppHandle,
+    dest: String,
+    state: State<'_, AppState>,
+) -> Result<String, VaultError> {
     let vault = require_vault(&state)?;
-    let dest = PathBuf::from(dest);
-    crate::userfiles::check_write(&dest).map_err(VaultError::Message)?;
-    vault::export_vault_zip(&vault, &dest)
+    crate::userfiles::check_write_token(&dest).map_err(VaultError::Message)?;
+    if crate::userfiles::is_uri_token(&dest) {
+        let tmp_dir = crate::github::app_data_dir()
+            .map_err(VaultError::Message)?
+            .join("exports");
+        std::fs::create_dir_all(&tmp_dir)?;
+        let tmp = tmp_dir.join(format!(
+            "vault-{}.zip",
+            chrono::Local::now().format("%Y%m%d-%H%M%S-%f")
+        ));
+        vault::export_vault_zip(&vault, &tmp)?;
+        let bytes = std::fs::read(&tmp).map_err(|e| VaultError::Message(e.to_string()))?;
+        let copy = crate::userfiles::write_picked_bytes(&app, &dest, &bytes);
+        let _ = std::fs::remove_file(&tmp);
+        copy.map_err(VaultError::Message)?;
+        Ok(dest)
+    } else {
+        let dest_path = PathBuf::from(&dest);
+        vault::export_vault_zip(&vault, &dest_path)
+    }
 }
 
 /// Write a timestamped vault zip into the configured (or given) backup folder and prune old ones.

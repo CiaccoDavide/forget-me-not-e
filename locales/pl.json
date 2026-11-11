@@ -707,7 +707,10 @@
     "createNamedVault": "Utwórz skarbiec",
     "deleteVault": "Usuń skarbiec",
     "deleteVaultConfirm": "Usunąć skarbiec „{{name}}” i wszystkie notatki na tym urządzeniu? Tego nie cofniesz.",
-    "nameRequired": "Podaj nazwę skarbca."
+    "nameRequired": "Podaj nazwę skarbca.",
+    "importZip": "Importuj zip vaultu",
+    "importZipHelp": "Wybierz przenośny zip vaultu z innego urządzenia. Najpierw podaj nazwę; notatki trafią do tego vaultu.",
+    "noZipSelected": "Nie wybrano pliku zip."
   },
   "trash": {
     "permanentlyDeleteConfirm": "Trwale usunąć «{{name}}»? Nie można cofnąć.",

@@ -1,7 +1,8 @@
 /**
- * File dialogs for export/import that run in Rust (#79). Only paths picked
- * here may be passed to `write_text_file` / `write_binary_file` /
- * `read_text_file`, so a compromised webview can't touch arbitrary files.
+ * File dialogs for export/import that run in Rust (#79 / #145). Only tokens
+ * picked here (filesystem paths on desktop, content URIs on Android) may be
+ * passed to export/import commands, so a compromised webview can't touch
+ * arbitrary files.
  */
 import { invoke } from "@tauri-apps/api/core";
 

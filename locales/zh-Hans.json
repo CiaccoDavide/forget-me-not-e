@@ -707,7 +707,10 @@
     "createNamedVault": "创建库",
     "deleteVault": "删除库",
     "deleteVaultConfirm": "删除库“{{name}}”及本机上的全部笔记？此操作无法撤销。",
-    "nameRequired": "请输入库名称。"
+    "nameRequired": "请输入库名称。",
+    "importZip": "导入保管库 ZIP",
+    "importZipHelp": "从其他设备选择便携保管库 ZIP。先输入名称；笔记会进入该保管库。",
+    "noZipSelected": "未选择 ZIP。"
   },
   "trash": {
     "permanentlyDeleteConfirm": "永久删除「{{name}}」？无法撤销。",

@@ -707,7 +707,10 @@
     "createNamedVault": "إنشاء خزينة",
     "deleteVault": "حذف الخزينة",
     "deleteVaultConfirm": "حذف الخزينة «{{name}}» وجميع ملاحظاتها على هذا الجهاز؟ لا يمكن التراجع.",
-    "nameRequired": "أدخل اسم الخزينة."
+    "nameRequired": "أدخل اسم الخزينة.",
+    "importZip": "استيراد أرشيف الخزنة",
+    "importZipHelp": "اختر أرشيف خزنة محمولاً من جهاز آخر. أدخل اسماً أولاً؛ تُحفظ الملاحظات في تلك الخزنة.",
+    "noZipSelected": "لم يُحدَّد أرشيف zip."
   },
   "trash": {
     "permanentlyDeleteConfirm": "حذف «{{name}}» نهائيًا؟ لا يمكن التراجع.",

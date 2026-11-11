@@ -714,7 +714,10 @@
     "createNamedVault": "Create vault",
     "deleteVault": "Delete vault",
     "deleteVaultConfirm": "Delete vault “{{name}}” and all its notes on this device? This cannot be undone.",
-    "nameRequired": "Enter a vault name."
+    "nameRequired": "Enter a vault name.",
+    "importZip": "Import vault zip",
+    "importZipHelp": "Pick a portable vault zip from another device. Enter a name first; notes land under that vault.",
+    "noZipSelected": "No zip selected."
   },
   "trash": {
     "permanentlyDeleteConfirm": "Permanently delete “{{name}}”? This cannot be undone.",

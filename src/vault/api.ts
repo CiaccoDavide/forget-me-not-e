@@ -159,6 +159,19 @@ export function deleteManagedVault(name: string): Promise<void> {
   return invoke("delete_managed_vault", { name });
 }
 
+/** Import a portable vault zip into a new managed vault (#145). */
+export async function importManagedVaultZip(
+  name: string,
+  source: string,
+): Promise<string> {
+  const opened = await invoke<string>("import_managed_vault_zip", {
+    name,
+    source,
+  });
+  await invoke("set_last_vault", { path: opened });
+  return opened;
+}
+
 export async function closeVault(): Promise<void> {
   await invoke("close_vault");
 }

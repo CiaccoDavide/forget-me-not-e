@@ -707,7 +707,10 @@
     "createNamedVault": "Crea vault",
     "deleteVault": "Elimina vault",
     "deleteVaultConfirm": "Eliminare il vault “{{name}}” e tutte le sue note su questo dispositivo? Non si può annullare.",
-    "nameRequired": "Inserisci un nome per il vault."
+    "nameRequired": "Inserisci un nome per il vault.",
+    "importZip": "Importa zip vault",
+    "importZipHelp": "Scegli uno zip vault portatile da un altro dispositivo. Prima inserisci un nome; le note finiscono in quel vault.",
+    "noZipSelected": "Nessuno zip selezionato."
   },
   "trash": {
     "permanentlyDeleteConfirm": "Eliminare definitivamente «{{name}}»? Non si può annullare.",

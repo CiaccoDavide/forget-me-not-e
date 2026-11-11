@@ -10,12 +10,14 @@ import {
   deleteManagedVault,
   getLastVault,
   getRecentVaults,
+  importManagedVaultZip,
   listManagedVaults,
   type ManagedVault,
   openManagedVault,
   openVault,
   removeRecentVault,
 } from "../vault/api";
+import { pickOpenPath } from "./pickFile";
 import { seedStarterNotes } from "./onboarding/starterNotes";
 import { hasCapability } from "./platform";
 
@@ -115,6 +117,20 @@ export function VaultGate({ onOpened }: Props) {
       if (withStarters) {
         await seedStarterNotes();
       }
+      setNewName("");
+      return path;
+    });
+
+  const handleImportZip = () =>
+    run(async () => {
+      const name = newName.trim();
+      if (!name) throw new Error(t("vault.nameRequired"));
+      const source = await pickOpenPath({
+        title: t("vault.importZip"),
+        filters: [{ name: t("settings.zipArchive"), extensions: ["zip"] }],
+      });
+      if (!source) throw new Error(t("vault.noZipSelected"));
+      const path = await importManagedVaultZip(name, source);
       setNewName("");
       return path;
     });
@@ -249,6 +265,14 @@ export function VaultGate({ onOpened }: Props) {
               >
                 {t("vault.createNamedVault")}
               </button>
+              <button
+                type="button"
+                className="btn"
+                disabled={busy || !newName.trim()}
+                onClick={handleImportZip}
+              >
+                {t("vault.importZip")}
+              </button>
               {hasLast && (
                 <button
                   type="button"
@@ -260,6 +284,9 @@ export function VaultGate({ onOpened }: Props) {
                 </button>
               )}
             </div>
+            <p className="muted" style={{ margin: "0.15rem 0 0", fontSize: "0.8rem" }}>
+              {t("vault.importZipHelp")}
+            </p>
           </div>
         ) : (
           <div className="vault-gate-actions">

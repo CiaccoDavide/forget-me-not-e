@@ -707,7 +707,10 @@
     "createNamedVault": "Vault erstellen",
     "deleteVault": "Vault löschen",
     "deleteVaultConfirm": "Vault „{{name}}“ und alle Notizen auf diesem Gerät löschen? Das lässt sich nicht rückgängig machen.",
-    "nameRequired": "Gib einen Vault-Namen ein."
+    "nameRequired": "Gib einen Vault-Namen ein.",
+    "importZip": "Vault-Zip importieren",
+    "importZipHelp": "Wähle ein portables Vault-Zip von einem anderen Gerät. Zuerst einen Namen eingeben; Notizen landen in diesem Vault.",
+    "noZipSelected": "Kein Zip ausgewählt."
   },
   "trash": {
     "permanentlyDeleteConfirm": "„{{name}}“ endgültig löschen? Nicht rückgängig.",

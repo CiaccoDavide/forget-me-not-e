@@ -2,6 +2,7 @@
 
 ### Added
 
+- Android portable vault zip first lap: dialog allow-list remembers content URIs as well as paths, `tauri-plugin-fs` writes/reads those URIs, Settings → Export vault zip works via Save on mobile, and VaultGate can import a zip into a named managed vault. ICS/OPML/HTML Share, backups SAF, and PDF print still later (#145).
 - Android capture first lap: `forgetmenote://` deep links on mobile, disk-backed capture queue (text / URL / clip) drained when a vault opens, `shareTarget` capability, and Quick capture in the phone More sheet. Share-sheet `ACTION_SEND`, app shortcuts, and camera/mic still later (#144).
 - Android scheduled due-task notifications: channels (Tasks / Events / Alarms / Focus), permission, and cancel+reschedule of the next ~24 `@due` alerts on poll and when the app is backgrounded (ADR-free first lap). Exact alarms, Focus FGS, and boot re-register still later (#143).
 - Sync backend seam for Android: `SyncBackend` trait with desktop `CliGit` (system git) and an Android stub until in-process libgit2; ADR-0012 picks `git2` over gitoxide (no push/rebase yet) and GitHub REST. LibGit implementation and Keystore tokens still later (#142).

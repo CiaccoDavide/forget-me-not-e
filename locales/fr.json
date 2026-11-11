@@ -707,7 +707,10 @@
     "createNamedVault": "Créer un coffre",
     "deleteVault": "Supprimer le coffre",
     "deleteVaultConfirm": "Supprimer le coffre « {{name}} » et toutes ses notes sur cet appareil ? Irréversible.",
-    "nameRequired": "Saisissez un nom de coffre."
+    "nameRequired": "Saisissez un nom de coffre.",
+    "importZip": "Importer un zip de vault",
+    "importZipHelp": "Choisissez un zip de vault portable depuis un autre appareil. Entrez d’abord un nom ; les notes iront dans ce vault.",
+    "noZipSelected": "Aucun zip sélectionné."
   },
   "trash": {
     "permanentlyDeleteConfirm": "Supprimer définitivement « {{name}} » ? Irréversible.",

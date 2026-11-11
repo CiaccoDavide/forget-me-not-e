@@ -707,7 +707,10 @@
     "createNamedVault": "Crear vault",
     "deleteVault": "Eliminar vault",
     "deleteVaultConfirm": "¿Eliminar el vault “{{name}}” y todas sus notas en este dispositivo? No se puede deshacer.",
-    "nameRequired": "Escribe un nombre de vault."
+    "nameRequired": "Escribe un nombre de vault.",
+    "importZip": "Importar zip del vault",
+    "importZipHelp": "Elige un zip portátil de vault de otro dispositivo. Introduce primero un nombre; las notas irán a ese vault.",
+    "noZipSelected": "No se seleccionó ningún zip."
   },
   "trash": {
     "permanentlyDeleteConfirm": "¿Eliminar «{{name}}» permanentemente? No se puede deshacer.",

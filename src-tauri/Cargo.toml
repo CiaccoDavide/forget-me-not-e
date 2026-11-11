@@ -27,6 +27,7 @@ thiserror = "2"
 parking_lot = "0.12"
 tauri-plugin-notification = "2"
 tauri-plugin-deep-link = "2"
+tauri-plugin-fs = "2"
 dom_smoothie = "0.18"
 htmd = "0.5"
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }

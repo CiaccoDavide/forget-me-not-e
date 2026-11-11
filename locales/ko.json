@@ -707,7 +707,10 @@
     "createNamedVault": "보관함 만들기",
     "deleteVault": "보관함 삭제",
     "deleteVaultConfirm": "보관함 “{{name}}”와 이 기기의 노트를 모두 삭제할까요? 되돌릴 수 없습니다.",
-    "nameRequired": "보관함 이름을 입력하세요."
+    "nameRequired": "보관함 이름을 입력하세요.",
+    "importZip": "보관함 ZIP 가져오기",
+    "importZipHelp": "다른 기기의 휴대용 보관함 ZIP을 고르세요. 먼저 이름을 입력하면 그 보관함에 노트가 들어갑니다.",
+    "noZipSelected": "ZIP을 선택하지 않았습니다."
   },
   "trash": {
     "permanentlyDeleteConfirm": "«{{name}}»을(를) 영구 삭제할까요? 되돌릴 수 없습니다.",
