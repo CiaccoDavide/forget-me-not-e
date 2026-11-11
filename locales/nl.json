@@ -148,7 +148,7 @@
   },
   "dictation": {
     "downloadingModel": "{{name}} downloaden (~142 MB)…",
-    "downloadingProgress": "Model downloaden… {{mb}} MB",
+    "downloadingProgress": "Model downloaden… {{done}} MB / {{total}} MB",
     "modelReady": "Model gereed.",
     "noSpeech": "Geen spraak gedetecteerd",
     "audioTooShort": "Opname te kort.",

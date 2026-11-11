@@ -148,7 +148,7 @@
   },
   "dictation": {
     "downloadingModel": "{{name}} 다운로드 중 (~142 MB)…",
-    "downloadingProgress": "모델 다운로드 중… {{mb}} MB",
+    "downloadingProgress": "모델 다운로드 중… {{done}} MB / {{total}} MB",
     "modelReady": "모델 준비됨.",
     "noSpeech": "음성이 감지되지 않음",
     "audioTooShort": "녹음이 너무 짧습니다.",

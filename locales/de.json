@@ -148,7 +148,7 @@
   },
   "dictation": {
     "downloadingModel": "{{name}} wird heruntergeladen (~142 MB)…",
-    "downloadingProgress": "Modell wird heruntergeladen… {{mb}} MB",
+    "downloadingProgress": "Modell wird heruntergeladen… {{done}} MB / {{total}} MB",
     "modelReady": "Modell bereit.",
     "noSpeech": "Keine Sprache erkannt",
     "audioTooShort": "Aufnahme zu kurz.",

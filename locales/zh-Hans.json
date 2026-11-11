@@ -148,7 +148,7 @@
   },
   "dictation": {
     "downloadingModel": "正在下载 {{name}}（约 142 MB）…",
-    "downloadingProgress": "正在下载模型… {{mb}} MB",
+    "downloadingProgress": "正在下载模型… {{done}} MB / {{total}} MB",
     "modelReady": "模型已就绪。",
     "noSpeech": "未检测到语音",
     "audioTooShort": "录音太短。",

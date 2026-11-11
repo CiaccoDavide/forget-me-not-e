@@ -252,19 +252,25 @@ pub fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, Stri
 
     // Shared resumable downloader (#71): resumes after drops/restarts,
     // per-chunk timeouts instead of a 10-minute total, cancellable.
+    // max_bytes is the catalog upper bound — enough for a determinate bar (#168).
     let spec = crate::download::DownloadSpec {
         url: model_url.clone(),
         dest: path.clone(),
         sha256: None,
-        size: None,
+        size: Some(max_bytes),
         bearer: None,
     };
     let cancel = crate::download::register("whisper-model");
     let result = crate::download::download(&spec, &cancel, |p| {
-        let mb_s = format!("{:.0}", p.done as f64 / (1024.0 * 1024.0));
+        let total = p.total.unwrap_or(max_bytes).max(1);
+        let done_mb = format!("{:.0}", p.done as f64 / (1024.0 * 1024.0));
+        let total_mb = format!("{:.0}", total as f64 / (1024.0 * 1024.0));
         let _ = app.emit(
             "whisper-model-progress",
-            crate::i18n::t_vars("dictation.downloadingProgress", &[("mb", &mb_s)]),
+            crate::i18n::t_vars(
+                "dictation.downloadingProgress",
+                &[("done", &done_mb), ("total", &total_mb)],
+            ),
         );
     });
     crate::download::unregister("whisper-model");

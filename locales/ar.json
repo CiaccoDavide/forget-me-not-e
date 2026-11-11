@@ -148,7 +148,7 @@
   },
   "dictation": {
     "downloadingModel": "جارٍ تنزيل {{name}} (~142 MB)…",
-    "downloadingProgress": "جارٍ تنزيل النموذج… {{mb}} MB",
+    "downloadingProgress": "جارٍ تنزيل النموذج… {{done}} MB / {{total}} MB",
     "modelReady": "النموذج جاهز.",
     "noSpeech": "لم يُكتشَف كلام",
     "audioTooShort": "التسجيل قصير جدًا.",

@@ -1,4 +1,4 @@
-/** Parse free-text download status into a bar ratio (#158). */
+/** Parse free-text download status into a bar ratio (#158 / #168). */
 
 export type ParsedDownloadProgress = {
   label: string;
@@ -10,6 +10,8 @@ export type ParsedDownloadProgress = {
 
 const BYTES_PAIR =
   /(\d+(?:\.\d+)?)\s*(B|KB|MB|GB|KiB|MiB|GiB)\s*\/\s*(\d+(?:\.\d+)?)\s*(B|KB|MB|GB|KiB|MiB|GiB)/i;
+/** Unitless byte pairs from Rust emitters, e.g. `Lexicon 123 / 456` (#168). */
+const RAW_PAIR = /(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/;
 const PCT = /(\d+(?:\.\d+)?)\s*%/;
 
 function unitToBytes(n: number, unit: string): number {
@@ -21,6 +23,11 @@ function unitToBytes(n: number, unit: string): number {
   return n;
 }
 
+function ratioFromPair(done: number, total: number): number | null {
+  if (!(total > 0) || !Number.isFinite(done) || !Number.isFinite(total)) return null;
+  return Math.min(1, Math.max(0, done / total));
+}
+
 export function parseDownloadProgress(
   message: string | null | undefined,
 ): ParsedDownloadProgress | null {
@@ -30,13 +37,18 @@ export function parseDownloadProgress(
   if (pair) {
     const done = unitToBytes(Number(pair[1]), pair[2]!);
     const total = unitToBytes(Number(pair[3]), pair[4]!);
-    if (total > 0 && Number.isFinite(done) && Number.isFinite(total)) {
-      return {
-        label,
-        ratio: Math.min(1, Math.max(0, done / total)),
-        done,
-        total,
-      };
+    const ratio = ratioFromPair(done, total);
+    if (ratio != null) {
+      return { label, ratio, done, total };
+    }
+  }
+  const raw = RAW_PAIR.exec(label);
+  if (raw) {
+    const done = Number(raw[1]);
+    const total = Number(raw[2]);
+    const ratio = ratioFromPair(done, total);
+    if (ratio != null) {
+      return { label, ratio, done, total };
     }
   }
   const pct = PCT.exec(label);

@@ -2,6 +2,7 @@
 
 ### Fixed
 
+- ProgressBar uses determinate fill when the label has a known total — including unitless `done / total` from Voice/lexicon downloads — and Whisper model progress now emits done/total MB so the bar tracks instead of ping-ponging (#168).
 - Read aloud Sample / player: load synthesized WAVs through Rust (`tts_read_wav`) instead of WKWebView asset `fetch` (opaque “Load failed” was shown as “Could not play…”), unlock Web Audio on the click gesture before synthesis, and keep synthesize errors distinct from playback-stage messages (#162).
 
 ### Added

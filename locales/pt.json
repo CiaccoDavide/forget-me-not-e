@@ -148,7 +148,7 @@
   },
   "dictation": {
     "downloadingModel": "A transferir {{name}} (~142 MB)…",
-    "downloadingProgress": "A transferir modelo… {{mb}} MB",
+    "downloadingProgress": "A transferir modelo… {{done}} MB / {{total}} MB",
     "modelReady": "Modelo pronto.",
     "noSpeech": "Nenhuma fala detetada",
     "audioTooShort": "Gravação demasiado curta.",
