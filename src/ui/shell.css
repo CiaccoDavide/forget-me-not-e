@@ -5723,3 +5723,70 @@ html[dir="rtl"] .rtl-flip {
 .search-syntax dd {
   margin: 0;
 }
+
+/* Note history diff (#113) */
+.history-modal {
+  width: min(58rem, 94vw);
+}
+
+.history-panes {
+  display: grid;
+  grid-template-columns: minmax(11rem, 16rem) minmax(0, 1fr);
+  gap: 0.75rem;
+  min-height: 0;
+}
+
+.history-panes .history-list {
+  margin: 0;
+  max-height: 22rem;
+}
+
+.history-diff-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.history-diff-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.history-diff-head .sync-check {
+  margin: 0;
+}
+
+.history-legend {
+  margin: 0.2rem 0 0;
+  font-size: 0.72rem;
+}
+
+.history-diff {
+  max-height: 20rem;
+  min-height: 8rem;
+  overflow: auto;
+}
+
+.history-diff .assist-diff-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.history-diff-gap {
+  padding: 0.1rem 0.45rem;
+  font-style: italic;
+  border-block: 1px dashed var(--line);
+}
+
+@media (max-width: 720px) {
+  .history-panes {
+    grid-template-columns: 1fr;
+  }
+
+  .history-panes .history-list {
+    max-height: 9rem;
+  }
+}

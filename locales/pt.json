@@ -1466,7 +1466,19 @@
     "help": "Snapshots locais: a versão antes das suas edições, no máximo uma a cada 5 minutos, e antes de cada restauração. As últimas 50 são mantidas.",
     "empty": "Ainda não há snapshots. Edite e salve a nota para criar histórico.",
     "restore": "Restaurar",
-    "restoreConfirm": "Substituir a nota atual por este snapshot?"
+    "restoreConfirm": "Substituir a nota atual por este snapshot?",
+    "snapshots": "Instantâneos",
+    "versusPrevious": "Comparar com o instantâneo anterior",
+    "identical": "Sem diferenças",
+    "changeCount": "+{{added}} −{{removed}}",
+    "legendCurrent": "− só no instantâneo · + só na nota atual",
+    "legendPrevious": "− removido por esta gravação · + adicionado por esta gravação",
+    "diffLabel": "Diferenças",
+    "unchangedLines": "… {{count}} linhas inalteradas …",
+    "copySnapshot": "Copiar instantâneo",
+    "copyRemoved": "Copiar linhas só do instantâneo",
+    "copyRemovedHint": "Copia as linhas que a nota atual já não tem, sem restaurar nada.",
+    "copied": "Copiado."
   },
   "clip": {
     "readLater": "Ler depois",

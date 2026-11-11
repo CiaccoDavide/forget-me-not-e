@@ -1466,7 +1466,19 @@
     "help": "Snapshot locali: la versione prima delle modifiche, al massimo una ogni 5 minuti, e prima di ogni ripristino. Vengono tenute le ultime 50.",
     "empty": "Ancora nessuno snapshot. Modifica e salva la nota per creare la cronologia.",
     "restore": "Ripristina",
-    "restoreConfirm": "Sostituire la nota corrente con questo snapshot?"
+    "restoreConfirm": "Sostituire la nota corrente con questo snapshot?",
+    "snapshots": "Istantanee",
+    "versusPrevious": "Confronta con l'istantanea precedente",
+    "identical": "Nessuna differenza",
+    "changeCount": "+{{added}} −{{removed}}",
+    "legendCurrent": "− solo nell'istantanea · + solo nella nota attuale",
+    "legendPrevious": "− rimosso da questo salvataggio · + aggiunto da questo salvataggio",
+    "diffLabel": "Differenze",
+    "unchangedLines": "… {{count}} righe invariate …",
+    "copySnapshot": "Copia istantanea",
+    "copyRemoved": "Copia le righe solo nell'istantanea",
+    "copyRemovedHint": "Copia le righe che la nota attuale non ha più, senza ripristinare nulla.",
+    "copied": "Copiato."
   },
   "clip": {
     "readLater": "Da leggere",

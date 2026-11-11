@@ -769,7 +769,19 @@
     "help": "Local snapshots: the version before your edits, at most one every 5 minutes, and before each restore. The last 50 are kept.",
     "empty": "No snapshots yet. Edit and save the note to create history.",
     "restore": "Restore",
-    "restoreConfirm": "Replace the current note with this snapshot?"
+    "restoreConfirm": "Replace the current note with this snapshot?",
+    "snapshots": "Snapshots",
+    "versusPrevious": "Compare with the previous snapshot",
+    "identical": "No differences",
+    "changeCount": "+{{added}} −{{removed}}",
+    "legendCurrent": "− only in the snapshot · + only in the current note",
+    "legendPrevious": "− removed by this save · + added by this save",
+    "diffLabel": "Differences",
+    "unchangedLines": "… {{count}} unchanged lines …",
+    "copySnapshot": "Copy snapshot",
+    "copyRemoved": "Copy lines only in snapshot",
+    "copyRemovedHint": "Copies the lines the current note no longer has, without restoring anything.",
+    "copied": "Copied."
   },
   "focus": {
     "pomodoro": "Pomodoro",

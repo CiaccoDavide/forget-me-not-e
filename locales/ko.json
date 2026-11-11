@@ -1466,7 +1466,19 @@
     "help": "로컬 스냅샷: 편집 전 버전(최대 5분에 하나)과 복원 직전 버전. 최근 50개를 보관합니다.",
     "empty": "아직 스냅샷이 없습니다. 노트를 편집하고 저장하면 기록이 생깁니다.",
     "restore": "복원",
-    "restoreConfirm": "현재 노트를 이 스냅샷으로 바꿀까요?"
+    "restoreConfirm": "현재 노트를 이 스냅샷으로 바꿀까요?",
+    "snapshots": "스냅샷",
+    "versusPrevious": "이전 스냅샷과 비교",
+    "identical": "차이 없음",
+    "changeCount": "+{{added}} −{{removed}}",
+    "legendCurrent": "− 스냅샷에만 있음 · + 현재 노트에만 있음",
+    "legendPrevious": "− 이 저장에서 삭제 · + 이 저장에서 추가",
+    "diffLabel": "차이",
+    "unchangedLines": "… 변경 없는 {{count}}줄 …",
+    "copySnapshot": "스냅샷 복사",
+    "copyRemoved": "스냅샷에만 있는 줄 복사",
+    "copyRemovedHint": "현재 노트에 없는 줄을 복원하지 않고 복사합니다.",
+    "copied": "복사했습니다."
   },
   "clip": {
     "readLater": "나중에 읽기",

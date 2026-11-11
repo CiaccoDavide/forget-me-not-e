@@ -1466,7 +1466,19 @@
     "help": "Lokale Snapshots: die Version vor deinen Änderungen, höchstens einer alle 5 Minuten, und vor jeder Wiederherstellung. Die letzten 50 bleiben erhalten.",
     "empty": "Noch keine Snapshots. Bearbeite und speichere die Notiz, um einen Verlauf anzulegen.",
     "restore": "Wiederherstellen",
-    "restoreConfirm": "Aktuelle Notiz durch diesen Snapshot ersetzen?"
+    "restoreConfirm": "Aktuelle Notiz durch diesen Snapshot ersetzen?",
+    "snapshots": "Schnappschüsse",
+    "versusPrevious": "Mit dem vorherigen Schnappschuss vergleichen",
+    "identical": "Keine Unterschiede",
+    "changeCount": "+{{added}} −{{removed}}",
+    "legendCurrent": "− nur im Schnappschuss · + nur in der aktuellen Notiz",
+    "legendPrevious": "− durch dieses Speichern entfernt · + durch dieses Speichern hinzugefügt",
+    "diffLabel": "Unterschiede",
+    "unchangedLines": "… {{count}} unveränderte Zeilen …",
+    "copySnapshot": "Schnappschuss kopieren",
+    "copyRemoved": "Nur-Schnappschuss-Zeilen kopieren",
+    "copyRemovedHint": "Kopiert die Zeilen, die die aktuelle Notiz nicht mehr hat, ohne etwas wiederherzustellen.",
+    "copied": "Kopiert."
   },
   "clip": {
     "readLater": "Später lesen",

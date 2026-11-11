@@ -1466,7 +1466,19 @@
     "help": "Lokalne migawki: wersja sprzed edycji, najwyżej jedna na 5 minut, oraz przed każdym przywróceniem. Zachowywane jest ostatnie 50.",
     "empty": "Brak migawek. Edytuj i zapisz notatkę, aby utworzyć historię.",
     "restore": "Przywróć",
-    "restoreConfirm": "Zastąpić bieżącą notatkę tą migawką?"
+    "restoreConfirm": "Zastąpić bieżącą notatkę tą migawką?",
+    "snapshots": "Migawki",
+    "versusPrevious": "Porównaj z poprzednią migawką",
+    "identical": "Brak różnic",
+    "changeCount": "+{{added}} −{{removed}}",
+    "legendCurrent": "− tylko w migawce · + tylko w bieżącej notatce",
+    "legendPrevious": "− usunięte tym zapisem · + dodane tym zapisem",
+    "diffLabel": "Różnice",
+    "unchangedLines": "… niezmienione wiersze: {{count}} …",
+    "copySnapshot": "Kopiuj migawkę",
+    "copyRemoved": "Kopiuj wiersze tylko z migawki",
+    "copyRemovedHint": "Kopiuje wiersze, których bieżąca notatka już nie ma, bez przywracania.",
+    "copied": "Skopiowano."
   },
   "clip": {
     "readLater": "Do przeczytania",

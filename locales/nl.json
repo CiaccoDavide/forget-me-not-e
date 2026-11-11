@@ -1466,7 +1466,19 @@
     "help": "Lokale snapshots: de versie vóór je wijzigingen, hooguit één per 5 minuten, en vóór elk herstel. De laatste 50 worden bewaard.",
     "empty": "Nog geen snapshots. Bewerk en bewaar de notitie om geschiedenis op te bouwen.",
     "restore": "Herstellen",
-    "restoreConfirm": "Huidige notitie vervangen door deze snapshot?"
+    "restoreConfirm": "Huidige notitie vervangen door deze snapshot?",
+    "snapshots": "Momentopnamen",
+    "versusPrevious": "Vergelijken met de vorige momentopname",
+    "identical": "Geen verschillen",
+    "changeCount": "+{{added}} −{{removed}}",
+    "legendCurrent": "− alleen in de momentopname · + alleen in de huidige notitie",
+    "legendPrevious": "− verwijderd bij deze opslag · + toegevoegd bij deze opslag",
+    "diffLabel": "Verschillen",
+    "unchangedLines": "… {{count}} ongewijzigde regels …",
+    "copySnapshot": "Momentopname kopiëren",
+    "copyRemoved": "Regels alleen uit momentopname kopiëren",
+    "copyRemovedHint": "Kopieert de regels die de huidige notitie niet meer heeft, zonder iets te herstellen.",
+    "copied": "Gekopieerd."
   },
   "clip": {
     "readLater": "Later lezen",

@@ -12,6 +12,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Note history shows what a snapshot changed: a line diff against the current note (or against the previous snapshot), with unchanged stretches folded, Copy snapshot, and Copy lines only in the snapshot for partial recovery; ↑/↓ moves through snapshots (#113).
 - Assist recipe “Flashcards” (also `/cards` in the editor): drafts question-and-answer cards from the selection or the note; you tick, edit and insert the ones you want under a `## Flashcards` heading. Malformed drafts and cards the note already has are left out (#112).
 - Flashcards: cloze deletions (`{{answer}}`, `{{answer::hint}}`) and reversed cards (`reverse: true`) in a `tmn-card` fence; Review gains a 30-day due forecast, retention and streak, a new-cards-per-day cap, “this note only”, Undo, and keys (Space, 1–4, Z) (#111).
 - `tmn-query` views: optional `view: table|count|tasks`, `columns:`, `sort:`, `group:` and `limit:` lines before the query turn a fence into a table, a single count, or a task list with working checkboxes; HTML export writes the static equivalent. Fences without option lines are unchanged (#109).

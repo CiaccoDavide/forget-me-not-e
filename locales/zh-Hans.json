@@ -1466,7 +1466,19 @@
     "help": "本地快照：编辑前的版本（最多每 5 分钟一个），以及每次恢复之前。保留最近 50 个。",
     "empty": "暂无快照。编辑并保存笔记即可生成历史。",
     "restore": "恢复",
-    "restoreConfirm": "用此快照替换当前笔记？"
+    "restoreConfirm": "用此快照替换当前笔记？",
+    "snapshots": "快照",
+    "versusPrevious": "与上一个快照比较",
+    "identical": "没有差异",
+    "changeCount": "+{{added}} −{{removed}}",
+    "legendCurrent": "− 仅在快照中 · + 仅在当前笔记中",
+    "legendPrevious": "− 本次保存删除 · + 本次保存新增",
+    "diffLabel": "差异",
+    "unchangedLines": "… {{count}} 行未更改 …",
+    "copySnapshot": "复制快照",
+    "copyRemoved": "复制仅在快照中的行",
+    "copyRemovedHint": "复制当前笔记已没有的行，不会恢复任何内容。",
+    "copied": "已复制。"
   },
   "clip": {
     "readLater": "稍后阅读",

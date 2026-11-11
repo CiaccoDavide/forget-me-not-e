@@ -2501,6 +2501,8 @@ export function NoteEditor({
       )}
       <HistoryModal
         notePath={notePath}
+        currentContent={content}
+        onMessage={onAssistMessage}
         open={historyOpen}
         onClose={() => setHistoryOpen(false)}
         onRestored={(next) => {

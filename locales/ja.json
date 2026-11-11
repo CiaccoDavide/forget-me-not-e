@@ -1466,7 +1466,19 @@
     "help": "ローカルのスナップショット：編集前のバージョン（最大 5 分に 1 つ）と、復元の直前。最新 50 件を保持します。",
     "empty": "スナップショットはまだありません。ノートを編集して保存すると履歴が作られます。",
     "restore": "復元",
-    "restoreConfirm": "現在のノートをこのスナップショットで置き換えますか？"
+    "restoreConfirm": "現在のノートをこのスナップショットで置き換えますか？",
+    "snapshots": "スナップショット",
+    "versusPrevious": "1つ前のスナップショットと比較",
+    "identical": "違いはありません",
+    "changeCount": "+{{added}} −{{removed}}",
+    "legendCurrent": "− スナップショットのみ · + 現在のノートのみ",
+    "legendPrevious": "− この保存で削除 · + この保存で追加",
+    "diffLabel": "差分",
+    "unchangedLines": "… 変更のない {{count}} 行 …",
+    "copySnapshot": "スナップショットをコピー",
+    "copyRemoved": "スナップショットだけにある行をコピー",
+    "copyRemovedHint": "現在のノートにない行を、復元せずにコピーします。",
+    "copied": "コピーしました。"
   },
   "clip": {
     "readLater": "あとで読む",

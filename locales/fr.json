@@ -1466,7 +1466,19 @@
     "help": "Instantanés locaux : la version avant vos modifications, au plus une toutes les 5 minutes, et avant chaque restauration. Les 50 derniers sont conservés.",
     "empty": "Aucun instantané pour l'instant. Modifiez et enregistrez la note pour créer un historique.",
     "restore": "Restaurer",
-    "restoreConfirm": "Remplacer la note actuelle par cet instantané ?"
+    "restoreConfirm": "Remplacer la note actuelle par cet instantané ?",
+    "snapshots": "Instantanés",
+    "versusPrevious": "Comparer avec l’instantané précédent",
+    "identical": "Aucune différence",
+    "changeCount": "+{{added}} −{{removed}}",
+    "legendCurrent": "− seulement dans l’instantané · + seulement dans la note actuelle",
+    "legendPrevious": "− supprimé par cet enregistrement · + ajouté par cet enregistrement",
+    "diffLabel": "Différences",
+    "unchangedLines": "… {{count}} lignes inchangées …",
+    "copySnapshot": "Copier l’instantané",
+    "copyRemoved": "Copier les lignes propres à l’instantané",
+    "copyRemovedHint": "Copie les lignes que la note actuelle n’a plus, sans rien restaurer.",
+    "copied": "Copié."
   },
   "clip": {
     "readLater": "À lire plus tard",
