@@ -1510,7 +1510,11 @@
     "bulkTrashed_one": "Spostata {{count}} nota nel Cestino",
     "bulkTrashed_other": "Spostate {{count}} note nel Cestino",
     "bulkFailures_one": "{{count}} fallita: {{list}}",
-    "bulkFailures_other": "{{count}} fallite: {{list}}"
+    "bulkFailures_other": "{{count}} fallite: {{list}}",
+    "moveTo": "Sposta in…",
+    "moveToTitle": "Sposta nella cartella",
+    "moveToRoot": "Radice del vault",
+    "moveToNoMatch": "Nessuna cartella corrisponde"
   },
   "sidebar": {
     "show": "Espandi barra laterale",

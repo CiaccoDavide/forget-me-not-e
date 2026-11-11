@@ -1510,7 +1510,11 @@
     "bulkTrashed_one": "노트 {{count}}개를 휴지통으로",
     "bulkTrashed_other": "노트 {{count}}개를 휴지통으로",
     "bulkFailures_one": "{{count}}개 실패: {{list}}",
-    "bulkFailures_other": "{{count}}개 실패: {{list}}"
+    "bulkFailures_other": "{{count}}개 실패: {{list}}",
+    "moveTo": "이동…",
+    "moveToTitle": "폴더로 이동",
+    "moveToRoot": "보관함 루트",
+    "moveToNoMatch": "일치하는 폴더 없음"
   },
   "sidebar": {
     "show": "사이드바 펼치기",

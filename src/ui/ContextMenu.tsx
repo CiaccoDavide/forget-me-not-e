@@ -1,6 +1,7 @@
 import { menuNavIndex } from "./menuNav";
 import { clampMenuPosition } from "./contextMenuPosition";
 import type { ToolbarMenuItem } from "./ToolbarMenu";
+import { useFormFactor } from "../app/platform";
 import {
   useEffect,
   useId,
@@ -21,13 +22,15 @@ type Props = {
   onClose: () => void;
 };
 
-/** Fixed-position menu for right-click / context-menu key (#94). */
+/** Fixed-position menu for right-click / long-press (#94 / #141). */
 export function ContextMenu({ state, onClose }: Props) {
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [focusIndex, setFocusIndex] = useState(0);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  const formFactor = useFormFactor();
+  const asSheet = formFactor === "phone";
 
   const items = state?.items ?? [];
   const disabledFlags = items.map((i) => Boolean(i.disabled));
@@ -38,6 +41,11 @@ export function ContextMenu({ state, onClose }: Props) {
       return;
     }
     const flags = state.items.map((i) => Boolean(i.disabled));
+    if (asSheet) {
+      setPos({ left: 0, top: 0 });
+      setFocusIndex(menuNavIndex(flags, -1, "Home"));
+      return;
+    }
     const el = rootRef.current;
     const w = el?.offsetWidth ?? 168;
     const h = el?.offsetHeight ?? 160;
@@ -52,7 +60,7 @@ export function ContextMenu({ state, onClose }: Props) {
       ),
     );
     setFocusIndex(menuNavIndex(flags, -1, "Home"));
-  }, [state]);
+  }, [state, asSheet]);
 
   useEffect(() => {
     if (!state || focusIndex < 0) return;
@@ -61,7 +69,7 @@ export function ContextMenu({ state, onClose }: Props) {
 
   useEffect(() => {
     if (!state) return;
-    const onPointer = (event: MouseEvent) => {
+    const onPointer = (event: PointerEvent) => {
       const el = rootRef.current;
       if (!el) return;
       if (event.target instanceof Node && !el.contains(event.target)) {
@@ -75,10 +83,10 @@ export function ContextMenu({ state, onClose }: Props) {
         onClose();
       }
     };
-    document.addEventListener("mousedown", onPointer);
+    document.addEventListener("pointerdown", onPointer);
     document.addEventListener("keydown", onKey, true);
     return () => {
-      document.removeEventListener("mousedown", onPointer);
+      document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("keydown", onKey, true);
     };
   }, [state, onClose]);
@@ -86,50 +94,69 @@ export function ContextMenu({ state, onClose }: Props) {
   if (!state) return null;
 
   return (
-    <div
-      ref={rootRef}
-      id={menuId}
-      className="menu-popover context-menu-popover"
-      role="menu"
-      aria-label={state.label}
-      style={{
-        position: "fixed",
-        left: pos?.left ?? state.x,
-        top: pos?.top ?? state.y,
-        right: "auto",
-        visibility: pos ? "visible" : "hidden",
-      }}
-      onKeyDown={(e) => {
-        if (e.key === "Tab") {
-          onClose();
-          return;
-        }
-        const next = menuNavIndex(disabledFlags, focusIndex, e.key);
-        if (next !== focusIndex) {
-          e.preventDefault();
-          setFocusIndex(next);
-        }
-      }}
-    >
-      {items.map((item, index) => (
-        <button
-          key={item.id}
-          ref={(el) => {
-            itemRefs.current[index] = el;
-          }}
-          type="button"
-          role="menuitem"
-          tabIndex={index === focusIndex ? 0 : -1}
-          className={`menu-popover-item${item.danger ? " danger" : ""}`}
-          disabled={item.disabled}
-          onClick={() => {
+    <>
+      {asSheet ? (
+        <div
+          className="context-menu-sheet-backdrop"
+          aria-hidden
+          onPointerDown={(e) => {
+            e.preventDefault();
             onClose();
-            item.onSelect();
           }}
-        >
-          {item.label}
-        </button>
-      ))}
-    </div>
+        />
+      ) : null}
+      <div
+        ref={rootRef}
+        id={menuId}
+        className={`menu-popover context-menu-popover${asSheet ? " context-menu-sheet" : ""}`}
+        role="menu"
+        aria-label={state.label}
+        style={
+          asSheet
+            ? undefined
+            : {
+                position: "fixed",
+                left: pos?.left ?? state.x,
+                top: pos?.top ?? state.y,
+                right: "auto",
+                visibility: pos ? "visible" : "hidden",
+              }
+        }
+        onKeyDown={(e) => {
+          if (e.key === "Tab") {
+            onClose();
+            return;
+          }
+          const next = menuNavIndex(disabledFlags, focusIndex, e.key);
+          if (next !== focusIndex) {
+            e.preventDefault();
+            setFocusIndex(next);
+          }
+        }}
+      >
+        {asSheet ? (
+          <div className="context-menu-sheet-label">{state.label}</div>
+        ) : null}
+        {items.map((item, index) => (
+          <button
+            key={item.id}
+            ref={(el) => {
+              itemRefs.current[index] = el;
+            }}
+            type="button"
+            role="menuitem"
+            tabIndex={index === focusIndex ? 0 : -1}
+            className={`menu-popover-item${item.danger ? " danger" : ""}`}
+            disabled={item.disabled}
+            onClick={() => {
+              onClose();
+              item.onSelect();
+            }}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+    </>
   );
 }

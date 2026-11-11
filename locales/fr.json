@@ -1510,7 +1510,11 @@
     "bulkTrashed_one": "{{count}} note déplacée vers la Corbeille",
     "bulkTrashed_other": "{{count}} notes déplacées vers la Corbeille",
     "bulkFailures_one": "{{count}} échec : {{list}}",
-    "bulkFailures_other": "{{count}} échecs : {{list}}"
+    "bulkFailures_other": "{{count}} échecs : {{list}}",
+    "moveTo": "Déplacer vers…",
+    "moveToTitle": "Déplacer vers un dossier",
+    "moveToRoot": "Racine du coffre",
+    "moveToNoMatch": "Aucun dossier correspondant"
   },
   "sidebar": {
     "show": "Développer la barre latérale",

@@ -855,7 +855,11 @@
     "bulkTrashed_one": "Moved {{count}} note to Trash",
     "bulkTrashed_other": "Moved {{count}} notes to Trash",
     "bulkFailures_one": "{{count}} failed: {{list}}",
-    "bulkFailures_other": "{{count}} failed: {{list}}"
+    "bulkFailures_other": "{{count}} failed: {{list}}",
+    "moveTo": "Move to…",
+    "moveToTitle": "Move to folder",
+    "moveToRoot": "Vault root",
+    "moveToNoMatch": "No folders match"
   },
   "org": {
     "perspectives": "Perspectives",

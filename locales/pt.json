@@ -1510,7 +1510,11 @@
     "bulkTrashed_one": "Moveu {{count}} nota para o Lixo",
     "bulkTrashed_other": "Moveu {{count}} notas para o Lixo",
     "bulkFailures_one": "{{count}} falhou: {{list}}",
-    "bulkFailures_other": "{{count}} falharam: {{list}}"
+    "bulkFailures_other": "{{count}} falharam: {{list}}",
+    "moveTo": "Mover para…",
+    "moveToTitle": "Mover para pasta",
+    "moveToRoot": "Raiz do vault",
+    "moveToNoMatch": "Nenhuma pasta corresponde"
   },
   "sidebar": {
     "show": "Expandir barra lateral",

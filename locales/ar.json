@@ -1510,7 +1510,11 @@
     "bulkTrashed_one": "نُقلت ملاحظة {{count}} إلى المهملات",
     "bulkTrashed_other": "نُقلت {{count}} ملاحظات إلى المهملات",
     "bulkFailures_one": "فشل {{count}}: {{list}}",
-    "bulkFailures_other": "فشل {{count}}: {{list}}"
+    "bulkFailures_other": "فشل {{count}}: {{list}}",
+    "moveTo": "نقل إلى…",
+    "moveToTitle": "نقل إلى مجلد",
+    "moveToRoot": "جذر الخزنة",
+    "moveToNoMatch": "لا توجد مجلدات مطابقة"
   },
   "sidebar": {
     "show": "توسيع الشريط الجانبي",

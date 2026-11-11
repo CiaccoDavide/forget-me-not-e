@@ -1510,7 +1510,11 @@
     "bulkTrashed_one": "{{count}} 件をゴミ箱へ",
     "bulkTrashed_other": "{{count}} 件をゴミ箱へ",
     "bulkFailures_one": "{{count}} 件失敗: {{list}}",
-    "bulkFailures_other": "{{count}} 件失敗: {{list}}"
+    "bulkFailures_other": "{{count}} 件失敗: {{list}}",
+    "moveTo": "移動先…",
+    "moveToTitle": "フォルダへ移動",
+    "moveToRoot": "保管庫のルート",
+    "moveToNoMatch": "一致するフォルダがありません"
   },
   "sidebar": {
     "show": "サイドバーを展開",

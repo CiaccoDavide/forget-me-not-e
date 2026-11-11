@@ -99,6 +99,8 @@ Phone shell (#139 first lap): `formFactor` from `platform.ts` (`phone` &lt; 600p
 
 Touch editor (#140 first lap): `MobileFormatBar` when `formFactor === "phone"` and not `physicalKeyboard`; `--keyboard-inset` from `visualViewport`. Preview checkbox/wiki hit areas enlarged on phone.
 
+Touch gestures (#141 first lap): `useLongPress` on the note tree; `ContextMenu` renders as a bottom sheet on phone; `FolderPickDialog` for Move to…; hover-only CSS gated with `@media (hover: none)`.
+
 ## Tests
 
 - Prefer `*.selftest.ts` next to the module (plain asserts, no framework).

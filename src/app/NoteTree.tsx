@@ -22,6 +22,8 @@ import {
 } from "react";
 import { ContextMenu, type ContextMenuState } from "../ui/ContextMenu";
 import type { ToolbarMenuItem } from "../ui/ToolbarMenu";
+import { useLongPress } from "../ui/useLongPress";
+import { useFormFactor } from "./platform";
 import { treeKeyAction } from "./treeKeys";
 import {
   clearTreeSelection,
@@ -127,6 +129,10 @@ function NoteTreeImpl({
   const dragScrollDir = useRef(0);
   const selectionRef = useRef(selection);
   selectionRef.current = selection;
+  const formFactor = useFormFactor();
+  const allowHtml5Drag = formFactor === "desktop";
+  const longPressPathRef = useRef<string | null>(null);
+  const suppressClickRef = useRef(false);
 
   const rows = useMemo(
     () => flattenVisibleTree(nodes, expanded),
@@ -315,6 +321,15 @@ function NoteTreeImpl({
           label: t("common.duplicate"),
           onSelect: run("duplicate"),
         },
+      );
+      if (onRequestMove) {
+        items.push({
+          id: "move",
+          label: t("notes.moveTo"),
+          onSelect: () => onRequestMove(path),
+        });
+      }
+      items.push(
         {
           id: "reveal",
           label: revealLabel ?? t("vault.showInFolder"),
@@ -334,8 +349,32 @@ function NoteTreeImpl({
         items,
       });
     },
-    [onBulkAction, onNoteAction, revealLabel, runBulk],
+    [onBulkAction, onNoteAction, onRequestMove, revealLabel, runBulk],
   );
+
+  const openMenuAt = useCallback(
+    (path: string, x: number, y: number) => {
+      if (!onNoteAction && !onBulkAction) return;
+      const sel = selectionRef.current;
+      if (!sel.paths.has(path)) {
+        setSelection(selectOnlyNote(path));
+        openNoteMenu(path, x, y, new Set([path]));
+        return;
+      }
+      openNoteMenu(path, x, y, sel.paths);
+    },
+    [onBulkAction, onNoteAction, openNoteMenu],
+  );
+
+  const noteLongPress = useLongPress({
+    onLongPress: (x, y) => {
+      const path = longPressPathRef.current;
+      if (!path) return;
+      suppressClickRef.current = true;
+      openMenuAt(path, x, y);
+    },
+    bindContextMenu: false,
+  });
 
   const onFolderDragOver = (e: DragEvent, path: string) => {
     e.preventDefault();
@@ -355,6 +394,12 @@ function NoteTreeImpl({
     e: ReactMouseEvent,
     path: string,
   ) => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     const mod = e.metaKey || e.ctrlKey;
     if (mod) {
       e.preventDefault();
@@ -554,32 +599,43 @@ function NoteTreeImpl({
           isMulti ? " multi-selected" : ""
         }`}
         style={{ paddingInlineStart: rowPad(row.depth) }}
-        draggable
-        onDragStart={(e) => {
-          const sel = selectionRef.current.paths;
-          const paths =
-            sel.size > 1 && sel.has(row.path) ? [...sel] : [row.path];
-          e.dataTransfer.setData(NOTE_DRAG, paths[0] ?? row.path);
-          e.dataTransfer.setData(NOTE_DRAG_MULTI, encodeNoteDragPaths(paths));
-          e.dataTransfer.effectAllowed = "move";
-        }}
-        onDragEnd={() => {
-          stopDragScroll();
-          setDropTarget(null);
-        }}
+        draggable={allowHtml5Drag}
+        onDragStart={
+          allowHtml5Drag
+            ? (e) => {
+                const sel = selectionRef.current.paths;
+                const paths =
+                  sel.size > 1 && sel.has(row.path) ? [...sel] : [row.path];
+                e.dataTransfer.setData(NOTE_DRAG, paths[0] ?? row.path);
+                e.dataTransfer.setData(
+                  NOTE_DRAG_MULTI,
+                  encodeNoteDragPaths(paths),
+                );
+                e.dataTransfer.effectAllowed = "move";
+              }
+            : undefined
+        }
+        onDragEnd={
+          allowHtml5Drag
+            ? () => {
+                stopDragScroll();
+                setDropTarget(null);
+              }
+            : undefined
+        }
         onClick={(e) => onNoteClick(e, row.path)}
+        onPointerDown={(e) => {
+          longPressPathRef.current = row.path;
+          noteLongPress.onPointerDown(e);
+        }}
+        onPointerMove={noteLongPress.onPointerMove}
+        onPointerUp={noteLongPress.onPointerUp}
+        onPointerCancel={noteLongPress.onPointerCancel}
         onContextMenu={(e) => {
           if (!onNoteAction && !onBulkAction) return;
           e.preventDefault();
           e.stopPropagation();
-          const sel = selectionRef.current;
-          // Right-click outside the selection starts a single-note menu.
-          if (!sel.paths.has(row.path)) {
-            setSelection(selectOnlyNote(row.path));
-            openNoteMenu(row.path, e.clientX, e.clientY, new Set([row.path]));
-            return;
-          }
-          openNoteMenu(row.path, e.clientX, e.clientY, sel.paths);
+          openMenuAt(row.path, e.clientX, e.clientY);
         }}
       >
         <span className="tree-chevron spacer" aria-hidden />

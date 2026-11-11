@@ -1510,7 +1510,11 @@
     "bulkTrashed_one": "{{count}} notitie naar Prullenbak",
     "bulkTrashed_other": "{{count}} notities naar Prullenbak",
     "bulkFailures_one": "{{count}} mislukt: {{list}}",
-    "bulkFailures_other": "{{count}} mislukt: {{list}}"
+    "bulkFailures_other": "{{count}} mislukt: {{list}}",
+    "moveTo": "Verplaatsen naar…",
+    "moveToTitle": "Verplaatsen naar map",
+    "moveToRoot": "Vault-root",
+    "moveToNoMatch": "Geen mappen gevonden"
   },
   "sidebar": {
     "show": "Zijbalk uitklappen",

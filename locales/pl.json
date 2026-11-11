@@ -1510,7 +1510,11 @@
     "bulkTrashed_one": "Przeniesiono {{count}} notatkę do Kosza",
     "bulkTrashed_other": "Przeniesiono {{count}} notatek do Kosza",
     "bulkFailures_one": "{{count}} nieudane: {{list}}",
-    "bulkFailures_other": "{{count}} nieudane: {{list}}"
+    "bulkFailures_other": "{{count}} nieudane: {{list}}",
+    "moveTo": "Przenieś do…",
+    "moveToTitle": "Przenieś do folderu",
+    "moveToRoot": "Korzeń sejfu",
+    "moveToNoMatch": "Brak pasujących folderów"
   },
   "sidebar": {
     "show": "Rozwiń pasek boczny",

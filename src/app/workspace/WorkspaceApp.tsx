@@ -242,6 +242,7 @@ import {
 } from "../pinnedModes";
 import { useFormFactor } from "../platform";
 import { NotesFlyout } from "./NotesFlyout";
+import { FolderPickDialog } from "../../ui/FolderPickDialog";
 import { Toast } from "../../ui/Toast";
 import { useAppUndo } from "../useAppUndo";
 import { recordProfileSignal } from "../../profile/api";
@@ -2844,16 +2845,17 @@ export function Workspace({
   const treeMoveNote = useStableCallback((from: string, folder: string | null) => {
     void handleMoveNote(from, folder);
   });
-  // Keyboard move (#65): M on a note in the tree asks for the target folder.
+  const [movePick, setMovePick] = useState<{
+    paths: string[];
+    current: string;
+  } | null>(null);
+
+  // Move to… folder picker (#65 / #141) — replaces text prompt.
   const treeRequestMove = useStableCallback((path: string) => {
-    void (async () => {
-      const current = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
-      const answer = await prompt(t("notes.moveToPrompt"), current);
-      if (answer == null) return;
-      const folder = answer.trim().replace(/^\/+|\/+$/g, "");
-      if (folder === current) return;
-      await handleMoveNote(path, folder || null);
-    })();
+    const current = path.includes("/")
+      ? path.slice(0, path.lastIndexOf("/"))
+      : "";
+    setMovePick({ paths: [path], current });
   });
   const treeNoteMeta = useCallback((path: string) => index.byPath.get(path), [index]);
   const treeFolderRollup = useCallback(
@@ -2989,10 +2991,7 @@ export function Workspace({
                 paths[0].includes("/")
                   ? paths[0].slice(0, paths[0].lastIndexOf("/"))
                   : "";
-              const answer = await prompt(t("notes.moveToPrompt"), current);
-              if (answer == null) return;
-              const folder = answer.trim().replace(/^\/+|\/+$/g, "");
-              await handleMoveNotes(paths, folder || null);
+              setMovePick({ paths, current });
               break;
             }
             case "tag": {
@@ -4898,6 +4897,18 @@ export function Workspace({
       )}
 
       {dialog}
+      <FolderPickDialog
+        open={Boolean(movePick)}
+        folders={folders}
+        current={movePick?.current}
+        onClose={() => setMovePick(null)}
+        onPick={(folder) => {
+          const pick = movePick;
+          setMovePick(null);
+          if (!pick) return;
+          void handleMoveNotes(pick.paths, folder);
+        }}
+      />
       <RolloverDialog
         open={rolloverAskOpen && Boolean(rolloverScan?.candidates.length)}
         candidates={rolloverScan?.candidates ?? []}

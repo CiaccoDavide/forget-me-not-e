@@ -1510,7 +1510,11 @@
     "bulkTrashed_one": "Se movió {{count}} nota a la Papelera",
     "bulkTrashed_other": "Se movieron {{count}} notas a la Papelera",
     "bulkFailures_one": "{{count}} falló: {{list}}",
-    "bulkFailures_other": "{{count}} fallaron: {{list}}"
+    "bulkFailures_other": "{{count}} fallaron: {{list}}",
+    "moveTo": "Mover a…",
+    "moveToTitle": "Mover a carpeta",
+    "moveToRoot": "Raíz del vault",
+    "moveToNoMatch": "Ninguna carpeta coincide"
   },
   "sidebar": {
     "show": "Expandir barra lateral",

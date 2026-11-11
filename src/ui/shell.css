@@ -6616,3 +6616,111 @@ html[data-form-factor="phone"] .markdown-preview .wiki-missing {
   -webkit-box-decoration-break: clone;
 }
 
+/* Touch: long-press action sheet + folder picker (#141) */
+.context-menu-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 79;
+  background: var(--scrim);
+}
+
+.context-menu-popover.context-menu-sheet {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  top: auto;
+  left: 0;
+  right: 0;
+  width: 100%;
+  max-height: min(70vh, 28rem);
+  overflow: auto;
+  border-radius: 14px 14px 0 0;
+  padding: 0.5rem 0.55rem calc(0.65rem + var(--safe-bottom));
+  z-index: 80;
+  box-shadow: var(--shadow);
+  visibility: visible;
+}
+
+.context-menu-sheet-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0.35rem 0.65rem 0.55rem;
+}
+
+.context-menu-sheet .menu-popover-item {
+  min-height: var(--hit-min);
+  padding: 0.65rem 0.75rem;
+  font-size: 0.95rem;
+}
+
+.folder-pick-dialog .folder-pick-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.85rem 1rem 0.55rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.folder-pick-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.folder-pick-list {
+  max-height: min(50vh, 22rem);
+  overflow: auto;
+  padding: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.folder-pick-item {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  text-align: start;
+  min-height: var(--hit-min);
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.folder-pick-item:hover,
+.folder-pick-item.current {
+  background: var(--accent-soft);
+}
+
+.folder-pick-empty {
+  margin: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.folder-pick-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  padding: 0.55rem 0.85rem 0.85rem;
+  border-top: 1px solid var(--hairline);
+}
+
+/* Hover-only reveals: keep usable without hover (#141) */
+@media (hover: none) {
+  .sidebar-rail-expand-icon {
+    opacity: 1;
+  }
+  .sidebar-rail-expand .sidebar-rail-logo {
+    opacity: 0.35;
+  }
+  .insight-graph-svg.dense-labels .graph-label {
+    opacity: 0.85;
+  }
+  .pinned-unpin-btn {
+    opacity: 1;
+  }
+}
+

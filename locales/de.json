@@ -1510,7 +1510,11 @@
     "bulkTrashed_one": "{{count}} Notiz in den Papierkorb",
     "bulkTrashed_other": "{{count}} Notizen in den Papierkorb",
     "bulkFailures_one": "{{count}} fehlgeschlagen: {{list}}",
-    "bulkFailures_other": "{{count}} fehlgeschlagen: {{list}}"
+    "bulkFailures_other": "{{count}} fehlgeschlagen: {{list}}",
+    "moveTo": "Verschieben nach…",
+    "moveToTitle": "In Ordner verschieben",
+    "moveToRoot": "Vault-Stamm",
+    "moveToNoMatch": "Keine passenden Ordner"
   },
   "sidebar": {
     "show": "Seitenleiste erweitern",

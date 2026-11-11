@@ -1510,7 +1510,11 @@
     "bulkTrashed_one": "已将 {{count}} 个笔记移至废纸篓",
     "bulkTrashed_other": "已将 {{count}} 个笔记移至废纸篓",
     "bulkFailures_one": "{{count}} 项失败：{{list}}",
-    "bulkFailures_other": "{{count}} 项失败：{{list}}"
+    "bulkFailures_other": "{{count}} 项失败：{{list}}",
+    "moveTo": "移动到…",
+    "moveToTitle": "移动到文件夹",
+    "moveToRoot": "库根目录",
+    "moveToNoMatch": "没有匹配的文件夹"
   },
   "sidebar": {
     "show": "展开侧边栏",

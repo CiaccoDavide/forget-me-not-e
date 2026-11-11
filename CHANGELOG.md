@@ -2,6 +2,7 @@
 
 ### Added
 
+- Touch first lap for tree actions: long-press opens a bottom action sheet on phone (right-click still works on desktop), Move to… uses a folder picker instead of a text prompt, HTML5 drag disabled off desktop, and hover-only chrome stays visible when `(hover: none)`. Board/calendar drag and swipe gestures still later (#141).
 - Phone format bar above the keyboard (bold/italic/link/list/heading/checkbox/wiki/tag/code/slash, undo/redo, hide keyboard), `visualViewport` inset so the caret stays visible, larger preview tap targets for tasks and wiki links; status bar hidden on phone. Date pickers, autocomplete strip, and selection chrome still later (#140).
 - Phone shell first lap: single-pane notes list ↔ note, bottom nav for pinned modes, safe-area padding, Edit/Preview only (no split), and window min size down to 320×480 so 360px layouts fit; desktop ≥1000px unchanged. Bottom sheets, hardware back, and per-mode polish still later (#139).
 - Android vaults live under the app’s private `Vaults/<name>/` folder (ADR-0011): create / open / delete by name in VaultGate, uninstall warning, flush saves when the app is backgrounded, and re-scan the open vault on resume (folder picker and zip import/export still later) (#138).
