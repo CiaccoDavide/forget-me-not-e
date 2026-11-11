@@ -3281,19 +3281,19 @@ export function Workspace({
       case "scheduled":
         return {
           label: t("common.soon"),
-          pip: "sync-busy" as const,
+          pip: "busy" as const,
           title: t("sync.syncSoon"),
         };
       case "syncing":
         return {
           label: t("common.syncShort"),
-          pip: "sync-busy" as const,
+          pip: "busy" as const,
           title: t("sync.syncing"),
         };
       case "ok":
         return {
           label: t("common.syncOkShort"),
-          pip: "sync-ok" as const,
+          pip: "tmn-ok" as const,
           title: t("sync.synced"),
         };
       case "offline":
@@ -3309,7 +3309,7 @@ export function Workspace({
       case "error":
         return {
           label: t("common.syncErrShort"),
-          pip: "sync-error" as const,
+          pip: "tmn-error" as const,
           title: autoSyncStatus.message,
         };
       case "idle":
@@ -3499,7 +3499,7 @@ export function Workspace({
             }}
             badges={{
               openTaskCount,
-              syncAttention: autoSyncHint?.pip === "sync-error",
+              syncAttention: autoSyncHint?.pip === "tmn-error",
               focusRunning: mainMode === "focus",
             }}
             notesFlyoutOpen={notesFlyoutOpen}
@@ -3779,7 +3779,7 @@ export function Workspace({
                 const active = mainMode === id;
                 const rawBadge = entry.badge?.({
                   openTaskCount,
-                  syncAttention: autoSyncHint?.pip === "sync-error",
+                  syncAttention: autoSyncHint?.pip === "tmn-error",
                   focusRunning: mainMode === "focus",
                   cardsDue: null,
                   newsUnread: null,
@@ -4069,7 +4069,7 @@ export function Workspace({
             {autoSyncHint && (
               <span className="sidebar-sync" title={autoSyncHint.title}>
                 <span
-                  className={`sidebar-sync-pip${autoSyncHint.pip ? ` ${autoSyncHint.pip}` : ""}`}
+                  className={`sidebar-sync-pip${autoSyncHint.pip ? ` is-${autoSyncHint.pip}` : ""}`}
                   aria-hidden
                 />
                 {autoSyncHint.label}
@@ -4328,7 +4328,7 @@ export function Workspace({
           pinnedModes={pinnedModes}
           badges={{
             openTaskCount,
-            syncAttention: autoSyncHint?.pip === "sync-error",
+            syncAttention: autoSyncHint?.pip === "tmn-error",
             focusRunning: mainMode === "focus",
           }}
           onSelectMode={(mode) => {

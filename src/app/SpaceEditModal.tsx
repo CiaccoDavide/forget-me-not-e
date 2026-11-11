@@ -90,7 +90,7 @@ export function SpaceEditModal({
         aria-labelledby="space-edit-title"
         tabIndex={-1}
       >
-        <div className="insight-chart-title" id="space-edit-title">
+        <div className="tmn-section-title" id="space-edit-title">
           {t("org.editSpace")}
         </div>
         <form

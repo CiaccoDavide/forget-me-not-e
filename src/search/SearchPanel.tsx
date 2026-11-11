@@ -171,7 +171,7 @@ export function SearchPanel({
           spellCheck={false}
         />
         <div
-          className="sync-row tmn-toolbar-row">
+          className="tmn-form-row tmn-toolbar-row">
           <p className="muted tmn-m-0 tmn-text-2xs">
             {t("search.scopesPrefix")}{" "}
             <span className="mono">#tag</span>,{" "}
@@ -179,7 +179,7 @@ export function SearchPanel({
             <span className="mono">is:event</span>,{" "}
             <span className="mono">due:overdue|soon|later|none</span>
           </p>
-          <div className="sync-row tmn-gap">
+          <div className="tmn-form-row tmn-gap">
             <label className="assist-web-toggle tmn-text-xs">
               <input
                 type="checkbox"

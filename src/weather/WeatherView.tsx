@@ -117,7 +117,7 @@ export function WeatherView({ onClose, onError, onOk }: Props) {
   const dayLen = dayLengthLabel(today?.sunrise, today?.sunset);
 
   return (
-    <div className="editor-pane sync-pane weather-pane">
+    <div className="editor-pane tmn-pane weather-pane">
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
           <div className="editor-title">{t("weather.panelTitle")}</div>
@@ -137,8 +137,8 @@ export function WeatherView({ onClose, onError, onOk }: Props) {
           />
         </div>
       </div>
-      <div className="sync-body weather-panel-body">
-        <p className="sync-help muted">{t("weather.panelHelpRich")}</p>
+      <div className="tmn-pane-body weather-panel-body">
+        <p className="tmn-help muted">{t("weather.panelHelpRich")}</p>
 
         {prefs && prefs.savedPlaces.length > 0 ? (
           <div className="weather-place-switcher" role="tablist" aria-label={t("weather.savedPlaces")}>
@@ -183,19 +183,19 @@ export function WeatherView({ onClose, onError, onOk }: Props) {
         ) : null}
 
         {needsPlace ? (
-          <p className="sync-help">{t("weather.briefPrompt")}</p>
+          <p className="tmn-help">{t("weather.briefPrompt")}</p>
         ) : null}
 
         {error && !forecast ? (
-          <p className="sync-help" role="alert">
+          <p className="tmn-help" role="alert">
             {error}
           </p>
         ) : null}
 
         {forecast ? (
           <>
-            <section className="sync-card weather-section" aria-labelledby="weather-now-title">
-              <div className="insight-chart-title" id="weather-now-title">
+            <section className="tmn-card weather-section" aria-labelledby="weather-now-title">
+              <div className="tmn-section-title" id="weather-now-title">
                 {t("weather.now")}
               </div>
               <div className="weather-now-row">
@@ -292,7 +292,7 @@ export function WeatherView({ onClose, onError, onOk }: Props) {
                   </div>
                 </dl>
               </div>
-              <p className="sync-help muted settings-mt-sm">
+              <p className="tmn-help muted settings-mt-sm">
                 {forecast.cached
                   ? t("weather.offlineCache", {
                       time: new Date(forecast.fetchedAtMs).toLocaleString(i18n.language),
@@ -304,9 +304,9 @@ export function WeatherView({ onClose, onError, onOk }: Props) {
             </section>
 
             {alerts.length > 0 ? (
-              <section className="sync-card weather-section weather-alerts" aria-label={t("weather.alertsTitle")}>
-                <div className="insight-chart-title">{t("weather.alertsTitle")}</div>
-                <p className="sync-help muted">{t("weather.alertsHelp")}</p>
+              <section className="tmn-card weather-section weather-alerts" aria-label={t("weather.alertsTitle")}>
+                <div className="tmn-section-title">{t("weather.alertsTitle")}</div>
+                <p className="tmn-help muted">{t("weather.alertsHelp")}</p>
                 <ul>
                   {alerts.map((a) => (
                     <li key={a.id}>{t(a.key)}</li>
@@ -316,8 +316,8 @@ export function WeatherView({ onClose, onError, onOk }: Props) {
             ) : null}
 
             {forecast.minutely && forecast.minutely.some((m) => m.precipitation > 0) ? (
-              <section className="sync-card weather-section" aria-labelledby="weather-rain-title">
-                <div className="insight-chart-title" id="weather-rain-title">
+              <section className="tmn-card weather-section" aria-labelledby="weather-rain-title">
+                <div className="tmn-section-title" id="weather-rain-title">
                   {t("weather.nextHour")}
                 </div>
                 <div className="weather-minutely" role="list">
@@ -357,8 +357,8 @@ export function WeatherView({ onClose, onError, onOk }: Props) {
             />
 
             <div className="weather-split">
-              <section className="sync-card weather-section" aria-labelledby="weather-daily-title">
-                <div className="insight-chart-title" id="weather-daily-title">
+              <section className="tmn-card weather-section" aria-labelledby="weather-daily-title">
+                <div className="tmn-section-title" id="weather-daily-title">
                   {t("weather.daily")}
                 </div>
                 <div className="weather-daily-list" role="listbox" aria-label={t("weather.daily")}>
@@ -397,8 +397,8 @@ export function WeatherView({ onClose, onError, onOk }: Props) {
                 </div>
               </section>
 
-              <section className="sync-card weather-section" aria-labelledby="weather-hourly-title">
-                <div className="insight-chart-title" id="weather-hourly-title">
+              <section className="tmn-card weather-section" aria-labelledby="weather-hourly-title">
+                <div className="tmn-section-title" id="weather-hourly-title">
                   {t("weather.hourly")}
                   {selectedDay ? ` · ${selectedDay}` : ""}
                 </div>
@@ -438,8 +438,8 @@ export function WeatherView({ onClose, onError, onOk }: Props) {
             </div>
 
             {forecast.airQuality ? (
-              <section className="sync-card weather-section" aria-labelledby="weather-aq-title">
-                <div className="insight-chart-title" id="weather-aq-title">
+              <section className="tmn-card weather-section" aria-labelledby="weather-aq-title">
+                <div className="tmn-section-title" id="weather-aq-title">
                   {t("weather.airQuality")}
                 </div>
                 <dl className="weather-detail-grid">
@@ -490,7 +490,7 @@ export function WeatherView({ onClose, onError, onOk }: Props) {
         ) : null}
 
         {(needsPlace || editPlace) && (
-          <section className="sync-card settings-mt-xl">
+          <section className="tmn-card settings-mt-xl">
             <WeatherSettings
               onOk={(msg) => {
                 onOk?.(msg);

@@ -226,7 +226,7 @@ export function BoardView({
 
   if (!board) {
     return (
-      <div className="editor-pane sync-pane board-pane">
+      <div className="editor-pane tmn-pane board-pane">
         {dialog}
         <div className="editor-toolbar">
           <div className="editor-toolbar-left">
@@ -236,7 +236,7 @@ export function BoardView({
             <IconBtn icon={ArrowLeft} flipInRtl title={t("common.back")} onClick={onClose} />
           </div>
         </div>
-        <div className="sync-body">
+        <div className="tmn-pane-body">
           <p className="muted">{t("board.loading")}</p>
         </div>
       </div>
@@ -244,7 +244,7 @@ export function BoardView({
   }
 
   return (
-    <div className="editor-pane sync-pane board-pane">
+    <div className="editor-pane tmn-pane board-pane">
       {dialog}
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">

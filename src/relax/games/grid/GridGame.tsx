@@ -265,7 +265,7 @@ export default function GridGame({ paused, stats, saveProgress, reportResult, se
             </button>
           ))}
         </div>
-        <label className="sync-check mg-opt">
+        <label className="tmn-check mg-opt">
           <input
             type="checkbox"
             checked={saved.noGuess}

@@ -178,7 +178,7 @@ export function NewsView({
           <Spinner />
         ) : !snap.config.enabled ? (
           <div className="news-empty-setup">
-            <p className="sync-help muted">{t("news.disabledHint")}</p>
+            <p className="tmn-help muted">{t("news.disabledHint")}</p>
             {onOpenSettings ? (
               <button type="button" className="btn btn-primary" onClick={onOpenSettings}>
                 {t("news.openSettings")}
@@ -213,7 +213,7 @@ export function NewsView({
             {busy && items.length === 0 ? (
               <Spinner />
             ) : items.length === 0 ? (
-              <p className="sync-help muted">
+              <p className="tmn-help muted">
                 {feeds.length ? t("news.empty") : t("news.noFeeds")}
               </p>
             ) : (

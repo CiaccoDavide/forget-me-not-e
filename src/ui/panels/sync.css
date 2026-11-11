@@ -1,6 +1,7 @@
 /* Extracted from shell.css (#170) — sync */
 
-.sync-pane .sync-body {
+/* Sync feature keeps sync-* names; shared look also on tmn-* (#172). */
+.tmn-pane .tmn-pane-body {
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -11,20 +12,20 @@
   max-width: 44rem;
 }
 
-.sync-card {
+.tmn-card {
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--surface-inset);
   padding: 0.75rem 0.85rem;
 }
 
-.sync-help {
+.tmn-help {
   font-size: 0.82rem;
   line-height: 1.45;
   margin: 0 0 0.65rem;
 }
 
-.sync-check {
+.tmn-check {
   display: flex;
   align-items: flex-start;
   gap: 0.55rem;
@@ -33,17 +34,17 @@
   cursor: pointer;
 }
 
-.sync-check input {
+.tmn-check input {
   margin-top: 0.15rem;
 }
 
-.sync-row {
+.tmn-form-row {
   display: flex;
   gap: 0.45rem;
   align-items: center;
 }
 
-.sync-row .field {
+.tmn-form-row .field {
   flex: 1;
 }
 
@@ -68,7 +69,7 @@
   overflow: auto;
 }
 
-.sync-ok {
+.tmn-ok {
   color: var(--ok);
   font-size: 0.85rem;
 }
@@ -95,7 +96,7 @@
   color: var(--ok);
 }
 
-.sync-error {
+.tmn-error {
   color: var(--danger);
   font-size: 0.85rem;
   white-space: pre-wrap;

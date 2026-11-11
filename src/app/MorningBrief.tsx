@@ -699,8 +699,8 @@ export function MorningBrief({
 
         {customizeOpen ? (
           <Card className="brief-customize">
-            <div className="insight-chart-title">{t("brief.customizeTitle")}</div>
-            <label className="sync-row brief-customize-hide">
+            <div className="tmn-section-title">{t("brief.customizeTitle")}</div>
+            <label className="tmn-form-row brief-customize-hide">
               <input
                 type="checkbox"
                 checked={layout.hideEmpty}
@@ -713,7 +713,7 @@ export function MorningBrief({
             <ul className="session-log-list">
               {layout.sections.map((row, index) => (
                 <li key={row.id} className="brief-customize-row">
-                  <label className="sync-row brief-customize-label">
+                  <label className="tmn-form-row brief-customize-label">
                     <input
                       type="checkbox"
                       checked={row.visible}
@@ -906,7 +906,7 @@ export function MorningBrief({
                   );
                 case "dailies":
                   return (
-                    <Row gap={2} wrap className="sync-row">
+                    <Row gap={2} wrap className="tmn-form-row">
                       <DailyChip
                         label={t("brief.yesterday")}
                         path={model.yesterdayDaily}
@@ -959,7 +959,7 @@ export function MorningBrief({
                       {headlineProposal && (
                         <div className="brief-proposal">
                           <pre className="whats-new-md">{headlineProposal}</pre>
-                          <Row gap={2} className="sync-row brief-proposal-actions">
+                          <Row gap={2} className="tmn-form-row brief-proposal-actions">
                             <button
                               type="button"
                               className="btn btn-primary"
@@ -994,11 +994,11 @@ export function MorningBrief({
                       >
                         {busy ? t("brief.prioritiesBusy") : t("brief.suggestPriorities")}
                       </button>
-                      {assistError && <div className="sync-error">{assistError}</div>}
+                      {assistError && <div className="tmn-error">{assistError}</div>}
                       {proposal && (
                         <div className="brief-proposal">
                           <pre className="whats-new-md">{proposal}</pre>
-                          <Row gap={2} className="sync-row brief-proposal-actions">
+                          <Row gap={2} className="tmn-form-row brief-proposal-actions">
                             <button
                               type="button"
                               className="btn"
@@ -1081,7 +1081,7 @@ function BriefSection({
           aria-expanded={!collapsed}
           onClick={onToggleCollapse}
         >
-          <span className="insight-chart-title">
+          <span className="tmn-section-title">
             {title}
             {count != null && count > 0 ? (
               <span className="brief-section-badge">{count}</span>

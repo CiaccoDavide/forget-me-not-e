@@ -125,7 +125,7 @@ export function ConflictTimeline({
     return (
       <section className="sync-card conflict-timeline">
         {dialog}
-        <div className="insight-chart-title">{t("sync.conflictTimeline")}</div>
+        <div className="tmn-section-title">{t("sync.conflictTimeline")}</div>
         <p className="muted">{t("common.loading")}</p>
       </section>
     );
@@ -138,7 +138,7 @@ export function ConflictTimeline({
   return (
     <section className="sync-card conflict-timeline">
       {dialog}
-      <div className="insight-chart-title">{t("sync.conflictTimeline")}</div>
+      <div className="tmn-section-title">{t("sync.conflictTimeline")}</div>
       <p className="sync-help muted">{t("sync.conflictTimelineHelp")}</p>
       {state.rebaseInProgress && (
         <p className="muted tmn-text-sm">
@@ -223,7 +223,7 @@ export function ConflictTimeline({
       {theirsPath && theirsText != null && (
         <div className="conflict-theirs-drawer">
           <div className="conflict-theirs-header">
-            <span className="insight-chart-title">
+            <span className="tmn-section-title">
               {t("sync.conflictTheirsPreview", { path: theirsPath })}
             </span>
             <button

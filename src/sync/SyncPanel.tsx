@@ -318,7 +318,7 @@ export function SyncPanel({
         />
 
         <section className="sync-card">
-          <div className="insight-chart-title">{t("common.sync")}</div>
+          <div className="tmn-section-title">{t("common.sync")}</div>
           <div className="sync-meta muted mono tmn-mb">
             {status?.loggedIn
               ? status.login ?? t("sync.signedInMeta")
@@ -409,7 +409,7 @@ export function SyncPanel({
           <summary>{t("sync.connectionSetup")}</summary>
           <div className="details-block-body">
             <section>
-              <div className="insight-chart-title">{t("sync.oauthClientId")}</div>
+              <div className="tmn-section-title">{t("sync.oauthClientId")}</div>
               <p className="sync-help muted">{t("sync.oauthHelp")}</p>
               <div className="sync-row">
                 <input
@@ -431,7 +431,7 @@ export function SyncPanel({
             </section>
 
             <section>
-              <div className="insight-chart-title">{t("sync.account")}</div>
+              <div className="tmn-section-title">{t("sync.account")}</div>
               {status?.loggedIn ? (
                 <div className="sync-row">
                   <span>{status.login}</span>
@@ -474,7 +474,7 @@ export function SyncPanel({
             </section>
 
             <section>
-              <div className="insight-chart-title">{t("sync.remoteTitle")}</div>
+              <div className="tmn-section-title">{t("sync.remoteTitle")}</div>
               <div className="sync-meta muted mono">
                 {status?.isRepo
                   ? t("sync.gitRepoReady")
@@ -520,7 +520,7 @@ export function SyncPanel({
             </section>
 
             <section>
-              <div className="insight-chart-title">{t("sync.ignorePatternsTitle")}</div>
+              <div className="tmn-section-title">{t("sync.ignorePatternsTitle")}</div>
               <p className="sync-help muted">{t("sync.ignorePatternsHelp")}</p>
               <textarea
                 className="field mono tmn-textarea"

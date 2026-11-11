@@ -316,7 +316,7 @@ export default function SudokuGame({ paused, fresh: restarted, stats, saveProgre
         <button type="button" className="btn" disabled={game.done} onClick={giveHint}>
           {t("relax.sudoku.hint")}
         </button>
-        <label className="sync-check sdk-opt">
+        <label className="tmn-check sdk-opt">
           <input
             type="checkbox"
             checked={game.showConflicts}

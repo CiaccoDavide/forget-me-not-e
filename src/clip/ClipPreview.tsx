@@ -47,7 +47,7 @@ export function ClipPreview({ onSave, onError }: Props) {
 
   return (
     <Modal open onClose={next} labelledBy="clip-preview-title">
-      <div className="insight-chart-title" id="clip-preview-title">
+      <div className="tmn-section-title" id="clip-preview-title">
         {t("clip.previewTitle")}
       </div>
       <p className="app-dialog-message">

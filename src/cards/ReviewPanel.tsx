@@ -198,7 +198,7 @@ export function ReviewPanel({ cards, activePath = null, onOpenNote, onClose }: P
   const scopedTotal = scopePath ? cards.filter((c) => c.notePath === scopePath).length : cards.length;
 
   return (
-    <div className="editor-pane sync-pane review-pane">
+    <div className="editor-pane tmn-pane review-pane">
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
           <div className="editor-title">{t("cards.reviewTitle")}</div>
@@ -218,7 +218,7 @@ export function ReviewPanel({ cards, activePath = null, onOpenNote, onClose }: P
         {srs && cards.length > 0 && (
           <div className="review-options">
             {activePath ? (
-              <label className="sync-check">
+              <label className="tmn-check">
                 <input type="checkbox" checked={noteOnly} onChange={(e) => setNoteOnly(e.target.checked)} />
                 <span>{t("cards.scopeNote")}</span>
               </label>
@@ -270,7 +270,7 @@ export function ReviewPanel({ cards, activePath = null, onOpenNote, onClose }: P
               )}
             </div>
             <div className="review-card-face">
-              <div className="insight-chart-title">{revealed ? t("cards.back") : t("cards.front")}</div>
+              <div className="tmn-section-title">{revealed ? t("cards.back") : t("cards.front")}</div>
               <div className="review-card-text">
                 {revealed ? current.back || t("cards.emptyBack") : current.front}
               </div>
@@ -299,8 +299,8 @@ export function ReviewPanel({ cards, activePath = null, onOpenNote, onClose }: P
         )}
 
         {stats && cards.length > 0 && (
-          <section className="sync-card review-stats" aria-label={t("cards.statsTitle")}>
-            <div className="insight-chart-title">{t("cards.statsTitle")}</div>
+          <section className="tmn-card review-stats" aria-label={t("cards.statsTitle")}>
+            <div className="tmn-section-title">{t("cards.statsTitle")}</div>
             <p className="review-stats-line">
               {stats.retention.pct == null
                 ? t("cards.noReviewsYet")
@@ -338,7 +338,7 @@ export function ReviewPanel({ cards, activePath = null, onOpenNote, onClose }: P
           </section>
         )}
 
-        {error && <div className="sync-error">{error}</div>}
+        {error && <div className="tmn-error">{error}</div>}
       </div>
     </div>
   );

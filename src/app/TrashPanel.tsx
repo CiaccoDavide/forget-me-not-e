@@ -128,7 +128,7 @@ export function TrashPanel({ onClose, onRestored }: Props) {
         </div>
       </div>
 
-      {error && <div className="sync-error tmn-m-4">{error}</div>}
+      {error && <div className="tmn-error tmn-m-4">{error}</div>}
 
       {listView(loaded, items.length) === "loading" ? (
         <div className="editor-empty">

@@ -101,7 +101,7 @@ export function HistoryModal({
   return (
     <>
     <Modal open={open} onClose={onClose} labelledBy="history-modal-title" wide className="history-modal">
-        <div className="insight-chart-title" id="history-modal-title">{t("history.title")}</div>
+        <div className="tmn-section-title" id="history-modal-title">{t("history.title")}</div>
         <p className="app-dialog-message muted">{t("history.help")}</p>
         {listView(loaded, entries.length) === "loading" ? (
           <Spinner />
@@ -146,7 +146,7 @@ export function HistoryModal({
             </ul>
             <div className="history-diff-pane">
               <div className="history-diff-head">
-                <label className="sync-check">
+                <label className="tmn-check">
                   <input
                     type="checkbox"
                     checked={versusPrevious}

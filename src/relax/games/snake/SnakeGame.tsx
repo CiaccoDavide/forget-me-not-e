@@ -210,7 +210,7 @@ export default function SnakeGame({ paused, stats, saveProgress, reportResult, s
             </button>
           ))}
         </div>
-        <label className="sync-check sn-opt">
+        <label className="tmn-check sn-opt">
           <input type="checkbox" checked={saved.wrap} onChange={(e) => update({ wrap: e.target.checked })} />
           <span>{t("relax.snake.wrap")}</span>
         </label>

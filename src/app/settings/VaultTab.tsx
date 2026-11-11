@@ -72,19 +72,19 @@ export function VaultTab() {
   return (
     <>
         {show("templates") && (
-        <section className="sync-card" data-settings-section="templates">
+        <section className="tmn-card" data-settings-section="templates">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("templates")}
             </div>
           )}
-              <div className="insight-chart-title">
+              <div className="tmn-section-title">
                 {t("settings.noteTemplates")}
               </div>
-              <p className="sync-help muted">
+              <p className="tmn-help muted">
                 {t("settings.noteTemplatesHelp")}
               </p>
-              <p className="sync-help muted mono settings-mt-sm">
+              <p className="tmn-help muted mono settings-mt-sm">
                 {t("settings.templateVarsCheat")}
               </p>
               <div className="template-list">
@@ -198,10 +198,10 @@ export function VaultTab() {
                 );
               })()}
               <div className="settings-mt-lg">
-                <div className="insight-chart-title">
+                <div className="tmn-section-title">
                   {t("settings.purposeTemplates")}
                 </div>
-                <p className="sync-help muted">
+                <p className="tmn-help muted">
                   {t("settings.purposeTemplatesHelp")}
                 </p>
                 {(
@@ -276,14 +276,14 @@ export function VaultTab() {
         )}
 
         {show("git") && (
-        <section className="sync-card" data-settings-section="git">
+        <section className="tmn-card" data-settings-section="git">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("git")}
             </div>
           )}
-              <div className="insight-chart-title">{t("settings.git")}</div>
-              <p className="sync-help muted">{t("settings.gitHelp")}</p>
+              <div className="tmn-section-title">{t("settings.git")}</div>
+              <p className="tmn-help muted">{t("settings.gitHelp")}</p>
               <label className="field-label" htmlFor="git-user-name">
                 {t("common.name")}
               </label>
@@ -320,14 +320,14 @@ export function VaultTab() {
         )}
 
         {show("export") && (
-        <section className="sync-card" data-settings-section="export">
+        <section className="tmn-card" data-settings-section="export">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("export")}
             </div>
           )}
-              <div className="insight-chart-title">{t("settings.export")}</div>
-              <p className="sync-help muted">{t("settings.exportHelp")}</p>
+              <div className="tmn-section-title">{t("settings.export")}</div>
+              <p className="tmn-help muted">{t("settings.exportHelp")}</p>
               <button
                 type="button"
                 className="btn"
@@ -361,11 +361,11 @@ export function VaultTab() {
                 {exportBusy ? t("settings.exportBusy") : t("settings.exportZip")}
               </button>
 
-              <div className="insight-chart-title settings-mt-2xl">
+              <div className="tmn-section-title settings-mt-2xl">
                 {t("settings.batchExport")}
               </div>
-              <p className="sync-help muted">{t("settings.batchExportHelp")}</p>
-              <div className="sync-row settings-row-wrap">
+              <p className="tmn-help muted">{t("settings.batchExportHelp")}</p>
+              <div className="tmn-form-row settings-row-wrap">
                 {(
                   [
                     ["folder", "settings.batchByFolder"],
@@ -475,10 +475,10 @@ export function VaultTab() {
                   : t("settings.batchExportRun")}
               </button>
 
-              <div className="insight-chart-title settings-mt-2xl">
+              <div className="tmn-section-title settings-mt-2xl">
                 {t("settings.publishSite")}
               </div>
-              <p className="sync-help muted">{t("settings.publishSiteHelp")}</p>
+              <p className="tmn-help muted">{t("settings.publishSiteHelp")}</p>
               <button
                 type="button"
                 className="btn tmn-mt-2"
@@ -544,16 +544,16 @@ export function VaultTab() {
         )}
 
         {show("remoteMedia") && (
-        <section className="sync-card" data-settings-section="remoteMedia">
+        <section className="tmn-card" data-settings-section="remoteMedia">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("remoteMedia")}
             </div>
           )}
-          <div className="insight-chart-title">{t("settings.remoteMedia")}</div>
-          <p className="sync-help muted">{t("settings.remoteMediaHelp")}</p>
+          <div className="tmn-section-title">{t("settings.remoteMedia")}</div>
+          <p className="tmn-help muted">{t("settings.remoteMediaHelp")}</p>
           {s3Status && (
-            <p className="sync-help muted">
+            <p className="tmn-help muted">
               {s3Status.awsCliPresent
                 ? t("settings.remoteMediaAwsOk")
                 : t("settings.remoteMediaAwsMissing")}
@@ -628,14 +628,14 @@ export function VaultTab() {
         )}
 
         {show("backups") && (
-        <section className="sync-card" data-settings-section="backups">
+        <section className="tmn-card" data-settings-section="backups">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("backups")}
             </div>
           )}
-          <div className="insight-chart-title">{t("settings.backups")}</div>
-          <p className="sync-help muted">
+          <div className="tmn-section-title">{t("settings.backups")}</div>
+          <p className="tmn-help muted">
             {hasCapability("folderPicker")
               ? t("settings.backupsHelp")
               : t("settings.backupsHelpMobile")}
@@ -651,7 +651,7 @@ export function VaultTab() {
           {hasCapability("folderPicker") ? (
           <label className="meta-field settings-block-mt">
             <span className="meta-label">{t("settings.backupsFolder")}</span>
-            <div className="sync-row settings-row-wrap">
+            <div className="tmn-form-row settings-row-wrap">
               <input
                 className="field tmn-flex-1 tmn-min-w-12"
                 value={backupFolder}
@@ -679,7 +679,7 @@ export function VaultTab() {
             </div>
           </label>
           ) : (
-            <p className="sync-help muted settings-block-mt">
+            <p className="tmn-help muted settings-block-mt">
               {t("settings.backupsFolderMobile")}
             </p>
           )}
@@ -714,13 +714,13 @@ export function VaultTab() {
             />
           </label>
           {backupLastAtMs != null && (
-            <p className="sync-help muted settings-mt-sm">
+            <p className="tmn-help muted settings-mt-sm">
               {t("settings.backupsLast", {
                 when: new Date(backupLastAtMs).toLocaleString(),
               })}
             </p>
           )}
-          <div className="sync-row tmn-row-wrap tmn-gap-2 tmn-mt-md">
+          <div className="tmn-form-row tmn-row-wrap tmn-gap-2 tmn-mt-md">
             <button
               type="button"
               className="btn"
@@ -791,14 +791,14 @@ export function VaultTab() {
         )}
 
         {show("capture") && (
-        <section className="sync-card" data-settings-section="capture">
+        <section className="tmn-card" data-settings-section="capture">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("capture")}
             </div>
           )}
-          <div className="insight-chart-title">{t("settings.capture")}</div>
-          <p className="sync-help muted">{t("settings.captureHelp")}</p>
+          <div className="tmn-section-title">{t("settings.capture")}</div>
+          <p className="tmn-help muted">{t("settings.captureHelp")}</p>
           <label className="meta-field settings-block-mt">
             <span className="meta-label">{t("settings.inboxPath")}</span>
             <input
@@ -809,7 +809,7 @@ export function VaultTab() {
               spellCheck={false}
             />
           </label>
-          <label className="sync-check settings-mt">
+          <label className="tmn-check settings-mt">
             <input
               type="checkbox"
               checked={captureToInbox}
@@ -817,8 +817,8 @@ export function VaultTab() {
             />
             {t("settings.captureToInbox")}
           </label>
-          <p className="sync-help muted">{t("settings.captureToInboxHelp")}</p>
-          <label className="sync-check settings-mt-sm">
+          <p className="tmn-help muted">{t("settings.captureToInboxHelp")}</p>
+          <label className="tmn-check settings-mt-sm">
             <input
               type="checkbox"
               checked={inboxFileBacklink}
@@ -826,7 +826,7 @@ export function VaultTab() {
             />
             {t("settings.inboxFileBacklink")}
           </label>
-          <label className="sync-check settings-mt-sm">
+          <label className="tmn-check settings-mt-sm">
             <input
               type="checkbox"
               checked={captureStampSource}
@@ -834,7 +834,7 @@ export function VaultTab() {
             />
             {t("settings.captureStampSource")}
           </label>
-          <label className="sync-check settings-mt-sm">
+          <label className="tmn-check settings-mt-sm">
             <input
               type="checkbox"
               checked={captureStampFrontApp}
@@ -843,8 +843,8 @@ export function VaultTab() {
             />
             {t("settings.captureStampFrontApp")}
           </label>
-          <p className="sync-help muted">{t("settings.captureStampHelp")}</p>
-          <label className="sync-check settings-mt-md">
+          <p className="tmn-help muted">{t("settings.captureStampHelp")}</p>
+          <label className="tmn-check settings-mt-md">
             <input
               type="checkbox"
               checked={briefShowOnOpen}
@@ -852,8 +852,8 @@ export function VaultTab() {
             />
             {t("settings.briefShowOnOpen")}
           </label>
-          <p className="sync-help muted">{t("settings.briefShowOnOpenHelp")}</p>
-          <label className="sync-check settings-mt-md">
+          <p className="tmn-help muted">{t("settings.briefShowOnOpenHelp")}</p>
+          <label className="tmn-check settings-mt-md">
             <input
               type="checkbox"
               checked={briefOnThisDay}
@@ -861,8 +861,8 @@ export function VaultTab() {
             />
             {t("settings.briefOnThisDay")}
           </label>
-          <p className="sync-help muted">{t("settings.briefOnThisDayHelp")}</p>
-          <label className="sync-check settings-mt-md">
+          <p className="tmn-help muted">{t("settings.briefOnThisDayHelp")}</p>
+          <label className="tmn-check settings-mt-md">
             <input
               type="checkbox"
               checked={briefRediscover}
@@ -870,11 +870,11 @@ export function VaultTab() {
             />
             {t("settings.briefRediscover")}
           </label>
-          <p className="sync-help muted">{t("settings.briefRediscoverHelp")}</p>
-          <div className="insight-chart-title settings-mt-md">
+          <p className="tmn-help muted">{t("settings.briefRediscoverHelp")}</p>
+          <div className="tmn-section-title settings-mt-md">
             {t("settings.rollover")}
           </div>
-          <p className="sync-help muted">{t("settings.rolloverHelp")}</p>
+          <p className="tmn-help muted">{t("settings.rolloverHelp")}</p>
           <label className="settings-field">
             <span>{t("settings.rolloverMode")}</span>
             <select
@@ -956,16 +956,16 @@ export function VaultTab() {
         )}
 
         {show("vaultImport") && (
-        <section className="sync-card" data-settings-section="vaultImport">
+        <section className="tmn-card" data-settings-section="vaultImport">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("vaultImport")}
             </div>
           )}
-          <div className="insight-chart-title">{t("import.title")}</div>
-          <p className="sync-help muted">{t("import.help")}</p>
+          <div className="tmn-section-title">{t("import.title")}</div>
+          <p className="tmn-help muted">{t("import.help")}</p>
           <div
-            className="sync-row tmn-row-wrap tmn-gap-2 tmn-mt">
+            className="tmn-form-row tmn-row-wrap tmn-gap-2 tmn-mt">
             <button
               type="button"
               className="btn btn-primary"
@@ -978,16 +978,16 @@ export function VaultTab() {
         )}
 
         {show("vaultHealth") && (
-        <section className="sync-card" data-settings-section="vaultHealth">
+        <section className="tmn-card" data-settings-section="vaultHealth">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("vaultHealth")}
             </div>
           )}
-          <div className="insight-chart-title">{t("settings.vaultHealth")}</div>
-          <p className="sync-help muted">{t("settings.vaultHealthHelp")}</p>
+          <div className="tmn-section-title">{t("settings.vaultHealth")}</div>
+          <p className="tmn-help muted">{t("settings.vaultHealthHelp")}</p>
           <div
-            className="sync-row tmn-row-wrap tmn-gap-2 tmn-mt">
+            className="tmn-form-row tmn-row-wrap tmn-gap-2 tmn-mt">
             <button
               type="button"
               className="btn"
@@ -1059,7 +1059,7 @@ export function VaultTab() {
                 })}
               </p>
               <div
-                className="sync-row tmn-row-wrap tmn-gap-2 tmn-my-sm">
+                className="tmn-form-row tmn-row-wrap tmn-gap-2 tmn-my-sm">
                 {(
                   [
                     ["all", t("settings.vaultHealthFilterAll")],

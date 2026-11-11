@@ -446,12 +446,12 @@ export function WeatherMap({ place, others, units, enabled, onEnabledChange, onE
 
   if (!enabled) {
     return (
-      <section className="sync-card weather-section wmap" aria-labelledby="weather-map-title">
-        <div className="insight-chart-title" id="weather-map-title">
+      <section className="tmn-card weather-section wmap" aria-labelledby="weather-map-title">
+        <div className="tmn-section-title" id="weather-map-title">
           {t("weather.map.title")}
         </div>
-        <p className="sync-help muted">{t("weather.map.optIn")}</p>
-        <p className="sync-help muted">{t("weather.map.hosts", { hosts: HOSTS })}</p>
+        <p className="tmn-help muted">{t("weather.map.optIn")}</p>
+        <p className="tmn-help muted">{t("weather.map.hosts", { hosts: HOSTS })}</p>
         <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void toggle(true)}>
           {t("weather.map.turnOn")}
         </button>
@@ -496,9 +496,9 @@ export function WeatherMap({ place, others, units, enabled, onEnabledChange, onE
   const layerName = t(`weather.map.layers.${layer}`);
 
   return (
-    <section className="sync-card weather-section wmap" aria-labelledby="weather-map-title">
+    <section className="tmn-card weather-section wmap" aria-labelledby="weather-map-title">
       <div className="wmap-head">
-        <div className="insight-chart-title" id="weather-map-title">
+        <div className="tmn-section-title" id="weather-map-title">
           {t("weather.map.title")}
         </div>
         <div className="mode-segmented wmap-layers" role="group" aria-label={t("weather.map.layer")}>
@@ -653,16 +653,16 @@ export function WeatherMap({ place, others, units, enabled, onEnabledChange, onE
         )}
       </p>
       {notes.map((n) => (
-        <p key={n} className="sync-help muted wmap-note">
+        <p key={n} className="tmn-help muted wmap-note">
           {n}
         </p>
       ))}
-      <p className="sync-help muted wmap-note">
+      <p className="tmn-help muted wmap-note">
         {t("weather.map.coverage", { place: place.label.split(",")[0] })} {t("weather.map.attribution")}
       </p>
       <details className="wmap-about">
         <summary>{t("weather.map.about")}</summary>
-        <p className="sync-help muted">{t("weather.map.hosts", { hosts: HOSTS })}</p>
+        <p className="tmn-help muted">{t("weather.map.hosts", { hosts: HOSTS })}</p>
         <button type="button" className="btn" disabled={busy} onClick={() => void toggle(false)}>
           {t("weather.map.turnOff")}
         </button>

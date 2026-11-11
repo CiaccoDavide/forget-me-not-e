@@ -198,7 +198,7 @@
   padding: 0.75rem 0.85rem;
 }
 
-.insight-chart-title {
+.tmn-section-title {
   font-size: 0.68rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -417,4 +417,10 @@
 .insight-graph-svg.dense-labels .graph-node.active .graph-label,
 .insight-graph-svg.dense-labels .graph-node.find-hit .graph-label {
   opacity: 1;
+}
+
+@media (hover: none) {
+  .insight-graph-svg.dense-labels .graph-label {
+    opacity: 0.85;
+  }
 }

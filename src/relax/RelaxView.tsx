@@ -212,7 +212,7 @@ export function RelaxView({
   }
 
   return (
-    <div className="editor-pane sync-pane relax-pane">
+    <div className="editor-pane tmn-pane relax-pane">
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
           <div className="editor-title">{t("relax.title")}</div>
@@ -221,12 +221,12 @@ export function RelaxView({
           <IconBtn icon={ArrowLeft} flipInRtl title={t("common.back")} onClick={onClose} />
         </div>
       </div>
-      <div className="sync-body relax-hub">
+      <div className="tmn-pane-body relax-hub">
         {breakBanner}
-        <p className="sync-help muted">{t("relax.help")}</p>
+        <p className="tmn-help muted">{t("relax.help")}</p>
         {loaded ? (
-          <section className="sync-card relax-funfact">
-            <div className="insight-chart-title">{t("funfact.title")}</div>
+          <section className="tmn-card relax-funfact">
+            <div className="tmn-section-title">{t("funfact.title")}</div>
             <FunFactCard
               dayKey={localDayKey()}
               mutedCategories={state.prefs.mutedFactCategories}
@@ -258,7 +258,7 @@ export function RelaxView({
               if (stats.streak > 0) facts.push(t("relax.statsStreak", { count: stats.streak }));
               if (stats.plays > 0) facts.push(t("relax.statsPlays", { count: stats.plays }));
               return (
-                <li key={game.id} className="sync-card relax-card">
+                <li key={game.id} className="tmn-card relax-card">
                   <div className="relax-card-head">
                     <Icon size={20} aria-hidden />
                     <div className="relax-card-title">{t(game.titleKey)}</div>
@@ -280,8 +280,8 @@ export function RelaxView({
             })}
           </ul>
         )}
-        <section className="sync-card relax-prefs">
-          <label className="sync-check">
+        <section className="tmn-card relax-prefs">
+          <label className="tmn-check">
             <input
               type="checkbox"
               checked={state.prefs.offerOnBreak}
@@ -295,8 +295,8 @@ export function RelaxView({
             />
             <span>{t("relax.offerOnBreak")}</span>
           </label>
-          <p className="sync-help muted">{t("relax.offerOnBreakHelp")}</p>
-          <label className="sync-check">
+          <p className="tmn-help muted">{t("relax.offerOnBreakHelp")}</p>
+          <label className="tmn-check">
             <input
               type="checkbox"
               checked={state.prefs.funFactOnBrief}

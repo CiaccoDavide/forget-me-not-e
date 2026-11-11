@@ -127,7 +127,7 @@ export function PdfPane({ pdfPath, onClose }: Props) {
         </div>
       </div>
       <p className="muted pdf-pane-hint">{t("pdf.annotateHint")}</p>
-      {error && <div className="sync-error">{error}</div>}
+      {error && <div className="tmn-error">{error}</div>}
       {busy && !error && (
         <p className="muted tmn-pad-4">
           {t("pdf.loading")}

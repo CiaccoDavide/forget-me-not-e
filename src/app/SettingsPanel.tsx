@@ -1328,7 +1328,7 @@ export function SettingsPanel({
   };
 
   return (
-    <div className="editor-pane sync-pane settings-pane">
+    <div className="editor-pane tmn-pane settings-pane">
       {dialog}
       {importWizardOpen && (
         <ImportWizard
@@ -1414,14 +1414,14 @@ export function SettingsPanel({
       </div>
 
       <div
-        className="sync-body"
+        className="tmn-pane-body"
         id="settings-tabpanel"
         role="tabpanel"
         aria-labelledby={searching ? undefined : `settings-tab-${activeTab}`}
         aria-label={searching ? t("settings.searchPlaceholder") : undefined}
       >
         {searching && visibleSectionIds.size === 0 && (
-          <p className="sync-help muted">{t("settings.searchNoResults")}</p>
+          <p className="tmn-help muted">{t("settings.searchNoResults")}</p>
         )}
 
         <SettingsCtxProvider
@@ -1686,10 +1686,10 @@ export function SettingsPanel({
           <VaultTab />
         </SettingsCtxProvider>
 
-        {okMsg && <div className="sync-ok">{okMsg}</div>}
-        {error && <div className="sync-error">{error}</div>}
+        {okMsg && <div className="tmn-ok">{okMsg}</div>}
+        {error && <div className="tmn-error">{error}</div>}
 
-        <p className="sync-help muted tmn-mt-2xl">
+        <p className="tmn-help muted tmn-mt-2xl">
           {t("settings.appVersion", {
             version: appVersion ?? "1.0.0",
           })}

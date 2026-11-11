@@ -46,8 +46,8 @@ export function ProfileSection({ onError, onOk, confirm }: Props) {
 
   return (
     <div className="profile-section">
-      <div className="insight-chart-title">{t("profile.title")}</div>
-      <p className="sync-help muted">{t("profile.help")}</p>
+      <div className="tmn-section-title">{t("profile.title")}</div>
+      <p className="tmn-help muted">{t("profile.help")}</p>
 
       {rawMode ? (
         <>
@@ -58,7 +58,7 @@ export function ProfileSection({ onError, onOk, confirm }: Props) {
             rows={14}
             aria-label={t("profile.title")}
           />
-          <div className="sync-row tmn-gap-2">
+          <div className="tmn-form-row tmn-gap-2">
             <button type="button" className="btn btn-primary" onClick={() => void save(parseProfile(raw), raw)}>
               {t("common.save")}
             </button>
@@ -103,7 +103,7 @@ export function ProfileSection({ onError, onOk, confirm }: Props) {
             <span className="meta-label">{t("profile.tone")}</span>
             <input className="field" name="tone" defaultValue={profile.tone} key={`t-${raw}`} placeholder={t("profile.tonePlaceholder")} />
           </label>
-          <div className="sync-row tmn-row-wrap tmn-gap-2">
+          <div className="tmn-form-row tmn-row-wrap tmn-gap-2">
             <button type="submit" className="btn btn-primary">
               {t("common.save")}
             </button>
@@ -145,7 +145,7 @@ export function ProfileSection({ onError, onOk, confirm }: Props) {
         />
         {t("profile.learn")}
       </label>
-      <p className="sync-help muted">{t("profile.learnHelp")}</p>
+      <p className="tmn-help muted">{t("profile.learnHelp")}</p>
       {suggestions.length > 0 && (
         <ul className="hf-model-list">
           {suggestions.map((s) => (

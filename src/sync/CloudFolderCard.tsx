@@ -73,7 +73,7 @@ export function CloudFolderCard({ onOpenNote, onMessage, onError }: Props) {
 
   return (
     <section className="sync-card">
-      <div className="insight-chart-title">{t("sync.cloudTitle")}</div>
+      <div className="tmn-section-title">{t("sync.cloudTitle")}</div>
       <div className="sync-meta tmn-mb-2">
         {t("sync.cloudProvider", { provider: PROVIDER_NAMES[status.provider] })}
       </div>

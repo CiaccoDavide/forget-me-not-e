@@ -25,14 +25,14 @@ export function GeneralTab() {
   return (
     <>
         {show("appearance") && (
-        <section className="sync-card" data-settings-section="appearance">
+        <section className="tmn-card" data-settings-section="appearance">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("appearance")}
             </div>
           )}
-          <div className="insight-chart-title">{t("settings.appearance")}</div>
-          <p className="sync-help muted">{t("settings.appearanceHelp")}</p>
+          <div className="tmn-section-title">{t("settings.appearance")}</div>
+          <p className="tmn-help muted">{t("settings.appearanceHelp")}</p>
           <div className="theme-preset-grid" role="listbox" aria-label={t("settings.themePresets")}>
             {THEME_PRESETS.map((preset) => (
               <button
@@ -68,11 +68,11 @@ export function GeneralTab() {
             ))}
           </div>
 
-          <div className="insight-chart-title settings-mt-xl">
+          <div className="tmn-section-title settings-mt-xl">
             {t("settings.themePolicy")}
           </div>
-          <p className="sync-help muted">{t("settings.themePolicyHelp")}</p>
-          <div className="sync-row settings-row-wrap">
+          <p className="tmn-help muted">{t("settings.themePolicyHelp")}</p>
+          <div className="tmn-form-row settings-row-wrap">
             {(["fixed", "system", "schedule"] as const).map((id) => (
               <button
                 key={id}
@@ -96,7 +96,7 @@ export function GeneralTab() {
           </div>
           {themePolicy !== "fixed" ? (
             <>
-              <div className="sync-row settings-mt-lg tmn-row-wrap tmn-gap-md">
+              <div className="tmn-form-row settings-mt-lg tmn-row-wrap tmn-gap-md">
                 <label className="meta-field settings-flex-1">
                   <span className="meta-label">{t("settings.themeLight")}</span>
                   <select
@@ -141,7 +141,7 @@ export function GeneralTab() {
                 </label>
               </div>
               {themePolicy === "schedule" ? (
-                <div className="sync-row settings-mt-lg tmn-row-wrap tmn-gap-md">
+                <div className="tmn-form-row settings-mt-lg tmn-row-wrap tmn-gap-md">
                   <label className="meta-field settings-flex-1">
                     <span className="meta-label">{t("settings.themeScheduleLightAt")}</span>
                     <input
@@ -179,11 +179,11 @@ export function GeneralTab() {
             </>
           ) : null}
 
-          <div className="insight-chart-title settings-mt-xl">
+          <div className="tmn-section-title settings-mt-xl">
             {t("settings.accentColor")}
           </div>
-          <p className="sync-help muted">{t("settings.accentColorHelp")}</p>
-          <div className="sync-row tmn-row-wrap tmn-gap-sm">
+          <p className="tmn-help muted">{t("settings.accentColorHelp")}</p>
+          <div className="tmn-form-row tmn-row-wrap tmn-gap-sm">
             <input
               type="color"
               className="settings-accent-swatch"
@@ -237,11 +237,11 @@ export function GeneralTab() {
             </button>
           </div>
 
-          <div className="insight-chart-title settings-mt-xl">
+          <div className="tmn-section-title settings-mt-xl">
             {t("settings.fonts")}
           </div>
-          <p className="sync-help muted">{t("settings.fontsHelp")}</p>
-          <div className="sync-row tmn-row-gap-md tmn-mt-sm">
+          <p className="tmn-help muted">{t("settings.fontsHelp")}</p>
+          <div className="tmn-form-row tmn-row-gap-md tmn-mt-sm">
             <label className="meta-field settings-flex-1">
               <span className="meta-label">{t("settings.uiFont")}</span>
               <select
@@ -313,11 +313,11 @@ export function GeneralTab() {
             </label>
           </div>
 
-          <div className="insight-chart-title settings-mt-xl">
+          <div className="tmn-section-title settings-mt-xl">
             {t("settings.density")}
           </div>
-          <p className="sync-help muted">{t("settings.densityHelp")}</p>
-          <div className="sync-row settings-row-wrap">
+          <p className="tmn-help muted">{t("settings.densityHelp")}</p>
+          <div className="tmn-form-row settings-row-wrap">
             {(
               [
                 ["comfortable", "settings.densityComfortable"],
@@ -351,11 +351,11 @@ export function GeneralTab() {
             ))}
           </div>
 
-          <div className="insight-chart-title settings-mt-xl">
+          <div className="tmn-section-title settings-mt-xl">
             {t("settings.customCss")}
           </div>
-          <p className="sync-help muted">{t("settings.customCssHelp")}</p>
-          <div className="sync-row settings-row-wrap">
+          <p className="tmn-help muted">{t("settings.customCssHelp")}</p>
+          <div className="tmn-form-row settings-row-wrap">
             <input
               className="field mono tmn-flex-1 tmn-min-w-12"
               value={customCssPath}
@@ -414,15 +414,15 @@ export function GeneralTab() {
         )}
 
         {show("language") && (
-        <section className="sync-card" data-settings-section="language">
+        <section className="tmn-card" data-settings-section="language">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("language")}
             </div>
           )}
-          <div className="insight-chart-title">{t("settings.language")}</div>
-          <p className="sync-help muted">{t("settings.languageHelp")}</p>
-          <div className="sync-row settings-row-wrap">
+          <div className="tmn-section-title">{t("settings.language")}</div>
+          <p className="tmn-help muted">{t("settings.languageHelp")}</p>
+          <div className="tmn-form-row settings-row-wrap">
             {UI_LOCALES.map((code) => (
               <button
                 key={code}
@@ -441,14 +441,14 @@ export function GeneralTab() {
         )}
 
         {show("onboarding") && (
-        <section className="sync-card" data-settings-section="onboarding">
+        <section className="tmn-card" data-settings-section="onboarding">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("onboarding")}
             </div>
           )}
-          <div className="insight-chart-title">{t("settings.showGettingStarted")}</div>
-          <p className="sync-help muted">{t("settings.showGettingStartedHelp")}</p>
+          <div className="tmn-section-title">{t("settings.showGettingStarted")}</div>
+          <p className="tmn-help muted">{t("settings.showGettingStartedHelp")}</p>
           <button
             type="button"
             className="btn"
@@ -469,7 +469,7 @@ export function GeneralTab() {
         )}
 
         {show("weather") && (
-        <section className="sync-card" data-settings-section="weather">
+        <section className="tmn-card" data-settings-section="weather">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("weather")}
@@ -480,7 +480,7 @@ export function GeneralTab() {
         )}
 
         {show("news") && (
-        <section className="sync-card" data-settings-section="news">
+        <section className="tmn-card" data-settings-section="news">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("news")}
@@ -491,20 +491,20 @@ export function GeneralTab() {
         )}
 
         {show("commands") && (
-        <section className="sync-card" data-settings-section="commands">
+        <section className="tmn-card" data-settings-section="commands">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("commands")}
             </div>
           )}
-          <div className="insight-chart-title">{t("commands.settingsTitle")}</div>
-          <p className="sync-help muted">{t("commands.settingsHelp")}</p>
-          <p className="sync-help muted">
+          <div className="tmn-section-title">{t("commands.settingsTitle")}</div>
+          <p className="tmn-help muted">{t("commands.settingsHelp")}</p>
+          <p className="tmn-help muted">
             {needle?.ready
               ? t("commands.runtimeReady")
               : t("commands.runtimeMissing")}
           </p>
-          <div className="sync-row">
+          <div className="tmn-form-row">
             <button
               type="button"
               className="btn"
@@ -536,11 +536,11 @@ export function GeneralTab() {
             </button>
           </div>
           {needleProgress && (
-            <p className="sync-help muted tmn-mt-3">
+            <p className="tmn-help muted tmn-mt-3">
               {needleProgress}
             </p>
           )}
-          <label className="sync-check settings-mt-lg">
+          <label className="tmn-check settings-mt-lg">
             <input
               type="checkbox"
               checked={needleAutoAllow}
@@ -563,15 +563,15 @@ export function GeneralTab() {
         )}
 
         {show("board") && (
-        <section className="sync-card" data-settings-section="board">
+        <section className="tmn-card" data-settings-section="board">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("board")}
             </div>
           )}
-          <div className="insight-chart-title">{t("board.settingsTitle")}</div>
-          <p className="sync-help muted">{t("board.settingsHelp")}</p>
-          <label className="sync-check">
+          <div className="tmn-section-title">{t("board.settingsTitle")}</div>
+          <p className="tmn-help muted">{t("board.settingsHelp")}</p>
+          <label className="tmn-check">
             <input
               type="checkbox"
               checked={boardCompleteToDone}
@@ -595,15 +595,15 @@ export function GeneralTab() {
         )}
 
         {show("editor") && (
-        <section className="sync-card" data-settings-section="editor">
+        <section className="tmn-card" data-settings-section="editor">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("editor")}
             </div>
           )}
-          <div className="insight-chart-title">{t("settings.editor")}</div>
-          <p className="sync-help muted">{t("settings.editorHelp")}</p>
-          <div className="sync-row settings-mt-md">
+          <div className="tmn-section-title">{t("settings.editor")}</div>
+          <p className="tmn-help muted">{t("settings.editorHelp")}</p>
+          <div className="tmn-form-row settings-mt-md">
             <label className="meta-field settings-flex-1">
               <span className="meta-label">{t("settings.fontSize")}</span>
               <input
@@ -648,7 +648,7 @@ export function GeneralTab() {
           >
             {t("settings.saveEditorPrefs")}
           </button>
-          <label className="sync-check settings-mt-lg">
+          <label className="tmn-check settings-mt-lg">
             <input
               type="checkbox"
               checked={editorSpellcheck}

@@ -56,15 +56,15 @@ export function SystemTab() {
   return (
     <>
         {show("background") && (
-        <section className="sync-card" data-settings-section="background">
+        <section className="tmn-card" data-settings-section="background">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("background")}
             </div>
           )}
-          <div className="insight-chart-title">{t("settings.background")}</div>
-          <p className="sync-help muted">{t("settings.backgroundHelp")}</p>
-          <label className="sync-check">
+          <div className="tmn-section-title">{t("settings.background")}</div>
+          <p className="tmn-help muted">{t("settings.backgroundHelp")}</p>
+          <label className="tmn-check">
             <input
               type="checkbox"
               checked={runInBackground}
@@ -86,7 +86,7 @@ export function SystemTab() {
             />
             {t("settings.trayMode")}
           </label>
-          <label className="sync-check settings-mt">
+          <label className="tmn-check settings-mt">
             <input
               type="checkbox"
               checked={globalQuickCapture}
@@ -111,11 +111,11 @@ export function SystemTab() {
             />
             {t("settings.globalQuickCapture")}
           </label>
-          <p className="sync-help muted">{t("settings.globalQuickCaptureHelp")}</p>
-          <p className="sync-help muted settings-mt-xl">
+          <p className="tmn-help muted">{t("settings.globalQuickCaptureHelp")}</p>
+          <p className="tmn-help muted settings-mt-xl">
             {t("settings.launchAgentHelp")}
           </p>
-          <label className="sync-check">
+          <label className="tmn-check">
             <input
               type="checkbox"
               checked={launchAgentReminders}
@@ -141,11 +141,11 @@ export function SystemTab() {
             {t("settings.launchAgent")}
           </label>
 
-          <p className="sync-help muted settings-mt-xl">
+          <p className="tmn-help muted settings-mt-xl">
             {t("settings.notificationsHelp")}
           </p>
           {notifGranted === false && (
-            <div className="sync-row tmn-mb">
+            <div className="tmn-form-row tmn-mb">
               <span className="muted tmn-text-sm">
                 {t("settings.notificationsOff")}
               </span>
@@ -178,7 +178,7 @@ export function SystemTab() {
               onChange={(e) => setPollMinutes(Number(e.target.value) || 1)}
             />
           </label>
-          <div className="sync-row settings-mt-sm">
+          <div className="tmn-form-row settings-mt-sm">
             <label className="meta-field settings-flex-1">
               <span className="meta-label">{t("settings.quietStart")}</span>
               <input
@@ -200,7 +200,7 @@ export function SystemTab() {
               />
             </label>
           </div>
-          <div className="sync-row settings-mt">
+          <div className="tmn-form-row settings-mt">
             <button
               type="button"
               className="btn"
@@ -220,7 +220,7 @@ export function SystemTab() {
             </button>
           </div>
 
-          <label className="sync-check settings-mt-xl">
+          <label className="tmn-check settings-mt-xl">
             <input
               type="checkbox"
               checked={focusSessionLog}
@@ -287,7 +287,7 @@ export function SystemTab() {
               {t("settings.focusMarkTaskHelp")}
             </p>
           </div>
-          <label className="sync-check settings-mt">
+          <label className="tmn-check settings-mt">
             <input
               type="checkbox"
               checked={focusSoundsEnabled}
@@ -315,7 +315,7 @@ export function SystemTab() {
             />
             {t("settings.focusSounds")}
           </label>
-          <label className="sync-check settings-mt-sm">
+          <label className="tmn-check settings-mt-sm">
             <input
               type="checkbox"
               checked={focusAmbientEnabled}
@@ -345,7 +345,7 @@ export function SystemTab() {
           </label>
           {sessions.length > 0 && (
             <div className="session-log-panel">
-              <div className="insight-chart-title settings-mt-xl">
+              <div className="tmn-section-title settings-mt-xl">
                 {t("settings.recentSessions")}
                 <span className="muted tmn-ms-3">
                   {t("settings.minTotal", {
@@ -385,14 +385,14 @@ export function SystemTab() {
         )}
 
         {show("updates") && (
-        <section className="sync-card" data-settings-section="updates">
+        <section className="tmn-card" data-settings-section="updates">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("updates")}
             </div>
           )}
-          <div className="insight-chart-title">{t("settings.updates")}</div>
-          <p className="sync-help muted">{t("settings.updatesHelp")}</p>
+          <div className="tmn-section-title">{t("settings.updates")}</div>
+          <p className="tmn-help muted">{t("settings.updatesHelp")}</p>
           <label className="meta-field settings-block-mt">
             <span className="meta-label">{t("settings.updatesRepo")}</span>
             <input
@@ -403,7 +403,7 @@ export function SystemTab() {
               spellCheck={false}
             />
           </label>
-          <div className="sync-row tmn-row-gap-2 tmn-mt">
+          <div className="tmn-form-row tmn-row-gap-2 tmn-mt">
             <button
               type="button"
               className="btn"
@@ -452,7 +452,7 @@ export function SystemTab() {
             </button>
           </div>
           {updateInfo?.htmlUrl ? (
-            <p className="sync-help settings-mt">
+            <p className="tmn-help settings-mt">
               <a href={updateInfo.htmlUrl} target="_blank" rel="noreferrer">
                 {updateInfo.name || updateInfo.tagName}
               </a>

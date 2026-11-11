@@ -34,10 +34,10 @@ export function AlarmsSection({ onStatus }: Props) {
     <details className="details-block focus-alarms">
       <summary>{t("focus.alarms")}</summary>
       <div className="details-block-body">
-        <p className="sync-help muted tmn-m-0">
+        <p className="tmn-help muted tmn-m-0">
           {t("focus.alarmsHelp")}
         </p>
-        <div className="sync-row tmn-row-wrap tmn-gap-sm">
+        <div className="tmn-form-row tmn-row-wrap tmn-gap-sm">
           <input
             className="field"
             type="date"
@@ -88,7 +88,7 @@ export function AlarmsSection({ onStatus }: Props) {
             alarms
               .filter((a) => !a.fired)
               .map((a) => (
-                <li key={a.id} className="sync-row tmn-gap">
+                <li key={a.id} className="tmn-form-row tmn-gap">
                   <span className="mono muted">{a.at}</span>
                   <span className="tmn-flex-1">{a.label}</span>
                   <IconBtn

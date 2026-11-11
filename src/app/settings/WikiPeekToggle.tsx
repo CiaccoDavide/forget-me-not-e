@@ -21,7 +21,7 @@ export function WikiPeekToggle({ onError }: { onError?: (message: string) => voi
   }, []);
 
   return (
-    <label className="sync-check settings-mt">
+    <label className="tmn-check settings-mt">
       <input
         type="checkbox"
         checked={enabled}

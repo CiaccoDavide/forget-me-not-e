@@ -9,7 +9,7 @@ type Props = {
   style?: CSSProperties;
 };
 
-/** Bordered inset panel (same look as `.sync-card`). */
+/** Bordered inset panel (shared `tmn-card` chrome). */
 export function Card({ children, className, id, style }: Props) {
   return (
     <div

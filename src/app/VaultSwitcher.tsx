@@ -82,7 +82,7 @@ export function VaultSwitcher({ currentPath, onSwitch, onClose }: Props) {
         tabIndex={-1}
       >
         <div className="shortcuts-header">
-          <div className="insight-chart-title" id="vault-switcher-title">
+          <div className="tmn-section-title" id="vault-switcher-title">
             {t("vault.switchVault")}
           </div>
           <button
@@ -147,7 +147,7 @@ export function VaultSwitcher({ currentPath, onSwitch, onClose }: Props) {
         >
           {t("common.browse")}
         </button>
-        {error && <div className="sync-error tmn-mt">{error}</div>}
+        {error && <div className="tmn-error tmn-mt">{error}</div>}
       </div>
     </div>
   );

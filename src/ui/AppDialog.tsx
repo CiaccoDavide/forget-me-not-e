@@ -129,7 +129,7 @@ export function AppDialog({ state }: Props) {
         aria-labelledby={titleId}
         tabIndex={-1}
       >
-        <div className="insight-chart-title" id={titleId}>
+        <div className="tmn-section-title" id={titleId}>
           {state.title}
         </div>
         {state.message && (
@@ -161,7 +161,7 @@ export function AppDialog({ state }: Props) {
         ) : (
           <>
             {state.mode === "confirmCheck" && (
-              <label className="sync-check tmn-my">
+              <label className="tmn-check tmn-my">
                 <input
                   type="checkbox"
                   checked={checked}

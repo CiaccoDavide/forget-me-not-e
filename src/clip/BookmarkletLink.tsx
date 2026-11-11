@@ -13,8 +13,8 @@ export function BookmarkletLink({ onCopied }: { onCopied: (msg: string) => void 
   return (
     <div className="tmn-mt-4">
       <div className="meta-label">{t("clip.bookmarkletTitle")}</div>
-      <p className="sync-help muted">{t("clip.bookmarkletHelp")}</p>
-      <div className="sync-row tmn-row-wrap tmn-gap-3">
+      <p className="tmn-help muted">{t("clip.bookmarkletHelp")}</p>
+      <div className="tmn-form-row tmn-row-wrap tmn-gap-3">
         <a ref={ref} className="btn" onClick={(e) => e.preventDefault()} draggable>
           {t("clip.bookmarkletLink")}
         </a>

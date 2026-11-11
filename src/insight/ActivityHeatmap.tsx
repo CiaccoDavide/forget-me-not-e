@@ -149,7 +149,7 @@ export function ActivityHeatmap({ notes, onOpenDaily }: Props) {
           })}
         </span>
       </div>
-      <p className="sync-help muted">{t("insight.activityHelp")}</p>
+      <p className="tmn-help muted">{t("insight.activityHelp")}</p>
       <div className="heatmap-grid" role="grid" aria-label={t("insight.activity")}>
         {weeks.map((week, wi) => (
           <div key={wi} className="heatmap-week">

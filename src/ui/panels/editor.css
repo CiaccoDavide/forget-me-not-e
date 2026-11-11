@@ -801,7 +801,8 @@ html[data-preview-font="opendyslexic"] .markdown-preview {
 
 html[dir="rtl"] .editor-toolbar-left,
 html[dir="rtl"] .sidebar-toolbar,
-html[dir="rtl"] .sync-row,
+html[dir="rtl"] .tmn-form-row,
+html[dir="rtl"] .tmn-form-row,
 html[dir="rtl"] .app-dialog-actions {
   flex-direction: row-reverse;
 }

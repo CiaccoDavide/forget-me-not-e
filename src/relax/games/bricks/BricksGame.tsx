@@ -467,7 +467,7 @@ export default function BricksGame({ paused, stats, saveProgress, reportResult, 
             {t("relax.bricks.playAgain")}
           </button>
         ) : null}
-        <label className="sync-check bb-opt">
+        <label className="tmn-check bb-opt">
           <input
             type="checkbox"
             checked={saved.easy}
@@ -478,7 +478,7 @@ export default function BricksGame({ paused, stats, saveProgress, reportResult, 
           />
           <span>{t("relax.bricks.slowerBall")}</span>
         </label>
-        <label className="sync-check bb-opt">
+        <label className="tmn-check bb-opt">
           <input
             type="checkbox"
             checked={saved.effects}

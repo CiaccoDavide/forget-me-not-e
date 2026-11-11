@@ -265,7 +265,7 @@
 }
 
 /* Fill the main pane; Sync keeps its own 44rem reading width (#164). */
-.weather-pane .sync-body,
+.weather-pane .tmn-pane-body,
 .weather-pane .weather-panel-body {
   max-width: none;
   width: 100%;

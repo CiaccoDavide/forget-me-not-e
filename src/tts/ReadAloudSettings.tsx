@@ -226,8 +226,8 @@ export function ReadAloudSettings() {
 
   return (
     <div className="read-aloud-settings">
-      <p className="sync-help muted">{t("settings.readAloudHelp")}</p>
-      <p className="sync-help muted tmn-mt">
+      <p className="tmn-help muted">{t("settings.readAloudHelp")}</p>
+      <p className="tmn-help muted tmn-mt">
         {!status
           ? t("common.loading")
           : status.sidecarPresent
@@ -235,7 +235,7 @@ export function ReadAloudSettings() {
             : t("settings.readAloudEngineMissing")}
       </p>
       {status && (
-        <p className="sync-help muted">
+        <p className="tmn-help muted">
           {t("settings.readAloudVoicesInstalled", {
             count: status.voices.filter((v) => v.installed).length,
           })}
@@ -247,13 +247,13 @@ export function ReadAloudSettings() {
         </p>
       )}
       {unsupportedUi && (
-        <p className="sync-help muted" role="status">
+        <p className="tmn-help muted" role="status">
           {t("settings.readAloudUnsupportedLang", { lang: uiLang })}
         </p>
       )}
 
       <div
-        className="sync-row tmn-row-wrap tmn-gap-md tmn-mt-4">
+        className="tmn-form-row tmn-row-wrap tmn-gap-md tmn-mt-4">
         <label className="meta-field">
           <span className="meta-label">{t("settings.readAloudDefaultSpeed")}</span>
           <select
@@ -300,7 +300,7 @@ export function ReadAloudSettings() {
       </div>
 
       {error && (
-        <p className="sync-help tmn-danger tmn-mt-3" role="alert">
+        <p className="tmn-help tmn-danger tmn-mt-3" role="alert">
           {error}
         </p>
       )}

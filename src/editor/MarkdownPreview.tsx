@@ -381,7 +381,7 @@ function LockCard({
   if (!envelope || isEmptyLockEnvelope(envelope)) {
     return (
       <div className="lock-preview-card">
-        <div className="insight-chart-title">{t("lock.title")}</div>
+        <div className="tmn-section-title">{t("lock.title")}</div>
         <p className="muted tmn-mt-2">
           {t("lock.emptyHint")}
         </p>
@@ -392,8 +392,8 @@ function LockCard({
   if (plain !== null) {
     return (
       <div className="lock-preview-card lock-unlocked">
-        <div className="sync-row tmn-row-between">
-          <div className="insight-chart-title">{t("lock.unlocked")}</div>
+        <div className="tmn-form-row tmn-row-between">
+          <div className="tmn-section-title">{t("lock.unlocked")}</div>
           <button
             type="button"
             className="btn btn-ghost"
@@ -409,11 +409,11 @@ function LockCard({
 
   return (
     <div className="lock-preview-card">
-      <div className="insight-chart-title">{t("lock.title")}</div>
+      <div className="tmn-section-title">{t("lock.title")}</div>
       <p className="muted tmn-my-tight">
         {t("lock.lockedHint")}
       </p>
-      {err && <p className="sync-error">{err}</p>}
+      {err && <p className="tmn-error">{err}</p>}
       <button
         type="button"
         className="btn btn-primary"
@@ -661,7 +661,7 @@ export function MarkdownPreview({
           return (
             <div key={`canvas-${ti}`} className="canvas-preview-card">
               <div>
-                <div className="insight-chart-title">{t("canvas.title")}</div>
+                <div className="tmn-section-title">{t("canvas.title")}</div>
                 <p className="muted tmn-mt-1">
                   {t("canvas.previewHint")}
                 </p>

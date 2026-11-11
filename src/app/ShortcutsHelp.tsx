@@ -49,7 +49,7 @@ export function ShortcutsHelp({ onClose }: Props) {
         tabIndex={-1}
       >
         <div className="shortcuts-header">
-          <div className="insight-chart-title" id="shortcuts-help-title">
+          <div className="tmn-section-title" id="shortcuts-help-title">
             {t("shortcuts.helpTitle")}
           </div>
           <button
@@ -76,7 +76,7 @@ export function ShortcutsHelp({ onClose }: Props) {
           </table>
           {gestures.length > 0 && (
             <>
-              <div className="insight-chart-title shortcuts-subtitle">{t("shortcuts.otherWays")}</div>
+              <div className="tmn-section-title shortcuts-subtitle">{t("shortcuts.otherWays")}</div>
               <ul className="shortcuts-gestures">
                 {gestures.map((row, i) => (
                   <li key={`g-${i}`}>{row.action}</li>

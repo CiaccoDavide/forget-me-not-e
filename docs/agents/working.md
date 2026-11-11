@@ -31,7 +31,7 @@ Per release (only when asked): bump the **same** version in `package.json`, `src
 ## Layout primitives (#128)
 
 - Spacing tokens: `--space-1` … `--space-6` in [`src/ui/tokens.css`](../../src/ui/tokens.css).
-- Primitives: [`Stack`](../../src/ui/Stack.tsx), [`Row`](../../src/ui/Row.tsx) (`gap` → `--space-N`), [`Card`](../../src/ui/Card.tsx) (same look as `.sync-card`). Styles in [`layout.css`](../../src/ui/layout.css).
+- Primitives: [`Stack`](../../src/ui/Stack.tsx), [`Row`](../../src/ui/Row.tsx) (`gap` → `--space-N`), [`Card`](../../src/ui/Card.tsx). Shared chrome classes `tmn-card` / `tmn-help` / `tmn-section-title` / `tmn-form-row` / … in [`layout.css`](../../src/ui/layout.css). Do not reuse `sync-*` / `insight-*` outside those feature trees (#172).
 - Prefer classes / primitives over static `style={{ … }}`. Inline style only for runtime-computed values (positions, sizes from state).
 - CI ratchet: `node scripts/check-inline-styles.mjs` (wired in `npm run ci`) fails if `style={{` count in `src/**/*.tsx` grows past the baseline (27 after #171) — lower the constant when more static styles move to `tmn-*` utilities in [`layout.css`](../../src/ui/layout.css) or co-located CSS.
 - Panel CSS next to the component when possible (pattern: [`brief.css`](../../src/app/brief.css), [`weather.css`](../../src/weather/weather.css), `board.css`). Shared/legacy panel rules extracted under [`src/ui/panels/`](../../src/ui/panels/) and pulled in via `@import` from [`shell.css`](../../src/ui/shell.css) (app frame only, ~≤1.2k lines). Prefer co-located files for new panels.

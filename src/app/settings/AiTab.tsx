@@ -30,26 +30,26 @@ export function AiTab() {
             show("dictation") ||
             show("readAloud") ||
             show("profile")) && (
-          <p className="sync-help muted settings-ai-intro">
+          <p className="tmn-help muted settings-ai-intro">
             {t("settings.aiTabIntro")}
           </p>
         )}
 
         {show("assist") && (
-        <section className="sync-card settings-ai-section" data-settings-section="assist">
+        <section className="tmn-card settings-ai-section" data-settings-section="assist">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("assist")}
             </div>
           )}
-          <div className="insight-chart-title">{t("assist.settingsTitle")}</div>
-          <p className="sync-help muted">{t("assist.settingsHelp")}</p>
-          <p className="sync-help muted">
+          <div className="tmn-section-title">{t("assist.settingsTitle")}</div>
+          <p className="tmn-help muted">{t("assist.settingsHelp")}</p>
+          <p className="tmn-help muted">
             {assist?.cactusReady
               ? t("assist.cactusReady")
               : t("assist.cactusMissing")}
           </p>
-          <p className="sync-help muted">
+          <p className="tmn-help muted">
             {t("assist.backendBadge", {
               backend: assist?.backend ?? "cactus",
               model: (assist?.modelId ?? "LiquidAI/LFM2-VL-450M")
@@ -104,10 +104,10 @@ export function AiTab() {
                 ))}
             </select>
           </label>
-          <p className="sync-help muted tmn-mt-2">
+          <p className="tmn-help muted tmn-mt-2">
             {t("assist.catalogHelp")}
           </p>
-          <div className="sync-row settings-row-wrap">
+          <div className="tmn-form-row settings-row-wrap">
             <button
               type="button"
               className="btn"
@@ -167,7 +167,7 @@ export function AiTab() {
             />
             {t("assist.persistConversations")}
           </label>
-          <p className="sync-help muted tmn-mt-1">
+          <p className="tmn-help muted tmn-mt-1">
             {t("assist.persistConversationsHelp")}
           </p>
           <label
@@ -185,17 +185,17 @@ export function AiTab() {
             />
             {t("assist.actionsEnabled")}
           </label>
-          <p className="sync-help muted tmn-mt-1">
+          <p className="tmn-help muted tmn-mt-1">
             {t("assist.actionsEnabledHelp")}
           </p>
-          <p className="sync-help muted settings-mt-sm">
+          <p className="tmn-help muted settings-mt-sm">
             {t("settings.assistMemoryHelp")}
           </p>
-          <div className="insight-chart-title settings-mt-2xl">
+          <div className="tmn-section-title settings-mt-2xl">
             {t("assist.recipes")}
           </div>
-          <p className="sync-help muted">{t("assist.recipesHelp")}</p>
-          <p className="sync-help muted">
+          <p className="tmn-help muted">{t("assist.recipesHelp")}</p>
+          <p className="tmn-help muted">
             {t("assist.recipesBuiltin")}:{" "}
             {builtinRecipes(t)
               .map((r: any) => r.title)
@@ -203,7 +203,7 @@ export function AiTab() {
           </p>
           <div className="template-list">
             {recipesDraft.length === 0 ? (
-              <p className="sync-help muted">{t("assist.recipesEmpty")}</p>
+              <p className="tmn-help muted">{t("assist.recipesEmpty")}</p>
             ) : (
               recipesDraft.map((recipe: any) => (
                 <div key={recipe.id} className="template-list-row">
@@ -237,7 +237,7 @@ export function AiTab() {
               ))
             )}
           </div>
-          <div className="sync-row tmn-row-wrap tmn-gap-2 tmn-mt-sm">
+          <div className="tmn-form-row tmn-row-wrap tmn-gap-2 tmn-mt-sm">
             <button
               type="button"
               className="btn"
@@ -434,11 +434,11 @@ export function AiTab() {
           {/* llama.cpp is the primary engine now, no longer behind Advanced (#72). */}
           {assist && (
             <div className="settings-mt-md">
-              <p className="sync-help muted">{t("assist.advancedHelp")}</p>
+              <p className="tmn-help muted">{t("assist.advancedHelp")}</p>
               {assist.llamaEnabled && (
                 <>
                   <div
-                    className="sync-row tmn-row-wrap tmn-gap-2 tmn-mt-3">
+                    className="tmn-form-row tmn-row-wrap tmn-gap-2 tmn-mt-3">
                     {(
                       [
                         ["cactus", "assist.backendCactus"],
@@ -534,7 +534,7 @@ export function AiTab() {
                     const sel = assistCatalogEntries.find((e: any) => e.id === assist.llamaModel);
                     const rec = assistCatalogEntries.find((e: any) => e.id === hardware?.recommendedModel);
                     return (
-                      <p className="sync-help muted tmn-mt-2">
+                      <p className="tmn-help muted tmn-mt-2">
                         {sel?.license ? `${t("assist.modelLicense", { license: sel.license })} ` : ""}
                         {hardware?.ramGb && rec
                           ? t("assist.hardwareLine", { gb: hardware.ramGb, model: rec.label })
@@ -543,7 +543,7 @@ export function AiTab() {
                       </p>
                     );
                   })()}
-                  <p className="sync-help muted tmn-mt-2">
+                  <p className="tmn-help muted tmn-mt-2">
                     {assist.llamaReady
                       ? t("assist.llamaReady")
                       : t("assist.llamaMissing")}
@@ -609,14 +609,14 @@ export function AiTab() {
         )}
 
         {show("dictation") && (
-        <section className="sync-card settings-ai-section" data-settings-section="dictation">
+        <section className="tmn-card settings-ai-section" data-settings-section="dictation">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("dictation")}
             </div>
           )}
-          <div className="insight-chart-title">{t("settings.dictation")}</div>
-          <p className="sync-help muted">{t("settings.dictationHelp")}</p>
+          <div className="tmn-section-title">{t("settings.dictation")}</div>
+          <p className="tmn-help muted">{t("settings.dictationHelp")}</p>
           <label className="meta-field settings-block-mt">
             <span className="meta-label">{t("settings.dictationLanguage")}</span>
             <select
@@ -637,7 +637,7 @@ export function AiTab() {
           <p className="meta-label settings-mt-md">
             {t("settings.dictationModelSize")}
           </p>
-          <div className="sync-row settings-row-wrap">
+          <div className="tmn-form-row settings-row-wrap">
             {STT_WHISPER_SIZES.map((value) => (
               <button
                 key={value}
@@ -670,7 +670,7 @@ export function AiTab() {
 
         {show("readAloud") && (
         <section
-          className="sync-card settings-ai-section"
+          className="tmn-card settings-ai-section"
           data-settings-section="readAloud"
           tabIndex={-1}
         >
@@ -679,13 +679,13 @@ export function AiTab() {
               {sectionTabLabel("readAloud")}
             </div>
           )}
-          <div className="insight-chart-title">{t("settings.readAloud")}</div>
+          <div className="tmn-section-title">{t("settings.readAloud")}</div>
           <ReadAloudSettings />
         </section>
         )}
 
         {show("profile") && (
-        <section className="sync-card settings-ai-secondary" data-settings-section="profile">
+        <section className="tmn-card settings-ai-secondary" data-settings-section="profile">
           {searching && (
             <div className="settings-section-tab">
               {sectionTabLabel("profile")}

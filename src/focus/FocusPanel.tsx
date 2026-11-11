@@ -844,7 +844,7 @@ export function FocusPanel({
 
   if (!ready || !selected) {
     return (
-      <div className="editor-pane sync-pane focus-pane">
+      <div className="editor-pane tmn-pane focus-pane">
         <div className="editor-toolbar">
           <div className="editor-toolbar-left">
             <div className="editor-title">{t("common.focus")}</div>
@@ -855,7 +855,7 @@ export function FocusPanel({
   }
 
   return (
-    <div className="editor-pane sync-pane focus-pane">
+    <div className="editor-pane tmn-pane focus-pane">
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
           <div className="editor-title">{t("common.focus")}</div>
@@ -952,14 +952,14 @@ export function FocusPanel({
         </div>
 
         {status && (
-          <div className="sync-ok tmn-mt-4">
+          <div className="tmn-ok tmn-mt-4">
             {status}
           </div>
         )}
 
         <AlarmsSection onStatus={setStatus} />
 
-        <p className="sync-help muted tmn-mt-xl">
+        <p className="tmn-help muted tmn-mt-xl">
           {t("focus.trayTimersHint", { marker: t("editor.focusMarker") })}
         </p>
       </div>

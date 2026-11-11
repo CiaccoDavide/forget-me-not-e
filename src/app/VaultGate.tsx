@@ -157,7 +157,7 @@ export function VaultGate({ onOpened }: Props) {
 
         {!canPickFolder && managed.length > 0 && (
           <div className="recent-vault-list gate-recent">
-            <div className="insight-chart-title">{t("vault.managedVaults")}</div>
+            <div className="tmn-section-title">{t("vault.managedVaults")}</div>
             {managed.map((v) => (
               <div key={v.path} className="recent-vault-row">
                 <button
@@ -192,7 +192,7 @@ export function VaultGate({ onOpened }: Props) {
 
         {canPickFolder && recent.length > 0 && (
           <div className="recent-vault-list gate-recent">
-            <div className="insight-chart-title">{t("vault.recentVaults")}</div>
+            <div className="tmn-section-title">{t("vault.recentVaults")}</div>
             {recent.map((path) => (
               <div key={path} className="recent-vault-row">
                 <button
@@ -226,7 +226,7 @@ export function VaultGate({ onOpened }: Props) {
           </div>
         )}
 
-        <label className="sync-check tmn-mt-2">
+        <label className="tmn-check tmn-mt-2">
           <input
             type="checkbox"
             checked={withStarters}

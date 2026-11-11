@@ -77,7 +77,7 @@ export function GameFrame({
   }, []);
 
   return (
-    <div className="editor-pane sync-pane relax-pane">
+    <div className="editor-pane tmn-pane relax-pane">
       <div className="editor-toolbar">
         <div className="editor-toolbar-left">
           <div className="editor-title">{title}</div>
@@ -115,8 +115,8 @@ export function GameFrame({
       </div>
       <div className="relax-game-body">
         {showHowTo ? (
-          <section className="sync-card relax-howto" aria-label={t("relax.howTo")}>
-            <div className="insight-chart-title">{t("relax.howTo")}</div>
+          <section className="tmn-card relax-howto" aria-label={t("relax.howTo")}>
+            <div className="tmn-section-title">{t("relax.howTo")}</div>
             <p className="relax-howto-text">{howTo}</p>
           </section>
         ) : null}

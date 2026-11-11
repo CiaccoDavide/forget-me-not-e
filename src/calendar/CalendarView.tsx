@@ -632,7 +632,7 @@ export function CalendarView({
             </div>
 
             <div className="calendar-day-detail">
-              <div className="insight-chart-title calendar-day-detail-head">
+              <div className="tmn-section-title calendar-day-detail-head">
                 <span>{selectedKey}</span>
                 <IconBtn
                   icon={NotebookPen}
@@ -742,7 +742,7 @@ export function CalendarView({
 
         {view === "day" && (
           <div className="calendar-day-agenda">
-            <div className="insight-chart-title calendar-day-detail-head">
+            <div className="tmn-section-title calendar-day-detail-head">
               <span>{selectedKey}</span>
               <IconBtn
                 icon={NotebookPen}
@@ -759,7 +759,7 @@ export function CalendarView({
               {t("calendar.newTimeBlock")}
             </button>
             <div className="calendar-allday">
-              <div className="insight-chart-title">{t("calendar.allDay")}</div>
+              <div className="tmn-section-title">{t("calendar.allDay")}</div>
               {dayAllDay.length === 0 ? (
                 <div className="muted tmn-mt-2">
                   {t("calendar.none")}
@@ -792,7 +792,7 @@ export function CalendarView({
             />
             {dayTimed.some((e) => e.kind === "task") && (
               <div className="calendar-day-timed-tasks">
-                <div className="insight-chart-title">{t("calendar.timedTasks")}</div>
+                <div className="tmn-section-title">{t("calendar.timedTasks")}</div>
                 <ul className="calendar-task-list">
                   {dayTimed
                     .filter(

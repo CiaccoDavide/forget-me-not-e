@@ -36,14 +36,14 @@ export function QueryBlock({
   if (!result) {
     return (
       <div className="tmn-query-card">
-        <div className="insight-chart-title">{t("query.title")}</div>
+        <div className="tmn-section-title">{t("query.title")}</div>
         <p className="muted">{t("query.loading")}</p>
       </div>
     );
   }
 
   const optionErrors = result.optionErrors.map((e) => (
-    <p key={`${e.key}:${e.value}`} className="sync-error tmn-query-option-error">
+    <p key={`${e.key}:${e.value}`} className="tmn-error tmn-query-option-error">
       {t("query.badOption", { key: e.key, value: e.value || "—" })}
     </p>
   ));
@@ -51,9 +51,9 @@ export function QueryBlock({
   if (result.error === "empty") {
     return (
       <div className="tmn-query-card">
-        <div className="insight-chart-title">{t("query.title")}</div>
+        <div className="tmn-section-title">{t("query.title")}</div>
         {optionErrors}
-        <p className="sync-error">{t("query.invalid")}</p>
+        <p className="tmn-error">{t("query.invalid")}</p>
         <p className="muted tmn-query-raw mono">{result.query || t("query.empty")}</p>
       </div>
     );
@@ -164,7 +164,7 @@ export function QueryBlock({
   return (
     <div className="tmn-query-card">
       <div className="tmn-query-header">
-        <div className="insight-chart-title">{t("query.title")}</div>
+        <div className="tmn-section-title">{t("query.title")}</div>
         <code className="muted mono tmn-query-raw">{result.query}</code>
       </div>
       {optionErrors}

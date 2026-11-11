@@ -17,8 +17,8 @@ export function CardBlock({ kind = "basic", front, back, error }: Props) {
   if (error) {
     return (
       <div className="tmn-card-block tmn-card-block--error">
-        <div className="insight-chart-title">{t("cards.title")}</div>
-        <p className="sync-error">{t("cards.invalid")}</p>
+        <div className="tmn-section-title">{t("cards.title")}</div>
+        <p className="tmn-error">{t("cards.invalid")}</p>
         <p className="muted">{t("cards.invalidHint")}</p>
       </div>
     );
@@ -39,7 +39,7 @@ export function CardBlock({ kind = "basic", front, back, error }: Props) {
       }}
     >
       <div className="tmn-card-block-header">
-        <div className="insight-chart-title">{t("cards.title")}</div>
+        <div className="tmn-section-title">{t("cards.title")}</div>
         <span className="muted">
           {kind === "cloze" ? `${t("cards.clozeTag")} · ` : kind === "reverse" ? `${t("cards.reverseTag")} · ` : ""}
           {flipped ? t("cards.back") : t("cards.front")}

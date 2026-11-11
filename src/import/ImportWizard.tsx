@@ -120,7 +120,7 @@ export function ImportWizard({ onClose, onImported }: Props) {
         tabIndex={-1}
       >
         <div className="shortcuts-header">
-          <div className="insight-chart-title" id="import-wizard-title">
+          <div className="tmn-section-title" id="import-wizard-title">
             {t("import.title")}
           </div>
           <button
@@ -178,7 +178,7 @@ export function ImportWizard({ onClose, onImported }: Props) {
 
             {sampleMoves.length > 0 && (
               <div className="import-section">
-                <div className="insight-chart-title">
+                <div className="tmn-section-title">
                   {t("import.sampleMoves")}
                 </div>
                 <ul className="import-list mono">
@@ -200,7 +200,7 @@ export function ImportWizard({ onClose, onImported }: Props) {
 
             {sampleConflicts.length > 0 && (
               <div className="import-section">
-                <div className="insight-chart-title">
+                <div className="tmn-section-title">
                   {t("import.conflicts")}
                 </div>
                 <ul className="import-list mono">
@@ -213,7 +213,7 @@ export function ImportWizard({ onClose, onImported }: Props) {
 
             {sampleUnknowns.length > 0 && (
               <div className="import-section">
-                <div className="insight-chart-title">
+                <div className="tmn-section-title">
                   {t("import.unknowns")}
                 </div>
                 <ul className="import-list">
@@ -296,7 +296,7 @@ export function ImportWizard({ onClose, onImported }: Props) {
               )}
             </ul>
             {result.errors.length > 0 && (
-              <div className="sync-error">
+              <div className="tmn-error">
                 {result.errors.slice(0, 5).join("\n")}
               </div>
             )}
@@ -307,7 +307,7 @@ export function ImportWizard({ onClose, onImported }: Props) {
         )}
 
         {error && (
-          <div className="sync-error tmn-mt">
+          <div className="tmn-error tmn-mt">
             {error}
           </div>
         )}

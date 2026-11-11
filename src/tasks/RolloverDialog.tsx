@@ -48,11 +48,11 @@ export function RolloverDialog({
       wide
     >
       <div className="app-dialog-body">
-        <h2 id="rollover-dialog-title" className="insight-chart-title">
+        <h2 id="rollover-dialog-title" className="tmn-section-title">
           {t("rollover.title")}
         </h2>
         <p className="muted">{t("rollover.help", { count: candidates.length })}</p>
-        <div className="sync-row tmn-row-gap-3 tmn-mb-3">
+        <div className="tmn-form-row tmn-row-gap-3 tmn-mb-3">
           <button
             type="button"
             className="btn btn-ghost"
@@ -68,7 +68,7 @@ export function RolloverDialog({
         <ul className="rollover-candidate-list tmn-scroll-list">
           {candidates.map((c) => (
             <li key={c.id} className="tmn-mb-2">
-              <label className="sync-check">
+              <label className="tmn-check">
                 <input
                   type="checkbox"
                   checked={selected.has(c.id)}
@@ -88,7 +88,7 @@ export function RolloverDialog({
             </li>
           ))}
         </ul>
-        <div className="sync-row tmn-row-gap-3 tmn-mt-xl">
+        <div className="tmn-form-row tmn-row-gap-3 tmn-mt-xl">
           <button type="button" className="btn" onClick={onCancel}>
             {t("common.cancel")}
           </button>

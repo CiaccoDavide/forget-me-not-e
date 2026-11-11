@@ -67,9 +67,9 @@ export function HfModelsSection({ activeModel, onChanged, onError, onOk, confirm
 
   return (
     <div className="hf-models">
-      <div className="insight-chart-title">{t("assist.hfTitle")}</div>
-      <p className="sync-help muted">{t("assist.hfHelp")}</p>
-      <div className="sync-row tmn-row-wrap tmn-gap-2">
+      <div className="tmn-section-title">{t("assist.hfTitle")}</div>
+      <p className="tmn-help muted">{t("assist.hfHelp")}</p>
+      <div className="tmn-form-row tmn-row-wrap tmn-gap-2">
         <input
           className="field"
           value={repo}
@@ -120,7 +120,7 @@ export function HfModelsSection({ activeModel, onChanged, onError, onOk, confirm
         </ul>
       )}
 
-      <div className="sync-row tmn-row-wrap tmn-gap-2 tmn-mt-3">
+      <div className="tmn-form-row tmn-row-wrap tmn-gap-2 tmn-mt-3">
         <span className="muted">{hasToken ? t("assist.hfTokenSaved") : t("assist.hfTokenNone")}</span>
         <input
           className="field"
@@ -156,11 +156,11 @@ export function HfModelsSection({ activeModel, onChanged, onError, onOk, confirm
         )}
       </div>
 
-      <div className="insight-chart-title tmn-mt-4">
+      <div className="tmn-section-title tmn-mt-4">
         {t("assist.installedTitle")}
       </div>
       {installed.length === 0 ? (
-        <p className="sync-help muted">{t("assist.installedNone")}</p>
+        <p className="tmn-help muted">{t("assist.installedNone")}</p>
       ) : (
         <ul className="hf-model-list">
           {installed.map((m) => (

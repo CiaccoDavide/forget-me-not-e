@@ -57,12 +57,12 @@ export function NewsSettings({ onOk, onError }: Props) {
     i18n.exists(`news.topic.${topic}`) ? t(`news.topic.${topic}`) : topic;
 
   if (!snap) {
-    return <p className="sync-help muted">{t("common.working")}</p>;
+    return <p className="tmn-help muted">{t("common.working")}</p>;
   }
 
   return (
     <div className="news-feeds">
-      <div className="insight-chart-title">{t("news.settingsTitle")}</div>
+      <div className="tmn-section-title">{t("news.settingsTitle")}</div>
       <label className="assist-web-toggle">
         <input
           type="checkbox"
@@ -71,7 +71,7 @@ export function NewsSettings({ onOk, onError }: Props) {
         />
         {t("news.enable")}
       </label>
-      <p className="sync-help muted">{t("news.privacy")}</p>
+      <p className="tmn-help muted">{t("news.privacy")}</p>
 
       <label className="meta-field">
         <span className="meta-label">{t("news.refreshEvery")}</span>
@@ -119,9 +119,9 @@ export function NewsSettings({ onOk, onError }: Props) {
         </label>
       )}
 
-      <div className="insight-chart-title">{t("news.yourFeeds")}</div>
+      <div className="tmn-section-title">{t("news.yourFeeds")}</div>
       {feeds.length === 0 && (
-        <p className="sync-help muted">{t("news.noFeeds")}</p>
+        <p className="tmn-help muted">{t("news.noFeeds")}</p>
       )}
       <ul className="hf-model-list">
         {feeds.map((f) => (
@@ -208,8 +208,8 @@ export function NewsSettings({ onOk, onError }: Props) {
         </button>
       </Row>
 
-      <div className="insight-chart-title">{t("news.starter")}</div>
-      <p className="sync-help muted">{t("news.starterHelp")}</p>
+      <div className="tmn-section-title">{t("news.starter")}</div>
+      <p className="tmn-help muted">{t("news.starterHelp")}</p>
       <div className="news-starter">
         {starterGroups.map((group) => {
           const urls = new Set(group.feeds.map((f) => f.url));

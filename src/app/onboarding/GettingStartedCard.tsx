@@ -15,12 +15,12 @@ export function GettingStartedCard({ progress, onDismiss, onStep }: Props) {
   const { t } = useTranslation();
   return (
     <div
-      className="sync-card getting-started-card"
+      className="tmn-card getting-started-card"
       role="region"
       aria-label={t("onboarding.cardTitle")}
     >
-      <div className="sync-row tmn-row-between tmn-gap-3">
-        <div className="insight-chart-title">{t("onboarding.cardTitle")}</div>
+      <div className="tmn-form-row tmn-row-between tmn-gap-3">
+        <div className="tmn-section-title">{t("onboarding.cardTitle")}</div>
         <button type="button" className="btn btn-ghost" onClick={onDismiss}>
           {t("onboarding.dismiss")}
         </button>

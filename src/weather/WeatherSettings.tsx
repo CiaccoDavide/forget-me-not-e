@@ -238,14 +238,14 @@ export function WeatherSettings({ onOk, onError }: Props) {
 
   return (
     <>
-      <div className="insight-chart-title">{t("weather.settingsTitle")}</div>
-      <p className="sync-help muted">{t("weather.settingsHelp")}</p>
+      <div className="tmn-section-title">{t("weather.settingsTitle")}</div>
+      <p className="tmn-help muted">{t("weather.settingsHelp")}</p>
       {prefs.enabled && prefs.placeLabel ? (
-        <p className="sync-help">
+        <p className="tmn-help">
           {t("weather.currentPlace", { place: prefs.placeLabel })}
         </p>
       ) : (
-        <p className="sync-help muted">{t("weather.noPlace")}</p>
+        <p className="tmn-help muted">{t("weather.noPlace")}</p>
       )}
       {prefs.savedPlaces.length > 0 ? (
         <ul className="weather-saved-list" aria-label={t("weather.savedPlaces")}>
@@ -291,7 +291,7 @@ export function WeatherSettings({ onOk, onError }: Props) {
           })}
         </ul>
       ) : null}
-      <div className="sync-row settings-row-wrap">
+      <div className="tmn-form-row settings-row-wrap">
         <input
           className="field settings-flex-1"
           value={query}
@@ -341,9 +341,9 @@ export function WeatherSettings({ onOk, onError }: Props) {
           ))}
         </ul>
       ) : null}
-      <div className="insight-chart-title settings-mt-xl">{t("weather.coordsTitle")}</div>
-      <p className="sync-help muted">{t("weather.coordsHelp")}</p>
-      <div className="sync-row settings-row-wrap">
+      <div className="tmn-section-title settings-mt-xl">{t("weather.coordsTitle")}</div>
+      <p className="tmn-help muted">{t("weather.coordsHelp")}</p>
+      <div className="tmn-form-row settings-row-wrap">
         <input
           className="field settings-flex-1"
           value={coordLat}
@@ -367,7 +367,7 @@ export function WeatherSettings({ onOk, onError }: Props) {
           }}
         />
       </div>
-      <div className="sync-row settings-row-wrap settings-mt">
+      <div className="tmn-form-row settings-row-wrap settings-mt">
         <input
           className="field settings-flex-1"
           value={coordLabel}
@@ -390,10 +390,10 @@ export function WeatherSettings({ onOk, onError }: Props) {
           {t("weather.coordsAdd")}
         </button>
       </div>
-      {coordError ? <p className="sync-error">{coordError}</p> : null}
-      <div className="insight-chart-title settings-mt-xl">{t("weather.units")}</div>
-      <p className="sync-help muted">{t("weather.unitsHelp")}</p>
-      <div className="sync-row settings-row-wrap">
+      {coordError ? <p className="tmn-error">{coordError}</p> : null}
+      <div className="tmn-section-title settings-mt-xl">{t("weather.units")}</div>
+      <p className="tmn-help muted">{t("weather.unitsHelp")}</p>
+      <div className="tmn-form-row settings-row-wrap">
         <button
           type="button"
           className={`btn${prefs.units === "celsius" ? " btn-primary" : ""}`}
@@ -413,8 +413,8 @@ export function WeatherSettings({ onOk, onError }: Props) {
           {t("weather.unitsF")}
         </button>
       </div>
-      <div className="insight-chart-title settings-mt-xl">{t("weather.map.title")}</div>
-      <label className="sync-check">
+      <div className="tmn-section-title settings-mt-xl">{t("weather.map.title")}</div>
+      <label className="tmn-check">
         <input
           type="checkbox"
           checked={mapEnabled}
@@ -423,7 +423,7 @@ export function WeatherSettings({ onOk, onError }: Props) {
         />
         <span>{t("weather.map.settingsToggle")}</span>
       </label>
-      <p className="sync-help muted">
+      <p className="tmn-help muted">
         {t("weather.map.hosts", {
           hosts: "api.rainviewer.com, tilecache.rainviewer.com, gibs.earthdata.nasa.gov, api.open-meteo.com",
         })}

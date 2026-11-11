@@ -407,7 +407,7 @@ export const CommandOverlay = forwardRef<CommandOverlayHandle, Props>(
           aria-labelledby="command-overlay-title"
           tabIndex={-1}
         >
-          <div className="insight-chart-title" id="command-overlay-title">
+          <div className="tmn-section-title" id="command-overlay-title">
             {t("commands.title")}
           </div>
           <p className="muted command-overlay-help">{t("commands.help")}</p>

@@ -259,7 +259,7 @@ export default function WordGame({
             </button>
           ))}
         </div>
-        <label className="sync-check lb-hard">
+        <label className="tmn-check lb-hard">
           <input
             type="checkbox"
             checked={board.hard}
