@@ -83,7 +83,8 @@ impl Capabilities {
             dictation: false,
             read_aloud: false,
             needle: false,
-            git_sync: false,
+            // In-process LibGit (ADR-0012 / #142).
+            git_sync: true,
             s3_media: false,
             reveal_in_file_manager: false,
             multi_window: false,
@@ -126,7 +127,8 @@ mod tests {
     #[test]
     fn mobile_gates_desktop_shell_and_sidecars() {
         let c = Capabilities::mobile();
-        assert!(!c.tray && !c.sidecars && !c.git_sync && !c.folder_picker);
+        assert!(!c.tray && !c.sidecars && !c.folder_picker);
+        assert!(c.git_sync);
         assert!(c.print_to_pdf);
         assert!(c.scheduled_notifications);
         assert!(c.share_target);

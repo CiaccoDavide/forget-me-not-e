@@ -70,74 +70,11 @@ impl SyncBackend for CliGit {
     }
 }
 
-/// Placeholder until the in-process Android backend lands (ADR-0012).
-pub struct UnavailableBackend {
-    reason: &'static str,
-}
-
-impl UnavailableBackend {
-    pub const ANDROID: Self = Self {
-        reason:
-            "Sync is not available on this build yet (no in-process git). Desktop uses system git.",
-    };
-}
-
-impl SyncBackend for UnavailableBackend {
-    fn status(&self, _vault: &Path) -> GitInfo {
-        GitInfo {
-            is_repo: false,
-            remote: None,
-            branch: None,
-            dirty: false,
-            status_error: Some(self.reason.to_string()),
-            ahead: 0,
-        }
-    }
-
-    fn set_remote(&self, _vault: &Path, _url: &str) -> Result<(), String> {
-        Err(self.reason.into())
-    }
-
-    fn sync(
-        &self,
-        _vault: &Path,
-        _token: &str,
-        _progress: &mut dyn FnMut(&str),
-    ) -> Result<SyncOutcome, String> {
-        Err(self.reason.into())
-    }
-
-    fn conflict_state(&self, _vault: &Path) -> Result<ConflictState, String> {
-        Err(self.reason.into())
-    }
-
-    fn checkout_conflict_side(
-        &self,
-        _vault: &Path,
-        _path: &str,
-        _side: &str,
-    ) -> Result<(), String> {
-        Err(self.reason.into())
-    }
-
-    fn show_stage(&self, _vault: &Path, _path: &str, _stage: u8) -> Result<String, String> {
-        Err(self.reason.into())
-    }
-
-    fn rebase_continue(&self, _vault: &Path) -> Result<String, String> {
-        Err(self.reason.into())
-    }
-
-    fn rebase_abort(&self, _vault: &Path) -> Result<(), String> {
-        Err(self.reason.into())
-    }
-}
-
-/// Platform default: CLI git on desktop; unavailable stub on Android until LibGit.
+/// Platform default: CLI git on desktop; in-process LibGit on Android (ADR-0012).
 pub fn default_backend() -> Box<dyn SyncBackend> {
     // `cfg!` (not `#[cfg]`) so both backends stay type-checked on every target.
     if cfg!(target_os = "android") {
-        Box::new(UnavailableBackend::ANDROID)
+        Box::new(crate::sync::LibGit)
     } else {
         Box::new(CliGit)
     }
@@ -153,14 +90,5 @@ mod tests {
         let backend = CliGit;
         let info = backend.status(&PathBuf::from("/tmp/definitely-not-a-fmn-vault-xyz"));
         assert!(!info.is_repo);
-    }
-
-    #[test]
-    fn unavailable_rejects_sync() {
-        let backend = UnavailableBackend::ANDROID;
-        let err = backend
-            .sync(Path::new("."), "token", &mut |_| {})
-            .unwrap_err();
-        assert!(err.contains("not available"), "{err}");
     }
 }

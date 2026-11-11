@@ -7,6 +7,7 @@
 
 ### Changed
 
+- Android Sync: in-process `LibGit` (vendored libgit2) behind `SyncBackend`; mobile `gitSync` capability on; desktop still uses system git. Keystore-backed tokens still later (#142).
 - Touch parity: Board cards move via column select without HTML5 drag; Calendar time grid creates/opens events on tap on phone so scrolling is not stolen; desktop drag unchanged (#141).
 - Phone format bar: native due/event date pickers on the bar so Insert actions work without a physical keyboard; CJK/Gboard still a manual device check (#140).
 - Phone shell: Android hardware/gesture back pops overlays then note/mode stack (flush before leaving), Modals and palettes become bottom sheets on phone; per-mode screenshot matrix still manual (#139).

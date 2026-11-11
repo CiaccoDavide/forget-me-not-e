@@ -36,6 +36,9 @@ zip = { version = "2", default-features = false, features = ["deflate"] }
 sha2 = "0.10"
 libc = "0.2"
 feed-rs = "=3.0.0"
+# In-process git for Android Sync (ADR-0012 / #142). Vendored libgit2 so
+# mobile has no system `git`; HTTPS uses the crate's default TLS backend.
+git2 = { version = "0.20", default-features = false, features = ["https", "vendored-libgit2", "vendored-openssl"] }
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri = { version = "2", features = ["protocol-asset", "tray-icon"] }

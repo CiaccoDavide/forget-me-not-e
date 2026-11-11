@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for direction (#142 first lap). Implementation of `LibGit` is a later lap. Parent: #135. Depends on ADR-0004, ADR-0010, ADR-0011.
+Accepted (#142). Parent: #135. Depends on ADR-0004, ADR-0010, ADR-0011.
 
 ## Context
 
@@ -14,23 +14,22 @@ Options researched on #142 (2026-11):
 | --- | --- | --- | --- |
 | Push | yes | **no** (incomplete) | yes (GitHub-only) |
 | Rebase / conflict index | yes (libgit2 rebase API) | **no** | must reimplement |
-| Android cross-compile | feasible with vendored libgit2 + OpenSSL (known SSL CA caveats) | easy (pure Rust) | n/a |
+| Android cross-compile | feasible with vendored libgit2 (+ TLS) | easy (pure Rust) | n/a |
 | Licence | GPLv2 with linking exception | Apache-2.0 / MIT | n/a |
 
-`gix` still marks **push** and **rebase** incomplete in upstream `crate-status.md` / README — not viable for ADR-0004. REST-only would fork conflict UX and lock Sync to GitHub.
+`gix` still marks **push** and **rebase** incomplete upstream — not viable for ADR-0004. REST-only would fork conflict UX and lock Sync to GitHub.
 
 ## Decision
 
-1. Introduce `SyncBackend` (`src-tauri/src/sync/`) with:
-   - **`CliGit`** — current system-git path (desktop default).
-   - **`LibGit`** — in-process `git2` for Android (later lap).
-   - **`UnavailableBackend`** — Android stub until `LibGit` lands.
-2. Prefer **`git2` + vendored libgit2** for `LibGit`. Plan for Android CA trust (system certs / callback) during that lap.
-3. Keep GitHub Device Flow auth; token storage on Android Keystore is a follow-up in #142.
+1. `SyncBackend` (`src-tauri/src/sync/`) with:
+   - **`CliGit`** — system-git path (desktop default).
+   - **`LibGit`** — in-process `git2` + vendored libgit2 (Android default).
+2. Mobile capability `gitSync` is **on**.
+3. GitHub Device Flow auth remains; Android Keystore-backed token storage is a follow-up (manual / later hardening).
 
 ## Consequences
 
 - Desktop behaviour unchanged; commands go through `default_backend()`.
-- Android Sync UI shows “not available” until `LibGit` ships.
-- APK size grows when vendored libgit2/OpenSSL are linked.
+- APK size grows with vendored libgit2.
+- TLS/CA behaviour on OEM devices needs a device smoke test after first signed build.
 - Revisit `gix` only if upstream completes push **and** rebase with conflict-index parity.

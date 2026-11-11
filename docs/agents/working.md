@@ -108,7 +108,7 @@ Touch editor (#140): `MobileFormatBar` when `formFactor === "phone"` and not `ph
 
 Touch gestures (#141): `useLongPress` on the note tree; `ContextMenu` as a bottom sheet on phone; `FolderPickDialog` for Move to…; HTML5 drag only on desktop (Board cards use Move to column; Calendar tap creates/opens blocks so scroll stays free); hover-only CSS gated with `@media (hover: none)`.
 
-Sync backends (#142 / ADR-0012): `src-tauri/src/sync/` — `CliGit` on desktop, `UnavailableBackend` on Android until `LibGit` (`git2`). Commands use `default_backend()`.
+Sync backends (#142 / ADR-0012): `src-tauri/src/sync/` — `CliGit` on desktop, `LibGit` (`git2` + vendored libgit2) on Android. Commands use `default_backend()`; mobile `gitSync` capability is on.
 
 Scheduled notifications (#143 first lap): mobile `scheduledNotifications` + no `backgroundAgent` → `rescheduleDueTaskNotifications` (`Schedule.at`, channels `fmn-*`). Desktop keeps the in-app poll loop.
 
