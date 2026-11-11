@@ -141,6 +141,7 @@ pub fn run() {
             tts::tts_voice_download,
             tts::tts_voice_delete,
             tts::tts_synthesize,
+            tts::tts_read_wav,
             tts::tts_cancel,
             userfiles::pick_save_path,
             userfiles::pick_open_path,

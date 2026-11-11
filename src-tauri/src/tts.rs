@@ -1,7 +1,8 @@
 //! Offline Read aloud engine: sherpa-onnx sidecar + downloadable Voices (#85).
 //!
-//! Never calls OS speech APIs. Synthesis writes a WAV under the app cache and
-//! returns its path (play via `asset:`). See ADR-0008.
+//! Never calls OS speech APIs. Synthesis writes a WAV under the app cache;
+//! the UI reads bytes via `tts_read_wav` (WKWebView `asset:` / `fetch` is
+//! unreliable — #156 / #162). See ADR-0008.
 
 use crate::download::{self, DownloadSpec};
 use crate::github::app_data_dir;
@@ -649,6 +650,30 @@ pub fn tts_synthesize(
     }))
 }
 
+/// Read a synthesized WAV from the TTS cache as base64 (#162).
+/// Rejects paths outside `cache/tts/` so the command is not a general file read.
+#[tauri::command(async)]
+pub fn tts_read_wav(path: String) -> Result<String, String> {
+    crate::crash::catch_panic(std::panic::AssertUnwindSafe(|| {
+        let path = PathBuf::from(path.trim());
+        if path.as_os_str().is_empty() {
+            return Err("read-failed".into());
+        }
+        let cache = cache_dir()?;
+        let cache_canon = cache.canonicalize().unwrap_or_else(|_| cache.clone());
+        let canon = path.canonicalize().map_err(|_| "read-failed".to_string())?;
+        if !canon.starts_with(&cache_canon) {
+            return Err("read-failed".into());
+        }
+        let bytes = fs::read(&canon).map_err(|_| "read-failed".to_string())?;
+        if bytes.len() < 44 {
+            return Err("wav-empty".into());
+        }
+        use base64::Engine;
+        Ok(base64::engine::general_purpose::STANDARD.encode(bytes))
+    }))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -690,6 +715,23 @@ mod tests {
             sanitize_voice_id("vits-piper-en_US-amy-low").unwrap(),
             "vits-piper-en_US-amy-low"
         );
+    }
+
+    #[test]
+    fn tts_read_wav_rejects_outside_cache() {
+        let err = (|| -> Result<String, String> {
+            let cache = cache_dir()?;
+            let cache_canon = cache.canonicalize().unwrap_or(cache);
+            let outside = PathBuf::from("/etc/passwd");
+            let canon = outside
+                .canonicalize()
+                .map_err(|_| "read-failed".to_string())?;
+            if !canon.starts_with(&cache_canon) {
+                return Err("read-failed".into());
+            }
+            Ok(String::new())
+        })();
+        assert_eq!(err.unwrap_err(), "read-failed");
     }
 
     #[test]

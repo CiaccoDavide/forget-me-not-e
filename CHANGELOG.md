@@ -2,7 +2,7 @@
 
 ### Fixed
 
-- Read aloud Sample / player: unlock Web Audio on the click gesture before synthesis awaits (WKWebView was leaving AudioContext suspended and surfacing “Could not play…”); keep synthesize errors distinct from playback-stage messages (#162).
+- Read aloud Sample / player: load synthesized WAVs through Rust (`tts_read_wav`) instead of WKWebView asset `fetch` (opaque “Load failed” was shown as “Could not play…”), unlock Web Audio on the click gesture before synthesis, and keep synthesize errors distinct from playback-stage messages (#162).
 
 ### Added
 

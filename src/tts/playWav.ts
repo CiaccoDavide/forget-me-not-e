@@ -1,12 +1,12 @@
 /**
- * Play TTS WAVs via Web Audio (#159).
+ * Play TTS WAVs via Web Audio (#159 / #162).
  *
- * WKWebView rejects HTMLAudioElement with asset: src (#156), and blob: src
- * can still fail with an opaque "Load failed". decodeAudioData / PCM decode
- * into an AudioBufferSourceNode avoids the HTML media element entirely.
+ * WKWebView rejects HTMLAudioElement with asset: src (#156), and blob: / asset
+ * fetch can still fail with an opaque "Load failed". Bytes come from
+ * `tts_read_wav` (Rust); playback uses decodeAudioData with a PCM fallback.
  */
+import { ttsReadWavBase64 } from "./api";
 import { decodeWavPcm } from "./wavConcat";
-import { ttsWavUrl } from "./api";
 
 export type WavObjectUrl = {
   url: string;
@@ -98,16 +98,33 @@ export function wavBlobUrl(bytes: ArrayBuffer | Uint8Array): WavObjectUrl {
   };
 }
 
-/** Load synthesized WAV bytes from disk through the asset protocol. */
+/** Decode a standard base64 string to an ArrayBuffer. */
+export function base64ToArrayBuffer(b64: string): ArrayBuffer {
+  const bin = atob(b64.trim());
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out.buffer;
+}
+
+/** Load synthesized WAV bytes from the TTS cache via Rust (#162). */
 export async function loadTtsWavBytes(path: string): Promise<ArrayBuffer> {
-  const res = await fetch(ttsWavUrl(path));
-  if (!res.ok) {
-    throw new Error("read-failed");
+  let b64: string;
+  try {
+    b64 = await ttsReadWavBase64(path);
+  } catch (e) {
+    const msg = (typeof e === "string" ? e : e instanceof Error ? e.message : String(e ?? "")).trim();
+    if (msg === "wav-empty" || /wav-empty/i.test(msg)) {
+      throw new Error("wav-empty", { cause: e });
+    }
+    throw new Error("read-failed", { cause: e });
   }
-  const buf = await res.arrayBuffer();
-  if (buf.byteLength < 44) {
-    throw new Error("wav-empty");
+  let buf: ArrayBuffer;
+  try {
+    buf = base64ToArrayBuffer(b64);
+  } catch (e) {
+    throw new Error("read-failed", { cause: e });
   }
+  if (buf.byteLength < 44) throw new Error("wav-empty");
   return buf;
 }
 
@@ -120,14 +137,21 @@ async function bufferFromWavBytes(
   ctx: AudioContext,
   bytes: ArrayBuffer,
 ): Promise<AudioBuffer> {
+  // Prefer our PCM parser for sherpa WAVs; decodeAudioData as fallback.
   try {
-    return await ctx.decodeAudioData(bytes.slice(0));
-  } catch {
     const pcm = decodeWavPcm(bytes);
     if (pcm.samples.length === 0) throw new Error("wav-empty");
     const audioBuffer = ctx.createBuffer(1, pcm.samples.length, pcm.sampleRate);
     audioBuffer.copyToChannel(new Float32Array(pcm.samples), 0);
     return audioBuffer;
+  } catch (first) {
+    const msg = first instanceof Error ? first.message : "";
+    if (msg === "wav-empty") throw first;
+    try {
+      return await ctx.decodeAudioData(bytes.slice(0));
+    } catch (e) {
+      throw new Error("decode-failed", { cause: e });
+    }
   }
 }
 
@@ -221,7 +245,7 @@ export function normalizeTtsPlaybackError(err: unknown): TtsPlaybackErrorCode {
   if (PLAYBACK_CODES.has(msg)) {
     return msg as TtsPlaybackErrorCode;
   }
-  if (/load failed/i.test(msg)) return "playback-failed";
+  if (/load failed/i.test(msg)) return "read-failed";
   if (/audio.?locked|NotAllowedError|gesture/i.test(msg)) return "audio-locked";
   if (/not\s*supported|NotSupported|decode/i.test(msg)) return "decode-failed";
   return "playback-failed";
@@ -300,7 +324,8 @@ export function formatTtsSampleError(
   if (/sidecar|sherpa-onnx|Voice not installed|Unknown voice/i.test(raw)) {
     return t("readAloud.needVoice");
   }
-  if (/load failed/i.test(raw)) return t(ttsPlaybackErrorKey("playback-failed"));
+  // Opaque WKWebView fetch failures used to look like playback; treat as read.
+  if (/load failed/i.test(raw)) return t(ttsPlaybackErrorKey("read-failed"));
   if (/NotAllowed|audio.?locked|gesture/i.test(raw)) {
     return t(ttsPlaybackErrorKey("audio-locked"));
   }

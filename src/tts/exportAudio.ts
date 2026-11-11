@@ -9,9 +9,9 @@ import {
   ttsCancel,
   ttsStatus,
   ttsSynthesize,
-  ttsWavUrl,
   type TtsVoiceStatus,
 } from "./api";
+import { loadTtsWavBytes } from "./playWav";
 import { readAloudPlayer } from "./player";
 import { toSpeakable, type SpeakableLabels } from "./speakable";
 import {
@@ -40,9 +40,7 @@ function bytesToBase64(bytes: Uint8Array): string {
 }
 
 async function loadWav(path: string): Promise<DecodedWav> {
-  const res = await fetch(ttsWavUrl(path));
-  if (!res.ok) throw new Error(`Failed to read synth WAV (${res.status})`);
-  return decodeWavPcm(await res.arrayBuffer());
+  return decodeWavPcm(await loadTtsWavBytes(path));
 }
 
 export async function exportMarkdownAsAudio(

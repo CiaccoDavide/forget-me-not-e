@@ -5,6 +5,7 @@
  */
 import { encodeDecodedWav } from "./wavConcat";
 import {
+  base64ToArrayBuffer,
   formatTtsSampleError,
   isTtsPlaybackErrorCode,
   normalizeTtsPlaybackError,
@@ -31,7 +32,12 @@ const fromAb = wavBlobUrl(wav.buffer.slice(wav.byteOffset, wav.byteOffset + wav.
 assert(fromAb.url.startsWith("blob:"), "ArrayBuffer path");
 fromAb.revoke();
 
-assert(normalizeTtsPlaybackError(new Error("Load failed")) === "playback-failed", "load failed");
+const b64 = Buffer.from(wav).toString("base64");
+const round = new Uint8Array(base64ToArrayBuffer(b64));
+assert(round.byteLength === wav.byteLength, "base64 round-trip length");
+assert(round[0] === wav[0] && round[1] === wav[1], "base64 round-trip bytes");
+
+assert(normalizeTtsPlaybackError(new Error("Load failed")) === "read-failed", "load failed → read");
 assert(normalizeTtsPlaybackError(new Error("wav-empty")) === "wav-empty", "passthrough");
 assert(normalizeTtsPlaybackError(new Error("NotSupportedError")) === "decode-failed", "not supported");
 assert(normalizeTtsPlaybackError(new Error("audio-locked")) === "audio-locked", "audio-locked");
@@ -46,6 +52,10 @@ assert(
 assert(
   formatTtsSampleError(new Error("playback-failed"), (k) => k) === "readAloud.errPlaybackFailed",
   "playback mapped",
+);
+assert(
+  formatTtsSampleError(new Error("Load failed"), (k) => k) === "readAloud.errReadFailed",
+  "Load failed → read",
 );
 assert(
   formatTtsSampleError(new Error("sherpa-onnx-offline-tts sidecar missing"), (k) => k) ===

@@ -76,9 +76,14 @@ export function ttsCancel(requestId: string): Promise<boolean> {
   return invoke<boolean>("tts_cancel", { requestId });
 }
 
-/** Play a local WAV path from the TTS cache via the asset protocol. */
+/** asset: URL for a TTS cache path (export / legacy). Prefer `tts_read_wav` for playback (#162). */
 export function ttsWavUrl(path: string): string {
   return convertFileSrc(path);
+}
+
+/** Read synthesized WAV bytes from the TTS cache (Rust; avoids WKWebView asset fetch). */
+export async function ttsReadWavBase64(path: string): Promise<string> {
+  return invoke<string>("tts_read_wav", { path });
 }
 
 export function pickDefaultVoice(
