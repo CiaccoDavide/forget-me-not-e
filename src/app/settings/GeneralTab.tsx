@@ -328,6 +328,34 @@ export function GeneralTab() {
         </section>
         )}
 
+        {show("onboarding") && (
+        <section className="sync-card" data-settings-section="onboarding">
+          {searching && (
+            <div className="settings-section-tab">
+              {sectionTabLabel("onboarding")}
+            </div>
+          )}
+          <div className="insight-chart-title">{t("settings.showGettingStarted")}</div>
+          <p className="sync-help muted">{t("settings.showGettingStartedHelp")}</p>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => {
+              void patchSettings({ onboardingDismissed: false })
+                .then(() => {
+                  window.dispatchEvent(new Event("tmn-onboarding-prefs"));
+                  setOkMsg(t("settings.showGettingStartedDone"));
+                })
+                .catch((err: any) =>
+                  setError(err instanceof Error ? err.message : String(err)),
+                );
+            }}
+          >
+            {t("settings.showGettingStarted")}
+          </button>
+        </section>
+        )}
+
         {show("weather") && (
         <section className="sync-card" data-settings-section="weather">
           {searching && (

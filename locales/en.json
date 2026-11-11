@@ -620,7 +620,10 @@
     "briefOnThisDay": "Show “On this day” in the Morning brief",
     "briefOnThisDayHelp": "Daily notes from a week ago, a month ago, and the same date in earlier years.",
     "briefRediscover": "Show “Rediscover” in the Morning brief",
-    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default."
+    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default.",
+    "showGettingStarted": "Show getting started again",
+    "showGettingStartedHelp": "Bring back the first-run checklist card on the Morning brief and empty editor.",
+    "showGettingStartedDone": "Getting started card will show again for this vault."
   },
   "pdf": {
     "toggle": "Toggle PDF pane",
@@ -682,7 +685,10 @@
     "updateLinksMessage": "{{links}} links in {{notes}} notes would stop pointing to this note:\n{{list}}",
     "updateLinksConfirm": "Update links",
     "updateLinksSkip": "Leave as is",
-    "updateLinksDone": "Updated links in {{notes}} notes."
+    "updateLinksDone": "Updated links in {{notes}} notes.",
+    "gateExplain": "A vault is just a folder on this device. Notes stay as plain Markdown; nothing leaves the device unless you turn on Sync or remote media.",
+    "createWithStarters": "Start with example notes",
+    "createWithStartersHelp": "Adds Welcome, Inbox, and today’s Daily note. You can delete them anytime."
   },
   "trash": {
     "permanentlyDeleteConfirm": "Permanently delete “{{name}}”? This cannot be undone.",
@@ -1969,5 +1975,19 @@
     "noAssistModel": "No Assist model installed — transcript saved; install a model for summary and actions.",
     "assistFailed": "Assist failed — transcript was still saved.",
     "makeMeetingNote": "Make meeting note"
+  },
+  "onboarding": {
+    "cardTitle": "Getting started",
+    "cardHelp": "A short checklist while you learn the vault. Dismiss anytime — bring it back from Settings.",
+    "dismiss": "Dismiss",
+    "doStep": "Do it",
+    "modelsHint": "Assist, Dictation, and Read aloud are optional on-device model downloads (you can skip them).",
+    "steps": {
+      "write": "Write a note",
+      "link": "Link two notes with [[wiki]]",
+      "due": "Add a task with @due(…)",
+      "commands": "Try Quick open or the Command overlay",
+      "backup": "Set up Sync or Backups"
+    }
   }
 }

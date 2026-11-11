@@ -620,7 +620,10 @@
     "briefOnThisDay": "Show “On this day” in the Morning brief",
     "briefOnThisDayHelp": "Daily notes from a week ago, a month ago, and the same date in earlier years.",
     "briefRediscover": "Show “Rediscover” in the Morning brief",
-    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default."
+    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default.",
+    "showGettingStarted": "Pokaż Pierwsze kroki ponownie",
+    "showGettingStartedHelp": "Przywraca checklistę pierwszego uruchomienia w Briefie porannym i pustym edytorze.",
+    "showGettingStartedDone": "Karta Pierwsze kroki znów pojawi się w tym vaultcie."
   },
   "vault": {
     "openFolder": "Otwórz folder vault",
@@ -675,7 +678,10 @@
     "updateLinksMessage": "Linki ({{links}}) w notatkach ({{notes}}) przestałyby wskazywać tę notatkę:\n{{list}}",
     "updateLinksConfirm": "Zaktualizuj linki",
     "updateLinksSkip": "Zostaw bez zmian",
-    "updateLinksDone": "Zaktualizowano linki w notatkach: {{notes}}."
+    "updateLinksDone": "Zaktualizowano linki w notatkach: {{notes}}.",
+    "gateExplain": "Vault to po prostu folder na tym urządzeniu. Notatki zostają zwykłym Markdownem; nic nie opuszcza urządzenia, dopóki nie włączysz Sync lub zdalnych mediów.",
+    "createWithStarters": "Zacznij od przykładowych notatek",
+    "createWithStartersHelp": "Dodaje Welcome, Inbox i dzisiejszą Daily. Możesz je usunąć w każdej chwili."
   },
   "trash": {
     "permanentlyDeleteConfirm": "Trwale usunąć «{{name}}»? Nie można cofnąć.",
@@ -1969,5 +1975,19 @@
     "noAssistModel": "No Assist model installed — transcript saved; install a model for summary and actions.",
     "assistFailed": "Assist failed — transcript was still saved.",
     "makeMeetingNote": "Utwórz notatkę ze spotkania"
+  },
+  "onboarding": {
+    "cardTitle": "Pierwsze kroki",
+    "cardHelp": "Krótka lista kontrolna na start. Możesz zamknąć — wróci w Ustawieniach.",
+    "dismiss": "Zamknij",
+    "doStep": "Zrób to",
+    "modelsHint": "Assist, Dyktowanie i Czytaj na głos to opcjonalne modele na urządzeniu (można pominąć).",
+    "steps": {
+      "write": "Napisz notatkę",
+      "link": "Połącz dwie notatki przez [[wiki]]",
+      "due": "Dodaj zadanie z @due(…)",
+      "commands": "Wypróbuj Szybkie otwieranie lub nakładkę Poleceń",
+      "backup": "Skonfiguruj Sync lub kopie zapasowe"
+    }
   }
 }

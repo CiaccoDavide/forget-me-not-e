@@ -620,7 +620,10 @@
     "briefOnThisDay": "Show “On this day” in the Morning brief",
     "briefOnThisDayHelp": "Daily notes from a week ago, a month ago, and the same date in earlier years.",
     "briefRediscover": "Show “Rediscover” in the Morning brief",
-    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default."
+    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default.",
+    "showGettingStarted": "Réafficher Premiers pas",
+    "showGettingStartedHelp": "Ramène la checklist du premier lancement dans le Brief du matin et l’éditeur vide.",
+    "showGettingStartedDone": "La carte Premiers pas réapparaîtra pour ce vault."
   },
   "vault": {
     "openFolder": "Ouvrir le dossier vault",
@@ -675,7 +678,10 @@
     "updateLinksMessage": "{{links}} liens dans {{notes}} notes ne pointeraient plus vers cette note :\n{{list}}",
     "updateLinksConfirm": "Mettre à jour les liens",
     "updateLinksSkip": "Laisser tel quel",
-    "updateLinksDone": "Liens mis à jour dans {{notes}} notes."
+    "updateLinksDone": "Liens mis à jour dans {{notes}} notes.",
+    "gateExplain": "Un vault n’est qu’un dossier sur cet appareil. Les notes restent en Markdown brut ; rien ne quitte l’appareil tant que Sync ou les médias distants ne sont pas activés.",
+    "createWithStarters": "Commencer avec des notes d’exemple",
+    "createWithStartersHelp": "Ajoute Welcome, Inbox et la note Daily d’aujourd’hui. Vous pouvez les supprimer à tout moment."
   },
   "trash": {
     "permanentlyDeleteConfirm": "Supprimer définitivement « {{name}} » ? Irréversible.",
@@ -1969,5 +1975,19 @@
     "noAssistModel": "No Assist model installed — transcript saved; install a model for summary and actions.",
     "assistFailed": "Assist failed — transcript was still saved.",
     "makeMeetingNote": "Créer une note de réunion"
+  },
+  "onboarding": {
+    "cardTitle": "Premiers pas",
+    "cardHelp": "Une courte checklist pendant que vous découvrez le vault. Masquez-la quand vous voulez — elle revient dans Réglages.",
+    "dismiss": "Masquer",
+    "doStep": "Faire",
+    "modelsHint": "Assist, Dictée et Lecture à voix haute sont des téléchargements optionnels de modèles locaux (vous pouvez les ignorer).",
+    "steps": {
+      "write": "Écrire une note",
+      "link": "Lier deux notes avec [[wiki]]",
+      "due": "Ajouter une tâche avec @due(…)",
+      "commands": "Essayer Ouverture rapide ou l’overlay Commandes",
+      "backup": "Configurer Sync ou les sauvegardes"
+    }
   }
 }

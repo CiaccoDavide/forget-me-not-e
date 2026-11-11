@@ -37,6 +37,8 @@ import {
   type ResurfaceCard,
   type ResurfaceModel,
 } from "./briefResurface";
+import { OnboardingHost } from "./onboarding/OnboardingHost";
+import type { OnboardingStepId } from "./onboarding/checklist";
 
 type Props = {
   dayKey: string;
@@ -61,6 +63,10 @@ type Props = {
   /** Error-severity Vault doctor count for a header badge (#119). */
   vaultDoctorErrors?: number;
   onOpenVaultDoctor?: () => void;
+  /** Getting-started checklist (#121). */
+  onboardingNotes?: { path: string; name: string }[];
+  onboardingCorpusDocs?: { path: string; lines: string[] }[];
+  onOnboardingStep?: (id: OnboardingStepId) => void;
 };
 
 export function MorningBrief({
@@ -82,6 +88,9 @@ export function MorningBrief({
   onError,
   vaultDoctorErrors: vaultDoctorErrorsProp,
   onOpenVaultDoctor,
+  onboardingNotes,
+  onboardingCorpusDocs,
+  onOnboardingStep,
 }: Props) {
   const { t } = useTranslation();
   const [vaultDoctorErrorsLocal, setVaultDoctorErrorsLocal] = useState(0);
@@ -573,6 +582,17 @@ export function MorningBrief({
         <p className="muted" style={{ margin: "0.35rem 1rem 0.75rem" }}>
           {t("brief.help")}
         </p>
+
+        {onboardingNotes && onboardingCorpusDocs && onOnboardingStep ? (
+          <div style={{ padding: "0 1rem 0.75rem" }}>
+            <OnboardingHost
+              notes={onboardingNotes}
+              tasks={tasks}
+              corpusDocs={onboardingCorpusDocs}
+              onStep={onOnboardingStep}
+            />
+          </div>
+        ) : null}
 
         <BriefSection title={t("weather.briefTitle")}>
           <WeatherStrip

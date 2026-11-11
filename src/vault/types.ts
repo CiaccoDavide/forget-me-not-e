@@ -138,6 +138,10 @@ export type VaultSettings = {
   briefRediscover?: boolean | null;
   /** Muted resurface note paths (vault-relative) (#120). */
   briefMutedNotes?: string[] | null;
+  /** Getting-started card dismissed for this vault (#121). */
+  onboardingDismissed?: boolean | null;
+  /** User opened Quick open / Command overlay at least once (#121). */
+  onboardingUsedCommands?: boolean | null;
   /** Preview-only readable mode (default false). */
   readableMode?: boolean | null;
   /** Distraction-free Zen writing mode (default false). */

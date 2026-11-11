@@ -11,6 +11,7 @@ import {
   openVault,
   removeRecentVault,
 } from "../vault/api";
+import { seedStarterNotes } from "./onboarding/starterNotes";
 
 type Props = {
   onOpened: (path: string) => void;
@@ -27,6 +28,7 @@ export function VaultGate({ onOpened }: Props) {
   const [busy, setBusy] = useState(false);
   const [recent, setRecent] = useState<string[]>([]);
   const [hasLast, setHasLast] = useState(false);
+  const [withStarters, setWithStarters] = useState(true);
 
   useEffect(() => {
     void (async () => {
@@ -79,7 +81,11 @@ export function VaultGate({ onOpened }: Props) {
       if (!selected || Array.isArray(selected)) {
         throw new Error(t("vault.noFolderSelected"));
       }
-      return createVault(selected);
+      const path = await createVault(selected);
+      if (withStarters) {
+        await seedStarterNotes();
+      }
+      return path;
     });
 
   const handleResume = () =>
@@ -96,6 +102,9 @@ export function VaultGate({ onOpened }: Props) {
           <BrandMark size="lg" />
           <p className="vault-gate-lead">
             {t("vault.gateLead", { media: "media/" })}
+          </p>
+          <p className="muted" style={{ margin: "0.5rem 0 0", fontSize: "0.85rem" }}>
+            {t("vault.gateExplain")}
           </p>
         </div>
 
@@ -134,6 +143,19 @@ export function VaultGate({ onOpened }: Props) {
             ))}
           </div>
         )}
+
+        <label className="sync-check" style={{ marginTop: "0.35rem" }}>
+          <input
+            type="checkbox"
+            checked={withStarters}
+            disabled={busy}
+            onChange={(e) => setWithStarters(e.target.checked)}
+          />
+          {t("vault.createWithStarters")}
+        </label>
+        <p className="muted" style={{ margin: "0.15rem 0 0", fontSize: "0.8rem" }}>
+          {t("vault.createWithStartersHelp")}
+        </p>
 
         <div className="vault-gate-actions">
           <button

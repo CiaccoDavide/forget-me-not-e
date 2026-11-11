@@ -4,6 +4,7 @@ export type SettingsTabId = "general" | "ai" | "system" | "vault";
 export type SettingsSectionId =
   | "appearance"
   | "language"
+  | "onboarding"
   | "editor"
   | "commands"
   | "board"

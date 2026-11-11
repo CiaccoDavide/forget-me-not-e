@@ -620,7 +620,10 @@
     "briefOnThisDay": "Show “On this day” in the Morning brief",
     "briefOnThisDayHelp": "Daily notes from a week ago, a month ago, and the same date in earlier years.",
     "briefRediscover": "Show “Rediscover” in the Morning brief",
-    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default."
+    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default.",
+    "showGettingStarted": "Mostra di nuovo Per iniziare",
+    "showGettingStartedHelp": "Riporta la checklist del primo avvio nel Brief mattutino e nell’editor vuoto.",
+    "showGettingStartedDone": "La card Per iniziare riapparirà per questo vault."
   },
   "vault": {
     "openFolder": "Apri cartella vault",
@@ -675,7 +678,10 @@
     "updateLinksMessage": "{{links}} link in {{notes}} note non punterebbero più a questa nota:\n{{list}}",
     "updateLinksConfirm": "Aggiorna i link",
     "updateLinksSkip": "Lascia così",
-    "updateLinksDone": "Link aggiornati in {{notes}} note."
+    "updateLinksDone": "Link aggiornati in {{notes}} note.",
+    "gateExplain": "Un vault è semplicemente una cartella su questo dispositivo. Le note restano Markdown in chiaro; nulla esce dal dispositivo finché non attivi Sync o i media remoti.",
+    "createWithStarters": "Inizia con note di esempio",
+    "createWithStartersHelp": "Aggiunge Welcome, Inbox e la Daily di oggi. Puoi eliminarle quando vuoi."
   },
   "trash": {
     "permanentlyDeleteConfirm": "Eliminare definitivamente «{{name}}»? Non si può annullare.",
@@ -1969,5 +1975,19 @@
     "noAssistModel": "No Assist model installed — transcript saved; install a model for summary and actions.",
     "assistFailed": "Assist failed — transcript was still saved.",
     "makeMeetingNote": "Crea nota riunione"
+  },
+  "onboarding": {
+    "cardTitle": "Per iniziare",
+    "cardHelp": "Una breve checklist mentre impari il vault. Chiudila quando vuoi — la ritrovi in Impostazioni.",
+    "dismiss": "Chiudi",
+    "doStep": "Fallo",
+    "modelsHint": "Assist, Dettatura e Leggi ad alta voce sono download opzionali di modelli on-device (puoi saltarli).",
+    "steps": {
+      "write": "Scrivi una nota",
+      "link": "Collega due note con [[wiki]]",
+      "due": "Aggiungi un task con @due(…)",
+      "commands": "Prova Quick open o l’overlay Comandi",
+      "backup": "Configura Sync o Backup"
+    }
   }
 }

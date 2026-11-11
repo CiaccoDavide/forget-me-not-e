@@ -620,7 +620,10 @@
     "briefOnThisDay": "Show “On this day” in the Morning brief",
     "briefOnThisDayHelp": "Daily notes from a week ago, a month ago, and the same date in earlier years.",
     "briefRediscover": "Show “Rediscover” in the Morning brief",
-    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default."
+    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default.",
+    "showGettingStarted": "はじめにを再表示",
+    "showGettingStartedHelp": "初回チェックリストをモーニングブリーフと空のエディタに戻します。",
+    "showGettingStartedDone": "この Vault で「はじめに」カードが再表示されます。"
   },
   "vault": {
     "openFolder": "vault フォルダを開く",
@@ -675,7 +678,10 @@
     "updateLinksMessage": "{{notes}} 件のノートにある {{links}} 個のリンクが、このノートを指さなくなります：\n{{list}}",
     "updateLinksConfirm": "リンクを更新",
     "updateLinksSkip": "そのままにする",
-    "updateLinksDone": "{{notes}} 件のノートのリンクを更新しました。"
+    "updateLinksDone": "{{notes}} 件のノートのリンクを更新しました。",
+    "gateExplain": "Vault はこの端末上のフォルダです。ノートはプレーンな Markdown のまま。Sync やリモートメディアを有効にするまで端末から出ません。",
+    "createWithStarters": "サンプルノートで始める",
+    "createWithStartersHelp": "Welcome、Inbox、今日の Daily を追加します。いつでも削除できます。"
   },
   "trash": {
     "permanentlyDeleteConfirm": "「{{name}}」を完全に削除しますか？元に戻せません。",
@@ -1969,5 +1975,19 @@
     "noAssistModel": "No Assist model installed — transcript saved; install a model for summary and actions.",
     "assistFailed": "Assist failed — transcript was still saved.",
     "makeMeetingNote": "会議ノートを作成"
+  },
+  "onboarding": {
+    "cardTitle": "はじめに",
+    "cardHelp": "Vault を覚えるための短いチェックリスト。いつでも閉じられ、設定から再表示できます。",
+    "dismiss": "閉じる",
+    "doStep": "実行",
+    "modelsHint": "Assist・音声入力・読み上げは任意の端末内モデルです（スキップ可）。",
+    "steps": {
+      "write": "ノートを書く",
+      "link": "[[wiki]] で2つのノートをリンク",
+      "due": "@due(…) 付きタスクを追加",
+      "commands": "クイックオープンまたはコマンドオーバーレイを試す",
+      "backup": "Sync またはバックアップを設定"
+    }
   }
 }

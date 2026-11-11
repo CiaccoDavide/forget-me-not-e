@@ -25,6 +25,9 @@ import { joinFolder } from "../../vault/tree";
 import { localVault } from "../../vault/api";
 import { setBriefPrefs } from "../config";
 import { useWorkspaceCtx } from "./WorkspaceCtx";
+import { OnboardingHost } from "../onboarding/OnboardingHost";
+import type { OnboardingStepId } from "../onboarding/checklist";
+import { STARTER_WELCOME } from "../onboarding/starterNotes";
 
 export function MainModePanel() {
     const {
@@ -44,7 +47,7 @@ export function MainModePanel() {
     refreshNotes, refreshUpcoming, revealCursor, revealLine, saveDebounceMs, saveTimer,
     saving, selectedFolderPath, setBoardOpen, setCategoryFilter, setContent,
     setDirty, setEditorSpellcheck, setError, setExpandedFolders, setFocusLaunch,
-    setMainMode, setMediaRefreshToken, setOkMsg, setRevealCursor, setRevealLine, setSelectedFolderPath,
+    setMainMode, setMediaRefreshToken, setOkMsg, setQuickOpenOpen, setQuickOpenCommands, setRevealCursor, setRevealLine, setSelectedFolderPath,
     setSettingsFocusSection, setShortcutsOpen, setSyncConflictSession, setTagFilter, setTaskBoard,
     settingsFocusSection, showInFolderLabel, syncConflictSession, t, tabWidth,
     togglePinnedNote, vaultPath, zenMode, zenTypewriter,
@@ -78,6 +81,53 @@ export function MainModePanel() {
     await openNote(path);
     setMainMode("note");
   };
+
+  const handleOnboardingStep = (id: OnboardingStepId) => {
+    if (id === "write") {
+      void openOrCreateDailyNote(dayKey(new Date()));
+      return;
+    }
+    if (id === "link") {
+      const welcome = notes.find(
+        (n: any) => n.path.replace(/\\/g, "/") === STARTER_WELCOME,
+      );
+      if (welcome) {
+        void (async () => {
+          await persist();
+          await openNote(welcome.path);
+          setMainMode("note");
+        })();
+      } else {
+        void handleNewNote();
+      }
+      return;
+    }
+    if (id === "due") {
+      const welcome = notes.find(
+        (n: any) => n.path.replace(/\\/g, "/") === STARTER_WELCOME,
+      );
+      if (welcome) {
+        void (async () => {
+          await persist();
+          await openNote(welcome.path);
+          setMainMode("note");
+        })();
+      } else {
+        void openOrCreateDailyNote(dayKey(new Date()));
+      }
+      return;
+    }
+    if (id === "commands") {
+      setMainMode("note");
+      setQuickOpenCommands(false);
+      setQuickOpenOpen(true);
+      return;
+    }
+    if (id === "backup") {
+      setMainMode("sync");
+    }
+  };
+
   return (
       <ErrorBoundary area={`panel:${mainMode}`} resetKeys={[mainMode, activePath]}>
       {mainMode === "brief" ? (
@@ -131,6 +181,9 @@ export function MainModePanel() {
           }}
           onError={setError}
           onInsertIntoDaily={insertIntoDaily}
+          onboardingNotes={notes}
+          onboardingCorpusDocs={corpus.docs}
+          onOnboardingStep={handleOnboardingStep}
         />
       ) : mainMode === "insight" ? (
         <InsightView
@@ -586,6 +639,14 @@ export function MainModePanel() {
               >
                 {t("vault.newNote")}
               </button>
+              <div style={{ marginTop: "1rem", width: "min(36rem, 100%)", textAlign: "left" }}>
+                <OnboardingHost
+                  notes={notes}
+                  tasks={allTasks}
+                  corpusDocs={corpus.docs}
+                  onStep={handleOnboardingStep}
+                />
+              </div>
             </div>
           </div>
         </div>

@@ -620,7 +620,10 @@
     "briefOnThisDay": "Show “On this day” in the Morning brief",
     "briefOnThisDayHelp": "Daily notes from a week ago, a month ago, and the same date in earlier years.",
     "briefRediscover": "Show “Rediscover” in the Morning brief",
-    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default."
+    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default.",
+    "showGettingStarted": "Aan de slag opnieuw tonen",
+    "showGettingStartedHelp": "Toont de checklist van de eerste keer weer op het Ochtendbrief en lege editor.",
+    "showGettingStartedDone": "De Aan de slag-kaart verschijnt weer voor deze vault."
   },
   "vault": {
     "openFolder": "Vault-map openen",
@@ -675,7 +678,10 @@
     "updateLinksMessage": "{{links}} links in {{notes}} notities zouden niet meer naar deze notitie verwijzen:\n{{list}}",
     "updateLinksConfirm": "Links bijwerken",
     "updateLinksSkip": "Zo laten",
-    "updateLinksDone": "Links bijgewerkt in {{notes}} notities."
+    "updateLinksDone": "Links bijgewerkt in {{notes}} notities.",
+    "gateExplain": "Een vault is gewoon een map op dit apparaat. Notities blijven platte Markdown; niets verlaat het apparaat tot je Sync of externe media aanzet.",
+    "createWithStarters": "Begin met voorbeeldnotities",
+    "createWithStartersHelp": "Voegt Welcome, Inbox en de Daily van vandaag toe. Je kunt ze altijd verwijderen."
   },
   "trash": {
     "permanentlyDeleteConfirm": "«{{name}}» permanent verwijderen? Kan niet ongedaan.",
@@ -1969,5 +1975,19 @@
     "noAssistModel": "No Assist model installed — transcript saved; install a model for summary and actions.",
     "assistFailed": "Assist failed — transcript was still saved.",
     "makeMeetingNote": "Vergaderingsnotitie maken"
+  },
+  "onboarding": {
+    "cardTitle": "Aan de slag",
+    "cardHelp": "Een korte checklist terwijl je de vault leert. Sluit wanneer je wilt — terug via Instellingen.",
+    "dismiss": "Sluiten",
+    "doStep": "Doen",
+    "modelsHint": "Assist, Dicteren en Voorlezen zijn optionele on-device modeldownloads (je kunt ze overslaan).",
+    "steps": {
+      "write": "Schrijf een notitie",
+      "link": "Koppel twee notities met [[wiki]]",
+      "due": "Voeg een taak toe met @due(…)",
+      "commands": "Probeer Snel openen of het Opdracht-overlay",
+      "backup": "Stel Sync of Back-ups in"
+    }
   }
 }

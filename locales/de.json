@@ -620,7 +620,10 @@
     "briefOnThisDay": "Show “On this day” in the Morning brief",
     "briefOnThisDayHelp": "Daily notes from a week ago, a month ago, and the same date in earlier years.",
     "briefRediscover": "Show “Rediscover” in the Morning brief",
-    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default."
+    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default.",
+    "showGettingStarted": "Erste Schritte erneut anzeigen",
+    "showGettingStartedHelp": "Zeigt die Checkliste wieder im Morgenbrief und im leeren Editor.",
+    "showGettingStartedDone": "Die Erste-Schritte-Karte erscheint wieder für diesen Vault."
   },
   "vault": {
     "openFolder": "Vault-Ordner öffnen",
@@ -675,7 +678,10 @@
     "updateLinksMessage": "{{links}} Links in {{notes}} Notizen würden nicht mehr auf diese Notiz zeigen:\n{{list}}",
     "updateLinksConfirm": "Links aktualisieren",
     "updateLinksSkip": "So lassen",
-    "updateLinksDone": "Links in {{notes}} Notizen aktualisiert."
+    "updateLinksDone": "Links in {{notes}} Notizen aktualisiert.",
+    "gateExplain": "Ein Vault ist nur ein Ordner auf diesem Gerät. Notizen bleiben Plain-Markdown; nichts verlässt das Gerät, bis du Sync oder Remote-Medien einschaltest.",
+    "createWithStarters": "Mit Beispielnotizen starten",
+    "createWithStartersHelp": "Fügt Welcome, Inbox und die heutige Daily-Notiz hinzu. Du kannst sie jederzeit löschen."
   },
   "trash": {
     "permanentlyDeleteConfirm": "„{{name}}“ endgültig löschen? Nicht rückgängig.",
@@ -1969,5 +1975,19 @@
     "noAssistModel": "No Assist model installed — transcript saved; install a model for summary and actions.",
     "assistFailed": "Assist failed — transcript was still saved.",
     "makeMeetingNote": "Meeting-Notiz erstellen"
+  },
+  "onboarding": {
+    "cardTitle": "Erste Schritte",
+    "cardHelp": "Eine kurze Checkliste beim Kennenlernen. Jederzeit schließen — in den Einstellungen wieder einblendbar.",
+    "dismiss": "Schließen",
+    "doStep": "Los",
+    "modelsHint": "Assist, Diktat und Vorlesen sind optionale On-Device-Modell-Downloads (überspringbar).",
+    "steps": {
+      "write": "Eine Notiz schreiben",
+      "link": "Zwei Notizen mit [[wiki]] verknüpfen",
+      "due": "Aufgabe mit @due(…) hinzufügen",
+      "commands": "Schnellöffnen oder Befehls-Overlay ausprobieren",
+      "backup": "Sync oder Backups einrichten"
+    }
   }
 }

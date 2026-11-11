@@ -620,7 +620,10 @@
     "briefOnThisDay": "Show “On this day” in the Morning brief",
     "briefOnThisDayHelp": "Daily notes from a week ago, a month ago, and the same date in earlier years.",
     "briefRediscover": "Show “Rediscover” in the Morning brief",
-    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default."
+    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default.",
+    "showGettingStarted": "시작하기 다시 보기",
+    "showGettingStartedHelp": "첫 실행 체크리스트를 모닝 브리프와 빈 편집기에 다시 표시합니다.",
+    "showGettingStartedDone": "이 볼트에서 시작하기 카드가 다시 표시됩니다."
   },
   "vault": {
     "openFolder": "vault 폴더 열기",
@@ -675,7 +678,10 @@
     "updateLinksMessage": "노트 {{notes}}개의 링크 {{links}}개가 더 이상 이 노트를 가리키지 않게 됩니다:\n{{list}}",
     "updateLinksConfirm": "링크 업데이트",
     "updateLinksSkip": "그대로 두기",
-    "updateLinksDone": "노트 {{notes}}개의 링크를 업데이트했습니다."
+    "updateLinksDone": "노트 {{notes}}개의 링크를 업데이트했습니다.",
+    "gateExplain": "볼트는 이 기기의 폴더일 뿐입니다. 노트는 일반 Markdown으로 남고, Sync나 원격 미디어를 켜기 전에는 기기를 떠나지 않습니다.",
+    "createWithStarters": "예제 노트로 시작",
+    "createWithStartersHelp": "Welcome, Inbox, 오늘 Daily 노트를 추가합니다. 언제든 삭제할 수 있습니다."
   },
   "trash": {
     "permanentlyDeleteConfirm": "«{{name}}»을(를) 영구 삭제할까요? 되돌릴 수 없습니다.",
@@ -1969,5 +1975,19 @@
     "noAssistModel": "No Assist model installed — transcript saved; install a model for summary and actions.",
     "assistFailed": "Assist failed — transcript was still saved.",
     "makeMeetingNote": "회의 노트 만들기"
+  },
+  "onboarding": {
+    "cardTitle": "시작하기",
+    "cardHelp": "볼트를 익히는 짧은 체크리스트입니다. 언제든 닫고 설정에서 다시 볼 수 있습니다.",
+    "dismiss": "닫기",
+    "doStep": "실행",
+    "modelsHint": "Assist, 받아쓰기, 읽어주기는 선택적 온디바이스 모델입니다(건너뛸 수 있음).",
+    "steps": {
+      "write": "노트 작성",
+      "link": "[[wiki]]로 두 노트 연결",
+      "due": "@due(…) 작업 추가",
+      "commands": "빠른 열기 또는 명령 오버레이 사용해 보기",
+      "backup": "Sync 또는 백업 설정"
+    }
   }
 }

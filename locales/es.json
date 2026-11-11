@@ -620,7 +620,10 @@
     "briefOnThisDay": "Show “On this day” in the Morning brief",
     "briefOnThisDayHelp": "Daily notes from a week ago, a month ago, and the same date in earlier years.",
     "briefRediscover": "Show “Rediscover” in the Morning brief",
-    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default."
+    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default.",
+    "showGettingStarted": "Mostrar Primeros pasos otra vez",
+    "showGettingStartedHelp": "Vuelve a mostrar la checklist del primer uso en el Brief matutino y el editor vacío.",
+    "showGettingStartedDone": "La tarjeta Primeros pasos volverá a mostrarse en este vault."
   },
   "vault": {
     "openFolder": "Abrir carpeta del vault",
@@ -675,7 +678,10 @@
     "updateLinksMessage": "{{links}} enlaces en {{notes}} notas dejarían de apuntar a esta nota:\n{{list}}",
     "updateLinksConfirm": "Actualizar enlaces",
     "updateLinksSkip": "Dejar como está",
-    "updateLinksDone": "Enlaces actualizados en {{notes}} notas."
+    "updateLinksDone": "Enlaces actualizados en {{notes}} notas.",
+    "gateExplain": "Un vault es solo una carpeta en este dispositivo. Las notas siguen en Markdown plano; nada sale del dispositivo hasta que actives Sync o medios remotos.",
+    "createWithStarters": "Empezar con notas de ejemplo",
+    "createWithStartersHelp": "Añade Welcome, Inbox y la Daily de hoy. Puedes borrarlas cuando quieras."
   },
   "trash": {
     "permanentlyDeleteConfirm": "¿Eliminar «{{name}}» permanentemente? No se puede deshacer.",
@@ -1969,5 +1975,19 @@
     "noAssistModel": "No Assist model installed — transcript saved; install a model for summary and actions.",
     "assistFailed": "Assist failed — transcript was still saved.",
     "makeMeetingNote": "Crear nota de reunión"
+  },
+  "onboarding": {
+    "cardTitle": "Primeros pasos",
+    "cardHelp": "Una checklist corta mientras conoces el vault. Ciérrala cuando quieras — vuelve desde Ajustes.",
+    "dismiss": "Cerrar",
+    "doStep": "Hacerlo",
+    "modelsHint": "Assist, Dictado y Leer en voz alta son descargas opcionales de modelos en el dispositivo (puedes omitirlas).",
+    "steps": {
+      "write": "Escribir una nota",
+      "link": "Enlazar dos notas con [[wiki]]",
+      "due": "Añadir una tarea con @due(…)",
+      "commands": "Probar Apertura rápida o el overlay de Comandos",
+      "backup": "Configurar Sync o copias de seguridad"
+    }
   }
 }

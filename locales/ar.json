@@ -620,7 +620,10 @@
     "briefOnThisDay": "Show “On this day” in the Morning brief",
     "briefOnThisDayHelp": "Daily notes from a week ago, a month ago, and the same date in earlier years.",
     "briefRediscover": "Show “Rediscover” in the Morning brief",
-    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default."
+    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default.",
+    "showGettingStarted": "إظهار البدء مرة أخرى",
+    "showGettingStartedHelp": "يعيد بطاقة قائمة البدء في الملخص الصباحي والمحرر الفارغ.",
+    "showGettingStartedDone": "ستظهر بطاقة البدء مجددًا لهذه الخزنة."
   },
   "vault": {
     "openFolder": "فتح مجلد vault",
@@ -675,7 +678,10 @@
     "updateLinksMessage": "{{links}} رابطًا في {{notes}} ملاحظة لن تشير بعد الآن إلى هذه الملاحظة:\n{{list}}",
     "updateLinksConfirm": "تحديث الروابط",
     "updateLinksSkip": "الإبقاء كما هي",
-    "updateLinksDone": "تم تحديث الروابط في {{notes}} ملاحظة."
+    "updateLinksDone": "تم تحديث الروابط في {{notes}} ملاحظة.",
+    "gateExplain": "الخزنة مجرد مجلد على هذا الجهاز. تبقى الملاحظات Markdown عاديًا؛ لا شيء يغادر الجهاز إلا بعد تفعيل المزامنة أو الوسائط البعيدة.",
+    "createWithStarters": "البدء بملاحظات نموذجية",
+    "createWithStartersHelp": "يضيف Welcome وInbox وملاحظة اليوم Daily. يمكنك حذفها في أي وقت."
   },
   "trash": {
     "permanentlyDeleteConfirm": "حذف «{{name}}» نهائيًا؟ لا يمكن التراجع.",
@@ -1969,5 +1975,19 @@
     "noAssistModel": "No Assist model installed — transcript saved; install a model for summary and actions.",
     "assistFailed": "Assist failed — transcript was still saved.",
     "makeMeetingNote": "إنشاء ملاحظة اجتماع"
+  },
+  "onboarding": {
+    "cardTitle": "البدء",
+    "cardHelp": "قائمة قصيرة أثناء التعرف على الخزنة. أغلقها متى شئت — وتعود من الإعدادات.",
+    "dismiss": "إغلاق",
+    "doStep": "نفّذ",
+    "modelsHint": "المساعد والإملاء والقراءة بصوت عالٍ تنزيلات نماذج اختيارية على الجهاز (يمكنك تخطيها).",
+    "steps": {
+      "write": "اكتب ملاحظة",
+      "link": "اربط ملاحظتين بـ [[wiki]]",
+      "due": "أضف مهمة مع @due(…)",
+      "commands": "جرّب الفتح السريع أو لوحة الأوامر",
+      "backup": "أعد المزامنة أو النسخ الاحتياطي"
+    }
   }
 }

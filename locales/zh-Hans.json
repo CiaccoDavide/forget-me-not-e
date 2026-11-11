@@ -620,7 +620,10 @@
     "briefOnThisDay": "Show “On this day” in the Morning brief",
     "briefOnThisDayHelp": "Daily notes from a week ago, a month ago, and the same date in earlier years.",
     "briefRediscover": "Show “Rediscover” in the Morning brief",
-    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default."
+    "briefRediscoverHelp": "Three older notes each day (stable for the day). Off by default.",
+    "showGettingStarted": "再次显示开始使用",
+    "showGettingStartedHelp": "在晨间简报和空编辑器中重新显示首次清单。",
+    "showGettingStartedDone": "此仓库将再次显示「开始使用」卡片。"
   },
   "vault": {
     "openFolder": "打开 vault 文件夹",
@@ -675,7 +678,10 @@
     "updateLinksMessage": "{{notes}} 篇笔记中的 {{links}} 个链接将不再指向这篇笔记：\n{{list}}",
     "updateLinksConfirm": "更新链接",
     "updateLinksSkip": "保持不变",
-    "updateLinksDone": "已更新 {{notes}} 篇笔记中的链接。"
+    "updateLinksDone": "已更新 {{notes}} 篇笔记中的链接。",
+    "gateExplain": "仓库只是本机上的一个文件夹。笔记保持纯 Markdown；在开启同步或远程媒体之前，内容不会离开本机。",
+    "createWithStarters": "使用示例笔记开始",
+    "createWithStartersHelp": "添加 Welcome、Inbox 和今日 Daily 笔记。可随时删除。"
   },
   "trash": {
     "permanentlyDeleteConfirm": "永久删除「{{name}}」？无法撤销。",
@@ -1969,5 +1975,19 @@
     "noAssistModel": "No Assist model installed — transcript saved; install a model for summary and actions.",
     "assistFailed": "Assist failed — transcript was still saved.",
     "makeMeetingNote": "生成会议笔记"
+  },
+  "onboarding": {
+    "cardTitle": "开始使用",
+    "cardHelp": "熟悉仓库时的简短清单。可随时关闭，可在设置中再次显示。",
+    "dismiss": "关闭",
+    "doStep": "去做",
+    "modelsHint": "助手、听写与朗读是可选的本地模型下载（可跳过）。",
+    "steps": {
+      "write": "写一条笔记",
+      "link": "用 [[wiki]] 链接两条笔记",
+      "due": "添加带 @due(…) 的任务",
+      "commands": "试用快速打开或命令面板",
+      "backup": "设置同步或备份"
+    }
   }
 }

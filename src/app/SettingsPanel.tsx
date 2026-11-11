@@ -648,6 +648,18 @@ export function SettingsPanel({
           ],
         },
         {
+          id: "onboarding" as const,
+          tab: "general" as const,
+          title: t("settings.showGettingStarted"),
+          terms: [
+            t("settings.showGettingStarted"),
+            t("settings.showGettingStartedHelp"),
+            "getting started",
+            "onboarding",
+            "checklist",
+          ],
+        },
+        {
           id: "weather" as const,
           tab: "general" as const,
           title: t("weather.settingsTitle"),

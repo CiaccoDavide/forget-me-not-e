@@ -42,6 +42,7 @@ import {
   printNoteAsPdf,
 } from "../../editor/exportNote";
 import { WorkspaceCtxProvider } from "./WorkspaceCtx";
+import { markOnboardingCommandsUsed } from "../onboarding/OnboardingHost";
 import { MainModePanel } from "./MainModePanel";
 import {
   prefsFromAppConfig,
@@ -383,6 +384,12 @@ export function Workspace({
   >(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+
+  useEffect(() => {
+    if (quickOpenOpen || commandOpen) {
+      void markOnboardingCommandsUsed();
+    }
+  }, [quickOpenOpen, commandOpen]);
   const [assistOpenRequest, setAssistOpenRequest] = useState(0);
   const [meetingCaptureOpen, setMeetingCaptureOpen] = useState(false);
   const [commandPtt, setCommandPtt] = useState(false);
@@ -3722,6 +3729,8 @@ export function Workspace({
           setMainMode,
           setMediaRefreshToken,
           setOkMsg,
+          setQuickOpenOpen,
+          setQuickOpenCommands,
           setRevealCursor,
           setRevealLine,
           setSelectedFolderPath,
