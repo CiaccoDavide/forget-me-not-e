@@ -10,6 +10,7 @@ step "lint";             npm run --silent lint
 step "selftests";        npm test --silent
 step "build";            npx vite build --logLevel warn
 step "fetch-tts script"; bash -n scripts/fetch-tts-sidecar.sh
+step "release-android script"; bash -n scripts/release-android.sh
 step "cargo fmt";        (cd src-tauri && cargo fmt --check)
 step "cargo clippy";     (cd src-tauri && cargo clippy --quiet --all-targets -- -D warnings)
 step "cargo test";       (cd src-tauri && cargo test --quiet)

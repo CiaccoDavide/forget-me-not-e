@@ -2,6 +2,7 @@
 
 ### Added
 
+- Android build/release first lap: `applicationId` matches desktop (`com.davidecondense.forgetmenote`), `versionCode` from semver (Tauri formula), `scripts/release-android.sh` / `npm run release:android` (APK+AAB → `dist/android/` + sha256; Gradle signs when `ANDROID_KEYSTORE_*` is set), `docs/android-privacy.md`, working.md ritual. Real keystore, GitHub Release attach, and store listings still later (#150).
 - Android parity matrix first lap: `docs/android-parity.json` → generated `docs/android-parity.md` (mainModes, capabilities, key surfaces), selftest coverage, optional `cargo check --target aarch64-linux-android` in `npm run ci`, stub device matrix / budgets / release checklist. Device measurements and TalkBack pass still later (#149).
 - ADR-0013: Android on-device AI direction — sherpa-onnx for Dictation/Read aloud later, llama.cpp in-process for Assist later, Needle optional with command-palette fallback; keep ADR-0008 (no OS speech); mobile AI capabilities stay off until #147/#148. Device benchmarks still open on #146 (#146).
 - Android portable vault zip first lap: dialog allow-list remembers content URIs as well as paths, `tauri-plugin-fs` writes/reads those URIs, Settings → Export vault zip works via Save on mobile, and VaultGate can import a zip into a named managed vault. ICS/OPML/HTML Share, backups SAF, and PDF print still later (#145).

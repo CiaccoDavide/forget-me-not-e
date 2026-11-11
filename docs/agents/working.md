@@ -113,6 +113,24 @@ On-device AI (ADR-0013 / #146): Android keeps `assist` / `dictation` / `readAlou
 
 Android parity (#149): edit [`docs/android-parity.json`](../android-parity.json), then `npm run parity:android` to regenerate [`docs/android-parity.md`](../android-parity.md). Selftest enforces every `MAIN_MODES` / `CAPABILITY_KEYS` id has a row. `npm run ci` optionally runs `cargo check --target aarch64-linux-android` when that rustup target is installed.
 
+Android release (#150 first lap):
+
+- **applicationId** = desktop identifier `com.davidecondense.forgetmenote` (no `.android` suffix).
+- **versionName** = semver from `package.json` / `tauri.conf.json` (same bump ritual as desktop).
+- **versionCode** = Tauri formula `major * 1_000_000 + minor * 1_000 + patch` (e.g. `1.46.0` → `1046000`), written into `gen/android/app/tauri.properties`. Check with `node scripts/android-version-code.mjs` or `src/app/androidVersion.selftest.ts`.
+- Build / collect / checksum:
+
+  ```bash
+  npm run release:android              # aarch64 APK + AAB → dist/android/
+  npm run release:android -- --dry-run # print version plan only
+  # Signed release (keystore never in-repo):
+  export ANDROID_KEYSTORE_PATH=… ANDROID_KEYSTORE_PASSWORD=… ANDROID_KEY_ALIAS=…
+  npm run release:android
+  ```
+
+- Privacy summary for stores / installers: [`docs/android-privacy.md`](../android-privacy.md).
+- Still human / later: generate & store the upload keystore, attach first APK to a GitHub Release, Play/F-Droid, in-app APK update checker, R8/data-extraction polish.
+
 ## Tests
 
 - Prefer `*.selftest.ts` next to the module (plain asserts, no framework).
