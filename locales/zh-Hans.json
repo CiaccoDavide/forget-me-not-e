@@ -1029,7 +1029,7 @@
     "navForward": "在笔记历史中前进",
     "spaceSlot": "按槽位切换工作台（⌘⌃1–9 / Ctrl+Alt+1–9）",
     "moveNote": "将所选笔记移到其他文件夹（在笔记树中）",
-    "toggleSidebar": "显示或隐藏侧边栏",
+    "toggleSidebar": "展开或折叠侧边栏",
     "openSettings": "设置",
     "switchViews": "笔记 · 日历 · 专注 · 资料库 · 简报 · 洞察",
     "readAloud": "朗读（开始 / 切换）",
@@ -1407,13 +1407,16 @@
     "vaultRoot": "库根目录",
     "treeLabel": "笔记",
     "open": "打开",
-    "moveToPrompt": "移动到文件夹（留空表示库根目录）"
+    "moveToPrompt": "移动到文件夹（留空表示库根目录）",
+    "recent": "最近"
   },
   "sidebar": {
-    "show": "显示侧边栏",
-    "hide": "隐藏侧边栏",
+    "show": "展开侧边栏",
+    "hide": "折叠侧边栏",
     "resize": "调整侧边栏宽度",
-    "toggleKeys": "⌘\\ / Ctrl+\\"
+    "toggleKeys": "⌘\\ / Ctrl+\\",
+    "railLabel": "主要模式",
+    "notesFlyout": "笔记"
   },
   "news": {
     "title": "新闻",

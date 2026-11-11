@@ -1029,7 +1029,7 @@
     "navForward": "Note suivante dans l’historique",
     "spaceSlot": "Changer de bureau par emplacement (⌘⌃1–9 / Ctrl+Alt+1–9)",
     "moveNote": "Déplacer la note sélectionnée vers un autre dossier (dans l'arborescence)",
-    "toggleSidebar": "Afficher ou masquer la barre latérale",
+    "toggleSidebar": "Développer ou réduire la barre latérale",
     "openSettings": "Réglages",
     "switchViews": "Note · Calendrier · Focus · Bibliothèque · Brief · Insight",
     "readAloud": "Lecture à voix haute (démarrer / basculer)",
@@ -1407,13 +1407,16 @@
     "vaultRoot": "Racine du coffre",
     "treeLabel": "Notes",
     "open": "Ouvrir",
-    "moveToPrompt": "Déplacer vers le dossier (vide = racine du coffre)"
+    "moveToPrompt": "Déplacer vers le dossier (vide = racine du coffre)",
+    "recent": "Récentes"
   },
   "sidebar": {
-    "show": "Afficher la barre latérale",
-    "hide": "Masquer la barre latérale",
+    "show": "Développer la barre latérale",
+    "hide": "Réduire la barre latérale",
     "resize": "Redimensionner la barre latérale",
-    "toggleKeys": "⌘\\ / Ctrl+\\"
+    "toggleKeys": "⌘\\ / Ctrl+\\",
+    "railLabel": "Modes principaux",
+    "notesFlyout": "Notes"
   },
   "news": {
     "title": "Actualités",

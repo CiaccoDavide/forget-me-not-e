@@ -768,7 +768,8 @@
     "vaultRoot": "Vault root",
     "treeLabel": "Notes",
     "open": "Open",
-    "moveToPrompt": "Move to folder (leave empty for the vault root)"
+    "moveToPrompt": "Move to folder (leave empty for the vault root)",
+    "recent": "Recent"
   },
   "org": {
     "perspectives": "Perspectives",
@@ -1086,7 +1087,7 @@
     "holdCommand": "Hold for voice command (release to run)",
     "spaceSlot": "Switch desk by shortcut slot (⌘⌃1–9 / Ctrl+Alt+1–9)",
     "moveNote": "Move the selected note to another folder (in the note tree)",
-    "toggleSidebar": "Show or hide the sidebar",
+    "toggleSidebar": "Expand or collapse the sidebar",
     "openSettings": "Settings",
     "switchViews": "Note · Calendar · Focus · Library · Brief · Insight",
     "readAloud": "Read aloud (toggle / start)",
@@ -1437,10 +1438,12 @@
     "forecastSummary": "Today {{today}} · next 7 days {{week}} · next 30 days {{month}}"
   },
   "sidebar": {
-    "show": "Show sidebar",
-    "hide": "Hide sidebar",
+    "show": "Expand sidebar",
+    "hide": "Collapse sidebar",
     "resize": "Resize sidebar",
-    "toggleKeys": "⌘\\ / Ctrl+\\"
+    "toggleKeys": "⌘\\ / Ctrl+\\",
+    "railLabel": "Main modes",
+    "notesFlyout": "Notes"
   },
   "news": {
     "title": "News",

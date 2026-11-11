@@ -1029,7 +1029,7 @@
     "navForward": "In Notizverlauf vor",
     "spaceSlot": "Schreibtisch per Slot wechseln (⌘⌃1–9 / Ctrl+Alt+1–9)",
     "moveNote": "Ausgewählte Notiz in einen anderen Ordner verschieben (im Notizbaum)",
-    "toggleSidebar": "Seitenleiste ein- oder ausblenden",
+    "toggleSidebar": "Seitenleiste ein- oder ausklappen",
     "openSettings": "Einstellungen",
     "switchViews": "Notiz · Kalender · Fokus · Bibliothek · Briefing · Insight",
     "readAloud": "Vorlesen (starten / umschalten)",
@@ -1407,13 +1407,16 @@
     "vaultRoot": "Vault-Stamm",
     "treeLabel": "Notizen",
     "open": "Öffnen",
-    "moveToPrompt": "In Ordner verschieben (leer = Vault-Stamm)"
+    "moveToPrompt": "In Ordner verschieben (leer = Vault-Stamm)",
+    "recent": "Zuletzt"
   },
   "sidebar": {
-    "show": "Seitenleiste einblenden",
-    "hide": "Seitenleiste ausblenden",
+    "show": "Seitenleiste erweitern",
+    "hide": "Seitenleiste einklappen",
     "resize": "Seitenleiste anpassen",
-    "toggleKeys": "⌘\\ / Ctrl+\\"
+    "toggleKeys": "⌘\\ / Ctrl+\\",
+    "railLabel": "Hauptmodi",
+    "notesFlyout": "Notizen"
   },
   "news": {
     "title": "Nachrichten",

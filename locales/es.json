@@ -1029,7 +1029,7 @@
     "navForward": "Adelante en el historial de notas",
     "spaceSlot": "Cambiar escritorio por ranura (⌘⌃1–9 / Ctrl+Alt+1–9)",
     "moveNote": "Mover la nota seleccionada a otra carpeta (en el árbol de notas)",
-    "toggleSidebar": "Mostrar u ocultar la barra lateral",
+    "toggleSidebar": "Expandir o contraer la barra lateral",
     "openSettings": "Ajustes",
     "switchViews": "Nota · Calendario · Enfoque · Biblioteca · Resumen · Insight",
     "readAloud": "Leer en voz alta (iniciar / alternar)",
@@ -1407,13 +1407,16 @@
     "vaultRoot": "Raíz del vault",
     "treeLabel": "Notas",
     "open": "Abrir",
-    "moveToPrompt": "Mover a la carpeta (vacío = raíz del vault)"
+    "moveToPrompt": "Mover a la carpeta (vacío = raíz del vault)",
+    "recent": "Recientes"
   },
   "sidebar": {
-    "show": "Mostrar barra lateral",
-    "hide": "Ocultar barra lateral",
+    "show": "Expandir barra lateral",
+    "hide": "Contraer barra lateral",
     "resize": "Cambiar tamaño de la barra lateral",
-    "toggleKeys": "⌘\\ / Ctrl+\\"
+    "toggleKeys": "⌘\\ / Ctrl+\\",
+    "railLabel": "Modos principales",
+    "notesFlyout": "Notas"
   },
   "news": {
     "title": "Noticias",

@@ -12,6 +12,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Collapsed sidebar is an icon rail (⌘\\): every main mode stays one click away, logo/expand at the top, Settings pinned at the bottom; Notes opens a floating filter + pinned + recent + tree panel (#152).
 - Note templates expand `{{date}}` / `{{date±Nd}}` / `{{time}}` / `{{week}}` / `{{weekday}}` / `{{clipboard}}` / `{{selection}}` / `{{cursor}}` (slash insert and create); Settings → Vault can pick separate templates for Daily, Weekly, Quick capture and Clipping (#116).
 - Richer recurrence on `@due` / `@event`: `every:year`, intervals (`every:2week`, `every:3month`, …), `every:weekday`, and named weekdays (`every:mon,thu`); Calendar / Upcoming / completion advance, reminders after Quit, ICS import/export, and the Format → Repeat picker follow the same shorthand (#115).
 - Daily note rollover: Settings → General (Off / Ask / Always) can carry unfinished tasks from recent Daily notes into today under `## Carried over`; Move marks the source with strikethrough + a wiki link to today, Copy leaves sources open; Morning brief offers Carry over unfinished (#114).

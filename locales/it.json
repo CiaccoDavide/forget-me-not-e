@@ -1029,7 +1029,7 @@
     "zenMode": "Attiva/disattiva modalità zen (nasconde chrome; Esc esce)",
     "spaceSlot": "Cambia scrivania per slot (⌘⌃1–9 / Ctrl+Alt+1–9)",
     "moveNote": "Sposta la nota selezionata in un'altra cartella (nell'albero delle note)",
-    "toggleSidebar": "Mostra o nascondi la barra laterale",
+    "toggleSidebar": "Espandi o comprimi la barra laterale",
     "openSettings": "Impostazioni",
     "switchViews": "Nota · Calendario · Focus · Libreria · Riepilogo · Insight",
     "readAloud": "Leggi ad alta voce (avvia / alterna)",
@@ -1407,13 +1407,16 @@
     "vaultRoot": "Radice del vault",
     "treeLabel": "Note",
     "open": "Apri",
-    "moveToPrompt": "Sposta nella cartella (lascia vuoto per la radice del vault)"
+    "moveToPrompt": "Sposta nella cartella (lascia vuoto per la radice del vault)",
+    "recent": "Recenti"
   },
   "sidebar": {
-    "show": "Mostra barra laterale",
-    "hide": "Nascondi barra laterale",
+    "show": "Espandi barra laterale",
+    "hide": "Comprimi barra laterale",
     "resize": "Ridimensiona barra laterale",
-    "toggleKeys": "⌘\\ / Ctrl+\\"
+    "toggleKeys": "⌘\\ / Ctrl+\\",
+    "railLabel": "Modalità principali",
+    "notesFlyout": "Note"
   },
   "news": {
     "title": "Notizie",

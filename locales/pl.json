@@ -1029,7 +1029,7 @@
     "navForward": "Dalej w historii notatek",
     "spaceSlot": "Przełącz biurko slotem (⌘⌃1–9 / Ctrl+Alt+1–9)",
     "moveNote": "Przenieś zaznaczoną notatkę do innego folderu (w drzewie notatek)",
-    "toggleSidebar": "Pokaż lub ukryj pasek boczny",
+    "toggleSidebar": "Rozwiń lub zwiń pasek boczny",
     "openSettings": "Ustawienia",
     "switchViews": "Notatka · Kalendarz · Skupienie · Biblioteka · Podsumowanie · Insight",
     "readAloud": "Czytaj na głos (start / przełącz)",
@@ -1407,13 +1407,16 @@
     "vaultRoot": "Katalog główny sejfu",
     "treeLabel": "Notatki",
     "open": "Otwórz",
-    "moveToPrompt": "Przenieś do folderu (puste = katalog główny sejfu)"
+    "moveToPrompt": "Przenieś do folderu (puste = katalog główny sejfu)",
+    "recent": "Ostatnie"
   },
   "sidebar": {
-    "show": "Pokaż pasek boczny",
-    "hide": "Ukryj pasek boczny",
+    "show": "Rozwiń pasek boczny",
+    "hide": "Zwiń pasek boczny",
     "resize": "Zmień rozmiar paska bocznego",
-    "toggleKeys": "⌘\\ / Ctrl+\\"
+    "toggleKeys": "⌘\\ / Ctrl+\\",
+    "railLabel": "Główne tryby",
+    "notesFlyout": "Notatki"
   },
   "news": {
     "title": "Wiadomości",

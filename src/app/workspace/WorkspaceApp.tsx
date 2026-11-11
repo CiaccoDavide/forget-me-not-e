@@ -14,7 +14,6 @@ import {
   LogOut,
   MoreHorizontal,
   PanelLeftClose,
-  PanelLeftOpen,
   Pencil,
   Pin,
   Timer,
@@ -217,7 +216,16 @@ import { registerQuitFlush } from "../flushOnQuit";
 import { useStableCallback } from "../useStableCallback";
 import { perspectiveSlotFromKey } from "../slotShortcut";
 import { viewShortcut } from "../viewShortcut";
-import { SIDEBAR_DEFAULT, clampSidebarWidth, sidebarWidthForKey } from "../sidebarSize";
+import {
+  SIDEBAR_COLLAPSED,
+  SIDEBAR_DEFAULT,
+  SIDEBAR_MAX,
+  clampSidebarWidth,
+  resolveSidebarDrag,
+  sidebarResizeForKey,
+} from "../sidebarSize";
+import { SidebarRail } from "./SidebarRail";
+import { NotesFlyout } from "./NotesFlyout";
 import { Toast } from "../../ui/Toast";
 import { recordProfileSignal } from "../../profile/api";
 import { ClipPreview } from "../../clip/ClipPreview";
@@ -443,8 +451,8 @@ export function Workspace({
     saveTimer,
   } = editor;
   const lastNoteTimerRef = useRef<number | null>(null);
-  // Sidebar visibility and width (#68): per-device UI preferences.
-  const [sidebarHidden, setSidebarHidden] = useState(() => {
+  // Sidebar expanded/collapsed + width (#68, #152). Old "hidden" migrates to collapsed.
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     try {
       return localStorage.getItem("fmn-sidebar-hidden") === "1";
     } catch {
@@ -458,15 +466,24 @@ export function Workspace({
       return SIDEBAR_DEFAULT;
     }
   });
+  const [notesFlyoutOpen, setNotesFlyoutOpen] = useState(false);
+  const notesRailBtnRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     try {
-      localStorage.setItem("fmn-sidebar-hidden", sidebarHidden ? "1" : "0");
+      localStorage.setItem("fmn-sidebar-hidden", sidebarCollapsed ? "1" : "0");
       localStorage.setItem("fmn-sidebar-width", String(sidebarWidth));
     } catch {
       /* storage unavailable: keep in memory only */
     }
-  }, [sidebarHidden, sidebarWidth]);
-  const sidebarDrag = useRef<{ startX: number; startWidth: number } | null>(null);
+  }, [sidebarCollapsed, sidebarWidth]);
+  useEffect(() => {
+    if (!sidebarCollapsed) setNotesFlyoutOpen(false);
+  }, [sidebarCollapsed]);
+  const sidebarDrag = useRef<{
+    startX: number;
+    startWidth: number;
+    wasCollapsed: boolean;
+  } | null>(null);
   const readErrorsShownRef = useRef("");
   const showDiskText = showText;
   const diskConflictOpenRef = useRef(false);
@@ -2207,7 +2224,7 @@ export function Workspace({
 
       if (e.key === "\\" && !e.shiftKey && !e.altKey) {
         e.preventDefault();
-        setSidebarHidden((v) => !v);
+        setSidebarCollapsed((v) => !v);
         return;
       }
 
@@ -2845,21 +2862,38 @@ export function Workspace({
     <div
       className="app-shell-main"
       data-zen={zenMode ? "true" : undefined}
-      data-sidebar={sidebarHidden ? "hidden" : undefined}
-      style={{ ["--sidebar-width" as string]: `${sidebarWidth}px` }}
+      data-sidebar={sidebarCollapsed ? "collapsed" : undefined}
+      style={{
+        ["--sidebar-width" as string]: `${sidebarCollapsed ? SIDEBAR_COLLAPSED : sidebarWidth}px`,
+      }}
     >
-      {sidebarHidden && !zenMode && (
-        <button
-          type="button"
-          className="btn btn-ghost btn-icon sidebar-show"
-          title={`${t("sidebar.show")} (${t("sidebar.toggleKeys")})`}
-          aria-label={t("sidebar.show")}
-          onClick={() => setSidebarHidden(false)}
-        >
-          <PanelLeftOpen size={16} strokeWidth={1.75} aria-hidden className="rtl-flip" />
-        </button>
-      )}
       <aside className="sidebar">
+        {sidebarCollapsed ? (
+          <SidebarRail
+            activeMode={mainMode}
+            badges={{
+              openTaskCount,
+              syncAttention: autoSyncHint?.pip === "sync-error",
+            }}
+            notesFlyoutOpen={notesFlyoutOpen}
+            notesButtonRef={notesRailBtnRef}
+            onExpand={() => setSidebarCollapsed(false)}
+            onSelectMode={(mode) => {
+              setNotesFlyoutOpen(false);
+              if (mode === "focus") setFocusLaunch(null);
+              setMainMode(mode);
+            }}
+            onToggleNotesFlyout={() => setNotesFlyoutOpen((o) => !o)}
+            onNewNote={() => void handleNewNote()}
+            onQuickOpen={() => {
+              setSearchOpen(false);
+              setShortcutsOpen(false);
+              setCommandOpen(false);
+              setQuickOpenOpen(true);
+            }}
+          />
+        ) : (
+        <>
         <div className="sidebar-header">
           <div className="sidebar-brand-row">
             <BrandMark />
@@ -2868,7 +2902,7 @@ export function Workspace({
               className="btn btn-ghost btn-icon"
               title={`${t("sidebar.hide")} (${t("sidebar.toggleKeys")})`}
               aria-label={t("sidebar.hide")}
-              onClick={() => setSidebarHidden(true)}
+              onClick={() => setSidebarCollapsed(true)}
             >
               <PanelLeftClose size={16} strokeWidth={1.75} aria-hidden className="rtl-flip" />
             </button>
@@ -3499,37 +3533,94 @@ export function Workspace({
             />
           </div>
         </div>
+        </>
+        )}
         <div
           className="sidebar-resize"
           role="separator"
           aria-orientation="vertical"
           aria-label={t("sidebar.resize")}
-          aria-valuenow={sidebarWidth}
-          aria-valuemin={180}
-          aria-valuemax={420}
+          aria-valuenow={sidebarCollapsed ? SIDEBAR_COLLAPSED : sidebarWidth}
+          aria-valuemin={SIDEBAR_COLLAPSED}
+          aria-valuemax={SIDEBAR_MAX}
           tabIndex={0}
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
-            sidebarDrag.current = { startX: e.clientX, startWidth: sidebarWidth };
+            sidebarDrag.current = {
+              startX: e.clientX,
+              startWidth: sidebarCollapsed ? SIDEBAR_COLLAPSED : sidebarWidth,
+              wasCollapsed: sidebarCollapsed,
+            };
           }}
           onPointerMove={(e) => {
             const d = sidebarDrag.current;
             if (!d) return;
             const rtl = document.documentElement.dir === "rtl";
             const delta = (e.clientX - d.startX) * (rtl ? -1 : 1);
-            setSidebarWidth(clampSidebarWidth(d.startWidth + delta));
+            const next = resolveSidebarDrag(d.startWidth, delta, {
+              collapsed: d.wasCollapsed,
+              lastExpandedWidth: sidebarWidth,
+            });
+            setSidebarCollapsed(next.collapsed);
+            if (!next.collapsed) setSidebarWidth(next.width);
           }}
           onPointerUp={() => {
             sidebarDrag.current = null;
           }}
           onKeyDown={(e) => {
-            const next = sidebarWidthForKey(sidebarWidth, e.key, document.documentElement.dir === "rtl");
+            const next = sidebarResizeForKey(
+              sidebarCollapsed ? SIDEBAR_COLLAPSED : sidebarWidth,
+              e.key,
+              document.documentElement.dir === "rtl",
+              {
+                collapsed: sidebarCollapsed,
+                lastExpandedWidth: sidebarWidth,
+              },
+            );
             if (next == null) return;
             e.preventDefault();
-            setSidebarWidth(next);
+            setSidebarCollapsed(next.collapsed);
+            if (!next.collapsed) setSidebarWidth(next.width);
           }}
         />
       </aside>
+      <NotesFlyout
+        open={notesFlyoutOpen && sidebarCollapsed && !zenMode}
+        anchorRef={notesRailBtnRef}
+        onClose={() => setNotesFlyoutOpen(false)}
+        filter={filter}
+        onFilterChange={setFilter}
+        onNewNote={() => void handleNewNote()}
+        pinnedNotes={pinnedNotes}
+        navStack={navStack}
+        noteName={(path) =>
+          notes.find((n) => n.path === path)?.name.replace(/\.md$/i, "") ??
+          path.replace(/\.md$/i, "").split("/").pop() ??
+          path
+        }
+        onOpenNote={(path) => {
+          void (async () => {
+            await persist();
+            await openNote(path);
+            setMainMode("note");
+          })();
+        }}
+        onTogglePin={(path) => void togglePinnedNote(path)}
+        tree={tree}
+        activePath={mainMode === "note" ? activePath : null}
+        selectedFolderPath={selectedFolderPath}
+        expanded={displayExpanded}
+        onToggleExpand={treeToggleExpand}
+        onSelectFolder={setSelectedFolderPath}
+        onMoveNote={treeMoveNote}
+        noteMeta={treeNoteMeta}
+        folderRollup={treeFolderRollup}
+        folderRollupTitle={formatRollupTitle}
+        onOpenFolderRollup={treeOpenFolderRollup}
+        onRequestMove={treeRequestMove}
+        onNoteAction={treeNoteAction}
+        revealLabel={showInFolderLabel}
+      />
 
       <WorkspaceCtxProvider
         value={{

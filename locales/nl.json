@@ -1029,7 +1029,7 @@
     "navForward": "Vooruit in notitiegeschiedenis",
     "spaceSlot": "Bureau wisselen via slot (⌘⌃1–9 / Ctrl+Alt+1–9)",
     "moveNote": "Geselecteerde notitie naar een andere map verplaatsen (in de notitieboom)",
-    "toggleSidebar": "Zijbalk tonen of verbergen",
+    "toggleSidebar": "Zijbalk in- of uitklappen",
     "openSettings": "Instellingen",
     "switchViews": "Notitie · Agenda · Focus · Bibliotheek · Briefing · Insight",
     "readAloud": "Hardop voorlezen (starten / wisselen)",
@@ -1407,13 +1407,16 @@
     "vaultRoot": "Vault-root",
     "treeLabel": "Notities",
     "open": "Openen",
-    "moveToPrompt": "Verplaatsen naar map (leeg = vault-root)"
+    "moveToPrompt": "Verplaatsen naar map (leeg = vault-root)",
+    "recent": "Recent"
   },
   "sidebar": {
-    "show": "Zijbalk tonen",
-    "hide": "Zijbalk verbergen",
+    "show": "Zijbalk uitklappen",
+    "hide": "Zijbalk inklappen",
     "resize": "Zijbalk aanpassen",
-    "toggleKeys": "⌘\\ / Ctrl+\\"
+    "toggleKeys": "⌘\\ / Ctrl+\\",
+    "railLabel": "Hoofdmodi",
+    "notesFlyout": "Notities"
   },
   "news": {
     "title": "Nieuws",

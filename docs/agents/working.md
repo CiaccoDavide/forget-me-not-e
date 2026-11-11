@@ -45,8 +45,9 @@ Use `src/ui/Modal.tsx` (overlay, `role="dialog"`, accessible name, focus trap, E
 
 1. Add the mode string to `MainMode` in `Workspace.tsx` **and** `PerspectiveMainMode` in `src/vault/types.ts`.  
 2. Append to `MAIN_MODES` in `src/app/spaces.ts`.  
-3. Render a branch in the Workspace `mainMode === …` chain (`onClose` → `setMainMode("note")`).  
-4. Expose via More menu and/or Needle `CommandHandlers` + `COMMAND_TOOLS` in `src/commands/tools.ts`.
+3. Add one row to `MODE_NAV_RAIL` (or `MODE_NAV_SETTINGS`) in `src/app/modeNav.ts` — icon, `labelKey`, optional badge — so the collapsed **icon rail** picks it up (#152).  
+4. Render a branch in the Workspace `mainMode === …` chain (`onClose` → `setMainMode("note")`).  
+5. Expose via More menu and/or Needle `CommandHandlers` + `COMMAND_TOOLS` in `src/commands/tools.ts`.
 
 ## How to add a Relax game
 

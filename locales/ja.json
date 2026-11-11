@@ -1029,7 +1029,7 @@
     "navForward": "ノート履歴を進む",
     "spaceSlot": "スロットでデスク切替（⌘⌃1–9 / Ctrl+Alt+1–9）",
     "moveNote": "選択中のノートを別のフォルダーへ移動（ノートツリー内）",
-    "toggleSidebar": "サイドバーの表示/非表示",
+    "toggleSidebar": "サイドバーの展開／折りたたみ",
     "openSettings": "設定",
     "switchViews": "ノート · カレンダー · フォーカス · ライブラリ · ブリーフ · インサイト",
     "readAloud": "読み上げ（開始 / 切替）",
@@ -1407,13 +1407,16 @@
     "vaultRoot": "ボールトのルート",
     "treeLabel": "ノート",
     "open": "開く",
-    "moveToPrompt": "フォルダーへ移動（空欄でボールトのルート）"
+    "moveToPrompt": "フォルダーへ移動（空欄でボールトのルート）",
+    "recent": "最近"
   },
   "sidebar": {
-    "show": "サイドバーを表示",
-    "hide": "サイドバーを隠す",
+    "show": "サイドバーを展開",
+    "hide": "サイドバーを折りたたむ",
     "resize": "サイドバーのサイズを変更",
-    "toggleKeys": "⌘\\ / Ctrl+\\"
+    "toggleKeys": "⌘\\ / Ctrl+\\",
+    "railLabel": "メインモード",
+    "notesFlyout": "ノート"
   },
   "news": {
     "title": "ニュース",
