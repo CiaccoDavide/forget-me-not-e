@@ -1524,7 +1524,39 @@
     "breakOfferTitle": "쉬는 시간입니다.",
     "breakOfferOpen": "휴식 시간에 쉬기",
     "breakOver": "휴식이 끝났습니다.",
-    "breakOverBackToFocus": "Focus로 돌아가기"
+    "breakOverBackToFocus": "Focus로 돌아가기",
+    "games": {
+      "words": {
+        "title": "Letterbloom",
+        "blurb": "숨겨진 다섯 글자 단어를 여섯 번 안에 맞혀 보세요.",
+        "howTo": "다섯 글자 영어 단어를 입력하고 Enter를 누르세요. 각 글자가 표시됩니다:\n✓ 채워진 칸 — 글자와 위치 모두 맞음\n↔ 점선 칸 — 단어에 있지만 위치가 다름\n회색 칸 — 단어에 없음\n\n‘데일리’는 하루 한 단어이며 연속 기록에 반영됩니다. ‘연습’은 무제한입니다. 하드 모드에서는 드러난 힌트를 다음 추측에 반드시 사용해야 합니다."
+      }
+    },
+    "words": {
+      "mode": "게임 모드",
+      "daily": "데일리",
+      "practice": "연습",
+      "hardMode": "하드 모드",
+      "board": "추측",
+      "keyboard": "키보드",
+      "enter": "Enter",
+      "backspace": "글자 지우기",
+      "tooShort": "글자가 부족합니다.",
+      "notInList": "단어 목록에 없습니다.",
+      "hardPosition": "하드 모드: {{letter}}은(는) {{position}}번째 자리에 있어야 합니다.",
+      "hardMissing": "하드 모드: 추측에 {{letter}}이(가) 포함되어야 합니다.",
+      "won": "{{count}}번 만에 정답.",
+      "lost": "정답은 {{word}}였습니다.",
+      "doneToday": "내일 새 데일리 단어가 나옵니다.",
+      "newPractice": "새 연습 단어",
+      "rowLabel": "추측 {{n}}: {{detail}}",
+      "rowEmpty": "추측 {{n}}: 비어 있음",
+      "mark": {
+        "correct": "정답",
+        "present": "다른 위치에 있음",
+        "absent": "단어에 없음"
+      }
+    }
   },
   "funfact": {
     "title": "오늘의 재미있는 사실",

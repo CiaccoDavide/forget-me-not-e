@@ -1,0 +1,159 @@
+/* Letterbloom (#131). Marks use shape + glyph as well as colour. */
+.lb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 30rem;
+}
+
+.lb-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.lb-hard {
+  margin: 0;
+}
+
+.lb-grid {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.lb-row {
+  display: grid;
+  grid-template-columns: repeat(5, 3rem);
+  gap: 0.35rem;
+}
+
+.lb-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 3rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.lb-tile[data-filled] {
+  border-color: var(--text-dim);
+}
+
+.lb-tile[data-mark="correct"] {
+  background: var(--accent);
+  border: 2px solid var(--accent);
+  color: var(--bg);
+}
+
+.lb-tile[data-mark="present"] {
+  background: var(--warn-soft);
+  border: 2px dashed var(--warn);
+}
+
+.lb-tile[data-mark="absent"] {
+  background: var(--surface-inset);
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.lb-glyph {
+  position: absolute;
+  inset-block-start: 0.1rem;
+  inset-inline-end: 0.25rem;
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.lb-message {
+  min-height: 1.4rem;
+  margin: 0;
+  text-align: center;
+}
+
+.lb-after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.lb-keys {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: 100%;
+}
+
+.lb-key-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.lb-key {
+  position: relative;
+  appearance: none;
+  flex: 1 1 0;
+  max-width: 2.6rem;
+  min-height: 2.6rem;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lb-key:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.lb-key-wide {
+  flex: 1.6 1 0;
+  max-width: 4.2rem;
+  font-size: 0.75rem;
+}
+
+.lb-key[data-mark="correct"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+.lb-key[data-mark="present"] {
+  background: var(--warn-soft);
+  border: 1px dashed var(--warn);
+}
+
+.lb-key[data-mark="absent"] {
+  background: var(--surface-inset);
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.lb-key .lb-glyph {
+  font-size: 0.5rem;
+}
+
+.lb .mode-segmented {
+  grid-template-columns: repeat(2, auto);
+}
+
+.lb .mode-segmented button {
+  padding: 0.45rem 0.9rem;
+}

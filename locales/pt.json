@@ -1524,7 +1524,39 @@
     "breakOfferTitle": "Hora da pausa.",
     "breakOfferOpen": "Relaxar durante a pausa",
     "breakOver": "Pausa terminada.",
-    "breakOverBackToFocus": "Voltar ao Focus"
+    "breakOverBackToFocus": "Voltar ao Focus",
+    "games": {
+      "words": {
+        "title": "Letterbloom",
+        "blurb": "Adivinhe a palavra escondida de cinco letras em seis tentativas.",
+        "howTo": "Escreva uma palavra inglesa de cinco letras e prima Enter. Cada letra é depois marcada:\n✓ casa preenchida — letra certa no sítio certo\n↔ casa tracejada — está na palavra, mas noutro lugar\ncasa cinzenta — não está na palavra\n\nO modo Diário tem uma palavra por dia e conta para a sua sequência. A Prática é ilimitada. No modo difícil, cada pista revelada tem de ser usada na tentativa seguinte."
+      }
+    },
+    "words": {
+      "mode": "Modo de jogo",
+      "daily": "Diário",
+      "practice": "Prática",
+      "hardMode": "Modo difícil",
+      "board": "Tentativas",
+      "keyboard": "Teclado",
+      "enter": "Enter",
+      "backspace": "Apagar letra",
+      "tooShort": "Faltam letras.",
+      "notInList": "Não está na lista de palavras.",
+      "hardPosition": "Modo difícil: {{letter}} tem de ficar na posição {{position}}.",
+      "hardMissing": "Modo difícil: a tentativa tem de conter {{letter}}.",
+      "won": "Resolvido em {{count}}.",
+      "lost": "A palavra era {{word}}.",
+      "doneToday": "Volte amanhã para uma nova palavra do dia.",
+      "newPractice": "Nova palavra de prática",
+      "rowLabel": "Tentativa {{n}}: {{detail}}",
+      "rowEmpty": "Tentativa {{n}}: vazia",
+      "mark": {
+        "correct": "correta",
+        "present": "noutro lugar da palavra",
+        "absent": "não está na palavra"
+      }
+    }
   },
   "funfact": {
     "title": "Curiosidade do dia",

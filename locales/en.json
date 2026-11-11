@@ -1524,7 +1524,39 @@
     "breakOfferTitle": "Break time.",
     "breakOfferOpen": "Relax for the break",
     "breakOver": "Break over.",
-    "breakOverBackToFocus": "Back to Focus"
+    "breakOverBackToFocus": "Back to Focus",
+    "games": {
+      "words": {
+        "title": "Letterbloom",
+        "blurb": "Guess the hidden five-letter word in six tries.",
+        "howTo": "Type a five-letter English word and press Enter. Each letter is then marked:\n✓ filled tile — right letter, right place\n↔ dashed tile — in the word, but elsewhere\nplain grey tile — not in the word\n\nDaily has one word per day and counts towards your streak. Practice is unlimited. In hard mode, every hint you uncover must be used in the next guess."
+      }
+    },
+    "words": {
+      "mode": "Game mode",
+      "daily": "Daily",
+      "practice": "Practice",
+      "hardMode": "Hard mode",
+      "board": "Guesses",
+      "keyboard": "Keyboard",
+      "enter": "Enter",
+      "backspace": "Delete letter",
+      "tooShort": "Not enough letters.",
+      "notInList": "Not in the word list.",
+      "hardPosition": "Hard mode: {{letter}} must stay in position {{position}}.",
+      "hardMissing": "Hard mode: the guess must contain {{letter}}.",
+      "won": "Solved in {{count}}.",
+      "lost": "The word was {{word}}.",
+      "doneToday": "Come back tomorrow for a new daily word.",
+      "newPractice": "New practice word",
+      "rowLabel": "Guess {{n}}: {{detail}}",
+      "rowEmpty": "Guess {{n}}: empty",
+      "mark": {
+        "correct": "correct",
+        "present": "elsewhere in the word",
+        "absent": "not in the word"
+      }
+    }
   },
   "funfact": {
     "title": "Fun fact of the day",

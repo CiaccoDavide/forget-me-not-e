@@ -1524,7 +1524,39 @@
     "breakOfferTitle": "Hora de una pausa.",
     "breakOfferOpen": "Relax durante la pausa",
     "breakOver": "Pausa terminada.",
-    "breakOverBackToFocus": "Volver a Focus"
+    "breakOverBackToFocus": "Volver a Focus",
+    "games": {
+      "words": {
+        "title": "Letterbloom",
+        "blurb": "Adivina la palabra oculta de cinco letras en seis intentos.",
+        "howTo": "Escribe una palabra inglesa de cinco letras y pulsa Intro. Cada letra se marca así:\n✓ casilla rellena — letra correcta en su sitio\n↔ casilla discontinua — está en la palabra, pero en otro lugar\ncasilla gris — no está en la palabra\n\nEl modo Diario tiene una palabra al día y cuenta para tu racha. La Práctica es ilimitada. En modo difícil, cada pista descubierta debe usarse en el siguiente intento."
+      }
+    },
+    "words": {
+      "mode": "Modo de juego",
+      "daily": "Diario",
+      "practice": "Práctica",
+      "hardMode": "Modo difícil",
+      "board": "Intentos",
+      "keyboard": "Teclado",
+      "enter": "Intro",
+      "backspace": "Borrar letra",
+      "tooShort": "Faltan letras.",
+      "notInList": "No está en la lista de palabras.",
+      "hardPosition": "Modo difícil: {{letter}} debe quedarse en la posición {{position}}.",
+      "hardMissing": "Modo difícil: el intento debe contener {{letter}}.",
+      "won": "Resuelto en {{count}}.",
+      "lost": "La palabra era {{word}}.",
+      "doneToday": "Vuelve mañana para una nueva palabra del día.",
+      "newPractice": "Nueva palabra de práctica",
+      "rowLabel": "Intento {{n}}: {{detail}}",
+      "rowEmpty": "Intento {{n}}: vacío",
+      "mark": {
+        "correct": "correcta",
+        "present": "en otro lugar de la palabra",
+        "absent": "no está en la palabra"
+      }
+    }
   },
   "funfact": {
     "title": "Dato curioso del día",

@@ -1524,7 +1524,39 @@
     "breakOfferTitle": "休息时间到了。",
     "breakOfferOpen": "休息时放松一下",
     "breakOver": "休息结束。",
-    "breakOverBackToFocus": "返回 Focus"
+    "breakOverBackToFocus": "返回 Focus",
+    "games": {
+      "words": {
+        "title": "Letterbloom",
+        "blurb": "六次机会内猜出隐藏的五个字母的单词。",
+        "howTo": "输入一个五个字母的英文单词并按回车。每个字母会被标记：\n✓ 实心格 — 字母和位置都正确\n↔ 虚线格 — 单词中有该字母，但位置不对\n灰色格 — 单词中没有该字母\n\n“每日”模式每天一个单词，计入连胜。“练习”模式不限次数。困难模式下，已揭示的提示必须在下一次猜测中使用。"
+      }
+    },
+    "words": {
+      "mode": "游戏模式",
+      "daily": "每日",
+      "practice": "练习",
+      "hardMode": "困难模式",
+      "board": "猜测",
+      "keyboard": "键盘",
+      "enter": "回车",
+      "backspace": "删除字母",
+      "tooShort": "字母不够。",
+      "notInList": "不在单词表中。",
+      "hardPosition": "困难模式：{{letter}} 必须保持在第 {{position}} 位。",
+      "hardMissing": "困难模式：猜测必须包含 {{letter}}。",
+      "won": "{{count}} 次猜中。",
+      "lost": "答案是 {{word}}。",
+      "doneToday": "明天再来猜新的每日单词。",
+      "newPractice": "新的练习单词",
+      "rowLabel": "第 {{n}} 次：{{detail}}",
+      "rowEmpty": "第 {{n}} 次：空",
+      "mark": {
+        "correct": "正确",
+        "present": "位置不对",
+        "absent": "不在单词中"
+      }
+    }
   },
   "funfact": {
     "title": "每日趣闻",

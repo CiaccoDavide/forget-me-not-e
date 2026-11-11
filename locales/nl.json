@@ -1524,7 +1524,39 @@
     "breakOfferTitle": "Tijd voor pauze.",
     "breakOfferOpen": "Ontspannen tijdens de pauze",
     "breakOver": "Pauze voorbij.",
-    "breakOverBackToFocus": "Terug naar Focus"
+    "breakOverBackToFocus": "Terug naar Focus",
+    "games": {
+      "words": {
+        "title": "Letterbloom",
+        "blurb": "Raad het verborgen woord van vijf letters in zes pogingen.",
+        "howTo": "Typ een Engels woord van vijf letters en druk op Enter. Elke letter wordt daarna gemarkeerd:\n✓ gevuld vakje — juiste letter, juiste plek\n↔ gestreept vakje — in het woord, maar elders\ngrijs vakje — niet in het woord\n\nDagelijks heeft één woord per dag en telt mee voor je reeks. Oefenen is onbeperkt. In de moeilijke modus moet je elke gevonden hint in de volgende poging gebruiken."
+      }
+    },
+    "words": {
+      "mode": "Spelmodus",
+      "daily": "Dagelijks",
+      "practice": "Oefenen",
+      "hardMode": "Moeilijke modus",
+      "board": "Pogingen",
+      "keyboard": "Toetsenbord",
+      "enter": "Enter",
+      "backspace": "Letter wissen",
+      "tooShort": "Te weinig letters.",
+      "notInList": "Staat niet in de woordenlijst.",
+      "hardPosition": "Moeilijke modus: {{letter}} moet op positie {{position}} blijven.",
+      "hardMissing": "Moeilijke modus: de poging moet {{letter}} bevatten.",
+      "won": "Opgelost in {{count}}.",
+      "lost": "Het woord was {{word}}.",
+      "doneToday": "Kom morgen terug voor een nieuw dagwoord.",
+      "newPractice": "Nieuw oefenwoord",
+      "rowLabel": "Poging {{n}}: {{detail}}",
+      "rowEmpty": "Poging {{n}}: leeg",
+      "mark": {
+        "correct": "juist",
+        "present": "elders in het woord",
+        "absent": "niet in het woord"
+      }
+    }
   },
   "funfact": {
     "title": "Weetje van de dag",

@@ -1524,7 +1524,39 @@
     "breakOfferTitle": "C’est l’heure de la pause.",
     "breakOfferOpen": "Se détendre pendant la pause",
     "breakOver": "Pause terminée.",
-    "breakOverBackToFocus": "Retour à Focus"
+    "breakOverBackToFocus": "Retour à Focus",
+    "games": {
+      "words": {
+        "title": "Letterbloom",
+        "blurb": "Devinez le mot caché de cinq lettres en six essais.",
+        "howTo": "Saisissez un mot anglais de cinq lettres puis appuyez sur Entrée. Chaque lettre est ensuite marquée :\n✓ case pleine — bonne lettre, bonne place\n↔ case en pointillés — dans le mot, mais ailleurs\ncase grise — absente du mot\n\nLe mode Quotidien propose un mot par jour et compte pour votre série. L’Entraînement est illimité. En mode difficile, chaque indice révélé doit être réutilisé à l’essai suivant."
+      }
+    },
+    "words": {
+      "mode": "Mode de jeu",
+      "daily": "Quotidien",
+      "practice": "Entraînement",
+      "hardMode": "Mode difficile",
+      "board": "Essais",
+      "keyboard": "Clavier",
+      "enter": "Entrée",
+      "backspace": "Effacer la lettre",
+      "tooShort": "Pas assez de lettres.",
+      "notInList": "Absent de la liste de mots.",
+      "hardPosition": "Mode difficile : {{letter}} doit rester en position {{position}}.",
+      "hardMissing": "Mode difficile : l’essai doit contenir {{letter}}.",
+      "won": "Résolu en {{count}}.",
+      "lost": "Le mot était {{word}}.",
+      "doneToday": "Revenez demain pour un nouveau mot du jour.",
+      "newPractice": "Nouveau mot d’entraînement",
+      "rowLabel": "Essai {{n}} : {{detail}}",
+      "rowEmpty": "Essai {{n}} : vide",
+      "mark": {
+        "correct": "correcte",
+        "present": "ailleurs dans le mot",
+        "absent": "absente du mot"
+      }
+    }
   },
   "funfact": {
     "title": "Le saviez-vous du jour",

@@ -1524,7 +1524,39 @@
     "breakOfferTitle": "È ora di una pausa.",
     "breakOfferOpen": "Relax per la pausa",
     "breakOver": "Pausa finita.",
-    "breakOverBackToFocus": "Torna a Focus"
+    "breakOverBackToFocus": "Torna a Focus",
+    "games": {
+      "words": {
+        "title": "Letterbloom",
+        "blurb": "Indovina la parola nascosta di cinque lettere in sei tentativi.",
+        "howTo": "Scrivi una parola inglese di cinque lettere e premi Invio. Ogni lettera viene poi segnata:\n✓ casella piena — lettera giusta al posto giusto\n↔ casella tratteggiata — presente nella parola, ma altrove\ncasella grigia — non presente\n\nLa modalità Giornaliera ha una parola al giorno e conta per la serie. La Pratica è illimitata. In modalità difficile ogni indizio scoperto va usato nel tentativo successivo."
+      }
+    },
+    "words": {
+      "mode": "Modalità di gioco",
+      "daily": "Giornaliera",
+      "practice": "Pratica",
+      "hardMode": "Modalità difficile",
+      "board": "Tentativi",
+      "keyboard": "Tastiera",
+      "enter": "Invio",
+      "backspace": "Cancella lettera",
+      "tooShort": "Lettere insufficienti.",
+      "notInList": "Non è nell'elenco delle parole.",
+      "hardPosition": "Modalità difficile: {{letter}} deve restare in posizione {{position}}.",
+      "hardMissing": "Modalità difficile: il tentativo deve contenere {{letter}}.",
+      "won": "Risolto in {{count}}.",
+      "lost": "La parola era {{word}}.",
+      "doneToday": "Torna domani per una nuova parola del giorno.",
+      "newPractice": "Nuova parola di pratica",
+      "rowLabel": "Tentativo {{n}}: {{detail}}",
+      "rowEmpty": "Tentativo {{n}}: vuoto",
+      "mark": {
+        "correct": "corretta",
+        "present": "altrove nella parola",
+        "absent": "non nella parola"
+      }
+    }
   },
   "funfact": {
     "title": "Curiosità del giorno",

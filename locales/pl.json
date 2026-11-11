@@ -1524,7 +1524,39 @@
     "breakOfferTitle": "Czas na przerwę.",
     "breakOfferOpen": "Relaks na przerwę",
     "breakOver": "Koniec przerwy.",
-    "breakOverBackToFocus": "Wróć do Focus"
+    "breakOverBackToFocus": "Wróć do Focus",
+    "games": {
+      "words": {
+        "title": "Letterbloom",
+        "blurb": "Odgadnij ukryte pięcioliterowe słowo w sześciu próbach.",
+        "howTo": "Wpisz pięcioliterowe angielskie słowo i naciśnij Enter. Każda litera zostanie oznaczona:\n✓ wypełnione pole — dobra litera na dobrym miejscu\n↔ pole przerywane — jest w słowie, ale gdzie indziej\nszare pole — nie ma jej w słowie\n\nTryb Codzienny to jedno słowo dziennie, liczone do serii. Trening jest nieograniczony. W trybie trudnym każda odkryta wskazówka musi zostać użyta w następnej próbie."
+      }
+    },
+    "words": {
+      "mode": "Tryb gry",
+      "daily": "Codzienny",
+      "practice": "Trening",
+      "hardMode": "Tryb trudny",
+      "board": "Próby",
+      "keyboard": "Klawiatura",
+      "enter": "Enter",
+      "backspace": "Usuń literę",
+      "tooShort": "Za mało liter.",
+      "notInList": "Nie ma na liście słów.",
+      "hardPosition": "Tryb trudny: {{letter}} musi zostać na pozycji {{position}}.",
+      "hardMissing": "Tryb trudny: próba musi zawierać {{letter}}.",
+      "won": "Rozwiązano w {{count}}.",
+      "lost": "Słowo to {{word}}.",
+      "doneToday": "Wróć jutro po nowe słowo dnia.",
+      "newPractice": "Nowe słowo treningowe",
+      "rowLabel": "Próba {{n}}: {{detail}}",
+      "rowEmpty": "Próba {{n}}: pusta",
+      "mark": {
+        "correct": "poprawna",
+        "present": "w innym miejscu słowa",
+        "absent": "nie ma w słowie"
+      }
+    }
   },
   "funfact": {
     "title": "Ciekawostka dnia",

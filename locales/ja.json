@@ -1524,7 +1524,39 @@
     "breakOfferTitle": "休憩の時間です。",
     "breakOfferOpen": "休憩中にリラックス",
     "breakOver": "休憩終了です。",
-    "breakOverBackToFocus": "Focus に戻る"
+    "breakOverBackToFocus": "Focus に戻る",
+    "games": {
+      "words": {
+        "title": "Letterbloom",
+        "blurb": "隠された5文字の単語を6回以内に当てましょう。",
+        "howTo": "5文字の英単語を入力して Enter を押します。各文字に印が付きます：\n✓ 塗りつぶし — 文字も位置も正しい\n↔ 破線 — 単語に含まれるが位置が違う\n灰色 — 単語に含まれない\n\n「デイリー」は1日1語で連続記録に数えられます。「練習」は無制限です。ハードモードでは、判明したヒントを次の推測で必ず使います。"
+      }
+    },
+    "words": {
+      "mode": "ゲームモード",
+      "daily": "デイリー",
+      "practice": "練習",
+      "hardMode": "ハードモード",
+      "board": "推測",
+      "keyboard": "キーボード",
+      "enter": "Enter",
+      "backspace": "1文字削除",
+      "tooShort": "文字が足りません。",
+      "notInList": "単語リストにありません。",
+      "hardPosition": "ハードモード：{{letter}} は {{position}} 文字目のままにしてください。",
+      "hardMissing": "ハードモード：推測に {{letter}} を含めてください。",
+      "won": "{{count}} 回で正解。",
+      "lost": "正解は {{word}} でした。",
+      "doneToday": "新しいデイリーの単語は明日です。",
+      "newPractice": "新しい練習用の単語",
+      "rowLabel": "推測 {{n}}：{{detail}}",
+      "rowEmpty": "推測 {{n}}：空",
+      "mark": {
+        "correct": "正解",
+        "present": "位置が違う",
+        "absent": "含まれない"
+      }
+    }
   },
   "funfact": {
     "title": "今日の豆知識",

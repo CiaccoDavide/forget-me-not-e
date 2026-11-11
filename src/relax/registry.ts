@@ -3,7 +3,7 @@
  * under `src/relax/games/`. `load` must be a dynamic import so game code
  * stays out of the startup bundle.
  */
-import type { LucideIcon } from "lucide-react";
+import { Flower2, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import type { GameResult, GameStats } from "./stats";
 
@@ -31,7 +31,16 @@ export type RelaxGame = {
   load: () => Promise<{ default: ComponentType<GameProps> }>;
 };
 
-export const RELAX_GAMES: RelaxGame[] = [];
+export const RELAX_GAMES: RelaxGame[] = [
+  {
+    id: "words",
+    titleKey: "relax.games.words.title",
+    blurbKey: "relax.games.words.blurb",
+    howToKey: "relax.games.words.howTo",
+    icon: Flower2,
+    load: () => import("./games/words/WordGame"),
+  },
+];
 
 export function findRelaxGame(id: string | null): RelaxGame | null {
   return RELAX_GAMES.find((g) => g.id === id) ?? null;
