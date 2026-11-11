@@ -714,7 +714,8 @@
     "transclusionCycle": "Circular embed skipped",
     "transclusionDepth": "Embed depth limit reached",
     "outline": "アウトライン",
-    "noHeadings": "見出しなし"
+    "noHeadings": "見出しなし",
+    "completeCreate": "新しいノートを作成"
   },
   "focus": {
     "pomodoro": "ポモドーロ",

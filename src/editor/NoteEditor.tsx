@@ -77,6 +77,7 @@ import {
 } from "../media/videoEmbed";
 import type { EventItem } from "../events/types";
 import type { IndexedNote, VaultIndex } from "../meta/types";
+import { linkCompletionSource, type LinkCompletionData } from "./completions/linkSource";
 import { canvasFenceStub, hasCanvasFence } from "../canvas";
 import { cardFenceStub } from "../cards";
 import { scriptStub, type ScriptKind } from "../scripts";
@@ -625,6 +626,9 @@ export function NoteEditor({
     return true;
   }, []);
 
+  // Wiki link / heading / tag completion reads the latest vault data (#105).
+  const linkDataRef = useRef<LinkCompletionData>({ notes, index: vaultIndex, currentPath: notePath });
+  linkDataRef.current = { notes, index: vaultIndex, currentPath: notePath };
   const applyFormatRef = useRef(applyFormat);
   applyFormatRef.current = applyFormat;
   const slashActionsRef = useRef<{
@@ -816,6 +820,7 @@ export function NoteEditor({
               })),
             };
           },
+          linkCompletionSource(() => linkDataRef.current),
         ],
       }),
       keymap.of([

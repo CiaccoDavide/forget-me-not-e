@@ -714,7 +714,8 @@
     "transclusionCycle": "Incorporamento circolare ignorato",
     "transclusionDepth": "Limite di profondità raggiunto",
     "outline": "Struttura",
-    "noHeadings": "Nessun titolo"
+    "noHeadings": "Nessun titolo",
+    "completeCreate": "Crea nuova nota"
   },
   "focus": {
     "pomodoro": "Pomodoro",

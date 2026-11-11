@@ -714,7 +714,8 @@
     "transclusionCycle": "Circular embed skipped",
     "transclusionDepth": "Embed depth limit reached",
     "outline": "Esquema",
-    "noHeadings": "Sin encabezados"
+    "noHeadings": "Sin encabezados",
+    "completeCreate": "Crear nota nueva"
   },
   "focus": {
     "pomodoro": "Pomodoro",

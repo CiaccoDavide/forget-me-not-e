@@ -714,7 +714,8 @@
     "transclusionCycle": "Circular embed skipped",
     "transclusionDepth": "Embed depth limit reached",
     "outline": "Overzicht",
-    "noHeadings": "Geen koppen"
+    "noHeadings": "Geen koppen",
+    "completeCreate": "Nieuwe notitie maken"
   },
   "focus": {
     "pomodoro": "Pomodoro",

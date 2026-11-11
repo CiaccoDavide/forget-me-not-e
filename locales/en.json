@@ -721,7 +721,8 @@
     "zenMode": "Zen mode (⌘⌥Z)",
     "zenTypewriter": "Typewriter scroll",
     "outline": "Outline",
-    "noHeadings": "No headings"
+    "noHeadings": "No headings",
+    "completeCreate": "Create new note"
   },
   "notes": {
     "pinned": "Pinned",

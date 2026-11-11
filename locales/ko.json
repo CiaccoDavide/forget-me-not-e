@@ -714,7 +714,8 @@
     "transclusionCycle": "Circular embed skipped",
     "transclusionDepth": "Embed depth limit reached",
     "outline": "개요",
-    "noHeadings": "제목 없음"
+    "noHeadings": "제목 없음",
+    "completeCreate": "새 노트 만들기"
   },
   "focus": {
     "pomodoro": "뽀모도로",

@@ -714,7 +714,8 @@
     "transclusionCycle": "Circular embed skipped",
     "transclusionDepth": "Embed depth limit reached",
     "outline": "大纲",
-    "noHeadings": "没有标题"
+    "noHeadings": "没有标题",
+    "completeCreate": "新建笔记"
   },
   "focus": {
     "pomodoro": "番茄钟",
