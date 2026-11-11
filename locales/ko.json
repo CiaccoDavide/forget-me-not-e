@@ -111,7 +111,8 @@
     "notesCount": "{{count}}개 노트",
     "notesCount_other": "{{count}}개 노트",
     "merge": "병합",
-    "cancelDownload": "다운로드 취소"
+    "cancelDownload": "다운로드 취소",
+    "undo": "실행 취소"
   },
   "tray": {
     "show": "표시",
@@ -1060,7 +1061,8 @@
     "switchViews": "노트 · 캘린더 · 집중 · 라이브러리 · 브리핑 · 인사이트",
     "readAloud": "읽어 주기 (시작 / 전환)",
     "readAloudKey": "⌘⌥R",
-    "commandPalette": "명령 팔레트"
+    "commandPalette": "명령 팔레트",
+    "appUndo": "마지막 작업 실행 취소(편집기 밖)"
   },
   "canvas": {
     "title": "캔버스",
@@ -1993,5 +1995,16 @@
       "commands": "빠른 열기 또는 명령 오버레이 사용해 보기",
       "backup": "Sync 또는 백업 설정"
     }
+  },
+  "undo": {
+    "trashed": "휴지통으로 이동: {{path}}",
+    "moved": "이동 {{from}} → {{to}}",
+    "renamed": "이름 변경 {{from}} → {{to}}",
+    "taskToggled": "할 일 업데이트됨",
+    "boardArchived": "카드 보관됨",
+    "boardColumnArchived": "열 보관됨",
+    "boardMoved": "카드 이동됨",
+    "eventCreated": "일정 생성: {{title}}",
+    "stale": "취소할 수 없음 — 노트가 그 후 변경되었습니다."
   }
 }

@@ -47,7 +47,7 @@ export function MainModePanel() {
     refreshNotes, refreshUpcoming, revealCursor, revealLine, saveDebounceMs, saveTimer,
     saving, selectedFolderPath, setBoardOpen, setCategoryFilter, setContent,
     setDirty, setEditorSpellcheck, setError, setExpandedFolders, setFocusLaunch,
-    setMainMode, setMediaRefreshToken, setOkMsg, setQuickOpenOpen, setQuickOpenCommands, setRevealCursor, setRevealLine, setSelectedFolderPath,
+    setMainMode, setMediaRefreshToken, setOkMsg, pushUndo, setQuickOpenOpen, setQuickOpenCommands, setRevealCursor, setRevealLine, setSelectedFolderPath,
     setSettingsFocusSection, setShortcutsOpen, setSyncConflictSession, setTagFilter, setTaskBoard,
     settingsFocusSection, showInFolderLabel, syncConflictSession, t, tabWidth,
     togglePinnedNote, vaultPath, zenMode, zenTypewriter,
@@ -251,6 +251,7 @@ export function MainModePanel() {
           tasks={allTasks}
           activeNotePath={activePath}
           onClose={() => setMainMode("note")}
+          onUndoable={({ message, undo }) => pushUndo(message, undo)}
           onError={setError}
           onBoardChange={setTaskBoard}
           onSetCardDue={handleBoardSetCardDue}

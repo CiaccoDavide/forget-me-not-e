@@ -23,6 +23,7 @@ export const SHORTCUT_CHORDS = {
   readAloud: "⌘⌥R",
   zenMode: "⌘⌥Z",
   shortcutsHelp: "⌘K",
+  appUndo: "⌘Z",
 } as const;
 
 export type ShortcutChordId = keyof typeof SHORTCUT_CHORDS;

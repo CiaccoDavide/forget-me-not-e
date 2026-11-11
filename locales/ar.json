@@ -111,7 +111,8 @@
     "notesCount": "{{count}} ملاحظة",
     "notesCount_other": "{{count}} ملاحظات",
     "merge": "دمج",
-    "cancelDownload": "إلغاء التنزيل"
+    "cancelDownload": "إلغاء التنزيل",
+    "undo": "تراجع"
   },
   "tray": {
     "show": "إظهار",
@@ -1060,7 +1061,8 @@
     "switchViews": "ملاحظة · التقويم · التركيز · المكتبة · الموجز · الرؤى",
     "readAloud": "القراءة بصوت عالٍ (بدء / تبديل)",
     "readAloudKey": "⌘⌥R",
-    "commandPalette": "لوحة الأوامر"
+    "commandPalette": "لوحة الأوامر",
+    "appUndo": "تراجع عن آخر إجراء (خارج المحرر)"
   },
   "canvas": {
     "title": "لوحة",
@@ -1993,5 +1995,16 @@
       "commands": "جرّب الفتح السريع أو لوحة الأوامر",
       "backup": "أعد المزامنة أو النسخ الاحتياطي"
     }
+  },
+  "undo": {
+    "trashed": "نُقل إلى المهملات: {{path}}",
+    "moved": "نُقل {{from}} → {{to}}",
+    "renamed": "أُعيدت تسميته {{from}} → {{to}}",
+    "taskToggled": "تم تحديث المهمة",
+    "boardArchived": "أُرشفت البطاقة",
+    "boardColumnArchived": "أُرشفت العمود",
+    "boardMoved": "نُقلت البطاقة",
+    "eventCreated": "أُنشئ الحدث: {{title}}",
+    "stale": "لا شيء للتراجع — تغيرت الملاحظة منذ ذلك الحين."
   }
 }

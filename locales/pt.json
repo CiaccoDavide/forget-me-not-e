@@ -111,7 +111,8 @@
     "notesCount": "{{count}} nota",
     "notesCount_other": "{{count}} notas",
     "merge": "Mesclar",
-    "cancelDownload": "Cancelar download"
+    "cancelDownload": "Cancelar download",
+    "undo": "Anular"
   },
   "tray": {
     "show": "Mostrar",
@@ -1060,7 +1061,8 @@
     "switchViews": "Nota · Calendário · Foco · Biblioteca · Resumo · Insight",
     "readAloud": "Ler em voz alta (iniciar / alternar)",
     "readAloudKey": "⌘⌥R",
-    "commandPalette": "Paleta de comandos"
+    "commandPalette": "Paleta de comandos",
+    "appUndo": "Anular última ação (fora do editor)"
   },
   "canvas": {
     "title": "Quadro",
@@ -1993,5 +1995,16 @@
       "commands": "Experimentar Abertura rápida ou o overlay de Comandos",
       "backup": "Configurar Sync ou Backups"
     }
+  },
+  "undo": {
+    "trashed": "Movido para o Lixo: {{path}}",
+    "moved": "Movido {{from}} → {{to}}",
+    "renamed": "Mudado de nome {{from}} → {{to}}",
+    "taskToggled": "Tarefa atualizada",
+    "boardArchived": "Cartão arquivado",
+    "boardColumnArchived": "Coluna arquivada",
+    "boardMoved": "Cartão movido",
+    "eventCreated": "Evento criado: {{title}}",
+    "stale": "Nada a anular — a nota mudou entretanto."
   }
 }

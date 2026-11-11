@@ -111,7 +111,8 @@
     "notesCount": "{{count}} notitie",
     "notesCount_other": "{{count}} notities",
     "merge": "Samenvoegen",
-    "cancelDownload": "Download annuleren"
+    "cancelDownload": "Download annuleren",
+    "undo": "Ongedaan maken"
   },
   "tray": {
     "show": "Tonen",
@@ -1060,7 +1061,8 @@
     "switchViews": "Notitie · Agenda · Focus · Bibliotheek · Briefing · Insight",
     "readAloud": "Hardop voorlezen (starten / wisselen)",
     "readAloudKey": "⌘⌥R",
-    "commandPalette": "Opdrachtpalet"
+    "commandPalette": "Opdrachtpalet",
+    "appUndo": "Laatste actie ongedaan maken (buiten editor)"
   },
   "canvas": {
     "title": "Whiteboard",
@@ -1993,5 +1995,16 @@
       "commands": "Probeer Snel openen of het Opdracht-overlay",
       "backup": "Stel Sync of Back-ups in"
     }
+  },
+  "undo": {
+    "trashed": "Naar Prullenbak: {{path}}",
+    "moved": "Verplaatst {{from}} → {{to}}",
+    "renamed": "Hernoemd {{from}} → {{to}}",
+    "taskToggled": "Taak bijgewerkt",
+    "boardArchived": "Kaart gearchiveerd",
+    "boardColumnArchived": "Kolom gearchiveerd",
+    "boardMoved": "Kaart verplaatst",
+    "eventCreated": "Gebeurtenis gemaakt: {{title}}",
+    "stale": "Niets om ongedaan te maken — de notitie is veranderd."
   }
 }

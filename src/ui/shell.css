@@ -6135,3 +6135,23 @@ html[dir="rtl"] .rtl-flip {
     max-height: 9rem;
   }
 }
+
+.app-toast-stack {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.35rem;
+  align-items: center;
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%);
+  z-index: 10000;
+  pointer-events: none;
+}
+.app-toast-stack .app-toast {
+  pointer-events: auto;
+  position: static;
+  left: auto;
+  bottom: auto;
+  transform: none;
+}

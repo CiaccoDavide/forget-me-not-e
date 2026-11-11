@@ -111,7 +111,8 @@
     "notesCount": "{{count}} Notiz",
     "notesCount_other": "{{count}} Notizen",
     "merge": "Zusammenführen",
-    "cancelDownload": "Download abbrechen"
+    "cancelDownload": "Download abbrechen",
+    "undo": "Rückgängig"
   },
   "tray": {
     "show": "Anzeigen",
@@ -1060,7 +1061,8 @@
     "switchViews": "Notiz · Kalender · Fokus · Bibliothek · Briefing · Insight",
     "readAloud": "Vorlesen (starten / umschalten)",
     "readAloudKey": "⌘⌥R",
-    "commandPalette": "Befehlspalette"
+    "commandPalette": "Befehlspalette",
+    "appUndo": "Letzte Aktion rückgängig (außerhalb des Editors)"
   },
   "canvas": {
     "title": "Whiteboard",
@@ -1993,5 +1995,16 @@
       "commands": "Schnellöffnen oder Befehls-Overlay ausprobieren",
       "backup": "Sync oder Backups einrichten"
     }
+  },
+  "undo": {
+    "trashed": "In den Papierkorb: {{path}}",
+    "moved": "Verschoben {{from}} → {{to}}",
+    "renamed": "Umbenannt {{from}} → {{to}}",
+    "taskToggled": "Aufgabe aktualisiert",
+    "boardArchived": "Karte archiviert",
+    "boardColumnArchived": "Spalte archiviert",
+    "boardMoved": "Karte verschoben",
+    "eventCreated": "Termin erstellt: {{title}}",
+    "stale": "Nichts rückgängig — die Notiz hat sich geändert."
   }
 }

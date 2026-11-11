@@ -111,7 +111,8 @@
     "notesCount": "{{count}} ノート",
     "notesCount_other": "{{count}} ノート",
     "merge": "統合",
-    "cancelDownload": "ダウンロードをキャンセル"
+    "cancelDownload": "ダウンロードをキャンセル",
+    "undo": "元に戻す"
   },
   "tray": {
     "show": "表示",
@@ -1060,7 +1061,8 @@
     "switchViews": "ノート · カレンダー · フォーカス · ライブラリ · ブリーフ · インサイト",
     "readAloud": "読み上げ（開始 / 切替）",
     "readAloudKey": "⌘⌥R",
-    "commandPalette": "コマンドパレット"
+    "commandPalette": "コマンドパレット",
+    "appUndo": "直前の操作を元に戻す（エディタ外）"
   },
   "canvas": {
     "title": "キャンバス",
@@ -1993,5 +1995,16 @@
       "commands": "クイックオープンまたはコマンドオーバーレイを試す",
       "backup": "Sync またはバックアップを設定"
     }
+  },
+  "undo": {
+    "trashed": "ゴミ箱へ移動: {{path}}",
+    "moved": "移動 {{from}} → {{to}}",
+    "renamed": "名前変更 {{from}} → {{to}}",
+    "taskToggled": "タスクを更新しました",
+    "boardArchived": "カードをアーカイブしました",
+    "boardColumnArchived": "列をアーカイブしました",
+    "boardMoved": "カードを移動しました",
+    "eventCreated": "予定を作成: {{title}}",
+    "stale": "元に戻せません — ノートがその後変更されています。"
   }
 }

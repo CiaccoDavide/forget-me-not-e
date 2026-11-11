@@ -111,7 +111,8 @@
     "notesCount": "{{count}} note",
     "notesCount_other": "{{count}} notes",
     "merge": "Merge",
-    "cancelDownload": "Cancel download"
+    "cancelDownload": "Cancel download",
+    "undo": "Undo"
   },
   "tray": {
     "show": "Show",
@@ -1118,7 +1119,8 @@
     "switchViews": "Note · Calendar · Focus · Library · Brief · Insight",
     "readAloud": "Read aloud (toggle / start)",
     "readAloudKey": "⌘⌥R",
-    "commandPalette": "Command palette"
+    "commandPalette": "Command palette",
+    "appUndo": "Undo last action (outside editor)"
   },
   "assist": {
     "title": "Assist",
@@ -1993,5 +1995,16 @@
       "commands": "Try Quick open or the Command overlay",
       "backup": "Set up Sync or Backups"
     }
+  },
+  "undo": {
+    "trashed": "Moved to Trash: {{path}}",
+    "moved": "Moved {{from}} → {{to}}",
+    "renamed": "Renamed {{from}} → {{to}}",
+    "taskToggled": "Task updated",
+    "boardArchived": "Card archived",
+    "boardColumnArchived": "Column archived",
+    "boardMoved": "Card moved",
+    "eventCreated": "Event created: {{title}}",
+    "stale": "Nothing to undo — the note changed since then."
   }
 }

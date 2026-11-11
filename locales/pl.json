@@ -111,7 +111,8 @@
     "notesCount": "{{count}} notatka",
     "notesCount_other": "{{count}} notatek",
     "merge": "Scal",
-    "cancelDownload": "Anuluj pobieranie"
+    "cancelDownload": "Anuluj pobieranie",
+    "undo": "Cofnij"
   },
   "tray": {
     "show": "Pokaż",
@@ -1060,7 +1061,8 @@
     "switchViews": "Notatka · Kalendarz · Skupienie · Biblioteka · Podsumowanie · Insight",
     "readAloud": "Czytaj na głos (start / przełącz)",
     "readAloudKey": "⌘⌥R",
-    "commandPalette": "Paleta poleceń"
+    "commandPalette": "Paleta poleceń",
+    "appUndo": "Cofnij ostatnią czynność (poza edytorem)"
   },
   "canvas": {
     "title": "Tablica",
@@ -1993,5 +1995,16 @@
       "commands": "Wypróbuj Szybkie otwieranie lub nakładkę Poleceń",
       "backup": "Skonfiguruj Sync lub kopie zapasowe"
     }
+  },
+  "undo": {
+    "trashed": "Przeniesiono do Kosza: {{path}}",
+    "moved": "Przeniesiono {{from}} → {{to}}",
+    "renamed": "Zmieniono nazwę {{from}} → {{to}}",
+    "taskToggled": "Zadanie zaktualizowane",
+    "boardArchived": "Kartę zarchiwizowano",
+    "boardColumnArchived": "Kolumnę zarchiwizowano",
+    "boardMoved": "Kartę przeniesiono",
+    "eventCreated": "Utworzono wydarzenie: {{title}}",
+    "stale": "Nie ma czego cofnąć — notatka się zmieniła."
   }
 }

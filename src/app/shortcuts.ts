@@ -44,6 +44,7 @@ export function getAppShortcuts(t: TFunction): ShortcutEntry[] {
     { keys: "⌘L", action: t("shortcuts.holdDictate") },
     { keys: "⌘⇧L", action: t("shortcuts.holdCommand") },
     { keys: SHORTCUT_CHORDS.shortcutsHelp, action: t("shortcuts.shortcutsHelp") },
+    { keys: SHORTCUT_CHORDS.appUndo, action: t("shortcuts.appUndo") },
     { keys: "⌘⌃1–9", action: t("shortcuts.spaceSlot") },
     { keys: "⌘B", action: t("shortcuts.bold") },
     { keys: "⌘I", action: t("shortcuts.italic") },

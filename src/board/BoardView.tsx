@@ -39,6 +39,10 @@ type Props = {
     dueIso: string | null,
   ) => Promise<TaskBoardCard>;
   onError?: (message: string) => void;
+  onUndoable?: (opts: {
+    message: string;
+    undo: () => Promise<void>;
+  }) => void;
 };
 
 export function BoardView({
@@ -49,6 +53,7 @@ export function BoardView({
   onBoardChange,
   onSetCardDue,
   onError,
+  onUndoable,
 }: Props) {
   const { t } = useTranslation();
   const { prompt, dialog } = useDialog();
@@ -144,8 +149,15 @@ export function BoardView({
   ) => {
     if (!dragCardId || !board) return;
     const id = dragCardId;
+    const prev = board;
     setDragCardId(null);
     await apply((b) => moveCard(b, id, columnId, beforeCardId));
+    onUndoable?.({
+      message: t("undo.boardMoved"),
+      undo: async () => {
+        await persist(prev);
+      },
+    });
   };
 
   const openCard = (card: TaskBoardCard) => {
@@ -277,7 +289,17 @@ export function BoardView({
                         icon={Trash2}
                         title={t("board.archiveColumn")}
                         onClick={() =>
-                          void apply((b) => archiveColumn(b, col.id))
+                          void (async () => {
+                            if (!board) return;
+                            const prev = board;
+                            await apply((b) => archiveColumn(b, col.id));
+                            onUndoable?.({
+                              message: t("undo.boardColumnArchived"),
+                              undo: async () => {
+                                await persist(prev);
+                              },
+                            });
+                          })()
                         }
                       />
                     )}
@@ -356,7 +378,17 @@ export function BoardView({
                           className="btn btn-ghost board-card-btn"
                           title={t("board.archiveCard")}
                           onClick={() =>
-                            void apply((b) => archiveCard(b, card.id))
+                            void (async () => {
+                              if (!board) return;
+                              const prev = board;
+                              await apply((b) => archiveCard(b, card.id));
+                              onUndoable?.({
+                                message: t("undo.boardArchived"),
+                                undo: async () => {
+                                  await persist(prev);
+                                },
+                              });
+                            })()
                           }
                         >
                           <Trash2 size={13} />

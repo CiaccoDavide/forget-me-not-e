@@ -111,7 +111,8 @@
     "notesCount": "{{count}} nota",
     "notesCount_other": "{{count}} note",
     "merge": "Unisci",
-    "cancelDownload": "Annulla download"
+    "cancelDownload": "Annulla download",
+    "undo": "Annulla"
   },
   "tray": {
     "show": "Mostra",
@@ -1060,7 +1061,8 @@
     "switchViews": "Nota · Calendario · Focus · Libreria · Riepilogo · Insight",
     "readAloud": "Leggi ad alta voce (avvia / alterna)",
     "readAloudKey": "⌘⌥R",
-    "commandPalette": "Palette comandi"
+    "commandPalette": "Palette comandi",
+    "appUndo": "Annulla ultima azione (fuori dall’editor)"
   },
   "canvas": {
     "title": "Lavagna",
@@ -1993,5 +1995,16 @@
       "commands": "Prova Quick open o l’overlay Comandi",
       "backup": "Configura Sync o Backup"
     }
+  },
+  "undo": {
+    "trashed": "Spostato nel Cestino: {{path}}",
+    "moved": "Spostato {{from}} → {{to}}",
+    "renamed": "Rinominato {{from}} → {{to}}",
+    "taskToggled": "Attività aggiornata",
+    "boardArchived": "Scheda archiviata",
+    "boardColumnArchived": "Colonna archiviata",
+    "boardMoved": "Scheda spostata",
+    "eventCreated": "Evento creato: {{title}}",
+    "stale": "Niente da annullare — la nota è cambiata nel frattempo."
   }
 }

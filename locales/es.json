@@ -111,7 +111,8 @@
     "notesCount": "{{count}} nota",
     "notesCount_other": "{{count}} notas",
     "merge": "Combinar",
-    "cancelDownload": "Cancelar descarga"
+    "cancelDownload": "Cancelar descarga",
+    "undo": "Deshacer"
   },
   "tray": {
     "show": "Mostrar",
@@ -1060,7 +1061,8 @@
     "switchViews": "Nota · Calendario · Enfoque · Biblioteca · Resumen · Insight",
     "readAloud": "Leer en voz alta (iniciar / alternar)",
     "readAloudKey": "⌘⌥R",
-    "commandPalette": "Paleta de comandos"
+    "commandPalette": "Paleta de comandos",
+    "appUndo": "Deshacer última acción (fuera del editor)"
   },
   "canvas": {
     "title": "Pizarra",
@@ -1993,5 +1995,16 @@
       "commands": "Probar Apertura rápida o el overlay de Comandos",
       "backup": "Configurar Sync o copias de seguridad"
     }
+  },
+  "undo": {
+    "trashed": "Movido a la papelera: {{path}}",
+    "moved": "Movido {{from}} → {{to}}",
+    "renamed": "Renombrado {{from}} → {{to}}",
+    "taskToggled": "Tarea actualizada",
+    "boardArchived": "Tarjeta archivada",
+    "boardColumnArchived": "Columna archivada",
+    "boardMoved": "Tarjeta movida",
+    "eventCreated": "Evento creado: {{title}}",
+    "stale": "Nada que deshacer — la nota cambió desde entonces."
   }
 }

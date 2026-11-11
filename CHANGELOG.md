@@ -16,6 +16,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Undo toast for Trash / move / rename / task toggle / board card moves and archives / calendar time-blocks; ⌘Z outside the editor; confirms dropped where Undo is available (#122).
 - First-run onboarding: optional starter notes on Create vault, a dismissible Getting started checklist on the Morning brief and empty editor, and Settings → General to show it again (#121).
 - Morning brief resurfacing: On this day (week / month / prior years) and optional Rediscover of older notes; mute per note; Settings toggles; included in Read aloud when present (#120).
 - Vault doctor checks broken heading anchors, missing media, malformed `@due`/`@event`, flashcards, frontmatter, orphan/empty notes, case-colliding paths, stale Assist/SRS/board/history meta, and cloud-folder conflict copies; severity filters, confirm-gated fixes, copy-as-markdown, Morning brief error badge, and Needle `run_vault_doctor` (#119).

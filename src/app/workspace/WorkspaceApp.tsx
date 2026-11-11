@@ -207,6 +207,8 @@ import {
   patchSettings,
   type CrashReport,
   type QuickCaptureResult,
+  listTrash,
+  restoreNote,
 } from "../../vault/api";
 import {
   appendFiledBlock,
@@ -229,6 +231,7 @@ import {
 import { SidebarRail } from "./SidebarRail";
 import { NotesFlyout } from "./NotesFlyout";
 import { Toast } from "../../ui/Toast";
+import { useAppUndo } from "../useAppUndo";
 import { recordProfileSignal } from "../../profile/api";
 import { ClipPreview } from "../../clip/ClipPreview";
 import { READ_LATER_QUERY, clipClipboardUrl, clipFetch, clipSave, type Clip } from "../../clip/api";
@@ -408,6 +411,20 @@ export function Workspace({
     setOkMsgState(msg);
     if (msg) okTimerRef.current = window.setTimeout(() => setOkMsgState(null), ms);
   }, []);
+
+  const {
+    notices: undoNotices,
+    dismissNotice: dismissUndoNotice,
+    pushUndo,
+    undoLast,
+    clearAll: clearUndo,
+  } = useAppUndo({
+    undoLabel: t("common.undo"),
+    onUndoError: (message) => setError(message),
+  });
+  const undoLastRef = useRef(undoLast);
+  undoLastRef.current = undoLast;
+
   const [revealLine, setRevealLine] = useState<number | null>(null);
   const [revealCursor, setRevealCursor] = useState<number | null>(null);
   const filterInputRef = useRef<HTMLInputElement | null>(null);
@@ -1844,6 +1861,13 @@ export function Workspace({
       );
       if (titleRaw == null) return;
       const title = titleRaw.trim() || t("calendar.defaultEventTitle");
+      const path = dailyNotePath(payload.dayKey);
+      let before = "";
+      try {
+        before = await localVault.readNote(path);
+      } catch {
+        before = "";
+      }
       await appendDailyEvent(dailyEventApi(), {
         dayKey: payload.dayKey,
         startIso: payload.startIso,
@@ -1851,6 +1875,28 @@ export function Workspace({
         title,
       });
       setExpandedFolders((prev) => new Set(prev).add("Daily"));
+      pushUndo(t("undo.eventCreated", { title }), async () => {
+        let current: string;
+        try {
+          current = await localVault.readNote(path);
+        } catch {
+          throw new Error(t("undo.stale"));
+        }
+        if (!before) {
+          // Note was created for this event — trash it if still only our content.
+          await localVault.deleteNote(path);
+          await refreshNotes(activePath === path ? null : activePath);
+          await refreshUpcoming();
+          return;
+        }
+        if (current !== before && !current.startsWith(before.trimEnd())) {
+          throw new Error(t("undo.stale"));
+        }
+        await localVault.writeNote(path, before);
+        await refreshNotes(path);
+        if (activePath === path) await openNote(path);
+        await refreshUpcoming();
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -2389,6 +2435,15 @@ export function Workspace({
         }
         return;
       }
+      if (key === "z" && !e.shiftKey && !e.altKey) {
+        // App-level undo (#122). Leave editor ⌘Z to CodeMirror.
+        const el = e.target as HTMLElement | null;
+        if (el?.closest?.(".cm-editor")) return;
+        if (inField) return;
+        e.preventDefault();
+        void undoLastRef.current();
+        return;
+      }
       if (key === "z" && e.altKey && !e.shiftKey) {
         e.preventDefault();
         setMainMode("note");
@@ -2492,10 +2547,37 @@ export function Workspace({
       }
       const next = toggleTaskAtCursorLine(body, at);
       if (next === body) return;
-      await localVault.writeNote(detail.path, next);
-      await refreshNotes(activePath ?? undefined, { forcePaths: new Set([detail.path]) });
-      if (activePath === detail.path) await openNote(detail.path);
+      const before = body;
+      const path = detail.path;
+      await localVault.writeNote(path, next);
+      await refreshNotes(activePath ?? undefined, { forcePaths: new Set([path]) });
+      if (activePath === path) await openNote(path);
       await refreshUpcoming();
+      pushUndo(t("undo.taskToggled"), async () => {
+        const current = await localVault.readNote(path);
+        // Prefer exact revert; if the note changed elsewhere, restore only when our line still matches.
+        if (current === next) {
+          await localVault.writeNote(path, before);
+        } else {
+          const lines = current.split("\n");
+          const beforeLines = before.split("\n");
+          const nextLines = next.split("\n");
+          if (
+            at < lines.length &&
+            at < nextLines.length &&
+            lines[at] === nextLines[at] &&
+            at < beforeLines.length
+          ) {
+            lines[at] = beforeLines[at]!;
+            await localVault.writeNote(path, lines.join("\n"));
+          } else {
+            throw new Error(t("undo.stale"));
+          }
+        }
+        await refreshNotes(activePath ?? undefined, { forcePaths: new Set([path]) });
+        if (activePath === path) await openNote(path);
+        await refreshUpcoming();
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -2573,6 +2655,15 @@ export function Workspace({
       // The open note was one of those rewritten: load the new text.
       else if (activePath && updated.includes(activePath)) await openNote(activePath);
       await refreshUpcoming();
+      const movedPath = moved.path;
+      pushUndo(t("undo.moved", { from, to: movedPath }), async () => {
+        const back = await localVault.renameNote(movedPath, from);
+        await refreshNotes(back.path);
+        if (activePath === movedPath || activePath === back.path) {
+          await openNote(back.path);
+        }
+        await refreshUpcoming();
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -2590,6 +2681,13 @@ export function Workspace({
       await refreshNotes(renamed.path);
       await openNote(renamed.path);
       await refreshUpcoming();
+      const newPath = renamed.path;
+      pushUndo(t("undo.renamed", { from: path, to: newPath }), async () => {
+        const back = await localVault.renameNote(newPath, path);
+        await refreshNotes(back.path);
+        await openNote(back.path);
+        await refreshUpcoming();
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -2627,14 +2725,13 @@ export function Workspace({
   };
 
   const handleDeletePath = async (path: string) => {
-    const ok = await confirm(t("vault.moveToTrashPrompt", { path }), {
-      title: t("vault.moveToTrash"),
-      danger: true,
-      confirmLabel: t("vault.moveToTrash"),
-    });
-    if (!ok) return;
     try {
+      await persist();
       await localVault.deleteNote(path);
+      const trash = await listTrash();
+      const item = trash
+        .filter((x) => x.originalPath.replace(/\\/g, "/") === path.replace(/\\/g, "/"))
+        .sort((a, b) => b.deletedAtMs - a.deletedAtMs)[0];
       const next = await refreshNotes(activePath === path ? null : activePath);
       if (activePath === path) {
         if (next) await openNote(next);
@@ -2644,6 +2741,16 @@ export function Workspace({
         }
       }
       await refreshUpcoming();
+      if (item) {
+        pushUndo(t("undo.trashed", { path }), async () => {
+          const restored = await restoreNote(item.id);
+          await refreshNotes(restored.path);
+          await openNote(restored.path);
+          await refreshUpcoming();
+        });
+      } else {
+        setOkMsg(t("undo.trashed", { path }), 2200);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -2659,6 +2766,7 @@ export function Workspace({
     cancelAutoSync();
     setAutoSyncEnabled(false);
     await stopReadAloud();
+    clearUndo();
     await closeVault();
     onCloseVault();
   };
@@ -2669,6 +2777,7 @@ export function Workspace({
     await persist();
     cancelAutoSync();
     setAutoSyncEnabled(false);
+    clearUndo();
     onSwitchVault(path);
   };
 
@@ -3729,6 +3838,7 @@ export function Workspace({
           setMainMode,
           setMediaRefreshToken,
           setOkMsg,
+          pushUndo,
           setQuickOpenOpen,
           setQuickOpenCommands,
           setRevealCursor,
@@ -4437,6 +4547,8 @@ export function Workspace({
       <Toast
         error={error}
         ok={okMsg}
+        notices={undoNotices}
+        onDismissNotice={dismissUndoNotice}
         onDismissError={() => setError(null)}
         crash={crash}
         onDismissCrash={() => setCrash(null)}
