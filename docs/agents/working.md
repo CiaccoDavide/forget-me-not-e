@@ -105,6 +105,8 @@ Sync backends (#142 / ADR-0012): `src-tauri/src/sync/` — `CliGit` on desktop, 
 
 Scheduled notifications (#143 first lap): mobile `scheduledNotifications` + no `backgroundAgent` → `rescheduleDueTaskNotifications` (`Schedule.at`, channels `fmn-*`). Desktop keeps the in-app poll loop.
 
+Capture (#144 first lap): `tauri-plugin-deep-link` on Android (`forgetmenote` scheme); disk queue `{app_data_dir}/capture-queue.jsonl`; `shareTarget` gates phone Quick capture. `ACTION_SEND` share target still later.
+
 ## Tests
 
 - Prefer `*.selftest.ts` next to the module (plain asserts, no framework).

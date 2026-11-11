@@ -47,7 +47,7 @@ pub struct Capabilities {
 }
 
 impl Capabilities {
-    /// Desktop today: everything we already ship is on; Android share target stays off.
+    /// Desktop today: everything we already ship is on; share-target is mobile-only.
     pub fn desktop() -> Self {
         Self {
             tray: true,
@@ -90,7 +90,8 @@ impl Capabilities {
             print_to_pdf: true,
             hover: false,
             physical_keyboard: false,
-            share_target: false,
+            // Capture entry (#144 first lap): deep links + Quick capture; ACTION_SEND later.
+            share_target: true,
             // OS schedule API (#143 first lap); Focus FGS / boot receiver later.
             scheduled_notifications: true,
         }
@@ -127,5 +128,6 @@ mod tests {
         assert!(!c.tray && !c.sidecars && !c.git_sync && !c.folder_picker);
         assert!(c.print_to_pdf);
         assert!(c.scheduled_notifications);
+        assert!(c.share_target);
     }
 }

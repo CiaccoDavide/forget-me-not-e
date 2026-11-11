@@ -2157,6 +2157,7 @@
     "next": "Volgende"
   },
   "mobile": {
-    "nav": "Hoofdnavigatie"
+    "nav": "Hoofdnavigatie",
+    "quickCapture": "Snelle vastlegging"
   }
 }

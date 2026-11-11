@@ -26,6 +26,7 @@ base64 = "0.22"
 thiserror = "2"
 parking_lot = "0.12"
 tauri-plugin-notification = "2"
+tauri-plugin-deep-link = "2"
 dom_smoothie = "0.18"
 htmd = "0.5"
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
@@ -38,7 +39,6 @@ feed-rs = "=3.0.0"
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri = { version = "2", features = ["protocol-asset", "tray-icon"] }
 tauri-plugin-global-shortcut = "2"
-tauri-plugin-deep-link = "2"
 tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
 notify = "7"
 arboard = { version = "3", default-features = false }

@@ -1,6 +1,7 @@
 mod alarms;
 mod assist;
 mod atomic;
+mod capture_queue;
 mod clip;
 mod cloud_folder;
 mod commands;
@@ -46,7 +47,7 @@ pub fn run_reminders_agent() {
 pub fn run() {
     // Before anything else: every panic writes app-data logs/crash-*.log (#91).
     crash::install_panic_hook();
-    #[allow(unused_mut)] // plugins added only on desktop
+    #[allow(unused_mut)] // single-instance only on desktop
     let mut builder = tauri::Builder::default();
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     {
@@ -55,8 +56,8 @@ pub fn run() {
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
             tray::show_main_window(app);
         }));
-        builder = builder.plugin(tauri_plugin_deep_link::init());
     }
+    builder = builder.plugin(tauri_plugin_deep_link::init());
     builder
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
@@ -74,17 +75,19 @@ pub fn run() {
                 github::set_app_data_dir_override(dir);
             }
             tray::setup_tray(app.handle())?;
-            #[cfg(not(any(target_os = "android", target_os = "ios")))]
             {
-                // Bookmarklet clips: forgetmenote://clip?url=… (#33).
+                // Deep links: desktop clips (#33); Android also queues to disk (#144).
                 use tauri_plugin_deep_link::DeepLinkExt;
                 let handle = app.handle().clone();
                 app.deep_link().on_open_url(move |event| {
                     let links = event.urls().iter().map(|u| u.to_string()).collect();
-                    clip::handle_links(&handle, links);
+                    capture_queue::handle_incoming_links(&handle, links);
                 });
                 if let Ok(Some(urls)) = app.deep_link().get_current() {
-                    clip::handle_links(app.handle(), urls.iter().map(|u| u.to_string()).collect());
+                    capture_queue::handle_incoming_links(
+                        app.handle(),
+                        urls.iter().map(|u| u.to_string()).collect(),
+                    );
                 }
                 #[cfg(any(target_os = "linux", windows))]
                 let _ = app.deep_link().register_all();
@@ -153,6 +156,11 @@ pub fn run() {
             clip::clip_take_pending,
             clip::clip_clipboard_url,
             clip::clip_save,
+            capture_queue::capture_enqueue,
+            capture_queue::capture_list_pending,
+            capture_queue::capture_take_pending,
+            capture_queue::capture_enqueue_item,
+            capture_queue::capture_ingest_clip_links,
             cloud_folder::cloud_status,
             cloud_folder::cloud_resolve_conflict,
             cloud_folder::cloud_download,

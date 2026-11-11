@@ -2157,6 +2157,7 @@
     "next": "다음"
   },
   "mobile": {
-    "nav": "주 탐색"
+    "nav": "주 탐색",
+    "quickCapture": "빠른 캡처"
   }
 }

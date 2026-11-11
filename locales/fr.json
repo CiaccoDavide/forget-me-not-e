@@ -2157,6 +2157,7 @@
     "next": "Suivant"
   },
   "mobile": {
-    "nav": "Navigation principale"
+    "nav": "Navigation principale",
+    "quickCapture": "Capture rapide"
   }
 }

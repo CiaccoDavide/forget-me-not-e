@@ -1,7 +1,8 @@
 /**
  * Phone bottom navigation (#139) — pinned modes + More + new note.
+ * Quick capture entry when `shareTarget` (#144).
  */
-import { FilePlus, MoreHorizontal } from "lucide-react";
+import { FilePlus, Inbox, MoreHorizontal } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -11,6 +12,7 @@ import {
   type ModeNavBadgeCtx,
 } from "../modeNav";
 import { DEFAULT_PINNED_MODES } from "../pinnedModes";
+import { useCapability } from "../platform";
 import type { PerspectiveMainMode } from "../../vault/types";
 
 export type MobileBottomNavProps = {
@@ -19,6 +21,7 @@ export type MobileBottomNavProps = {
   badges?: ModeNavBadgeCtx;
   onSelectMode: (mode: PerspectiveMainMode) => void;
   onNewNote: () => void;
+  onQuickCapture?: () => void;
 };
 
 export function MobileBottomNav({
@@ -27,10 +30,13 @@ export function MobileBottomNav({
   badges = {},
   onSelectMode,
   onNewNote,
+  onQuickCapture,
 }: MobileBottomNavProps) {
   const { t } = useTranslation();
   const moreId = useId();
   const [moreOpen, setMoreOpen] = useState(false);
+  const shareTarget = useCapability("shareTarget");
+  const showQuickCapture = shareTarget && Boolean(onQuickCapture);
 
   const pins =
     pinnedModes.length > 0 ? pinnedModes : DEFAULT_PINNED_MODES.slice();
@@ -95,6 +101,20 @@ export function MobileBottomNav({
         </button>
         {moreOpen ? (
           <div id={moreId} className="mobile-bottom-nav-sheet" role="menu">
+            {showQuickCapture ? (
+              <button
+                type="button"
+                role="menuitem"
+                className="mobile-bottom-nav-sheet-item"
+                onClick={() => {
+                  setMoreOpen(false);
+                  onQuickCapture?.();
+                }}
+              >
+                <Inbox size={18} strokeWidth={1.75} aria-hidden />
+                <span>{t("mobile.quickCapture")}</span>
+              </button>
+            ) : null}
             {moreEntries.map((entry) => {
               const Icon = entry.icon;
               const active = activeMode === entry.id;

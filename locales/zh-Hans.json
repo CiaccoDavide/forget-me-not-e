@@ -2157,6 +2157,7 @@
     "next": "下一张"
   },
   "mobile": {
-    "nav": "主导航"
+    "nav": "主导航",
+    "quickCapture": "快速捕获"
   }
 }

@@ -57,7 +57,13 @@
         "schemes": [
           "forgetmenote"
         ]
-      }
+      },
+      "mobile": [
+        {
+          "scheme": ["forgetmenote"],
+          "appLink": false
+        }
+      ]
     }
   }
 }

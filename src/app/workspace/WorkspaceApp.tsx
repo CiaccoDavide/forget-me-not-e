@@ -240,13 +240,18 @@ import {
   DEFAULT_PINNED_MODES,
   resolvePinnedModes,
 } from "../pinnedModes";
-import { useFormFactor } from "../platform";
+import { hasCapability, useFormFactor } from "../platform";
 import { NotesFlyout } from "./NotesFlyout";
 import { FolderPickDialog } from "../../ui/FolderPickDialog";
 import { Toast } from "../../ui/Toast";
 import { useAppUndo } from "../useAppUndo";
 import { recordProfileSignal } from "../../profile/api";
 import { ClipPreview } from "../../clip/ClipPreview";
+import {
+  captureIngestClipLinks,
+  captureTakePending,
+} from "../../capture/api";
+import { formatQueuedUrlAsMarkdown } from "../../capture/queue";
 import { READ_LATER_QUERY, clipClipboardUrl, clipFetch, clipSave, type Clip } from "../../clip/api";
 import { diskChangeAction, mergeChangedPaths } from "../diskChange";
 import {
@@ -2293,6 +2298,58 @@ export function Workspace({
     };
   }, []);
 
+  /** Mobile capture queue (#144): drain disk-backed items once a vault is open. */
+  useEffect(() => {
+    if (!vaultPath || !hasCapability("shareTarget")) return;
+
+    const drain = async () => {
+      try {
+        const items = await captureTakePending();
+        if (!items.length) return;
+        const clipLinks: string[] = [];
+        for (const item of items) {
+          if (item.kind === "clipLink") {
+            clipLinks.push(item.body);
+            continue;
+          }
+          const snippet =
+            item.kind === "url" ? formatQueuedUrlAsMarkdown(item) : item.body;
+          try {
+            const result = await quickCapture(snippet, "share");
+            const parent = result.path.includes("/")
+              ? result.path.replace(/\/[^/]+$/, "")
+              : "";
+            setExpandedFolders((prev) => {
+              const next = new Set(prev);
+              if (parent) next.add(parent);
+              else if (!result.appended) next.add("Capture");
+              return next;
+            });
+            setMainMode("note");
+            await refreshNotes(result.path);
+            await openNote(result.path);
+          } catch (err) {
+            setError(errMessage(err));
+          }
+        }
+        if (clipLinks.length) {
+          await captureIngestClipLinks(clipLinks);
+        }
+        await refreshUpcoming();
+      } catch {
+        /* queue optional */
+      }
+    };
+
+    void drain();
+    const unlisten = listen("capture-queued", () => {
+      void drain();
+    });
+    return () => {
+      void unlisten.then((fn) => fn());
+    };
+  }, [vaultPath]);
+
   /** Load Read aloud playback prefs once per vault session (#88). */
   useEffect(() => {
     void readSettings()
@@ -4277,6 +4334,7 @@ export function Workspace({
             if (mode === "note") setPhoneNoteOpen(false);
           }}
           onNewNote={() => void handleNewNote()}
+          onQuickCapture={() => void handleQuickCapture(false)}
         />
       ) : null}
 
