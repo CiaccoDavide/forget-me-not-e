@@ -1581,7 +1581,10 @@
     },
     "forYou": "符合你的兴趣",
     "briefHeadlines": "在晨间简报中显示头条",
-    "briefCount": "简报中的头条数"
+    "briefCount": "简报中的头条数",
+    "settingsTitle": "新闻",
+    "openSettings": "新闻设置",
+    "disabledHint": "新闻源已关闭。在设置中开启并选择来源之前不会抓取任何内容。"
   },
   "profile": {
     "title": "个人资料",

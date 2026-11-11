@@ -1581,7 +1581,10 @@
     },
     "forYou": "In linea con i tuoi interessi",
     "briefHeadlines": "Mostra i titoli principali nel riepilogo del mattino",
-    "briefCount": "Titoli nel riepilogo"
+    "briefCount": "Titoli nel riepilogo",
+    "settingsTitle": "News",
+    "openSettings": "Impostazioni News",
+    "disabledHint": "I feed news sono spenti. Attivali e scegli le fonti in Impostazioni — finché non lo fai non si scarica nulla."
   },
   "profile": {
     "title": "Profilo",

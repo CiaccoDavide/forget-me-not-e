@@ -1581,7 +1581,10 @@
     },
     "forYou": "Past bij je interesses",
     "briefHeadlines": "Belangrijkste koppen in de ochtendbriefing tonen",
-    "briefCount": "Koppen in de briefing"
+    "briefCount": "Koppen in de briefing",
+    "settingsTitle": "Nieuws",
+    "openSettings": "Nieuwsinstellingen",
+    "disabledHint": "Nieuwsfeeds staan uit. Zet ze aan en kies bronnen in Instellingen — tot die tijd wordt er niets opgehaald."
   },
   "profile": {
     "title": "Profiel",

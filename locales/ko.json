@@ -1581,7 +1581,10 @@
     },
     "forYou": "관심사와 일치",
     "briefHeadlines": "아침 브리핑에 주요 헤드라인 표시",
-    "briefCount": "브리핑의 헤드라인 수"
+    "briefCount": "브리핑의 헤드라인 수",
+    "settingsTitle": "뉴스",
+    "openSettings": "뉴스 설정",
+    "disabledHint": "뉴스 피드가 꺼져 있습니다. 설정에서 켠 뒤 소스를 고를 때까지 가져오지 않습니다."
   },
   "profile": {
     "title": "프로필",

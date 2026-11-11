@@ -1581,7 +1581,10 @@
     },
     "forYou": "Correspond à vos centres d'intérêt",
     "briefHeadlines": "Afficher les titres dans le brief du matin",
-    "briefCount": "Titres dans le brief"
+    "briefCount": "Titres dans le brief",
+    "settingsTitle": "Actus",
+    "openSettings": "Réglages Actus",
+    "disabledHint": "Les flux d’actus sont désactivés. Activez-les et choisissez des sources dans Réglages — rien n’est téléchargé avant."
   },
   "profile": {
     "title": "Profil",

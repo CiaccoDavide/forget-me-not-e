@@ -5979,102 +5979,7 @@ html[dir="rtl"] .rtl-flip {
   font-style: italic;
 }
 
-/* News (#76) */
-.news-body {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  padding: 0.75rem 1rem 2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-.news-feeds {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 0.75rem 1rem;
-  background: var(--surface-inset);
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-.news-starter {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  font-size: 0.85rem;
-}
-.news-starter-topic {
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 0.45rem 0.55rem 0.55rem;
-  background: var(--panel-solid);
-}
-.news-starter-topic-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.35rem;
-}
-.news-starter-topic-title {
-  font-weight: 600;
-  letter-spacing: 0.01em;
-}
-.news-starter-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  columns: 2 14rem;
-  column-gap: 1rem;
-}
-.news-starter-list li {
-  break-inside: avoid;
-  margin: 0.15rem 0;
-}
-.news-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.6rem;
-  max-width: 48rem;
-}
-.news-item {
-  border-block-end: 1px solid var(--line);
-  padding-block-end: 0.6rem;
-}
-.news-item.read .news-item-title {
-  color: var(--text-dim);
-}
-.news-item-title {
-  appearance: none;
-  background: none;
-  border: none;
-  padding: 0;
-  text-align: start;
-  font: inherit;
-  font-weight: 600;
-  color: var(--text);
-  cursor: pointer;
-}
-.news-item-title:hover {
-  text-decoration: underline;
-}
-.news-item-meta {
-  font-size: 0.75rem;
-  margin-top: 0.15rem;
-}
-.news-item-summary {
-  margin: 0.3rem 0 0;
-  font-size: 0.85rem;
-  color: var(--text-dim);
-}
-.news-item-actions {
-  display: flex;
-  gap: 0.3rem;
-  margin-top: 0.2rem;
-}
+/* News (#76 / #160) → src/news/news.css */
 
 /* Profile (#78) */
 .profile-form {
@@ -6087,12 +5992,6 @@ html[dir="rtl"] .rtl-flip {
   font-family: var(--font-mono);
   font-size: 0.85rem;
 }
-.news-for-you {
-  margin-inline-start: 0.35rem;
-  color: var(--accent);
-  font-size: 0.8rem;
-}
-
 /* Cloud-folder conflict copies (#31): file names that open the note. */
 .cloud-file-link {
   background: none;

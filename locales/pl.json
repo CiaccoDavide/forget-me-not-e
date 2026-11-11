@@ -1581,7 +1581,10 @@
     },
     "forYou": "Pasuje do twoich zainteresowań",
     "briefHeadlines": "Pokazuj najważniejsze nagłówki w porannym podsumowaniu",
-    "briefCount": "Nagłówki w podsumowaniu"
+    "briefCount": "Nagłówki w podsumowaniu",
+    "settingsTitle": "Wiadomości",
+    "openSettings": "Ustawienia wiadomości",
+    "disabledHint": "Kanały wiadomości są wyłączone. Włącz je i wybierz źródła w Ustawieniach — do tego czasu nic nie jest pobierane."
   },
   "profile": {
     "title": "Profil",

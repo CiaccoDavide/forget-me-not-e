@@ -398,6 +398,10 @@ export function MainModePanel() {
           onError={setError}
           onOk={(msg) => setOkMsg(msg)}
           onClipArticle={(url) => clipWebPage(url, false)}
+          onOpenSettings={() => {
+            setSettingsFocusSection("news");
+            setMainMode("settings");
+          }}
         />
       ) : mainMode === "weather" ? (
         <WeatherView

@@ -1581,7 +1581,10 @@
     },
     "forYou": "Combina com seus interesses",
     "briefHeadlines": "Mostrar manchetes no resumo da manhã",
-    "briefCount": "Manchetes no resumo"
+    "briefCount": "Manchetes no resumo",
+    "settingsTitle": "Notícias",
+    "openSettings": "Definições de Notícias",
+    "disabledHint": "Os feeds de notícias estão desligados. Ative-os e escolha fontes nas Definições — nada é obtido até lá."
   },
   "profile": {
     "title": "Perfil",

@@ -1581,7 +1581,10 @@
     },
     "forYou": "Passt zu deinen Interessen",
     "briefHeadlines": "Top-Schlagzeilen im Morgenbriefing zeigen",
-    "briefCount": "Schlagzeilen im Briefing"
+    "briefCount": "Schlagzeilen im Briefing",
+    "settingsTitle": "News",
+    "openSettings": "News-Einstellungen",
+    "disabledHint": "News-Feeds sind aus. Aktiviere sie und wähle Quellen in den Einstellungen — bis dahin wird nichts geladen."
   },
   "profile": {
     "title": "Profil",

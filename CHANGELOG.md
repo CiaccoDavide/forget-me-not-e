@@ -2,6 +2,7 @@
 
 ### Added
 
+- News first lap: responsive article card grid with colour topic chips, feed config moved to Settings → News, skim toolbar links to settings; CSP-safe thumbnails still later (#160).
 - Weather: add a saved place by precise latitude/longitude (optional name), with validation and coords shown on each place row; city search unchanged (#169).
 
 ### Changed

@@ -1,0 +1,178 @@
+/* News main mode (#76 / #160) — skim cards; feed config lives in Settings. */
+
+.news-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-4) var(--space-5) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.news-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.news-empty-setup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: 28rem;
+}
+
+.news-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 720px) {
+  .news-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .news-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.news-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-inset);
+  padding: var(--space-4) 0.85rem;
+  min-width: 0;
+}
+
+.news-card.read {
+  opacity: 0.72;
+}
+
+.news-card-title {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: start;
+  font: inherit;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.news-card-title:hover {
+  text-decoration: underline;
+}
+
+.news-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: 0.75rem;
+}
+
+.news-topic-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+}
+
+.news-for-you {
+  color: var(--accent);
+  font-size: 0.8rem;
+}
+
+.news-card-summary {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.news-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+/* Settings → News feeds panel */
+.news-feeds {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.news-starter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-size: 0.85rem;
+}
+
+.news-starter-topic {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.45rem 0.55rem 0.55rem;
+  background: var(--panel-solid);
+}
+
+.news-starter-topic-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.news-starter-topic-title {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.news-starter-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 2 14rem;
+  column-gap: var(--space-5);
+}
+
+.news-starter-list li {
+  break-inside: avoid;
+  margin: 0.15rem 0;
+}
+
+.news-feeds-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}

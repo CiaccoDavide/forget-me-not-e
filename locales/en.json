@@ -1608,7 +1608,10 @@
     },
     "forYou": "Matches your interests",
     "briefHeadlines": "Show top headlines in the Morning brief",
-    "briefCount": "Headlines in the brief"
+    "briefCount": "Headlines in the brief",
+    "settingsTitle": "News",
+    "openSettings": "News settings",
+    "disabledHint": "News feeds are off. Turn them on and pick sources in Settings — nothing is fetched until then."
   },
   "profile": {
     "title": "Profile",

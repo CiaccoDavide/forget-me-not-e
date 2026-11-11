@@ -1581,7 +1581,10 @@
     },
     "forYou": "あなたの興味に一致",
     "briefHeadlines": "朝のブリーフに主なヘッドラインを表示",
-    "briefCount": "ブリーフのヘッドライン数"
+    "briefCount": "ブリーフのヘッドライン数",
+    "settingsTitle": "ニュース",
+    "openSettings": "ニュース設定",
+    "disabledHint": "ニュースフィードはオフです。設定で有効にしてソースを選ぶまで取得しません。"
   },
   "profile": {
     "title": "プロフィール",

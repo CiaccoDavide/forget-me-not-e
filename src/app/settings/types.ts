@@ -22,7 +22,8 @@ export type SettingsSectionId =
   | "vaultImport"
   | "updates"
   | "capture"
-  | "weather";
+  | "weather"
+  | "news";
 
 export const SETTINGS_TABS: { id: SettingsTabId; labelKey: string }[] = [
   { id: "general", labelKey: "settings.tabGeneral" },

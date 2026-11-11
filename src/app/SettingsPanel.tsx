@@ -339,6 +339,15 @@ export function SettingsPanel({
       focusSection === "profile"
     ) {
       setActiveTab("ai");
+    } else if (
+      focusSection === "weather" ||
+      focusSection === "news" ||
+      focusSection === "appearance" ||
+      focusSection === "language" ||
+      focusSection === "onboarding" ||
+      focusSection === "editor"
+    ) {
+      setActiveTab("general");
     }
     const timer = window.setTimeout(() => {
       const el = document.querySelector(
@@ -718,6 +727,25 @@ export function SettingsPanel({
             "forecast",
             "city",
             "temperature",
+          ],
+        },
+        {
+          id: "news" as const,
+          tab: "general" as const,
+          title: t("news.settingsTitle"),
+          terms: [
+            t("news.settingsTitle"),
+            t("news.enable"),
+            t("news.privacy"),
+            t("news.feeds"),
+            t("news.starter"),
+            t("news.briefHeadlines"),
+            t("news.importOpml"),
+            "news",
+            "rss",
+            "opml",
+            "feeds",
+            "headlines",
           ],
         },
         {
