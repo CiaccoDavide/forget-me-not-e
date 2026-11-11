@@ -677,9 +677,16 @@ pub fn set_backup_prefs(
 ) -> Result<(), String> {
     let mut config = load_config()?;
     config.backup_enabled = Some(enabled);
-    config.backup_folder = folder
+    let mut folder = folder
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty());
+    // Mobile: default to app-private Backups/ when no folder picked (#145).
+    if folder.is_none() && (cfg!(target_os = "android") || cfg!(target_os = "ios")) {
+        let dir = app_data_dir()?.join("Backups");
+        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        folder = Some(dir.to_string_lossy().to_string());
+    }
+    config.backup_folder = folder;
     config.backup_interval_hours = Some(interval_hours.clamp(1, 168));
     config.backup_retain = Some(retain.clamp(1, 50));
     save_config(&config)

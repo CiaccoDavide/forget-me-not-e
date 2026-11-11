@@ -7,6 +7,7 @@
 
 ### Changed
 
+- Android backups: without a folder picker, zips go to app-private `Backups/` (uninstall warning); Settings hides the path field on mobile. Vault zip / ICS / OPML already use the Save picker (#145).
 - Android capture: Share sheet (`ACTION_SEND` text/images) routes into the capture queue via deep links; launcher shortcuts; mic/camera permissions declared. Destination sheet / camera insert still polish (#144).
 - Android notifications: schedule @due tasks, @event starts, and Focus alarms on their channels; Focus phase-end uses OS Schedule.at. Boot re-register / exact-alarm OEM policy still manual (#143).
 - Android Sync: in-process `LibGit` (vendored libgit2) behind `SyncBackend`; mobile `gitSync` capability on; desktop still uses system git. Keystore-backed tokens still later (#142).

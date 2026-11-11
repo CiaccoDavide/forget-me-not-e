@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import type { BatchExportScope } from "../../editor/batchExport";
 import { BookmarkletLink } from "../../clip/BookmarkletLink";
+import { hasCapability } from "../platform";
 import {
   countIssues,
   groupIssuesBySeverity,
@@ -637,7 +638,11 @@ export function VaultTab() {
             </div>
           )}
           <div className="insight-chart-title">{t("settings.backups")}</div>
-          <p className="sync-help muted">{t("settings.backupsHelp")}</p>
+          <p className="sync-help muted">
+            {hasCapability("folderPicker")
+              ? t("settings.backupsHelp")
+              : t("settings.backupsHelpMobile")}
+          </p>
           <label className="assist-web-toggle settings-mt">
             <input
               type="checkbox"
@@ -646,6 +651,7 @@ export function VaultTab() {
             />
             {t("settings.backupsEnable")}
           </label>
+          {hasCapability("folderPicker") ? (
           <label className="meta-field settings-block-mt">
             <span className="meta-label">{t("settings.backupsFolder")}</span>
             <div className="sync-row settings-row-wrap">
@@ -676,6 +682,11 @@ export function VaultTab() {
               </button>
             </div>
           </label>
+          ) : (
+            <p className="sync-help muted settings-block-mt">
+              {t("settings.backupsFolderMobile")}
+            </p>
+          )}
           <label className="meta-field settings-block-mt-sm">
             <span className="meta-label">{t("settings.backupsInterval")}</span>
             <input
@@ -747,7 +758,10 @@ export function VaultTab() {
             <button
               type="button"
               className="btn btn-primary"
-              disabled={backupBusy || !backupFolder.trim()}
+              disabled={
+                backupBusy ||
+                (hasCapability("folderPicker") && !backupFolder.trim())
+              }
               onClick={() => {
                 setBackupBusy(true);
                 setError(null);

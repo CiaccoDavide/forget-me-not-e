@@ -587,6 +587,15 @@ pub fn export_vault_zip(
     }
 }
 
+/// App-private backup root on mobile when no folder is configured (#145).
+fn default_mobile_backup_dir() -> Result<PathBuf, VaultError> {
+    let dir = crate::github::app_data_dir()
+        .map_err(VaultError::Message)?
+        .join("Backups");
+    std::fs::create_dir_all(&dir)?;
+    Ok(dir)
+}
+
 /// Write a timestamped vault zip into the configured (or given) backup folder and prune old ones.
 #[tauri::command(async)]
 pub fn run_vault_backup(
@@ -602,6 +611,15 @@ pub fn run_vault_backup(
         .filter(|s| !s.is_empty())
         .map(|s| s.to_string())
         .or(view.backup_folder.clone())
+        .or_else(|| {
+            if cfg!(target_os = "android") || cfg!(target_os = "ios") {
+                default_mobile_backup_dir()
+                    .ok()
+                    .map(|p| p.to_string_lossy().to_string())
+            } else {
+                None
+            }
+        })
         .ok_or_else(|| VaultError::Message("Backup folder not configured".into()))?;
     let retain_n = retain.unwrap_or(view.backup_retain).clamp(1, 50) as usize;
 
