@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cancelModelDownload } from "../app/downloads";
+import { ProgressBar } from "../ui/ProgressBar";
 import { patchSettings, readSettings } from "../vault/api";
 import {
   formatVoiceBytes,
@@ -304,9 +305,9 @@ export function ReadAloudSettings() {
         </p>
       )}
       {progress && (
-        <p className="sync-help muted" style={{ marginTop: "0.5rem" }} aria-live="polite">
-          {progress}
-        </p>
+        <div style={{ marginTop: "0.5rem" }} aria-live="polite">
+          <ProgressBar label={progress} />
+        </div>
       )}
 
       <div style={{ marginTop: "0.85rem", display: "grid", gap: "0.85rem" }}>

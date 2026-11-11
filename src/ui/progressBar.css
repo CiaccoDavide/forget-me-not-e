@@ -1,0 +1,54 @@
+.tmn-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: 100%;
+  max-width: 28rem;
+}
+
+.tmn-progress-label {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.tmn-progress-track {
+  position: relative;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--surface-inset);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.tmn-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 120ms ease-out;
+}
+
+.tmn-progress-track.is-indeterminate .tmn-progress-fill {
+  width: 35%;
+  animation: tmn-progress-slide 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tmn-progress-track.is-indeterminate .tmn-progress-fill {
+    animation: none;
+    width: 100%;
+    opacity: 0.45;
+  }
+  .tmn-progress-fill {
+    transition: none;
+  }
+}
+
+@keyframes tmn-progress-slide {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}

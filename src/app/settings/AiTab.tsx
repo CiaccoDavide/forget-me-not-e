@@ -5,6 +5,7 @@ import type { SttLanguage } from "../config";
 import { HfModelsSection } from "../../assist/HfModelsSection";
 import { ProfileSection } from "../../profile/ProfileSection";
 import { ReadAloudSettings } from "../../tts/ReadAloudSettings";
+import { ProgressBar } from "../../ui/ProgressBar";
 import { STT_LANGUAGES, STT_WHISPER_SIZES } from "../config";
 import { useSettingsCtx } from "./SettingsCtx";
 
@@ -433,9 +434,9 @@ export function AiTab() {
             );
           })()}
           {assistProgress && (
-            <p className="sync-help muted" style={{ marginTop: "0.5rem" }}>
-              {assistProgress}
-            </p>
+            <div style={{ marginTop: "0.5rem" }}>
+              <ProgressBar label={assistProgress} />
+            </div>
           )}
           {/* llama.cpp is the primary engine now, no longer behind Advanced (#72). */}
           {assist && (
@@ -672,9 +673,9 @@ export function AiTab() {
             )}
           </div>
           {sttProgress && (
-            <p className="sync-help muted" style={{ marginTop: "0.5rem" }}>
-              {sttProgress}
-            </p>
+            <div style={{ marginTop: "0.5rem" }}>
+              <ProgressBar label={sttProgress} />
+            </div>
           )}
         </section>
         )}

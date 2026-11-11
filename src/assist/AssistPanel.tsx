@@ -15,6 +15,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { SearchCorpus } from "../search/types";
 import { IconBtn } from "../ui/IconBtn";
+import { ProgressBar } from "../ui/ProgressBar";
+import { parseDownloadProgress } from "../ui/parseDownloadProgress";
 import {
   archiveAssistCurrent,
   clearAssistNoteMemory,
@@ -903,9 +905,12 @@ export function AssistPanel({
         !(
           busy &&
           !messages.some((m) => m.streaming && m.content.length > 0)
-        ) && (
+        ) &&
+        (installing || parseDownloadProgress(progress)?.ratio != null || /download|MB|%/i.test(progress) ? (
+          <ProgressBar className="assist-progress" label={progress} />
+        ) : (
           <p className="assist-progress muted">{progress}</p>
-        )}
+        ))}
 
       <div className="assist-memory">
         <button
