@@ -148,6 +148,16 @@ pub fn set_brief_prefs(show_on_open: bool, dismissed_day: Option<String>) -> Res
 }
 
 #[tauri::command]
+pub fn set_rollover_prefs(
+    mode: String,
+    lookback_days: u32,
+    style: String,
+    done_day: Option<String>,
+) -> Result<(), String> {
+    github::set_rollover_prefs(mode, lookback_days, style, done_day)
+}
+
+#[tauri::command]
 pub fn set_backup_prefs(
     enabled: bool,
     folder: Option<String>,

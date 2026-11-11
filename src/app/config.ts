@@ -162,6 +162,12 @@ export type AppConfig = {
   weatherUnits: "celsius" | "fahrenheit";
   /** OS-global ⌘⇧N while hidden; default false (#96). */
   globalQuickCapture: boolean;
+  /** Daily note rollover (#114): off | ask | always. */
+  rolloverMode: "off" | "ask" | "always";
+  rolloverLookbackDays: number;
+  rolloverStyle: "move" | "copy";
+  /** Day key when auto rollover already ran. */
+  rolloverDoneDay: string | null;
 };
 
 export function normalizeUiDensity(
@@ -217,6 +223,10 @@ export async function getAppConfig(): Promise<AppConfig> {
     weatherLongitude?: number | null;
     weatherUnits?: string | null;
     globalQuickCapture?: boolean;
+    rolloverMode?: string;
+    rolloverLookbackDays?: number;
+    rolloverStyle?: string;
+    rolloverDoneDay?: string | null;
     clientId: string | null;
     runInBackground: boolean;
     launchAgentReminders: boolean;
@@ -290,6 +300,23 @@ export async function getAppConfig(): Promise<AppConfig> {
     weatherUnits:
       raw.weatherUnits === "fahrenheit" ? "fahrenheit" : "celsius",
     globalQuickCapture: raw.globalQuickCapture === true,
+    rolloverMode:
+      raw.rolloverMode === "ask" || raw.rolloverMode === "always"
+        ? raw.rolloverMode
+        : "off",
+    rolloverLookbackDays: Math.min(
+      30,
+      Math.max(
+        1,
+        typeof raw.rolloverLookbackDays === "number"
+          ? Math.round(raw.rolloverLookbackDays)
+          : 7,
+      ),
+    ),
+    rolloverStyle: raw.rolloverStyle === "copy" ? "copy" : "move",
+    rolloverDoneDay: raw.rolloverDoneDay?.trim()
+      ? raw.rolloverDoneDay.trim()
+      : null,
   };
 }
 
@@ -469,6 +496,20 @@ export async function setBriefPrefs(opts: {
   await invoke("set_brief_prefs", {
     showOnOpen: opts.showOnOpen,
     dismissedDay: opts.dismissedDay,
+  });
+}
+
+export async function setRolloverPrefs(opts: {
+  mode: "off" | "ask" | "always";
+  lookbackDays: number;
+  style: "move" | "copy";
+  doneDay?: string | null;
+}): Promise<void> {
+  await invoke("set_rollover_prefs", {
+    mode: opts.mode,
+    lookbackDays: opts.lookbackDays,
+    style: opts.style,
+    doneDay: opts.doneDay === undefined ? null : opts.doneDay,
   });
 }
 

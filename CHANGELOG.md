@@ -12,6 +12,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Daily note rollover: Settings → General (Off / Ask / Always) can carry unfinished tasks from recent Daily notes into today under `## Carried over`; Move marks the source with strikethrough + a wiki link to today, Copy leaves sources open; Morning brief offers Carry over unfinished (#114).
 - Inkbreak: a faint liquid background that reacts to the ball, the paddle, broken bricks, caught tokens and cleared levels (off with “Visual effects”, with reduced motion, or without WebGL); particles, ball trails and a combo multiplier; eleven new power-ups including three hindrances (laser, sticky paddle, fireball, heavy ball, bomb, shield, magnet, fast ball, small paddle, reversed controls, fog) with a row of active effects; explosive, carrier and moving bricks; four more hand-made levels (#151).
 - Note history shows what a snapshot changed: a line diff against the current note (or against the previous snapshot), with unchanged stretches folded, Copy snapshot, and Copy lines only in the snapshot for partial recovery; ↑/↓ moves through snapshots (#113).
 - Assist recipe “Flashcards” (also `/cards` in the editor): drafts question-and-answer cards from the selection or the note; you tick, edit and insert the ones you want under a `## Flashcards` heading. Malformed drafts and cards the note already has are left out (#112).

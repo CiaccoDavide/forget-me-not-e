@@ -17,6 +17,7 @@ Canonical product vocabulary for Forget me not(e). Prefer these terms in issues,
 | --- | --- | --- |
 | **Vault** | The open folder of plain `.md` notes (and `media/`, `.forgetmenote/`). Source of truth on disk. | “workspace folder” as the product name; “project” for the whole vault |
 | **Daily note** | Note at `Daily/YYYY-MM-DD.md` | Journal file (unless describing Obsidian/Logseq import sources) |
+| **Rollover** | Carrying unfinished Daily-note tasks into today under `## Carried over` (Ask / Always / Off; move marks the source with strikethrough + a wiki link, or copy leaves it) | Auto-rescheduling `@due` dates; rolling non-daily notes |
 | **Weekly note** | Note at `Weekly/YYYY-Www.md` (ISO week) | |
 | **Inbox note** | Configurable capture target (`inboxPath`); **capture** appends timestamped lines to it | Filing on capture |
 | **Frontmatter** | YAML header: `tags`, `category`, plus free extra keys | |

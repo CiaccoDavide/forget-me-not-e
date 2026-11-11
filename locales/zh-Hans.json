@@ -581,7 +581,18 @@
     "globalQuickCaptureHelp": "向系统注册 ⌘⇧N / Ctrl+Shift+N，以便在其他应用或托盘中使用。默认关闭，以免占用该快捷键。",
     "globalQuickCaptureOn": "已开启全局 Quick capture",
     "globalQuickCaptureOff": "已关闭全局 Quick capture",
-    "wikiPeek": "悬停时预览 Wiki 链接"
+    "wikiPeek": "悬停时预览 Wiki 链接",
+    "rollover": "Daily note rollover",
+    "rolloverHelp": "When you open today’s Daily note, offer to carry unfinished tasks from recent days. Off by default.",
+    "rolloverMode": "Rollover mode",
+    "rolloverModeOff": "Off",
+    "rolloverModeAsk": "Ask",
+    "rolloverModeAlways": "Always",
+    "rolloverLookback": "Look-back days",
+    "rolloverStyle": "When carrying",
+    "rolloverStyleMove": "Move (mark source with strikethrough + link)",
+    "rolloverStyleCopy": "Copy (leave source tasks open)",
+    "rolloverSaved": "Rollover settings saved"
   },
   "vault": {
     "openFolder": "打开 vault 文件夹",
@@ -1786,5 +1797,17 @@
       "science": "科学",
       "space": "太空"
     }
+  },
+  "rollover": {
+    "title": "Carry over unfinished tasks",
+    "help": "{{count}} unfinished task(s) from previous Daily notes. Choose what to bring into today.",
+    "selectAll": "Select all",
+    "selectNone": "Select none",
+    "withSubtasks": "+{{count}} subtask(s)",
+    "carrySelected": "Carry over selected ({{count}})",
+    "briefButton": "Carry over unfinished ({{count}})",
+    "briefHelp": "Open tasks from recent Daily notes can move into today under “Carried over”.",
+    "done": "Carried {{count}} task(s) into today",
+    "none": "No unfinished tasks to carry over"
   }
 }

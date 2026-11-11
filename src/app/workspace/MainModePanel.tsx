@@ -39,7 +39,7 @@ export function MainModePanel() {
     handleReadableChange, handleRename, handleRenameTag, handleRevealNote, handleUpdateTimedEvent,
     handleViewModeChange, handleWrapUnlinked, handleZenChange, handleZenTypewriterChange, inboxPath,
     index, mainMode, mediaRefreshToken, noteTemplate, noteTemplates,
-    notes, notesRef, onContentChange, openNote, openOrCreateDailyNote,
+    notes, notesRef, onContentChange, openNote, openOrCreateDailyNote, offerRollover,
     openOrCreateWeeklyNote, persist, pinnedNotes, readableMode, refreshAssistRecipes,
     refreshNotes, refreshUpcoming, revealLine, saveDebounceMs, saveTimer,
     saving, selectedFolderPath, setBoardOpen, setCategoryFilter, setContent,
@@ -106,6 +106,9 @@ export function MainModePanel() {
               );
           }}
           onOpenNotes={() => setMainMode("note")}
+          onCarryOverTasks={() => {
+            void offerRollover({ forceAsk: true });
+          }}
           onNeedReadAloudVoice={() => {
             setSettingsFocusSection("readAloud");
             setMainMode("settings");

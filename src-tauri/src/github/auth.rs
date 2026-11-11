@@ -107,6 +107,14 @@ pub struct AppConfig {
     /// When true, register OS-global ⌘⇧N / Ctrl+Shift+N for Quick capture while
     /// hidden (#96). Default false — in-app shortcut only when focused.
     pub global_quick_capture: Option<bool>,
+    /// Daily note rollover mode: off | ask | always (#114). Default off.
+    pub rollover_mode: Option<String>,
+    /// How many previous Daily notes to scan (default 7).
+    pub rollover_lookback_days: Option<u32>,
+    /// move | copy (#114). Default move.
+    pub rollover_style: Option<String>,
+    /// Local day key when auto rollover already ran (`YYYY-MM-DD`).
+    pub rollover_done_day: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -265,6 +273,10 @@ pub struct AppConfigView {
     pub weather_longitude: Option<f64>,
     pub weather_units: String,
     pub global_quick_capture: bool,
+    pub rollover_mode: String,
+    pub rollover_lookback_days: u32,
+    pub rollover_style: String,
+    pub rollover_done_day: Option<String>,
 }
 
 pub fn normalize_theme(value: Option<&str>) -> String {
@@ -501,6 +513,32 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
             _ => "celsius".into(),
         },
         global_quick_capture: config.global_quick_capture.unwrap_or(false),
+        rollover_mode: match config
+            .rollover_mode
+            .as_deref()
+            .map(|s| s.trim().to_ascii_lowercase())
+            .as_deref()
+        {
+            Some("ask") => "ask".into(),
+            Some("always") => "always".into(),
+            _ => "off".into(),
+        },
+        rollover_lookback_days: config.rollover_lookback_days.unwrap_or(7).clamp(1, 30),
+        rollover_style: match config
+            .rollover_style
+            .as_deref()
+            .map(|s| s.trim().to_ascii_lowercase())
+            .as_deref()
+        {
+            Some("copy") => "copy".into(),
+            _ => "move".into(),
+        },
+        rollover_done_day: config
+            .rollover_done_day
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_string()),
     })
 }
 
@@ -681,6 +719,31 @@ pub fn set_brief_prefs(show_on_open: bool, dismissed_day: Option<String>) -> Res
     let mut config = load_config()?;
     config.brief_show_on_open = Some(show_on_open);
     config.brief_dismissed_day = dismissed_day
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
+    save_config(&config)
+}
+
+pub fn set_rollover_prefs(
+    mode: String,
+    lookback_days: u32,
+    style: String,
+    done_day: Option<String>,
+) -> Result<(), String> {
+    let mut config = load_config()?;
+    let mode_norm = match mode.trim().to_ascii_lowercase().as_str() {
+        "ask" => "ask",
+        "always" => "always",
+        _ => "off",
+    };
+    let style_norm = match style.trim().to_ascii_lowercase().as_str() {
+        "copy" => "copy",
+        _ => "move",
+    };
+    config.rollover_mode = Some(mode_norm.into());
+    config.rollover_lookback_days = Some(lookback_days.clamp(1, 30));
+    config.rollover_style = Some(style_norm.into());
+    config.rollover_done_day = done_day
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty());
     save_config(&config)

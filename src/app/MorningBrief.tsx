@@ -39,6 +39,8 @@ type Props = {
   onDismissToday: () => void;
   onOpenNotes: () => void;
   onInsertIntoDaily: (markdown: string) => Promise<void>;
+  /** Offer Daily note rollover (Ask dialog). */
+  onCarryOverTasks?: () => void;
   onNeedReadAloudVoice?: () => void;
   /** Open Settings weather section (no city yet). */
   onOpenWeatherSettings?: () => void;
@@ -59,6 +61,7 @@ export function MorningBrief({
   onDismissToday,
   onOpenNotes,
   onInsertIntoDaily,
+  onCarryOverTasks,
   onNeedReadAloudVoice,
   onOpenWeatherSettings,
   onOpenWeatherPanel,
@@ -286,6 +289,16 @@ export function MorningBrief({
             <button type="button" className="btn btn-primary" onClick={onDismissToday}>
               {t("brief.dismissToday")}
             </button>
+            {onCarryOverTasks ? (
+              <button
+                type="button"
+                className="btn"
+                title={t("rollover.briefHelp")}
+                onClick={onCarryOverTasks}
+              >
+                {t("rollover.title")}
+              </button>
+            ) : null}
           </div>
         </div>
         <p className="muted" style={{ margin: "0.35rem 1rem 0.75rem" }}>

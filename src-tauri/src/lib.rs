@@ -220,6 +220,7 @@ pub fn run() {
             config_commands::set_wiki_peek_enabled,
             config_commands::set_github_releases_repo,
             config_commands::set_brief_prefs,
+            config_commands::set_rollover_prefs,
             config_commands::set_needle_auto_allow,
             config_commands::set_assist_actions_enabled,
             config_commands::set_backup_prefs,

@@ -100,6 +100,7 @@ import {
   type FocusMarkTaskDone,
   normalizeFocusMarkTaskDone,
   setBriefPrefs,
+  setRolloverPrefs,
   setGithubReleasesRepo,
   setLaunchAgentReminders,
   setNotificationPrefs,
@@ -289,6 +290,11 @@ export function SettingsPanel({
   const [captureStampSource, setCaptureStampSource] = useState(true);
   const [captureStampFrontApp, setCaptureStampFrontApp] = useState(false);
   const [briefShowOnOpen, setBriefShowOnOpen] = useState(true);
+  const [rolloverMode, setRolloverMode] = useState<"off" | "ask" | "always">(
+    "off",
+  );
+  const [rolloverLookbackDays, setRolloverLookbackDays] = useState(7);
+  const [rolloverStyle, setRolloverStyle] = useState<"move" | "copy">("move");
   const [fontDraft, setFontDraft] = useState(String(fontSize));
   const [tabDraft, setTabDraft] = useState(String(tabWidth));
   const [debounceDraft, setDebounceDraft] = useState(String(saveDebounceMs));
@@ -432,8 +438,18 @@ export function SettingsPanel({
         setSelectedRecipeId(null);
       });
     void getAppConfig()
-      .then((c) => setBriefShowOnOpen(c.briefShowOnOpen !== false))
-      .catch(() => setBriefShowOnOpen(true));
+      .then((c) => {
+        setBriefShowOnOpen(c.briefShowOnOpen !== false);
+        setRolloverMode(c.rolloverMode);
+        setRolloverLookbackDays(c.rolloverLookbackDays);
+        setRolloverStyle(c.rolloverStyle);
+      })
+      .catch(() => {
+        setBriefShowOnOpen(true);
+        setRolloverMode("off");
+        setRolloverLookbackDays(7);
+        setRolloverStyle("move");
+      });
     void mediaRemoteStatus()
       .then(setS3Status)
       .catch(() => setS3Status(null));
@@ -1210,6 +1226,13 @@ export function SettingsPanel({
         batchTag,
         boardCompleteToDone,
         briefShowOnOpen,
+        rolloverMode,
+        setRolloverMode,
+        rolloverLookbackDays,
+        setRolloverLookbackDays,
+        rolloverStyle,
+        setRolloverStyle,
+        setRolloverPrefs,
         builtinRecipes,
         cancelModelDownload,
         captureStampFrontApp,

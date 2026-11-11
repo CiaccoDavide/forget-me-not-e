@@ -581,7 +581,18 @@
     "globalQuickCaptureHelp": "⌘⇧N / Ctrl+Shift+N を OS に登録し、他アプリやトレイからも使えます。既定はオフで他アプリのショートカットを奪いません。",
     "globalQuickCaptureOn": "グローバル Quick capture オン",
     "globalQuickCaptureOff": "グローバル Quick capture オフ",
-    "wikiPeek": "Wiki リンクにカーソルを合わせてプレビュー"
+    "wikiPeek": "Wiki リンクにカーソルを合わせてプレビュー",
+    "rollover": "Daily note rollover",
+    "rolloverHelp": "When you open today’s Daily note, offer to carry unfinished tasks from recent days. Off by default.",
+    "rolloverMode": "Rollover mode",
+    "rolloverModeOff": "Off",
+    "rolloverModeAsk": "Ask",
+    "rolloverModeAlways": "Always",
+    "rolloverLookback": "Look-back days",
+    "rolloverStyle": "When carrying",
+    "rolloverStyleMove": "Move (mark source with strikethrough + link)",
+    "rolloverStyleCopy": "Copy (leave source tasks open)",
+    "rolloverSaved": "Rollover settings saved"
   },
   "vault": {
     "openFolder": "vault フォルダを開く",
@@ -1786,5 +1797,17 @@
       "science": "科学",
       "space": "宇宙"
     }
+  },
+  "rollover": {
+    "title": "Carry over unfinished tasks",
+    "help": "{{count}} unfinished task(s) from previous Daily notes. Choose what to bring into today.",
+    "selectAll": "Select all",
+    "selectNone": "Select none",
+    "withSubtasks": "+{{count}} subtask(s)",
+    "carrySelected": "Carry over selected ({{count}})",
+    "briefButton": "Carry over unfinished ({{count}})",
+    "briefHelp": "Open tasks from recent Daily notes can move into today under “Carried over”.",
+    "done": "Carried {{count}} task(s) into today",
+    "none": "No unfinished tasks to carry over"
   }
 }

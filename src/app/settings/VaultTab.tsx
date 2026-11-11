@@ -12,7 +12,9 @@ export function VaultTab() {
     const {
     absVaultPath, applyHealthReport, backupBusy, backupEnabled, backupFolder,
     backupIntervalHours, backupLastAtMs, backupRetain, batchBusy, batchExportHtmlZip,
-    batchFolder, batchMode, batchTag, briefShowOnOpen, captureStampFrontApp,
+    batchFolder, batchMode, batchTag, briefShowOnOpen, rolloverMode, setRolloverMode,
+    rolloverLookbackDays, setRolloverLookbackDays, rolloverStyle, setRolloverStyle,
+    setRolloverPrefs, captureStampFrontApp,
     captureStampSource, captureToInbox, createStubForIssue, defaultTemplateId, exportBusy,
     exportVaultZip, fixAllStubs, folders, getAppConfig,
     gitEmailDraft, gitNameDraft, healthBusy, healthReport, inboxFileBacklink,
@@ -741,6 +743,49 @@ export function VaultTab() {
             {t("settings.briefShowOnOpen")}
           </label>
           <p className="sync-help muted">{t("settings.briefShowOnOpenHelp")}</p>
+          <div className="insight-chart-title settings-mt-md">
+            {t("settings.rollover")}
+          </div>
+          <p className="sync-help muted">{t("settings.rolloverHelp")}</p>
+          <label className="settings-field">
+            <span>{t("settings.rolloverMode")}</span>
+            <select
+              value={rolloverMode}
+              onChange={(e) =>
+                setRolloverMode(e.target.value as "off" | "ask" | "always")
+              }
+            >
+              <option value="off">{t("settings.rolloverModeOff")}</option>
+              <option value="ask">{t("settings.rolloverModeAsk")}</option>
+              <option value="always">{t("settings.rolloverModeAlways")}</option>
+            </select>
+          </label>
+          <label className="settings-field">
+            <span>{t("settings.rolloverLookback")}</span>
+            <input
+              type="number"
+              min={1}
+              max={30}
+              value={rolloverLookbackDays}
+              onChange={(e) =>
+                setRolloverLookbackDays(
+                  Math.min(30, Math.max(1, Number(e.target.value) || 7)),
+                )
+              }
+            />
+          </label>
+          <label className="settings-field">
+            <span>{t("settings.rolloverStyle")}</span>
+            <select
+              value={rolloverStyle}
+              onChange={(e) =>
+                setRolloverStyle(e.target.value as "move" | "copy")
+              }
+            >
+              <option value="move">{t("settings.rolloverStyleMove")}</option>
+              <option value="copy">{t("settings.rolloverStyleCopy")}</option>
+            </select>
+          </label>
           <button
             type="button"
             className="btn settings-mt"
@@ -760,6 +805,12 @@ export function VaultTab() {
                     dismissedDay: briefShowOnOpen
                       ? null
                       : (cfg.briefDismissedDay ?? null),
+                  });
+                  await setRolloverPrefs({
+                    mode: rolloverMode,
+                    lookbackDays: rolloverLookbackDays,
+                    style: rolloverStyle,
+                    doneDay: cfg.rolloverDoneDay,
                   });
                   setOkMsg(t("settings.captureSaved"));
                 } catch (err) {

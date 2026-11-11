@@ -61,6 +61,13 @@ import { readAloudPlayer } from "../../tts/player";
 import { githubSync } from "../../sync/api";
 import { dailyNotePath } from "../../calendar/dailyNote";
 import { dayKey } from "../../calendar/dates";
+import { RolloverDialog } from "../../tasks/RolloverDialog";
+import {
+  commitRollover,
+  scanRollover,
+  type RolloverScan,
+} from "../../tasks/rolloverFlow";
+import type { RolloverCandidate } from "../../tasks/rollover";
 import {
   weeklyNotePath,
   weeklyNotePathForDate,
@@ -300,6 +307,8 @@ export function Workspace({
   const [navStack, setNavStack] = useState<string[]>([]);
   const [navIndex, setNavIndex] = useState(-1);
   const [error, setError] = useState<string | null>(null);
+  const [rolloverScan, setRolloverScan] = useState<RolloverScan | null>(null);
+  const [rolloverAskOpen, setRolloverAskOpen] = useState(false);
   const [crash, setCrash] = useState<CrashReport | null>(null);
   const [upcoming, setUpcoming] = useState<TaskItem[]>([]);
   const [allTasks, setAllTasks] = useState<TaskItem[]>([]);
@@ -1676,6 +1685,55 @@ export function Workspace({
     void handleNewNote();
   };
 
+  const finishRollover = async (
+    scan: RolloverScan,
+    selected: RolloverCandidate[],
+  ) => {
+    const n = await commitRollover(scan, selected, {
+      activePath: activePathRef.current,
+      setActiveContent: (markdown) => {
+        setContent(markdown);
+        setDirty(true);
+      },
+    });
+    await refreshNotes(scan.todayPath);
+    if (activePathRef.current === scan.todayPath) {
+      try {
+        const latest = await localVault.readNote(scan.todayPath);
+        setContent(latest);
+        setDirty(false);
+      } catch {
+        /* editor may already hold the write */
+      }
+    }
+    if (n > 0) setOkMsg(t("rollover.done", { count: n }), 2800);
+    return n;
+  };
+
+  const offerRollover = async (opts?: { forceAsk?: boolean }) => {
+    const today = dayKey(new Date());
+    const scan = await scanRollover({
+      todayKey: today,
+      noteExists: (path) => notesRef.current.some((n) => n.path === path),
+    });
+    if (!opts?.forceAsk && scan.mode === "off") return;
+    if (!scan.candidates.length) {
+      if (opts?.forceAsk) setOkMsg(t("rollover.none"), 2200);
+      return;
+    }
+    if (!opts?.forceAsk && scan.alreadyDoneToday) return;
+    if (scan.mode === "always" && !opts?.forceAsk) {
+      try {
+        await finishRollover(scan, scan.candidates);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      }
+      return;
+    }
+    setRolloverScan(scan);
+    setRolloverAskOpen(true);
+  };
+
   const openOrCreateDailyNote = async (key: string) => {
     const path = dailyNotePath(key);
     try {
@@ -1693,6 +1751,9 @@ export function Workspace({
       await refreshNotes(path);
       await openNote(path);
       setMainMode("note");
+      if (key === dayKey(new Date())) {
+        void offerRollover();
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
@@ -3464,6 +3525,7 @@ export function Workspace({
           onContentChange,
           openNote,
           openOrCreateDailyNote,
+          offerRollover,
           openOrCreateWeeklyNote,
           persist,
           pinnedNotes,
@@ -4031,6 +4093,29 @@ export function Workspace({
       )}
 
       {dialog}
+      <RolloverDialog
+        open={rolloverAskOpen && Boolean(rolloverScan?.candidates.length)}
+        candidates={rolloverScan?.candidates ?? []}
+        onCancel={() => {
+          const scan = rolloverScan;
+          setRolloverAskOpen(false);
+          setRolloverScan(null);
+          if (scan) {
+            void commitRollover(scan, []).catch((err) =>
+              setError(err instanceof Error ? err.message : String(err)),
+            );
+          }
+        }}
+        onConfirm={(selected) => {
+          const scan = rolloverScan;
+          setRolloverAskOpen(false);
+          setRolloverScan(null);
+          if (!scan) return;
+          void finishRollover(scan, selected).catch((err) =>
+            setError(err instanceof Error ? err.message : String(err)),
+          );
+        }}
+      />
       <ClipPreview onSave={(clip) => saveClip(clip)} onError={setError} />
 
       {editingPerspective && (

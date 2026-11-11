@@ -581,7 +581,18 @@
     "globalQuickCaptureHelp": "Registers ⌘⇧N / Ctrl+Shift+N with the OS so it works from other apps or the tray. Off by default so other apps keep that shortcut.",
     "globalQuickCaptureOn": "Global Quick capture on",
     "globalQuickCaptureOff": "Global Quick capture off",
-    "wikiPeek": "Preview wiki links on hover"
+    "wikiPeek": "Preview wiki links on hover",
+    "rollover": "Daily note rollover",
+    "rolloverHelp": "When you open today’s Daily note, offer to carry unfinished tasks from recent days. Off by default.",
+    "rolloverMode": "Rollover mode",
+    "rolloverModeOff": "Off",
+    "rolloverModeAsk": "Ask",
+    "rolloverModeAlways": "Always",
+    "rolloverLookback": "Look-back days",
+    "rolloverStyle": "When carrying",
+    "rolloverStyleMove": "Move (mark source with strikethrough + link)",
+    "rolloverStyleCopy": "Copy (leave source tasks open)",
+    "rolloverSaved": "Rollover settings saved"
   },
   "pdf": {
     "toggle": "Toggle PDF pane",
@@ -1786,5 +1797,17 @@
       "science": "Science",
       "space": "Space"
     }
+  },
+  "rollover": {
+    "title": "Carry over unfinished tasks",
+    "help": "{{count}} unfinished task(s) from previous Daily notes. Choose what to bring into today.",
+    "selectAll": "Select all",
+    "selectNone": "Select none",
+    "withSubtasks": "+{{count}} subtask(s)",
+    "carrySelected": "Carry over selected ({{count}})",
+    "briefButton": "Carry over unfinished ({{count}})",
+    "briefHelp": "Open tasks from recent Daily notes can move into today under “Carried over”.",
+    "done": "Carried {{count}} task(s) into today",
+    "none": "No unfinished tasks to carry over"
   }
 }
