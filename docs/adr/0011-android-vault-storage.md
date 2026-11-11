@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (#138, first lap). Parent: #135. Depends on ADR-0010.
+Accepted (#138). Parent: #135. Depends on ADR-0010.
 
 ## Context
 
@@ -23,13 +23,13 @@ Options from #138:
 
 - Create / open / delete by **name** in VaultGate when `folderPicker` is false.
 - Desktop VaultGate and arbitrary paths are unchanged (`folderPicker` stays true).
-- Notes remain plain markdown folders (ADR-0001). Export/import zip and option **C** (sideload / F-Droid) are deferred.
+- Notes remain plain markdown folders (ADR-0001). Portable **vault zip** import (VaultGate) and export (Settings) are the uninstall-/device-move path; option **C** (sideload / F-Droid shared storage) stays out of v1.
 - **Uninstall deletes vaults.** The mobile VaultGate shows a permanent warning.
 
 App-global meta stays in the same app data dir (config, logs, models) — not inside a vault.
 
 ## Consequences
 
-- Sync / file-manager visibility is weak until zip export (#138 follow-up) or option C.
+- Sync / file-manager visibility of live vault folders stays weak; zip + Sync are the supported data-out paths (option C not in v1).
 - `notify` watching stays stubbed on Android; the UI re-scans the open vault when the app becomes visible again.
 - Pause / background: flush pending note saves on `visibilitychange` / `pagehide` so Android process death loses at most the debounce window.
