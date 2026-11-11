@@ -32,7 +32,8 @@ export type CommandToolName =
   | "open_relax"
   | "fun_fact"
   | "weather_report"
-  | "record_meeting";
+  | "record_meeting"
+  | "run_vault_doctor";
 
 export const COMMAND_TOOLS = [
   {
@@ -214,6 +215,15 @@ export const COMMAND_TOOLS = [
     triggers: [
       String.raw`\b(record|start|capture)\b.*\bmeeting\b`,
       String.raw`\bmeeting (note|capture|recording)\b`,
+    ],
+  },
+  {
+    name: "run_vault_doctor",
+    description:
+      "Open Settings → Vault doctor and scan the vault for broken links, missing media, malformed markers, stale meta, and related issues.",
+    parameters: { type: "object", properties: {}, required: [] as string[] },
+    triggers: [
+      String.raw`\b(vault doctor|doctor the vault|check (the )?vault|vault health)\b`,
     ],
   },
   {
@@ -571,6 +581,8 @@ export type CommandHandlers = {
   weatherReport: () => Promise<string> | string;
   /** Open meeting capture overlay (#118). */
   recordMeeting: () => void;
+  /** Open Vault doctor and run a scan (#119). */
+  runVaultDoctor: () => void;
   startFocus: (args?: StartFocusArgs) => void;
   pauseFocus: (args?: FocusLabelArgs) => void;
   resumeFocus: (args?: FocusLabelArgs) => void;
@@ -809,6 +821,10 @@ export async function executeCommandCalls(
       case "record_meeting":
         handlers.recordMeeting();
         done.push("record_meeting");
+        break;
+      case "run_vault_doctor":
+        handlers.runVaultDoctor();
+        done.push("run_vault_doctor");
         break;
       case "weather_report": {
         const summary = await handlers.weatherReport();

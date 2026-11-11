@@ -3974,6 +3974,10 @@ export function Workspace({
             recordMeeting: () => {
               setMeetingCaptureOpen(true);
             },
+            runVaultDoctor: () => {
+              setSettingsFocusSection("vaultHealth");
+              setMainMode("settings");
+            },
             funFact: async () => {
               const [facts, relax] = await Promise.all([loadFunFacts(), readRelaxState()]);
               const fact = factForDay(facts, localDayKey(), relax.prefs.mutedFactCategories);

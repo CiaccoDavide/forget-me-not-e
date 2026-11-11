@@ -47,6 +47,9 @@ type Props = {
   /** Open the Weather mainMode panel. */
   onOpenWeatherPanel?: () => void;
   onError?: (message: string) => void;
+  /** Error-severity Vault doctor count for a header badge (#119). */
+  vaultDoctorErrors?: number;
+  onOpenVaultDoctor?: () => void;
 };
 
 export function MorningBrief({
@@ -66,8 +69,27 @@ export function MorningBrief({
   onOpenWeatherSettings,
   onOpenWeatherPanel,
   onError,
+  vaultDoctorErrors: vaultDoctorErrorsProp,
+  onOpenVaultDoctor,
 }: Props) {
   const { t } = useTranslation();
+  const [vaultDoctorErrorsLocal, setVaultDoctorErrorsLocal] = useState(0);
+  const vaultDoctorErrors =
+    vaultDoctorErrorsProp ?? vaultDoctorErrorsLocal;
+  useEffect(() => {
+    if (vaultDoctorErrorsProp != null) return;
+    let cancelled = false;
+    void import("../vault/vaultHealth")
+      .then(({ runVaultHealthCheck, countIssues }) =>
+        runVaultHealthCheck().then((report) => {
+          if (!cancelled) setVaultDoctorErrorsLocal(countIssues(report).errors);
+        }),
+      )
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [vaultDoctorErrorsProp, dayKey]);
   const model = useMemo(
     () => buildMorningBrief({ dayKey, tasks, events, pinnedNotes }),
     [dayKey, tasks, events, pinnedNotes],
@@ -207,6 +229,17 @@ export function MorningBrief({
             {t("brief.title", { day: model.dayKey })}
           </div>
           <div className="sync-row" style={{ gap: "0.35rem", flexWrap: "wrap" }}>
+            {vaultDoctorErrors > 0 && onOpenVaultDoctor ? (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={onOpenVaultDoctor}
+              >
+                {t("settings.vaultHealthBriefBadge", {
+                  count: vaultDoctorErrors,
+                })}
+              </button>
+            ) : null}
             <button type="button" className="btn" onClick={onOpenNotes}>
               {t("brief.openNotes")}
             </button>

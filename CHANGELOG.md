@@ -12,6 +12,7 @@ Version numbers match `package.json`, `src-tauri/tauri.conf.json`, and `src-taur
 
 ### Added
 
+- Vault doctor checks broken heading anchors, missing media, malformed `@due`/`@event`, flashcards, frontmatter, orphan/empty notes, case-colliding paths, stale Assist/SRS/board/history meta, and cloud-folder conflict copies; severity filters, confirm-gated fixes, copy-as-markdown, Morning brief error badge, and Needle `run_vault_doctor` (#119).
 - Meeting capture: record (Insert / Needle `record_meeting`) or Library → Make meeting note → `Meetings/` note with audio, chunked on-device Whisper transcript (`[mm:ss]` seeks in preview), optional Assist summary/actions with a confirm step before tasks; cancel keeps the audio (#118).
 - Command palette from Quick open: type `>` (or ⌘⇧P) to run app actions by name without Needle; shortcuts and the cheatsheet share one chord table (#117).
 - Weather mode shows detailed Open-Meteo forecast: now (feels-like, wind, humidity, pressure, UV, sunrise/sunset), next-hour rain bars, 48 h hourly table, 14-day daily list, air quality, local attention lines, and multiple saved places (Brief still uses the primary); map/radar deferred to #157 (#153).

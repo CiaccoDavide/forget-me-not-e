@@ -1,7 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /** Settings tab panels extracted from SettingsPanel (#81). */
+import { useMemo, useState } from "react";
 import type { BatchExportScope } from "../../editor/batchExport";
 import { BookmarkletLink } from "../../clip/BookmarkletLink";
+import {
+  countIssues,
+  groupIssuesBySeverity,
+  type VaultHealthIssue,
+  type VaultHealthSeverity,
+} from "../../vault/vaultHealth";
 import {
   DEFAULT_NOTE_TEMPLATE,
   type NoteTemplateEntry,
@@ -16,8 +23,8 @@ export function VaultTab() {
     rolloverLookbackDays, setRolloverLookbackDays, rolloverStyle, setRolloverStyle,
     setRolloverPrefs, captureStampFrontApp,
     captureStampSource, captureToInbox, clippingTemplateId, createStubForIssue,
-    dailyTemplateId, defaultTemplateId, exportBusy,
-    exportVaultZip, fixAllStubs, folders, getAppConfig,
+    copyHealthReport, dailyTemplateId, defaultTemplateId, exportBusy,
+    exportVaultZip, fixAllStubs, fixBrokenAnchors, folders, getAppConfig,
     gitEmailDraft, gitNameDraft, healthBusy, healthReport, inboxFileBacklink,
     inboxPathDraft, mediaRemoteStatus, notes, onGitIdentityChange, onNoteTemplatesChange,
     onOpenNote, open, patchSettings, pickFolderPath, pickSavePath,
@@ -33,9 +40,32 @@ export function VaultTab() {
     setQuickCaptureTemplateId, setS3Bucket, setS3Busy, setS3Prefix,
     setS3Region, setS3Status, setS3UrlBase, setSelectedTemplateId, setTemplatesDraft,
     setWeeklyTemplateId, show, t, templatesDraft, quickCaptureTemplateId,
-    trashDailyExtras, trashOrphanMedia, weeklyTemplateId,
+    trashDailyExtras, trashOrphanMedia, pruneStaleMeta, weeklyTemplateId,
     vaultIndex, vaultPath,
   } = useSettingsCtx();
+  const [severityFilter, setSeverityFilter] = useState<
+    "all" | VaultHealthSeverity
+  >("all");
+  const [infoOpen, setInfoOpen] = useState(false);
+  const healthCounts = healthReport ? countIssues(healthReport) : null;
+  const grouped = useMemo(
+    () =>
+      healthReport ? groupIssuesBySeverity(healthReport.issues) : null,
+    [healthReport],
+  );
+  const visibleIssues: VaultHealthIssue[] = useMemo(() => {
+    if (!healthReport) return [];
+    const issues = (healthReport.issues ?? []) as VaultHealthIssue[];
+    const list =
+      severityFilter === "all"
+        ? issues
+        : issues.filter((i: VaultHealthIssue) => i.severity === severityFilter);
+    // Info collapsed by default unless filtered to info or expanded.
+    if (severityFilter === "all" && !infoOpen) {
+      return list.filter((i: VaultHealthIssue) => i.severity !== "info");
+    }
+    return list;
+  }, [healthReport, severityFilter, infoOpen]);
   return (
     <>
         {show("templates") && (
@@ -937,7 +967,7 @@ export function VaultTab() {
               onClick={() => {
                 setHealthBusy(true);
                 setError(null);
-                void runVaultHealthCheck(notes)
+                void runVaultHealthCheck(notes, { vaultPath })
                   .then(applyHealthReport)
                   .catch((err: any) =>
                     setError(err instanceof Error ? err.message : String(err)),
@@ -959,23 +989,101 @@ export function VaultTab() {
                 {t("settings.vaultHealthFixAllStubs")}
               </button>
             ) : null}
+            {healthReport?.issues.some((i: any) => i.kind === "broken_anchor") ? (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={healthBusy}
+                onClick={() => void fixBrokenAnchors()}
+              >
+                {t("settings.vaultHealthFixAnchors")}
+              </button>
+            ) : null}
+            {healthReport?.issues.some((i: any) => i.kind === "stale_meta") ? (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={healthBusy}
+                onClick={() => void pruneStaleMeta()}
+              >
+                {t("settings.vaultHealthPruneMeta")}
+              </button>
+            ) : null}
+            {healthReport ? (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={healthBusy}
+                onClick={() => void copyHealthReport()}
+              >
+                {t("settings.vaultHealthCopyReport")}
+              </button>
+            ) : null}
           </div>
-          {healthReport && (
+          {healthReport && healthCounts && (
             <div className="settings-mt-lg">
-              <div className="settings-mb-md">
-                <div className="insight-chart-title">
-                  {t("settings.vaultHealthBrokenWiki")} (
-                  {healthReport.brokenWiki.length})
-                </div>
-                {healthReport.brokenWiki.length === 0 ? (
-                  <p className="muted" style={{ fontSize: "0.8rem" }}>
-                    —
-                  </p>
-                ) : (
-                  <ul className="session-log-list">
-                    {healthReport.brokenWiki.slice(0, 40).map((issue: any, i: any) => (
+              <p className="muted" style={{ fontSize: "0.8rem" }}>
+                {t("settings.vaultHealthSummary", {
+                  total: healthCounts.total,
+                  errors: healthCounts.errors,
+                  warnings: healthCounts.warnings,
+                  infos: healthCounts.infos,
+                })}
+              </p>
+              <div
+                className="sync-row"
+                style={{ flexWrap: "wrap", gap: "0.35rem", margin: "0.45rem 0" }}
+              >
+                {(
+                  [
+                    ["all", t("settings.vaultHealthFilterAll")],
+                    ["error", t("settings.vaultHealthFilterError")],
+                    ["warning", t("settings.vaultHealthFilterWarning")],
+                    ["info", t("settings.vaultHealthFilterInfo")],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`btn btn-ghost${severityFilter === id ? " is-active" : ""}`}
+                    style={{ padding: "0.1rem 0.45rem", fontSize: "0.75rem" }}
+                    onClick={() => {
+                      setSeverityFilter(id);
+                      if (id === "info") setInfoOpen(true);
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+                {severityFilter === "all" &&
+                (grouped?.info.length ?? 0) > 0 &&
+                !infoOpen ? (
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    style={{ padding: "0.1rem 0.45rem", fontSize: "0.75rem" }}
+                    onClick={() => setInfoOpen(true)}
+                  >
+                    {t("settings.vaultHealthShowInfo", {
+                      count: grouped!.info.length,
+                    })}
+                  </button>
+                ) : null}
+              </div>
+              {visibleIssues.length === 0 ? (
+                <p className="muted" style={{ fontSize: "0.8rem" }}>
+                  {healthCounts.total === 0
+                    ? t("settings.vaultHealthClean")
+                    : t("settings.vaultHealthFilterEmpty")}
+                </p>
+              ) : (
+                <ul className="session-log-list">
+                  {visibleIssues.slice(0, 120).map((issue, i) => {
+                    const mediaPath = issue.mediaPath ?? (issue.kind === "orphan_media" ? issue.detail : null);
+                    const paths = issue.paths ?? [];
+                    return (
                       <li
-                        key={`brokenWiki:${i}`}
+                        key={`${issue.kind}:${issue.notePath ?? ""}:${issue.detail}:${i}`}
                         className="session-log-item"
                         style={{
                           display: "flex",
@@ -984,73 +1092,48 @@ export function VaultTab() {
                           alignItems: "center",
                         }}
                       >
+                        <span className="mono muted" style={{ fontSize: "0.7rem" }}>
+                          {issue.severity}
+                        </span>
+                        <span className="mono muted" style={{ fontSize: "0.7rem" }}>
+                          {issue.kind}
+                        </span>
                         {issue.notePath && onOpenNote ? (
                           <button
                             type="button"
                             className="btn btn-ghost"
-                            style={{
-                              padding: "0.1rem 0.35rem",
-                              fontSize: "0.75rem",
-                            }}
-                            onClick={() => onOpenNote(issue.notePath!)}
+                            style={{ padding: "0.1rem 0.35rem", fontSize: "0.75rem" }}
+                            onClick={() =>
+                              onOpenNote(issue.notePath!, {
+                                line: issue.line,
+                              })
+                            }
                           >
                             {issue.notePath}
+                            {issue.line != null ? `:${issue.line + 1}` : ""}
                           </button>
                         ) : null}
                         <span className="mono muted">{issue.detail}</span>
-                        <button
-                          type="button"
-                          className="btn btn-ghost"
-                          style={{
-                            padding: "0.1rem 0.35rem",
-                            fontSize: "0.75rem",
-                          }}
-                          disabled={healthBusy}
-                          onClick={() => void createStubForIssue(issue)}
-                        >
-                          {t("settings.vaultHealthCreateStub")}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <div className="settings-mb-md">
-                <div className="insight-chart-title">
-                  {t("settings.vaultHealthOrphanMedia")} (
-                  {healthReport.orphanMedia.length})
-                </div>
-                {healthReport.orphanMedia.length === 0 ? (
-                  <p className="muted" style={{ fontSize: "0.8rem" }}>
-                    —
-                  </p>
-                ) : (
-                  <ul className="session-log-list">
-                    {healthReport.orphanMedia.slice(0, 40).map((issue: any, i: any) => (
-                      <li
-                        key={`orphanMedia:${i}`}
-                        className="session-log-item"
-                        style={{
-                          display: "flex",
-                          flexWrap: "wrap",
-                          gap: "0.35rem",
-                          alignItems: "center",
-                        }}
-                      >
-                        <span className="mono muted">{issue.detail}</span>
-                        {vaultPath ? (
+                        {issue.kind === "broken_wiki" ? (
                           <button
                             type="button"
                             className="btn btn-ghost"
-                            style={{
-                              padding: "0.1rem 0.35rem",
-                              fontSize: "0.75rem",
-                            }}
+                            style={{ padding: "0.1rem 0.35rem", fontSize: "0.75rem" }}
+                            disabled={healthBusy}
+                            onClick={() => void createStubForIssue(issue)}
+                          >
+                            {t("settings.vaultHealthCreateStub")}
+                          </button>
+                        ) : null}
+                        {mediaPath && vaultPath ? (
+                          <button
+                            type="button"
+                            className="btn btn-ghost"
+                            style={{ padding: "0.1rem 0.35rem", fontSize: "0.75rem" }}
                             disabled={healthBusy}
                             onClick={() => {
                               void revealPath(
-                                absVaultPath(vaultPath, issue.detail),
+                                absVaultPath(vaultPath, mediaPath),
                               ).catch((err: any) =>
                                 setError(
                                   err instanceof Error
@@ -1063,98 +1146,48 @@ export function VaultTab() {
                             {t("settings.vaultHealthReveal")}
                           </button>
                         ) : null}
-                        <button
-                          type="button"
-                          className="btn btn-ghost"
-                          style={{
-                            padding: "0.1rem 0.35rem",
-                            fontSize: "0.75rem",
-                          }}
-                          disabled={healthBusy}
-                          onClick={() => void trashOrphanMedia(issue.detail)}
-                        >
-                          {t("common.trash")}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <div className="settings-mb-md">
-                <div className="insight-chart-title">
-                  {t("settings.vaultHealthDuplicateDaily")} (
-                  {healthReport.duplicateDaily.length})
-                </div>
-                {healthReport.duplicateDaily.length === 0 ? (
-                  <p className="muted" style={{ fontSize: "0.8rem" }}>
-                    —
-                  </p>
-                ) : (
-                  <ul className="session-log-list">
-                    {healthReport.duplicateDaily.slice(0, 40).map((issue: any, i: any) => {
-                      const paths = issue.paths ?? [];
-                      return (
-                        <li
-                          key={`duplicateDaily:${i}`}
-                          className="session-log-item"
-                          style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            gap: "0.3rem",
-                            alignItems: "flex-start",
-                          }}
-                        >
-                          <span className="mono muted">{issue.detail}</span>
-                          <div
-                            className="sync-row"
-                            style={{ flexWrap: "wrap", gap: "0.3rem" }}
+                        {issue.kind === "orphan_media" && mediaPath ? (
+                          <button
+                            type="button"
+                            className="btn btn-ghost"
+                            style={{ padding: "0.1rem 0.35rem", fontSize: "0.75rem" }}
+                            disabled={healthBusy}
+                            onClick={() => void trashOrphanMedia(mediaPath)}
                           >
-                            {paths.map((path: any) =>
+                            {t("common.trash")}
+                          </button>
+                        ) : null}
+                        {issue.kind === "duplicate_daily" && paths.length > 1 ? (
+                          <>
+                            {paths.map((path: string) =>
                               onOpenNote ? (
                                 <button
                                   key={path}
                                   type="button"
                                   className="btn btn-ghost"
-                                  style={{
-                                    padding: "0.1rem 0.35rem",
-                                    fontSize: "0.75rem",
-                                  }}
+                                  style={{ padding: "0.1rem 0.35rem", fontSize: "0.75rem" }}
                                   onClick={() => onOpenNote(path)}
                                 >
                                   {path}
                                 </button>
-                              ) : (
-                                <span
-                                  key={path}
-                                  className="mono muted"
-                                  style={{ fontSize: "0.75rem" }}
-                                >
-                                  {path}
-                                </span>
-                              ),
+                              ) : null,
                             )}
-                            {paths.length > 1 ? (
-                              <button
-                                type="button"
-                                className="btn btn-ghost"
-                                style={{
-                                  padding: "0.1rem 0.35rem",
-                                  fontSize: "0.75rem",
-                                }}
-                                disabled={healthBusy}
-                                onClick={() => void trashDailyExtras(issue)}
-                              >
-                                {t("settings.vaultHealthTrashExtras")}
-                              </button>
-                            ) : null}
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </div>
+                            <button
+                              type="button"
+                              className="btn btn-ghost"
+                              style={{ padding: "0.1rem 0.35rem", fontSize: "0.75rem" }}
+                              disabled={healthBusy}
+                              onClick={() => void trashDailyExtras(issue)}
+                            >
+                              {t("settings.vaultHealthTrashExtras")}
+                            </button>
+                          </>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </div>
           )}
         </section>

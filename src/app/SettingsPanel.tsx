@@ -69,7 +69,11 @@ import type {
 } from "../vault/types";
 import { ImportWizard } from "../import";
 import {
+  countIssues,
+  formatHealthReportMarkdown,
+  pruneStaleSrsEntries,
   runVaultHealthCheck,
+  stripBrokenAnchorsInBody,
   uniqueBrokenWikiTargets,
   type VaultHealthIssue,
   type VaultHealthReport,
@@ -166,7 +170,7 @@ type Props = {
     tabWidth: number;
     saveDebounceMs: number;
   }) => void | Promise<void>;
-  onOpenNote?: (path: string) => void;
+  onOpenNote?: (path: string, opts?: { line?: number }) => void;
   onSpellcheckChange?: (enabled: boolean) => void;
   notes?: NoteEntry[];
   folders?: string[];
@@ -963,10 +967,7 @@ export function SettingsPanel({
 
   const applyHealthReport = (report: VaultHealthReport) => {
     setHealthReport(report);
-    const n =
-      report.brokenWiki.length +
-      report.orphanMedia.length +
-      report.duplicateDaily.length;
+    const n = countIssues(report).total;
     setOkMsg(
       n === 0
         ? t("settings.vaultHealthClean")
@@ -977,7 +978,7 @@ export function SettingsPanel({
   const refreshHealth = async () => {
     if (onNotesRefresh) await onNotesRefresh();
     // Always re-list from the vault so creates/trashes are visible.
-    const report = await runVaultHealthCheck();
+    const report = await runVaultHealthCheck(undefined, { vaultPath });
     applyHealthReport(report);
   };
 
@@ -1118,6 +1119,97 @@ export function SettingsPanel({
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setHealthBusy(false);
+    }
+  };
+
+  const fixBrokenAnchors = async () => {
+    if (!healthReport) return;
+    const anchors = healthReport.issues.filter(
+      (i) => i.kind === "broken_anchor" && i.notePath && i.target && i.heading,
+    );
+    if (anchors.length === 0) return;
+    const ok = await confirm(
+      t("settings.vaultHealthFixAnchorsConfirm", { count: anchors.length }),
+      {
+        title: t("settings.vaultHealthFixAnchors"),
+        confirmLabel: t("settings.vaultHealthFixAnchors"),
+      },
+    );
+    if (!ok) return;
+    setHealthBusy(true);
+    setError(null);
+    try {
+      const byNote = new Map<string, Array<{ target: string; heading: string }>>();
+      for (const a of anchors) {
+        const path = a.notePath!;
+        const list = byNote.get(path) ?? [];
+        list.push({ target: a.target!, heading: a.heading! });
+        byNote.set(path, list);
+      }
+      for (const [path, broken] of byNote) {
+        const prev = await localVault.readNote(path);
+        const next = stripBrokenAnchorsInBody(prev, broken);
+        if (next !== prev) {
+          const { writeNoteWithSnapshot } = await import("../vault/api");
+          await writeNoteWithSnapshot(path, next);
+        }
+      }
+      await refreshHealth();
+      setOkMsg(t("settings.vaultHealthAnchorsFixed", { count: anchors.length }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setHealthBusy(false);
+    }
+  };
+
+  const pruneStaleMeta = async () => {
+    if (!healthReport) return;
+    const stale = healthReport.issues.filter((i) => i.kind === "stale_meta");
+    if (stale.length === 0) return;
+    const ok = await confirm(
+      t("settings.vaultHealthPruneMetaConfirm", { count: stale.length }),
+      {
+        title: t("settings.vaultHealthPruneMeta"),
+        danger: true,
+        confirmLabel: t("settings.vaultHealthPruneMeta"),
+      },
+    );
+    if (!ok) return;
+    setHealthBusy(true);
+    setError(null);
+    try {
+      const notePaths = notes.map((n) => n.path);
+      let removed = await pruneStaleSrsEntries(notePaths);
+      for (const issue of stale) {
+        const meta = issue.metaPath?.replace(/\\/g, "/");
+        if (!meta) continue;
+        if (meta.includes("srs.json")) continue;
+        if (meta.includes("/boards/")) continue;
+        try {
+          await trashPath(meta);
+          removed += 1;
+        } catch {
+          /* board refs / missing */
+        }
+      }
+      await refreshHealth();
+      setOkMsg(t("settings.vaultHealthMetaPruned", { count: removed }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setHealthBusy(false);
+    }
+  };
+
+  const copyHealthReport = async () => {
+    if (!healthReport) return;
+    const md = formatHealthReportMarkdown(healthReport);
+    try {
+      await navigator.clipboard.writeText(md);
+      setOkMsg(t("settings.vaultHealthReportCopied"));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     }
   };
 
@@ -1449,6 +1541,9 @@ export function SettingsPanel({
         weeklyTemplateId,
         theme,
         trashDailyExtras,
+        fixBrokenAnchors,
+        pruneStaleMeta,
+        copyHealthReport,
         trashOrphanMedia,
         uiDensity,
         uiFont,

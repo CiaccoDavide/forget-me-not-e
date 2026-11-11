@@ -94,7 +94,7 @@ Preview split order (see ADR-0002): **canvas → lock → query → card → scr
 | **Note history** | Local snapshots in `.forgetmenote/history/` | Git history |
 | **Backlinks** / **Unlinked mentions** | Notes linking here / notes mentioning this title without a wiki link | |
 | **Project rollup** | Open / overdue / next-due task counts scoped to a folder or tag | |
-| **Vault doctor** | Vault health check + auto-fixes (broken wiki targets, orphan media, duplicate daily notes) | |
+| **Vault doctor** | Vault health scan (broken wiki/anchors, media, markers, cards, frontmatter, orphans, case collisions, stale meta, cloud conflicts) with severity grouping and confirm-gated fixes | |
 | **Remote media** | Upload media via AWS CLI to S3 (`MediaRemote = "s3-aws-cli"`); no FTP | “FTP media” |
 | **Backups** | Periodic local zip copies of the vault to a chosen folder | Sync |
 | **Readable mode** / **Zen mode** | Preview-only reading view (⌘⇧R) / chrome-hidden writing (⌘⌥Z) with optional typewriter scroll | |

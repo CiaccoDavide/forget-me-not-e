@@ -125,6 +125,10 @@ export function MainModePanel() {
             setMainMode("settings");
           }}
           onOpenWeatherPanel={() => setMainMode("weather")}
+          onOpenVaultDoctor={() => {
+            setSettingsFocusSection("vaultHealth");
+            setMainMode("settings");
+          }}
           onError={setError}
           onInsertIntoDaily={insertIntoDaily}
         />
@@ -322,10 +326,10 @@ export function MainModePanel() {
           saveDebounceMs={saveDebounceMs}
           onEditorPrefsChange={handleEditorPrefsChange}
           onSpellcheckChange={setEditorSpellcheck}
-          onOpenNote={(path) => {
+          onOpenNote={(path, opts) => {
             void (async () => {
               await persist();
-              await openNote(path);
+              await openNote(path, { line: opts?.line });
               setMainMode("note");
             })();
           }}
