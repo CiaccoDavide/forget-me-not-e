@@ -1883,6 +1883,11 @@
         "title": "贪吃蛇",
         "blurb": "引导小蛇吃到食物，别撞到自己。",
         "howTo": "用方向键或 W A S D 控制，也可以在棋盘上滑动或使用下方按钮。\n每吃掉一个圆环，蛇就变长。撞到自己的身体游戏结束；撞墙也一样，除非开启“穿墙”。\n每吃掉五个圆环，会短暂出现一个菱形：值 3 分，而且不会让蛇变长。"
+      },
+      "delve": {
+        "title": "Inkdelve",
+        "blurb": "节奏明快的回合制探险：八层地城、两个首领，每一局都是不同的构筑。",
+        "howTo": "用方向键或 W A S D 移动，也可以点击格子。朝敌人走过去就是攻击。空格键等待。1 和 2 使用道具。\n\n只有你行动时世界才会行动。带标记的格子会在敌人的下一回合（“!”）或再下一回合（“2”）被攻击：快离开。带“z”的敌人还没发现你。\n\n武器决定你能打到哪些格子。撞上宝箱即可打开；地上的装备会与你身上的互换。走上楼梯，从三件遗物中选一件，然后继续深入。第 4 层和第 8 层有首领把守。\n\n到达更深的层数会解锁初始套装，并让更多遗物加入池中。"
       }
     },
     "words": {
@@ -2028,6 +2033,265 @@
         "down": "下",
         "left": "左",
         "right": "右"
+      }
+    },
+    "delve": {
+      "statusLine": "第 {{floor}}/{{last}} 层 · 生命 {{hp}}/{{max}} · 金币 {{gold}}",
+      "kitLabel": "初始套装",
+      "newRun": "新的探险",
+      "daily": "每日探险",
+      "continue": "继续探险",
+      "again": "回到开始",
+      "locked": "未解锁：{{how}}",
+      "record": "探险 {{runs}} 次 · 胜利 {{wins}} 次 · 最深第 {{best}} 层",
+      "relicCount": "遗物池 {{have}}/{{all}}",
+      "hp": "生命",
+      "gear": "装备",
+      "relics": "遗物",
+      "noRelics": "暂无",
+      "logTitle": "事件",
+      "wait": "等待",
+      "empty": "空",
+      "gold": "{{n}} 金币",
+      "rewardTitle": "选择一件遗物",
+      "skipHeal": "跳过并回复 3",
+      "shopTitle": "商店",
+      "sold": "已售出",
+      "leave": "离开",
+      "mend": "回复 6 点生命",
+      "shrineTitle": "神龛",
+      "shrineText": "放弃 3 点生命上限来换取这件遗物？",
+      "accept": "接受",
+      "decline": "拒绝",
+      "summary": "探险总结",
+      "wonTitle": "你走出来了",
+      "deadTitle": "你倒在了第 {{floor}} 层",
+      "cause": "原因：{{who}}",
+      "result": "得分 {{score}} · 击败 {{kills}} · {{turns}} 回合",
+      "unlocked": "达成里程碑（{{what}}）：有新的套装或遗物可用。",
+      "boardLabel": "Inkdelve 棋盘。第 {{floor}} 层，生命 {{hp}}/{{max}}。视野内：{{enemies}}。",
+      "nobody": "没有敌人",
+      "you": "你",
+      "kit": {
+        "wanderer": "流浪者",
+        "scout": "斥候",
+        "bruiser": "莽夫",
+        "chemist": "药师"
+      },
+      "milestone": {
+        "floor3": "到达第 3 层",
+        "boss1": "击败第一个首领",
+        "floor6": "到达第 6 层",
+        "win": "完成一次探险"
+      },
+      "enemy": {
+        "husk": "空壳",
+        "swarmer": "群虫",
+        "slime": "史莱姆",
+        "archer": "弓手",
+        "charger": "冲锋兽",
+        "bomber": "爆破手",
+        "shield": "持盾者",
+        "healer": "治疗者",
+        "burrower": "掘地虫",
+        "sentry": "哨卫",
+        "mimic": "宝箱怪",
+        "tide": "潮汐守卫",
+        "brood": "巢母"
+      },
+      "weapon": {
+        "sword": "剑",
+        "dagger": "匕首",
+        "spear": "长矛",
+        "axe": "斧",
+        "bow": "弓",
+        "hammer": "锤"
+      },
+      "weaponDesc": {
+        "sword": "对前方一格造成 3 点伤害。",
+        "dagger": "2 点伤害；对尚未发现你的敌人翻倍。",
+        "spear": "对前方两格造成 2 点伤害。",
+        "axe": "对前方三格造成 2 点伤害。",
+        "bow": "对直线上第一个敌人造成 2 点伤害，最远 5 格；做任何其他动作即可装填。",
+        "hammer": "2 点伤害并击退；撞上障碍会受伤并眩晕，掉进坑里则直接消失。"
+      },
+      "armour": {
+        "cloth": "布衣",
+        "leather": "皮甲",
+        "chain": "锁子甲",
+        "spiked": "尖刺甲"
+      },
+      "armourDesc": {
+        "cloth": "没有防护。",
+        "leather": "每层挡下第一次攻击。",
+        "chain": "2 点及以上的攻击减少 1 点。",
+        "spiked": "攻击你的敌人受到 1 点伤害。"
+      },
+      "charm": {
+        "ember": "余烬护符",
+        "frost": "霜冻护符",
+        "vigor": "活力护符",
+        "sight": "先知护符"
+      },
+      "charmDesc": {
+        "ember": "每第三次攻击点燃目标。",
+        "frost": "你对每个敌人的第一次命中会使其受寒。",
+        "vigor": "生命上限 +3。",
+        "sight": "每层一开始就已显现。"
+      },
+      "item": {
+        "draught": "治疗药水",
+        "blink": "闪现石",
+        "smoke": "烟雾弹",
+        "fire": "火焰瓶",
+        "frost": "冰霜瓶",
+        "map": "地图卷轴"
+      },
+      "itemDesc": {
+        "draught": "回复 5 点并解毒。",
+        "blink": "朝面对的方向跳跃最多 3 格，除墙壁外都能越过。",
+        "smoke": "眩晕 3 格内的敌人 2 回合。",
+        "fire": "点燃 2 格内的敌人。",
+        "frost": "使 3 格内的敌人受寒：每隔一回合才能行动。",
+        "map": "显现整层地图。"
+      },
+      "status": {
+        "burning": "燃烧",
+        "chilled": "受寒",
+        "stunned": "眩晕",
+        "shielded": "护盾",
+        "poisoned": "中毒"
+      },
+      "log": {
+        "floor": "第 {{n}} 层。",
+        "bossFloor": "第 {{n}} 层：{{who}}。",
+        "youHit": "你 → {{who}}：−{{n}}",
+        "hitYou": "{{who}} → 你：−{{n}}",
+        "dies": "击败了{{who}}。",
+        "blocked": "{{who}}：格挡。",
+        "dodge": "闪开了。",
+        "died": "你倒下了。",
+        "secondWind": "回光返照让你撑住了。",
+        "fell": "{{who}}掉进了坑里。",
+        "splits": "{{who}}分裂了。",
+        "enrages": "{{who}}改变了战术。",
+        "relic": "遗物：{{item}}。",
+        "handsFull": "手上已满：{{item}}留在原地。",
+        "pickUp": "拾取：{{item}}。",
+        "mimic": "宝箱咬人了！",
+        "chest": "打开了宝箱。",
+        "use": "使用：{{item}}。",
+        "fuse": "{{who}}点燃了引信。",
+        "heals": "{{who}}治疗了{{target}}。",
+        "summons": "{{who}}召来了{{target}}。",
+        "bossDown": "{{who}}倒下了。楼梯打开了。",
+        "won": "阳光。"
+      },
+      "relic": {
+        "patience": {
+          "name": "耐心",
+          "desc": "没有敌人追踪你时，等待可回复 1 点。"
+        },
+        "opener": {
+          "name": "先手一击",
+          "desc": "每层的第一次命中造成双倍伤害。"
+        },
+        "shove": {
+          "name": "冲击波",
+          "desc": "击杀会把相邻的敌人推开。"
+        },
+        "thorns": {
+          "name": "荆棘",
+          "desc": "击中你的敌人受到 1 点伤害。"
+        },
+        "leech": {
+          "name": "吸血",
+          "desc": "每第五次击杀回复 1 点。"
+        },
+        "goldlust": {
+          "name": "淘金热",
+          "desc": "金币多一半。"
+        },
+        "sturdy": {
+          "name": "强健",
+          "desc": "生命上限 +4。"
+        },
+        "ambush": {
+          "name": "伏击",
+          "desc": "每层敌人失去最初的两个回合。"
+        },
+        "embers": {
+          "name": "余烬",
+          "desc": "击杀会点燃相邻的敌人。"
+        },
+        "frostbite": {
+          "name": "冻伤",
+          "desc": "对受寒的敌人伤害 +1。"
+        },
+        "pyre": {
+          "name": "火葬",
+          "desc": "燃烧的敌人每回合多受 1 点伤害。"
+        },
+        "stoneskin": {
+          "name": "石肤",
+          "desc": "每层开始时带有一面可挡一次攻击的护盾。"
+        },
+        "scavenger": {
+          "name": "拾荒者",
+          "desc": "宝箱里还会有一件道具。"
+        },
+        "cartographer": {
+          "name": "制图师",
+          "desc": "每层一开始就已显现。"
+        },
+        "momentum": {
+          "name": "势头",
+          "desc": "连走三步不攻击后，下一次攻击 +2。"
+        },
+        "executioner": {
+          "name": "处刑人",
+          "desc": "对生命不超过一半的敌人伤害 +1。"
+        },
+        "secondwind": {
+          "name": "回光返照",
+          "desc": "每次探险一次，以 3 点生命挺过致命一击。"
+        },
+        "haggler": {
+          "name": "砍价高手",
+          "desc": "商店价格降低 30%。"
+        },
+        "alchemist": {
+          "name": "炼金术士",
+          "desc": "每使用两件道具，有一件不会消耗。"
+        },
+        "backstab": {
+          "name": "背刺",
+          "desc": "对眩晕或未察觉的敌人伤害 +1。"
+        },
+        "medic": {
+          "name": "战地医生",
+          "desc": "药水多回复 3 点；层与层之间回复 +1。"
+        },
+        "stunning": {
+          "name": "重手",
+          "desc": "每第四次攻击造成眩晕。"
+        },
+        "evasion": {
+          "name": "闪避",
+          "desc": "对你的每第六次攻击落空。"
+        },
+        "banker": {
+          "name": "银行家",
+          "desc": "每持有 40 金币伤害 +1（最多 +2）。"
+        },
+        "glass": {
+          "name": "玻璃大炮",
+          "desc": "伤害 +2，生命上限 −3。"
+        },
+        "waterborne": {
+          "name": "水之子",
+          "desc": "站在水中时，受到的伤害减少 1 点。"
+        }
       }
     }
   },

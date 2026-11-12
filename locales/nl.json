@@ -1883,6 +1883,11 @@
         "title": "Slang",
         "blurb": "Stuur de slang naar het eten en bots niet tegen jezelf.",
         "howTo": "Stuur met de pijltjestoetsen of W A S D, door te vegen op het bord of met de knoppen eronder.\nElke ring die je eet maakt de slang langer. Tegen je eigen lijf botsen beëindigt het spel, net als de muren, tenzij ‘Door muren heen’ aan staat.\nNa elke vijfde ring verschijnt kort een ruit: die is 3 punten waard en maakt de slang niet langer."
+      },
+      "delve": {
+        "title": "Inkdelve",
+        "blurb": "Een snelle afdaling in beurten: acht verdiepingen, twee bazen, elke keer een andere build.",
+        "howTo": "Beweeg met de pijltjestoetsen of W A S D, of klik op een vak. Tegen een vijand aanlopen valt hem aan. Spatie wacht. 1 en 2 gebruiken je voorwerpen.\n\nDe wereld beweegt alleen als jij beweegt. Gemarkeerde vakken worden geraakt in de volgende beurt van de vijanden (‘!’) of die daarna (‘2’): stap eruit. Vijanden met een ‘z’ hebben je nog niet opgemerkt.\n\nJe wapen bepaalt welke vakken je raakt. Kisten gaan open als je ertegenaan loopt; uitrusting op de grond wisselt met wat je draagt. Neem de trap om één van drie relikwieën te kiezen en dieper te gaan. Op verdieping 4 en 8 wacht een baas.\n\nNieuwe dieptes ontgrendelen startpakketten en voegen relikwieën toe aan de voorraad."
       }
     },
     "words": {
@@ -2028,6 +2033,265 @@
         "down": "Omlaag",
         "left": "Links",
         "right": "Rechts"
+      }
+    },
+    "delve": {
+      "statusLine": "Verdieping {{floor}}/{{last}} · LP {{hp}}/{{max}} · {{gold}} goud",
+      "kitLabel": "Startpakket",
+      "newRun": "Nieuwe run",
+      "daily": "Dagelijkse run",
+      "continue": "Run voortzetten",
+      "again": "Terug naar start",
+      "locked": "Vergrendeld: {{how}}",
+      "record": "Runs {{runs}} · overwinningen {{wins}} · diepste verdieping {{best}}",
+      "relicCount": "relikwieën in de voorraad {{have}}/{{all}}",
+      "hp": "LP",
+      "gear": "Uitrusting",
+      "relics": "Relikwieën",
+      "noRelics": "Nog geen",
+      "logTitle": "Gebeurtenissen",
+      "wait": "Wachten",
+      "empty": "leeg",
+      "gold": "{{n}} goud",
+      "rewardTitle": "Kies een relikwie",
+      "skipHeal": "Overslaan en 3 genezen",
+      "shopTitle": "Winkel",
+      "sold": "verkocht",
+      "leave": "Weggaan",
+      "mend": "6 LP genezen",
+      "shrineTitle": "Heiligdom",
+      "shrineText": "3 maximale LP opgeven voor deze relikwie?",
+      "accept": "Aannemen",
+      "decline": "Afslaan",
+      "summary": "Samenvatting van de run",
+      "wonTitle": "Je bent eruit",
+      "deadTitle": "Je viel op verdieping {{floor}}",
+      "cause": "Oorzaak: {{who}}",
+      "result": "Score {{score}} · {{kills}} verslagen · {{turns}} beurten",
+      "unlocked": "Mijlpaal bereikt ({{what}}): nieuwe startpakketten of relikwieën beschikbaar.",
+      "boardLabel": "Inkdelve-speelveld. Verdieping {{floor}}, {{hp}} van {{max}} LP. In zicht: {{enemies}}.",
+      "nobody": "geen vijanden",
+      "you": "Jij",
+      "kit": {
+        "wanderer": "Zwerver",
+        "scout": "Verkenner",
+        "bruiser": "Krachtpatser",
+        "chemist": "Chemicus"
+      },
+      "milestone": {
+        "floor3": "verdieping 3 bereiken",
+        "boss1": "de eerste baas verslaan",
+        "floor6": "verdieping 6 bereiken",
+        "win": "een run uitspelen"
+      },
+      "enemy": {
+        "husk": "Omhulsel",
+        "swarmer": "Zwermer",
+        "slime": "Slijm",
+        "archer": "Boogschutter",
+        "charger": "Stormer",
+        "bomber": "Bommenwerper",
+        "shield": "Schilddrager",
+        "healer": "Heler",
+        "burrower": "Graver",
+        "sentry": "Schildwacht",
+        "mimic": "Mimic",
+        "tide": "Getijdenwachter",
+        "brood": "Broedmoeder"
+      },
+      "weapon": {
+        "sword": "Zwaard",
+        "dagger": "Dolk",
+        "spear": "Speer",
+        "axe": "Bijl",
+        "bow": "Boog",
+        "hammer": "Hamer"
+      },
+      "weaponDesc": {
+        "sword": "3 schade op het vak voor je.",
+        "dagger": "2 schade; dubbel tegen vijanden die je niet hebben opgemerkt.",
+        "spear": "2 schade op de twee vakken voor je.",
+        "axe": "2 schade op de drie vakken voor je.",
+        "bow": "2 schade op de eerste vijand in de lijn, tot 5 vakken; elke andere actie herlaadt.",
+        "hammer": "2 schade en een duw; botsen op een obstakel doet pijn en verdooft, kuilen slokken op."
+      },
+      "armour": {
+        "cloth": "Stof",
+        "leather": "Leer",
+        "chain": "Maliënkolder",
+        "spiked": "Stekelpantser"
+      },
+      "armourDesc": {
+        "cloth": "Geen bescherming.",
+        "leather": "Weert de eerste treffer op elke verdieping af.",
+        "chain": "Treffers van 2 of meer doen 1 minder.",
+        "spiked": "Aanvallers krijgen 1 schade."
+      },
+      "charm": {
+        "ember": "Gloedamulet",
+        "frost": "Vorstamulet",
+        "vigor": "Krachtamulet",
+        "sight": "Zienersamulet"
+      },
+      "charmDesc": {
+        "ember": "Elke derde aanval zet het doelwit in brand.",
+        "frost": "Je eerste treffer op elke vijand verkilt hem.",
+        "vigor": "+3 maximale LP.",
+        "sight": "Elke verdieping begint onthuld."
+      },
+      "item": {
+        "draught": "Geneesdrank",
+        "blink": "Sprongsteen",
+        "smoke": "Rookbom",
+        "fire": "Vuurfles",
+        "frost": "Vorstfles",
+        "map": "Kaartrol"
+      },
+      "itemDesc": {
+        "draught": "Geneest 5 en verhelpt gif.",
+        "blink": "Spring tot 3 vakken in je kijkrichting, over alles behalve muren.",
+        "smoke": "Verdooft vijanden binnen 3 vakken 2 beurten lang.",
+        "fire": "Zet vijanden binnen 2 vakken in brand.",
+        "frost": "Verkilt vijanden binnen 3 vakken: ze handelen om de beurt.",
+        "map": "Onthult de verdieping."
+      },
+      "status": {
+        "burning": "Brandt",
+        "chilled": "Verkild",
+        "stunned": "Verdoofd",
+        "shielded": "Beschermd",
+        "poisoned": "Vergiftigd"
+      },
+      "log": {
+        "floor": "Verdieping {{n}}.",
+        "bossFloor": "Verdieping {{n}}: {{who}}.",
+        "youHit": "Jij → {{who}}: −{{n}}",
+        "hitYou": "{{who}} → jij: −{{n}}",
+        "dies": "{{who}}: verslagen.",
+        "blocked": "{{who}}: afgeweerd.",
+        "dodge": "Ontweken.",
+        "died": "Je valt.",
+        "secondWind": "Tweede adem houdt je overeind.",
+        "fell": "{{who}} valt in de kuil.",
+        "splits": "{{who}} splitst zich.",
+        "enrages": "{{who}} verandert van tactiek.",
+        "relic": "Relikwie: {{item}}.",
+        "handsFull": "Handen vol: {{item}} blijft liggen.",
+        "pickUp": "Gepakt: {{item}}.",
+        "mimic": "De kist bijt terug!",
+        "chest": "Kist geopend.",
+        "use": "Gebruikt: {{item}}.",
+        "fuse": "{{who}} steekt de lont aan.",
+        "heals": "{{who}} geneest {{target}}.",
+        "summons": "{{who}} roept {{target}}.",
+        "bossDown": "{{who}} is verslagen. De trap gaat open.",
+        "won": "Daglicht."
+      },
+      "relic": {
+        "patience": {
+          "name": "Geduld",
+          "desc": "Wachten geneest 1 als geen vijand je op het spoor is."
+        },
+        "opener": {
+          "name": "Eerste slag",
+          "desc": "Je eerste treffer op elke verdieping doet dubbele schade."
+        },
+        "shove": {
+          "name": "Schokgolf",
+          "desc": "Een overwinning duwt naburige vijanden weg."
+        },
+        "thorns": {
+          "name": "Doornen",
+          "desc": "Vijanden die je raken krijgen 1 schade."
+        },
+        "leech": {
+          "name": "Bloedzuiger",
+          "desc": "Elke vijfde overwinning geneest 1."
+        },
+        "goldlust": {
+          "name": "Goudkoorts",
+          "desc": "Anderhalf keer zoveel goud."
+        },
+        "sturdy": {
+          "name": "Stevig",
+          "desc": "+4 maximale LP."
+        },
+        "ambush": {
+          "name": "Hinderlaag",
+          "desc": "Vijanden verliezen op elke verdieping hun eerste twee beurten."
+        },
+        "embers": {
+          "name": "Sintels",
+          "desc": "Een overwinning zet naburige vijanden in brand."
+        },
+        "frostbite": {
+          "name": "Vorstbeet",
+          "desc": "+1 schade tegen verkilde vijanden."
+        },
+        "pyre": {
+          "name": "Brandstapel",
+          "desc": "Brandende vijanden krijgen 1 extra per beurt."
+        },
+        "stoneskin": {
+          "name": "Steenhuid",
+          "desc": "Je begint elke verdieping met een schild dat één treffer afweert."
+        },
+        "scavenger": {
+          "name": "Scharrelaar",
+          "desc": "Kisten bevatten ook een voorwerp."
+        },
+        "cartographer": {
+          "name": "Cartograaf",
+          "desc": "Elke verdieping begint onthuld."
+        },
+        "momentum": {
+          "name": "Vaart",
+          "desc": "Na drie stappen zonder aanval doet je volgende aanval +2."
+        },
+        "executioner": {
+          "name": "Beul",
+          "desc": "+1 schade tegen vijanden op halve gezondheid of minder."
+        },
+        "secondwind": {
+          "name": "Tweede adem",
+          "desc": "Eén keer per run overleef je een dodelijke treffer met 3 LP."
+        },
+        "haggler": {
+          "name": "Afdinger",
+          "desc": "Winkelprijzen zijn 30% lager."
+        },
+        "alchemist": {
+          "name": "Alchemist",
+          "desc": "Elk tweede voorwerp dat je gebruikt raakt niet op."
+        },
+        "backstab": {
+          "name": "Rugsteek",
+          "desc": "+1 schade tegen verdoofde of nietsvermoedende vijanden."
+        },
+        "medic": {
+          "name": "Veldarts",
+          "desc": "Dranken genezen 3 meer; +1 genezing tussen verdiepingen."
+        },
+        "stunning": {
+          "name": "Zware hand",
+          "desc": "Elke vierde aanval verdooft."
+        },
+        "evasion": {
+          "name": "Ontwijking",
+          "desc": "Elke zesde treffer tegen jou mist."
+        },
+        "banker": {
+          "name": "Bankier",
+          "desc": "+1 schade per 40 goud dat je hebt (tot +2)."
+        },
+        "glass": {
+          "name": "Glazen kanon",
+          "desc": "+2 schade, −3 maximale LP."
+        },
+        "waterborne": {
+          "name": "Waterkind",
+          "desc": "In het water doen treffers je 1 minder."
+        }
       }
     }
   },

@@ -1883,6 +1883,11 @@
         "title": "Schlange",
         "blurb": "Lenke die Schlange zum Futter und stoße nicht mit dir selbst zusammen.",
         "howTo": "Steuere mit den Pfeiltasten oder W A S D, wische über das Feld oder nutze die Tasten darunter.\nJeder gefressene Ring macht die Schlange länger. Wer in den eigenen Körper läuft, verliert – ebenso an den Wänden, außer „Durch Wände gehen“ ist an.\nNach jedem fünften Ring erscheint kurz eine Raute: Sie bringt 3 Punkte und macht die Schlange nicht länger."
+      },
+      "delve": {
+        "title": "Inkdelve",
+        "blurb": "Ein schneller, rundenbasierter Abstieg: acht Ebenen, zwei Bosse, jedes Mal ein neuer Build.",
+        "howTo": "Bewege dich mit den Pfeiltasten oder W A S D oder klicke ein Feld an. Wer in einen Gegner läuft, greift ihn an. Die Leertaste wartet. 1 und 2 benutzen deine Gegenstände.\n\nDie Welt bewegt sich nur, wenn du dich bewegst. Markierte Felder werden im nächsten Zug der Gegner getroffen („!“) oder im übernächsten („2“): Geh raus. Gegner mit „z“ haben dich noch nicht bemerkt.\n\nDeine Waffe bestimmt, welche Felder du triffst. Truhen öffnen sich, wenn du gegen sie läufst; Ausrüstung am Boden tauscht mit dem, was du trägst. Nimm die Treppe, wähle eines von drei Relikten und steige tiefer. Auf Ebene 4 und 8 wartet ein Boss.\n\nNeue Tiefen schalten Startpakete frei und bringen weitere Relikte in den Vorrat."
       }
     },
     "words": {
@@ -2028,6 +2033,265 @@
         "down": "Runter",
         "left": "Links",
         "right": "Rechts"
+      }
+    },
+    "delve": {
+      "statusLine": "Ebene {{floor}}/{{last}} · LP {{hp}}/{{max}} · {{gold}} Gold",
+      "kitLabel": "Startpaket",
+      "newRun": "Neuer Lauf",
+      "daily": "Tageslauf",
+      "continue": "Lauf fortsetzen",
+      "again": "Zurück zum Start",
+      "locked": "Gesperrt: {{how}}",
+      "record": "Läufe {{runs}} · Siege {{wins}} · tiefste Ebene {{best}}",
+      "relicCount": "Relikte im Vorrat {{have}}/{{all}}",
+      "hp": "LP",
+      "gear": "Ausrüstung",
+      "relics": "Relikte",
+      "noRelics": "Noch keine",
+      "logTitle": "Ereignisse",
+      "wait": "Warten",
+      "empty": "leer",
+      "gold": "{{n}} Gold",
+      "rewardTitle": "Wähle ein Relikt",
+      "skipHeal": "Überspringen und 3 heilen",
+      "shopTitle": "Laden",
+      "sold": "verkauft",
+      "leave": "Gehen",
+      "mend": "6 LP heilen",
+      "shrineTitle": "Schrein",
+      "shrineText": "3 maximale LP für dieses Relikt aufgeben?",
+      "accept": "Annehmen",
+      "decline": "Ablehnen",
+      "summary": "Zusammenfassung",
+      "wonTitle": "Du hast es hinausgeschafft",
+      "deadTitle": "Du bist auf Ebene {{floor}} gefallen",
+      "cause": "Ursache: {{who}}",
+      "result": "Punkte {{score}} · {{kills}} besiegt · {{turns}} Züge",
+      "unlocked": "Meilenstein erreicht ({{what}}): neue Startpakete oder Relikte verfügbar.",
+      "boardLabel": "Inkdelve-Spielfeld. Ebene {{floor}}, {{hp}} von {{max}} LP. In Sicht: {{enemies}}.",
+      "nobody": "keine Gegner",
+      "you": "Du",
+      "kit": {
+        "wanderer": "Wanderer",
+        "scout": "Späher",
+        "bruiser": "Raufbold",
+        "chemist": "Chemiker"
+      },
+      "milestone": {
+        "floor3": "Ebene 3 erreichen",
+        "boss1": "den ersten Boss besiegen",
+        "floor6": "Ebene 6 erreichen",
+        "win": "einen Lauf beenden"
+      },
+      "enemy": {
+        "husk": "Hülle",
+        "swarmer": "Schwärmer",
+        "slime": "Schleim",
+        "archer": "Bogenschütze",
+        "charger": "Stürmer",
+        "bomber": "Bomber",
+        "shield": "Schildträger",
+        "healer": "Heiler",
+        "burrower": "Wühler",
+        "sentry": "Wächter",
+        "mimic": "Mimik",
+        "tide": "Gezeitenhüter",
+        "brood": "Brutmutter"
+      },
+      "weapon": {
+        "sword": "Schwert",
+        "dagger": "Dolch",
+        "spear": "Speer",
+        "axe": "Axt",
+        "bow": "Bogen",
+        "hammer": "Hammer"
+      },
+      "weaponDesc": {
+        "sword": "3 Schaden auf das Feld vor dir.",
+        "dagger": "2 Schaden; doppelt gegen Gegner, die dich nicht bemerkt haben.",
+        "spear": "2 Schaden auf die zwei Felder vor dir.",
+        "axe": "2 Schaden auf die drei Felder vor dir.",
+        "bow": "2 Schaden auf den ersten Gegner in der Linie, bis 5 Felder; jede andere Aktion lädt nach.",
+        "hammer": "2 Schaden und ein Stoß; der Aufprall auf ein Hindernis verletzt und betäubt, Gruben verschlingen."
+      },
+      "armour": {
+        "cloth": "Stoff",
+        "leather": "Leder",
+        "chain": "Kettenhemd",
+        "spiked": "Stachelpanzer"
+      },
+      "armourDesc": {
+        "cloth": "Kein Schutz.",
+        "leather": "Wehrt den ersten Treffer jeder Ebene ab.",
+        "chain": "Treffer ab 2 verursachen 1 weniger.",
+        "spiked": "Angreifer erleiden 1 Schaden."
+      },
+      "charm": {
+        "ember": "Glutamulett",
+        "frost": "Frostamulett",
+        "vigor": "Kraftamulett",
+        "sight": "Seheramulett"
+      },
+      "charmDesc": {
+        "ember": "Jeder dritte Angriff setzt das Ziel in Brand.",
+        "frost": "Dein erster Treffer auf jeden Gegner unterkühlt ihn.",
+        "vigor": "+3 maximale LP.",
+        "sight": "Jede Ebene beginnt aufgedeckt."
+      },
+      "item": {
+        "draught": "Heiltrank",
+        "blink": "Sprungstein",
+        "smoke": "Rauchbombe",
+        "fire": "Feuerflasche",
+        "frost": "Frostflasche",
+        "map": "Kartenrolle"
+      },
+      "itemDesc": {
+        "draught": "Heilt 5 und kuriert Gift.",
+        "blink": "Springe bis zu 3 Felder in Blickrichtung, über alles außer Wände.",
+        "smoke": "Betäubt Gegner im Umkreis von 3 Feldern für 2 Züge.",
+        "fire": "Setzt Gegner im Umkreis von 2 Feldern in Brand.",
+        "frost": "Unterkühlt Gegner im Umkreis von 3 Feldern: Sie handeln nur jeden zweiten Zug.",
+        "map": "Deckt die Ebene auf."
+      },
+      "status": {
+        "burning": "Brennt",
+        "chilled": "Unterkühlt",
+        "stunned": "Betäubt",
+        "shielded": "Geschützt",
+        "poisoned": "Vergiftet"
+      },
+      "log": {
+        "floor": "Ebene {{n}}.",
+        "bossFloor": "Ebene {{n}}: {{who}}.",
+        "youHit": "Du → {{who}}: −{{n}}",
+        "hitYou": "{{who}} → du: −{{n}}",
+        "dies": "{{who}}: besiegt.",
+        "blocked": "{{who}}: abgewehrt.",
+        "dodge": "Ausgewichen.",
+        "died": "Du fällst.",
+        "secondWind": "Der Zweite Atem hält dich auf den Beinen.",
+        "fell": "{{who}} stürzt in die Grube.",
+        "splits": "{{who}} teilt sich.",
+        "enrages": "{{who}} ändert die Taktik.",
+        "relic": "Relikt: {{item}}.",
+        "handsFull": "Hände voll: {{item}} bleibt liegen.",
+        "pickUp": "Genommen: {{item}}.",
+        "mimic": "Die Truhe beißt zurück!",
+        "chest": "Truhe geöffnet.",
+        "use": "Benutzt: {{item}}.",
+        "fuse": "{{who}} zündet die Lunte.",
+        "heals": "{{who}} heilt {{target}}.",
+        "summons": "{{who}} ruft {{target}}.",
+        "bossDown": "{{who}} ist besiegt. Die Treppe öffnet sich.",
+        "won": "Tageslicht."
+      },
+      "relic": {
+        "patience": {
+          "name": "Geduld",
+          "desc": "Warten heilt 1, wenn dir kein Gegner auf der Spur ist."
+        },
+        "opener": {
+          "name": "Erstschlag",
+          "desc": "Dein erster Treffer auf jeder Ebene verursacht doppelten Schaden."
+        },
+        "shove": {
+          "name": "Druckwelle",
+          "desc": "Ein Sieg stößt benachbarte Gegner weg."
+        },
+        "thorns": {
+          "name": "Dornen",
+          "desc": "Gegner, die dich treffen, erleiden 1 Schaden."
+        },
+        "leech": {
+          "name": "Blutegel",
+          "desc": "Jeder fünfte Sieg heilt 1."
+        },
+        "goldlust": {
+          "name": "Goldfieber",
+          "desc": "Anderthalbmal so viel Gold."
+        },
+        "sturdy": {
+          "name": "Robust",
+          "desc": "+4 maximale LP."
+        },
+        "ambush": {
+          "name": "Hinterhalt",
+          "desc": "Gegner verlieren auf jeder Ebene ihre ersten zwei Züge."
+        },
+        "embers": {
+          "name": "Glut",
+          "desc": "Ein Sieg setzt benachbarte Gegner in Brand."
+        },
+        "frostbite": {
+          "name": "Frostbiss",
+          "desc": "+1 Schaden gegen unterkühlte Gegner."
+        },
+        "pyre": {
+          "name": "Scheiterhaufen",
+          "desc": "Brennende Gegner erleiden pro Zug 1 mehr."
+        },
+        "stoneskin": {
+          "name": "Steinhaut",
+          "desc": "Du beginnst jede Ebene mit einem Schild, der einen Treffer abwehrt."
+        },
+        "scavenger": {
+          "name": "Plünderer",
+          "desc": "Truhen enthalten zusätzlich einen Gegenstand."
+        },
+        "cartographer": {
+          "name": "Kartograf",
+          "desc": "Jede Ebene beginnt aufgedeckt."
+        },
+        "momentum": {
+          "name": "Schwung",
+          "desc": "Nach drei Schritten ohne Angriff verursacht dein nächster Angriff +2."
+        },
+        "executioner": {
+          "name": "Henker",
+          "desc": "+1 Schaden gegen Gegner mit höchstens halber Gesundheit."
+        },
+        "secondwind": {
+          "name": "Zweiter Atem",
+          "desc": "Einmal pro Lauf überlebst du einen tödlichen Treffer mit 3 LP."
+        },
+        "haggler": {
+          "name": "Feilscher",
+          "desc": "Ladenpreise sind 30 % niedriger."
+        },
+        "alchemist": {
+          "name": "Alchemist",
+          "desc": "Jeder zweite benutzte Gegenstand wird nicht verbraucht."
+        },
+        "backstab": {
+          "name": "Meuchelstich",
+          "desc": "+1 Schaden gegen betäubte oder ahnungslose Gegner."
+        },
+        "medic": {
+          "name": "Feldarzt",
+          "desc": "Tränke heilen 3 mehr; +1 Heilung zwischen den Ebenen."
+        },
+        "stunning": {
+          "name": "Schwere Hand",
+          "desc": "Jeder vierte Angriff betäubt."
+        },
+        "evasion": {
+          "name": "Ausweichen",
+          "desc": "Jeder sechste Treffer gegen dich geht daneben."
+        },
+        "banker": {
+          "name": "Bankier",
+          "desc": "+1 Schaden je 40 Gold in deinem Besitz (bis +2)."
+        },
+        "glass": {
+          "name": "Glaskanone",
+          "desc": "+2 Schaden, −3 maximale LP."
+        },
+        "waterborne": {
+          "name": "Wassergeboren",
+          "desc": "Im Wasser verursachen Treffer bei dir 1 weniger."
+        }
       }
     }
   },

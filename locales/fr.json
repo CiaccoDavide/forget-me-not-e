@@ -1883,6 +1883,11 @@
         "title": "Serpent",
         "blurb": "Guidez le serpent vers la nourriture sans vous mordre la queue.",
         "howTo": "Dirigez avec les flèches ou W A S D, en glissant sur le plateau ou avec les boutons dessous.\nChaque anneau mangé allonge le serpent. Toucher son propre corps met fin à la partie, tout comme les murs, sauf si « Traverser les murs » est activé.\nTous les cinq anneaux, un losange apparaît brièvement : il vaut 3 points et n'allonge pas le serpent."
+      },
+      "delve": {
+        "title": "Inkdelve",
+        "blurb": "Une descente rapide au tour par tour : huit étages, deux boss, un build différent à chaque partie.",
+        "howTo": "Déplacez-vous avec les flèches ou W A S D, ou cliquez sur une case. Marcher sur un ennemi l'attaque. Espace passe le tour. 1 et 2 utilisent vos objets.\n\nLe monde ne bouge que lorsque vous bougez. Les cases marquées seront frappées au prochain tour des ennemis (« ! ») ou au suivant (« 2 ») : sortez-en. Les ennemis marqués « z » ne vous ont pas encore remarqué.\n\nVotre arme décide des cases touchées. Les coffres s'ouvrent quand on marche dessus ; l'équipement au sol s'échange avec celui que vous portez. Prenez l'escalier pour choisir une relique parmi trois et descendre. Un boss garde les étages 4 et 8.\n\nAtteindre de nouvelles profondeurs débloque des kits de départ et ajoute des reliques à la réserve."
       }
     },
     "words": {
@@ -2028,6 +2033,265 @@
         "down": "Bas",
         "left": "Gauche",
         "right": "Droite"
+      }
+    },
+    "delve": {
+      "statusLine": "Étage {{floor}}/{{last}} · PV {{hp}}/{{max}} · {{gold}} or",
+      "kitLabel": "Kit de départ",
+      "newRun": "Nouvelle partie",
+      "daily": "Partie du jour",
+      "continue": "Reprendre la partie",
+      "again": "Retour au départ",
+      "locked": "Verrouillé : {{how}}",
+      "record": "Parties {{runs}} · victoires {{wins}} · étage le plus profond {{best}}",
+      "relicCount": "reliques dans la réserve {{have}}/{{all}}",
+      "hp": "PV",
+      "gear": "Équipement",
+      "relics": "Reliques",
+      "noRelics": "Aucune pour l'instant",
+      "logTitle": "Événements",
+      "wait": "Attendre",
+      "empty": "vide",
+      "gold": "{{n}} or",
+      "rewardTitle": "Choisissez une relique",
+      "skipHeal": "Passer et soigner 3",
+      "shopTitle": "Boutique",
+      "sold": "vendu",
+      "leave": "Partir",
+      "mend": "Soigner 6 PV",
+      "shrineTitle": "Sanctuaire",
+      "shrineText": "Renoncer à 3 PV maximum pour cette relique ?",
+      "accept": "Accepter",
+      "decline": "Refuser",
+      "summary": "Résumé de la partie",
+      "wonTitle": "Vous êtes sorti",
+      "deadTitle": "Vous êtes tombé à l'étage {{floor}}",
+      "cause": "Cause : {{who}}",
+      "result": "Score {{score}} · {{kills}} vaincus · {{turns}} tours",
+      "unlocked": "Palier atteint ({{what}}) : de nouveaux kits ou reliques sont disponibles.",
+      "boardLabel": "Plateau d'Inkdelve. Étage {{floor}}, {{hp}} PV sur {{max}}. En vue : {{enemies}}.",
+      "nobody": "aucun ennemi",
+      "you": "Vous",
+      "kit": {
+        "wanderer": "Vagabond",
+        "scout": "Éclaireur",
+        "bruiser": "Cogneur",
+        "chemist": "Chimiste"
+      },
+      "milestone": {
+        "floor3": "atteindre l'étage 3",
+        "boss1": "vaincre le premier boss",
+        "floor6": "atteindre l'étage 6",
+        "win": "terminer une partie"
+      },
+      "enemy": {
+        "husk": "Carcasse",
+        "swarmer": "Essaimeur",
+        "slime": "Gelée",
+        "archer": "Archer",
+        "charger": "Chargeur",
+        "bomber": "Bombardier",
+        "shield": "Porte-bouclier",
+        "healer": "Soigneur",
+        "burrower": "Fouisseur",
+        "sentry": "Sentinelle",
+        "mimic": "Mimique",
+        "tide": "Gardien des marées",
+        "brood": "Mère de la couvée"
+      },
+      "weapon": {
+        "sword": "Épée",
+        "dagger": "Dague",
+        "spear": "Lance",
+        "axe": "Hache",
+        "bow": "Arc",
+        "hammer": "Marteau"
+      },
+      "weaponDesc": {
+        "sword": "3 dégâts sur la case devant vous.",
+        "dagger": "2 dégâts ; le double contre les ennemis qui ne vous ont pas remarqué.",
+        "spear": "2 dégâts sur les deux cases devant vous.",
+        "axe": "2 dégâts sur les trois cases devant vous.",
+        "bow": "2 dégâts au premier ennemi dans l'axe, jusqu'à 5 cases ; toute autre action recharge.",
+        "hammer": "2 dégâts et une poussée ; heurter un obstacle blesse et étourdit, les fosses engloutissent."
+      },
+      "armour": {
+        "cloth": "Tissu",
+        "leather": "Cuir",
+        "chain": "Cotte de mailles",
+        "spiked": "Armure à pointes"
+      },
+      "armourDesc": {
+        "cloth": "Aucune protection.",
+        "leather": "Dévie le premier coup de chaque étage.",
+        "chain": "Les coups de 2 ou plus font 1 de moins.",
+        "spiked": "Les attaquants subissent 1 dégât."
+      },
+      "charm": {
+        "ember": "Charme de braise",
+        "frost": "Charme de givre",
+        "vigor": "Charme de vigueur",
+        "sight": "Charme du voyant"
+      },
+      "charmDesc": {
+        "ember": "Une attaque sur trois enflamme la cible.",
+        "frost": "Votre premier coup sur chaque ennemi le glace.",
+        "vigor": "+3 PV maximum.",
+        "sight": "Chaque étage commence révélé."
+      },
+      "item": {
+        "draught": "Potion de soin",
+        "blink": "Pierre de saut",
+        "smoke": "Bombe fumigène",
+        "fire": "Fiole de feu",
+        "frost": "Fiole de givre",
+        "map": "Parchemin de carte"
+      },
+      "itemDesc": {
+        "draught": "Soigne 5 et guérit le poison.",
+        "blink": "Sautez jusqu'à 3 cases dans la direction où vous regardez, par-dessus tout sauf les murs.",
+        "smoke": "Étourdit pendant 2 tours les ennemis à 3 cases ou moins.",
+        "fire": "Enflamme les ennemis à 2 cases ou moins.",
+        "frost": "Glace les ennemis à 3 cases ou moins : ils agissent un tour sur deux.",
+        "map": "Révèle l'étage."
+      },
+      "status": {
+        "burning": "En feu",
+        "chilled": "Glacé",
+        "stunned": "Étourdi",
+        "shielded": "Protégé",
+        "poisoned": "Empoisonné"
+      },
+      "log": {
+        "floor": "Étage {{n}}.",
+        "bossFloor": "Étage {{n}} : {{who}}.",
+        "youHit": "Vous → {{who}} : −{{n}}",
+        "hitYou": "{{who}} → vous : −{{n}}",
+        "dies": "{{who}} : vaincu.",
+        "blocked": "{{who}} : paré.",
+        "dodge": "Esquivé.",
+        "died": "Vous tombez.",
+        "secondWind": "Le Second souffle vous maintient debout.",
+        "fell": "{{who}} tombe dans la fosse.",
+        "splits": "{{who}} se divise.",
+        "enrages": "{{who}} change de tactique.",
+        "relic": "Relique : {{item}}.",
+        "handsFull": "Mains pleines : {{item}} reste au sol.",
+        "pickUp": "Pris : {{item}}.",
+        "mimic": "Le coffre mord !",
+        "chest": "Coffre ouvert.",
+        "use": "Utilisé : {{item}}.",
+        "fuse": "{{who}} allume sa mèche.",
+        "heals": "{{who}} soigne {{target}}.",
+        "summons": "{{who}} appelle {{target}}.",
+        "bossDown": "{{who}} est à terre. L'escalier s'ouvre.",
+        "won": "La lumière du jour."
+      },
+      "relic": {
+        "patience": {
+          "name": "Patience",
+          "desc": "Attendre soigne 1 quand aucun ennemi n'est sur vos traces."
+        },
+        "opener": {
+          "name": "Premier coup",
+          "desc": "Votre premier coup à chaque étage inflige le double de dégâts."
+        },
+        "shove": {
+          "name": "Onde de choc",
+          "desc": "Une victoire repousse les ennemis voisins."
+        },
+        "thorns": {
+          "name": "Épines",
+          "desc": "Les ennemis qui vous frappent subissent 1 dégât."
+        },
+        "leech": {
+          "name": "Sangsue",
+          "desc": "Une victoire sur cinq soigne 1."
+        },
+        "goldlust": {
+          "name": "Fièvre de l'or",
+          "desc": "Moitié plus d'or."
+        },
+        "sturdy": {
+          "name": "Robustesse",
+          "desc": "+4 PV maximum."
+        },
+        "ambush": {
+          "name": "Embuscade",
+          "desc": "Les ennemis perdent leurs deux premiers tours à chaque étage."
+        },
+        "embers": {
+          "name": "Braises",
+          "desc": "Une victoire enflamme les ennemis voisins."
+        },
+        "frostbite": {
+          "name": "Morsure du givre",
+          "desc": "+1 dégât aux ennemis glacés."
+        },
+        "pyre": {
+          "name": "Bûcher",
+          "desc": "Les ennemis en feu subissent 1 de plus par tour."
+        },
+        "stoneskin": {
+          "name": "Peau de pierre",
+          "desc": "Vous commencez chaque étage avec un bouclier qui bloque un coup."
+        },
+        "scavenger": {
+          "name": "Fouilleur",
+          "desc": "Les coffres contiennent aussi un objet."
+        },
+        "cartographer": {
+          "name": "Cartographe",
+          "desc": "Chaque étage commence révélé."
+        },
+        "momentum": {
+          "name": "Élan",
+          "desc": "Après trois pas sans attaquer, votre prochaine attaque fait +2."
+        },
+        "executioner": {
+          "name": "Bourreau",
+          "desc": "+1 dégât aux ennemis à la moitié de leur vie ou moins."
+        },
+        "secondwind": {
+          "name": "Second souffle",
+          "desc": "Une fois par partie, survivez à un coup fatal avec 3 PV."
+        },
+        "haggler": {
+          "name": "Marchandage",
+          "desc": "Les prix de la boutique baissent de 30 %."
+        },
+        "alchemist": {
+          "name": "Alchimiste",
+          "desc": "Un objet utilisé sur deux n'est pas consommé."
+        },
+        "backstab": {
+          "name": "Coup en traître",
+          "desc": "+1 dégât aux ennemis étourdis ou qui ne vous ont pas vu."
+        },
+        "medic": {
+          "name": "Médecin de campagne",
+          "desc": "Les potions soignent 3 de plus ; +1 soin entre les étages."
+        },
+        "stunning": {
+          "name": "Main lourde",
+          "desc": "Une attaque sur quatre étourdit."
+        },
+        "evasion": {
+          "name": "Esquive",
+          "desc": "Un coup sur six contre vous manque."
+        },
+        "banker": {
+          "name": "Banquier",
+          "desc": "+1 dégât par tranche de 40 or possédés (jusqu'à +2)."
+        },
+        "glass": {
+          "name": "Canon de verre",
+          "desc": "+2 dégâts, −3 PV maximum."
+        },
+        "waterborne": {
+          "name": "Enfant de l'eau",
+          "desc": "Dans l'eau, les coups vous font 1 de moins."
+        }
       }
     }
   },

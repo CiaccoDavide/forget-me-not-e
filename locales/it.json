@@ -1883,6 +1883,11 @@
         "title": "Serpente",
         "blurb": "Guida il serpente verso il cibo senza scontrarti con te stesso.",
         "howTo": "Guida con i tasti freccia o W A S D, con uno swipe sul campo o con i pulsanti sotto.\nOgni anello mangiato allunga il serpente. Urtare il proprio corpo fa finire la partita, e così i muri, a meno che “Attraversa i muri” sia attivo.\nOgni cinque anelli compare per poco tempo un rombo: vale 3 punti e non allunga il serpente."
+      },
+      "delve": {
+        "title": "Inkdelve",
+        "blurb": "Una discesa rapida a turni: otto piani, due boss, una build nuova a ogni partita.",
+        "howTo": "Muoviti con i tasti freccia o W A S D, oppure clicca una cella. Camminare contro un nemico lo attacca. Spazio fa passare il turno. 1 e 2 usano i tuoi oggetti.\n\nIl mondo si muove solo quando ti muovi tu. Le celle segnate verranno colpite al prossimo turno dei nemici (“!”) o a quello dopo (“2”): spostati. I nemici con la “z” non ti hanno ancora notato.\n\nL'arma decide quali celle colpisci. I forzieri si aprono camminandoci contro; l'equipaggiamento a terra si scambia con quello che porti. Prendi le scale per scegliere una reliquia su tre e scendere. Un boss sorveglia i piani 4 e 8.\n\nRaggiungere nuove profondità sblocca kit iniziali e aggiunge reliquie alla riserva."
       }
     },
     "words": {
@@ -2028,6 +2033,265 @@
         "down": "Giù",
         "left": "Sinistra",
         "right": "Destra"
+      }
+    },
+    "delve": {
+      "statusLine": "Piano {{floor}}/{{last}} · PV {{hp}}/{{max}} · {{gold}} oro",
+      "kitLabel": "Kit iniziale",
+      "newRun": "Nuova partita",
+      "daily": "Partita del giorno",
+      "continue": "Continua la partita",
+      "again": "Torna all'inizio",
+      "locked": "Bloccato: {{how}}",
+      "record": "Partite {{runs}} · vittorie {{wins}} · piano più profondo {{best}}",
+      "relicCount": "reliquie nella riserva {{have}}/{{all}}",
+      "hp": "PV",
+      "gear": "Equipaggiamento",
+      "relics": "Reliquie",
+      "noRelics": "Ancora nessuna",
+      "logTitle": "Eventi",
+      "wait": "Aspetta",
+      "empty": "vuoto",
+      "gold": "{{n}} oro",
+      "rewardTitle": "Scegli una reliquia",
+      "skipHeal": "Salta e cura 3",
+      "shopTitle": "Bottega",
+      "sold": "venduto",
+      "leave": "Esci",
+      "mend": "Cura 6 PV",
+      "shrineTitle": "Santuario",
+      "shrineText": "Rinunciare a 3 PV massimi per questa reliquia?",
+      "accept": "Accetta",
+      "decline": "Rifiuta",
+      "summary": "Riepilogo della partita",
+      "wonTitle": "Ce l'hai fatta",
+      "deadTitle": "Sei caduto al piano {{floor}}",
+      "cause": "Causa: {{who}}",
+      "result": "Punti {{score}} · {{kills}} sconfitti · {{turns}} turni",
+      "unlocked": "Traguardo raggiunto ({{what}}): nuovi kit o reliquie disponibili.",
+      "boardLabel": "Campo di Inkdelve. Piano {{floor}}, {{hp}} PV su {{max}}. In vista: {{enemies}}.",
+      "nobody": "nessun nemico",
+      "you": "Tu",
+      "kit": {
+        "wanderer": "Viandante",
+        "scout": "Esploratore",
+        "bruiser": "Picchiatore",
+        "chemist": "Chimico"
+      },
+      "milestone": {
+        "floor3": "raggiungi il piano 3",
+        "boss1": "sconfiggi il primo boss",
+        "floor6": "raggiungi il piano 6",
+        "win": "completa una partita"
+      },
+      "enemy": {
+        "husk": "Guscio",
+        "swarmer": "Sciamante",
+        "slime": "Melma",
+        "archer": "Arciere",
+        "charger": "Caricatore",
+        "bomber": "Bombarolo",
+        "shield": "Scudiero",
+        "healer": "Guaritore",
+        "burrower": "Scavatore",
+        "sentry": "Sentinella",
+        "mimic": "Mimic",
+        "tide": "Custode delle maree",
+        "brood": "Madre della covata"
+      },
+      "weapon": {
+        "sword": "Spada",
+        "dagger": "Pugnale",
+        "spear": "Lancia",
+        "axe": "Ascia",
+        "bow": "Arco",
+        "hammer": "Martello"
+      },
+      "weaponDesc": {
+        "sword": "3 danni alla cella davanti.",
+        "dagger": "2 danni; il doppio contro i nemici che non ti hanno notato.",
+        "spear": "2 danni alle due celle davanti.",
+        "axe": "2 danni alle tre celle davanti.",
+        "bow": "2 danni al primo nemico in linea, fino a 5 celle; si ricarica con qualsiasi altra azione.",
+        "hammer": "2 danni e una spinta; l'urto contro un ostacolo ferisce e stordisce, le fosse inghiottono."
+      },
+      "armour": {
+        "cloth": "Stoffa",
+        "leather": "Cuoio",
+        "chain": "Cotta di maglia",
+        "spiked": "Corazza chiodata"
+      },
+      "armourDesc": {
+        "cloth": "Nessuna protezione.",
+        "leather": "Devia il primo colpo di ogni piano.",
+        "chain": "I colpi da 2 o più fanno 1 danno in meno.",
+        "spiked": "Chi ti attacca subisce 1 danno."
+      },
+      "charm": {
+        "ember": "Amuleto di brace",
+        "frost": "Amuleto di gelo",
+        "vigor": "Amuleto di vigore",
+        "sight": "Amuleto del veggente"
+      },
+      "charmDesc": {
+        "ember": "Ogni terzo attacco incendia il bersaglio.",
+        "frost": "Il tuo primo colpo su ogni nemico lo raggela.",
+        "vigor": "+3 PV massimi.",
+        "sight": "Ogni piano inizia già rivelato."
+      },
+      "item": {
+        "draught": "Pozione curativa",
+        "blink": "Pietra del balzo",
+        "smoke": "Bomba fumogena",
+        "fire": "Fiasca di fuoco",
+        "frost": "Fiasca di gelo",
+        "map": "Pergamena della mappa"
+      },
+      "itemDesc": {
+        "draught": "Cura 5 e toglie il veleno.",
+        "blink": "Salta fino a 3 celle nella direzione in cui guardi, oltre tutto tranne i muri.",
+        "smoke": "Stordisce per 2 turni i nemici entro 3 celle.",
+        "fire": "Incendia i nemici entro 2 celle.",
+        "frost": "Raggela i nemici entro 3 celle: agiscono un turno sì e uno no.",
+        "map": "Rivela il piano."
+      },
+      "status": {
+        "burning": "In fiamme",
+        "chilled": "Raggelato",
+        "stunned": "Stordito",
+        "shielded": "Protetto",
+        "poisoned": "Avvelenato"
+      },
+      "log": {
+        "floor": "Piano {{n}}.",
+        "bossFloor": "Piano {{n}}: {{who}}.",
+        "youHit": "Tu → {{who}}: −{{n}}",
+        "hitYou": "{{who}} → te: −{{n}}",
+        "dies": "{{who}}: sconfitto.",
+        "blocked": "{{who}}: parato.",
+        "dodge": "Schivato.",
+        "died": "Cadi.",
+        "secondWind": "Il Secondo fiato ti tiene in piedi.",
+        "fell": "{{who}} cade nella fossa.",
+        "splits": "{{who}} si divide.",
+        "enrages": "{{who}} cambia tattica.",
+        "relic": "Reliquia: {{item}}.",
+        "handsFull": "Mani piene: {{item}} resta a terra.",
+        "pickUp": "Preso: {{item}}.",
+        "mimic": "Il forziere morde!",
+        "chest": "Forziere aperto.",
+        "use": "Usato: {{item}}.",
+        "fuse": "{{who}} accende la miccia.",
+        "heals": "{{who}} cura {{target}}.",
+        "summons": "{{who}} chiama {{target}}.",
+        "bossDown": "{{who}} è a terra. Le scale si aprono.",
+        "won": "Luce del giorno."
+      },
+      "relic": {
+        "patience": {
+          "name": "Pazienza",
+          "desc": "Aspettare cura 1 quando nessun nemico è sulle tue tracce."
+        },
+        "opener": {
+          "name": "Primo colpo",
+          "desc": "Il tuo primo colpo in ogni piano infligge danno doppio."
+        },
+        "shove": {
+          "name": "Onda d'urto",
+          "desc": "Un'uccisione spinge via i nemici vicini."
+        },
+        "thorns": {
+          "name": "Spine",
+          "desc": "I nemici che ti colpiscono subiscono 1 danno."
+        },
+        "leech": {
+          "name": "Sanguisuga",
+          "desc": "Ogni quinta uccisione cura 1."
+        },
+        "goldlust": {
+          "name": "Febbre dell'oro",
+          "desc": "Metà oro in più."
+        },
+        "sturdy": {
+          "name": "Robustezza",
+          "desc": "+4 PV massimi."
+        },
+        "ambush": {
+          "name": "Imboscata",
+          "desc": "In ogni piano i nemici perdono i primi due turni."
+        },
+        "embers": {
+          "name": "Braci",
+          "desc": "Un'uccisione incendia i nemici vicini."
+        },
+        "frostbite": {
+          "name": "Morso del gelo",
+          "desc": "+1 danno ai nemici raggelati."
+        },
+        "pyre": {
+          "name": "Pira",
+          "desc": "I nemici in fiamme subiscono 1 danno in più a turno."
+        },
+        "stoneskin": {
+          "name": "Pelle di pietra",
+          "desc": "Inizi ogni piano con uno scudo che blocca un colpo."
+        },
+        "scavenger": {
+          "name": "Rovistatore",
+          "desc": "I forzieri contengono anche un oggetto."
+        },
+        "cartographer": {
+          "name": "Cartografo",
+          "desc": "Ogni piano inizia già rivelato."
+        },
+        "momentum": {
+          "name": "Slancio",
+          "desc": "Dopo tre passi senza attaccare, il prossimo attacco fa +2."
+        },
+        "executioner": {
+          "name": "Boia",
+          "desc": "+1 danno ai nemici a metà vita o meno."
+        },
+        "secondwind": {
+          "name": "Secondo fiato",
+          "desc": "Una volta per partita, sopravvivi a un colpo mortale con 3 PV."
+        },
+        "haggler": {
+          "name": "Mercanteggiare",
+          "desc": "I prezzi della bottega calano del 30%."
+        },
+        "alchemist": {
+          "name": "Alchimista",
+          "desc": "Un oggetto su due che usi non si consuma."
+        },
+        "backstab": {
+          "name": "Pugnalata",
+          "desc": "+1 danno ai nemici storditi o ignari."
+        },
+        "medic": {
+          "name": "Medico da campo",
+          "desc": "Le pozioni curano 3 in più; +1 cura tra un piano e l'altro."
+        },
+        "stunning": {
+          "name": "Mano pesante",
+          "desc": "Ogni quarto attacco stordisce."
+        },
+        "evasion": {
+          "name": "Elusione",
+          "desc": "Un colpo su sei contro di te va a vuoto."
+        },
+        "banker": {
+          "name": "Banchiere",
+          "desc": "+1 danno ogni 40 oro che possiedi (fino a +2)."
+        },
+        "glass": {
+          "name": "Cannone di vetro",
+          "desc": "+2 danni, −3 PV massimi."
+        },
+        "waterborne": {
+          "name": "Figlio dell'acqua",
+          "desc": "Stando in acqua, i colpi ti fanno 1 danno in meno."
+        }
       }
     }
   },

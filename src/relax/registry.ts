@@ -9,6 +9,7 @@ import {
   Flower2,
   Grid3x3,
   Hash,
+  Swords,
   Worm,
   type LucideIcon,
 } from "lucide-react";
@@ -95,6 +96,14 @@ export const RELAX_GAMES: RelaxGame[] = [
     howToKey: "relax.games.snake.howTo",
     icon: Worm,
     load: () => import("./games/snake/SnakeGame"),
+  },
+  {
+    id: "delve",
+    titleKey: "relax.games.delve.title",
+    blurbKey: "relax.games.delve.blurb",
+    howToKey: "relax.games.delve.howTo",
+    icon: Swords,
+    load: () => import("./games/delve/DelveGame"),
   },
 ];
 

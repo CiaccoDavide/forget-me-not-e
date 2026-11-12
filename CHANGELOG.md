@@ -2,6 +2,7 @@
 
 ### Added
 
+- Relax game Inkdelve: a quick turn-based roguelite. Eight generated floors with a boss on floors 4 and 8, eleven enemy kinds that show what they will hit next turn, six weapons that each strike a different pattern, armour, charms, six items, 26 relics picked one of three after each floor, shops and shrines, a daily run, and runs that resume after closing the app. Drawn with vector sprites; reaching new depths unlocks starting kits and more relics (#179).
 - News first lap: responsive article card grid with colour topic chips, feed config moved to Settings → News, skim toolbar links to settings; CSP-safe thumbnails still later (#160).
 - Weather: add a saved place by precise latitude/longitude (optional name), with validation and coords shown on each place row; city search unchanged (#169).
 

@@ -1883,6 +1883,11 @@
         "title": "Cobra",
         "blurb": "Guie a cobra até à comida sem bater em si própria.",
         "howTo": "Conduza com as setas ou W A S D, deslizando no tabuleiro ou com os botões por baixo.\nCada anel comido aumenta a cobra. Bater no próprio corpo termina o jogo, tal como as paredes, a não ser que «Atravessar paredes» esteja ligado.\nA cada cinco anéis aparece um losango durante pouco tempo: vale 3 pontos e não aumenta a cobra."
+      },
+      "delve": {
+        "title": "Inkdelve",
+        "blurb": "Uma descida rápida por turnos: oito pisos, dois chefes e uma build nova em cada partida.",
+        "howTo": "Mova-se com as setas ou W A S D, ou clique numa casa. Andar contra um inimigo ataca-o. Espaço passa a vez. 1 e 2 usam os seus objetos.\n\nO mundo só se move quando você se move. As casas marcadas serão atingidas no próximo turno dos inimigos (“!”) ou no seguinte (“2”): saia delas. Os inimigos com “z” ainda não o viram.\n\nA arma decide que casas atinge. As arcas abrem-se ao andar contra elas; o equipamento no chão troca com o que traz. Desça as escadas para escolher uma relíquia de três e ir mais fundo. Um chefe guarda os pisos 4 e 8.\n\nChegar mais fundo desbloqueia kits iniciais e junta relíquias à reserva."
       }
     },
     "words": {
@@ -2028,6 +2033,265 @@
         "down": "Baixo",
         "left": "Esquerda",
         "right": "Direita"
+      }
+    },
+    "delve": {
+      "statusLine": "Piso {{floor}}/{{last}} · PV {{hp}}/{{max}} · {{gold}} de ouro",
+      "kitLabel": "Kit inicial",
+      "newRun": "Nova partida",
+      "daily": "Partida do dia",
+      "continue": "Continuar partida",
+      "again": "Voltar ao início",
+      "locked": "Bloqueado: {{how}}",
+      "record": "Partidas {{runs}} · vitórias {{wins}} · piso mais fundo {{best}}",
+      "relicCount": "relíquias na reserva {{have}}/{{all}}",
+      "hp": "PV",
+      "gear": "Equipamento",
+      "relics": "Relíquias",
+      "noRelics": "Ainda nenhuma",
+      "logTitle": "Acontecimentos",
+      "wait": "Esperar",
+      "empty": "vazio",
+      "gold": "{{n}} de ouro",
+      "rewardTitle": "Escolha uma relíquia",
+      "skipHeal": "Saltar e curar 3",
+      "shopTitle": "Loja",
+      "sold": "vendido",
+      "leave": "Sair",
+      "mend": "Curar 6 PV",
+      "shrineTitle": "Santuário",
+      "shrineText": "Abdicar de 3 PV máximos por esta relíquia?",
+      "accept": "Aceitar",
+      "decline": "Recusar",
+      "summary": "Resumo da partida",
+      "wonTitle": "Conseguiu sair",
+      "deadTitle": "Caiu no piso {{floor}}",
+      "cause": "Causa: {{who}}",
+      "result": "Pontos {{score}} · {{kills}} derrotados · {{turns}} turnos",
+      "unlocked": "Marco alcançado ({{what}}): há novos kits ou relíquias disponíveis.",
+      "boardLabel": "Tabuleiro de Inkdelve. Piso {{floor}}, {{hp}} PV de {{max}}. À vista: {{enemies}}.",
+      "nobody": "nenhum inimigo",
+      "you": "Você",
+      "kit": {
+        "wanderer": "Errante",
+        "scout": "Batedor",
+        "bruiser": "Brutamontes",
+        "chemist": "Químico"
+      },
+      "milestone": {
+        "floor3": "chegar ao piso 3",
+        "boss1": "derrotar o primeiro chefe",
+        "floor6": "chegar ao piso 6",
+        "win": "terminar uma partida"
+      },
+      "enemy": {
+        "husk": "Casca",
+        "swarmer": "Enxameador",
+        "slime": "Gosma",
+        "archer": "Arqueiro",
+        "charger": "Investidor",
+        "bomber": "Bombista",
+        "shield": "Escudeiro",
+        "healer": "Curandeiro",
+        "burrower": "Escavador",
+        "sentry": "Sentinela",
+        "mimic": "Mímico",
+        "tide": "Guardião das marés",
+        "brood": "Mãe da ninhada"
+      },
+      "weapon": {
+        "sword": "Espada",
+        "dagger": "Adaga",
+        "spear": "Lança",
+        "axe": "Machado",
+        "bow": "Arco",
+        "hammer": "Martelo"
+      },
+      "weaponDesc": {
+        "sword": "3 de dano na casa em frente.",
+        "dagger": "2 de dano; o dobro contra inimigos que não o viram.",
+        "spear": "2 de dano nas duas casas em frente.",
+        "axe": "2 de dano nas três casas em frente.",
+        "bow": "2 de dano no primeiro inimigo em linha, até 5 casas; qualquer outra ação recarrega.",
+        "hammer": "2 de dano e um empurrão; bater num obstáculo fere e atordoa, os fossos engolem."
+      },
+      "armour": {
+        "cloth": "Tecido",
+        "leather": "Couro",
+        "chain": "Cota de malha",
+        "spiked": "Couraça de espigões"
+      },
+      "armourDesc": {
+        "cloth": "Sem proteção.",
+        "leather": "Desvia o primeiro golpe de cada piso.",
+        "chain": "Golpes de 2 ou mais causam menos 1.",
+        "spiked": "Quem o ataca sofre 1 de dano."
+      },
+      "charm": {
+        "ember": "Amuleto de brasa",
+        "frost": "Amuleto de geada",
+        "vigor": "Amuleto de vigor",
+        "sight": "Amuleto do vidente"
+      },
+      "charmDesc": {
+        "ember": "Cada terceiro ataque incendeia o alvo.",
+        "frost": "O seu primeiro golpe em cada inimigo gela-o.",
+        "vigor": "+3 PV máximos.",
+        "sight": "Cada piso começa revelado."
+      },
+      "item": {
+        "draught": "Poção de cura",
+        "blink": "Pedra de salto",
+        "smoke": "Bomba de fumo",
+        "fire": "Frasco de fogo",
+        "frost": "Frasco de geada",
+        "map": "Pergaminho do mapa"
+      },
+      "itemDesc": {
+        "draught": "Cura 5 e trata o veneno.",
+        "blink": "Salta até 3 casas na direção para onde olha, por cima de tudo menos paredes.",
+        "smoke": "Atordoa durante 2 turnos os inimigos a 3 casas ou menos.",
+        "fire": "Incendeia os inimigos a 2 casas ou menos.",
+        "frost": "Gela os inimigos a 3 casas ou menos: agem turno sim, turno não.",
+        "map": "Revela o piso."
+      },
+      "status": {
+        "burning": "Em chamas",
+        "chilled": "Gelado",
+        "stunned": "Atordoado",
+        "shielded": "Protegido",
+        "poisoned": "Envenenado"
+      },
+      "log": {
+        "floor": "Piso {{n}}.",
+        "bossFloor": "Piso {{n}}: {{who}}.",
+        "youHit": "Você → {{who}}: −{{n}}",
+        "hitYou": "{{who}} → você: −{{n}}",
+        "dies": "{{who}}: derrotado.",
+        "blocked": "{{who}}: bloqueado.",
+        "dodge": "Esquivado.",
+        "died": "Você cai.",
+        "secondWind": "O Segundo fôlego mantém-no de pé.",
+        "fell": "{{who}} cai no fosso.",
+        "splits": "{{who}} divide-se.",
+        "enrages": "{{who}} muda de tática.",
+        "relic": "Relíquia: {{item}}.",
+        "handsFull": "Mãos cheias: {{item}} fica no chão.",
+        "pickUp": "Apanhado: {{item}}.",
+        "mimic": "A arca morde!",
+        "chest": "Arca aberta.",
+        "use": "Usado: {{item}}.",
+        "fuse": "{{who}} acende o rastilho.",
+        "heals": "{{who}} cura {{target}}.",
+        "summons": "{{who}} chama {{target}}.",
+        "bossDown": "{{who}} caiu. As escadas abrem-se.",
+        "won": "Luz do dia."
+      },
+      "relic": {
+        "patience": {
+          "name": "Paciência",
+          "desc": "Esperar cura 1 quando nenhum inimigo está no seu encalço."
+        },
+        "opener": {
+          "name": "Primeiro golpe",
+          "desc": "O seu primeiro golpe em cada piso causa dano a dobrar."
+        },
+        "shove": {
+          "name": "Onda de choque",
+          "desc": "Uma vitória empurra os inimigos vizinhos."
+        },
+        "thorns": {
+          "name": "Espinhos",
+          "desc": "Os inimigos que o atingem sofrem 1 de dano."
+        },
+        "leech": {
+          "name": "Sanguessuga",
+          "desc": "Cada quinta vitória cura 1."
+        },
+        "goldlust": {
+          "name": "Febre do ouro",
+          "desc": "Mais metade do ouro."
+        },
+        "sturdy": {
+          "name": "Robustez",
+          "desc": "+4 PV máximos."
+        },
+        "ambush": {
+          "name": "Emboscada",
+          "desc": "Os inimigos perdem os dois primeiros turnos em cada piso."
+        },
+        "embers": {
+          "name": "Brasas",
+          "desc": "Uma vitória incendeia os inimigos vizinhos."
+        },
+        "frostbite": {
+          "name": "Mordida do gelo",
+          "desc": "+1 de dano a inimigos gelados."
+        },
+        "pyre": {
+          "name": "Pira",
+          "desc": "Inimigos em chamas sofrem mais 1 por turno."
+        },
+        "stoneskin": {
+          "name": "Pele de pedra",
+          "desc": "Começa cada piso com um escudo que bloqueia um golpe."
+        },
+        "scavenger": {
+          "name": "Respigador",
+          "desc": "As arcas trazem também um objeto."
+        },
+        "cartographer": {
+          "name": "Cartógrafo",
+          "desc": "Cada piso começa revelado."
+        },
+        "momentum": {
+          "name": "Embalo",
+          "desc": "Após três passos sem atacar, o próximo ataque causa +2."
+        },
+        "executioner": {
+          "name": "Carrasco",
+          "desc": "+1 de dano a inimigos com metade da vida ou menos."
+        },
+        "secondwind": {
+          "name": "Segundo fôlego",
+          "desc": "Uma vez por partida, sobrevive a um golpe fatal com 3 PV."
+        },
+        "haggler": {
+          "name": "Regateio",
+          "desc": "Os preços da loja descem 30%."
+        },
+        "alchemist": {
+          "name": "Alquimista",
+          "desc": "Um em cada dois objetos que usa não se gasta."
+        },
+        "backstab": {
+          "name": "Punhalada",
+          "desc": "+1 de dano a inimigos atordoados ou desprevenidos."
+        },
+        "medic": {
+          "name": "Médico de campanha",
+          "desc": "As poções curam mais 3; +1 de cura entre pisos."
+        },
+        "stunning": {
+          "name": "Mão pesada",
+          "desc": "Cada quarto ataque atordoa."
+        },
+        "evasion": {
+          "name": "Evasão",
+          "desc": "Um em cada seis golpes contra si falha."
+        },
+        "banker": {
+          "name": "Banqueiro",
+          "desc": "+1 de dano por cada 40 de ouro que tiver (até +2)."
+        },
+        "glass": {
+          "name": "Canhão de vidro",
+          "desc": "+2 de dano, −3 PV máximos."
+        },
+        "waterborne": {
+          "name": "Filho da água",
+          "desc": "Na água, os golpes causam-lhe menos 1."
+        }
       }
     }
   },

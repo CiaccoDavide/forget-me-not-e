@@ -1883,6 +1883,11 @@
         "title": "Snake",
         "blurb": "Steer the snake to the food; don't run into yourself.",
         "howTo": "Steer with the arrow keys or W A S D, swipe on the board, or use the buttons below it.\nEach ring you eat makes the snake longer. Running into your own body ends the game — and so do the walls, unless “Pass through walls” is on.\nAfter every fifth ring a diamond appears for a short time: it is worth 3 points and does not make the snake longer."
+      },
+      "delve": {
+        "title": "Inkdelve",
+        "blurb": "A quick turn-based descent: eight floors, two bosses, a new build every run.",
+        "howTo": "Move with the arrow keys or W A S D, or click a cell. Walking into an enemy attacks it. Space waits. 1 and 2 use your items.\n\nThe world moves only when you do. Marked cells will be struck on the enemies' next turn (“!”) or the one after (“2”): step out of them. Enemies marked “z” have not noticed you yet.\n\nYour weapon decides which cells you hit. Chests open when you walk into them; gear on the floor swaps with what you carry. Take the stairs to pick one of three relics and go deeper. A boss guards floors 4 and 8.\n\nReaching new depths unlocks starting kits and adds relics to the pool."
       }
     },
     "words": {
@@ -2028,6 +2033,265 @@
         "down": "Down",
         "left": "Left",
         "right": "Right"
+      }
+    },
+    "delve": {
+      "statusLine": "Floor {{floor}}/{{last}} · HP {{hp}}/{{max}} · {{gold}} gold",
+      "kitLabel": "Starting kit",
+      "newRun": "New run",
+      "daily": "Daily run",
+      "continue": "Continue run",
+      "again": "Back to start",
+      "locked": "Locked: {{how}}",
+      "record": "Runs {{runs}} · wins {{wins}} · deepest floor {{best}}",
+      "relicCount": "relics in the pool {{have}}/{{all}}",
+      "hp": "HP",
+      "gear": "Gear",
+      "relics": "Relics",
+      "noRelics": "None yet",
+      "logTitle": "Events",
+      "wait": "Wait",
+      "empty": "empty",
+      "gold": "{{n}} gold",
+      "rewardTitle": "Choose a relic",
+      "skipHeal": "Skip and heal 3",
+      "shopTitle": "Shop",
+      "sold": "sold",
+      "leave": "Leave",
+      "mend": "Mend 6 health",
+      "shrineTitle": "Shrine",
+      "shrineText": "Give up 3 maximum health for this relic?",
+      "accept": "Accept",
+      "decline": "Decline",
+      "summary": "Run summary",
+      "wonTitle": "You made it out",
+      "deadTitle": "You fell on floor {{floor}}",
+      "cause": "Cause: {{who}}",
+      "result": "Score {{score}} · {{kills}} defeated · {{turns}} turns",
+      "unlocked": "Milestone reached ({{what}}): new kits or relics are now available.",
+      "boardLabel": "Inkdelve board. Floor {{floor}}, health {{hp}} of {{max}}. In sight: {{enemies}}.",
+      "nobody": "no enemies",
+      "you": "You",
+      "kit": {
+        "wanderer": "Wanderer",
+        "scout": "Scout",
+        "bruiser": "Bruiser",
+        "chemist": "Chemist"
+      },
+      "milestone": {
+        "floor3": "reach floor 3",
+        "boss1": "defeat the first boss",
+        "floor6": "reach floor 6",
+        "win": "finish a run"
+      },
+      "enemy": {
+        "husk": "Husk",
+        "swarmer": "Swarmer",
+        "slime": "Slime",
+        "archer": "Archer",
+        "charger": "Charger",
+        "bomber": "Bomber",
+        "shield": "Shieldbearer",
+        "healer": "Mender",
+        "burrower": "Burrower",
+        "sentry": "Sentry",
+        "mimic": "Mimic",
+        "tide": "Tidewarden",
+        "brood": "Broodmother"
+      },
+      "weapon": {
+        "sword": "Sword",
+        "dagger": "Dagger",
+        "spear": "Spear",
+        "axe": "Axe",
+        "bow": "Bow",
+        "hammer": "Hammer"
+      },
+      "weaponDesc": {
+        "sword": "3 damage to the cell in front.",
+        "dagger": "2 damage; double against enemies that have not noticed you.",
+        "spear": "2 damage to the two cells in front.",
+        "axe": "2 damage to the three cells in front.",
+        "bow": "2 damage to the first enemy in line, up to 5 cells; reload with any other action.",
+        "hammer": "2 damage and a push; hitting an obstacle hurts and stuns, pits swallow."
+      },
+      "armour": {
+        "cloth": "Cloth",
+        "leather": "Leather",
+        "chain": "Chain mail",
+        "spiked": "Spiked plate"
+      },
+      "armourDesc": {
+        "cloth": "No protection.",
+        "leather": "Turns the first hit on each floor.",
+        "chain": "Hits of 2 or more deal 1 less.",
+        "spiked": "Attackers take 1 damage."
+      },
+      "charm": {
+        "ember": "Ember charm",
+        "frost": "Frost charm",
+        "vigor": "Vigour charm",
+        "sight": "Seer's charm"
+      },
+      "charmDesc": {
+        "ember": "Every third attack sets the target on fire.",
+        "frost": "Your first hit on each enemy chills it.",
+        "vigor": "+3 maximum health.",
+        "sight": "Each floor starts revealed."
+      },
+      "item": {
+        "draught": "Healing draught",
+        "blink": "Blink stone",
+        "smoke": "Smoke bomb",
+        "fire": "Fire flask",
+        "frost": "Frost flask",
+        "map": "Scroll of mapping"
+      },
+      "itemDesc": {
+        "draught": "Heal 5 and cure poison.",
+        "blink": "Jump up to 3 cells in the direction you face, past anything but walls.",
+        "smoke": "Stun enemies within 3 cells for 2 turns.",
+        "fire": "Set enemies within 2 cells on fire.",
+        "frost": "Chill enemies within 3 cells: they act every other turn.",
+        "map": "Reveal the floor."
+      },
+      "status": {
+        "burning": "Burning",
+        "chilled": "Chilled",
+        "stunned": "Stunned",
+        "shielded": "Shielded",
+        "poisoned": "Poisoned"
+      },
+      "log": {
+        "floor": "Floor {{n}}.",
+        "bossFloor": "Floor {{n}}: {{who}}.",
+        "youHit": "You → {{who}}: −{{n}}",
+        "hitYou": "{{who}} → you: −{{n}}",
+        "dies": "{{who}} defeated.",
+        "blocked": "{{who}}: blocked.",
+        "dodge": "Dodged.",
+        "died": "You fall.",
+        "secondWind": "Second Wind keeps you standing.",
+        "fell": "{{who}} falls into the pit.",
+        "splits": "{{who}} splits.",
+        "enrages": "{{who}} changes tactics.",
+        "relic": "Relic: {{item}}.",
+        "handsFull": "Hands full: {{item}} stays.",
+        "pickUp": "Taken: {{item}}.",
+        "mimic": "The chest bites back!",
+        "chest": "Chest opened.",
+        "use": "Used: {{item}}.",
+        "fuse": "{{who}} lights its fuse.",
+        "heals": "{{who}} mends {{target}}.",
+        "summons": "{{who}} calls {{target}}.",
+        "bossDown": "{{who}} is down. The stairs open.",
+        "won": "Daylight."
+      },
+      "relic": {
+        "patience": {
+          "name": "Patience",
+          "desc": "Waiting heals 1 when no enemy is on your trail."
+        },
+        "opener": {
+          "name": "First Strike",
+          "desc": "Your first hit on each floor deals double damage."
+        },
+        "shove": {
+          "name": "Shockwave",
+          "desc": "A kill pushes neighbouring enemies away."
+        },
+        "thorns": {
+          "name": "Thorns",
+          "desc": "Enemies that hit you take 1 damage."
+        },
+        "leech": {
+          "name": "Leech",
+          "desc": "Every fifth kill heals 1."
+        },
+        "goldlust": {
+          "name": "Gold Fever",
+          "desc": "Half again as much gold."
+        },
+        "sturdy": {
+          "name": "Sturdy",
+          "desc": "+4 maximum health."
+        },
+        "ambush": {
+          "name": "Ambush",
+          "desc": "Enemies lose their first two turns on each floor."
+        },
+        "embers": {
+          "name": "Embers",
+          "desc": "A kill sets neighbouring enemies on fire."
+        },
+        "frostbite": {
+          "name": "Frostbite",
+          "desc": "+1 damage to chilled enemies."
+        },
+        "pyre": {
+          "name": "Pyre",
+          "desc": "Burning enemies take 1 more each turn."
+        },
+        "stoneskin": {
+          "name": "Stoneskin",
+          "desc": "Start each floor with a shield that blocks one hit."
+        },
+        "scavenger": {
+          "name": "Scavenger",
+          "desc": "Chests also hold an item."
+        },
+        "cartographer": {
+          "name": "Cartographer",
+          "desc": "Each floor starts revealed."
+        },
+        "momentum": {
+          "name": "Momentum",
+          "desc": "After three steps without attacking, your next attack deals +2."
+        },
+        "executioner": {
+          "name": "Executioner",
+          "desc": "+1 damage to enemies at half health or less."
+        },
+        "secondwind": {
+          "name": "Second Wind",
+          "desc": "Once per run, survive a killing blow with 3 health."
+        },
+        "haggler": {
+          "name": "Haggler",
+          "desc": "Shop prices are 30% lower."
+        },
+        "alchemist": {
+          "name": "Alchemist",
+          "desc": "Every second item you use is not used up."
+        },
+        "backstab": {
+          "name": "Backstab",
+          "desc": "+1 damage to stunned or unaware enemies."
+        },
+        "medic": {
+          "name": "Field Medic",
+          "desc": "Draughts heal 3 more; +1 healing between floors."
+        },
+        "stunning": {
+          "name": "Heavy Hand",
+          "desc": "Every fourth attack stuns."
+        },
+        "evasion": {
+          "name": "Evasion",
+          "desc": "Every sixth hit against you misses."
+        },
+        "banker": {
+          "name": "Banker",
+          "desc": "+1 damage per 40 gold you hold (up to +2)."
+        },
+        "glass": {
+          "name": "Glass Cannon",
+          "desc": "+2 damage, −3 maximum health."
+        },
+        "waterborne": {
+          "name": "Waterborne",
+          "desc": "Standing in water, hits deal 1 less to you."
+        }
       }
     }
   },

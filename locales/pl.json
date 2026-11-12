@@ -1883,6 +1883,11 @@
         "title": "Wąż",
         "blurb": "Prowadź węża do jedzenia i nie wpadnij na siebie.",
         "howTo": "Steruj strzałkami lub W A S D, przesuwając palcem po planszy albo przyciskami poniżej.\nKażdy zjedzony pierścień wydłuża węża. Wpadnięcie na własne ciało kończy grę, podobnie jak ściany, chyba że włączono „Przechodź przez ściany”.\nPo każdym piątym pierścieniu na chwilę pojawia się romb: jest wart 3 punkty i nie wydłuża węża."
+      },
+      "delve": {
+        "title": "Inkdelve",
+        "blurb": "Szybkie turowe zejście: osiem pięter, dwóch bossów, za każdym razem inny build.",
+        "howTo": "Poruszaj się strzałkami lub W A S D albo kliknij pole. Wejście w przeciwnika to atak. Spacja czeka. 1 i 2 używają przedmiotów.\n\nŚwiat rusza się tylko wtedy, gdy ty się ruszasz. Oznaczone pola zostaną trafione w najbliższej turze przeciwników („!”) albo w kolejnej („2”): zejdź z nich. Przeciwnicy z literą „z” jeszcze cię nie zauważyli.\n\nBroń decyduje, które pola trafiasz. Skrzynie otwierają się po wejściu w nie; ekwipunek z podłogi zamienia się z tym, który nosisz. Zejdź schodami, by wybrać jedną z trzech relikwii i iść głębiej. Pięter 4 i 8 strzeże boss.\n\nDotarcie głębiej odblokowuje zestawy startowe i dodaje relikwie do puli."
       }
     },
     "words": {
@@ -2028,6 +2033,265 @@
         "down": "Dół",
         "left": "Lewo",
         "right": "Prawo"
+      }
+    },
+    "delve": {
+      "statusLine": "Piętro {{floor}}/{{last}} · PŻ {{hp}}/{{max}} · złoto: {{gold}}",
+      "kitLabel": "Zestaw startowy",
+      "newRun": "Nowe podejście",
+      "daily": "Podejście dnia",
+      "continue": "Kontynuuj podejście",
+      "again": "Wróć na start",
+      "locked": "Zablokowane: {{how}}",
+      "record": "Podejścia {{runs}} · zwycięstwa {{wins}} · najgłębsze piętro {{best}}",
+      "relicCount": "relikwie w puli {{have}}/{{all}}",
+      "hp": "PŻ",
+      "gear": "Ekwipunek",
+      "relics": "Relikwie",
+      "noRelics": "Jeszcze żadnej",
+      "logTitle": "Zdarzenia",
+      "wait": "Czekaj",
+      "empty": "puste",
+      "gold": "złoto: {{n}}",
+      "rewardTitle": "Wybierz relikwię",
+      "skipHeal": "Pomiń i ulecz 3",
+      "shopTitle": "Sklep",
+      "sold": "sprzedane",
+      "leave": "Wyjdź",
+      "mend": "Ulecz 6 PŻ",
+      "shrineTitle": "Kapliczka",
+      "shrineText": "Oddać 3 maksymalne PŻ za tę relikwię?",
+      "accept": "Przyjmij",
+      "decline": "Odmów",
+      "summary": "Podsumowanie podejścia",
+      "wonTitle": "Udało ci się wyjść",
+      "deadTitle": "Poległeś na piętrze {{floor}}",
+      "cause": "Przyczyna: {{who}}",
+      "result": "Wynik {{score}} · pokonanych: {{kills}} · tur: {{turns}}",
+      "unlocked": "Osiągnięto kamień milowy ({{what}}): dostępne są nowe zestawy lub relikwie.",
+      "boardLabel": "Plansza Inkdelve. Piętro {{floor}}, {{hp}} z {{max}} PŻ. W zasięgu wzroku: {{enemies}}.",
+      "nobody": "brak przeciwników",
+      "you": "Ty",
+      "kit": {
+        "wanderer": "Wędrowiec",
+        "scout": "Zwiadowca",
+        "bruiser": "Osiłek",
+        "chemist": "Chemik"
+      },
+      "milestone": {
+        "floor3": "dotrzyj na piętro 3",
+        "boss1": "pokonaj pierwszego bossa",
+        "floor6": "dotrzyj na piętro 6",
+        "win": "ukończ podejście"
+      },
+      "enemy": {
+        "husk": "Łupina",
+        "swarmer": "Rojowiec",
+        "slime": "Szlam",
+        "archer": "Łucznik",
+        "charger": "Szarżownik",
+        "bomber": "Bombiarz",
+        "shield": "Tarczownik",
+        "healer": "Uzdrowiciel",
+        "burrower": "Kopacz",
+        "sentry": "Strażnik",
+        "mimic": "Mimik",
+        "tide": "Strażnik pływów",
+        "brood": "Matka lęgu"
+      },
+      "weapon": {
+        "sword": "Miecz",
+        "dagger": "Sztylet",
+        "spear": "Włócznia",
+        "axe": "Topór",
+        "bow": "Łuk",
+        "hammer": "Młot"
+      },
+      "weaponDesc": {
+        "sword": "3 obrażenia w pole przed tobą.",
+        "dagger": "2 obrażenia; podwójne przeciw wrogom, którzy cię nie zauważyli.",
+        "spear": "2 obrażenia w dwa pola przed tobą.",
+        "axe": "2 obrażenia w trzy pola przed tobą.",
+        "bow": "2 obrażenia pierwszemu wrogowi w linii, do 5 pól; każda inna akcja przeładowuje.",
+        "hammer": "2 obrażenia i odepchnięcie; zderzenie z przeszkodą rani i ogłusza, doły pochłaniają."
+      },
+      "armour": {
+        "cloth": "Płótno",
+        "leather": "Skóra",
+        "chain": "Kolczuga",
+        "spiked": "Pancerz z kolcami"
+      },
+      "armourDesc": {
+        "cloth": "Brak ochrony.",
+        "leather": "Odbija pierwsze trafienie na każdym piętrze.",
+        "chain": "Trafienia za 2 lub więcej zadają o 1 mniej.",
+        "spiked": "Atakujący otrzymują 1 obrażenie."
+      },
+      "charm": {
+        "ember": "Amulet żaru",
+        "frost": "Amulet mrozu",
+        "vigor": "Amulet wigoru",
+        "sight": "Amulet jasnowidza"
+      },
+      "charmDesc": {
+        "ember": "Co trzeci atak podpala cel.",
+        "frost": "Twoje pierwsze trafienie każdego wroga go wychładza.",
+        "vigor": "+3 maksymalne PŻ.",
+        "sight": "Każde piętro zaczyna się odkryte."
+      },
+      "item": {
+        "draught": "Mikstura lecząca",
+        "blink": "Kamień skoku",
+        "smoke": "Bomba dymna",
+        "fire": "Flakon ognia",
+        "frost": "Flakon mrozu",
+        "map": "Zwój mapy"
+      },
+      "itemDesc": {
+        "draught": "Leczy 5 i usuwa truciznę.",
+        "blink": "Skok do 3 pól w kierunku, w którym patrzysz, ponad wszystkim oprócz ścian.",
+        "smoke": "Ogłusza na 2 tury wrogów w promieniu 3 pól.",
+        "fire": "Podpala wrogów w promieniu 2 pól.",
+        "frost": "Wychładza wrogów w promieniu 3 pól: działają co drugą turę.",
+        "map": "Odkrywa piętro."
+      },
+      "status": {
+        "burning": "Płonie",
+        "chilled": "Wychłodzony",
+        "stunned": "Ogłuszony",
+        "shielded": "Osłonięty",
+        "poisoned": "Zatruty"
+      },
+      "log": {
+        "floor": "Piętro {{n}}.",
+        "bossFloor": "Piętro {{n}}: {{who}}.",
+        "youHit": "Ty → {{who}}: −{{n}}",
+        "hitYou": "{{who}} → ty: −{{n}}",
+        "dies": "{{who}}: pokonany.",
+        "blocked": "{{who}}: zablokowane.",
+        "dodge": "Unik.",
+        "died": "Padasz.",
+        "secondWind": "Drugi oddech trzyma cię na nogach.",
+        "fell": "{{who}} wpada do dołu.",
+        "splits": "{{who}} dzieli się.",
+        "enrages": "{{who}} zmienia taktykę.",
+        "relic": "Relikwia: {{item}}.",
+        "handsFull": "Pełne ręce: {{item}} zostaje.",
+        "pickUp": "Zabrano: {{item}}.",
+        "mimic": "Skrzynia gryzie!",
+        "chest": "Skrzynia otwarta.",
+        "use": "Użyto: {{item}}.",
+        "fuse": "{{who}} zapala lont.",
+        "heals": "{{who}} leczy: {{target}}.",
+        "summons": "{{who}} wzywa: {{target}}.",
+        "bossDown": "{{who}} pada. Schody stoją otworem.",
+        "won": "Światło dnia."
+      },
+      "relic": {
+        "patience": {
+          "name": "Cierpliwość",
+          "desc": "Czekanie leczy 1, gdy żaden wróg nie jest na twoim tropie."
+        },
+        "opener": {
+          "name": "Pierwszy cios",
+          "desc": "Twoje pierwsze trafienie na każdym piętrze zadaje podwójne obrażenia."
+        },
+        "shove": {
+          "name": "Fala uderzeniowa",
+          "desc": "Zabójstwo odpycha sąsiednich wrogów."
+        },
+        "thorns": {
+          "name": "Ciernie",
+          "desc": "Wrogowie, którzy cię trafiają, otrzymują 1 obrażenie."
+        },
+        "leech": {
+          "name": "Pijawka",
+          "desc": "Co piąte zabójstwo leczy 1."
+        },
+        "goldlust": {
+          "name": "Gorączka złota",
+          "desc": "O połowę więcej złota."
+        },
+        "sturdy": {
+          "name": "Krzepa",
+          "desc": "+4 maksymalne PŻ."
+        },
+        "ambush": {
+          "name": "Zasadzka",
+          "desc": "Na każdym piętrze wrogowie tracą dwie pierwsze tury."
+        },
+        "embers": {
+          "name": "Żar",
+          "desc": "Zabójstwo podpala sąsiednich wrogów."
+        },
+        "frostbite": {
+          "name": "Odmrożenie",
+          "desc": "+1 obrażenie przeciw wychłodzonym wrogom."
+        },
+        "pyre": {
+          "name": "Stos",
+          "desc": "Płonący wrogowie otrzymują o 1 więcej na turę."
+        },
+        "stoneskin": {
+          "name": "Kamienna skóra",
+          "desc": "Każde piętro zaczynasz z tarczą, która blokuje jedno trafienie."
+        },
+        "scavenger": {
+          "name": "Zbieracz",
+          "desc": "Skrzynie zawierają też przedmiot."
+        },
+        "cartographer": {
+          "name": "Kartograf",
+          "desc": "Każde piętro zaczyna się odkryte."
+        },
+        "momentum": {
+          "name": "Rozpęd",
+          "desc": "Po trzech krokach bez ataku następny atak zadaje +2."
+        },
+        "executioner": {
+          "name": "Kat",
+          "desc": "+1 obrażenie przeciw wrogom z połową zdrowia lub mniej."
+        },
+        "secondwind": {
+          "name": "Drugi oddech",
+          "desc": "Raz na podejście przeżywasz śmiertelny cios z 3 PŻ."
+        },
+        "haggler": {
+          "name": "Targowanie",
+          "desc": "Ceny w sklepie są niższe o 30%."
+        },
+        "alchemist": {
+          "name": "Alchemik",
+          "desc": "Co drugi użyty przedmiot się nie zużywa."
+        },
+        "backstab": {
+          "name": "Cios w plecy",
+          "desc": "+1 obrażenie przeciw ogłuszonym lub nieświadomym wrogom."
+        },
+        "medic": {
+          "name": "Medyk polowy",
+          "desc": "Mikstury leczą o 3 więcej; +1 leczenia między piętrami."
+        },
+        "stunning": {
+          "name": "Ciężka ręka",
+          "desc": "Co czwarty atak ogłusza."
+        },
+        "evasion": {
+          "name": "Unik",
+          "desc": "Co szóste trafienie w ciebie chybia."
+        },
+        "banker": {
+          "name": "Bankier",
+          "desc": "+1 obrażenie za każde 40 złota, które masz (do +2)."
+        },
+        "glass": {
+          "name": "Szklane działo",
+          "desc": "+2 obrażenia, −3 maksymalne PŻ."
+        },
+        "waterborne": {
+          "name": "Dziecko wody",
+          "desc": "Gdy stoisz w wodzie, trafienia zadają ci o 1 mniej."
+        }
       }
     }
   },
