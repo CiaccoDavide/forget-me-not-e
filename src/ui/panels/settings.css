@@ -6,6 +6,23 @@
   box-sizing: border-box;
 }
 
+/* Two-up settings sections when the main pane is wide (#176). */
+@media (min-width: 1100px) {
+  .settings-pane .tmn-pane-body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
+    row-gap: 0.85rem;
+    align-items: start;
+  }
+
+  .settings-pane .tmn-pane-body > .tmn-ok,
+  .settings-pane .tmn-pane-body > .tmn-error,
+  .settings-pane .tmn-pane-body > .tmn-help {
+    grid-column: 1 / -1;
+  }
+}
+
 .settings-chrome {
   flex-shrink: 0;
   display: flex;
@@ -83,7 +100,7 @@
 /* Settings → AI tab hierarchy (#93) */
 .settings-ai-intro {
   margin: 0 0 0.85rem;
-  max-width: 42rem;
+  max-width: none;
   line-height: 1.45;
 }
 .settings-ai-section + .settings-ai-section {
@@ -226,7 +243,21 @@ html[dir="rtl"] .theme-preset-swatch {
 .profile-form {
   display: grid;
   gap: 0.5rem;
-  max-width: 36rem;
+  max-width: none;
+  width: 100%;
+}
+
+@media (min-width: 720px) {
+  .profile-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .profile-form > .meta-field:first-child,
+  .profile-form > .profile-raw,
+  .profile-form > .tmn-form-row,
+  .profile-form > .tmn-help {
+    grid-column: 1 / -1;
+  }
 }
 .profile-raw {
   width: 100%;

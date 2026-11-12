@@ -7,6 +7,7 @@
 
 ### Changed
 
+- Focus, Relax, Review, and Settings fill the main pane width; wide layouts use two columns (timer|alarms, fun-fact|games, card|stats, settings sections); Sync stays ~44rem (#176).
 - Weather pane body always fills the main column (beats the shared 44rem `tmn-pane` cap); wide layout keeps daily | hourly side-by-side; Sync still ~44rem (#175).
 - Expanded sidebar: vault / note tree first, then a vertical labeled mode list, then saved searches and perspectives; collapsed rail unchanged (#174).
 - Shared layout chrome uses `tmn-*` names (`tmn-card`, `tmn-help`, `tmn-section-title`, …); Sync / Insight keep their feature classes only inside those trees (#172).

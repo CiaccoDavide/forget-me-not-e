@@ -1,6 +1,33 @@
+/* Fill main pane (#176); beat shared 44rem where review-body is used alone. */
+.tmn-pane.review-pane > .review-body,
 .review-pane .review-body {
   padding: 1rem 1.25rem 2rem;
-  max-width: 36rem;
+  max-width: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.review-main {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  align-items: start;
+  margin-top: 0.25rem;
+}
+
+@media (min-width: 960px) {
+  .review-main {
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem);
+  }
+
+  .review-main .review-stats {
+    margin-top: 0;
+  }
+}
+
+.review-stage {
+  min-width: 0;
+  max-width: 40rem;
 }
 
 .review-card {

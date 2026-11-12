@@ -1,8 +1,24 @@
 /* Relax mainMode (#129). Theme tokens only; no colour-only meaning. */
+
+/* Fill main pane (#176); beat shared `.tmn-pane .tmn-pane-body` 44rem. */
+.tmn-pane.relax-pane > .tmn-pane-body,
+.tmn-pane.relax-pane > .tmn-pane-body.relax-hub {
+  max-width: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
 .relax-hub {
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
+}
+
+.relax-hub-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
 }
 
 .relax-grid {
@@ -12,6 +28,19 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
   gap: 0.75rem;
+}
+
+@media (min-width: 960px) {
+  .relax-hub-main {
+    display: grid;
+    grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+    gap: 1rem 1.25rem;
+    align-items: start;
+  }
+
+  .relax-grid {
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  }
 }
 
 .relax-card {

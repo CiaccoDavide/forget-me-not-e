@@ -244,99 +244,105 @@ export function ReviewPanel({ cards, activePath = null, onOpenNote, onClose }: P
 
         {srs && cards.length === 0 && <p className="muted">{t("cards.noneInVault")}</p>}
 
-        {srs && cards.length > 0 && !current && (
-          <div className="review-caught-up">
-            <p>{t("cards.caughtUp")}</p>
-          </div>
-        )}
+        {(srs && cards.length > 0) || (stats && cards.length > 0) ? (
+          <div className="review-main">
+            <div className="review-stage">
+              {srs && cards.length > 0 && !current && (
+                <div className="review-caught-up">
+                  <p>{t("cards.caughtUp")}</p>
+                </div>
+              )}
 
-        {current && (
-          <div className="review-card">
-            <div className="review-card-meta muted mono">
-              {current.notePath}
-              {current.variant.startsWith("c") ? ` · ${t("cards.clozeTag")}` : ""}
-              {current.variant === "r" ? ` · ${t("cards.reverseTag")}` : ""}
-              {onOpenNote && (
-                <>
-                  {" · "}
-                  <button
-                    type="button"
-                    className="btn btn-ghost review-open-note"
-                    onClick={() => onOpenNote(current.notePath)}
-                  >
-                    {t("cards.openNote")}
-                  </button>
-                </>
+              {current && (
+                <div className="review-card">
+                  <div className="review-card-meta muted mono">
+                    {current.notePath}
+                    {current.variant.startsWith("c") ? ` · ${t("cards.clozeTag")}` : ""}
+                    {current.variant === "r" ? ` · ${t("cards.reverseTag")}` : ""}
+                    {onOpenNote && (
+                      <>
+                        {" · "}
+                        <button
+                          type="button"
+                          className="btn btn-ghost review-open-note"
+                          onClick={() => onOpenNote(current.notePath)}
+                        >
+                          {t("cards.openNote")}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                  <div className="review-card-face">
+                    <div className="tmn-section-title">{revealed ? t("cards.back") : t("cards.front")}</div>
+                    <div className="review-card-text">
+                      {revealed ? current.back || t("cards.emptyBack") : current.front}
+                    </div>
+                  </div>
+                  {!revealed ? (
+                    <button type="button" className="btn btn-primary" disabled={busy} onClick={() => setRevealed(true)}>
+                      {t("cards.reveal")}
+                    </button>
+                  ) : (
+                    <div className="review-grades">
+                      {GRADES.map(([g, key], i) => (
+                        <button
+                          key={g}
+                          type="button"
+                          className={`btn${g === "good" ? " btn-primary" : ""}`}
+                          disabled={busy}
+                          onClick={() => void applyGrade(g)}
+                        >
+                          <span className="muted mono review-grade-key">{i + 1}</span> {t(key)}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <p className="muted review-keys">{t("cards.keysHint")}</p>
+                </div>
               )}
             </div>
-            <div className="review-card-face">
-              <div className="tmn-section-title">{revealed ? t("cards.back") : t("cards.front")}</div>
-              <div className="review-card-text">
-                {revealed ? current.back || t("cards.emptyBack") : current.front}
-              </div>
-            </div>
-            {!revealed ? (
-              <button type="button" className="btn btn-primary" disabled={busy} onClick={() => setRevealed(true)}>
-                {t("cards.reveal")}
-              </button>
-            ) : (
-              <div className="review-grades">
-                {GRADES.map(([g, key], i) => (
-                  <button
-                    key={g}
-                    type="button"
-                    className={`btn${g === "good" ? " btn-primary" : ""}`}
-                    disabled={busy}
-                    onClick={() => void applyGrade(g)}
-                  >
-                    <span className="muted mono review-grade-key">{i + 1}</span> {t(key)}
-                  </button>
-                ))}
-              </div>
-            )}
-            <p className="muted review-keys">{t("cards.keysHint")}</p>
-          </div>
-        )}
 
-        {stats && cards.length > 0 && (
-          <section className="tmn-card review-stats" aria-label={t("cards.statsTitle")}>
-            <div className="tmn-section-title">{t("cards.statsTitle")}</div>
-            <p className="review-stats-line">
-              {stats.retention.pct == null
-                ? t("cards.noReviewsYet")
-                : t("cards.retention", { pct: stats.retention.pct, total: stats.retention.total })}
-              {" · "}
-              {t("cards.streak", { count: stats.streak })}
-            </p>
-            <div className="muted review-forecast-title">{t("cards.forecastTitle", { days: FORECAST_DAYS })}</div>
-            <div
-              className="review-forecast"
-              role="img"
-              aria-label={t("cards.forecastSummary", {
-                today: stats.forecast[0],
-                week: stats.forecast.slice(0, 7).reduce((a, b) => a + b, 0),
-                month: stats.forecast.reduce((a, b) => a + b, 0),
-              })}
-            >
-              {stats.forecast.map((n, i) => (
-                <span
-                  key={i}
-                  className="review-forecast-bar"
-                  data-empty={n === 0 || undefined}
-                  title={`+${i}: ${n}`}
-                  style={{ height: `${n === 0 ? 2 : Math.max(8, (n / peak) * 100)}%` }}
-                />
-              ))}
-            </div>
-            <p className="muted review-forecast-text">
-              {t("cards.forecastSummary", {
-                today: stats.forecast[0],
-                week: stats.forecast.slice(0, 7).reduce((a, b) => a + b, 0),
-                month: stats.forecast.reduce((a, b) => a + b, 0),
-              })}
-            </p>
-          </section>
-        )}
+            {stats && cards.length > 0 && (
+              <section className="tmn-card review-stats" aria-label={t("cards.statsTitle")}>
+                <div className="tmn-section-title">{t("cards.statsTitle")}</div>
+                <p className="review-stats-line">
+                  {stats.retention.pct == null
+                    ? t("cards.noReviewsYet")
+                    : t("cards.retention", { pct: stats.retention.pct, total: stats.retention.total })}
+                  {" · "}
+                  {t("cards.streak", { count: stats.streak })}
+                </p>
+                <div className="muted review-forecast-title">{t("cards.forecastTitle", { days: FORECAST_DAYS })}</div>
+                <div
+                  className="review-forecast"
+                  role="img"
+                  aria-label={t("cards.forecastSummary", {
+                    today: stats.forecast[0],
+                    week: stats.forecast.slice(0, 7).reduce((a, b) => a + b, 0),
+                    month: stats.forecast.reduce((a, b) => a + b, 0),
+                  })}
+                >
+                  {stats.forecast.map((n, i) => (
+                    <span
+                      key={i}
+                      className="review-forecast-bar"
+                      data-empty={n === 0 || undefined}
+                      title={`+${i}: ${n}`}
+                      style={{ height: `${n === 0 ? 2 : Math.max(8, (n / peak) * 100)}%` }}
+                    />
+                  ))}
+                </div>
+                <p className="muted review-forecast-text">
+                  {t("cards.forecastSummary", {
+                    today: stats.forecast[0],
+                    week: stats.forecast.slice(0, 7).reduce((a, b) => a + b, 0),
+                    month: stats.forecast.reduce((a, b) => a + b, 0),
+                  })}
+                </p>
+              </section>
+            )}
+          </div>
+        ) : null}
 
         {error && <div className="tmn-error">{error}</div>}
       </div>

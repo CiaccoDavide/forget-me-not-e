@@ -224,62 +224,64 @@ export function RelaxView({
       <div className="tmn-pane-body relax-hub">
         {breakBanner}
         <p className="tmn-help muted">{t("relax.help")}</p>
-        {loaded ? (
-          <section className="tmn-card relax-funfact">
-            <div className="tmn-section-title">{t("funfact.title")}</div>
-            <FunFactCard
-              dayKey={localDayKey()}
-              mutedCategories={state.prefs.mutedFactCategories}
-              onMutedChange={(next) =>
-                update((prev) => ({
-                  ...prev,
-                  prefs: { ...prev.prefs, mutedFactCategories: next },
-                }))
-              }
-              onInsertIntoDaily={onInsertIntoDaily}
-              onNeedReadAloudVoice={onNeedReadAloudVoice}
-              onOk={onOk}
-              onError={onError}
-            />
-          </section>
-        ) : null}
-        {RELAX_GAMES.length === 0 ? (
-          <div className="relax-empty muted">
-            <Gamepad2 size={28} aria-hidden />
-            <p>{t("relax.noGames")}</p>
-          </div>
-        ) : (
-          <ul className="relax-grid">
-            {RELAX_GAMES.map((game) => {
-              const stats = gameStats(state, game.id);
-              const Icon = game.icon;
-              const facts: string[] = [];
-              if (stats.best != null) facts.push(t("relax.statsBest", { value: formatBest(game, stats.best) }));
-              if (stats.streak > 0) facts.push(t("relax.statsStreak", { count: stats.streak }));
-              if (stats.plays > 0) facts.push(t("relax.statsPlays", { count: stats.plays }));
-              return (
-                <li key={game.id} className="tmn-card relax-card">
-                  <div className="relax-card-head">
-                    <Icon size={20} aria-hidden />
-                    <div className="relax-card-title">{t(game.titleKey)}</div>
-                  </div>
-                  <p className="muted relax-card-blurb">{t(game.blurbKey)}</p>
-                  <p className="muted relax-card-stats">
-                    {facts.length > 0 ? facts.join(" · ") : t("relax.statsNone")}
-                  </p>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    disabled={!loaded}
-                    onClick={() => openGame(game.id)}
-                  >
-                    {stats.progress != null ? t("relax.continue") : t("relax.play")}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        <div className="relax-hub-main">
+          {loaded ? (
+            <section className="tmn-card relax-funfact">
+              <div className="tmn-section-title">{t("funfact.title")}</div>
+              <FunFactCard
+                dayKey={localDayKey()}
+                mutedCategories={state.prefs.mutedFactCategories}
+                onMutedChange={(next) =>
+                  update((prev) => ({
+                    ...prev,
+                    prefs: { ...prev.prefs, mutedFactCategories: next },
+                  }))
+                }
+                onInsertIntoDaily={onInsertIntoDaily}
+                onNeedReadAloudVoice={onNeedReadAloudVoice}
+                onOk={onOk}
+                onError={onError}
+              />
+            </section>
+          ) : null}
+          {RELAX_GAMES.length === 0 ? (
+            <div className="relax-empty muted">
+              <Gamepad2 size={28} aria-hidden />
+              <p>{t("relax.noGames")}</p>
+            </div>
+          ) : (
+            <ul className="relax-grid">
+              {RELAX_GAMES.map((game) => {
+                const stats = gameStats(state, game.id);
+                const Icon = game.icon;
+                const facts: string[] = [];
+                if (stats.best != null) facts.push(t("relax.statsBest", { value: formatBest(game, stats.best) }));
+                if (stats.streak > 0) facts.push(t("relax.statsStreak", { count: stats.streak }));
+                if (stats.plays > 0) facts.push(t("relax.statsPlays", { count: stats.plays }));
+                return (
+                  <li key={game.id} className="tmn-card relax-card">
+                    <div className="relax-card-head">
+                      <Icon size={20} aria-hidden />
+                      <div className="relax-card-title">{t(game.titleKey)}</div>
+                    </div>
+                    <p className="muted relax-card-blurb">{t(game.blurbKey)}</p>
+                    <p className="muted relax-card-stats">
+                      {facts.length > 0 ? facts.join(" · ") : t("relax.statsNone")}
+                    </p>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={!loaded}
+                      onClick={() => openGame(game.id)}
+                    >
+                      {stats.progress != null ? t("relax.continue") : t("relax.play")}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
         <section className="tmn-card relax-prefs">
           <label className="tmn-check">
             <input
