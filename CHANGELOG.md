@@ -7,6 +7,7 @@
 
 ### Changed
 
+- Weather pane body always fills the main column (beats the shared 44rem `tmn-pane` cap); wide layout keeps daily | hourly side-by-side; Sync still ~44rem (#175).
 - Expanded sidebar: vault / note tree first, then a vertical labeled mode list, then saved searches and perspectives; collapsed rail unchanged (#174).
 - Shared layout chrome uses `tmn-*` names (`tmn-card`, `tmn-help`, `tmn-section-title`, …); Sync / Insight keep their feature classes only inside those trees (#172).
 - Static `style={{…}}` spacing/type layout migrated to `tmn-*` utilities in `layout.css`; CI ratchet lowered to 27 dynamic-only uses (#171).
@@ -32,6 +33,7 @@
 
 ### Fixed
 
+- Restored Sync panel CSS classes (`sync-pane` / `sync-card` / …) that had been rewritten to `tmn-*` inside `sync.css` during #172 (#175).
 - ProgressBar uses determinate fill when the label has a known total — including unitless `done / total` from Voice/lexicon downloads — and Whisper model progress now emits done/total MB so the bar tracks instead of ping-ponging (#168).
 - Read aloud Sample / player: load synthesized WAVs through Rust (`tts_read_wav`) instead of WKWebView asset `fetch` (opaque “Load failed” was shown as “Could not play…”), unlock Web Audio on the click gesture before synthesis, and keep synthesize errors distinct from playback-stage messages (#162).
 

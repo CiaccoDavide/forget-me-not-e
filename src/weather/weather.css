@@ -264,12 +264,18 @@
   padding: 1rem 0;
 }
 
-/* Fill the main pane; Sync keeps its own 44rem reading width (#164). */
-.weather-pane .tmn-pane-body,
-.weather-pane .weather-panel-body {
+/*
+ * Fill the main pane (#164 / #175). Beat shared `.tmn-pane .tmn-pane-body`
+ * (max-width: 44rem in layout.css) with higher specificity — same weight +
+ * import order was leaving Weather capped.
+ */
+.tmn-pane.weather-pane > .tmn-pane-body,
+.tmn-pane.weather-pane > .weather-panel-body,
+.tmn-pane.weather-pane .tmn-pane-body.weather-panel-body {
   max-width: none;
   width: 100%;
   box-sizing: border-box;
+  align-self: stretch;
 }
 
 .weather-split {
@@ -277,6 +283,7 @@
   grid-template-columns: 1fr;
   gap: 0.85rem;
   align-items: start;
+  width: 100%;
 }
 
 @media (min-width: 960px) {
@@ -289,8 +296,10 @@
   }
 }
 
-.weather-pane .weather-map,
-.weather-pane .weather-map-root {
+.tmn-pane.weather-pane .weather-map,
+.tmn-pane.weather-pane .weather-map-root,
+.tmn-pane.weather-pane .weather-section {
   width: 100%;
   max-width: none;
+  box-sizing: border-box;
 }
