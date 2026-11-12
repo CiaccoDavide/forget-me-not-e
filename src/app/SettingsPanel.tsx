@@ -131,6 +131,7 @@ import {
 import { applyCustomCss } from "./customCss";
 import { compareSemver } from "./changelog";
 import {
+  SETTINGS_SECTION_TAB,
   SETTINGS_TABS,
   type SettingsSectionId,
   type SettingsTabId,
@@ -327,28 +328,14 @@ export function SettingsPanel({
   const [fontDraft, setFontDraft] = useState(String(fontSize));
   const [tabDraft, setTabDraft] = useState(String(tabWidth));
   const [debounceDraft, setDebounceDraft] = useState(String(saveDebounceMs));
-  const [activeTab, setActiveTab] = useState<SettingsTabId>("general");
+  const [activeTab, setActiveTab] = useState<SettingsTabId>("appearance");
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     if (!focusSection) return;
-    if (
-      focusSection === "readAloud" ||
-      focusSection === "dictation" ||
-      focusSection === "assist" ||
-      focusSection === "profile"
-    ) {
-      setActiveTab("ai");
-    } else if (
-      focusSection === "weather" ||
-      focusSection === "news" ||
-      focusSection === "appearance" ||
-      focusSection === "language" ||
-      focusSection === "onboarding" ||
-      focusSection === "editor"
-    ) {
-      setActiveTab("general");
-    }
+    const tab =
+      SETTINGS_SECTION_TAB[focusSection as SettingsSectionId] ?? null;
+    if (tab) setActiveTab(tab);
     const timer = window.setTimeout(() => {
       const el = document.querySelector(
         `[data-settings-section="${focusSection}"]`,
@@ -673,7 +660,7 @@ export function SettingsPanel({
       [
         {
           id: "appearance" as const,
-          tab: "general" as const,
+          tab: SETTINGS_SECTION_TAB.appearance,
           title: t("settings.appearance"),
           terms: [
             t("settings.appearance"),
@@ -692,7 +679,7 @@ export function SettingsPanel({
         },
         {
           id: "language" as const,
-          tab: "general" as const,
+          tab: SETTINGS_SECTION_TAB.language,
           title: t("settings.language"),
           terms: [
             t("settings.language"),
@@ -704,7 +691,7 @@ export function SettingsPanel({
         },
         {
           id: "onboarding" as const,
-          tab: "general" as const,
+          tab: SETTINGS_SECTION_TAB.onboarding,
           title: t("settings.showGettingStarted"),
           terms: [
             t("settings.showGettingStarted"),
@@ -716,7 +703,7 @@ export function SettingsPanel({
         },
         {
           id: "weather" as const,
-          tab: "general" as const,
+          tab: SETTINGS_SECTION_TAB.weather,
           title: t("weather.settingsTitle"),
           terms: [
             t("weather.settingsTitle"),
@@ -731,7 +718,7 @@ export function SettingsPanel({
         },
         {
           id: "news" as const,
-          tab: "general" as const,
+          tab: SETTINGS_SECTION_TAB.news,
           title: t("news.settingsTitle"),
           terms: [
             t("news.settingsTitle"),
@@ -750,7 +737,7 @@ export function SettingsPanel({
         },
         {
           id: "editor" as const,
-          tab: "general" as const,
+          tab: SETTINGS_SECTION_TAB.editor,
           title: t("settings.editor"),
           terms: [
             t("settings.editor"),
@@ -763,7 +750,7 @@ export function SettingsPanel({
         },
         {
           id: "commands" as const,
-          tab: "ai" as const,
+          tab: SETTINGS_SECTION_TAB.commands,
           capability: "needle" as CapabilityKey,
           title: t("commands.settingsTitle"),
           terms: [
@@ -778,7 +765,7 @@ export function SettingsPanel({
         },
         {
           id: "board" as const,
-          tab: "ai" as const,
+          tab: SETTINGS_SECTION_TAB.board,
           title: t("board.settingsTitle"),
           terms: [
             t("board.settingsTitle"),
@@ -791,7 +778,7 @@ export function SettingsPanel({
         },
         {
           id: "assist" as const,
-          tab: "ai" as const,
+          tab: SETTINGS_SECTION_TAB.assist,
           capability: "assist" as CapabilityKey,
           title: t("assist.settingsTitle"),
           terms: [
@@ -812,7 +799,7 @@ export function SettingsPanel({
         },
         {
           id: "dictation" as const,
-          tab: "ai" as const,
+          tab: SETTINGS_SECTION_TAB.dictation,
           capability: "dictation" as CapabilityKey,
           title: t("settings.dictation"),
           terms: [
@@ -830,7 +817,7 @@ export function SettingsPanel({
         },
         {
           id: "readAloud" as const,
-          tab: "ai" as const,
+          tab: SETTINGS_SECTION_TAB.readAloud,
           capability: "readAloud" as CapabilityKey,
           title: t("settings.readAloud"),
           terms: [
@@ -846,7 +833,7 @@ export function SettingsPanel({
         },
         {
           id: "profile" as const,
-          tab: "ai" as const,
+          tab: SETTINGS_SECTION_TAB.profile,
           title: t("profile.title"),
           terms: [
             t("profile.title"),
@@ -860,7 +847,7 @@ export function SettingsPanel({
         },
         {
           id: "background" as const,
-          tab: "system" as const,
+          tab: SETTINGS_SECTION_TAB.background,
           capability: [
             "tray",
             "globalShortcut",
@@ -892,7 +879,7 @@ export function SettingsPanel({
         },
         {
           id: "templates" as const,
-          tab: "vault" as const,
+          tab: SETTINGS_SECTION_TAB.templates,
           title: t("settings.noteTemplates"),
           terms: [
             t("settings.noteTemplates"),
@@ -903,7 +890,7 @@ export function SettingsPanel({
         },
         {
           id: "git" as const,
-          tab: "vault" as const,
+          tab: SETTINGS_SECTION_TAB.git,
           title: t("settings.git"),
           terms: [
             t("settings.git"),
@@ -916,7 +903,7 @@ export function SettingsPanel({
         },
         {
           id: "export" as const,
-          tab: "vault" as const,
+          tab: SETTINGS_SECTION_TAB.export,
           title: t("settings.export"),
           terms: [
             t("settings.export"),
@@ -937,7 +924,7 @@ export function SettingsPanel({
         },
         {
           id: "remoteMedia" as const,
-          tab: "vault" as const,
+          tab: SETTINGS_SECTION_TAB.remoteMedia,
           title: t("settings.remoteMedia"),
           terms: [
             t("settings.remoteMedia"),
@@ -950,7 +937,7 @@ export function SettingsPanel({
         },
         {
           id: "backups" as const,
-          tab: "vault" as const,
+          tab: SETTINGS_SECTION_TAB.backups,
           title: t("settings.backups"),
           terms: [
             t("settings.backups"),
@@ -962,7 +949,7 @@ export function SettingsPanel({
         },
         {
           id: "capture" as const,
-          tab: "vault" as const,
+          tab: SETTINGS_SECTION_TAB.capture,
           title: t("settings.capture"),
           terms: [
             t("settings.capture"),
@@ -976,7 +963,7 @@ export function SettingsPanel({
         },
         {
           id: "vaultImport" as const,
-          tab: "vault" as const,
+          tab: SETTINGS_SECTION_TAB.vaultImport,
           title: t("import.title"),
           terms: [
             t("import.title"),
@@ -989,7 +976,7 @@ export function SettingsPanel({
         },
         {
           id: "vaultHealth" as const,
-          tab: "vault" as const,
+          tab: SETTINGS_SECTION_TAB.vaultHealth,
           title: t("settings.vaultHealth"),
           terms: [
             t("settings.vaultHealth"),
@@ -1002,7 +989,7 @@ export function SettingsPanel({
         },
         {
           id: "updates" as const,
-          tab: "system" as const,
+          tab: SETTINGS_SECTION_TAB.updates,
           title: t("settings.updates"),
           terms: [
             t("settings.updates"),
@@ -1057,12 +1044,9 @@ export function SettingsPanel({
   }, [sectionCatalog, searching, query, activeTab, caps]);
 
   const tabMatchCounts = useMemo(() => {
-    const counts: Record<SettingsTabId, number> = {
-      general: 0,
-      ai: 0,
-      system: 0,
-      vault: 0,
-    };
+    const counts = Object.fromEntries(
+      SETTINGS_TABS.map((tab) => [tab.id, 0]),
+    ) as Record<SettingsTabId, number>;
     if (!searching) return counts;
     for (const section of sectionCatalog) {
       if (visibleSectionIds.has(section.id)) counts[section.tab] += 1;

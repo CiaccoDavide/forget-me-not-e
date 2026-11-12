@@ -7,6 +7,7 @@
 
 ### Changed
 
+- Settings top-level tabs split crowded subsections (Appearance, Editor, Weather, News, AI, Voice, Board, System, Vault); search and section deep-links still land correctly (#177).
 - Focus, Relax, Review, and Settings fill the main pane width; wide layouts use two columns (timer|alarms, fun-fact|games, card|stats, settings sections); Sync stays ~44rem (#176).
 - Weather pane body always fills the main column (beats the shared 44rem `tmn-pane` cap); wide layout keeps daily | hourly side-by-side; Sync still ~44rem (#175).
 - Expanded sidebar: vault / note tree first, then a vertical labeled mode list, then saved searches and perspectives; collapsed rail unchanged (#174).

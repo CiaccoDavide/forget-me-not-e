@@ -26,10 +26,7 @@ export function AiTab() {
   return (
     <>
         {!searching &&
-          (show("assist") ||
-            show("dictation") ||
-            show("readAloud") ||
-            show("profile")) && (
+          (show("assist") || show("profile") || show("commands")) && (
           <p className="tmn-help muted settings-ai-intro">
             {t("settings.aiTabIntro")}
           </p>
