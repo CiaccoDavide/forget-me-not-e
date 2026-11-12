@@ -1896,11 +1896,6 @@
         "title": "Inkdelve",
         "blurb": "빠른 턴제 탐험. 여덟 층, 두 보스, 매번 다른 빌드.",
         "howTo": "화살표 키나 W A S D로 이동하거나 칸을 클릭하세요. 적 쪽으로 걸으면 공격합니다. 스페이스는 대기. 1과 2는 아이템을 씁니다.\n\n세상은 당신이 움직일 때만 움직입니다. 표시된 칸은 적의 다음 턴(“!”)이나 그다음 턴(“2”)에 공격받으니 벗어나세요. “z”가 붙은 적은 아직 당신을 알아채지 못했습니다.\n\n어느 칸을 치는지는 무기가 정합니다. 상자는 부딪히면 열리고, 바닥의 장비는 지금 가진 것과 바뀝니다. 계단에 오르면 유물 셋 중 하나를 고르고 더 깊이 내려갑니다. 4층과 8층은 보스가 지킵니다.\n\n더 깊이 도달하면 시작 키트가 열리고 유물이 늘어납니다."
-      },
-      "pegs": {
-        "title": "Pebblefall",
-        "blurb": "페그 사이로 공을 떨어뜨려 목표를 지우세요.",
-        "howTo": "Aim with the mouse, finger, or ← → (A / D). Press Space, Enter, or tap to drop a ball.\n\nThe ball bounces off pegs and walls. Pegs it touches light up and clear when it leaves the board. Diamond pegs are goals — clear them all to finish the board. Hex pegs carry power-ups (split, bloom, guide, heavy, wide catcher, magnet, extra ball, drift).\n\nA moving catcher at the bottom can return the ball. Hold F to fast-forward while a ball is in play. Unused balls become bonus points. Endless and Daily modes; Visual effects can be turned off."
       }
     },
     "words": {
@@ -2306,13 +2301,6 @@
           "desc": "물속에서는 받는 피해가 1 줄어듭니다."
         }
       }
-    },
-    "pegs": {
-      "status": "보드 {{board}} · 점수 {{score}} · 공 {{balls}} · 목표 {{goals}}",
-      "endless": "엔드리스",
-      "daily": "데일리",
-      "effects": "시각 효과",
-      "fastForwardHint": "F를 눌러 빨리 감기"
     }
   },
   "funfact": {

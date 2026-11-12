@@ -1896,11 +1896,6 @@
         "title": "Inkdelve",
         "blurb": "テンポのよいターン制の探索。8つの階層、2体のボス、毎回ちがうビルド。",
         "howTo": "矢印キーか W A S D で移動、またはマスをクリックします。敵に向かって進むと攻撃になります。スペースで待機。1 と 2 でアイテムを使います。\n\n世界はあなたが動いたときだけ動きます。印のついたマスは、敵の次のターン（「!」）か、その次のターン（「2」）に攻撃されます。そこから離れましょう。「z」のついた敵はまだあなたに気づいていません。\n\nどのマスに当たるかは武器で決まります。宝箱は体当たりで開きます。床の装備は、身につけているものと入れ替わります。階段に乗ると3つの遺物から1つを選び、次の階層へ進みます。4階と8階にはボスがいます。\n\n深く進むほど、初期キットが解放され、遺物の種類も増えます。"
-      },
-      "pegs": {
-        "title": "Pebblefall",
-        "blurb": "ペグの間を狙ってボールを落とします。",
-        "howTo": "Aim with the mouse, finger, or ← → (A / D). Press Space, Enter, or tap to drop a ball.\n\nThe ball bounces off pegs and walls. Pegs it touches light up and clear when it leaves the board. Diamond pegs are goals — clear them all to finish the board. Hex pegs carry power-ups (split, bloom, guide, heavy, wide catcher, magnet, extra ball, drift).\n\nA moving catcher at the bottom can return the ball. Hold F to fast-forward while a ball is in play. Unused balls become bonus points. Endless and Daily modes; Visual effects can be turned off."
       }
     },
     "words": {
@@ -2306,13 +2301,6 @@
           "desc": "水の中では受けるダメージが1減ります。"
         }
       }
-    },
-    "pegs": {
-      "status": "ボード {{board}} · スコア {{score}} · ボール {{balls}} · 目標 {{goals}}",
-      "endless": "エンドレス",
-      "daily": "デイリー",
-      "effects": "視覚効果",
-      "fastForwardHint": "F 長押しで早送り"
     }
   },
   "funfact": {

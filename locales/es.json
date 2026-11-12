@@ -1896,11 +1896,6 @@
         "title": "Inkdelve",
         "blurb": "Un descenso rápido por turnos: ocho pisos, dos jefes y una build nueva en cada partida.",
         "howTo": "Muévete con las flechas o W A S D, o haz clic en una casilla. Caminar contra un enemigo lo ataca. Espacio pasa el turno. 1 y 2 usan tus objetos.\n\nEl mundo solo se mueve cuando tú te mueves. Las casillas marcadas serán golpeadas en el próximo turno enemigo («!») o en el siguiente («2»): sal de ellas. Los enemigos con «z» aún no te han visto.\n\nTu arma decide qué casillas golpeas. Los cofres se abren al caminar contra ellos; el equipo del suelo se intercambia con el que llevas. Toma la escalera para elegir una reliquia de tres y bajar. Un jefe guarda los pisos 4 y 8.\n\nLlegar más hondo desbloquea equipos iniciales y añade reliquias a la reserva."
-      },
-      "pegs": {
-        "title": "Pebblefall",
-        "blurb": "Apunta y suelta una bola entre las clavijas.",
-        "howTo": "Aim with the mouse, finger, or ← → (A / D). Press Space, Enter, or tap to drop a ball.\n\nThe ball bounces off pegs and walls. Pegs it touches light up and clear when it leaves the board. Diamond pegs are goals — clear them all to finish the board. Hex pegs carry power-ups (split, bloom, guide, heavy, wide catcher, magnet, extra ball, drift).\n\nA moving catcher at the bottom can return the ball. Hold F to fast-forward while a ball is in play. Unused balls become bonus points. Endless and Daily modes; Visual effects can be turned off."
       }
     },
     "words": {
@@ -2306,13 +2301,6 @@
           "desc": "En el agua, los golpes te hacen 1 menos."
         }
       }
-    },
-    "pegs": {
-      "status": "Tablero {{board}} · Puntos {{score}} · Bolas {{balls}} · Objetivos {{goals}}",
-      "endless": "Sin fin",
-      "daily": "Tablero del día",
-      "effects": "Efectos visuales",
-      "fastForwardHint": "Mantén F para acelerar"
     }
   },
   "funfact": {

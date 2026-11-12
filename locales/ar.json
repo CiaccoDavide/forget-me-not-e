@@ -1896,11 +1896,6 @@
         "title": "Inkdelve",
         "blurb": "نزول سريع بنظام الأدوار: ثمانية طوابق وزعيمان وتشكيلة جديدة في كل جولة.",
         "howTo": "تحرّك بمفاتيح الأسهم أو W A S D، أو انقر على خانة. السير نحو عدوّ يهاجمه. المسافة للانتظار. 1 و2 لاستخدام أغراضك.\n\nالعالم لا يتحرك إلا حين تتحرك. الخانات المعلَّمة ستُضرب في دور الأعداء القادم («!») أو الذي يليه («2»): اخرج منها. الأعداء المعلَّمون بـ«z» لم ينتبهوا لك بعد.\n\nسلاحك يحدد الخانات التي تصيبها. الصناديق تُفتح بالاصطدام بها، والعتاد على الأرض يُستبدل بما تحمله. اصعد الدرج لتختار أثرًا من ثلاثة وتنزل أعمق. يحرس زعيمٌ الطابقين 4 و8.\n\nبلوغ أعماق جديدة يفتح عُدَد بداية ويضيف آثارًا إلى المخزون."
-      },
-      "pegs": {
-        "title": "Pebblefall",
-        "blurb": "صوّب وأسقط كرة عبر المسامير وامسح أهدافك.",
-        "howTo": "Aim with the mouse, finger, or ← → (A / D). Press Space, Enter, or tap to drop a ball.\n\nThe ball bounces off pegs and walls. Pegs it touches light up and clear when it leaves the board. Diamond pegs are goals — clear them all to finish the board. Hex pegs carry power-ups (split, bloom, guide, heavy, wide catcher, magnet, extra ball, drift).\n\nA moving catcher at the bottom can return the ball. Hold F to fast-forward while a ball is in play. Unused balls become bonus points. Endless and Daily modes; Visual effects can be turned off."
       }
     },
     "words": {
@@ -2306,13 +2301,6 @@
           "desc": "وأنت في الماء، الضربات تنقص 1."
         }
       }
-    },
-    "pegs": {
-      "status": "لوحة {{board}} · نقاط {{score}} · كرات {{balls}} · أهداف {{goals}}",
-      "endless": "بلا نهاية",
-      "daily": "لوحة اليوم",
-      "effects": "تأثيرات بصرية",
-      "fastForwardHint": "استمر بضغط F للتسريع"
     }
   },
   "funfact": {

@@ -1896,11 +1896,6 @@
         "title": "Inkdelve",
         "blurb": "Een snelle afdaling in beurten: acht verdiepingen, twee bazen, elke keer een andere build.",
         "howTo": "Beweeg met de pijltjestoetsen of W A S D, of klik op een vak. Tegen een vijand aanlopen valt hem aan. Spatie wacht. 1 en 2 gebruiken je voorwerpen.\n\nDe wereld beweegt alleen als jij beweegt. Gemarkeerde vakken worden geraakt in de volgende beurt van de vijanden (‘!’) of die daarna (‘2’): stap eruit. Vijanden met een ‘z’ hebben je nog niet opgemerkt.\n\nJe wapen bepaalt welke vakken je raakt. Kisten gaan open als je ertegenaan loopt; uitrusting op de grond wisselt met wat je draagt. Neem de trap om één van drie relikwieën te kiezen en dieper te gaan. Op verdieping 4 en 8 wacht een baas.\n\nNieuwe dieptes ontgrendelen startpakketten en voegen relikwieën toe aan de voorraad."
-      },
-      "pegs": {
-        "title": "Pebblefall",
-        "blurb": "Richt en laat een bal door de pinnen vallen.",
-        "howTo": "Aim with the mouse, finger, or ← → (A / D). Press Space, Enter, or tap to drop a ball.\n\nThe ball bounces off pegs and walls. Pegs it touches light up and clear when it leaves the board. Diamond pegs are goals — clear them all to finish the board. Hex pegs carry power-ups (split, bloom, guide, heavy, wide catcher, magnet, extra ball, drift).\n\nA moving catcher at the bottom can return the ball. Hold F to fast-forward while a ball is in play. Unused balls become bonus points. Endless and Daily modes; Visual effects can be turned off."
       }
     },
     "words": {
@@ -2306,13 +2301,6 @@
           "desc": "In het water doen treffers je 1 minder."
         }
       }
-    },
-    "pegs": {
-      "status": "Bord {{board}} · Score {{score}} · Ballen {{balls}} · Doelen {{goals}}",
-      "endless": "Eindeloos",
-      "daily": "Dagelijks bord",
-      "effects": "Beeldeffecten",
-      "fastForwardHint": "Houd F in voor sneller"
     }
   },
   "funfact": {

@@ -1896,11 +1896,6 @@
         "title": "Inkdelve",
         "blurb": "Una discesa rapida a turni: otto piani, due boss, una build nuova a ogni partita.",
         "howTo": "Muoviti con i tasti freccia o W A S D, oppure clicca una cella. Camminare contro un nemico lo attacca. Spazio fa passare il turno. 1 e 2 usano i tuoi oggetti.\n\nIl mondo si muove solo quando ti muovi tu. Le celle segnate verranno colpite al prossimo turno dei nemici (“!”) o a quello dopo (“2”): spostati. I nemici con la “z” non ti hanno ancora notato.\n\nL'arma decide quali celle colpisci. I forzieri si aprono camminandoci contro; l'equipaggiamento a terra si scambia con quello che porti. Prendi le scale per scegliere una reliquia su tre e scendere. Un boss sorveglia i piani 4 e 8.\n\nRaggiungere nuove profondità sblocca kit iniziali e aggiunge reliquie alla riserva."
-      },
-      "pegs": {
-        "title": "Pebblefall",
-        "blurb": "Mira e lascia cadere una pallina tra i pioli. Pulisci ogni piolo obiettivo.",
-        "howTo": "Mira con mouse, dito o ← → (A / D). Spazio, Invio o tocco per lasciare cadere la pallina.\n\nLa pallina rimbalza su pioli e pareti. I pioli toccati si illuminano e spariscono quando esce dal campo. I diamanti sono obiettivi. Gli esagoni sono power-up.\n\nIl raccoglitore mobile in basso può restituire la pallina. Tieni F per accelerare. Palline non usate diventano bonus. Modalità Endless e Daily; effetti visivi disattivabili."
       }
     },
     "words": {
@@ -2306,13 +2301,6 @@
           "desc": "Stando in acqua, i colpi ti fanno 1 danno in meno."
         }
       }
-    },
-    "pegs": {
-      "status": "Tavola {{board}} · Punti {{score}} · Palline {{balls}} · Obiettivi {{goals}}",
-      "endless": "Endless",
-      "daily": "Tavola del giorno",
-      "effects": "Effetti visivi",
-      "fastForwardHint": "Tieni F per accelerare"
     }
   },
   "funfact": {
