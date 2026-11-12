@@ -3293,7 +3293,7 @@ export function Workspace({
       case "ok":
         return {
           label: t("common.syncOkShort"),
-          pip: "tmn-ok" as const,
+          pip: "ok" as const,
           title: t("sync.synced"),
         };
       case "offline":
@@ -3309,7 +3309,7 @@ export function Workspace({
       case "error":
         return {
           label: t("common.syncErrShort"),
-          pip: "tmn-error" as const,
+          pip: "error" as const,
           title: autoSyncStatus.message,
         };
       case "idle":
@@ -3499,7 +3499,7 @@ export function Workspace({
             }}
             badges={{
               openTaskCount,
-              syncAttention: autoSyncHint?.pip === "tmn-error",
+              syncAttention: autoSyncHint?.pip === "error",
               focusRunning: mainMode === "focus",
             }}
             notesFlyoutOpen={notesFlyoutOpen}
@@ -3765,57 +3765,6 @@ export function Workspace({
               />
             )}
           </div>
-          <div
-            className="mode-segmented"
-            role="group"
-            aria-label={t("insight.primaryViews")}
-          >
-            {orderedRailModeIds(pinnedModes)
-              .filter((id) => id !== "trash")
-              .map((id) => {
-                const entry = MODE_NAV_BY_ID[id];
-                if (!entry) return null;
-                const Icon = entry.icon;
-                const active = mainMode === id;
-                const rawBadge = entry.badge?.({
-                  openTaskCount,
-                  syncAttention: autoSyncHint?.pip === "tmn-error",
-                  focusRunning: mainMode === "focus",
-                  cardsDue: null,
-                  newsUnread: null,
-                });
-                const badge =
-                  rawBadge == null || rawBadge === ""
-                    ? null
-                    : String(rawBadge);
-                const label = t(entry.labelKey);
-                const title =
-                  badge != null
-                    ? t("sidebar.railBadgeTitle", { name: label, badge })
-                    : label;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    className={active ? "active" : ""}
-                    title={title}
-                    aria-label={title}
-                    aria-pressed={active}
-                    onClick={() => {
-                      if (id === "focus") setFocusLaunch(null);
-                      setMainMode(id);
-                    }}
-                  >
-                    <Icon aria-hidden />
-                    {badge != null ? (
-                      <span className="mode-segmented-badge" aria-hidden>
-                        {badge}
-                      </span>
-                    ) : null}
-                  </button>
-                );
-              })}
-          </div>
           {(tagFilter || categoryFilter) && (
             <div className="filter-chips filter-chips-active">
               {categoryFilter && (
@@ -3845,6 +3794,143 @@ export function Workspace({
         </div>
 
         <div className="note-list">
+          {pinnedNotes.length > 0 && (
+            <div className="pinned-notes">
+              <div className="pinned-notes-title">{t("notes.pinned")}</div>
+              {pinnedNotes.map((path) => {
+                const note = notes.find((n) => n.path === path);
+                if (!note) return null;
+                return (
+                  <div key={path} className="pinned-note-row">
+                    <button
+                      type="button"
+                      className={`pinned-note-btn${activePath === path && mainMode === "note" ? " active" : ""}`}
+                      onClick={() => {
+                        void (async () => {
+                          await persist();
+                          await openNote(path);
+                          setMainMode("note");
+                        })();
+                      }}
+                    >
+                      <Pin size={12} aria-hidden />
+                      <span>{note.name}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost pinned-unpin-btn"
+                      title={t("notes.unpin")}
+                      aria-label={t("notes.unpin")}
+                      onClick={() => void togglePinnedNote(path)}
+                    >
+                      ×
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          {selectedFolderPath && (
+            <div className="tree-context muted">
+              {t("vault.inFolderLabel")}{" "}
+              <span className="mono">{selectedFolderPath}</span>
+            </div>
+          )}
+          <div className="sidebar-vault">
+            <div className="pinned-notes-title">{t("common.notes")}</div>
+            <NoteTree
+              nodes={tree}
+              activePath={mainMode === "note" ? activePath : null}
+              selectedFolderPath={selectedFolderPath}
+              expanded={displayExpanded}
+              onToggleExpand={treeToggleExpand}
+              onSelectFolder={setSelectedFolderPath}
+              onOpenNote={treeOpenNote}
+              onMoveNote={treeMoveNote}
+              onMoveNotes={treeMoveNotes}
+              noteMeta={treeNoteMeta}
+              folderRollup={treeFolderRollup}
+              folderRollupTitle={formatRollupTitle}
+              onOpenFolderRollup={treeOpenFolderRollup}
+              onRequestMove={treeRequestMove}
+              onNoteAction={treeNoteAction}
+              onBulkAction={treeBulkAction}
+              revealLabel={showInFolderLabel}
+            />
+            {tree.length === 0 && (
+              <div className="sidebar-empty">
+                <span>{t("common.noNotesMatch")}</span>
+                {(tagFilter || categoryFilter || filter.trim()) && (
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() => {
+                      setTagFilter(null);
+                      setCategoryFilter(null);
+                      setFilter("");
+                    }}
+                  >
+                    {t("common.clearFilters")}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div
+            className="sidebar-mode-nav"
+            role="group"
+            aria-label={t("insight.primaryViews")}
+          >
+            <div className="pinned-notes-title">{t("insight.primaryViews")}</div>
+            {orderedRailModeIds(pinnedModes)
+              .filter((id) => id !== "trash" && id !== "settings")
+              .map((id) => {
+                const entry = MODE_NAV_BY_ID[id];
+                if (!entry) return null;
+                const Icon = entry.icon;
+                const active = mainMode === id;
+                const rawBadge = entry.badge?.({
+                  openTaskCount,
+                  syncAttention: autoSyncHint?.pip === "error",
+                  focusRunning: mainMode === "focus",
+                  cardsDue: null,
+                  newsUnread: null,
+                });
+                const badge =
+                  rawBadge == null || rawBadge === ""
+                    ? null
+                    : String(rawBadge);
+                const label = t(entry.labelKey);
+                const title =
+                  badge != null
+                    ? t("sidebar.railBadgeTitle", { name: label, badge })
+                    : label;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    className={active ? "active" : ""}
+                    title={title}
+                    aria-label={title}
+                    aria-pressed={active}
+                    onClick={() => {
+                      if (id === "focus") setFocusLaunch(null);
+                      setMainMode(id);
+                    }}
+                  >
+                    <Icon aria-hidden />
+                    <span className="mode-segmented-label">{label}</span>
+                    {badge != null ? (
+                      <span className="mode-segmented-badge" aria-hidden>
+                        {badge}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+          </div>
+
           <div className="sidebar-presets">
             <div className="pinned-notes-title">
               {t("search.savedSearches")}
@@ -3972,86 +4058,6 @@ export function Workspace({
               })
             )}
           </div>
-
-          {pinnedNotes.length > 0 && (
-            <div className="pinned-notes">
-              <div className="pinned-notes-title">{t("notes.pinned")}</div>
-              {pinnedNotes.map((path) => {
-                const note = notes.find((n) => n.path === path);
-                if (!note) return null;
-                return (
-                  <div key={path} className="pinned-note-row">
-                    <button
-                      type="button"
-                      className={`pinned-note-btn${activePath === path && mainMode === "note" ? " active" : ""}`}
-                      onClick={() => {
-                        void (async () => {
-                          await persist();
-                          await openNote(path);
-                          setMainMode("note");
-                        })();
-                      }}
-                    >
-                      <Pin size={12} aria-hidden />
-                      <span>{note.name}</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-ghost pinned-unpin-btn"
-                      title={t("notes.unpin")}
-                      aria-label={t("notes.unpin")}
-                      onClick={() => void togglePinnedNote(path)}
-                    >
-                      ×
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-          {selectedFolderPath && (
-            <div className="tree-context muted">
-              {t("vault.inFolderLabel")}{" "}
-              <span className="mono">{selectedFolderPath}</span>
-            </div>
-          )}
-          <NoteTree
-            nodes={tree}
-            activePath={mainMode === "note" ? activePath : null}
-            selectedFolderPath={selectedFolderPath}
-            expanded={displayExpanded}
-            onToggleExpand={treeToggleExpand}
-            onSelectFolder={setSelectedFolderPath}
-            onOpenNote={treeOpenNote}
-            onMoveNote={treeMoveNote}
-            onMoveNotes={treeMoveNotes}
-            noteMeta={treeNoteMeta}
-            folderRollup={treeFolderRollup}
-            folderRollupTitle={formatRollupTitle}
-            onOpenFolderRollup={treeOpenFolderRollup}
-            onRequestMove={treeRequestMove}
-            onNoteAction={treeNoteAction}
-            onBulkAction={treeBulkAction}
-            revealLabel={showInFolderLabel}
-          />
-          {tree.length === 0 && (
-            <div className="sidebar-empty">
-              <span>{t("common.noNotesMatch")}</span>
-              {(tagFilter || categoryFilter || filter.trim()) && (
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  onClick={() => {
-                    setTagFilter(null);
-                    setCategoryFilter(null);
-                    setFilter("");
-                  }}
-                >
-                  {t("common.clearFilters")}
-                </button>
-              )}
-            </div>
-          )}
         </div>
 
         <UpcomingStrip
@@ -4328,7 +4334,7 @@ export function Workspace({
           pinnedModes={pinnedModes}
           badges={{
             openTaskCount,
-            syncAttention: autoSyncHint?.pip === "tmn-error",
+            syncAttention: autoSyncHint?.pip === "error",
             focusRunning: mainMode === "focus",
           }}
           onSelectMode={(mode) => {

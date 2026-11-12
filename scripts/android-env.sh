@@ -62,6 +62,12 @@ done
 # armv7 rust target uses a different triple than the NDK clang prefix.
 ln -sfn "${NDK_PREBUILT}/llvm-ranlib" "${WRAP_DIR}/armv7-linux-androideabi-ranlib"
 ln -sfn "${NDK_PREBUILT}/llvm-ar" "${WRAP_DIR}/armv7-linux-androideabi-ar"
+# cc-rs / ring look for `$triple-clang` without an API level; NDK only ships `*24-clang`.
+ln -sfn "${NDK_PREBUILT}/aarch64-linux-android24-clang" "${WRAP_DIR}/aarch64-linux-android-clang"
+ln -sfn "${NDK_PREBUILT}/armv7a-linux-androideabi24-clang" "${WRAP_DIR}/armv7-linux-androideabi-clang"
+ln -sfn "${NDK_PREBUILT}/armv7a-linux-androideabi24-clang" "${WRAP_DIR}/armv7a-linux-androideabi-clang"
+ln -sfn "${NDK_PREBUILT}/i686-linux-android24-clang" "${WRAP_DIR}/i686-linux-android-clang"
+ln -sfn "${NDK_PREBUILT}/x86_64-linux-android24-clang" "${WRAP_DIR}/x86_64-linux-android-clang"
 
 export PATH="${WRAP_DIR}:${NDK_PREBUILT}:${PATH}"
 

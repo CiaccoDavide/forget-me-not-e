@@ -7,6 +7,7 @@
 
 ### Changed
 
+- Expanded sidebar: vault / note tree first, then a vertical labeled mode list, then saved searches and perspectives; collapsed rail unchanged (#174).
 - Shared layout chrome uses `tmn-*` names (`tmn-card`, `tmn-help`, `tmn-section-title`, …); Sync / Insight keep their feature classes only inside those trees (#172).
 - Static `style={{…}}` spacing/type layout migrated to `tmn-*` utilities in `layout.css`; CI ratchet lowered to 27 dynamic-only uses (#171).
 - App frame styles stay in `shell.css` (~517 lines); Settings / Sync / Assist / sidebar / editor / calendar / Focus / and other panel rules live under `src/ui/panels/` and are imported from the shell; Mist / Graphite / Ink `--muted` nudged for WCAG AA on solid surfaces (#170).

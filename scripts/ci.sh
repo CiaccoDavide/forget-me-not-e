@@ -23,6 +23,8 @@ step "cargo test";       (cd src-tauri && cargo test --quiet)
 # Skip with a notice otherwise so desktop-only machines stay green.
 step "android aarch64 check (optional)"
 if rustup target list --installed 2>/dev/null | grep -qx 'aarch64-linux-android'; then
+  # shellcheck disable=SC1091
+  . "$(dirname "$0")/android-env.sh"
   (cd src-tauri && cargo check --quiet --target aarch64-linux-android)
 else
   printf 'skip: rustup target aarch64-linux-android not installed\n'

@@ -115,6 +115,7 @@
   border-inline-start: 1px solid var(--line);
 }
 
+/* Shared compact segmented control (Relax / Weather / …). */
 .mode-segmented {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(2.05rem, 1fr));
@@ -170,14 +171,110 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Expanded sidebar: vertical mode rows with labels (#174). */
+.sidebar-mode-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  border: none;
+  border-block: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0.35rem 0.2rem 0.45rem;
+  max-height: none;
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.sidebar-mode-nav > .pinned-notes-title {
+  padding-inline: 0.35rem;
+}
+
+.sidebar-mode-nav button {
+  appearance: none;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  padding: 0.38rem 0.45rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1.2;
+  text-align: start;
+  cursor: pointer;
+}
+
+.sidebar-mode-nav button svg {
+  width: 1rem;
+  height: 1rem;
+  stroke: currentColor;
+  flex-shrink: 0;
+  display: block;
+}
+
+.sidebar-mode-nav .mode-segmented-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.82rem;
+  color: inherit;
+}
+
+.sidebar-mode-nav button.active {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.sidebar-mode-nav button:hover {
+  background: var(--hover-fill);
+  color: var(--text);
+}
+
+.sidebar-mode-nav .mode-segmented-badge {
+  position: static;
+  margin-inline-start: auto;
+  min-width: 0.85rem;
+  padding: 0.05rem 0.28rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
 .note-list {
   flex: 1;
   min-height: 0;
-  overflow: hidden;
+  overflow: auto;
   padding: 0.35rem;
   display: flex;
   flex-direction: column;
   gap: 0.1rem;
+}
+
+.sidebar-vault {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-height: 8rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sidebar-vault .note-tree,
+.sidebar-vault .note-tree-scroll {
+  flex: 1;
+  min-height: 0;
 }
 
 .filter-chip-with-rollup {
