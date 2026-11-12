@@ -33,6 +33,8 @@ if [[ "$UNIVERSAL" -eq 1 ]]; then
   TARGET_ARGS=()
 fi
 
+bash "$ROOT/scripts/sync-android-icons.sh"
+
 printf 'Building debug APK…\n'
 npm run tauri -- android build --debug --apk "${TARGET_ARGS[@]}"
 

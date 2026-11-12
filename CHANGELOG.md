@@ -36,6 +36,7 @@
 
 ### Fixed
 
+- Android APK launcher uses the forget-me-not icon (synced from `src-tauri/icons/android/` into `gen/android` before builds) instead of the stock Tauri/Android Studio placeholder.
 - Restored Sync panel CSS classes (`sync-pane` / `sync-card` / …) that had been rewritten to `tmn-*` inside `sync.css` during #172 (#175).
 - ProgressBar uses determinate fill when the label has a known total — including unitless `done / total` from Voice/lexicon downloads — and Whisper model progress now emits done/total MB so the bar tracks instead of ping-ponging (#168).
 - Read aloud Sample / player: load synthesized WAVs through Rust (`tts_read_wav`) instead of WKWebView asset `fetch` (opaque “Load failed” was shown as “Could not play…”), unlock Web Audio on the click gesture before synthesis, and keep synthesize errors distinct from playback-stage messages (#162).

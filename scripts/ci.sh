@@ -15,6 +15,7 @@ step "release-android script"; bash -n scripts/release-android.sh
 step "android-debug-apk script"; bash -n scripts/android-debug-apk.sh
 step "android-env script"; bash -n scripts/android-env.sh
 step "android-with-env script"; bash -n scripts/android-with-env.sh
+step "sync-android-icons script"; bash -n scripts/sync-android-icons.sh
 step "cargo fmt";        (cd src-tauri && cargo fmt --check)
 step "cargo clippy";     (cd src-tauri && cargo clippy --quiet --all-targets -- -D warnings)
 step "cargo test";       (cd src-tauri && cargo test --quiet)

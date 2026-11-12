@@ -90,6 +90,8 @@ Prerequisites (see [Tauri mobile prerequisites](https://v2.tauri.app/start/prere
 # First time only (already done in-repo): npm run tauri -- android init --ci
 # `android:*` / `release:android` scripts load ANDROID_HOME + NDK and add
 # `$TARGET-ranlib` wrappers (vendored OpenSSL needs them; modern NDKs omit them).
+# They also sync launcher icons from `src-tauri/icons/android/` → `gen/android/…/res`
+# (`scripts/sync-android-icons.sh`) so APKs use the forget-me-not icon, not stock Tauri.
 npm run android:dev          # emulator or USB device; hot-reload frontend via devUrl
 npm run android:apk          # debug APK (aarch64) + open its folder
 npm run android:build        # tauri android build (same NDK env)

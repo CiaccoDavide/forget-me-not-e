@@ -6,4 +6,6 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # shellcheck disable=SC1091
 . "$ROOT/scripts/android-env.sh"
 cd "$ROOT"
+# Keep launcher icons on the forget-me-not artwork (gen/android can drift).
+bash "$ROOT/scripts/sync-android-icons.sh"
 exec "$@"

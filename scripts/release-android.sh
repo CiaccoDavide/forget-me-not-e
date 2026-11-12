@@ -94,6 +94,8 @@ done
 if [[ "$APK" -eq 1 ]]; then BUILD_ARGS+=(--apk); fi
 if [[ "$AAB" -eq 1 ]]; then BUILD_ARGS+=(--aab); fi
 
+bash "$ROOT/scripts/sync-android-icons.sh"
+
 printf '\n== tauri %s\n' "${BUILD_ARGS[*]}"
 npm run tauri -- "${BUILD_ARGS[@]}"
 
