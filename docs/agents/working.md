@@ -87,12 +87,12 @@ Use `src/ui/Modal.tsx` (overlay, `role="dialog"`, accessible name, focus trap, E
 Prerequisites (see [Tauri mobile prerequisites](https://v2.tauri.app/start/prerequisites/)): Android Studio; SDK Platform + Platform-Tools + Build-Tools + NDK (Side by side) + cmdline-tools; Rust targets `aarch64-linux-android` `armv7-linux-androideabi` `i686-linux-android` `x86_64-linux-android`.
 
 ```bash
-export ANDROID_HOME="$HOME/Library/Android/sdk"          # macOS default
-export NDK_HOME="$ANDROID_HOME/ndk/$(ls -1 "$ANDROID_HOME/ndk" | tail -1)"
-export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 # First time only (already done in-repo): npm run tauri -- android init --ci
+# `android:*` / `release:android` scripts load ANDROID_HOME + NDK and add
+# `$TARGET-ranlib` wrappers (vendored OpenSSL needs them; modern NDKs omit them).
 npm run android:dev          # emulator or USB device; hot-reload frontend via devUrl
 npm run android:apk          # debug APK (aarch64) + open its folder
+npm run android:build        # tauri android build (same NDK env)
 # APK: src-tauri/gen/android/app/build/outputs/apk/…/debug/*.apk
 # Flags: npm run android:apk -- --universal | --no-open
 ```

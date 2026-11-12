@@ -6,7 +6,10 @@
 #   ./scripts/android-debug-apk.sh --universal  # all ABIs
 #   ./scripts/android-debug-apk.sh --no-open    # build only
 set -euo pipefail
-cd "$(dirname "$0")/.."
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+# shellcheck disable=SC1091
+. "$ROOT/scripts/android-env.sh"
 
 UNIVERSAL=0
 OPEN=1

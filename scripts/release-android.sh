@@ -14,7 +14,8 @@
 #   ANDROID_KEY_ALIAS=…
 #   ANDROID_KEY_PASSWORD=…          # defaults to ANDROID_KEYSTORE_PASSWORD
 set -euo pipefail
-cd "$(dirname "$0")/.."
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
 
 UNIVERSAL=0
 APK=1
@@ -36,6 +37,12 @@ for arg in "$@"; do
       ;;
   esac
 done
+
+# NDK + ranlib wrappers needed for vendored OpenSSL on Android (skip for dry-run).
+if [[ "$DRY" -eq 0 ]]; then
+  # shellcheck disable=SC1091
+  . "$ROOT/scripts/android-env.sh"
+fi
 
 VERSION="$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")"
 VERSION_CODE="$(node scripts/android-version-code.mjs)"
