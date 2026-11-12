@@ -1600,7 +1600,11 @@
     "briefCount": "Titulares en el resumen",
     "settingsTitle": "Noticias",
     "openSettings": "Ajustes de Noticias",
-    "disabledHint": "Los feeds de noticias están desactivados. Actívalos y elige fuentes en Ajustes — no se descarga nada hasta entonces."
+    "disabledHint": "Los feeds de noticias están desactivados. Actívalos y elige fuentes en Ajustes — no se descarga nada hasta entonces.",
+    "maxThumbSize": "Omitir imágenes mayores de",
+    "maxThumbMb": "{{count}} MB",
+    "maxThumbHelp": "Las imágenes del feed por encima de este tamaño no se descargan. Las conservadas se redimensionan para la miniatura.",
+    "thumbsProgress": "Descargando imágenes… {{done}}/{{total}}"
   },
   "profile": {
     "title": "Perfil",
@@ -1774,6 +1778,10 @@
     "colTemp": "Temp",
     "colPrecip": "Precip",
     "colWind": "Wind",
+    "colDay": "Día",
+    "colCondition": "Cielo",
+    "colHighLow": "Máx. / mín.",
+    "rangeBarHelp": "Las barras muestran el máximo–mínimo de cada día dentro del rango de temperatura de la semana.",
     "savedPlaces": "Lugares guardados",
     "primary": "principal",
     "setPrimary": "Usar en Brief",

@@ -176,6 +176,7 @@ export function MainModePanel() {
             setMainMode("settings");
           }}
           onOpenWeatherPanel={() => setMainMode("weather")}
+          onOpenNewsPanel={() => setMainMode("news")}
           onOpenVaultDoctor={() => {
             setSettingsFocusSection("vaultHealth");
             setMainMode("settings");

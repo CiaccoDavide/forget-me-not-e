@@ -1600,7 +1600,11 @@
     "briefCount": "简报中的头条数",
     "settingsTitle": "新闻",
     "openSettings": "新闻设置",
-    "disabledHint": "新闻源已关闭。在设置中开启并选择来源之前不会抓取任何内容。"
+    "disabledHint": "新闻源已关闭。在设置中开启并选择来源之前不会抓取任何内容。",
+    "maxThumbSize": "跳过大于此大小的图片",
+    "maxThumbMb": "{{count}} MB",
+    "maxThumbHelp": "超过此大小的源图片不会下载。保留的图片仍会缩小为卡片缩略图。",
+    "thumbsProgress": "正在下载图片… {{done}}/{{total}}"
   },
   "profile": {
     "title": "个人资料",
@@ -1774,6 +1778,10 @@
     "colTemp": "Temp",
     "colPrecip": "Precip",
     "colWind": "Wind",
+    "colDay": "日期",
+    "colCondition": "天气",
+    "colHighLow": "最高 / 最低",
+    "rangeBarHelp": "色条显示一周气温范围内各日的最高至最低温度。",
     "savedPlaces": "已存地点",
     "primary": "主要",
     "setPrimary": "用于 Brief",

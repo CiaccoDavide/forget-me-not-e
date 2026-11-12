@@ -1600,7 +1600,11 @@
     "briefCount": "Titres dans le brief",
     "settingsTitle": "Actus",
     "openSettings": "Réglages Actus",
-    "disabledHint": "Les flux d’actus sont désactivés. Activez-les et choisissez des sources dans Réglages — rien n’est téléchargé avant."
+    "disabledHint": "Les flux d’actus sont désactivés. Activez-les et choisissez des sources dans Réglages — rien n’est téléchargé avant.",
+    "maxThumbSize": "Ignorer les images de plus de",
+    "maxThumbMb": "{{count}} Mo",
+    "maxThumbHelp": "Les images de flux au-delà de cette taille ne sont pas téléchargées. Les images conservées sont tout de même redimensionnées pour la vignette.",
+    "thumbsProgress": "Téléchargement des images… {{done}}/{{total}}"
   },
   "profile": {
     "title": "Profil",
@@ -1774,6 +1778,10 @@
     "colTemp": "Temp",
     "colPrecip": "Precip",
     "colWind": "Wind",
+    "colDay": "Jour",
+    "colCondition": "Ciel",
+    "colHighLow": "Max / min",
+    "rangeBarHelp": "Les barres indiquent le max–min de chaque jour dans la plage de températures de la semaine.",
     "savedPlaces": "Lieux enregistrés",
     "primary": "principal",
     "setPrimary": "Pour le Brief",

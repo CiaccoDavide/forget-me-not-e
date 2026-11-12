@@ -1600,7 +1600,11 @@
     "briefCount": "Koppen in de briefing",
     "settingsTitle": "Nieuws",
     "openSettings": "Nieuwsinstellingen",
-    "disabledHint": "Nieuwsfeeds staan uit. Zet ze aan en kies bronnen in Instellingen — tot die tijd wordt er niets opgehaald."
+    "disabledHint": "Nieuwsfeeds staan uit. Zet ze aan en kies bronnen in Instellingen — tot die tijd wordt er niets opgehaald.",
+    "maxThumbSize": "Afbeeldingen overslaan groter dan",
+    "maxThumbMb": "{{count}} MB",
+    "maxThumbHelp": "Feed-afbeeldingen boven deze grootte worden niet gedownload. Bewaarde afbeeldingen worden nog verkleind voor de thumbnail.",
+    "thumbsProgress": "Afbeeldingen downloaden… {{done}}/{{total}}"
   },
   "profile": {
     "title": "Profiel",
@@ -1774,6 +1778,10 @@
     "colTemp": "Temp",
     "colPrecip": "Precip",
     "colWind": "Wind",
+    "colDay": "Dag",
+    "colCondition": "Lucht",
+    "colHighLow": "Hoog / laag",
+    "rangeBarHelp": "Balken tonen hoog–laag van elke dag binnen het temperatuurbereik van de week.",
     "savedPlaces": "Opgeslagen plaatsen",
     "primary": "primair",
     "setPrimary": "Voor Brief",

@@ -1600,7 +1600,11 @@
     "briefCount": "Schlagzeilen im Briefing",
     "settingsTitle": "News",
     "openSettings": "News-Einstellungen",
-    "disabledHint": "News-Feeds sind aus. Aktiviere sie und wähle Quellen in den Einstellungen — bis dahin wird nichts geladen."
+    "disabledHint": "News-Feeds sind aus. Aktiviere sie und wähle Quellen in den Einstellungen — bis dahin wird nichts geladen.",
+    "maxThumbSize": "Bilder überspringen ab",
+    "maxThumbMb": "{{count}} MB",
+    "maxThumbHelp": "Feed-Bilder über dieser Größe werden nicht geladen. Behaltene Bilder werden für die Karte verkleinert.",
+    "thumbsProgress": "Bilder werden geladen… {{done}}/{{total}}"
   },
   "profile": {
     "title": "Profil",
@@ -1774,6 +1778,10 @@
     "colTemp": "Temp",
     "colPrecip": "Precip",
     "colWind": "Wind",
+    "colDay": "Tag",
+    "colCondition": "Himmel",
+    "colHighLow": "Hoch / tief",
+    "rangeBarHelp": "Balken zeigen Hoch–Tief jedes Tages innerhalb der Temperaturspanne der Woche.",
     "savedPlaces": "Gespeicherte Orte",
     "primary": "primär",
     "setPrimary": "Für Brief nutzen",

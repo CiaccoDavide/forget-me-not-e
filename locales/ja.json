@@ -1600,7 +1600,11 @@
     "briefCount": "ブリーフのヘッドライン数",
     "settingsTitle": "ニュース",
     "openSettings": "ニュース設定",
-    "disabledHint": "ニュースフィードはオフです。設定で有効にしてソースを選ぶまで取得しません。"
+    "disabledHint": "ニュースフィードはオフです。設定で有効にしてソースを選ぶまで取得しません。",
+    "maxThumbSize": "これより大きい画像をスキップ",
+    "maxThumbMb": "{{count}} MB",
+    "maxThumbHelp": "このサイズを超えるフィード画像はダウンロードしません。保存する画像はカード用に縮小されます。",
+    "thumbsProgress": "画像をダウンロード中… {{done}}/{{total}}"
   },
   "profile": {
     "title": "プロフィール",
@@ -1774,6 +1778,10 @@
     "colTemp": "Temp",
     "colPrecip": "Precip",
     "colWind": "Wind",
+    "colDay": "曜日",
+    "colCondition": "空",
+    "colHighLow": "最高 / 最低",
+    "rangeBarHelp": "バーは週の気温範囲の中で、各日の最高〜最低を示します。",
     "savedPlaces": "保存した場所",
     "primary": "メイン",
     "setPrimary": "Brief に使う",

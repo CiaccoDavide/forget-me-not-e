@@ -8,26 +8,42 @@
 //!
 //! Supported remote image sources (first match wins), all HTTPS/HTTP only:
 //! - Media RSS `media:thumbnail` (`entry.media[].thumbnails`)
-//! - Media RSS `media:content` with an image MIME type
+//! - Media RSS `media:content` with an image MIME / dimensions / image path
 //! - Atom/RSS enclosure / attachment `link` with `rel=enclosure` (or
 //!   attachment) and an image MIME type, or a link whose `href` looks like
 //!   an image path (`.jpg` / `.jpeg` / `.png` / `.webp` / `.gif`)
+//! - First `<img src>` in Atom/RSS HTML `content` / `summary` / description
 //!
 //! Thumbnails are downloaded into `.forgetmenote/feeds/thumbs/` and shown
-//! via `convertFileSrc` (`asset:`). The webview never loads remote `https:`
-//! images directly.
+//! via `convertFileSrc` (`asset:`). Oversized enclosures (multi‑MB “orig”
+//! JPEGs) are downscaled to a ~960px JPEG before storage. Remote images
+//! larger than `NewsConfig::max_thumb_mb` are discarded before download.
+//! Missing thumbs are fetched in parallel on refresh (progress events).
+//! The webview never loads remote `https:` images directly.
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap, VecDeque};
+use std::io::Read;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
+use tauri::{AppHandle, Emitter};
 
 const ITEMS_PER_FEED: usize = 100;
 const READ_IDS_CAP: usize = 5000;
 const SUMMARY_CHARS: usize = 400;
-const THUMB_MAX_BYTES: usize = 512 * 1024;
-const THUMBS_PER_REFRESH: usize = 24;
+/// Skip re-encode when the remote file is already card-sized.
+const THUMB_STORE_MAX_BYTES: usize = 512 * 1024;
+/// Absolute safety cap (settings clamp cannot exceed this).
+const THUMB_FETCH_HARD_MAX_BYTES: usize = 64 * 1024 * 1024;
+/// Parallel thumb fetches per refresh (avoids stalling the progress bar on one huge JPEG).
+const THUMB_FETCH_CONCURRENCY: usize = 6;
+const THUMB_CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
+const THUMB_REQUEST_TIMEOUT: Duration = Duration::from_secs(12);
+/// Long edge for downscaled card thumbs.
+const THUMB_MAX_EDGE: u32 = 960;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -54,6 +70,10 @@ pub struct NewsConfig {
     pub brief_headlines: bool,
     #[serde(default = "default_brief_count")]
     pub brief_count: u32,
+    /// Discard remote thumbnails whose Content-Length / body exceeds this many MB
+    /// (before downscale). Clamped to 1..=64.
+    #[serde(default = "default_max_thumb_mb")]
+    pub max_thumb_mb: u32,
 }
 
 fn default_refresh() -> u32 {
@@ -65,6 +85,9 @@ fn default_true() -> bool {
 fn default_brief_count() -> u32 {
     5
 }
+fn default_max_thumb_mb() -> u32 {
+    16
+}
 
 impl Default for NewsConfig {
     fn default() -> Self {
@@ -74,8 +97,14 @@ impl Default for NewsConfig {
             feeds: Vec::new(),
             brief_headlines: true,
             brief_count: default_brief_count(),
+            max_thumb_mb: default_max_thumb_mb(),
         }
     }
+}
+
+fn thumb_fetch_max_bytes(cfg: &NewsConfig) -> usize {
+    let mb = cfg.max_thumb_mb.clamp(1, 64) as usize;
+    (mb * 1024 * 1024).min(THUMB_FETCH_HARD_MAX_BYTES)
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -226,6 +255,106 @@ fn mime_is_image(mime: &str) -> bool {
     m.starts_with("image/")
 }
 
+/// File extension from image magic bytes. Avoids `.img` / wrong MIME so the
+/// asset protocol can serve a real image Content-Type to the webview.
+pub fn sniff_image_ext(bytes: &[u8]) -> Option<&'static str> {
+    if bytes.len() >= 3 && bytes[0] == 0xff && bytes[1] == 0xd8 && bytes[2] == 0xff {
+        return Some("jpg");
+    }
+    if bytes.len() >= 8
+        && bytes[..8] == [0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a]
+    {
+        return Some("png");
+    }
+    if bytes.len() >= 6 && (bytes.starts_with(b"GIF87a") || bytes.starts_with(b"GIF89a")) {
+        return Some("gif");
+    }
+    if bytes.len() >= 12 && bytes.starts_with(b"RIFF") && &bytes[8..12] == b"WEBP" {
+        return Some("webp");
+    }
+    None
+}
+
+fn media_content_is_image(content: &feed_rs::model::MediaContent, href: &str) -> bool {
+    if let Some(t) = content.content_type.as_ref() {
+        return mime_is_image(t.as_ref());
+    }
+    if looks_like_image_url(href) {
+        return true;
+    }
+    // MediaRSS often omits type on stills but sets width/height (skip obvious A/V).
+    let path = href.split('?').next().unwrap_or(href).to_ascii_lowercase();
+    if path.ends_with(".mp4")
+        || path.ends_with(".webm")
+        || path.ends_with(".mov")
+        || path.ends_with(".mp3")
+        || path.ends_with(".m4a")
+    {
+        return false;
+    }
+    content.width.is_some() || content.height.is_some()
+}
+
+fn img_tag_is_tracker(tag_l: &str) -> bool {
+    // Common 1×1 / spacer beacons in RSS descriptions.
+    tag_l.contains("width=\"1\"")
+        || tag_l.contains("width='1'")
+        || tag_l.contains("height=\"1\"")
+        || tag_l.contains("height='1'")
+        || tag_l.contains("width=1 ")
+        || tag_l.contains("height=1 ")
+}
+
+/// First http(s) `<img src>` in HTML (handles common entity escaping).
+pub fn first_http_img_src(html: &str) -> Option<String> {
+    let unescaped = html
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&#34;", "\"")
+        .replace("&#034;", "\"")
+        .replace("&#038;", "&")
+        .replace("&amp;", "&")
+        .replace("&#39;", "'")
+        .replace("&#039;", "'");
+    let lower = unescaped.to_ascii_lowercase();
+    let mut start = 0usize;
+    while let Some(rel) = lower[start..].find("<img") {
+        let i = start + rel;
+        let Some(end_rel) = lower[i..].find('>') else {
+            break;
+        };
+        let tag_end = i + end_rel;
+        let tag = &unescaped[i..tag_end];
+        let tag_l = &lower[i..tag_end];
+        if img_tag_is_tracker(tag_l) {
+            start = tag_end + 1;
+            continue;
+        }
+        if let Some(src_rel) = tag_l.find("src=") {
+            let after = tag[src_rel + 4..].trim_start();
+            let quote = after.chars().next().unwrap_or('\0');
+            if quote == '"' || quote == '\'' {
+                if let Some(end) = after[1..].find(quote) {
+                    let url = after[1..1 + end].trim();
+                    let url_l = url.to_ascii_lowercase();
+                    // Skip SVG and classic tracker/spacer filenames.
+                    let path = url_l.split('?').next().unwrap_or(&url_l);
+                    let tracker_name = path.ends_with("/x.gif")
+                        || path.ends_with("/pixel.gif")
+                        || path.ends_with("/1x1.gif")
+                        || path.ends_with("/blank.gif");
+                    if is_http_url(url) && !url_l.contains(".svg") && !tracker_name {
+                        return Some(url.to_string());
+                    }
+                }
+            }
+        }
+        start = tag_end + 1;
+    }
+    None
+}
+
 /// Pick a CSP-safe candidate thumbnail URL from a feed entry (see module docs).
 pub fn entry_image_url(entry: &feed_rs::model::Entry) -> Option<String> {
     // Prefer explicit thumbnails over larger media:content / enclosures.
@@ -237,24 +366,27 @@ pub fn entry_image_url(entry: &feed_rs::model::Entry) -> Option<String> {
             }
         }
     }
+    // Among image media:content, prefer the narrowest (card-sized) candidate.
+    let mut best: Option<(u32, String)> = None;
     for media in &entry.media {
         for content in &media.content {
             let Some(url) = content.url.as_ref() else {
                 continue;
             };
             let href = url.as_str();
-            if !is_http_url(href) {
+            if !is_http_url(href) || !media_content_is_image(content, href) {
                 continue;
             }
-            let imageish = content
-                .content_type
-                .as_ref()
-                .map(|t| mime_is_image(t.as_ref()))
-                .unwrap_or_else(|| looks_like_image_url(href));
-            if imageish {
-                return Some(href.to_string());
+            let w = content.width.unwrap_or(u32::MAX);
+            match &best {
+                None => best = Some((w, href.to_string())),
+                Some((bw, _)) if w < *bw => best = Some((w, href.to_string())),
+                _ => {}
             }
         }
+    }
+    if let Some((_, url)) = best {
+        return Some(url);
     }
     for link in &entry.links {
         let rel = link.rel.as_deref().unwrap_or("").to_ascii_lowercase();
@@ -268,6 +400,17 @@ pub fn entry_image_url(entry: &feed_rs::model::Entry) -> Option<String> {
         }
         if mime_is_image(mime) && is_http_url(&link.href) {
             return Some(link.href.clone());
+        }
+    }
+    // HTML body / summary (Verge, NPR, NASA breaking news, Universe Today, …).
+    if let Some(c) = entry.content.as_ref().and_then(|c| c.body.as_deref()) {
+        if let Some(url) = first_http_img_src(c) {
+            return Some(url);
+        }
+    }
+    if let Some(s) = entry.summary.as_ref() {
+        if let Some(url) = first_http_img_src(&s.content) {
+            return Some(url);
         }
     }
     None
@@ -288,46 +431,95 @@ fn existing_thumb(vault: &Path, url: &str) -> Option<String> {
     for ext in ["jpg", "jpeg", "png", "webp", "gif", "img"] {
         let p = dir.join(format!("{stem}.{ext}"));
         if p.is_file() {
-            return Some(p.to_string_lossy().into_owned());
+            return normalize_thumb_file(&p);
         }
     }
     None
 }
 
-fn ext_for_mime(mime: &str) -> &'static str {
-    let m = mime.to_ascii_lowercase();
-    if m.contains("png") {
-        "png"
-    } else if m.contains("webp") {
-        "webp"
-    } else if m.contains("gif") {
-        "gif"
-    } else if m.contains("jpeg") || m.contains("jpg") {
-        "jpg"
-    } else {
-        "img"
+/// Ensure a cached thumb has a real image extension (rename `.img` / wrong ext).
+/// Drops non-image files so the next refresh can retry.
+fn normalize_thumb_file(path: &Path) -> Option<String> {
+    let bytes = std::fs::read(path).ok()?;
+    let Some(real) = sniff_image_ext(&bytes) else {
+        let _ = std::fs::remove_file(path);
+        return None;
+    };
+    let cur = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    if cur == real || (cur == "jpeg" && real == "jpg") {
+        return Some(path.to_string_lossy().into_owned());
     }
+    let dest = path.with_extension(real);
+    if dest == path {
+        return Some(path.to_string_lossy().into_owned());
+    }
+    if dest.is_file() {
+        let _ = std::fs::remove_file(path);
+        return Some(dest.to_string_lossy().into_owned());
+    }
+    if std::fs::rename(path, &dest).is_ok()
+        || (std::fs::copy(path, &dest).is_ok() && std::fs::remove_file(path).is_ok())
+    {
+        return Some(dest.to_string_lossy().into_owned());
+    }
+    None
 }
 
-fn download_thumb(vault: &Path, url: &str) -> Result<String, String> {
+/// Keep small images as-is; downscale large RSS enclosures to a JPEG card thumb.
+fn prepare_thumb_bytes(bytes: &[u8]) -> Result<(Vec<u8>, &'static str), String> {
+    let ext = sniff_image_ext(bytes).ok_or_else(|| "thumbnail body is not an image".to_string())?;
+    if bytes.len() <= THUMB_STORE_MAX_BYTES {
+        return Ok((bytes.to_vec(), ext));
+    }
+    let img = image::load_from_memory(bytes).map_err(|e| format!("thumbnail decode: {e}"))?;
+    let resized = img.thumbnail(THUMB_MAX_EDGE, THUMB_MAX_EDGE);
+    let mut out = Vec::new();
+    let mut enc = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 82);
+    enc.encode_image(&resized)
+        .map_err(|e| format!("thumbnail encode: {e}"))?;
+    if out.is_empty() {
+        return Err("thumbnail encode produced empty JPEG".into());
+    }
+    Ok((out, "jpg"))
+}
+
+fn thumb_http_client() -> Result<reqwest::blocking::Client, String> {
+    reqwest::blocking::Client::builder()
+        .connect_timeout(THUMB_CONNECT_TIMEOUT)
+        .timeout(THUMB_REQUEST_TIMEOUT)
+        .pool_max_idle_per_host(THUMB_FETCH_CONCURRENCY)
+        .user_agent("ForgetMeNote-News/1 (+local feed reader)")
+        .build()
+        .map_err(|e| e.to_string())
+}
+
+fn download_thumb(
+    client: &reqwest::blocking::Client,
+    vault: &Path,
+    url: &str,
+    max_bytes: usize,
+) -> Result<String, String> {
     if let Some(p) = existing_thumb(vault, url) {
         return Ok(p);
     }
     if !is_http_url(url) {
         return Err("thumbnail URL must be http(s)".into());
     }
-    let client = reqwest::blocking::Client::builder()
-        .connect_timeout(Duration::from_secs(8))
-        .timeout(Duration::from_secs(12))
-        .user_agent("ForgetMeNote-News/1 (+local feed reader)")
-        .build()
-        .map_err(|e| e.to_string())?;
     let resp = client
         .get(url)
         .send()
         .map_err(|e| format!("thumbnail fetch: {e}"))?;
     if !resp.status().is_success() {
         return Err(format!("thumbnail HTTP {}", resp.status()));
+    }
+    if let Some(len) = resp.content_length() {
+        if len > max_bytes as u64 {
+            return Err(format!("thumbnail Content-Length {len} too large"));
+        }
     }
     let mime = resp
         .headers()
@@ -338,29 +530,47 @@ fn download_thumb(vault: &Path, url: &str) -> Result<String, String> {
     if !mime.is_empty() && !mime_is_image(&mime) && !looks_like_image_url(url) {
         return Err(format!("thumbnail not an image ({mime})"));
     }
-    let bytes = resp.bytes().map_err(|e| e.to_string())?;
-    if bytes.is_empty() || bytes.len() > THUMB_MAX_BYTES {
+    // Stream with a hard byte cap so multi‑MB masters cannot stall the refresh.
+    let mut limited = resp.take(max_bytes as u64 + 1);
+    let mut bytes = Vec::new();
+    limited
+        .read_to_end(&mut bytes)
+        .map_err(|e| format!("thumbnail read: {e}"))?;
+    if bytes.is_empty() || bytes.len() > max_bytes {
         return Err("thumbnail empty or too large".into());
     }
-    let ext = if mime.is_empty() {
-        url.split('?')
-            .next()
-            .and_then(|p| p.rsplit('.').next())
-            .filter(|e| matches!(*e, "jpg" | "jpeg" | "png" | "webp" | "gif"))
-            .unwrap_or("img")
-    } else {
-        ext_for_mime(&mime)
-    };
+    // Magic bytes + optional downscale: NASA IOTD enclosures are often multi-MB
+    // “orig” JPEGs; card UI only needs ~960px.
+    let (stored, ext) = prepare_thumb_bytes(&bytes)?;
     let dir = thumbs_dir(vault);
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let path = dir.join(format!("{}.{ext}", thumb_stem(url)));
-    crate::atomic::write_atomic(&path, bytes.as_ref()).map_err(|e| e.to_string())?;
+    crate::atomic::write_atomic(&path, &stored).map_err(|e| e.to_string())?;
     Ok(path.to_string_lossy().into_owned())
 }
 
-fn attach_thumb_paths(vault: &Path, items: &mut [NewsItem], download: bool) {
-    let mut downloaded = 0usize;
-    for it in items.iter_mut() {
+#[derive(Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ThumbProgress {
+    done: u32,
+    total: u32,
+}
+
+fn emit_thumb_progress(app: &AppHandle, done: u32, total: u32) {
+    let _ = app.emit("news-thumb-progress", ThumbProgress { done, total });
+}
+
+/// Attach cached paths; when `download` is true, fetch every missing thumb
+/// in parallel (deduped by URL). Emits `news-thumb-progress` when `app` is set.
+fn attach_thumb_paths(
+    vault: &Path,
+    items: &mut [NewsItem],
+    download: bool,
+    max_bytes: usize,
+    app: Option<&AppHandle>,
+) {
+    let mut url_to_indices: HashMap<String, Vec<usize>> = HashMap::new();
+    for (i, it) in items.iter_mut().enumerate() {
         let Some(url) = it.image_url.clone() else {
             it.image_path = None;
             continue;
@@ -369,18 +579,64 @@ fn attach_thumb_paths(vault: &Path, items: &mut [NewsItem], download: bool) {
             it.image_path = Some(p);
             continue;
         }
-        if !download || downloaded >= THUMBS_PER_REFRESH {
-            it.image_path = None;
-            continue;
+        it.image_path = None;
+        if download {
+            url_to_indices.entry(url).or_default().push(i);
         }
-        match download_thumb(vault, &url) {
-            Ok(p) => {
-                it.image_path = Some(p);
-                downloaded += 1;
-            }
-            Err(_) => {
-                it.image_path = None;
-            }
+    }
+    if url_to_indices.is_empty() {
+        return;
+    }
+
+    let urls: Vec<String> = url_to_indices.keys().cloned().collect();
+    let total = urls.len() as u32;
+    if let Some(app) = app {
+        emit_thumb_progress(app, 0, total);
+    }
+
+    let client = match thumb_http_client() {
+        Ok(c) => c,
+        Err(_) => return,
+    };
+    let queue = Arc::new(Mutex::new(VecDeque::from(urls)));
+    let results: Mutex<HashMap<String, Result<String, String>>> = Mutex::new(HashMap::new());
+    let done = AtomicU32::new(0);
+    let vault_buf = vault.to_path_buf();
+    let workers = THUMB_FETCH_CONCURRENCY.min(total as usize).max(1);
+
+    std::thread::scope(|scope| {
+        for _ in 0..workers {
+            let queue = Arc::clone(&queue);
+            let client = &client;
+            let results = &results;
+            let done = &done;
+            let vault_buf = &vault_buf;
+            scope.spawn(move || {
+                loop {
+                    let url = {
+                        let mut q = queue.lock().unwrap_or_else(|e| e.into_inner());
+                        q.pop_front()
+                    };
+                    let Some(url) = url else { break };
+                    let outcome = download_thumb(client, vault_buf, &url, max_bytes);
+                    {
+                        let mut map = results.lock().unwrap_or_else(|e| e.into_inner());
+                        map.insert(url, outcome);
+                    }
+                    let n = done.fetch_add(1, Ordering::SeqCst) + 1;
+                    if let Some(app) = app {
+                        emit_thumb_progress(app, n, total);
+                    }
+                }
+            });
+        }
+    });
+
+    let map = results.into_inner().unwrap_or_else(|e| e.into_inner());
+    for (url, indices) in url_to_indices {
+        let path = map.get(&url).and_then(|r| r.as_ref().ok()).cloned();
+        for i in indices {
+            items[i].image_path = path.clone();
         }
     }
 }
@@ -489,8 +745,13 @@ fn now() -> i64 {
 }
 
 /// Refresh feeds older than the interval (or all if `force`). No network
-/// at all while news is disabled.
-pub fn refresh(vault: &Path, force: bool) -> Result<Vec<NewsItem>, String> {
+/// at all while news is disabled. After feed fetch, downloads every missing
+/// thumbnail (progress via `app` → `news-thumb-progress`).
+pub fn refresh(
+    vault: &Path,
+    force: bool,
+    app: Option<&AppHandle>,
+) -> Result<Vec<NewsItem>, String> {
     let cfg = load_config(vault);
     if !cfg.enabled {
         return Ok(items(vault));
@@ -516,12 +777,8 @@ pub fn refresh(vault: &Path, force: bool) -> Result<Vec<NewsItem>, String> {
                 etag,
                 last_modified,
             }) => match parse_items(&src.url, &bytes) {
-                Ok((title, mut items)) => {
-                    attach_thumb_paths(vault, &mut items, true);
-                    // Persist remote URL only; paths are reattached on read.
-                    for it in &mut items {
-                        it.image_path = None;
-                    }
+                Ok((title, items)) => {
+                    // Persist remote URL only; paths are attached after all feeds.
                     cache.title = if src.title.trim().is_empty() {
                         title
                     } else {
@@ -542,11 +799,15 @@ pub fn refresh(vault: &Path, force: bool) -> Result<Vec<NewsItem>, String> {
     let urls: BTreeSet<&str> = cfg.feeds.iter().map(|f| f.url.as_str()).collect();
     st.feeds.retain(|u, _| urls.contains(u.as_str()));
     save_state(vault, &st)?;
-    Ok(items(vault))
+    // Download every missing thumb (NotModified feeds included) under the size cap.
+    let mut out = collect_items(vault);
+    let max_bytes = thumb_fetch_max_bytes(&cfg);
+    attach_thumb_paths(vault, &mut out, true, max_bytes, app);
+    Ok(out)
 }
 
 /// Cached items of the configured feeds, newest first, with read flags.
-pub fn items(vault: &Path) -> Vec<NewsItem> {
+fn collect_items(vault: &Path) -> Vec<NewsItem> {
     let cfg = load_config(vault);
     let st = load_state(vault);
     let mut out: Vec<NewsItem> = cfg
@@ -569,7 +830,19 @@ pub fn items(vault: &Path) -> Vec<NewsItem> {
         })
         .collect();
     out.sort_by_key(|it| std::cmp::Reverse(it.published.unwrap_or(0)));
-    attach_thumb_paths(vault, &mut out, false);
+    out
+}
+
+pub fn items(vault: &Path) -> Vec<NewsItem> {
+    let cfg = load_config(vault);
+    let mut out = collect_items(vault);
+    attach_thumb_paths(
+        vault,
+        &mut out,
+        false,
+        thumb_fetch_max_bytes(&cfg),
+        None,
+    );
     out
 }
 
@@ -843,14 +1116,19 @@ pub fn news_set_config(
         .retain(|f| f.url.starts_with("http://") || f.url.starts_with("https://"));
     let mut seen = BTreeSet::new();
     cfg.feeds.retain(|f| seen.insert(f.url.clone()));
+    cfg.max_thumb_mb = cfg.max_thumb_mb.clamp(1, 64);
     save_config(&vault, &cfg)?;
     Ok(snapshot(&vault))
 }
 
 #[tauri::command(async)]
-pub fn news_refresh(force: bool, state: State<'_, AppState>) -> Result<NewsSnapshot, String> {
+pub fn news_refresh(
+    force: bool,
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<NewsSnapshot, String> {
     let vault = vault_of(&state)?;
-    refresh(&vault, force)?;
+    refresh(&vault, force, Some(&app))?;
     Ok(snapshot(&vault))
 }
 
@@ -888,7 +1166,7 @@ mod tests {
 
     const RSS2: &str = r#"<?xml version="1.0"?><rss version="2.0"><channel><title>Example &amp; Co</title>
       <item><title>First &lt;b&gt;story&lt;/b&gt;</title><link>https://ex.com/1</link><guid>g1</guid>
-      <description><![CDATA[<p>Hello <img src="http://tracker/x.gif"> <b>world</b></p><script>alert(1)</script>]]></description>
+      <description><![CDATA[<p>Hello <img src="http://tracker/x.gif" width="1" height="1"> <b>world</b></p><script>alert(1)</script>]]></description>
       <pubDate>Mon, 09 Nov 2026 10:00:00 GMT</pubDate></item>
       <item><title>Second</title><link>javascript:alert(1)</link><guid>g2</guid></item>
     </channel></rss>"#;
@@ -958,6 +1236,88 @@ mod tests {
             items[0].image_url.as_deref(),
             Some("https://cdn.ex.com/photo.webp")
         );
+    }
+
+    #[test]
+    fn first_http_img_src_handles_entities() {
+        let html =
+            r#"<figure><img alt="" src="https://cdn.ex.com/a.jpg?q=1&#038;w=2" /></figure>"#;
+        assert_eq!(
+            first_http_img_src(html).as_deref(),
+            Some("https://cdn.ex.com/a.jpg?q=1&w=2")
+        );
+        assert!(first_http_img_src(r#"<img src="data:image/png;base64,xx">"#).is_none());
+    }
+
+    #[test]
+    fn parses_html_content_image() {
+        const ATOM: &str = r#"<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">
+          <title>T</title>
+          <entry>
+            <title>E</title>
+            <id>e1</id>
+            <link href="https://ex.com/e"/>
+            <content type="html"><![CDATA[<p><img src="https://cdn.ex.com/hero.png" alt=""></p>]]></content>
+          </entry>
+        </feed>"#;
+        let (_, items) = parse_items("u-html", ATOM.as_bytes()).unwrap();
+        assert_eq!(
+            items[0].image_url.as_deref(),
+            Some("https://cdn.ex.com/hero.png"),
+            "HTML content <img> used when Media RSS is absent"
+        );
+    }
+
+    #[test]
+    fn sniff_image_ext_recognizes_common_formats() {
+        assert_eq!(sniff_image_ext(&[0xff, 0xd8, 0xff, 0xe0]), Some("jpg"));
+        assert_eq!(
+            sniff_image_ext(&[0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a]),
+            Some("png")
+        );
+        assert_eq!(sniff_image_ext(b"GIF89a......"), Some("gif"));
+        let mut webp = b"RIFF....WEBP".to_vec();
+        webp[4..8].copy_from_slice(&[0, 0, 0, 0]);
+        assert_eq!(sniff_image_ext(&webp), Some("webp"));
+        assert_eq!(sniff_image_ext(b"<html>"), None);
+        assert_eq!(sniff_image_ext(&[]), None);
+    }
+
+    #[test]
+    fn prepare_thumb_bytes_downscales_large_png() {
+        // Noisy 1600×1200 with fast/no-filter PNG → over the store cap.
+        let img = image::RgbImage::from_fn(1600, 1200, |x, y| {
+            let v = (x.wrapping_mul(1103515245).wrapping_add(y.wrapping_mul(12345)) % 256) as u8;
+            image::Rgb([v, v.wrapping_add(37), v.wrapping_add(91)])
+        });
+        let mut png = Vec::new();
+        {
+            use image::ImageEncoder;
+            let enc = image::codecs::png::PngEncoder::new_with_quality(
+                &mut png,
+                image::codecs::png::CompressionType::Fast,
+                image::codecs::png::FilterType::NoFilter,
+            );
+            enc.write_image(
+                img.as_raw(),
+                img.width(),
+                img.height(),
+                image::ExtendedColorType::Rgb8,
+            )
+            .unwrap();
+        }
+        assert!(
+            png.len() > THUMB_STORE_MAX_BYTES,
+            "fixture should exceed store cap ({})",
+            png.len()
+        );
+        let (out, ext) = prepare_thumb_bytes(&png).expect("downscale");
+        assert_eq!(ext, "jpg");
+        assert!(out.len() < png.len(), "card thumb should be smaller");
+        assert_eq!(sniff_image_ext(&out), Some("jpg"));
+        let decoded = image::load_from_memory(&out).unwrap();
+        assert!(decoded.width() <= THUMB_MAX_EDGE);
+        assert!(decoded.height() <= THUMB_MAX_EDGE);
     }
 
     #[test]
@@ -1082,7 +1442,7 @@ mod tests {
             },
         )
         .unwrap();
-        assert!(refresh(&v, true).unwrap().is_empty());
+        assert!(refresh(&v, true, None).unwrap().is_empty());
         std::thread::sleep(Duration::from_millis(50));
         assert_eq!(hits.load(Ordering::SeqCst), 0);
     }
@@ -1104,13 +1464,13 @@ mod tests {
             },
         )
         .unwrap();
-        let first = refresh(&v, true).unwrap();
+        let first = refresh(&v, true, None).unwrap();
         assert_eq!(first.len(), 2);
         assert_eq!(first[0].feed_title, "Example & Co");
-        let again = refresh(&v, true).unwrap();
+        let again = refresh(&v, true, None).unwrap();
         assert_eq!(again.len(), 2, "304 keeps cached items");
         assert_eq!(hits.load(Ordering::SeqCst), 2);
-        let _ = refresh(&v, false).unwrap();
+        let _ = refresh(&v, false, None).unwrap();
         assert_eq!(
             hits.load(Ordering::SeqCst),
             2,

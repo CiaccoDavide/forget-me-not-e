@@ -1627,7 +1627,11 @@
     "briefCount": "Headlines in the brief",
     "settingsTitle": "News",
     "openSettings": "News settings",
-    "disabledHint": "News feeds are off. Turn them on and pick sources in Settings — nothing is fetched until then."
+    "disabledHint": "News feeds are off. Turn them on and pick sources in Settings — nothing is fetched until then.",
+    "maxThumbSize": "Skip images larger than",
+    "maxThumbMb": "{{count}} MB",
+    "maxThumbHelp": "Remote feed images over this size are not downloaded. Kept images are still downscaled for the card thumbnail.",
+    "thumbsProgress": "Downloading images… {{done}}/{{total}}"
   },
   "profile": {
     "title": "Profile",
@@ -1774,6 +1778,10 @@
     "colTemp": "Temp",
     "colPrecip": "Precip",
     "colWind": "Wind",
+    "colDay": "Day",
+    "colCondition": "Sky",
+    "colHighLow": "High / low",
+    "rangeBarHelp": "Bars show each day’s high–low within the week’s temperature range.",
     "savedPlaces": "Saved places",
     "primary": "primary",
     "setPrimary": "Use for Brief",

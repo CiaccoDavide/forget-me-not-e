@@ -119,6 +119,24 @@ export function NewsSettings({ onOk, onError }: Props) {
         </label>
       )}
 
+      <label className="meta-field">
+        <span className="meta-label">{t("news.maxThumbSize")}</span>
+        <select
+          className="field"
+          value={snap.config.maxThumbMb ?? 16}
+          onChange={(e) =>
+            void saveConfig({ maxThumbMb: Number(e.target.value) })
+          }
+        >
+          {[1, 2, 5, 8, 16, 32].map((mb) => (
+            <option key={mb} value={mb}>
+              {t("news.maxThumbMb", { count: mb })}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="tmn-help muted">{t("news.maxThumbHelp")}</p>
+
       <div className="tmn-section-title">{t("news.yourFeeds")}</div>
       {feeds.length === 0 && (
         <p className="tmn-help muted">{t("news.noFeeds")}</p>

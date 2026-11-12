@@ -1600,7 +1600,11 @@
     "briefCount": "Nagłówki w podsumowaniu",
     "settingsTitle": "Wiadomości",
     "openSettings": "Ustawienia wiadomości",
-    "disabledHint": "Kanały wiadomości są wyłączone. Włącz je i wybierz źródła w Ustawieniach — do tego czasu nic nie jest pobierane."
+    "disabledHint": "Kanały wiadomości są wyłączone. Włącz je i wybierz źródła w Ustawieniach — do tego czasu nic nie jest pobierane.",
+    "maxThumbSize": "Pomijaj obrazy większe niż",
+    "maxThumbMb": "{{count}} MB",
+    "maxThumbHelp": "Obrazy z kanałów powyżej tego rozmiaru nie są pobierane. Zachowane i tak są zmniejszane do miniatury karty.",
+    "thumbsProgress": "Pobieranie obrazów… {{done}}/{{total}}"
   },
   "profile": {
     "title": "Profil",
@@ -1774,6 +1778,10 @@
     "colTemp": "Temp",
     "colPrecip": "Precip",
     "colWind": "Wind",
+    "colDay": "Dzień",
+    "colCondition": "Niebo",
+    "colHighLow": "Maks. / min.",
+    "rangeBarHelp": "Paski pokazują maksimum–minimum każdego dnia w zakresie temperatur tygodnia.",
     "savedPlaces": "Zapisane miejsca",
     "primary": "główne",
     "setPrimary": "Użyj w Brief",

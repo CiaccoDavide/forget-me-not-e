@@ -1,5 +1,9 @@
 /* News main mode (#76 / #160) — skim cards; feed config lives in Settings. */
 
+.news-thumb-progress {
+  margin: 0 0 var(--space-2);
+}
+
 .news-body {
   flex: 1;
   min-height: 0;
@@ -57,7 +61,7 @@
   min-width: 0;
 }
 
-.news-card.has-thumb {
+.news-card:has(.news-card-thumb) {
   padding-top: 0;
 }
 

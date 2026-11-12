@@ -20,6 +20,15 @@ const conf = JSON.parse(
     security?: {
       csp?: string;
       dangerousDisableAssetCspModification?: boolean | string[];
+      assetProtocol?: {
+        enable?: boolean;
+        scope?:
+          | string[]
+          | {
+              allow?: string[];
+              requireLiteralLeadingDot?: boolean;
+            };
+      };
     };
   };
 };
@@ -43,4 +52,14 @@ assert(
     "(otherwise Tauri nonces style-src and voids 'unsafe-inline')",
 );
 
-console.log("csp.selftest: ok (style-src keeps 'unsafe-inline' without Tauri nonce)");
+// News thumbs live under `.forgetmenote/feeds/thumbs/`; Unix asset scope
+// defaults to requireLiteralLeadingDot and would 403 those paths.
+const assetScope = security.assetProtocol?.scope;
+assert(
+  assetScope &&
+    !Array.isArray(assetScope) &&
+    assetScope.requireLiteralLeadingDot === false,
+  "assetProtocol.scope.requireLiteralLeadingDot must be false for .forgetmenote thumbs",
+);
+
+console.log("csp.selftest: ok (style-src + .forgetmenote asset scope)");

@@ -1,6 +1,6 @@
 [package]
 name = "forget-me-note"
-version = "1.46.0"
+version = "1.51.0"
 description = "Forget me not(e) — local markdown vault"
 authors = ["you"]
 edition = "2021"
@@ -36,6 +36,8 @@ zip = { version = "2", default-features = false, features = ["deflate"] }
 sha2 = "0.10"
 libc = "0.2"
 feed-rs = "=3.0.0"
+# Decode/re-encode oversized RSS enclosures into card-sized thumbs (#160).
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif"] }
 # In-process git for Android Sync (ADR-0012 / #142). Vendored libgit2 so
 # mobile has no system `git`; HTTPS uses the crate's default TLS backend.
 git2 = { version = "0.20", default-features = false, features = ["https", "vendored-libgit2", "vendored-openssl"] }

@@ -9,6 +9,8 @@ export type NewsConfig = {
   /** Morning brief headlines (#77). */
   briefHeadlines: boolean;
   briefCount: number;
+  /** Discard remote thumbs larger than this many MB (1–64). */
+  maxThumbMb: number;
 };
 export type NewsItem = {
   id: string;

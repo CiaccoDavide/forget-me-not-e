@@ -176,28 +176,20 @@
   background: color-mix(in srgb, var(--accent) 70%, #4af);
   min-height: 2px;
 }
-.weather-daily-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
+.weather-daily-scroll {
+  overflow: auto;
+  max-height: 18rem;
 }
-.weather-daily-row {
-  display: grid;
-  grid-template-columns: 3.2rem 1fr minmax(3rem, 5rem) auto;
-  gap: 0.45rem;
-  align-items: center;
-  width: 100%;
-  text-align: start;
-  padding: 0.4rem 0.45rem;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--fg);
+.weather-range-legend {
+  margin: 0 0 0.45rem;
+  font-size: 0.78rem;
+}
+.weather-daily-table tbody tr {
   cursor: pointer;
 }
-.weather-daily-row:hover,
-.weather-daily-row:focus-visible,
-.weather-daily-row.active {
+.weather-daily-table tbody tr:hover,
+.weather-daily-table tbody tr:focus-visible,
+.weather-daily-table tbody tr.active {
   background: var(--accent-soft);
   outline: none;
 }
@@ -207,12 +199,17 @@
   border-radius: 3px;
   background: color-mix(in srgb, var(--hairline) 80%, transparent);
   overflow: hidden;
+  margin-bottom: 0.2rem;
+  min-width: 4.5rem;
 }
 .weather-daily-range-bar {
   display: block;
   height: 100%;
   border-radius: 3px;
   background: var(--accent);
+}
+.weather-daily-temps {
+  font-size: 0.8rem;
 }
 .weather-hourly-scroll {
   overflow: auto;
@@ -291,7 +288,8 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   }
 
-  .weather-split .weather-hourly-scroll {
+  .weather-split .weather-hourly-scroll,
+  .weather-split .weather-daily-scroll {
     max-height: min(28rem, 70vh);
   }
 }

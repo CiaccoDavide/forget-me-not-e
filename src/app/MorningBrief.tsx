@@ -2,6 +2,9 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { newsGet, newsMarkRead, newsRefresh, type NewsItem, type NewsSnapshot } from "../news/api";
 import { headlinesPrompt, topHeadlines } from "../news/headlines";
+import { NewsThumb } from "../news/NewsThumb";
+import { topicChipStyle } from "../news/topicColor";
+import "../news/news.css";
 import { profileRead } from "../profile/api";
 import { EMPTY_PROFILE, parseProfile, type Profile } from "../profile/profile";
 import { useTranslation } from "react-i18next";
@@ -71,6 +74,8 @@ type Props = {
   onOpenWeatherSettings?: () => void;
   /** Open the Weather mainMode panel. */
   onOpenWeatherPanel?: () => void;
+  /** Open the News mainMode panel (Brief headlines title). */
+  onOpenNewsPanel?: () => void;
   onError?: (message: string) => void;
   /** Error-severity Vault doctor count for a header badge (#119). */
   vaultDoctorErrors?: number;
@@ -97,6 +102,7 @@ export function MorningBrief({
   onNeedReadAloudVoice,
   onOpenWeatherSettings,
   onOpenWeatherPanel,
+  onOpenNewsPanel,
   onError,
   vaultDoctorErrors: vaultDoctorErrorsProp,
   onOpenVaultDoctor,
@@ -104,7 +110,7 @@ export function MorningBrief({
   onboardingCorpusDocs,
   onOnboardingStep,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [layout, setLayout] = useState<BriefLayoutPrefs>(() =>
     resolveBriefLayout(null),
   );
@@ -269,11 +275,17 @@ export function MorningBrief({
       })
       .catch(() => {});
   }, []);
+  const headlineTopicOf = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const f of news?.config.feeds ?? []) m.set(f.url, f.topic);
+    return m;
+  }, [news]);
   const headlines = useMemo(() => {
     if (!news?.config.enabled || !news.config.briefHeadlines) return [];
-    const topicOf = new Map(news.config.feeds.map((f) => [f.url, f.topic] as const));
-    return topHeadlines(news.items, profile, topicOf, news.config.briefCount);
-  }, [news, profile]);
+    return topHeadlines(news.items, profile, headlineTopicOf, news.config.briefCount);
+  }, [news, profile, headlineTopicOf]);
+  const newsTopicLabel = (topic: string) =>
+    i18n.exists(`news.topic.${topic}`) ? t(`news.topic.${topic}`) : topic;
   const openHeadline = (it: NewsItem) => {
     if (it.link) void openUrl(it.link).catch(() => {});
     void newsMarkRead([it.id], true);
@@ -930,24 +942,47 @@ export function MorningBrief({
                 case "headlines":
                   return (
                     <>
-                      <ul className="session-log-list">
-                        {headlines.map((it) => (
-                          <li key={it.id}>
-                            <button
-                              type="button"
-                              className="btn btn-ghost brief-link-btn"
-                              onClick={() => openHeadline(it)}
-                            >
-                              {it.title}
-                              <span className="muted brief-path">{it.feedTitle}</span>
-                            </button>
-                          </li>
-                        ))}
+                      <ul className="brief-news-grid">
+                        {headlines.map((it) => {
+                          const topic = headlineTopicOf.get(it.feedUrl)?.trim() ?? "";
+                          return (
+                            <li key={it.id} className="brief-news-card">
+                              <NewsThumb
+                                path={it.imagePath}
+                                ariaLabel={it.title || it.link || t("common.open")}
+                                onOpen={() => openHeadline(it)}
+                                btnClassName="brief-news-thumb-btn"
+                                imgClassName="brief-news-thumb"
+                              />
+                              <button
+                                type="button"
+                                className="brief-news-title"
+                                onClick={() => openHeadline(it)}
+                              >
+                                {it.title || it.link}
+                              </button>
+                              <div className="brief-news-meta muted">
+                                {topic ? (
+                                  <span
+                                    className="news-topic-chip"
+                                    style={topicChipStyle(topic)}
+                                  >
+                                    {newsTopicLabel(topic)}
+                                  </span>
+                                ) : null}
+                                <span>{it.feedTitle}</span>
+                              </div>
+                              {it.summary ? (
+                                <p className="brief-news-summary">{it.summary}</p>
+                              ) : null}
+                            </li>
+                          );
+                        })}
                       </ul>
                       {!quiet && (
                         <button
                           type="button"
-                          className="btn"
+                          className="btn brief-news-summarize"
                           disabled={headlineBusy}
                           onClick={() => void summarizeHeadlines()}
                         >
@@ -1030,6 +1065,7 @@ export function MorningBrief({
               }
             })();
 
+            const headlinesOpensNews = id === "headlines" && !!onOpenNewsPanel;
             return (
               <BriefSection
                 key={id}
@@ -1037,10 +1073,15 @@ export function MorningBrief({
                 title={title}
                 count={countBadge}
                 column={briefSectionColumn(id)}
-                collapsed={isCollapsed}
-                onToggleCollapse={() =>
-                  setCollapsed((prev) => ({ ...prev, [id]: !prev[id] }))
-                }
+                collapsed={headlinesOpensNews ? false : isCollapsed}
+                expandable={!headlinesOpensNews}
+                onToggleCollapse={() => {
+                  if (headlinesOpensNews) {
+                    onOpenNewsPanel?.();
+                    return;
+                  }
+                  setCollapsed((prev) => ({ ...prev, [id]: !prev[id] }));
+                }}
               >
                 {body}
               </BriefSection>
@@ -1058,6 +1099,7 @@ function BriefSection({
   count,
   column,
   collapsed,
+  expandable = true,
   onToggleCollapse,
   children,
 }: {
@@ -1066,6 +1108,8 @@ function BriefSection({
   count?: number | null;
   column: "primary" | "secondary" | "full";
   collapsed: boolean;
+  /** When false, the title button opens another view instead of collapsing. */
+  expandable?: boolean;
   onToggleCollapse: () => void;
   children: ReactNode;
 }) {
@@ -1078,7 +1122,7 @@ function BriefSection({
         <button
           type="button"
           className="btn btn-ghost brief-section-toggle"
-          aria-expanded={!collapsed}
+          aria-expanded={expandable ? !collapsed : undefined}
           onClick={onToggleCollapse}
         >
           <span className="tmn-section-title">

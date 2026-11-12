@@ -1,9 +1,10 @@
-import { convertFileSrc } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { ArrowLeft, RefreshCw, Settings } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconBtn } from "../ui/IconBtn";
+import { ProgressBar } from "../ui/ProgressBar";
 import { Row } from "../ui/Row";
 import { Spinner } from "../ui/Spinner";
 import { profileRead, recordProfileSignal } from "../profile/api";
@@ -16,8 +17,11 @@ import {
   type NewsItem,
   type NewsSnapshot,
 } from "./api";
+import { NewsThumb } from "./NewsThumb";
 import { topicChipStyle } from "./topicColor";
 import "./news.css";
+
+type ThumbProgress = { done: number; total: number };
 
 type Props = {
   onClose: () => void;
@@ -40,6 +44,7 @@ export function NewsView({
   const { t, i18n } = useTranslation();
   const [snap, setSnap] = useState<NewsSnapshot | null>(null);
   const [busy, setBusy] = useState(false);
+  const [thumbProgress, setThumbProgress] = useState<ThumbProgress | null>(null);
   const [unreadOnly, setUnreadOnly] = useState(true);
   const [feedFilter, setFeedFilter] = useState("");
 
@@ -57,10 +62,24 @@ export function NewsView({
         err(e);
       } finally {
         setBusy(false);
+        setThumbProgress(null);
       }
     },
     [err],
   );
+
+  useEffect(() => {
+    let unlisten: (() => void) | undefined;
+    void listen<ThumbProgress>("news-thumb-progress", (e) => {
+      const { done, total } = e.payload;
+      setThumbProgress(total > 0 ? { done, total } : null);
+    }).then((fn) => {
+      unlisten = fn;
+    });
+    return () => {
+      unlisten?.();
+    };
+  }, []);
 
   useEffect(() => {
     void newsGet()
@@ -187,6 +206,20 @@ export function NewsView({
           </div>
         ) : (
           <>
+            {thumbProgress ? (
+              <ProgressBar
+                className="news-thumb-progress"
+                label={t("news.thumbsProgress", {
+                  done: thumbProgress.done,
+                  total: thumbProgress.total,
+                })}
+                ratio={
+                  thumbProgress.total > 0
+                    ? thumbProgress.done / thumbProgress.total
+                    : null
+                }
+              />
+            ) : null}
             <Row gap={3} wrap className="news-filters">
               <label className="assist-web-toggle">
                 <input
@@ -223,23 +256,13 @@ export function NewsView({
                   return (
                     <li
                       key={it.id}
-                      className={`news-card${it.read ? " read" : ""}${it.imagePath ? " has-thumb" : ""}`}
+                      className={`news-card${it.read ? " read" : ""}`}
                     >
-                      {it.imagePath ? (
-                        <button
-                          type="button"
-                          className="news-card-thumb-btn"
-                          onClick={() => void open(it)}
-                          aria-label={it.title || it.link || t("common.open")}
-                        >
-                          <img
-                            className="news-card-thumb"
-                            src={convertFileSrc(it.imagePath)}
-                            alt=""
-                            loading="lazy"
-                          />
-                        </button>
-                      ) : null}
+                      <NewsThumb
+                        path={it.imagePath}
+                        ariaLabel={it.title || it.link || t("common.open")}
+                        onOpen={() => void open(it)}
+                      />
                       <button
                         type="button"
                         className="news-card-title"

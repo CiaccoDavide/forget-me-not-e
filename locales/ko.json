@@ -1600,7 +1600,11 @@
     "briefCount": "브리핑의 헤드라인 수",
     "settingsTitle": "뉴스",
     "openSettings": "뉴스 설정",
-    "disabledHint": "뉴스 피드가 꺼져 있습니다. 설정에서 켠 뒤 소스를 고를 때까지 가져오지 않습니다."
+    "disabledHint": "뉴스 피드가 꺼져 있습니다. 설정에서 켠 뒤 소스를 고를 때까지 가져오지 않습니다.",
+    "maxThumbSize": "다음보다 큰 이미지 건너뛰기",
+    "maxThumbMb": "{{count}} MB",
+    "maxThumbHelp": "이 크기보다 큰 피드 이미지는 받지 않습니다. 받는 이미지는 카드 썸네일로 축소됩니다.",
+    "thumbsProgress": "이미지 다운로드 중… {{done}}/{{total}}"
   },
   "profile": {
     "title": "프로필",
@@ -1774,6 +1778,10 @@
     "colTemp": "Temp",
     "colPrecip": "Precip",
     "colWind": "Wind",
+    "colDay": "요일",
+    "colCondition": "하늘",
+    "colHighLow": "최고 / 최저",
+    "rangeBarHelp": "막대는 주간 기온 범위 안에서 각 날의 최고〜최저를 나타냅니다.",
     "savedPlaces": "저장된 장소",
     "primary": "기본",
     "setPrimary": "Brief에 사용",

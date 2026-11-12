@@ -1,62 +1,109 @@
 ## [Unreleased]
 
+## [1.51.0] — 2026-11-12
+
+_Relax Inkdelve_
+
 ### Added
 
 - Relax game Inkdelve: a quick turn-based roguelite. Eight generated floors with a boss on floors 4 and 8, eleven enemy kinds that show what they will hit next turn, six weapons that each strike a different pattern, armour, charms, six items, 26 relics picked one of three after each floor, shops and shrines, a daily run, and runs that resume after closing the app. Drawn with vector sprites; reaching new depths unlocks starting kits and more relics (#179).
-- News first lap: responsive article card grid with colour topic chips, feed config moved to Settings → News, skim toolbar links to settings; CSP-safe thumbnails still later (#160).
+
+## [1.50.0] — 2026-11-12
+
+_News_
+
+### Added
+
+- News first lap: responsive article card grid with colour topic chips, feed config moved to Settings → News, skim toolbar links to settings (#160).
+
+### Changed
+
+- News cards show CSP-safe thumbnails: Media RSS / enclosure / HTML `content`–`summary` image URLs are cached under `.forgetmenote/feeds/thumbs/` and served via `asset:` (no remote `https:` images in the webview) (#160).
+- Morning Brief headlines use a compact News-style card grid with colour topic chips and CSP-safe thumbnails when available; the section title opens the News pane instead of collapsing.
+
+### Fixed
+
+- News thumbnails: download every missing card image on refresh (no per-refresh count cap) with a progress bar; parallel fetches + short timeouts so the bar does not stall on the first huge JPEG; Settings → News can discard remote images above a chosen size (default 16 MB); allow asset protocol access to `.forgetmenote/…` on macOS/Linux (`requireLiteralLeadingDot: false`); sniff magic bytes for correct extensions; downscale multi‑MB RSS enclosures (e.g. NASA IOTD) to a ~960px JPEG card thumb; hide broken images instead of the WebView question-mark glyph.
+
+## [1.49.0] — 2026-11-12
+
+_Weather_
+
+### Added
+
+- Weather map (off until you turn it on): country outlines bundled with the app, with Precipitation (RainViewer radar for the past two hours, then the forecast), Clouds (NASA GIBS satellite infrared where a satellite covers the place, then the forecast), Temperature and Wind layers on one timeline — play / pause, a marked “Now”, the frame time and whether it is observed or forecast. Tiles and the forecast grid are fetched from Rust into a size-capped cache outside the vault; the CSP is unchanged. Sources and limits are in ADR-0009 (#157).
 - Weather: add a saved place by precise latitude/longitude (optional name), with validation and coords shown on each place row; city search unchanged (#169).
 
 ### Changed
 
-- Settings top-level tabs split crowded subsections (Appearance, Editor, Weather, News, AI, Voice, Board, System, Vault); search and section deep-links still land correctly (#177).
-- Focus, Relax, Review, and Settings fill the main pane width; wide layouts use two columns (timer|alarms, fun-fact|games, card|stats, settings sections); Sync stays ~44rem (#176).
-- Weather pane body always fills the main column (beats the shared 44rem `tmn-pane` cap); wide layout keeps daily | hourly side-by-side; Sync still ~44rem (#175).
-- Expanded sidebar: vault / note tree first, then a vertical labeled mode list, then saved searches and perspectives; collapsed rail unchanged (#174).
-- Shared layout chrome uses `tmn-*` names (`tmn-card`, `tmn-help`, `tmn-section-title`, …); Sync / Insight keep their feature classes only inside those trees (#172).
-- Static `style={{…}}` spacing/type layout migrated to `tmn-*` utilities in `layout.css`; CI ratchet lowered to 27 dynamic-only uses (#171).
-- App frame styles stay in `shell.css` (~517 lines); Settings / Sync / Assist / sidebar / editor / calendar / Focus / and other panel rules live under `src/ui/panels/` and are imported from the shell; Mist / Graphite / Ink `--muted` nudged for WCAG AA on solid surfaces (#170).
-- News cards show CSP-safe thumbnails: Media RSS / enclosure image URLs are cached under `.forgetmenote/feeds/thumbs/` and served via `asset:` (no remote `https:` images in the webview) (#160).
-- CI fails if `style={{` usage in `src/**/*.tsx` grows past the #128 ratchet (`scripts/check-inline-styles.mjs`); panel migrations should lower the baseline (Part of #128).
-- Sidebar shows every main mode on the collapsed rail and expanded icon strip; Settings sits in the footer; the ⋯ More menu for modes is gone. Pinning only reorders (#161).
-- Morning brief fills the main pane; wide layout uses a dense two-column grid with weather/headlines spanning full width (#165).
 - Weather fills the main pane width; daily + hourly sit side-by-side above ~960px; weather styles live in `weather.css` (Sync stays 44rem) (#164).
+- Weather pane body always fills the main column (beats the shared 44rem `tmn-pane` cap); wide layout keeps daily | hourly side-by-side; Sync still ~44rem (#175).
+- Weather daily forecast is a table like hourly (day, sky, high/low with a week-relative range bar + legend, precip, wind); selecting a row still filters hourly.
+
+## [1.48.0] — 2026-11-12
+
+_Layout & shell_
+
+### Added
+
+- UI layout first lap: `--space-1…6` tokens, `Stack` / `Row` / `Card` primitives, Morning Brief static inline spacing moved to classes, Brief rules extracted to `brief.css` (#128).
+
+### Changed
+
+- CI fails if `style={{` usage in `src/**/*.tsx` grows past the #128 ratchet (`scripts/check-inline-styles.mjs`); panel migrations should lower the baseline (Part of #128).
+- App frame styles stay in `shell.css` (~517 lines); Settings / Sync / Assist / sidebar / editor / calendar / Focus / and other panel rules live under `src/ui/panels/` and are imported from the shell; Mist / Graphite / Ink `--muted` nudged for WCAG AA on solid surfaces (#170).
+- Static `style={{…}}` spacing/type layout migrated to `tmn-*` utilities in `layout.css`; CI ratchet lowered to 27 dynamic-only uses (#171).
+- Shared layout chrome uses `tmn-*` names (`tmn-card`, `tmn-help`, `tmn-section-title`, …); Sync / Insight keep their feature classes only inside those trees (#172).
+- Sidebar shows every main mode on the collapsed rail and expanded icon strip; Settings sits in the footer; the ⋯ More menu for modes is gone. Pinning only reorders (#161).
+- Expanded sidebar: vault / note tree first, then a vertical labeled mode list, then saved searches and perspectives; collapsed rail unchanged (#174).
 - Appearance theme chips are compact two-square swatches without card borders, denser grid; added Mist, Ivory, Graphite, Copper, Moss, and Ink palettes (#163).
-- Android release close-out: `allowBackup=false`, privacy note covers capture permissions + keystore recovery; pipeline (`release-android.sh`, versionCode, signing via env) ready — keystore + first GitHub Release attach stay maintainer (#150).
-- Android parity close-out: matrix rows match shipped Sync/capture/notifications/backups/phone-back; provisional performance budgets from the spike AVD; expanded device release checklist (TalkBack + fence smoke remain manual) (#149).
-- Android backups: without a folder picker, zips go to app-private `Backups/` (uninstall warning); Settings hides the path field on mobile. Vault zip / ICS / OPML already use the Save picker (#145).
-- Android capture: Share sheet (`ACTION_SEND` text/images) routes into the capture queue via deep links; launcher shortcuts; mic/camera permissions declared. Destination sheet / camera insert still polish (#144).
-- Android notifications: schedule @due tasks, @event starts, and Focus alarms on their channels; Focus phase-end uses OS Schedule.at. Boot re-register / exact-alarm OEM policy still manual (#143).
-- Android Sync: in-process `LibGit` (vendored libgit2) behind `SyncBackend`; mobile `gitSync` capability on; desktop still uses system git. Keystore-backed tokens still later (#142).
-- Touch parity: Board cards move via column select without HTML5 drag; Calendar time grid creates/opens events on tap on phone so scrolling is not stolen; desktop drag unchanged (#141).
-- Phone format bar: native due/event date pickers on the bar so Insert actions work without a physical keyboard; CJK/Gboard still a manual device check (#140).
-- Phone shell: Android hardware/gesture back pops overlays then note/mode stack (flush before leaving), Modals and palettes become bottom sheets on phone; per-mode screenshot matrix still manual (#139).
-- Android vault storage (ADR-0011): record that portable vault zip import/export is the supported uninstall-/device-move path; option C shared storage stays out of v1 (#138).
+- Morning brief fills the main pane; wide layout uses a dense two-column grid with weather/headlines spanning full width (#165).
 - Morning brief header: day title as pane hero, Dismiss today as the primary action, secondary actions (notes / read aloud / export / rollover) as quieter ghosts; help kept for screen readers without pushing content down (#155).
-- UI layout first lap: `--space-1…6` tokens, `Stack` / `Row` / `Card` primitives, Morning Brief static inline spacing moved to classes, Brief rules extracted to `brief.css` (other panels and inline-style lint still later) (#128).
+- Focus, Relax, Review, and Settings fill the main pane width; wide layouts use two columns (timer|alarms, fun-fact|games, card|stats, settings sections); Sync stays ~44rem (#176).
+- Settings top-level tabs split crowded subsections (Appearance, Editor, Weather, News, AI, Voice, Board, System, Vault); search and section deep-links still land correctly (#177).
 
 ### Fixed
 
-- Android APK launcher uses the forget-me-not icon (synced from `src-tauri/icons/android/` into `gen/android` before builds) instead of the stock Tauri/Android Studio placeholder.
 - Restored Sync panel CSS classes (`sync-pane` / `sync-card` / …) that had been rewritten to `tmn-*` inside `sync.css` during #172 (#175).
 - ProgressBar uses determinate fill when the label has a known total — including unitless `done / total` from Voice/lexicon downloads — and Whisper model progress now emits done/total MB so the bar tracks instead of ping-ponging (#168).
 - Read aloud Sample / player: load synthesized WAVs through Rust (`tts_read_wav`) instead of WKWebView asset `fetch` (opaque “Load failed” was shown as “Could not play…”), unlock Web Audio on the click gesture before synthesis, and keep synthesize errors distinct from playback-stage messages (#162).
 
+## [1.47.0] — 2026-11-12
+
+_Android_
+
 ### Added
 
-- Android build/release first lap: `applicationId` matches desktop (`com.davidecondense.forgetmenote`), `versionCode` from semver (Tauri formula), `scripts/release-android.sh` / `npm run release:android` (APK+AAB → `dist/android/` + sha256; Gradle signs when `ANDROID_KEYSTORE_*` is set), `docs/android-privacy.md`, working.md ritual. Real keystore, GitHub Release attach, and store listings still later (#150).
-- Android parity matrix first lap: `docs/android-parity.json` → generated `docs/android-parity.md` (mainModes, capabilities, key surfaces), selftest coverage, optional `cargo check --target aarch64-linux-android` in `npm run ci`, stub device matrix / budgets / release checklist. Device measurements and TalkBack pass still later (#149).
-- ADR-0013: Android on-device AI direction — sherpa-onnx for Dictation/Read aloud later, llama.cpp in-process for Assist later, Needle optional with command-palette fallback; keep ADR-0008 (no OS speech); mobile AI capabilities stay off until #147/#148. Device benchmarks still open on #146 (#146).
-- Android portable vault zip first lap: dialog allow-list remembers content URIs as well as paths, `tauri-plugin-fs` writes/reads those URIs, Settings → Export vault zip works via Save on mobile, and VaultGate can import a zip into a named managed vault. ICS/OPML/HTML Share, backups SAF, and PDF print still later (#145).
-- Android capture first lap: `forgetmenote://` deep links on mobile, disk-backed capture queue (text / URL / clip) drained when a vault opens, `shareTarget` capability, and Quick capture in the phone More sheet. Share-sheet `ACTION_SEND`, app shortcuts, and camera/mic still later (#144).
-- Android scheduled due-task notifications: channels (Tasks / Events / Alarms / Focus), permission, and cancel+reschedule of the next ~24 `@due` alerts on poll and when the app is backgrounded (ADR-free first lap). Exact alarms, Focus FGS, and boot re-register still later (#143).
-- Sync backend seam for Android: `SyncBackend` trait with desktop `CliGit` (system git) and an Android stub until in-process libgit2; ADR-0012 picks `git2` over gitoxide (no push/rebase yet) and GitHub REST. LibGit implementation and Keystore tokens still later (#142).
-- Touch first lap for tree actions: long-press opens a bottom action sheet on phone (right-click still works on desktop), Move to… uses a folder picker instead of a text prompt, HTML5 drag disabled off desktop, and hover-only chrome stays visible when `(hover: none)`. Board/calendar drag and swipe gestures still later (#141).
-- Phone format bar above the keyboard (bold/italic/link/list/heading/checkbox/wiki/tag/code/slash, undo/redo, hide keyboard), `visualViewport` inset so the caret stays visible, larger preview tap targets for tasks and wiki links; status bar hidden on phone. Date pickers, autocomplete strip, and selection chrome still later (#140).
-- Phone shell first lap: single-pane notes list ↔ note, bottom nav for pinned modes, safe-area padding, Edit/Preview only (no split), and window min size down to 320×480 so 360px layouts fit; desktop ≥1000px unchanged. Bottom sheets, hardware back, and per-mode polish still later (#139).
-- Android vaults live under the app’s private `Vaults/<name>/` folder (ADR-0011): create / open / delete by name in VaultGate, uninstall warning, flush saves when the app is backgrounded, and re-scan the open vault on resume (folder picker and zip import/export still later) (#138).
+- Android spike: Tauri 2 project under `src-tauri/gen/android/`, desktop-only modules gated, mobile capability, ADR-0010; debug APK boots on an emulator (VaultGate / note markdown in app storage) (#136).
 - Platform capability switchboard: one Rust command + TS store (`useCapability` / `IfCapable`) so Settings, Needle tools and VaultGate hide features this build cannot do; desktop stays unchanged; ad-hoc `os === "android"` checks are guarded in selftests (#137).
-- Android spike: Tauri 2 project under `src-tauri/gen/android/`, desktop-only modules gated, mobile capability, ADR-0010; debug APK boots on an emulator (VaultGate / note markdown in app storage). Layout, sync and on-device AI are later issues (#136).
-- Weather map (off until you turn it on): country outlines bundled with the app, with Precipitation (RainViewer radar for the past two hours, then the forecast), Clouds (NASA GIBS satellite infrared where a satellite covers the place, then the forecast), Temperature and Wind layers on one timeline — play / pause, a marked “Now”, the frame time and whether it is observed or forecast. Tiles and the forecast grid are fetched from Rust into a size-capped cache outside the vault; the CSP is unchanged. Sources and limits are in ADR-0009 (#157).
+- Android vaults live under the app’s private `Vaults/<name>/` folder (ADR-0011): create / open / delete by name in VaultGate, uninstall warning, flush saves when the app is backgrounded, and re-scan the open vault on resume (#138).
+- Phone shell first lap: single-pane notes list ↔ note, bottom nav for pinned modes, safe-area padding, Edit/Preview only (no split), and window min size down to 320×480 so 360px layouts fit; desktop ≥1000px unchanged (#139).
+- Phone format bar above the keyboard (bold/italic/link/list/heading/checkbox/wiki/tag/code/slash, undo/redo, hide keyboard), `visualViewport` inset so the caret stays visible, larger preview tap targets for tasks and wiki links; status bar hidden on phone (#140).
+- Touch first lap for tree actions: long-press opens a bottom action sheet on phone (right-click still works on desktop), Move to… uses a folder picker instead of a text prompt, HTML5 drag disabled off desktop, and hover-only chrome stays visible when `(hover: none)` (#141).
+- Sync backend seam for Android: `SyncBackend` trait with desktop `CliGit` (system git); ADR-0012 picks `git2` over gitoxide and GitHub REST (#142).
+- Android scheduled due-task notifications: channels (Tasks / Events / Alarms / Focus), permission, and cancel+reschedule of the next ~24 `@due` alerts on poll and when the app is backgrounded (#143).
+- Android capture first lap: `forgetmenote://` deep links on mobile, disk-backed capture queue (text / URL / clip) drained when a vault opens, `shareTarget` capability, and Quick capture in the phone More sheet (#144).
+- Android portable vault zip first lap: dialog allow-list remembers content URIs as well as paths, `tauri-plugin-fs` writes/reads those URIs, Settings → Export vault zip works via Save on mobile, and VaultGate can import a zip into a named managed vault (#145).
+- ADR-0013: Android on-device AI direction — sherpa-onnx for Dictation/Read aloud later, llama.cpp in-process for Assist later, Needle optional with command-palette fallback; keep ADR-0008 (no OS speech); mobile AI capabilities stay off until #147/#148. Device benchmarks still open on #146 (#146).
+- Android parity matrix first lap: `docs/android-parity.json` → generated `docs/android-parity.md` (mainModes, capabilities, key surfaces), selftest coverage, optional `cargo check --target aarch64-linux-android` in `npm run ci`, stub device matrix / budgets / release checklist (#149).
+- Android build/release first lap: `applicationId` matches desktop (`com.davidecondense.forgetmenote`), `versionCode` from semver (Tauri formula), `scripts/release-android.sh` / `npm run release:android` (APK+AAB → `dist/android/` + sha256; Gradle signs when `ANDROID_KEYSTORE_*` is set), `docs/android-privacy.md`, working.md ritual (#150).
+
+### Changed
+
+- Android vault storage (ADR-0011): portable vault zip import/export is the supported uninstall-/device-move path; option C shared storage stays out of v1 (#138).
+- Phone shell: Android hardware/gesture back pops overlays then note/mode stack (flush before leaving); Modals and palettes become bottom sheets on phone (#139).
+- Phone format bar: native due/event date pickers on the bar so Insert actions work without a physical keyboard (#140).
+- Touch parity: Board cards move via column select without HTML5 drag; Calendar time grid creates/opens events on tap on phone so scrolling is not stolen; desktop drag unchanged (#141).
+- Android Sync: in-process `LibGit` (vendored libgit2) behind `SyncBackend`; mobile `gitSync` capability on; desktop still uses system git. Keystore-backed tokens still later (#142).
+- Android notifications: schedule @due tasks, @event starts, and Focus alarms on their channels; Focus phase-end uses OS Schedule.at. Boot re-register / exact-alarm OEM policy still manual (#143).
+- Android capture: Share sheet (`ACTION_SEND` text/images) routes into the capture queue via deep links; launcher shortcuts; mic/camera permissions declared. Destination sheet / camera insert still polish (#144).
+- Android backups: without a folder picker, zips go to app-private `Backups/` (uninstall warning); Settings hides the path field on mobile. Vault zip / ICS / OPML already use the Save picker (#145).
+- Android parity close-out: matrix rows match shipped Sync/capture/notifications/backups/phone-back; provisional performance budgets from the spike AVD; expanded device release checklist (TalkBack + fence smoke remain manual) (#149).
+- Android release close-out: `allowBackup=false`, privacy note covers capture permissions + keystore recovery; pipeline ready — keystore + first GitHub Release attach stay maintainer (#150).
+
+### Fixed
+
+- Android APK launcher uses the forget-me-not icon (synced from `src-tauri/icons/android/` into `gen/android` before builds) instead of the stock Tauri/Android Studio placeholder.
 
 ## [1.46.0] — 2026-11-11
 

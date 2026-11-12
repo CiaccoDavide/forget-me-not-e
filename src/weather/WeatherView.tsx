@@ -112,6 +112,14 @@ export function WeatherView({ onClose, onError, onOk }: Props) {
     return forecast.hourly.filter((h) => h.time.startsWith(day)).slice(0, 24);
   }, [forecast, selectedDay]);
 
+  const weekTempSpan = useMemo(() => {
+    const days = forecast?.daily ?? [];
+    if (!days.length) return { min: 0, span: 1 };
+    const min = Math.min(...days.map((d) => d.tempMin));
+    const max = Math.max(...days.map((d) => d.tempMax));
+    return { min, span: Math.max(1, max - min) };
+  }, [forecast]);
+
   const units = forecast?.units ?? prefs?.units ?? "celsius";
   const today = forecast?.daily[0];
   const dayLen = dayLengthLabel(today?.sunrise, today?.sunset);
@@ -361,39 +369,87 @@ export function WeatherView({ onClose, onError, onOk }: Props) {
                 <div className="tmn-section-title" id="weather-daily-title">
                   {t("weather.daily")}
                 </div>
-                <div className="weather-daily-list" role="listbox" aria-label={t("weather.daily")}>
-                  {forecast.daily.map((d) => {
-                    const selected = d.date === selectedDay;
-                    const span = Math.max(1, d.tempMax - d.tempMin);
-                    const width = Math.min(100, Math.max(12, span * (units === "fahrenheit" ? 2.2 : 4)));
-                    return (
-                      <button
-                        key={d.date}
-                        type="button"
-                        role="option"
-                        aria-selected={selected}
-                        className={`weather-daily-row${selected ? " active" : ""}`}
-                        onClick={() => setSelectedDay(d.date)}
-                      >
-                        <span className="weather-daily-name">
-                          {formatWeekday(d.date, i18n.language)}
-                        </span>
-                        <span className="muted">
-                          {t(weatherCondition(d.weatherCode).labelKey)}
-                        </span>
-                        <span className="weather-daily-range" aria-hidden>
-                          <span
-                            className="weather-daily-range-bar"
-                            style={{ width: `${width}%` }}
-                          />
-                        </span>
-                        <span className="mono">
-                          {formatTemp(d.tempMax, units)}
-                          <span className="muted"> / {formatTemp(d.tempMin, units)}</span>
-                        </span>
-                      </button>
-                    );
-                  })}
+                <div className="weather-daily-scroll" tabIndex={0}>
+                  <p className="tmn-help muted weather-range-legend">
+                    {t("weather.rangeBarHelp")}
+                  </p>
+                  <table className="weather-hourly-table weather-daily-table">
+                    <caption className="visually-hidden">{t("weather.daily")}</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">{t("weather.colDay")}</th>
+                        <th scope="col">{t("weather.colCondition")}</th>
+                        <th scope="col">{t("weather.colHighLow")}</th>
+                        <th scope="col">{t("weather.colPrecip")}</th>
+                        <th scope="col">{t("weather.colWind")}</th>
+                      </tr>
+                    </thead>
+                    <tbody role="listbox" aria-label={t("weather.daily")}>
+                      {forecast.daily.map((d) => {
+                        const selected = d.date === selectedDay;
+                        const left =
+                          ((d.tempMin - weekTempSpan.min) / weekTempSpan.span) * 100;
+                        const width = Math.max(
+                          4,
+                          ((d.tempMax - d.tempMin) / weekTempSpan.span) * 100,
+                        );
+                        return (
+                          <tr
+                            key={d.date}
+                            role="option"
+                            tabIndex={0}
+                            aria-selected={selected}
+                            className={selected ? "active" : undefined}
+                            onClick={() => setSelectedDay(d.date)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                setSelectedDay(d.date);
+                              }
+                            }}
+                          >
+                            <th scope="row">{formatWeekday(d.date, i18n.language)}</th>
+                            <td className="muted">
+                              {t(weatherCondition(d.weatherCode).labelKey)}
+                            </td>
+                            <td>
+                              <div
+                                className="weather-daily-range"
+                                title={t("weather.rangeBarHelp")}
+                                aria-hidden
+                              >
+                                <span
+                                  className="weather-daily-range-bar"
+                                  style={{
+                                    width: `${width}%`,
+                                    marginInlineStart: `${left}%`,
+                                  }}
+                                />
+                              </div>
+                              <span className="mono weather-daily-temps">
+                                {formatTemp(d.tempMax, units)}
+                                <span className="muted">
+                                  {" "}
+                                  / {formatTemp(d.tempMin, units)}
+                                </span>
+                              </span>
+                            </td>
+                            <td>
+                              {d.precipProbability != null
+                                ? `${Math.round(d.precipProbability)}%`
+                                : "—"}
+                              {d.precipSum != null && d.precipSum > 0
+                                ? ` · ${formatPrecip(d.precipSum, units)}`
+                                : ""}
+                            </td>
+                            <td>
+                              {d.windMax != null ? formatWind(d.windMax, units) : "—"}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
               </section>
 
