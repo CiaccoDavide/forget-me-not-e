@@ -1896,6 +1896,11 @@
         "title": "Inkdelve",
         "blurb": "Szybkie turowe zejście: osiem pięter, dwóch bossów, za każdym razem inny build.",
         "howTo": "Poruszaj się strzałkami lub W A S D albo kliknij pole. Wejście w przeciwnika to atak. Spacja czeka. 1 i 2 używają przedmiotów.\n\nŚwiat rusza się tylko wtedy, gdy ty się ruszasz. Oznaczone pola zostaną trafione w najbliższej turze przeciwników („!”) albo w kolejnej („2”): zejdź z nich. Przeciwnicy z literą „z” jeszcze cię nie zauważyli.\n\nBroń decyduje, które pola trafiasz. Skrzynie otwierają się po wejściu w nie; ekwipunek z podłogi zamienia się z tym, który nosisz. Zejdź schodami, by wybrać jedną z trzech relikwii i iść głębiej. Pięter 4 i 8 strzeże boss.\n\nDotarcie głębiej odblokowuje zestawy startowe i dodaje relikwie do puli."
+      },
+      "strike": {
+        "title": "Inkstrike",
+        "blurb": "Roguelike z rozbijaniem cegieł: piłka jest bohaterem, a cegły się bronią.",
+        "howTo": "Piłka leci sama. Kliknij lub dotknij pola, a skręci w stronę tego punktu; strzałki (lub W A S D) skręcają ją w danym kierunku. Każdy skręt kosztuje jeden ładunek skupienia, które wraca z czasem.\n\nCegły to wrogowie: rozbij wszystkie, by oczyścić salę. Jedne strzelają, inne ranią przy dotyku, inne leczą, dzielą się, wybuchają, przyciągają piłkę albo wyrzucają ją w dal. Ząbkowana krawędź na dole to otchłań: jej dotknięcie kosztuje zdrowie. W oznaczone kolumny za chwilę uderzy piorun.\n\nPo każdej sali wydaj złoto w sklepie na umiejętności, przedmioty, relikwie i ulepszenia. Wszystko, co kupisz, zostaje z tobą między podejściami; złoto nie. Umiejętności uruchamiają się same; przedmioty i relikwie zmieniają to, co robią pociski, wybuchy, pioruny i aury, i tak się łączą.\n\nCo piąta sala to boss. Pokonanie go pozwala zaczynać kolejne podejścia od następnej sali."
       }
     },
     "words": {
@@ -2299,6 +2304,175 @@
         "waterborne": {
           "name": "Dziecko wody",
           "desc": "Gdy stoisz w wodzie, trafienia zadają ci o 1 mniej."
+        }
+      }
+    },
+    "strike": {
+      "statusLine": "Sala {{room}} · PŻ {{hp}}/{{max}} · złoto: {{gold}}",
+      "statLine": "Zdrowie {{hp}} · Moc {{power}} · Skupienie {{focus}} · Krytyk {{crit}}%",
+      "loadoutTitle": "Twoja piłka",
+      "skills": "Umiejętności",
+      "items": "Przedmioty",
+      "relics": "Relikwie",
+      "none": "Jeszcze nic. Kupuj w sklepie między salami: wszystko zostaje z tobą.",
+      "continueRun": "Kontynuuj: sala {{n}}, złoto: {{gold}}",
+      "startAt": "Nowe podejście od sali {{n}}",
+      "record": "Najgłębsza oczyszczona sala {{best}} · podejścia {{runs}}",
+      "mend": "Ulecz 4 PŻ",
+      "upgrade": "{{stat}} +1",
+      "canvasLabel": "Pole Inkstrike, sala {{room}}. Kliknij lub użyj strzałek, by skręcić piłką.",
+      "shopTitle": "Sala {{room}} oczyszczona",
+      "goldLine": "złoto: {{n}}",
+      "hp": "PŻ",
+      "bought": "kupione",
+      "shopNote": "To, co kupisz, zostaje z tobą między podejściami. Złoto nie.",
+      "nextRoom": "Sala {{n}}",
+      "toLoadout": "Wróć do swojej piłki",
+      "deadTitle": "Piłka pękła w sali {{room}}",
+      "deadText": "Złoto przepadło. Wszystko, co kupiono, nadal jest twoje.",
+      "focus": "Skupienie",
+      "deflectHint": "Kliknij pole lub użyj strzałek, by skręcić piłką. Każdy skręt kosztuje jedno skupienie.",
+      "stat": {
+        "hp": "Zdrowie",
+        "power": "Moc",
+        "focus": "Skupienie",
+        "luck": "Szczęście"
+      },
+      "statDesc": {
+        "hp": "+2 maksymalne PŻ.",
+        "power": "+1 obrażenie na trafienie.",
+        "focus": "+1 ładunek skupienia; wraca szybciej.",
+        "luck": "+6% trafień krytycznych i +10% złota."
+      },
+      "boss": {
+        "bastion": "Bastion",
+        "hive": "Ul",
+        "storm": "Jądro burzy"
+      },
+      "skill": {
+        "volley": {
+          "name": "Salwa",
+          "desc": "Skręt piłki wystrzeliwuje trzy pociski w nowym kierunku."
+        },
+        "burst": {
+          "name": "Wybuch",
+          "desc": "Co piąte trafienie cegły wybucha."
+        },
+        "arc": {
+          "name": "Łuk",
+          "desc": "Trafienie posyła piorun na pobliskie cegły i je poraża."
+        },
+        "aura": {
+          "name": "Aura żaru",
+          "desc": "Cegły blisko piłki płoną."
+        },
+        "hex": {
+          "name": "Klątwa",
+          "desc": "Trafione cegły stają się kruche i otrzymują o 1 więcej obrażeń."
+        },
+        "turret": {
+          "name": "Wieżyczka",
+          "desc": "Sama strzela do najbliższej cegły."
+        },
+        "ward": {
+          "name": "Osłona",
+          "desc": "Otrzymanie obrażeń stawia tarczę i usuwa pobliskie strzały."
+        },
+        "dash": {
+          "name": "Zryw",
+          "desc": "Skręt piłki pozwala jej przez chwilę przebijać cegły."
+        },
+        "charge": {
+          "name": "Ładunek",
+          "desc": "Po odbiciu od ściany następne trafienie jest podwójne."
+        },
+        "swarm": {
+          "name": "Rój",
+          "desc": "Zabójstwo wypuszcza dwie samonaprowadzające iskry."
+        }
+      },
+      "item": {
+        "powder": {
+          "name": "Worek prochu",
+          "desc": "Twoje pociski wybuchają przy trafieniu."
+        },
+        "prism": {
+          "name": "Pryzmat",
+          "desc": "Piorun przeskakuje na dwie cegły więcej."
+        },
+        "tinder": {
+          "name": "Krzesiwo",
+          "desc": "Twoje wybuchy podpalają cegły."
+        },
+        "conductor": {
+          "name": "Przewodnik",
+          "desc": "Twoje pociski niosą iskrę, która poraża trafiony cel i skacze dalej."
+        },
+        "heavy": {
+          "name": "Ciężki rdzeń",
+          "desc": "+1 moc, nieco wolniej."
+        },
+        "feather": {
+          "name": "Piórkowa skorupa",
+          "desc": "+1 ładunek skupienia; wraca szybciej."
+        },
+        "plating": {
+          "name": "Opancerzenie",
+          "desc": "+4 maksymalne PŻ."
+        },
+        "lens": {
+          "name": "Soczewka",
+          "desc": "Szersza aura, która czyni też cegły kruchymi."
+        },
+        "coin": {
+          "name": "Szczęśliwa moneta",
+          "desc": "+40% złota."
+        },
+        "spikes": {
+          "name": "Kolczasty kadłub",
+          "desc": "Cierniste cegły już nie ranią i otrzymują o 1 więcej obrażeń."
+        }
+      },
+      "relic": {
+        "overload": {
+          "name": "Przeciążenie",
+          "desc": "Piorun trafiający w płonącą cegłę sprawia, że ta wybucha."
+        },
+        "echo": {
+          "name": "Echo",
+          "desc": "Co trzecie uruchomienie umiejętności dzieje się dwa razy."
+        },
+        "vampire": {
+          "name": "Pijawka",
+          "desc": "Co ósme zabójstwo leczy 1."
+        },
+        "secondwind": {
+          "name": "Drugi oddech",
+          "desc": "Raz na podejście przeżywasz śmiertelny cios z 4 PŻ."
+        },
+        "abysswalker": {
+          "name": "Wędrowiec otchłani",
+          "desc": "Otchłań kosztuje połowę zdrowia."
+        },
+        "chain": {
+          "name": "Reakcja łańcuchowa",
+          "desc": "Cegły zniszczone przez wybuch wybuchają."
+        },
+        "momentum": {
+          "name": "Rozpęd",
+          "desc": "Każde kolejne trafienie bez dotknięcia ściany zadaje +1 (do +3)."
+        },
+        "bounty": {
+          "name": "Nagroda",
+          "desc": "Bossowie płacą podwójnie."
+        },
+        "static": {
+          "name": "Pole statyczne",
+          "desc": "Pięć odbić od ścian ładuje piłkę; następne trafienie wyzwala piorun."
+        },
+        "glass": {
+          "name": "Szklana piłka",
+          "desc": "+2 moc, −4 maksymalne PŻ."
         }
       }
     }

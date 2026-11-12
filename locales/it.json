@@ -1896,6 +1896,11 @@
         "title": "Inkdelve",
         "blurb": "Una discesa rapida a turni: otto piani, due boss, una build nuova a ogni partita.",
         "howTo": "Muoviti con i tasti freccia o W A S D, oppure clicca una cella. Camminare contro un nemico lo attacca. Spazio fa passare il turno. 1 e 2 usano i tuoi oggetti.\n\nIl mondo si muove solo quando ti muovi tu. Le celle segnate verranno colpite al prossimo turno dei nemici (“!”) o a quello dopo (“2”): spostati. I nemici con la “z” non ti hanno ancora notato.\n\nL'arma decide quali celle colpisci. I forzieri si aprono camminandoci contro; l'equipaggiamento a terra si scambia con quello che porti. Prendi le scale per scegliere una reliquia su tre e scendere. Un boss sorveglia i piani 4 e 8.\n\nRaggiungere nuove profondità sblocca kit iniziali e aggiunge reliquie alla riserva."
+      },
+      "strike": {
+        "title": "Inkstrike",
+        "blurb": "Un roguelike spaccamattoni: la palla è l'eroe e i mattoni reagiscono.",
+        "howTo": "La palla vola da sola. Clicca o tocca il campo e gira verso quel punto; i tasti freccia (o W A S D) la girano in quella direzione. Ogni deviazione spende una carica di concentrazione, che torna col tempo.\n\nI mattoni sono nemici: rompili tutti per superare la stanza. Alcuni sparano, altri feriscono al contatto, altri curano, si dividono, esplodono, attirano la palla o la scagliano via. Il bordo dentato in basso è l'abisso: toccarlo costa salute. Le colonne segnate stanno per essere colpite da un fulmine.\n\nDopo ogni stanza spendi l'oro in bottega per abilità, oggetti, reliquie e potenziamenti. Tutto ciò che compri resta tuo tra una partita e l'altra; l'oro no. Le abilità scattano da sole al loro innesco; oggetti e reliquie cambiano ciò che fanno proiettili, esplosioni, fulmini e aure, e così si combinano.\n\nOgni quinta stanza è un boss. Batterne uno permette alle partite successive di iniziare dalla stanza dopo."
       }
     },
     "words": {
@@ -2299,6 +2304,175 @@
         "waterborne": {
           "name": "Figlio dell'acqua",
           "desc": "Stando in acqua, i colpi ti fanno 1 danno in meno."
+        }
+      }
+    },
+    "strike": {
+      "statusLine": "Stanza {{room}} · PV {{hp}}/{{max}} · {{gold}} oro",
+      "statLine": "Salute {{hp}} · Potenza {{power}} · Concentrazione {{focus}} · Critico {{crit}}%",
+      "loadoutTitle": "La tua palla",
+      "skills": "Abilità",
+      "items": "Oggetti",
+      "relics": "Reliquie",
+      "none": "Ancora niente. Compra in bottega tra una stanza e l'altra: resta tutto con te.",
+      "continueRun": "Continua: stanza {{n}}, {{gold}} oro",
+      "startAt": "Nuova partita dalla stanza {{n}}",
+      "record": "Stanza più profonda superata {{best}} · partite {{runs}}",
+      "mend": "Cura 4 PV",
+      "upgrade": "{{stat}} +1",
+      "canvasLabel": "Campo di Inkstrike, stanza {{room}}. Clicca o usa i tasti freccia per deviare la palla.",
+      "shopTitle": "Stanza {{room}} superata",
+      "goldLine": "{{n}} oro",
+      "hp": "PV",
+      "bought": "comprato",
+      "shopNote": "Ciò che compri resta con te tra le partite. L'oro no.",
+      "nextRoom": "Stanza {{n}}",
+      "toLoadout": "Torna alla tua palla",
+      "deadTitle": "La palla si è rotta nella stanza {{room}}",
+      "deadText": "L'oro è perduto. Tutto ciò che hai comprato è ancora tuo.",
+      "focus": "Concentrazione",
+      "deflectHint": "Clicca il campo, o usa i tasti freccia, per deviare la palla. Ogni deviazione spende una concentrazione.",
+      "stat": {
+        "hp": "Salute",
+        "power": "Potenza",
+        "focus": "Concentrazione",
+        "luck": "Fortuna"
+      },
+      "statDesc": {
+        "hp": "+2 PV massimi.",
+        "power": "+1 danno per colpo.",
+        "focus": "+1 carica di concentrazione; torna più in fretta.",
+        "luck": "+6% di colpi critici e +10% di oro."
+      },
+      "boss": {
+        "bastion": "Bastione",
+        "hive": "Alveare",
+        "storm": "Nucleo di tempesta"
+      },
+      "skill": {
+        "volley": {
+          "name": "Raffica",
+          "desc": "Deviare la palla spara tre proiettili lungo la nuova rotta."
+        },
+        "burst": {
+          "name": "Scoppio",
+          "desc": "Ogni quinto mattone colpito esplode."
+        },
+        "arc": {
+          "name": "Arco",
+          "desc": "Un colpo fa saltare un fulmine sui mattoni vicini, folgorandoli."
+        },
+        "aura": {
+          "name": "Aura di brace",
+          "desc": "I mattoni vicini alla palla bruciano."
+        },
+        "hex": {
+          "name": "Maleficio",
+          "desc": "I mattoni che colpisci diventano fragili e subiscono 1 danno in più."
+        },
+        "turret": {
+          "name": "Torretta",
+          "desc": "Spara da sola al mattone più vicino."
+        },
+        "ward": {
+          "name": "Barriera",
+          "desc": "Subire un danno alza uno scudo e cancella i colpi vicini."
+        },
+        "dash": {
+          "name": "Scatto",
+          "desc": "Deviare la palla le fa trapassare i mattoni per un istante."
+        },
+        "charge": {
+          "name": "Carica",
+          "desc": "Dopo un rimbalzo sul muro, il colpo successivo è doppio."
+        },
+        "swarm": {
+          "name": "Sciame",
+          "desc": "Un'uccisione libera due scintille a ricerca."
+        }
+      },
+      "item": {
+        "powder": {
+          "name": "Sacca di polvere",
+          "desc": "I tuoi proiettili esplodono all'impatto."
+        },
+        "prism": {
+          "name": "Prisma",
+          "desc": "Il fulmine salta su altri due mattoni."
+        },
+        "tinder": {
+          "name": "Acciarino",
+          "desc": "Le tue esplosioni incendiano i mattoni."
+        },
+        "conductor": {
+          "name": "Conduttore",
+          "desc": "I tuoi proiettili portano una scintilla che folgora ciò che colpiscono e salta oltre."
+        },
+        "heavy": {
+          "name": "Nucleo pesante",
+          "desc": "+1 potenza, un po' più lenta."
+        },
+        "feather": {
+          "name": "Guscio di piuma",
+          "desc": "+1 carica di concentrazione; torna più in fretta."
+        },
+        "plating": {
+          "name": "Corazzatura",
+          "desc": "+4 PV massimi."
+        },
+        "lens": {
+          "name": "Lente",
+          "desc": "Un'aura più ampia che rende anche fragili i mattoni."
+        },
+        "coin": {
+          "name": "Moneta fortunata",
+          "desc": "+40% di oro."
+        },
+        "spikes": {
+          "name": "Scafo chiodato",
+          "desc": "I mattoni spinosi non feriscono più e subiscono 1 danno in più."
+        }
+      },
+      "relic": {
+        "overload": {
+          "name": "Sovraccarico",
+          "desc": "Un fulmine che colpisce un mattone in fiamme lo fa esplodere."
+        },
+        "echo": {
+          "name": "Eco",
+          "desc": "Ogni terzo innesco di abilità avviene due volte."
+        },
+        "vampire": {
+          "name": "Sanguisuga",
+          "desc": "Ogni ottava uccisione cura 1."
+        },
+        "secondwind": {
+          "name": "Secondo fiato",
+          "desc": "Una volta per partita, sopravvivi a un colpo fatale con 4 PV."
+        },
+        "abysswalker": {
+          "name": "Camminatore dell'abisso",
+          "desc": "L'abisso costa metà salute."
+        },
+        "chain": {
+          "name": "Reazione a catena",
+          "desc": "I mattoni distrutti da un'esplosione esplodono."
+        },
+        "momentum": {
+          "name": "Slancio",
+          "desc": "Ogni colpo di fila senza toccare un muro fa +1 (fino a +3)."
+        },
+        "bounty": {
+          "name": "Taglia",
+          "desc": "I boss pagano oro doppio."
+        },
+        "static": {
+          "name": "Campo statico",
+          "desc": "Cinque rimbalzi sui muri caricano la palla; il colpo successivo scatena un fulmine."
+        },
+        "glass": {
+          "name": "Palla di vetro",
+          "desc": "+2 potenza, −4 PV massimi."
         }
       }
     }

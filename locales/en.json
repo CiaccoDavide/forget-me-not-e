@@ -1896,6 +1896,11 @@
         "title": "Inkdelve",
         "blurb": "A quick turn-based descent: eight floors, two bosses, a new build every run.",
         "howTo": "Move with the arrow keys or W A S D, or click a cell. Walking into an enemy attacks it. Space waits. 1 and 2 use your items.\n\nThe world moves only when you do. Marked cells will be struck on the enemies' next turn (“!”) or the one after (“2”): step out of them. Enemies marked “z” have not noticed you yet.\n\nYour weapon decides which cells you hit. Chests open when you walk into them; gear on the floor swaps with what you carry. Take the stairs to pick one of three relics and go deeper. A boss guards floors 4 and 8.\n\nReaching new depths unlocks starting kits and adds relics to the pool."
+      },
+      "strike": {
+        "title": "Inkstrike",
+        "blurb": "A brick-breaker roguelike: the ball is the hero, and the bricks fight back.",
+        "howTo": "The ball flies by itself. Click or tap the field and it turns towards that point; the arrow keys (or W A S D) turn it in that direction. Each turn spends one focus charge, and focus comes back with time.\n\nBricks are enemies: break them all to clear the room. Some shoot, some hurt to touch, some heal, split, explode, pull the ball in or send it flying. The toothed edge at the bottom is the abyss: touching it costs health. Marked columns are about to be struck by lightning.\n\nAfter each room, spend gold in the shop on skills, items, relics and stat upgrades. Everything you buy stays with you between runs; gold does not. Skills fire by themselves on their trigger; items and relics change what bullets, explosions, lightning and auras do, so they combine.\n\nEvery fifth room is a boss. Beating one lets later runs start from the next room."
       }
     },
     "words": {
@@ -2299,6 +2304,175 @@
         "waterborne": {
           "name": "Waterborne",
           "desc": "Standing in water, hits deal 1 less to you."
+        }
+      }
+    },
+    "strike": {
+      "statusLine": "Room {{room}} · HP {{hp}}/{{max}} · {{gold}} gold",
+      "statLine": "Health {{hp}} · Power {{power}} · Focus {{focus}} · Critical {{crit}}%",
+      "loadoutTitle": "Your ball",
+      "skills": "Skills",
+      "items": "Items",
+      "relics": "Relics",
+      "none": "Nothing yet. Buy things in the shop between rooms; they stay with you.",
+      "continueRun": "Continue: room {{n}}, {{gold}} gold",
+      "startAt": "New run from room {{n}}",
+      "record": "Deepest room cleared {{best}} · runs {{runs}}",
+      "mend": "Mend 4 health",
+      "upgrade": "{{stat}} +1",
+      "canvasLabel": "Inkstrike field, room {{room}}. Click or use the arrow keys to turn the ball.",
+      "shopTitle": "Room {{room}} cleared",
+      "goldLine": "{{n}} gold",
+      "hp": "HP",
+      "bought": "bought",
+      "shopNote": "What you buy stays with you between runs. Gold does not.",
+      "nextRoom": "Room {{n}}",
+      "toLoadout": "Back to your ball",
+      "deadTitle": "The ball broke in room {{room}}",
+      "deadText": "The gold is gone. Everything you bought is still yours.",
+      "focus": "Focus",
+      "deflectHint": "Click the field, or use the arrow keys, to turn the ball. Each turn spends one focus.",
+      "stat": {
+        "hp": "Health",
+        "power": "Power",
+        "focus": "Focus",
+        "luck": "Luck"
+      },
+      "statDesc": {
+        "hp": "+2 maximum health.",
+        "power": "+1 damage per hit.",
+        "focus": "+1 focus charge; focus returns faster.",
+        "luck": "+6% critical hits and +10% gold."
+      },
+      "boss": {
+        "bastion": "Bastion",
+        "hive": "Hive",
+        "storm": "Storm core"
+      },
+      "skill": {
+        "volley": {
+          "name": "Volley",
+          "desc": "Turning the ball fires three bullets along its new heading."
+        },
+        "burst": {
+          "name": "Burst",
+          "desc": "Every fifth brick hit explodes."
+        },
+        "arc": {
+          "name": "Arc",
+          "desc": "A hit sends lightning jumping to nearby bricks, shocking them."
+        },
+        "aura": {
+          "name": "Ember aura",
+          "desc": "Bricks close to the ball burn."
+        },
+        "hex": {
+          "name": "Hex",
+          "desc": "Bricks you hit become brittle and take 1 more damage."
+        },
+        "turret": {
+          "name": "Turret",
+          "desc": "Fires at the nearest brick by itself."
+        },
+        "ward": {
+          "name": "Ward",
+          "desc": "Getting hurt raises a shield and clears nearby shots."
+        },
+        "dash": {
+          "name": "Dash",
+          "desc": "Turning the ball lets it pierce through bricks for a moment."
+        },
+        "charge": {
+          "name": "Charge",
+          "desc": "After a wall bounce, the next hit deals double."
+        },
+        "swarm": {
+          "name": "Swarm",
+          "desc": "A kill releases two homing sparks."
+        }
+      },
+      "item": {
+        "powder": {
+          "name": "Powder bag",
+          "desc": "Your bullets explode on impact."
+        },
+        "prism": {
+          "name": "Prism",
+          "desc": "Lightning jumps to two more bricks."
+        },
+        "tinder": {
+          "name": "Tinderbox",
+          "desc": "Your explosions set bricks on fire."
+        },
+        "conductor": {
+          "name": "Conductor",
+          "desc": "Your bullets carry a spark that shocks what they hit and arcs on."
+        },
+        "heavy": {
+          "name": "Heavy core",
+          "desc": "+1 power, a little slower."
+        },
+        "feather": {
+          "name": "Feather shell",
+          "desc": "+1 focus charge; focus returns faster."
+        },
+        "plating": {
+          "name": "Plating",
+          "desc": "+4 maximum health."
+        },
+        "lens": {
+          "name": "Lens",
+          "desc": "A wider aura that also makes bricks brittle."
+        },
+        "coin": {
+          "name": "Lucky coin",
+          "desc": "+40% gold."
+        },
+        "spikes": {
+          "name": "Spiked hull",
+          "desc": "Thorn bricks no longer hurt and take 1 more damage."
+        }
+      },
+      "relic": {
+        "overload": {
+          "name": "Overload",
+          "desc": "Lightning striking a burning brick makes it explode."
+        },
+        "echo": {
+          "name": "Echo",
+          "desc": "Every third skill trigger happens twice."
+        },
+        "vampire": {
+          "name": "Leech",
+          "desc": "Every eighth kill heals 1."
+        },
+        "secondwind": {
+          "name": "Second wind",
+          "desc": "Once per run, survive a fatal blow with 4 health."
+        },
+        "abysswalker": {
+          "name": "Abyss walker",
+          "desc": "The abyss costs half as much health."
+        },
+        "chain": {
+          "name": "Chain reaction",
+          "desc": "Bricks destroyed by an explosion explode."
+        },
+        "momentum": {
+          "name": "Momentum",
+          "desc": "Each hit in a row without touching a wall deals +1 (up to +3)."
+        },
+        "bounty": {
+          "name": "Bounty",
+          "desc": "Bosses pay double gold."
+        },
+        "static": {
+          "name": "Static field",
+          "desc": "Five wall bounces charge the ball; the next hit releases lightning."
+        },
+        "glass": {
+          "name": "Glass ball",
+          "desc": "+2 power, −4 maximum health."
         }
       }
     }

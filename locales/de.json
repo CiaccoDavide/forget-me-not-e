@@ -1896,6 +1896,11 @@
         "title": "Inkdelve",
         "blurb": "Ein schneller, rundenbasierter Abstieg: acht Ebenen, zwei Bosse, jedes Mal ein neuer Build.",
         "howTo": "Bewege dich mit den Pfeiltasten oder W A S D oder klicke ein Feld an. Wer in einen Gegner läuft, greift ihn an. Die Leertaste wartet. 1 und 2 benutzen deine Gegenstände.\n\nDie Welt bewegt sich nur, wenn du dich bewegst. Markierte Felder werden im nächsten Zug der Gegner getroffen („!“) oder im übernächsten („2“): Geh raus. Gegner mit „z“ haben dich noch nicht bemerkt.\n\nDeine Waffe bestimmt, welche Felder du triffst. Truhen öffnen sich, wenn du gegen sie läufst; Ausrüstung am Boden tauscht mit dem, was du trägst. Nimm die Treppe, wähle eines von drei Relikten und steige tiefer. Auf Ebene 4 und 8 wartet ein Boss.\n\nNeue Tiefen schalten Startpakete frei und bringen weitere Relikte in den Vorrat."
+      },
+      "strike": {
+        "title": "Inkstrike",
+        "blurb": "Ein Brick-Breaker-Roguelike: Der Ball ist der Held, und die Steine wehren sich.",
+        "howTo": "Der Ball fliegt von selbst. Klicke oder tippe auf das Feld, und er dreht sich zu diesem Punkt; die Pfeiltasten (oder W A S D) drehen ihn in diese Richtung. Jede Wendung kostet eine Fokusladung, und Fokus kehrt mit der Zeit zurück.\n\nSteine sind Gegner: Zerbrich alle, um den Raum zu räumen. Manche schießen, manche verletzen bei Berührung, manche heilen, teilen sich, explodieren, ziehen den Ball an oder schleudern ihn weg. Die gezackte Kante unten ist der Abgrund: Ihn zu berühren kostet Gesundheit. Markierte Spalten werden gleich vom Blitz getroffen.\n\nNach jedem Raum gibst du Gold im Laden für Fähigkeiten, Gegenstände, Relikte und Wertverbesserungen aus. Alles Gekaufte bleibt dir zwischen den Läufen erhalten; Gold nicht. Fähigkeiten lösen von selbst aus; Gegenstände und Relikte verändern, was Kugeln, Explosionen, Blitze und Auren tun, und so greifen sie ineinander.\n\nJeder fünfte Raum ist ein Boss. Wer einen besiegt, kann spätere Läufe im Raum danach beginnen."
       }
     },
     "words": {
@@ -2299,6 +2304,175 @@
         "waterborne": {
           "name": "Wassergeboren",
           "desc": "Im Wasser verursachen Treffer bei dir 1 weniger."
+        }
+      }
+    },
+    "strike": {
+      "statusLine": "Raum {{room}} · LP {{hp}}/{{max}} · {{gold}} Gold",
+      "statLine": "Gesundheit {{hp}} · Kraft {{power}} · Fokus {{focus}} · Kritisch {{crit}} %",
+      "loadoutTitle": "Dein Ball",
+      "skills": "Fähigkeiten",
+      "items": "Gegenstände",
+      "relics": "Relikte",
+      "none": "Noch nichts. Kaufe im Laden zwischen den Räumen ein: Alles bleibt bei dir.",
+      "continueRun": "Fortsetzen: Raum {{n}}, {{gold}} Gold",
+      "startAt": "Neuer Lauf ab Raum {{n}}",
+      "record": "Tiefster geräumter Raum {{best}} · Läufe {{runs}}",
+      "mend": "4 LP heilen",
+      "upgrade": "{{stat}} +1",
+      "canvasLabel": "Inkstrike-Spielfeld, Raum {{room}}. Klicke oder nutze die Pfeiltasten, um den Ball zu wenden.",
+      "shopTitle": "Raum {{room}} geräumt",
+      "goldLine": "{{n}} Gold",
+      "hp": "LP",
+      "bought": "gekauft",
+      "shopNote": "Was du kaufst, bleibt dir zwischen den Läufen. Gold nicht.",
+      "nextRoom": "Raum {{n}}",
+      "toLoadout": "Zurück zu deinem Ball",
+      "deadTitle": "Der Ball ist in Raum {{room}} zerbrochen",
+      "deadText": "Das Gold ist weg. Alles Gekaufte gehört weiter dir.",
+      "focus": "Fokus",
+      "deflectHint": "Klicke auf das Feld oder nutze die Pfeiltasten, um den Ball zu wenden. Jede Wendung kostet einen Fokus.",
+      "stat": {
+        "hp": "Gesundheit",
+        "power": "Kraft",
+        "focus": "Fokus",
+        "luck": "Glück"
+      },
+      "statDesc": {
+        "hp": "+2 maximale LP.",
+        "power": "+1 Schaden pro Treffer.",
+        "focus": "+1 Fokusladung; Fokus kehrt schneller zurück.",
+        "luck": "+6 % kritische Treffer und +10 % Gold."
+      },
+      "boss": {
+        "bastion": "Bastion",
+        "hive": "Schwarmstock",
+        "storm": "Sturmkern"
+      },
+      "skill": {
+        "volley": {
+          "name": "Salve",
+          "desc": "Wendet der Ball, feuert er drei Kugeln in die neue Richtung."
+        },
+        "burst": {
+          "name": "Ausbruch",
+          "desc": "Jeder fünfte Steintreffer explodiert."
+        },
+        "arc": {
+          "name": "Lichtbogen",
+          "desc": "Ein Treffer lässt einen Blitz auf nahe Steine überspringen und schockt sie."
+        },
+        "aura": {
+          "name": "Glutaura",
+          "desc": "Steine nahe am Ball brennen."
+        },
+        "hex": {
+          "name": "Fluch",
+          "desc": "Getroffene Steine werden spröde und erleiden 1 Schaden mehr."
+        },
+        "turret": {
+          "name": "Geschütz",
+          "desc": "Feuert von selbst auf den nächsten Stein."
+        },
+        "ward": {
+          "name": "Schutzwall",
+          "desc": "Wird der Ball verletzt, entsteht ein Schild, und nahe Schüsse verschwinden."
+        },
+        "dash": {
+          "name": "Sprint",
+          "desc": "Wendet der Ball, durchschlägt er kurz die Steine."
+        },
+        "charge": {
+          "name": "Aufladung",
+          "desc": "Nach einem Wandabpraller trifft der nächste Treffer doppelt."
+        },
+        "swarm": {
+          "name": "Schwarm",
+          "desc": "Ein Sieg setzt zwei zielsuchende Funken frei."
+        }
+      },
+      "item": {
+        "powder": {
+          "name": "Pulverbeutel",
+          "desc": "Deine Kugeln explodieren beim Aufprall."
+        },
+        "prism": {
+          "name": "Prisma",
+          "desc": "Blitze springen auf zwei weitere Steine über."
+        },
+        "tinder": {
+          "name": "Zunderdose",
+          "desc": "Deine Explosionen setzen Steine in Brand."
+        },
+        "conductor": {
+          "name": "Leiter",
+          "desc": "Deine Kugeln tragen einen Funken, der das Getroffene schockt und weiterspringt."
+        },
+        "heavy": {
+          "name": "Schwerer Kern",
+          "desc": "+1 Kraft, etwas langsamer."
+        },
+        "feather": {
+          "name": "Federhülle",
+          "desc": "+1 Fokusladung; Fokus kehrt schneller zurück."
+        },
+        "plating": {
+          "name": "Panzerung",
+          "desc": "+4 maximale LP."
+        },
+        "lens": {
+          "name": "Linse",
+          "desc": "Eine größere Aura, die Steine zudem spröde macht."
+        },
+        "coin": {
+          "name": "Glücksmünze",
+          "desc": "+40 % Gold."
+        },
+        "spikes": {
+          "name": "Stachelrumpf",
+          "desc": "Dornensteine verletzen nicht mehr und erleiden 1 Schaden mehr."
+        }
+      },
+      "relic": {
+        "overload": {
+          "name": "Überladung",
+          "desc": "Trifft ein Blitz einen brennenden Stein, explodiert dieser."
+        },
+        "echo": {
+          "name": "Echo",
+          "desc": "Jede dritte Fähigkeitsauslösung geschieht zweimal."
+        },
+        "vampire": {
+          "name": "Blutegel",
+          "desc": "Jeder achte Sieg heilt 1."
+        },
+        "secondwind": {
+          "name": "Zweiter Atem",
+          "desc": "Einmal pro Lauf überlebst du einen tödlichen Treffer mit 4 LP."
+        },
+        "abysswalker": {
+          "name": "Abgrundgänger",
+          "desc": "Der Abgrund kostet nur halb so viel Gesundheit."
+        },
+        "chain": {
+          "name": "Kettenreaktion",
+          "desc": "Steine, die eine Explosion zerstört, explodieren."
+        },
+        "momentum": {
+          "name": "Schwung",
+          "desc": "Jeder Treffer in Folge ohne Wandberührung verursacht +1 (bis +3)."
+        },
+        "bounty": {
+          "name": "Kopfgeld",
+          "desc": "Bosse zahlen doppeltes Gold."
+        },
+        "static": {
+          "name": "Statisches Feld",
+          "desc": "Fünf Wandabpraller laden den Ball auf; der nächste Treffer entlädt einen Blitz."
+        },
+        "glass": {
+          "name": "Glasball",
+          "desc": "+2 Kraft, −4 maximale LP."
         }
       }
     }

@@ -1896,6 +1896,11 @@
         "title": "Inkdelve",
         "blurb": "Une descente rapide au tour par tour : huit étages, deux boss, un build différent à chaque partie.",
         "howTo": "Déplacez-vous avec les flèches ou W A S D, ou cliquez sur une case. Marcher sur un ennemi l'attaque. Espace passe le tour. 1 et 2 utilisent vos objets.\n\nLe monde ne bouge que lorsque vous bougez. Les cases marquées seront frappées au prochain tour des ennemis (« ! ») ou au suivant (« 2 ») : sortez-en. Les ennemis marqués « z » ne vous ont pas encore remarqué.\n\nVotre arme décide des cases touchées. Les coffres s'ouvrent quand on marche dessus ; l'équipement au sol s'échange avec celui que vous portez. Prenez l'escalier pour choisir une relique parmi trois et descendre. Un boss garde les étages 4 et 8.\n\nAtteindre de nouvelles profondeurs débloque des kits de départ et ajoute des reliques à la réserve."
+      },
+      "strike": {
+        "title": "Inkstrike",
+        "blurb": "Un casse-briques roguelike : la balle est le héros, et les briques ripostent.",
+        "howTo": "La balle vole toute seule. Cliquez ou touchez le terrain et elle se tourne vers ce point ; les flèches (ou W A S D) la tournent dans cette direction. Chaque virage dépense une charge de concentration, qui revient avec le temps.\n\nLes briques sont des ennemis : cassez-les toutes pour vider la salle. Certaines tirent, d'autres blessent au contact, d'autres soignent, se divisent, explosent, attirent la balle ou la propulsent. Le bord dentelé en bas est l'abîme : le toucher coûte de la santé. Les colonnes marquées vont être frappées par la foudre.\n\nAprès chaque salle, dépensez votre or en boutique : compétences, objets, reliques et améliorations. Tout ce que vous achetez vous reste d'une partie à l'autre ; l'or, non. Les compétences se déclenchent d'elles-mêmes ; objets et reliques changent ce que font les balles tirées, les explosions, la foudre et les auras, et se combinent ainsi.\n\nUne salle sur cinq est un boss. En battre un permet aux parties suivantes de commencer à la salle d'après."
       }
     },
     "words": {
@@ -2299,6 +2304,175 @@
         "waterborne": {
           "name": "Enfant de l'eau",
           "desc": "Dans l'eau, les coups vous font 1 de moins."
+        }
+      }
+    },
+    "strike": {
+      "statusLine": "Salle {{room}} · PV {{hp}}/{{max}} · {{gold}} or",
+      "statLine": "Santé {{hp}} · Puissance {{power}} · Concentration {{focus}} · Critique {{crit}} %",
+      "loadoutTitle": "Votre balle",
+      "skills": "Compétences",
+      "items": "Objets",
+      "relics": "Reliques",
+      "none": "Rien pour l'instant. Achetez en boutique entre les salles : tout vous reste.",
+      "continueRun": "Reprendre : salle {{n}}, {{gold}} or",
+      "startAt": "Nouvelle partie depuis la salle {{n}}",
+      "record": "Salle la plus profonde vidée {{best}} · parties {{runs}}",
+      "mend": "Soigner 4 PV",
+      "upgrade": "{{stat}} +1",
+      "canvasLabel": "Terrain d'Inkstrike, salle {{room}}. Cliquez ou utilisez les flèches pour faire tourner la balle.",
+      "shopTitle": "Salle {{room}} vidée",
+      "goldLine": "{{n}} or",
+      "hp": "PV",
+      "bought": "acheté",
+      "shopNote": "Ce que vous achetez vous reste entre les parties. L'or, non.",
+      "nextRoom": "Salle {{n}}",
+      "toLoadout": "Retour à votre balle",
+      "deadTitle": "La balle s'est brisée dans la salle {{room}}",
+      "deadText": "L'or est perdu. Tout ce que vous avez acheté est toujours à vous.",
+      "focus": "Concentration",
+      "deflectHint": "Cliquez sur le terrain, ou utilisez les flèches, pour faire tourner la balle. Chaque virage dépense une concentration.",
+      "stat": {
+        "hp": "Santé",
+        "power": "Puissance",
+        "focus": "Concentration",
+        "luck": "Chance"
+      },
+      "statDesc": {
+        "hp": "+2 PV maximum.",
+        "power": "+1 dégât par coup.",
+        "focus": "+1 charge de concentration ; elle revient plus vite.",
+        "luck": "+6 % de coups critiques et +10 % d'or."
+      },
+      "boss": {
+        "bastion": "Bastion",
+        "hive": "Ruche",
+        "storm": "Cœur d'orage"
+      },
+      "skill": {
+        "volley": {
+          "name": "Salve",
+          "desc": "Faire tourner la balle tire trois projectiles dans sa nouvelle direction."
+        },
+        "burst": {
+          "name": "Déflagration",
+          "desc": "Une brique touchée sur cinq explose."
+        },
+        "arc": {
+          "name": "Arc",
+          "desc": "Un coup fait sauter la foudre sur les briques proches et les électrise."
+        },
+        "aura": {
+          "name": "Aura de braise",
+          "desc": "Les briques proches de la balle brûlent."
+        },
+        "hex": {
+          "name": "Maléfice",
+          "desc": "Les briques que vous touchez deviennent fragiles et subissent 1 dégât de plus."
+        },
+        "turret": {
+          "name": "Tourelle",
+          "desc": "Tire toute seule sur la brique la plus proche."
+        },
+        "ward": {
+          "name": "Rempart",
+          "desc": "Être blessé lève un bouclier et efface les tirs proches."
+        },
+        "dash": {
+          "name": "Ruée",
+          "desc": "Faire tourner la balle lui fait traverser les briques un instant."
+        },
+        "charge": {
+          "name": "Charge",
+          "desc": "Après un rebond sur un mur, le coup suivant est doublé."
+        },
+        "swarm": {
+          "name": "Essaim",
+          "desc": "Une victoire libère deux étincelles à tête chercheuse."
+        }
+      },
+      "item": {
+        "powder": {
+          "name": "Sac de poudre",
+          "desc": "Vos projectiles explosent à l'impact."
+        },
+        "prism": {
+          "name": "Prisme",
+          "desc": "La foudre saute sur deux briques de plus."
+        },
+        "tinder": {
+          "name": "Briquet à amadou",
+          "desc": "Vos explosions enflamment les briques."
+        },
+        "conductor": {
+          "name": "Conducteur",
+          "desc": "Vos projectiles portent une étincelle qui électrise ce qu'ils touchent et saute plus loin."
+        },
+        "heavy": {
+          "name": "Noyau lourd",
+          "desc": "+1 puissance, un peu plus lente."
+        },
+        "feather": {
+          "name": "Coque de plume",
+          "desc": "+1 charge de concentration ; elle revient plus vite."
+        },
+        "plating": {
+          "name": "Blindage",
+          "desc": "+4 PV maximum."
+        },
+        "lens": {
+          "name": "Lentille",
+          "desc": "Une aura plus large qui rend aussi les briques fragiles."
+        },
+        "coin": {
+          "name": "Pièce porte-bonheur",
+          "desc": "+40 % d'or."
+        },
+        "spikes": {
+          "name": "Coque à pointes",
+          "desc": "Les briques à épines ne blessent plus et subissent 1 dégât de plus."
+        }
+      },
+      "relic": {
+        "overload": {
+          "name": "Surcharge",
+          "desc": "La foudre qui frappe une brique en feu la fait exploser."
+        },
+        "echo": {
+          "name": "Écho",
+          "desc": "Un déclenchement de compétence sur trois se produit deux fois."
+        },
+        "vampire": {
+          "name": "Sangsue",
+          "desc": "Une victoire sur huit soigne 1."
+        },
+        "secondwind": {
+          "name": "Second souffle",
+          "desc": "Une fois par partie, survivez à un coup fatal avec 4 PV."
+        },
+        "abysswalker": {
+          "name": "Marcheur de l'abîme",
+          "desc": "L'abîme coûte moitié moins de santé."
+        },
+        "chain": {
+          "name": "Réaction en chaîne",
+          "desc": "Les briques détruites par une explosion explosent."
+        },
+        "momentum": {
+          "name": "Élan",
+          "desc": "Chaque coup à la suite sans toucher un mur fait +1 (jusqu'à +3)."
+        },
+        "bounty": {
+          "name": "Prime",
+          "desc": "Les boss rapportent le double d'or."
+        },
+        "static": {
+          "name": "Champ statique",
+          "desc": "Cinq rebonds sur les murs chargent la balle ; le coup suivant libère la foudre."
+        },
+        "glass": {
+          "name": "Balle de verre",
+          "desc": "+2 puissance, −4 PV maximum."
         }
       }
     }

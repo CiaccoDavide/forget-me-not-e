@@ -1896,6 +1896,11 @@
         "title": "Inkdelve",
         "blurb": "Uma descida rápida por turnos: oito pisos, dois chefes e uma build nova em cada partida.",
         "howTo": "Mova-se com as setas ou W A S D, ou clique numa casa. Andar contra um inimigo ataca-o. Espaço passa a vez. 1 e 2 usam os seus objetos.\n\nO mundo só se move quando você se move. As casas marcadas serão atingidas no próximo turno dos inimigos (“!”) ou no seguinte (“2”): saia delas. Os inimigos com “z” ainda não o viram.\n\nA arma decide que casas atinge. As arcas abrem-se ao andar contra elas; o equipamento no chão troca com o que traz. Desça as escadas para escolher uma relíquia de três e ir mais fundo. Um chefe guarda os pisos 4 e 8.\n\nChegar mais fundo desbloqueia kits iniciais e junta relíquias à reserva."
+      },
+      "strike": {
+        "title": "Inkstrike",
+        "blurb": "Um quebra-tijolos roguelike: a bola é a heroína e os tijolos ripostam.",
+        "howTo": "A bola voa sozinha. Clique ou toque no campo e ela vira para esse ponto; as setas (ou W A S D) viram-na nessa direção. Cada viragem gasta uma carga de foco, que regressa com o tempo.\n\nOs tijolos são inimigos: parta-os todos para limpar a sala. Uns disparam, outros ferem ao toque, outros curam, dividem-se, explodem, atraem a bola ou lançam-na para longe. A orla dentada em baixo é o abismo: tocar-lhe custa vida. As colunas marcadas estão prestes a ser atingidas por um raio.\n\nDepois de cada sala, gaste o ouro na loja em habilidades, objetos, relíquias e melhorias. Tudo o que compra fica consigo entre partidas; o ouro não. As habilidades disparam sozinhas; os objetos e as relíquias mudam o que fazem as balas, as explosões, os raios e as auras, e assim combinam-se.\n\nUma em cada cinco salas é um chefe. Vencer um permite que as partidas seguintes comecem na sala a seguir."
       }
     },
     "words": {
@@ -2299,6 +2304,175 @@
         "waterborne": {
           "name": "Filho da água",
           "desc": "Na água, os golpes causam-lhe menos 1."
+        }
+      }
+    },
+    "strike": {
+      "statusLine": "Sala {{room}} · PV {{hp}}/{{max}} · {{gold}} de ouro",
+      "statLine": "Vida {{hp}} · Potência {{power}} · Foco {{focus}} · Crítico {{crit}}%",
+      "loadoutTitle": "A sua bola",
+      "skills": "Habilidades",
+      "items": "Objetos",
+      "relics": "Relíquias",
+      "none": "Ainda nada. Compre na loja entre salas: fica tudo consigo.",
+      "continueRun": "Continuar: sala {{n}}, {{gold}} de ouro",
+      "startAt": "Nova partida a partir da sala {{n}}",
+      "record": "Sala mais funda limpa {{best}} · partidas {{runs}}",
+      "mend": "Curar 4 PV",
+      "upgrade": "{{stat}} +1",
+      "canvasLabel": "Campo de Inkstrike, sala {{room}}. Clique ou use as setas para virar a bola.",
+      "shopTitle": "Sala {{room}} limpa",
+      "goldLine": "{{n}} de ouro",
+      "hp": "PV",
+      "bought": "comprado",
+      "shopNote": "O que compra fica consigo entre partidas. O ouro não.",
+      "nextRoom": "Sala {{n}}",
+      "toLoadout": "Voltar à sua bola",
+      "deadTitle": "A bola partiu-se na sala {{room}}",
+      "deadText": "O ouro perdeu-se. Tudo o que comprou continua a ser seu.",
+      "focus": "Foco",
+      "deflectHint": "Clique no campo, ou use as setas, para virar a bola. Cada viragem gasta um foco.",
+      "stat": {
+        "hp": "Vida",
+        "power": "Potência",
+        "focus": "Foco",
+        "luck": "Sorte"
+      },
+      "statDesc": {
+        "hp": "+2 PV máximos.",
+        "power": "+1 de dano por golpe.",
+        "focus": "+1 carga de foco; regressa mais depressa.",
+        "luck": "+6% de golpes críticos e +10% de ouro."
+      },
+      "boss": {
+        "bastion": "Bastião",
+        "hive": "Colmeia",
+        "storm": "Núcleo da tempestade"
+      },
+      "skill": {
+        "volley": {
+          "name": "Rajada",
+          "desc": "Virar a bola dispara três balas no novo rumo."
+        },
+        "burst": {
+          "name": "Estouro",
+          "desc": "Cada quinto tijolo atingido explode."
+        },
+        "arc": {
+          "name": "Arco",
+          "desc": "Um golpe faz saltar um raio para os tijolos próximos e eletriza-os."
+        },
+        "aura": {
+          "name": "Aura de brasa",
+          "desc": "Os tijolos perto da bola ardem."
+        },
+        "hex": {
+          "name": "Malefício",
+          "desc": "Os tijolos que atinge ficam frágeis e sofrem mais 1 de dano."
+        },
+        "turret": {
+          "name": "Torreta",
+          "desc": "Dispara sozinha contra o tijolo mais próximo."
+        },
+        "ward": {
+          "name": "Resguardo",
+          "desc": "Sofrer dano ergue um escudo e apaga os disparos próximos."
+        },
+        "dash": {
+          "name": "Arranque",
+          "desc": "Virar a bola deixa-a atravessar tijolos por um instante."
+        },
+        "charge": {
+          "name": "Carga",
+          "desc": "Depois de ressaltar numa parede, o golpe seguinte é a dobrar."
+        },
+        "swarm": {
+          "name": "Enxame",
+          "desc": "Uma vitória liberta duas faíscas teleguiadas."
+        }
+      },
+      "item": {
+        "powder": {
+          "name": "Saco de pólvora",
+          "desc": "As suas balas explodem ao impacto."
+        },
+        "prism": {
+          "name": "Prisma",
+          "desc": "O raio salta para mais dois tijolos."
+        },
+        "tinder": {
+          "name": "Isqueiro de pederneira",
+          "desc": "As suas explosões incendeiam os tijolos."
+        },
+        "conductor": {
+          "name": "Condutor",
+          "desc": "As suas balas levam uma faísca que eletriza o que atingem e salta adiante."
+        },
+        "heavy": {
+          "name": "Núcleo pesado",
+          "desc": "+1 de potência, um pouco mais lenta."
+        },
+        "feather": {
+          "name": "Casca de pena",
+          "desc": "+1 carga de foco; regressa mais depressa."
+        },
+        "plating": {
+          "name": "Blindagem",
+          "desc": "+4 PV máximos."
+        },
+        "lens": {
+          "name": "Lente",
+          "desc": "Uma aura mais larga que também torna os tijolos frágeis."
+        },
+        "coin": {
+          "name": "Moeda da sorte",
+          "desc": "+40% de ouro."
+        },
+        "spikes": {
+          "name": "Casco de espigões",
+          "desc": "Os tijolos de espinhos deixam de ferir e sofrem mais 1 de dano."
+        }
+      },
+      "relic": {
+        "overload": {
+          "name": "Sobrecarga",
+          "desc": "Um raio que atinge um tijolo em chamas fá-lo explodir."
+        },
+        "echo": {
+          "name": "Eco",
+          "desc": "Cada terceiro disparo de habilidade acontece duas vezes."
+        },
+        "vampire": {
+          "name": "Sanguessuga",
+          "desc": "Cada oitava vitória cura 1."
+        },
+        "secondwind": {
+          "name": "Segundo fôlego",
+          "desc": "Uma vez por partida, sobrevive a um golpe fatal com 4 PV."
+        },
+        "abysswalker": {
+          "name": "Caminhante do abismo",
+          "desc": "O abismo custa metade da vida."
+        },
+        "chain": {
+          "name": "Reação em cadeia",
+          "desc": "Os tijolos destruídos por uma explosão explodem."
+        },
+        "momentum": {
+          "name": "Embalo",
+          "desc": "Cada golpe seguido sem tocar numa parede causa +1 (até +3)."
+        },
+        "bounty": {
+          "name": "Recompensa",
+          "desc": "Os chefes pagam ouro a dobrar."
+        },
+        "static": {
+          "name": "Campo estático",
+          "desc": "Cinco ressaltos nas paredes carregam a bola; o golpe seguinte solta um raio."
+        },
+        "glass": {
+          "name": "Bola de vidro",
+          "desc": "+2 de potência, −4 PV máximos."
         }
       }
     }

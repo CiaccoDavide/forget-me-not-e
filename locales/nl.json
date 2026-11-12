@@ -1896,6 +1896,11 @@
         "title": "Inkdelve",
         "blurb": "Een snelle afdaling in beurten: acht verdiepingen, twee bazen, elke keer een andere build.",
         "howTo": "Beweeg met de pijltjestoetsen of W A S D, of klik op een vak. Tegen een vijand aanlopen valt hem aan. Spatie wacht. 1 en 2 gebruiken je voorwerpen.\n\nDe wereld beweegt alleen als jij beweegt. Gemarkeerde vakken worden geraakt in de volgende beurt van de vijanden (‘!’) of die daarna (‘2’): stap eruit. Vijanden met een ‘z’ hebben je nog niet opgemerkt.\n\nJe wapen bepaalt welke vakken je raakt. Kisten gaan open als je ertegenaan loopt; uitrusting op de grond wisselt met wat je draagt. Neem de trap om één van drie relikwieën te kiezen en dieper te gaan. Op verdieping 4 en 8 wacht een baas.\n\nNieuwe dieptes ontgrendelen startpakketten en voegen relikwieën toe aan de voorraad."
+      },
+      "strike": {
+        "title": "Inkstrike",
+        "blurb": "Een brick-breaker-roguelike: de bal is de held en de stenen vechten terug.",
+        "howTo": "De bal vliegt vanzelf. Klik of tik op het veld en hij draait naar dat punt; de pijltjestoetsen (of W A S D) draaien hem in die richting. Elke wending kost één focuslading, en focus komt met de tijd terug.\n\nStenen zijn vijanden: breek ze allemaal om de kamer te ruimen. Sommige schieten, sommige doen pijn bij aanraking, andere genezen, splitsen, ontploffen, trekken de bal aan of schieten hem weg. De getande rand onderaan is de afgrond: hem raken kost gezondheid. Gemarkeerde kolommen worden zo door de bliksem getroffen.\n\nNa elke kamer geef je goud uit in de winkel aan vaardigheden, voorwerpen, relikwieën en verbeteringen. Alles wat je koopt blijft van jou tussen runs; goud niet. Vaardigheden gaan vanzelf af; voorwerpen en relikwieën veranderen wat kogels, explosies, bliksem en aura's doen, en zo werken ze samen.\n\nElke vijfde kamer is een baas. Wie er een verslaat, kan latere runs in de kamer erna beginnen."
       }
     },
     "words": {
@@ -2299,6 +2304,175 @@
         "waterborne": {
           "name": "Waterkind",
           "desc": "In het water doen treffers je 1 minder."
+        }
+      }
+    },
+    "strike": {
+      "statusLine": "Kamer {{room}} · LP {{hp}}/{{max}} · {{gold}} goud",
+      "statLine": "Gezondheid {{hp}} · Kracht {{power}} · Focus {{focus}} · Kritiek {{crit}}%",
+      "loadoutTitle": "Jouw bal",
+      "skills": "Vaardigheden",
+      "items": "Voorwerpen",
+      "relics": "Relikwieën",
+      "none": "Nog niets. Koop in de winkel tussen kamers: alles blijft bij je.",
+      "continueRun": "Doorgaan: kamer {{n}}, {{gold}} goud",
+      "startAt": "Nieuwe run vanaf kamer {{n}}",
+      "record": "Diepste geruimde kamer {{best}} · runs {{runs}}",
+      "mend": "4 LP genezen",
+      "upgrade": "{{stat}} +1",
+      "canvasLabel": "Inkstrike-veld, kamer {{room}}. Klik of gebruik de pijltjestoetsen om de bal te draaien.",
+      "shopTitle": "Kamer {{room}} geruimd",
+      "goldLine": "{{n}} goud",
+      "hp": "LP",
+      "bought": "gekocht",
+      "shopNote": "Wat je koopt blijft bij je tussen runs. Goud niet.",
+      "nextRoom": "Kamer {{n}}",
+      "toLoadout": "Terug naar je bal",
+      "deadTitle": "De bal brak in kamer {{room}}",
+      "deadText": "Het goud is weg. Alles wat je kocht is nog van jou.",
+      "focus": "Focus",
+      "deflectHint": "Klik op het veld of gebruik de pijltjestoetsen om de bal te draaien. Elke wending kost één focus.",
+      "stat": {
+        "hp": "Gezondheid",
+        "power": "Kracht",
+        "focus": "Focus",
+        "luck": "Geluk"
+      },
+      "statDesc": {
+        "hp": "+2 maximale LP.",
+        "power": "+1 schade per treffer.",
+        "focus": "+1 focuslading; focus komt sneller terug.",
+        "luck": "+6% kritieke treffers en +10% goud."
+      },
+      "boss": {
+        "bastion": "Bastion",
+        "hive": "Korf",
+        "storm": "Stormkern"
+      },
+      "skill": {
+        "volley": {
+          "name": "Salvo",
+          "desc": "De bal draaien vuurt drie kogels af in de nieuwe richting."
+        },
+        "burst": {
+          "name": "Uitbarsting",
+          "desc": "Elke vijfde geraakte steen ontploft."
+        },
+        "arc": {
+          "name": "Boog",
+          "desc": "Een treffer laat bliksem overspringen naar nabije stenen en schokt ze."
+        },
+        "aura": {
+          "name": "Gloedaura",
+          "desc": "Stenen dicht bij de bal branden."
+        },
+        "hex": {
+          "name": "Vloek",
+          "desc": "Stenen die je raakt worden broos en krijgen 1 schade extra."
+        },
+        "turret": {
+          "name": "Geschut",
+          "desc": "Vuurt vanzelf op de dichtstbijzijnde steen."
+        },
+        "ward": {
+          "name": "Wering",
+          "desc": "Gewond raken roept een schild op en wist nabije schoten."
+        },
+        "dash": {
+          "name": "Sprint",
+          "desc": "De bal draaien laat hem even door stenen heen gaan."
+        },
+        "charge": {
+          "name": "Oplading",
+          "desc": "Na een stuit tegen de muur doet de volgende treffer dubbel."
+        },
+        "swarm": {
+          "name": "Zwerm",
+          "desc": "Een overwinning laat twee doelzoekende vonken los."
+        }
+      },
+      "item": {
+        "powder": {
+          "name": "Kruitzak",
+          "desc": "Je kogels ontploffen bij inslag."
+        },
+        "prism": {
+          "name": "Prisma",
+          "desc": "Bliksem springt naar twee stenen meer."
+        },
+        "tinder": {
+          "name": "Tondeldoos",
+          "desc": "Je explosies zetten stenen in brand."
+        },
+        "conductor": {
+          "name": "Geleider",
+          "desc": "Je kogels dragen een vonk die schokt wat ze raken en verder springt."
+        },
+        "heavy": {
+          "name": "Zware kern",
+          "desc": "+1 kracht, iets trager."
+        },
+        "feather": {
+          "name": "Verenschil",
+          "desc": "+1 focuslading; focus komt sneller terug."
+        },
+        "plating": {
+          "name": "Bepantsering",
+          "desc": "+4 maximale LP."
+        },
+        "lens": {
+          "name": "Lens",
+          "desc": "Een bredere aura die stenen ook broos maakt."
+        },
+        "coin": {
+          "name": "Geluksmunt",
+          "desc": "+40% goud."
+        },
+        "spikes": {
+          "name": "Stekelromp",
+          "desc": "Doornstenen doen geen pijn meer en krijgen 1 schade extra."
+        }
+      },
+      "relic": {
+        "overload": {
+          "name": "Overbelasting",
+          "desc": "Bliksem die een brandende steen treft laat hem ontploffen."
+        },
+        "echo": {
+          "name": "Echo",
+          "desc": "Elke derde keer dat een vaardigheid afgaat, gebeurt dat twee keer."
+        },
+        "vampire": {
+          "name": "Bloedzuiger",
+          "desc": "Elke achtste overwinning geneest 1."
+        },
+        "secondwind": {
+          "name": "Tweede adem",
+          "desc": "Eén keer per run overleef je een dodelijke klap met 4 LP."
+        },
+        "abysswalker": {
+          "name": "Afgrondloper",
+          "desc": "De afgrond kost half zoveel gezondheid."
+        },
+        "chain": {
+          "name": "Kettingreactie",
+          "desc": "Stenen die door een explosie breken, ontploffen."
+        },
+        "momentum": {
+          "name": "Vaart",
+          "desc": "Elke treffer op rij zonder een muur te raken doet +1 (tot +3)."
+        },
+        "bounty": {
+          "name": "Premie",
+          "desc": "Bazen betalen dubbel goud."
+        },
+        "static": {
+          "name": "Statisch veld",
+          "desc": "Vijf stuiten tegen de muur laden de bal op; de volgende treffer ontlaadt bliksem."
+        },
+        "glass": {
+          "name": "Glazen bal",
+          "desc": "+2 kracht, −4 maximale LP."
         }
       }
     }

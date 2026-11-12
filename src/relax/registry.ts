@@ -10,6 +10,7 @@ import {
   Grid3x3,
   Hash,
   Swords,
+  Target,
   Worm,
   type LucideIcon,
 } from "lucide-react";
@@ -104,6 +105,14 @@ export const RELAX_GAMES: RelaxGame[] = [
     howToKey: "relax.games.delve.howTo",
     icon: Swords,
     load: () => import("./games/delve/DelveGame"),
+  },
+  {
+    id: "strike",
+    titleKey: "relax.games.strike.title",
+    blurbKey: "relax.games.strike.blurb",
+    howToKey: "relax.games.strike.howTo",
+    icon: Target,
+    load: () => import("./games/strike/StrikeGame"),
   },
 ];
 

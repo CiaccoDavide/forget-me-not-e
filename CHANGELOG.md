@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Added
+
+- Relax game Inkstrike: a brick-breaker roguelike where the ball is the hero. No paddle — click or use the arrow keys to turn the ball (each turn spends focus), keep it out of the abyss, and break bricks that shoot, bite, heal, split, explode, pull or boost. Rooms are generated and mirrored, harder every room, with a boss every fifth. Ten skills fire on triggers, and ten items and ten relics change what bullets, explosions, lightning and auras do, so builds chain. Gold is spent in a shop after each room and lost when the run ends; everything bought, the loadout and boss checkpoints persist (#180).
+
 ## [1.51.0] — 2026-11-12
 
 _Relax Inkdelve_

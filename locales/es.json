@@ -1896,6 +1896,11 @@
         "title": "Inkdelve",
         "blurb": "Un descenso rápido por turnos: ocho pisos, dos jefes y una build nueva en cada partida.",
         "howTo": "Muévete con las flechas o W A S D, o haz clic en una casilla. Caminar contra un enemigo lo ataca. Espacio pasa el turno. 1 y 2 usan tus objetos.\n\nEl mundo solo se mueve cuando tú te mueves. Las casillas marcadas serán golpeadas en el próximo turno enemigo («!») o en el siguiente («2»): sal de ellas. Los enemigos con «z» aún no te han visto.\n\nTu arma decide qué casillas golpeas. Los cofres se abren al caminar contra ellos; el equipo del suelo se intercambia con el que llevas. Toma la escalera para elegir una reliquia de tres y bajar. Un jefe guarda los pisos 4 y 8.\n\nLlegar más hondo desbloquea equipos iniciales y añade reliquias a la reserva."
+      },
+      "strike": {
+        "title": "Inkstrike",
+        "blurb": "Un rompeladrillos roguelike: la bola es la heroína y los ladrillos se defienden.",
+        "howTo": "La bola vuela sola. Haz clic o toca el campo y girará hacia ese punto; las flechas (o W A S D) la giran en esa dirección. Cada giro gasta una carga de concentración, que vuelve con el tiempo.\n\nLos ladrillos son enemigos: rómpelos todos para despejar la sala. Unos disparan, otros hieren al tocarlos, otros curan, se dividen, explotan, atraen la bola o la lanzan lejos. El borde dentado de abajo es el abismo: tocarlo cuesta salud. Las columnas marcadas están a punto de recibir un rayo.\n\nTras cada sala, gasta el oro en la tienda: habilidades, objetos, reliquias y mejoras. Todo lo que compras se queda contigo entre partidas; el oro no. Las habilidades se disparan solas; los objetos y las reliquias cambian lo que hacen las balas, las explosiones, los rayos y las auras, y así se combinan.\n\nCada quinta sala es un jefe. Vencer a uno permite que las partidas siguientes empiecen en la sala posterior."
       }
     },
     "words": {
@@ -2299,6 +2304,175 @@
         "waterborne": {
           "name": "Hijo del agua",
           "desc": "En el agua, los golpes te hacen 1 menos."
+        }
+      }
+    },
+    "strike": {
+      "statusLine": "Sala {{room}} · PV {{hp}}/{{max}} · {{gold}} de oro",
+      "statLine": "Salud {{hp}} · Potencia {{power}} · Concentración {{focus}} · Crítico {{crit}} %",
+      "loadoutTitle": "Tu bola",
+      "skills": "Habilidades",
+      "items": "Objetos",
+      "relics": "Reliquias",
+      "none": "Nada todavía. Compra en la tienda entre salas: todo se queda contigo.",
+      "continueRun": "Continuar: sala {{n}}, {{gold}} de oro",
+      "startAt": "Nueva partida desde la sala {{n}}",
+      "record": "Sala más profunda despejada {{best}} · partidas {{runs}}",
+      "mend": "Curar 4 PV",
+      "upgrade": "{{stat}} +1",
+      "canvasLabel": "Campo de Inkstrike, sala {{room}}. Haz clic o usa las flechas para girar la bola.",
+      "shopTitle": "Sala {{room}} despejada",
+      "goldLine": "{{n}} de oro",
+      "hp": "PV",
+      "bought": "comprado",
+      "shopNote": "Lo que compras se queda contigo entre partidas. El oro no.",
+      "nextRoom": "Sala {{n}}",
+      "toLoadout": "Volver a tu bola",
+      "deadTitle": "La bola se rompió en la sala {{room}}",
+      "deadText": "El oro se ha perdido. Todo lo que compraste sigue siendo tuyo.",
+      "focus": "Concentración",
+      "deflectHint": "Haz clic en el campo, o usa las flechas, para girar la bola. Cada giro gasta una concentración.",
+      "stat": {
+        "hp": "Salud",
+        "power": "Potencia",
+        "focus": "Concentración",
+        "luck": "Suerte"
+      },
+      "statDesc": {
+        "hp": "+2 PV máximos.",
+        "power": "+1 de daño por golpe.",
+        "focus": "+1 carga de concentración; vuelve más rápido.",
+        "luck": "+6 % de golpes críticos y +10 % de oro."
+      },
+      "boss": {
+        "bastion": "Bastión",
+        "hive": "Colmena",
+        "storm": "Núcleo de tormenta"
+      },
+      "skill": {
+        "volley": {
+          "name": "Andanada",
+          "desc": "Girar la bola dispara tres balas en su nuevo rumbo."
+        },
+        "burst": {
+          "name": "Estallido",
+          "desc": "Cada quinto ladrillo golpeado explota."
+        },
+        "arc": {
+          "name": "Arco",
+          "desc": "Un golpe hace saltar un rayo a los ladrillos cercanos y los electriza."
+        },
+        "aura": {
+          "name": "Aura de ascuas",
+          "desc": "Los ladrillos cercanos a la bola arden."
+        },
+        "hex": {
+          "name": "Maleficio",
+          "desc": "Los ladrillos que golpeas se vuelven frágiles y reciben 1 de daño más."
+        },
+        "turret": {
+          "name": "Torreta",
+          "desc": "Dispara sola al ladrillo más cercano."
+        },
+        "ward": {
+          "name": "Salvaguarda",
+          "desc": "Recibir daño levanta un escudo y borra los disparos cercanos."
+        },
+        "dash": {
+          "name": "Embestida",
+          "desc": "Girar la bola le permite atravesar ladrillos un instante."
+        },
+        "charge": {
+          "name": "Carga",
+          "desc": "Tras rebotar en una pared, el siguiente golpe hace el doble."
+        },
+        "swarm": {
+          "name": "Enjambre",
+          "desc": "Una baja libera dos chispas teledirigidas."
+        }
+      },
+      "item": {
+        "powder": {
+          "name": "Bolsa de pólvora",
+          "desc": "Tus balas explotan al impactar."
+        },
+        "prism": {
+          "name": "Prisma",
+          "desc": "El rayo salta a dos ladrillos más."
+        },
+        "tinder": {
+          "name": "Yesquero",
+          "desc": "Tus explosiones prenden fuego a los ladrillos."
+        },
+        "conductor": {
+          "name": "Conductor",
+          "desc": "Tus balas llevan una chispa que electriza lo que golpean y salta más allá."
+        },
+        "heavy": {
+          "name": "Núcleo pesado",
+          "desc": "+1 de potencia, algo más lenta."
+        },
+        "feather": {
+          "name": "Caparazón de pluma",
+          "desc": "+1 carga de concentración; vuelve más rápido."
+        },
+        "plating": {
+          "name": "Blindaje",
+          "desc": "+4 PV máximos."
+        },
+        "lens": {
+          "name": "Lente",
+          "desc": "Un aura más amplia que además vuelve frágiles los ladrillos."
+        },
+        "coin": {
+          "name": "Moneda de la suerte",
+          "desc": "+40 % de oro."
+        },
+        "spikes": {
+          "name": "Casco de púas",
+          "desc": "Los ladrillos de espinas ya no hieren y reciben 1 de daño más."
+        }
+      },
+      "relic": {
+        "overload": {
+          "name": "Sobrecarga",
+          "desc": "Un rayo que alcanza un ladrillo en llamas lo hace explotar."
+        },
+        "echo": {
+          "name": "Eco",
+          "desc": "Cada tercer disparo de habilidad ocurre dos veces."
+        },
+        "vampire": {
+          "name": "Sanguijuela",
+          "desc": "Cada octava baja cura 1."
+        },
+        "secondwind": {
+          "name": "Segundo aliento",
+          "desc": "Una vez por partida, sobrevives a un golpe mortal con 4 PV."
+        },
+        "abysswalker": {
+          "name": "Caminante del abismo",
+          "desc": "El abismo cuesta la mitad de salud."
+        },
+        "chain": {
+          "name": "Reacción en cadena",
+          "desc": "Los ladrillos destruidos por una explosión explotan."
+        },
+        "momentum": {
+          "name": "Impulso",
+          "desc": "Cada golpe seguido sin tocar una pared hace +1 (hasta +3)."
+        },
+        "bounty": {
+          "name": "Recompensa",
+          "desc": "Los jefes dan el doble de oro."
+        },
+        "static": {
+          "name": "Campo estático",
+          "desc": "Cinco rebotes en las paredes cargan la bola; el siguiente golpe suelta un rayo."
+        },
+        "glass": {
+          "name": "Bola de cristal",
+          "desc": "+2 de potencia, −4 PV máximos."
         }
       }
     }
