@@ -1896,6 +1896,11 @@
         "title": "Inkdelve",
         "blurb": "节奏明快的回合制探险：八层地城、两个首领，每一局都是不同的构筑。",
         "howTo": "用方向键或 W A S D 移动，也可以点击格子。朝敌人走过去就是攻击。空格键等待。1 和 2 使用道具。\n\n只有你行动时世界才会行动。带标记的格子会在敌人的下一回合（“!”）或再下一回合（“2”）被攻击：快离开。带“z”的敌人还没发现你。\n\n武器决定你能打到哪些格子。撞上宝箱即可打开；地上的装备会与你身上的互换。走上楼梯，从三件遗物中选一件，然后继续深入。第 4 层和第 8 层有首领把守。\n\n到达更深的层数会解锁初始套装，并让更多遗物加入池中。"
+      },
+      "pegs": {
+        "title": "Pebblefall",
+        "blurb": "瞄准并让球落入钉阵，清除所有目标钉。",
+        "howTo": "Aim with the mouse, finger, or ← → (A / D). Press Space, Enter, or tap to drop a ball.\n\nThe ball bounces off pegs and walls. Pegs it touches light up and clear when it leaves the board. Diamond pegs are goals — clear them all to finish the board. Hex pegs carry power-ups (split, bloom, guide, heavy, wide catcher, magnet, extra ball, drift).\n\nA moving catcher at the bottom can return the ball. Hold F to fast-forward while a ball is in play. Unused balls become bonus points. Endless and Daily modes; Visual effects can be turned off."
       }
     },
     "words": {
@@ -2301,6 +2306,13 @@
           "desc": "站在水中时，受到的伤害减少 1 点。"
         }
       }
+    },
+    "pegs": {
+      "status": "第 {{board}} 关 · 分数 {{score}} · 球 {{balls}} · 目标 {{goals}}",
+      "endless": "无尽",
+      "daily": "每日棋盘",
+      "effects": "视觉效果",
+      "fastForwardHint": "按住 F 快进"
     }
   },
   "funfact": {

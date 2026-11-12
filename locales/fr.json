@@ -1896,6 +1896,11 @@
         "title": "Inkdelve",
         "blurb": "Une descente rapide au tour par tour : huit étages, deux boss, un build différent à chaque partie.",
         "howTo": "Déplacez-vous avec les flèches ou W A S D, ou cliquez sur une case. Marcher sur un ennemi l'attaque. Espace passe le tour. 1 et 2 utilisent vos objets.\n\nLe monde ne bouge que lorsque vous bougez. Les cases marquées seront frappées au prochain tour des ennemis (« ! ») ou au suivant (« 2 ») : sortez-en. Les ennemis marqués « z » ne vous ont pas encore remarqué.\n\nVotre arme décide des cases touchées. Les coffres s'ouvrent quand on marche dessus ; l'équipement au sol s'échange avec celui que vous portez. Prenez l'escalier pour choisir une relique parmi trois et descendre. Un boss garde les étages 4 et 8.\n\nAtteindre de nouvelles profondeurs débloque des kits de départ et ajoute des reliques à la réserve."
+      },
+      "pegs": {
+        "title": "Pebblefall",
+        "blurb": "Visez et laissez tomber une bille entre les piquets.",
+        "howTo": "Aim with the mouse, finger, or ← → (A / D). Press Space, Enter, or tap to drop a ball.\n\nThe ball bounces off pegs and walls. Pegs it touches light up and clear when it leaves the board. Diamond pegs are goals — clear them all to finish the board. Hex pegs carry power-ups (split, bloom, guide, heavy, wide catcher, magnet, extra ball, drift).\n\nA moving catcher at the bottom can return the ball. Hold F to fast-forward while a ball is in play. Unused balls become bonus points. Endless and Daily modes; Visual effects can be turned off."
       }
     },
     "words": {
@@ -2301,6 +2306,13 @@
           "desc": "Dans l'eau, les coups vous font 1 de moins."
         }
       }
+    },
+    "pegs": {
+      "status": "Plateau {{board}} · Score {{score}} · Balles {{balls}} · Objectifs {{goals}}",
+      "endless": "Sans fin",
+      "daily": "Plateau du jour",
+      "effects": "Effets visuels",
+      "fastForwardHint": "Maintenir F pour accélérer"
     }
   },
   "funfact": {

@@ -1896,6 +1896,11 @@
         "title": "Inkdelve",
         "blurb": "Szybkie turowe zejście: osiem pięter, dwóch bossów, za każdym razem inny build.",
         "howTo": "Poruszaj się strzałkami lub W A S D albo kliknij pole. Wejście w przeciwnika to atak. Spacja czeka. 1 i 2 używają przedmiotów.\n\nŚwiat rusza się tylko wtedy, gdy ty się ruszasz. Oznaczone pola zostaną trafione w najbliższej turze przeciwników („!”) albo w kolejnej („2”): zejdź z nich. Przeciwnicy z literą „z” jeszcze cię nie zauważyli.\n\nBroń decyduje, które pola trafiasz. Skrzynie otwierają się po wejściu w nie; ekwipunek z podłogi zamienia się z tym, który nosisz. Zejdź schodami, by wybrać jedną z trzech relikwii i iść głębiej. Pięter 4 i 8 strzeże boss.\n\nDotarcie głębiej odblokowuje zestawy startowe i dodaje relikwie do puli."
+      },
+      "pegs": {
+        "title": "Pebblefall",
+        "blurb": "Celuj i upuść kulkę między kołkami.",
+        "howTo": "Aim with the mouse, finger, or ← → (A / D). Press Space, Enter, or tap to drop a ball.\n\nThe ball bounces off pegs and walls. Pegs it touches light up and clear when it leaves the board. Diamond pegs are goals — clear them all to finish the board. Hex pegs carry power-ups (split, bloom, guide, heavy, wide catcher, magnet, extra ball, drift).\n\nA moving catcher at the bottom can return the ball. Hold F to fast-forward while a ball is in play. Unused balls become bonus points. Endless and Daily modes; Visual effects can be turned off."
       }
     },
     "words": {
@@ -2301,6 +2306,13 @@
           "desc": "Gdy stoisz w wodzie, trafienia zadają ci o 1 mniej."
         }
       }
+    },
+    "pegs": {
+      "status": "Plansza {{board}} · Wynik {{score}} · Kule {{balls}} · Cele {{goals}}",
+      "endless": "Bez końca",
+      "daily": "Plansza dnia",
+      "effects": "Efekty wizualne",
+      "fastForwardHint": "Przytrzymaj F, by przyspieszyć"
     }
   },
   "funfact": {

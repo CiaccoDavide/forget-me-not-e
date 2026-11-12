@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Added
+
+- Relax game Pebblefall: aim and drop a ball through a seeded field of pegs, clear every goal peg, combos and power-ups, a moving catcher, daily and endless runs, aiming preview and fast-forward (#178).
+
 ## [1.51.0] — 2026-11-12
 
 _Relax Inkdelve_

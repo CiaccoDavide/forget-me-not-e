@@ -5,6 +5,7 @@
  */
 import {
   BrickWall,
+  CircleDot,
   Copy,
   Flower2,
   Grid3x3,
@@ -104,6 +105,14 @@ export const RELAX_GAMES: RelaxGame[] = [
     howToKey: "relax.games.delve.howTo",
     icon: Swords,
     load: () => import("./games/delve/DelveGame"),
+  },
+  {
+    id: "pegs",
+    titleKey: "relax.games.pegs.title",
+    blurbKey: "relax.games.pegs.blurb",
+    howToKey: "relax.games.pegs.howTo",
+    icon: CircleDot,
+    load: () => import("./games/pegs/PegsGame"),
   },
 ];
 

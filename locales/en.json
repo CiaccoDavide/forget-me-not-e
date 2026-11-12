@@ -1896,6 +1896,11 @@
         "title": "Inkdelve",
         "blurb": "A quick turn-based descent: eight floors, two bosses, a new build every run.",
         "howTo": "Move with the arrow keys or W A S D, or click a cell. Walking into an enemy attacks it. Space waits. 1 and 2 use your items.\n\nThe world moves only when you do. Marked cells will be struck on the enemies' next turn (“!”) or the one after (“2”): step out of them. Enemies marked “z” have not noticed you yet.\n\nYour weapon decides which cells you hit. Chests open when you walk into them; gear on the floor swaps with what you carry. Take the stairs to pick one of three relics and go deeper. A boss guards floors 4 and 8.\n\nReaching new depths unlocks starting kits and adds relics to the pool."
+      },
+      "pegs": {
+        "title": "Pebblefall",
+        "blurb": "Aim and drop a ball through a field of pegs. Clear every goal peg.",
+        "howTo": "Aim with the mouse, finger, or ← → (A / D). Press Space, Enter, or tap to drop a ball.\n\nThe ball bounces off pegs and walls. Pegs it touches light up and clear when it leaves the board. Diamond pegs are goals — clear them all to finish the board. Hex pegs carry power-ups (split, bloom, guide, heavy, wide catcher, magnet, extra ball, drift).\n\nA moving catcher at the bottom can return the ball. Hold F to fast-forward while a ball is in play. Unused balls become bonus points. Endless and Daily modes; Visual effects can be turned off."
       }
     },
     "words": {
@@ -2301,6 +2306,13 @@
           "desc": "Standing in water, hits deal 1 less to you."
         }
       }
+    },
+    "pegs": {
+      "status": "Board {{board}} · Score {{score}} · Balls {{balls}} · Goals {{goals}}",
+      "endless": "Endless",
+      "daily": "Daily board",
+      "effects": "Visual effects",
+      "fastForwardHint": "Hold F to fast-forward"
     }
   },
   "funfact": {
