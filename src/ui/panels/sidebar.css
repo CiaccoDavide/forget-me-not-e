@@ -851,6 +851,8 @@ html[data-density="compact"] .sidebar {
   border: 1px solid var(--hairline);
   border-radius: 10px;
   background: var(--surface-elevated, var(--surface-sidebar));
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   box-shadow: 0 12px 40px color-mix(in srgb, var(--fg) 18%, transparent);
   overflow: hidden;
 }

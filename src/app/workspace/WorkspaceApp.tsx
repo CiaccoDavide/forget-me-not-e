@@ -527,6 +527,7 @@ export function Workspace({
   });
   const [notesFlyoutOpen, setNotesFlyoutOpen] = useState(false);
   const notesRailBtnRef = useRef<HTMLButtonElement | null>(null);
+  const notesNavBtnRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     try {
       localStorage.setItem("fmn-sidebar-hidden", sidebarCollapsed ? "1" : "0");
@@ -535,8 +536,10 @@ export function Workspace({
       /* storage unavailable: keep in memory only */
     }
   }, [sidebarCollapsed, sidebarWidth]);
+  // Keep the flyout anchored to whichever Notes button is visible; close it
+  // when the sidebar flips between rail and expanded so it never dangles.
   useEffect(() => {
-    if (!sidebarCollapsed) setNotesFlyoutOpen(false);
+    setNotesFlyoutOpen(false);
   }, [sidebarCollapsed]);
   const sidebarDrag = useRef<{
     startX: number;
@@ -3619,13 +3622,15 @@ export function Workspace({
             </div>
           )}
           <div className="sidebar-toolbar">
-            <input
-              ref={filterInputRef}
-              className="field"
-              placeholder={t("vault.filterNotes")}
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-            />
+            {isPhone ? (
+              <input
+                ref={filterInputRef}
+                className="field"
+                placeholder={t("vault.filterNotes")}
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+              />
+            ) : null}
             <IconBtn
               icon={FilePlus}
               title={
@@ -3794,7 +3799,7 @@ export function Workspace({
         </div>
 
         <div className="note-list">
-          {pinnedNotes.length > 0 && (
+          {isPhone && pinnedNotes.length > 0 && (
             <div className="pinned-notes">
               <div className="pinned-notes-title">{t("notes.pinned")}</div>
               {pinnedNotes.map((path) => {
@@ -3830,12 +3835,13 @@ export function Workspace({
               })}
             </div>
           )}
-          {selectedFolderPath && (
+          {isPhone && selectedFolderPath && (
             <div className="tree-context muted">
               {t("vault.inFolderLabel")}{" "}
               <span className="mono">{selectedFolderPath}</span>
             </div>
           )}
+          {isPhone ? (
           <div className="sidebar-vault">
             <div className="pinned-notes-title">{t("common.notes")}</div>
             <NoteTree
@@ -3876,6 +3882,7 @@ export function Workspace({
               </div>
             )}
           </div>
+          ) : null}
 
           <div
             className="sidebar-mode-nav"
@@ -3906,15 +3913,24 @@ export function Workspace({
                   badge != null
                     ? t("sidebar.railBadgeTitle", { name: label, badge })
                     : label;
+                const isNotesFlyoutBtn = id === "note" && !isPhone;
                 return (
                   <button
                     key={id}
                     type="button"
-                    className={active ? "active" : ""}
+                    ref={isNotesFlyoutBtn ? notesNavBtnRef : undefined}
+                    className={`${active ? "active" : ""}${isNotesFlyoutBtn && notesFlyoutOpen ? " open" : ""}`}
                     title={title}
                     aria-label={title}
-                    aria-pressed={active}
+                    aria-pressed={isNotesFlyoutBtn ? undefined : active}
+                    aria-current={isNotesFlyoutBtn && active ? "page" : undefined}
+                    aria-haspopup={isNotesFlyoutBtn ? "dialog" : undefined}
+                    aria-expanded={isNotesFlyoutBtn ? notesFlyoutOpen : undefined}
                     onClick={() => {
+                      if (isNotesFlyoutBtn) {
+                        setNotesFlyoutOpen((o) => !o);
+                        return;
+                      }
                       if (id === "focus") setFocusLaunch(null);
                       setMainMode(id);
                     }}
@@ -4168,8 +4184,8 @@ export function Workspace({
         ) : null}
       </aside>
       <NotesFlyout
-        open={notesFlyoutOpen && sidebarCollapsed && !zenMode && !isPhone}
-        anchorRef={notesRailBtnRef}
+        open={notesFlyoutOpen && !zenMode && !isPhone}
+        anchorRef={sidebarCollapsed ? notesRailBtnRef : notesNavBtnRef}
         onClose={() => setNotesFlyoutOpen(false)}
         filter={filter}
         onFilterChange={setFilter}

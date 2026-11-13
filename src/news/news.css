@@ -203,3 +203,16 @@
   gap: var(--space-2);
   align-items: center;
 }
+
+.news-digest {
+  padding: var(--space-4);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+}
+.news-digest-title {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+}
+.news-digest-actions {
+  margin-top: var(--space-3);
+}

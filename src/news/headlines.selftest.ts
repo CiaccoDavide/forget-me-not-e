@@ -2,7 +2,8 @@
  * Run: npx vite-node src/news/headlines.selftest.ts
  * Morning brief headlines (#77): unread, not muted, profile-ranked, then newest.
  */
-import { headlinesPrompt, topHeadlines } from "./headlines";
+import { headlinesPrompt, newsDigestPrompt, topHeadlines } from "./headlines";
+import type { NewsItem } from "./api";
 import { parseProfile } from "../profile/profile";
 
 function assert(cond: unknown, msg: string): asserts cond {
@@ -33,3 +34,14 @@ const prompt = headlinesPrompt(top);
 assert(prompt.includes("Rust 2.0 released") && prompt.includes("Feed"), prompt);
 assert(!prompt.includes("https://"), "no links sent to the model");
 console.log("headlines.selftest: ok");
+
+{
+  const mk = (n: number): NewsItem => ({
+    id: `d${n}`, feedUrl: "u", feedTitle: "F", title: `T${n}`, summary: "", published: n, read: false,
+  });
+  const digest = newsDigestPrompt([mk(1), mk(3), mk(2)], 2);
+  if (!digest.includes("T3") || !digest.includes("T2") || digest.includes("T1")) {
+    throw new Error("newsDigestPrompt must keep the newest N items");
+  }
+  console.log("headlines.selftest (digest): ok");
+}

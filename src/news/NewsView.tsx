@@ -1,6 +1,6 @@
 import { listen } from "@tauri-apps/api/event";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { ArrowLeft, RefreshCw, Settings } from "lucide-react";
+import { ArrowLeft, RefreshCw, Settings, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconBtn } from "../ui/IconBtn";
@@ -9,6 +9,7 @@ import { Row } from "../ui/Row";
 import { Spinner } from "../ui/Spinner";
 import { profileRead, recordProfileSignal } from "../profile/api";
 import { EMPTY_PROFILE, parseProfile, scoreNewsItem, type Profile } from "../profile/profile";
+import { assistComplete } from "../assist";
 import { quickCapture } from "../vault/api";
 import {
   newsGet,
@@ -17,6 +18,7 @@ import {
   type NewsItem,
   type NewsSnapshot,
 } from "./api";
+import { NEWS_DIGEST_SYSTEM, newsDigestPrompt } from "./headlines";
 import { NewsThumb } from "./NewsThumb";
 import { topicChipStyle } from "./topicColor";
 import "./news.css";
@@ -128,6 +130,27 @@ export function NewsView({
     )
     .map(({ it, score }) => ({ ...it, forYou: score > 0 }));
 
+  const [digest, setDigest] = useState<string | null>(null);
+  const [digestBusy, setDigestBusy] = useState(false);
+  const summarize = async () => {
+    setDigestBusy(true);
+    try {
+      const result = await assistComplete({
+        messages: [{ role: "user", content: newsDigestPrompt(items) }],
+        system: NEWS_DIGEST_SYSTEM,
+        maxTokens: 600,
+        useWeb: false,
+      });
+      const text = (result.text ?? "").trim();
+      if (!text) throw new Error(t("news.summaryEmpty"));
+      setDigest(text);
+    } catch (e) {
+      err(e);
+    } finally {
+      setDigestBusy(false);
+    }
+  };
+
   const setRead = async (it: NewsItem, read: boolean) => {
     await newsMarkRead([it.id], read).catch(err);
     setSnap((s) =>
@@ -176,6 +199,12 @@ export function NewsView({
           <div className="editor-title">{t("news.title")}</div>
         </div>
         <div className="editor-toolbar-right">
+          <IconBtn
+            icon={Sparkles}
+            title={digestBusy ? t("news.summarizing") : t("news.summarize")}
+            disabled={digestBusy || items.length === 0 || !snap?.config.enabled}
+            onClick={() => void summarize()}
+          />
           <IconBtn
             icon={RefreshCw}
             title={t("news.refresh")}
@@ -243,6 +272,38 @@ export function NewsView({
                 ))}
               </select>
             </Row>
+            {digestBusy ? (
+              <Row gap={2} className="news-digest-busy muted">
+                <Spinner />
+                <span>{t("news.summarizing")}</span>
+              </Row>
+            ) : null}
+            {digest ? (
+              <section className="news-digest" aria-label={t("news.summaryTitle")}>
+                <h2 className="news-digest-title">{t("news.summaryTitle")}</h2>
+                <pre className="whats-new-md">{digest}</pre>
+                <Row gap={2} className="news-digest-actions">
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => {
+                      void quickCapture(digest, "news")
+                        .then(() => onOk(t("news.savedToInbox")))
+                        .catch(err);
+                    }}
+                  >
+                    {t("news.saveToInbox")}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() => setDigest(null)}
+                  >
+                    {t("common.dismiss")}
+                  </button>
+                </Row>
+              </section>
+            ) : null}
             {busy && items.length === 0 ? (
               <Spinner />
             ) : items.length === 0 ? (
