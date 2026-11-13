@@ -29,6 +29,7 @@ mod state;
 mod sync;
 mod tray;
 mod tts;
+mod tts_oov;
 mod userfiles;
 mod vault;
 mod weather;

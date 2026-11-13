@@ -19,6 +19,31 @@ use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager};
 
+static LEXICON_WORDS: Mutex<Option<Arc<std::collections::HashSet<String>>>> = Mutex::new(None);
+
+/// Words the shared English lexicon knows (loaded once).
+fn lexicon_words() -> Option<Arc<std::collections::HashSet<String>>> {
+    let mut slot = LEXICON_WORDS.lock();
+    if slot.is_none() {
+        let text = fs::read_to_string(shared_lexicon_path().ok()?).ok()?;
+        *slot = Some(Arc::new(crate::tts_oov::parse_lexicon_words(&text)));
+    }
+    slot.clone()
+}
+
+/// The English Piper voice drops unknown words; spell or split them instead.
+fn prepare_text(voice: &TtsVoice, text: &str) -> String {
+    let english_piper =
+        voice.needs_shared_lexicon && voice.languages.len() == 1 && voice.languages[0] == "en";
+    if !english_piper {
+        return text.to_string();
+    }
+    match lexicon_words() {
+        Some(known) => crate::tts_oov::fix_oov(text, &known),
+        None => text.to_string(),
+    }
+}
+
 const CATALOG_JSON: &str = include_str!("../catalog/tts-voices.json");
 const CACHE_CAP: usize = 24;
 const SYNTH_TIMEOUT: Duration = Duration::from_secs(5 * 60);
@@ -594,7 +619,8 @@ pub fn tts_synthesize(
         let cancel = register_request(&request_id);
         let dir = voice_dir(&voice.id)?;
         let out_wav = cache_dir()?.join(format!("{request_id}.wav"));
-        let args = build_synth_args(&voice, &dir, &out_wav, speaker, speed, text)?;
+        let spoken = prepare_text(&voice, text);
+        let args = build_synth_args(&voice, &dir, &out_wav, speaker, speed, &spoken)?;
         let mut cmd = Command::new(&sidecar);
         cmd.args(&args);
         let _ = app.emit(

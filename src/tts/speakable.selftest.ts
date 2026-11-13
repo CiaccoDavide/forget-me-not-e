@@ -85,7 +85,7 @@ function assertNoEmpty(chunks: ReturnType<typeof toSpeakable>) {
   const md = `| Name | Age |\n| --- | --- |\n| Ada | 36 |\n`;
   const j = joined(md);
   assert(j.includes("Name: Ada"), j);
-  assert(j.includes("Age: 36"), j);
+  assert(j.includes("Age: thirty-six"), j);
 }
 
 // Footnotes definitions dropped; reference may remain as text.
@@ -153,6 +153,31 @@ function assertNoEmpty(chunks: ReturnType<typeof toSpeakable>) {
     assert(md.slice(c.from, c.to).length >= 0, "slice ok");
     assert(c.from >= 0 && c.to <= md.length, `oob ${c.from}-${c.to}`);
   }
+}
+
+// Read aloud must not drop words or symbols (numbers, %, currency, "<" in prose).
+{
+  const j = joined("Costs $5 and $10, up 50% in 2026 & more.\n");
+  assert(!j.includes(DEFAULT_SPEAKABLE_LABELS.mathSkipped), j);
+  assert(j.includes("five dollars") && j.includes("ten dollars"), j);
+  assert(j.includes("fifty percent") && j.includes("twenty twenty-six"), j);
+  assert(j.includes(" and more"), j);
+  const lt = joined("If a < b and c > d then stop.\n");
+  assert(lt.includes("less than") || lt.includes("b and c"), lt);
+  assert(lt.includes("then stop"), lt);
+  const real = joined("Real $x$ math here.\n");
+  assert(real.includes(DEFAULT_SPEAKABLE_LABELS.mathSkipped), real);
+}
+
+// A selection that starts with indentation is not an indented code block.
+{
+  const md = "Intro.\n\n        indented words here\n";
+  const from = md.indexOf("        ");
+  const chunks = toSpeakable(md, { from, to: md.length });
+  const j = chunks.map((c) => c.text).join(" ");
+  assert(j.includes("indented words here"), j);
+  assert(!j.includes(DEFAULT_SPEAKABLE_LABELS.codeSkipped), j);
+  assert(chunks[0]!.from >= md.indexOf("indented"), "offset skips leading spaces");
 }
 
 console.log("speakable.selftest: ok");

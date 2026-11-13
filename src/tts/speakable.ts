@@ -7,6 +7,7 @@ import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { parseFrontmatter } from "../meta/frontmatter";
+import { normalizeForSpeech } from "./normalizeSpeech";
 
 export type SpeakableChunk = {
   text: string;
@@ -43,7 +44,11 @@ export type SpeakableOpts = {
 
 const WIKI_RE = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]/g;
 const MATH_BLOCK_RE = /\$\$[\s\S]*?\$\$/g;
-const MATH_INLINE_RE = /\$[^$\n]+\$/g;
+// Inline math only when the delimiters hug the content and the closing `$` is
+// not followed by a digit, so currency ("$5 and $10") is not mistaken for math.
+const MATH_INLINE_RE = /\$(?=\S)[^$\n]*?\S\$(?!\d)|\$(?=\S)[^$\n\s]\$(?!\d)/g;
+// Real tags only, so prose like "a < b and c > d" is kept.
+const HTML_TAG_RE = /<\/?[a-zA-Z][^>]*>/g;
 const HTML_COMMENT_RE = /<!--[\s\S]*?-->/g;
 const MAX_CHUNK = 400;
 
@@ -129,7 +134,7 @@ function phrasing(
         break;
       case "html":
         if (/^<!--/.test(n.value)) break;
-        out += n.value.replace(/<[^>]+>/g, " ");
+        out += n.value.replace(HTML_TAG_RE, " ");
         break;
       default:
         if ("children" in n && Array.isArray(n.children)) {
@@ -322,7 +327,7 @@ function walkBlock(
     case "html": {
       if (!range) break;
       if (/^<!--/.test(node.value)) break;
-      const text = node.value.replace(/<[^>]+>/g, " ").trim();
+      const text = node.value.replace(HTML_TAG_RE, " ").trim();
       if (text) emitText(text, range, 280, lang, drafts);
       break;
     }
@@ -363,7 +368,7 @@ function speakableBody(
   }
   const chunks: SpeakableChunk[] = [];
   for (const d of drafts) {
-    const text = d.text.trim();
+    const text = normalizeForSpeech(d.text.trim(), lang);
     if (!text) continue;
     const chunk: SpeakableChunk = {
       text,
@@ -396,7 +401,10 @@ export function toSpeakable(
     const to = Math.min(markdown.length, sliceTo ?? markdown.length);
     if (from >= to) return [];
     // Speak the selected fragment as its own markdown document; remap offsets.
-    return speakableBody(markdown.slice(from, to), from, labels, lang, readCode);
+    // Leading indentation would parse as an indented code block, so skip it.
+    const slice = markdown.slice(from, to);
+    const lead = slice.length - slice.trimStart().length;
+    return speakableBody(slice.slice(lead), from + lead, labels, lang, readCode);
   }
 
   return speakableBody(markdown, 0, labels, lang, readCode);

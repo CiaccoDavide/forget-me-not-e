@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Fixed
+
+- Read aloud no longer skips words and symbols. The offline voice silently dropped anything its lexicon lacked — digits, `%`, `&`, `$`, URLs, emoji, names and jargon. Numbers, years, dates, times, money and symbols are now spoken as words; links read as "link to example dot com"; unknown English words are split into known parts or spelled out. A selection that starts with indentation is no longer read as a code block, and currency (`$5 and $10`) or `a < b` in prose is no longer treated as math or HTML.
+
 ## [1.55.0] — 2026-11-13
 
 ### Added
