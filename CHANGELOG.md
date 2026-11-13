@@ -1,10 +1,32 @@
 ## [Unreleased]
 
+## [1.55.0] — 2026-11-13
+
+### Added
+
+- News: a Summarize button (sparkles, top right) asks Assist for one digest of the latest news in the current view — unread filter and feed selection respected, newest 40 items — shown above the cards, with Save to Inbox and Dismiss.
+
+### Changed
+
+- Sidebar: the Notes button now opens the same notes menu as the collapsed sidebar, instead of listing folders and notes inline in the sidebar. The inline list remains on phones.
+
+## [1.54.0] — 2026-11-13
+
+### Added
+
+- Relax game Inkfall: a calm peg-board. Aim the launcher, drop a ball and watch it bounce down through the pegs; pegs it touches light up and clear, and clearing every goal peg finishes the board. Boards are generated from a seed out of arcs, rings, lattices, waves, spirals and slanted rows, with a turning ring or a sliding row and bumpers on later boards, and every goal peg is checked to be reachable. Chains make each peg worth more; bonuses for long chains, far bank shots, landing in the sliding cup, the last goal peg and clearing a whole pattern; eight power-ups, each with its own glyph. An endless run and a daily board, an aiming preview, fast-forward, the liquid background shared with Inkbreak (optional), and the board is saved after every shot (#178).
+
+## [1.53.0] — 2026-11-13
+
+### Added
+
+- Relax game Inkfray: a real-time arena roguelike, next to the turn-based Inkdelve. Move freely, dash, and fight with a blade, a quill and a spell at once: quill hits leave marks that a blade hit cashes in, swings cut bullets out of the air, and spells leave enemies burning, chilled or shocked. Seven enemy kinds arrive in waves, with a boss every fifth room. Ink is kept between runs and spent on a permanent skill tree with four paths (Blade, Quill, Rune, Vigor); weapons and spells found in runs stay unlocked; boons last for the run. The profile and the run in progress are saved in the vault. Playable with mouse, keyboard only, or touch (#181).
+
+## [1.52.0] — 2026-11-13
+
 ### Added
 
 - Relax game Inkstrike: a brick-breaker roguelike where the ball is the hero. No paddle — click or use the arrow keys to turn the ball (each turn spends focus), keep it out of the abyss, and break bricks that shoot, bite, heal, split, explode, pull or boost. Rooms are generated and mirrored, harder every room, with a boss every fifth. Ten skills fire on triggers, and ten items and ten relics change what bullets, explosions, lightning and auras do, so builds chain. Gold is spent in a shop after each room and lost when the run ends; everything bought, the loadout and boss checkpoints persist (#180).
-- Relax game Inkfray: a real-time arena roguelike, next to the turn-based Inkdelve. Move freely, dash, and fight with a blade, a quill and a spell at once: quill hits leave marks that a blade hit cashes in, swings cut bullets out of the air, and spells leave enemies burning, chilled or shocked. Seven enemy kinds arrive in waves, with a boss every fifth room. Ink is kept between runs and spent on a permanent skill tree with four paths (Blade, Quill, Rune, Vigor); weapons and spells found in runs stay unlocked; boons last for the run. The profile and the run in progress are saved in the vault. Playable with mouse, keyboard only, or touch (#181).
-- Relax game Inkfall: a calm peg-board. Aim the launcher, drop a ball and watch it bounce down through the pegs; pegs it touches light up and clear, and clearing every goal peg finishes the board. Boards are generated from a seed out of arcs, rings, lattices, waves, spirals and slanted rows, with a turning ring or a sliding row and bumpers on later boards, and every goal peg is checked to be reachable. Chains make each peg worth more; bonuses for long chains, far bank shots, landing in the sliding cup, the last goal peg and clearing a whole pattern; eight power-ups, each with its own glyph. An endless run and a daily board, an aiming preview, fast-forward, the liquid background shared with Inkbreak (optional), and the board is saved after every shot (#178).
 
 ### Changed
 
