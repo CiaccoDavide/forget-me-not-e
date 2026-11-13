@@ -1901,6 +1901,11 @@
         "title": "Inkstrike",
         "blurb": "Un roguelike spaccamattoni: la palla è l'eroe e i mattoni reagiscono.",
         "howTo": "La palla vola da sola. Clicca o tocca il campo e gira verso quel punto; i tasti freccia (o W A S D) la girano in quella direzione. Ogni deviazione spende una carica di concentrazione, che torna col tempo.\n\nI mattoni sono nemici: rompili tutti per superare la stanza. Alcuni sparano, altri feriscono al contatto, altri curano, si dividono, esplodono, attirano la palla o la scagliano via. Il bordo dentato in basso è l'abisso: toccarlo costa salute. Le colonne segnate stanno per essere colpite da un fulmine.\n\nDopo ogni stanza spendi l'oro in bottega per abilità, oggetti, reliquie e potenziamenti. Tutto ciò che compri resta tuo tra una partita e l'altra; l'oro no. Le abilità scattano da sole al loro innesco; oggetti e reliquie cambiano ciò che fanno proiettili, esplosioni, fulmini e aure, e così si combinano.\n\nOgni quinta stanza è un boss. Batterne uno permette alle partite successive di iniziare dalla stanza dopo."
+      },
+      "fray": {
+        "title": "Inkfray",
+        "blurb": "Un roguelike d'arena in tempo reale: lama, penna e incantesimo contro ondate d'inchiostro, e un eroe che cresce tra una partita e l'altra.",
+        "howTo": "Muoviti liberamente con W A S D o i tasti freccia e mira con il puntatore. Il clic (o J) vibra la lama, il clic destro (o K) scaglia la penna, Q (o L) lancia l'incantesimo e Spazio fa lo scatto: durante lo scatto niente può ferirti. Senza mouse l'eroe mira al nemico più vicino. Su schermo tattile trascina per muoverti; gli attacchi sono automatici.\n\nI nemici arrivano a ondate e mostrano dove appariranno. Ripulisci la stanza, poi scegli una di tre ricompense. Ogni quinta stanza c'è un boss.\n\nI tre attacchi si alimentano a vicenda. I colpi di penna lasciano segni, e un colpo di lama li consuma per infliggere danni extra. I fendenti tagliano in aria i proiettili nemici. Gli incantesimi lasciano i nemici in fiamme, raggelati o folgorati; i nemici folgorati subiscono più danni da tutto.\n\nI doni durano per la partita. L'inchiostro resta quando la partita finisce: spendilo al campo nell'albero delle abilità, che ha quattro vie: Lama, Penna, Runa e Vigore. Le armi e gli incantesimi che trovi restano sbloccati per le partite successive."
       }
     },
     "words": {
@@ -2474,6 +2479,279 @@
           "name": "Palla di vetro",
           "desc": "+2 potenza, −4 PV massimi."
         }
+      }
+    },
+    "fray": {
+      "statusLine": "Stanza {{room}} · Salute {{hp}}/{{max}} · Inchiostro {{ink}}",
+      "canvasLabel": "Arena di Inkfray, stanza {{room}}",
+      "hp": "Salute",
+      "mana": "Mana",
+      "dash": "Scatto",
+      "inkLine": "{{n}} inchiostro",
+      "tabLoadout": "Equipaggiamento",
+      "tabTree": "Albero delle abilità",
+      "loadoutTitle": "Scegli cosa portare",
+      "slot": {
+        "blade": "Lama",
+        "quill": "Penna",
+        "spell": "Incantesimo"
+      },
+      "locked": "Non ancora trovato",
+      "start": "Inizia una partita",
+      "continueRun": "Continua la partita — stanza {{n}}",
+      "record": "Stanza più profonda: {{best}} · Partite: {{runs}}",
+      "autoAttack": "Attacca automaticamente",
+      "autoAttackHint": "L'eroe colpisce i nemici a portata e spara agli altri. Tu ti muovi, lanci incantesimi e scatti.",
+      "treeHint": "L'inchiostro resta tra una partita e l'altra. Le abilità di una via si imparano in ordine.",
+      "rank": "Grado {{n}}/{{max}}",
+      "learn": "Impara — {{n}} inchiostro",
+      "mastered": "Padroneggiata",
+      "needsPrev": "Impara prima l'abilità qui sopra",
+      "rewardTitle": "Stanza {{room}} ripulita",
+      "rewardPick": "Scegline una",
+      "rewardNew": "Nuovo — tuo per sempre",
+      "rewardBoon": "Dura per questa partita",
+      "bossAhead": "Un boss ti aspetta nella prossima stanza.",
+      "deadTitle": "L'inchiostro si è esaurito nella stanza {{room}}",
+      "deadText": "L'inchiostro raccolto resta tuo: {{ink}} in questa partita. Spendilo nell'albero delle abilità.",
+      "toCamp": "Torna al campo",
+      "keysHint": "Movimento: W A S D · Lama: clic o J · Penna: clic destro o K · Incantesimo: Q o L · Scatto: Spazio",
+      "castButton": "Lancia l'incantesimo",
+      "dashButton": "Scatto",
+      "boons": "Doni",
+      "noBoons": "Ancora nessuno",
+      "path": {
+        "blade": {
+          "name": "Lama",
+          "desc": "Corpo a corpo: fendenti più ampi che mettono a frutto segni e gelo."
+        },
+        "quill": {
+          "name": "Penna",
+          "desc": "Distanza: tiri più rapidi e perforanti che segnano e conducono."
+        },
+        "rune": {
+          "name": "Runa",
+          "desc": "Magia: incantesimi più forti e stati che si innescano a vicenda."
+        },
+        "vigor": {
+          "name": "Vigore",
+          "desc": "Corpo: salute, velocità, uno scatto migliore, più inchiostro."
+        }
+      },
+      "skill": {
+        "edge": {
+          "name": "Filo tagliente",
+          "desc": "+15% danni della lama per grado."
+        },
+        "reach": {
+          "name": "Lunga portata",
+          "desc": "+12% portata della lama per grado."
+        },
+        "rupture": {
+          "name": "Squarcio",
+          "desc": "Un fendente che consuma segni esplode, colpendo tutto ciò che è vicino per metà dei danni della lama per ogni segno. Il grado 2 raddoppia l'esplosione."
+        },
+        "siphon": {
+          "name": "Sifone",
+          "desc": "Le uccisioni con la lama restituiscono 8 mana per grado e, ogni tanto, un punto di salute."
+        },
+        "shatter": {
+          "name": "Frantumazione",
+          "desc": "Un fendente su un nemico raggelato è sempre critico e rompe il gelo in 4 schegge per grado che volano verso l'esterno."
+        },
+        "whirl": {
+          "name": "Turbine",
+          "desc": "Ogni quarto fendente è un giro completo con danni doppi."
+        },
+        "sharp": {
+          "name": "Pennino affilato",
+          "desc": "+15% danni della penna per grado."
+        },
+        "haste": {
+          "name": "Mano lesta",
+          "desc": "Le penne partono il 10% più in fretta per grado."
+        },
+        "pierce": {
+          "name": "Tratto passante",
+          "desc": "Le penne trapassano un nemico in più per grado."
+        },
+        "deepmark": {
+          "name": "Segni profondi",
+          "desc": "I nemici reggono 5 segni invece di 3 e subiscono il 6% di danni in più da tutto per ogni segno."
+        },
+        "conductor": {
+          "name": "Conduttore",
+          "desc": "Una penna che colpisce un nemico folgorato fa saltare un fulmine su un nemico vicino per grado."
+        },
+        "volley": {
+          "name": "Raffica d'addio",
+          "desc": "Lo scatto scaglia un anello di otto penne."
+        },
+        "lore": {
+          "name": "Sapienza",
+          "desc": "+15% danni di incantesimi e stati per grado."
+        },
+        "well": {
+          "name": "Pozzo profondo",
+          "desc": "+20 mana e recupero del mana più rapido per grado."
+        },
+        "wildfire": {
+          "name": "Incendio",
+          "desc": "Un nemico in fiamme che muore esplode e dà fuoco a quelli intorno. Il grado 2 raddoppia l'esplosione."
+        },
+        "spellblade": {
+          "name": "Lama incantata",
+          "desc": "Dopo un incantesimo, il tuo prossimo fendente infligge danni doppi e porta con sé lo stato dell'incantesimo."
+        },
+        "overload": {
+          "name": "Sovraccarico",
+          "desc": "Due stati diversi sullo stesso nemico vanno in sovraccarico: si consumano in un'esplosione. Il grado 2 la raddoppia."
+        },
+        "echo": {
+          "name": "Eco",
+          "desc": "Ogni terzo incantesimo si ripete gratis."
+        },
+        "vigor": {
+          "name": "Pelle dura",
+          "desc": "+1 salute massima per grado."
+        },
+        "fleet": {
+          "name": "Piè veloce",
+          "desc": "+6% velocità di movimento per grado."
+        },
+        "blink": {
+          "name": "Passo leggero",
+          "desc": "Lo scatto si ricarica il 15% più in fretta per grado."
+        },
+        "afterimage": {
+          "name": "Scia",
+          "desc": "Scattare attraverso i nemici li taglia e lascia un segno."
+        },
+        "greed": {
+          "name": "Carta assorbente",
+          "desc": "+20% inchiostro per grado."
+        },
+        "secondwind": {
+          "name": "Secondo fiato",
+          "desc": "Una volta per partita, ti rialzi con metà salute invece di cadere."
+        }
+      },
+      "blade": {
+        "knife": {
+          "name": "Temperino",
+          "desc": "Rapidissimo, cortissimo."
+        },
+        "saber": {
+          "name": "Sciabola d'inchiostro",
+          "desc": "Un'ampia spazzata. Affidabile."
+        },
+        "maul": {
+          "name": "Martello da sigillo",
+          "desc": "Lento e pesante. Stordisce ciò che colpisce."
+        },
+        "scythe": {
+          "name": "Falce del margine",
+          "desc": "Taglia un cerchio completo intorno a te."
+        }
+      },
+      "quill": {
+        "dart": {
+          "name": "Penna dardo",
+          "desc": "Un tiro rapido e dritto."
+        },
+        "fan": {
+          "name": "Ventaglio di pennini",
+          "desc": "Tre tiri a ventaglio."
+        },
+        "lance": {
+          "name": "Pennino lungo",
+          "desc": "Lento a partire; trapassa una fila di nemici."
+        },
+        "skipper": {
+          "name": "Macchia saltellante",
+          "desc": "Rimbalza sulle pareti."
+        }
+      },
+      "spell": {
+        "ember": {
+          "name": "Brace",
+          "desc": "Una palla di fuoco che esplode e lascia i nemici in fiamme."
+        },
+        "frost": {
+          "name": "Anello di gelo",
+          "desc": "Un anello di gelo intorno a te: raggela i nemici e cancella i proiettili."
+        },
+        "spark": {
+          "name": "Scintilla",
+          "desc": "Un fulmine che salta tra i nemici e li lascia folgorati."
+        },
+        "rift": {
+          "name": "Squarcio nel foglio",
+          "desc": "Apre un pozzo dove miri: risucchia i nemici, li macina e li segna."
+        }
+      },
+      "boon": {
+        "might": {
+          "name": "Possanza",
+          "desc": "+20% danni da tutto."
+        },
+        "swift": {
+          "name": "Rapidità",
+          "desc": "Tutti gli attacchi si ricaricano il 12% più in fretta."
+        },
+        "heart": {
+          "name": "Cuore saldo",
+          "desc": "+1 salute massima, e cura 1."
+        },
+        "rest": {
+          "name": "Riposo",
+          "desc": "Cura 3 punti di salute."
+        },
+        "fork": {
+          "name": "Pennino biforcuto",
+          "desc": "Le penne scagliano un proiettile in più."
+        },
+        "giant": {
+          "name": "Braccio lungo",
+          "desc": "+20% portata della lama."
+        },
+        "flow": {
+          "name": "Flusso",
+          "desc": "+50% recupero del mana."
+        },
+        "keen": {
+          "name": "Occhio acuto",
+          "desc": "+10% di probabilità di critico con danni doppi."
+        },
+        "thorns": {
+          "name": "Spine",
+          "desc": "Quando vieni colpito, un'onda d'urto ferisce tutto ciò che è vicino."
+        },
+        "burnblade": {
+          "name": "Ferro rovente",
+          "desc": "I colpi di lama danno fuoco ai nemici."
+        },
+        "frostquill": {
+          "name": "Pennino di brina",
+          "desc": "Ogni terza penna raggela."
+        },
+        "stormcall": {
+          "name": "Richiamo della tempesta",
+          "desc": "I tuoi incantesimi folgorano anche."
+        },
+        "orbit": {
+          "name": "Lama orbitante",
+          "desc": "Una lama ti gira intorno. Conta come colpo di lama, quindi consuma i segni."
+        },
+        "magnet": {
+          "name": "Calamita d'inchiostro",
+          "desc": "+30% inchiostro."
+        }
+      },
+      "boss": {
+        "scribe": "Lo Scriba Cieco",
+        "maw": "Le Fauci di Carta",
+        "oracle": "L'Oracolo Sbavato"
       }
     }
   },

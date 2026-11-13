@@ -1901,6 +1901,11 @@
         "title": "Inkstrike",
         "blurb": "Een brick-breaker-roguelike: de bal is de held en de stenen vechten terug.",
         "howTo": "De bal vliegt vanzelf. Klik of tik op het veld en hij draait naar dat punt; de pijltjestoetsen (of W A S D) draaien hem in die richting. Elke wending kost één focuslading, en focus komt met de tijd terug.\n\nStenen zijn vijanden: breek ze allemaal om de kamer te ruimen. Sommige schieten, sommige doen pijn bij aanraking, andere genezen, splitsen, ontploffen, trekken de bal aan of schieten hem weg. De getande rand onderaan is de afgrond: hem raken kost gezondheid. Gemarkeerde kolommen worden zo door de bliksem getroffen.\n\nNa elke kamer geef je goud uit in de winkel aan vaardigheden, voorwerpen, relikwieën en verbeteringen. Alles wat je koopt blijft van jou tussen runs; goud niet. Vaardigheden gaan vanzelf af; voorwerpen en relikwieën veranderen wat kogels, explosies, bliksem en aura's doen, en zo werken ze samen.\n\nElke vijfde kamer is een baas. Wie er een verslaat, kan latere runs in de kamer erna beginnen."
+      },
+      "fray": {
+        "title": "Inkfray",
+        "blurb": "Een realtime arena-roguelike: kling, veer en spreuk tegen golven van inkt, en een held die tussen runs sterker wordt.",
+        "howTo": "Beweeg vrij met W A S D of de pijltjestoetsen en mik met de aanwijzer. Klikken (of J) zwaait de kling, rechtsklikken (of K) vuurt de veer af, Q (of L) spreekt de spreuk uit en Spatie maakt een sprint: tijdens de sprint kan niets je raken. Zonder muis mikt de held op de dichtstbijzijnde vijand. Op een aanraakscherm sleep je om te bewegen; aanvallen gaan automatisch.\n\nVijanden komen in golven en laten zien waar ze verschijnen. Ruim de kamer en kies dan een van drie beloningen. Elke vijfde kamer is een baas.\n\nDe drie aanvallen versterken elkaar. Treffers met de veer laten merktekens achter, en een treffer met de kling verbruikt ze voor extra schade. Slagen met de kling hakken vijandelijke kogels uit de lucht. Spreuken laten vijanden branden, verkillen of schokken ze; geschokte vijanden krijgen meer schade van alles.\n\nZegens gelden voor de run. Inkt houd je als de run eindigt: geef het in het kamp uit aan de vaardighedenboom, die vier paden heeft: Kling, Veer, Rune en Kracht. Wapens en spreuken die je vindt blijven ontgrendeld voor latere runs."
       }
     },
     "words": {
@@ -2474,6 +2479,279 @@
           "name": "Glazen bal",
           "desc": "+2 kracht, −4 maximale LP."
         }
+      }
+    },
+    "fray": {
+      "statusLine": "Kamer {{room}} · Gezondheid {{hp}}/{{max}} · Inkt {{ink}}",
+      "canvasLabel": "Inkfray-arena, kamer {{room}}",
+      "hp": "Gezondheid",
+      "mana": "Mana",
+      "dash": "Sprint",
+      "inkLine": "{{n}} inkt",
+      "tabLoadout": "Uitrusting",
+      "tabTree": "Vaardighedenboom",
+      "loadoutTitle": "Kies wat je meeneemt",
+      "slot": {
+        "blade": "Kling",
+        "quill": "Veer",
+        "spell": "Spreuk"
+      },
+      "locked": "Nog niet gevonden",
+      "start": "Start een run",
+      "continueRun": "Run voortzetten — kamer {{n}}",
+      "record": "Diepste kamer: {{best}} · Runs: {{runs}}",
+      "autoAttack": "Automatisch aanvallen",
+      "autoAttackHint": "De held slaat naar vijanden binnen bereik en schiet op de rest. Jij beweegt, spreekt spreuken uit en sprint.",
+      "treeHint": "Inkt blijft bewaard tussen runs. Vaardigheden in een pad leer je op volgorde.",
+      "rank": "Rang {{n}}/{{max}}",
+      "learn": "Leren — {{n}} inkt",
+      "mastered": "Beheerst",
+      "needsPrev": "Leer eerst de vaardigheid erboven",
+      "rewardTitle": "Kamer {{room}} geruimd",
+      "rewardPick": "Kies er één",
+      "rewardNew": "Nieuw — voorgoed van jou",
+      "rewardBoon": "Geldt voor deze run",
+      "bossAhead": "In de volgende kamer wacht een baas.",
+      "deadTitle": "De inkt droogde op in kamer {{room}}",
+      "deadText": "Je houdt de inkt die je verzamelde: {{ink}} deze run. Geef het uit aan de vaardighedenboom.",
+      "toCamp": "Terug naar het kamp",
+      "keysHint": "Bewegen: W A S D · Kling: klik of J · Veer: rechtsklik of K · Spreuk: Q of L · Sprint: Spatie",
+      "castButton": "Spreuk uitspreken",
+      "dashButton": "Sprint",
+      "boons": "Zegens",
+      "noBoons": "Nog geen",
+      "path": {
+        "blade": {
+          "name": "Kling",
+          "desc": "Dichtbij: grotere slagen die merktekens en vorst verzilveren."
+        },
+        "quill": {
+          "name": "Veer",
+          "desc": "Afstand: snellere, doorborende schoten die merken en geleiden."
+        },
+        "rune": {
+          "name": "Rune",
+          "desc": "Magie: sterkere spreuken en statussen die elkaar laten afgaan."
+        },
+        "vigor": {
+          "name": "Kracht",
+          "desc": "Lichaam: gezondheid, snelheid, een betere sprint, meer inkt."
+        }
+      },
+      "skill": {
+        "edge": {
+          "name": "Scherpe snede",
+          "desc": "+15% klingschade per rang."
+        },
+        "reach": {
+          "name": "Lang bereik",
+          "desc": "+12% klingbereik per rang."
+        },
+        "rupture": {
+          "name": "Breuk",
+          "desc": "Een slag die merktekens verbruikt barst uit en raakt alles in de buurt voor de helft van de klingschade per merkteken. Rang 2 verdubbelt de uitbarsting."
+        },
+        "siphon": {
+          "name": "Aftappen",
+          "desc": "Vijanden verslaan met de kling geeft 8 mana per rang terug en af en toe een punt gezondheid."
+        },
+        "shatter": {
+          "name": "Verbrijzelen",
+          "desc": "Een slag op een verkilde vijand is altijd een kritieke treffer en breekt de vorst in 4 scherven per rang die naar buiten vliegen."
+        },
+        "whirl": {
+          "name": "Werveling",
+          "desc": "Elke vierde slag is een volle cirkel met dubbele schade."
+        },
+        "sharp": {
+          "name": "Scherpe punt",
+          "desc": "+15% veerschade per rang."
+        },
+        "haste": {
+          "name": "Vlugge hand",
+          "desc": "Veren vuren 10% sneller per rang."
+        },
+        "pierce": {
+          "name": "Doorhaling",
+          "desc": "Veren gaan per rang door één vijand extra heen."
+        },
+        "deepmark": {
+          "name": "Diepe merktekens",
+          "desc": "Vijanden dragen 5 merktekens in plaats van 3 en krijgen per merkteken 6% meer schade van alles."
+        },
+        "conductor": {
+          "name": "Geleider",
+          "desc": "Een veer die een geschokte vijand raakt laat per rang bliksem overspringen naar één nabije vijand."
+        },
+        "volley": {
+          "name": "Afscheidssalvo",
+          "desc": "Sprinten vuurt een ring van acht veren af."
+        },
+        "lore": {
+          "name": "Kennis",
+          "desc": "+15% spreuk- en statusschade per rang."
+        },
+        "well": {
+          "name": "Diepe bron",
+          "desc": "+20 mana en sneller manaherstel per rang."
+        },
+        "wildfire": {
+          "name": "Lopend vuur",
+          "desc": "Een brandende vijand die sterft barst uit en zet de vijanden eromheen in brand. Rang 2 verdubbelt de uitbarsting."
+        },
+        "spellblade": {
+          "name": "Spreukkling",
+          "desc": "Na een spreuk doet je volgende slag dubbele schade en draagt hij de status van de spreuk."
+        },
+        "overload": {
+          "name": "Overbelasting",
+          "desc": "Twee verschillende statussen op één vijand raken overbelast: ze worden verbruikt in een explosie. Rang 2 verdubbelt die."
+        },
+        "echo": {
+          "name": "Echo",
+          "desc": "Elke derde spreuk herhaalt zichzelf gratis."
+        },
+        "vigor": {
+          "name": "Dikke huid",
+          "desc": "+1 maximale gezondheid per rang."
+        },
+        "fleet": {
+          "name": "Snelle voet",
+          "desc": "+6% bewegingssnelheid per rang."
+        },
+        "blink": {
+          "name": "Lichte tred",
+          "desc": "De sprint herstelt 15% sneller per rang."
+        },
+        "afterimage": {
+          "name": "Nabeeld",
+          "desc": "Door vijanden heen sprinten snijdt ze en laat een merkteken achter."
+        },
+        "greed": {
+          "name": "Vloeipapier",
+          "desc": "+20% inkt per rang."
+        },
+        "secondwind": {
+          "name": "Tweede adem",
+          "desc": "Eén keer per run sta je weer op met halve gezondheid in plaats van te vallen."
+        }
+      },
+      "blade": {
+        "knife": {
+          "name": "Pennenmes",
+          "desc": "Heel snel, heel kort."
+        },
+        "saber": {
+          "name": "Inktsabel",
+          "desc": "Een brede zwaai. Betrouwbaar."
+        },
+        "maul": {
+          "name": "Zegelhamer",
+          "desc": "Traag en zwaar. Verdooft wat hij raakt."
+        },
+        "scythe": {
+          "name": "Margezeis",
+          "desc": "Snijdt een volle cirkel om je heen."
+        }
+      },
+      "quill": {
+        "dart": {
+          "name": "Pijlveer",
+          "desc": "Een snel, recht schot."
+        },
+        "fan": {
+          "name": "Waaier van punten",
+          "desc": "Drie schoten in een waaier."
+        },
+        "lance": {
+          "name": "Lange punt",
+          "desc": "Vuurt traag; gaat door een rij vijanden heen."
+        },
+        "skipper": {
+          "name": "Stuiterende vlek",
+          "desc": "Kaatst tegen de muren."
+        }
+      },
+      "spell": {
+        "ember": {
+          "name": "Sintel",
+          "desc": "Een vuurbal die uitbarst en vijanden laat branden."
+        },
+        "frost": {
+          "name": "Vorstring",
+          "desc": "Een ring van vorst om je heen: verkilt vijanden en wist kogels."
+        },
+        "spark": {
+          "name": "Vonk",
+          "desc": "Bliksem die tussen vijanden springt en ze schokt."
+        },
+        "rift": {
+          "name": "Scheur",
+          "desc": "Opent een put waar je mikt: die sleurt vijanden naar binnen, vermaalt ze en merkt ze."
+        }
+      },
+      "boon": {
+        "might": {
+          "name": "Macht",
+          "desc": "+20% schade van alles."
+        },
+        "swift": {
+          "name": "Vlugheid",
+          "desc": "Alle aanvallen herstellen 12% sneller."
+        },
+        "heart": {
+          "name": "Sterk hart",
+          "desc": "+1 maximale gezondheid, en genees 1."
+        },
+        "rest": {
+          "name": "Rust",
+          "desc": "Genees 3 gezondheid."
+        },
+        "fork": {
+          "name": "Gevorkte punt",
+          "desc": "Veren vuren één projectiel extra af."
+        },
+        "giant": {
+          "name": "Lange arm",
+          "desc": "+20% klingbereik."
+        },
+        "flow": {
+          "name": "Stroom",
+          "desc": "+50% manaherstel."
+        },
+        "keen": {
+          "name": "Scherp oog",
+          "desc": "+10% kans op een kritieke treffer met dubbele schade."
+        },
+        "thorns": {
+          "name": "Doornen",
+          "desc": "Als je geraakt wordt, verwondt een schokgolf alles in de buurt."
+        },
+        "burnblade": {
+          "name": "Heet ijzer",
+          "desc": "Treffers met de kling zetten vijanden in brand."
+        },
+        "frostquill": {
+          "name": "Rijppunt",
+          "desc": "Elke derde veer verkilt."
+        },
+        "stormcall": {
+          "name": "Stormroep",
+          "desc": "Je spreuken schokken ook."
+        },
+        "orbit": {
+          "name": "Cirkelende kling",
+          "desc": "Een kling cirkelt om je heen. Hij telt als treffer met de kling en verbruikt dus merktekens."
+        },
+        "magnet": {
+          "name": "Inktmagneet",
+          "desc": "+30% inkt."
+        }
+      },
+      "boss": {
+        "scribe": "De Blinde Schrijver",
+        "maw": "De Papieren Muil",
+        "oracle": "Het Besmeurde Orakel"
       }
     }
   },

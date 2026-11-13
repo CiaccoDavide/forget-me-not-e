@@ -1901,6 +1901,11 @@
         "title": "Inkstrike",
         "blurb": "Roguelike z rozbijaniem cegieł: piłka jest bohaterem, a cegły się bronią.",
         "howTo": "Piłka leci sama. Kliknij lub dotknij pola, a skręci w stronę tego punktu; strzałki (lub W A S D) skręcają ją w danym kierunku. Każdy skręt kosztuje jeden ładunek skupienia, które wraca z czasem.\n\nCegły to wrogowie: rozbij wszystkie, by oczyścić salę. Jedne strzelają, inne ranią przy dotyku, inne leczą, dzielą się, wybuchają, przyciągają piłkę albo wyrzucają ją w dal. Ząbkowana krawędź na dole to otchłań: jej dotknięcie kosztuje zdrowie. W oznaczone kolumny za chwilę uderzy piorun.\n\nPo każdej sali wydaj złoto w sklepie na umiejętności, przedmioty, relikwie i ulepszenia. Wszystko, co kupisz, zostaje z tobą między podejściami; złoto nie. Umiejętności uruchamiają się same; przedmioty i relikwie zmieniają to, co robią pociski, wybuchy, pioruny i aury, i tak się łączą.\n\nCo piąta sala to boss. Pokonanie go pozwala zaczynać kolejne podejścia od następnej sali."
+      },
+      "fray": {
+        "title": "Inkfray",
+        "blurb": "Arenowy roguelike w czasie rzeczywistym: ostrze, pióro i zaklęcie przeciw falom atramentu oraz bohater, który rośnie w siłę między podejściami.",
+        "howTo": "Poruszaj się swobodnie klawiszami W A S D lub strzałkami i celuj wskaźnikiem. Kliknięcie (lub J) to cięcie ostrzem, prawy przycisk (lub K) wystrzeliwuje pióro, Q (lub L) rzuca zaklęcie, a Spacja to zryw: podczas zrywu nic nie może cię zranić. Bez myszy bohater celuje w najbliższego wroga. Na ekranie dotykowym przeciągaj, by się poruszać; ataki są automatyczne.\n\nWrogowie nadchodzą falami i pokazują, gdzie się pojawią. Oczyść salę, a potem wybierz jedną z trzech nagród. Co piąta sala to boss.\n\nTrzy ataki napędzają się nawzajem. Trafienia piórem zostawiają znaki, a trafienie ostrzem zużywa je, zadając dodatkowe obrażenia. Cięcia ostrzem strącają wrogie pociski w locie. Zaklęcia sprawiają, że wrogowie płoną, są zmrożeni lub porażeni; porażeni wrogowie otrzymują więcej obrażeń od wszystkiego.\n\nDary trwają do końca podejścia. Atrament zostaje po zakończeniu podejścia: wydaj go w obozie na drzewko umiejętności, które ma cztery ścieżki: Ostrze, Pióro, Runa i Wigor. Znalezione bronie i zaklęcia pozostają odblokowane na kolejne podejścia."
       }
     },
     "words": {
@@ -2474,6 +2479,279 @@
           "name": "Szklana piłka",
           "desc": "+2 moc, −4 maksymalne PŻ."
         }
+      }
+    },
+    "fray": {
+      "statusLine": "Sala {{room}} · Zdrowie {{hp}}/{{max}} · Atrament {{ink}}",
+      "canvasLabel": "Arena Inkfray, sala {{room}}",
+      "hp": "Zdrowie",
+      "mana": "Mana",
+      "dash": "Zryw",
+      "inkLine": "atrament: {{n}}",
+      "tabLoadout": "Ekwipunek",
+      "tabTree": "Drzewko umiejętności",
+      "loadoutTitle": "Wybierz, co zabierasz",
+      "slot": {
+        "blade": "Ostrze",
+        "quill": "Pióro",
+        "spell": "Zaklęcie"
+      },
+      "locked": "Jeszcze nie znaleziono",
+      "start": "Rozpocznij podejście",
+      "continueRun": "Kontynuuj podejście — sala {{n}}",
+      "record": "Najgłębsza sala: {{best}} · Podejścia: {{runs}}",
+      "autoAttack": "Atakuj automatycznie",
+      "autoAttackHint": "Bohater tnie wrogów w zasięgu i strzela do pozostałych. Ty się poruszasz, rzucasz zaklęcia i robisz zryw.",
+      "treeHint": "Atrament zostaje między podejściami. Umiejętności na ścieżce poznaje się po kolei.",
+      "rank": "Ranga {{n}}/{{max}}",
+      "learn": "Naucz się — atrament: {{n}}",
+      "mastered": "Opanowano",
+      "needsPrev": "Najpierw naucz się umiejętności powyżej",
+      "rewardTitle": "Sala {{room}} oczyszczona",
+      "rewardPick": "Wybierz jedno",
+      "rewardNew": "Nowość — twoje na stałe",
+      "rewardBoon": "Trwa przez to podejście",
+      "bossAhead": "W następnej sali czeka boss.",
+      "deadTitle": "Atrament wysechł w sali {{room}}",
+      "deadText": "Zebrany atrament zostaje z tobą: {{ink}} w tym podejściu. Wydaj go na drzewko umiejętności.",
+      "toCamp": "Wróć do obozu",
+      "keysHint": "Ruch: W A S D · Ostrze: kliknięcie lub J · Pióro: prawy przycisk lub K · Zaklęcie: Q lub L · Zryw: Spacja",
+      "castButton": "Rzuć zaklęcie",
+      "dashButton": "Zryw",
+      "boons": "Dary",
+      "noBoons": "Jeszcze żadnych",
+      "path": {
+        "blade": {
+          "name": "Ostrze",
+          "desc": "Zwarcie: szersze cięcia, które wykorzystują znaki i szron."
+        },
+        "quill": {
+          "name": "Pióro",
+          "desc": "Dystans: szybsze, przebijające strzały, które znakują i przewodzą."
+        },
+        "rune": {
+          "name": "Runa",
+          "desc": "Magia: silniejsze zaklęcia i stany, które wzajemnie się wyzwalają."
+        },
+        "vigor": {
+          "name": "Wigor",
+          "desc": "Ciało: zdrowie, szybkość, lepszy zryw, więcej atramentu."
+        }
+      },
+      "skill": {
+        "edge": {
+          "name": "Ostra krawędź",
+          "desc": "+15% obrażeń ostrza na rangę."
+        },
+        "reach": {
+          "name": "Długi zasięg",
+          "desc": "+12% zasięgu ostrza na rangę."
+        },
+        "rupture": {
+          "name": "Rozerwanie",
+          "desc": "Cięcie, które zużywa znaki, wybucha i trafia wszystko w pobliżu za połowę obrażeń ostrza za każdy znak. Ranga 2 podwaja wybuch."
+        },
+        "siphon": {
+          "name": "Syfon",
+          "desc": "Zabójstwa ostrzem zwracają 8 many na rangę, a czasem także punkt zdrowia."
+        },
+        "shatter": {
+          "name": "Roztrzaskanie",
+          "desc": "Cięcie w zmrożonego wroga zawsze jest krytyczne i rozbija szron na 4 odłamki na rangę, które lecą na zewnątrz."
+        },
+        "whirl": {
+          "name": "Wir",
+          "desc": "Co czwarte cięcie to pełny okrąg z podwójnymi obrażeniami."
+        },
+        "sharp": {
+          "name": "Ostra stalówka",
+          "desc": "+15% obrażeń pióra na rangę."
+        },
+        "haste": {
+          "name": "Szybka ręka",
+          "desc": "Pióra strzelają o 10% szybciej na rangę."
+        },
+        "pierce": {
+          "name": "Linia na wskroś",
+          "desc": "Pióra przebijają o jednego wroga więcej na rangę."
+        },
+        "deepmark": {
+          "name": "Głębokie znaki",
+          "desc": "Wrogowie mieszczą 5 znaków zamiast 3 i za każdy znak otrzymują o 6% więcej obrażeń od wszystkiego."
+        },
+        "conductor": {
+          "name": "Przewodnik",
+          "desc": "Pióro, które trafia porażonego wroga, posyła piorun do jednego pobliskiego wroga na rangę."
+        },
+        "volley": {
+          "name": "Salwa na odchodne",
+          "desc": "Zryw wypuszcza pierścień ośmiu piór."
+        },
+        "lore": {
+          "name": "Wiedza",
+          "desc": "+15% obrażeń zaklęć i stanów na rangę."
+        },
+        "well": {
+          "name": "Głęboka studnia",
+          "desc": "+20 many i szybsza regeneracja many na rangę."
+        },
+        "wildfire": {
+          "name": "Pożoga",
+          "desc": "Płonący wróg, który ginie, wybucha i podpala tych wokół. Ranga 2 podwaja wybuch."
+        },
+        "spellblade": {
+          "name": "Zaklęte ostrze",
+          "desc": "Po rzuceniu zaklęcia twoje następne cięcie zadaje podwójne obrażenia i przenosi stan zaklęcia."
+        },
+        "overload": {
+          "name": "Przeciążenie",
+          "desc": "Dwa różne stany na jednym wrogu przeciążają się: zostają zużyte w eksplozji. Ranga 2 ją podwaja."
+        },
+        "echo": {
+          "name": "Echo",
+          "desc": "Co trzecie zaklęcie powtarza się za darmo."
+        },
+        "vigor": {
+          "name": "Gruba skóra",
+          "desc": "+1 maksymalnego zdrowia na rangę."
+        },
+        "fleet": {
+          "name": "Rącza stopa",
+          "desc": "+6% szybkości ruchu na rangę."
+        },
+        "blink": {
+          "name": "Lekki krok",
+          "desc": "Zryw odnawia się o 15% szybciej na rangę."
+        },
+        "afterimage": {
+          "name": "Powidok",
+          "desc": "Zryw przez wrogów tnie ich i zostawia znak."
+        },
+        "greed": {
+          "name": "Bibuła",
+          "desc": "+20% atramentu na rangę."
+        },
+        "secondwind": {
+          "name": "Drugi oddech",
+          "desc": "Raz na podejście powstajesz z połową zdrowia, zamiast paść."
+        }
+      },
+      "blade": {
+        "knife": {
+          "name": "Scyzoryk",
+          "desc": "Bardzo szybki, bardzo krótki."
+        },
+        "saber": {
+          "name": "Atramentowa szabla",
+          "desc": "Szeroki zamach. Niezawodna."
+        },
+        "maul": {
+          "name": "Młot pieczętny",
+          "desc": "Wolny i ciężki. Ogłusza to, w co trafi."
+        },
+        "scythe": {
+          "name": "Kosa marginesu",
+          "desc": "Tnie pełny okrąg wokół ciebie."
+        }
+      },
+      "quill": {
+        "dart": {
+          "name": "Pióro-strzałka",
+          "desc": "Szybki, prosty strzał."
+        },
+        "fan": {
+          "name": "Wachlarz stalówek",
+          "desc": "Trzy strzały w wachlarzu."
+        },
+        "lance": {
+          "name": "Długa stalówka",
+          "desc": "Strzela wolno; przebija rząd wrogów."
+        },
+        "skipper": {
+          "name": "Skaczący kleks",
+          "desc": "Odbija się od ścian."
+        }
+      },
+      "spell": {
+        "ember": {
+          "name": "Żar",
+          "desc": "Kula ognia, która wybucha i sprawia, że wrogowie płoną."
+        },
+        "frost": {
+          "name": "Pierścień szronu",
+          "desc": "Pierścień szronu wokół ciebie: mrozi wrogów i wymazuje pociski."
+        },
+        "spark": {
+          "name": "Iskra",
+          "desc": "Piorun, który przeskakuje między wrogami i ich poraża."
+        },
+        "rift": {
+          "name": "Szczelina",
+          "desc": "Otwiera studnię tam, gdzie celujesz: wciąga wrogów, miele ich i znakuje."
+        }
+      },
+      "boon": {
+        "might": {
+          "name": "Potęga",
+          "desc": "+20% obrażeń od wszystkiego."
+        },
+        "swift": {
+          "name": "Chyżość",
+          "desc": "Wszystkie ataki odnawiają się o 12% szybciej."
+        },
+        "heart": {
+          "name": "Mężne serce",
+          "desc": "+1 maksymalnego zdrowia i leczy 1."
+        },
+        "rest": {
+          "name": "Odpoczynek",
+          "desc": "Leczy 3 punkty zdrowia."
+        },
+        "fork": {
+          "name": "Rozwidlona stalówka",
+          "desc": "Pióra wystrzeliwują o jeden pocisk więcej."
+        },
+        "giant": {
+          "name": "Długie ramię",
+          "desc": "+20% zasięgu ostrza."
+        },
+        "flow": {
+          "name": "Przepływ",
+          "desc": "+50% regeneracji many."
+        },
+        "keen": {
+          "name": "Bystre oko",
+          "desc": "+10% szansy na trafienie krytyczne z podwójnymi obrażeniami."
+        },
+        "thorns": {
+          "name": "Ciernie",
+          "desc": "Gdy obrywasz, fala uderzeniowa rani wszystko w pobliżu."
+        },
+        "burnblade": {
+          "name": "Gorące żelazo",
+          "desc": "Trafienia ostrzem podpalają wrogów."
+        },
+        "frostquill": {
+          "name": "Stalówka szronu",
+          "desc": "Co trzecie pióro mrozi."
+        },
+        "stormcall": {
+          "name": "Zew burzy",
+          "desc": "Twoje zaklęcia także porażają."
+        },
+        "orbit": {
+          "name": "Krążące ostrze",
+          "desc": "Ostrze krąży wokół ciebie. Liczy się jako trafienie ostrzem, więc zużywa znaki."
+        },
+        "magnet": {
+          "name": "Magnes na atrament",
+          "desc": "+30% atramentu."
+        }
+      },
+      "boss": {
+        "scribe": "Ślepy Skryba",
+        "maw": "Papierowa Paszcza",
+        "oracle": "Rozmazana Wyrocznia"
       }
     }
   },

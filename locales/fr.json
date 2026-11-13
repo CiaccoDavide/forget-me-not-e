@@ -1901,6 +1901,11 @@
         "title": "Inkstrike",
         "blurb": "Un casse-briques roguelike : la balle est le héros, et les briques ripostent.",
         "howTo": "La balle vole toute seule. Cliquez ou touchez le terrain et elle se tourne vers ce point ; les flèches (ou W A S D) la tournent dans cette direction. Chaque virage dépense une charge de concentration, qui revient avec le temps.\n\nLes briques sont des ennemis : cassez-les toutes pour vider la salle. Certaines tirent, d'autres blessent au contact, d'autres soignent, se divisent, explosent, attirent la balle ou la propulsent. Le bord dentelé en bas est l'abîme : le toucher coûte de la santé. Les colonnes marquées vont être frappées par la foudre.\n\nAprès chaque salle, dépensez votre or en boutique : compétences, objets, reliques et améliorations. Tout ce que vous achetez vous reste d'une partie à l'autre ; l'or, non. Les compétences se déclenchent d'elles-mêmes ; objets et reliques changent ce que font les balles tirées, les explosions, la foudre et les auras, et se combinent ainsi.\n\nUne salle sur cinq est un boss. En battre un permet aux parties suivantes de commencer à la salle d'après."
+      },
+      "fray": {
+        "title": "Inkfray",
+        "blurb": "Un roguelike d'arène en temps réel : lame, plume et sort contre des vagues d'encre, et un héros qui progresse d'une partie à l'autre.",
+        "howTo": "Déplacez-vous librement avec W A S D ou les flèches et visez avec le pointeur. Le clic (ou J) frappe avec la lame, le clic droit (ou K) tire la plume, Q (ou L) lance le sort et Espace déclenche la ruée : pendant la ruée, rien ne peut vous blesser. Sans souris, le héros vise l'ennemi le plus proche. Sur écran tactile, faites glisser pour vous déplacer ; les attaques sont automatiques.\n\nLes ennemis arrivent par vagues et montrent où ils vont apparaître. Videz la salle, puis choisissez l'une des trois récompenses. Une salle sur cinq est un boss.\n\nLes trois attaques se nourrissent l'une l'autre. Les tirs de plume laissent des marques, et un coup de lame les consomme pour des dégâts supplémentaires. Les coups de lame tranchent les projectiles ennemis en plein vol. Les sorts laissent les ennemis en feu, glacés ou électrisés ; les ennemis électrisés subissent plus de dégâts de toute source.\n\nLes bienfaits durent toute la partie. L'encre est conservée à la fin de la partie : dépensez-la au camp dans l'arbre de compétences, qui compte quatre voies : Lame, Plume, Rune et Vigueur. Les armes et les sorts trouvés restent débloqués pour les parties suivantes."
       }
     },
     "words": {
@@ -2474,6 +2479,279 @@
           "name": "Balle de verre",
           "desc": "+2 puissance, −4 PV maximum."
         }
+      }
+    },
+    "fray": {
+      "statusLine": "Salle {{room}} · Santé {{hp}}/{{max}} · Encre {{ink}}",
+      "canvasLabel": "Arène d'Inkfray, salle {{room}}",
+      "hp": "Santé",
+      "mana": "Mana",
+      "dash": "Ruée",
+      "inkLine": "{{n}} encre",
+      "tabLoadout": "Équipement",
+      "tabTree": "Arbre de compétences",
+      "loadoutTitle": "Choisissez quoi emporter",
+      "slot": {
+        "blade": "Lame",
+        "quill": "Plume",
+        "spell": "Sort"
+      },
+      "locked": "Pas encore trouvé",
+      "start": "Lancer une partie",
+      "continueRun": "Reprendre la partie — salle {{n}}",
+      "record": "Salle la plus profonde : {{best}} · Parties : {{runs}}",
+      "autoAttack": "Attaquer automatiquement",
+      "autoAttackHint": "Le héros frappe les ennemis à portée et tire sur les autres. Vous vous déplacez, lancez les sorts et utilisez la ruée.",
+      "treeHint": "L'encre est conservée entre les parties. Les compétences d'une voie s'apprennent dans l'ordre.",
+      "rank": "Rang {{n}}/{{max}}",
+      "learn": "Apprendre — {{n}} encre",
+      "mastered": "Maîtrisée",
+      "needsPrev": "Apprenez d'abord la compétence au-dessus",
+      "rewardTitle": "Salle {{room}} vidée",
+      "rewardPick": "Choisissez-en une",
+      "rewardNew": "Nouveau — à vous pour de bon",
+      "rewardBoon": "Dure toute cette partie",
+      "bossAhead": "Un boss attend dans la prochaine salle.",
+      "deadTitle": "L'encre s'est tarie dans la salle {{room}}",
+      "deadText": "Vous gardez l'encre récoltée : {{ink}} pendant cette partie. Dépensez-la dans l'arbre de compétences.",
+      "toCamp": "Retour au camp",
+      "keysHint": "Déplacement : W A S D · Lame : clic ou J · Plume : clic droit ou K · Sort : Q ou L · Ruée : Espace",
+      "castButton": "Lancer le sort",
+      "dashButton": "Ruée",
+      "boons": "Bienfaits",
+      "noBoons": "Aucun pour l'instant",
+      "path": {
+        "blade": {
+          "name": "Lame",
+          "desc": "Corps à corps : des coups plus amples qui tirent parti des marques et du givre."
+        },
+        "quill": {
+          "name": "Plume",
+          "desc": "Distance : des tirs plus rapides et perforants qui marquent et conduisent."
+        },
+        "rune": {
+          "name": "Rune",
+          "desc": "Magie : des sorts plus puissants et des états qui se déclenchent l'un l'autre."
+        },
+        "vigor": {
+          "name": "Vigueur",
+          "desc": "Corps : santé, vitesse, une meilleure ruée, plus d'encre."
+        }
+      },
+      "skill": {
+        "edge": {
+          "name": "Fil acéré",
+          "desc": "+15 % de dégâts de lame par rang."
+        },
+        "reach": {
+          "name": "Longue portée",
+          "desc": "+12 % de portée de lame par rang."
+        },
+        "rupture": {
+          "name": "Rupture",
+          "desc": "Un coup qui consomme des marques éclate et touche tout ce qui est proche pour la moitié des dégâts de la lame par marque. Le rang 2 double l'éclat."
+        },
+        "siphon": {
+          "name": "Siphon",
+          "desc": "Les ennemis tués à la lame rendent 8 mana par rang et, de temps en temps, un point de santé."
+        },
+        "shatter": {
+          "name": "Fracas",
+          "desc": "Un coup sur un ennemi glacé est toujours critique et brise le givre en 4 éclats par rang qui partent vers l'extérieur."
+        },
+        "whirl": {
+          "name": "Tourbillon",
+          "desc": "Un coup sur quatre décrit un cercle complet pour des dégâts doublés."
+        },
+        "sharp": {
+          "name": "Bec affûté",
+          "desc": "+15 % de dégâts de plume par rang."
+        },
+        "haste": {
+          "name": "Main leste",
+          "desc": "Les plumes tirent 10 % plus vite par rang."
+        },
+        "pierce": {
+          "name": "Trait traversant",
+          "desc": "Les plumes traversent un ennemi de plus par rang."
+        },
+        "deepmark": {
+          "name": "Marques profondes",
+          "desc": "Les ennemis portent 5 marques au lieu de 3 et subissent 6 % de dégâts en plus de toute source par marque."
+        },
+        "conductor": {
+          "name": "Conducteur",
+          "desc": "Une plume qui touche un ennemi électrisé fait sauter la foudre vers un ennemi proche par rang."
+        },
+        "volley": {
+          "name": "Salve d'adieu",
+          "desc": "La ruée décoche un anneau de huit plumes."
+        },
+        "lore": {
+          "name": "Savoir",
+          "desc": "+15 % de dégâts des sorts et des états par rang."
+        },
+        "well": {
+          "name": "Puits profond",
+          "desc": "+20 mana et une récupération de mana plus rapide par rang."
+        },
+        "wildfire": {
+          "name": "Feu de brousse",
+          "desc": "Un ennemi en feu qui meurt éclate et enflamme ceux qui l'entourent. Le rang 2 double l'éclat."
+        },
+        "spellblade": {
+          "name": "Lame ensorcelée",
+          "desc": "Après un sort, votre prochain coup inflige des dégâts doublés et porte l'état du sort."
+        },
+        "overload": {
+          "name": "Surcharge",
+          "desc": "Deux états différents sur un même ennemi entrent en surcharge : ils sont consommés dans une explosion. Le rang 2 la double."
+        },
+        "echo": {
+          "name": "Écho",
+          "desc": "Un sort sur trois se répète gratuitement."
+        },
+        "vigor": {
+          "name": "Peau dure",
+          "desc": "+1 santé maximale par rang."
+        },
+        "fleet": {
+          "name": "Pied léger",
+          "desc": "+6 % de vitesse de déplacement par rang."
+        },
+        "blink": {
+          "name": "Pas léger",
+          "desc": "La ruée se recharge 15 % plus vite par rang."
+        },
+        "afterimage": {
+          "name": "Image rémanente",
+          "desc": "Traverser des ennemis pendant la ruée les entaille et laisse une marque."
+        },
+        "greed": {
+          "name": "Buvard",
+          "desc": "+20 % d'encre par rang."
+        },
+        "secondwind": {
+          "name": "Second souffle",
+          "desc": "Une fois par partie, relevez-vous avec la moitié de votre santé au lieu de tomber."
+        }
+      },
+      "blade": {
+        "knife": {
+          "name": "Canif",
+          "desc": "Très rapide, très court."
+        },
+        "saber": {
+          "name": "Sabre d'encre",
+          "desc": "Un large balayage. Fiable."
+        },
+        "maul": {
+          "name": "Marteau à sceau",
+          "desc": "Lent et lourd. Étourdit ce qu'il touche."
+        },
+        "scythe": {
+          "name": "Faux de marge",
+          "desc": "Tranche un cercle complet autour de vous."
+        }
+      },
+      "quill": {
+        "dart": {
+          "name": "Plume-dard",
+          "desc": "Un tir vif et droit."
+        },
+        "fan": {
+          "name": "Éventail de becs",
+          "desc": "Trois tirs en éventail."
+        },
+        "lance": {
+          "name": "Long bec",
+          "desc": "Lent à tirer ; traverse une file d'ennemis."
+        },
+        "skipper": {
+          "name": "Tache bondissante",
+          "desc": "Rebondit sur les murs."
+        }
+      },
+      "spell": {
+        "ember": {
+          "name": "Braise",
+          "desc": "Une boule de feu qui éclate et laisse les ennemis en feu."
+        },
+        "frost": {
+          "name": "Anneau de givre",
+          "desc": "Un anneau de givre autour de vous : glace les ennemis et efface les projectiles."
+        },
+        "spark": {
+          "name": "Étincelle",
+          "desc": "Un éclair qui saute d'ennemi en ennemi et les laisse électrisés."
+        },
+        "rift": {
+          "name": "Faille",
+          "desc": "Ouvre un puits là où vous visez : il aspire les ennemis, les broie et les marque."
+        }
+      },
+      "boon": {
+        "might": {
+          "name": "Puissance",
+          "desc": "+20 % de dégâts de toute source."
+        },
+        "swift": {
+          "name": "Célérité",
+          "desc": "Toutes les attaques se rechargent 12 % plus vite."
+        },
+        "heart": {
+          "name": "Cœur vaillant",
+          "desc": "+1 santé maximale, et soigne 1."
+        },
+        "rest": {
+          "name": "Repos",
+          "desc": "Soigne 3 points de santé."
+        },
+        "fork": {
+          "name": "Bec fourchu",
+          "desc": "Les plumes tirent un projectile de plus."
+        },
+        "giant": {
+          "name": "Long bras",
+          "desc": "+20 % de portée de lame."
+        },
+        "flow": {
+          "name": "Flux",
+          "desc": "+50 % de récupération de mana."
+        },
+        "keen": {
+          "name": "Œil vif",
+          "desc": "+10 % de chances de critique pour des dégâts doublés."
+        },
+        "thorns": {
+          "name": "Épines",
+          "desc": "Quand vous êtes touché, une onde de choc blesse tout ce qui est proche."
+        },
+        "burnblade": {
+          "name": "Fer rouge",
+          "desc": "Les coups de lame enflamment les ennemis."
+        },
+        "frostquill": {
+          "name": "Bec de givre",
+          "desc": "Une plume sur trois glace."
+        },
+        "stormcall": {
+          "name": "Appel de l'orage",
+          "desc": "Vos sorts électrisent aussi."
+        },
+        "orbit": {
+          "name": "Lame en orbite",
+          "desc": "Une lame tourne autour de vous. Elle compte comme un coup de lame et consomme donc les marques."
+        },
+        "magnet": {
+          "name": "Aimant à encre",
+          "desc": "+30 % d'encre."
+        }
+      },
+      "boss": {
+        "scribe": "Le Scribe aveugle",
+        "maw": "La Gueule de papier",
+        "oracle": "L'Oracle maculé"
       }
     }
   },

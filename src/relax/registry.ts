@@ -6,6 +6,7 @@
 import {
   BrickWall,
   Copy,
+  Flame,
   Flower2,
   Grid3x3,
   Hash,
@@ -113,6 +114,14 @@ export const RELAX_GAMES: RelaxGame[] = [
     howToKey: "relax.games.strike.howTo",
     icon: Target,
     load: () => import("./games/strike/StrikeGame"),
+  },
+  {
+    id: "fray",
+    titleKey: "relax.games.fray.title",
+    blurbKey: "relax.games.fray.blurb",
+    howToKey: "relax.games.fray.howTo",
+    icon: Flame,
+    load: () => import("./games/fray/FrayGame"),
   },
 ];
 

@@ -1901,6 +1901,11 @@
         "title": "Inkstrike",
         "blurb": "A brick-breaker roguelike: the ball is the hero, and the bricks fight back.",
         "howTo": "The ball flies by itself. Click or tap the field and it turns towards that point; the arrow keys (or W A S D) turn it in that direction. Each turn spends one focus charge, and focus comes back with time.\n\nBricks are enemies: break them all to clear the room. Some shoot, some hurt to touch, some heal, split, explode, pull the ball in or send it flying. The toothed edge at the bottom is the abyss: touching it costs health. Marked columns are about to be struck by lightning.\n\nAfter each room, spend gold in the shop on skills, items, relics and stat upgrades. Everything you buy stays with you between runs; gold does not. Skills fire by themselves on their trigger; items and relics change what bullets, explosions, lightning and auras do, so they combine.\n\nEvery fifth room is a boss. Beating one lets later runs start from the next room."
+      },
+      "fray": {
+        "title": "Inkfray",
+        "blurb": "A real-time arena roguelike: blade, quill and spell against waves of ink, and a hero who grows between runs.",
+        "howTo": "Move freely with W A S D or the arrow keys and aim with the pointer. Click (or J) swings the blade, right-click (or K) fires the quill, Q (or L) casts the spell, and Space dashes: while dashing nothing can hurt you. Without a mouse the hero aims at the nearest enemy. On a touch screen, drag to move; attacks are automatic.\n\nEnemies arrive in waves and show where they will appear. Clear the room, then pick one of three rewards. Every fifth room is a boss.\n\nThe three attacks feed each other. Quill hits leave marks, and a blade hit consumes them for extra damage. Blade swings cut enemy bullets out of the air. Spells leave enemies burning, chilled or shocked; shocked enemies take more damage from everything.\n\nBoons last for the run. Ink is kept when the run ends: spend it at camp on the skill tree, which has four paths — Blade, Quill, Rune and Vigor. Weapons and spells you find stay unlocked for later runs."
       }
     },
     "words": {
@@ -2474,6 +2479,279 @@
           "name": "Glass ball",
           "desc": "+2 power, −4 maximum health."
         }
+      }
+    },
+    "fray": {
+      "statusLine": "Room {{room}} · Health {{hp}}/{{max}} · Ink {{ink}}",
+      "canvasLabel": "Inkfray arena, room {{room}}",
+      "hp": "Health",
+      "mana": "Mana",
+      "dash": "Dash",
+      "inkLine": "{{n}} ink",
+      "tabLoadout": "Loadout",
+      "tabTree": "Skill tree",
+      "loadoutTitle": "Choose what to carry",
+      "slot": {
+        "blade": "Blade",
+        "quill": "Quill",
+        "spell": "Spell"
+      },
+      "locked": "Not found yet",
+      "start": "Start a run",
+      "continueRun": "Continue run — room {{n}}",
+      "record": "Deepest room: {{best}} · Runs: {{runs}}",
+      "autoAttack": "Attack automatically",
+      "autoAttackHint": "The hero swings at enemies in reach and shoots the rest. You move, cast and dash.",
+      "treeHint": "Ink is kept between runs. Skills in a path are learned in order.",
+      "rank": "Rank {{n}}/{{max}}",
+      "learn": "Learn — {{n}} ink",
+      "mastered": "Mastered",
+      "needsPrev": "Learn the skill above first",
+      "rewardTitle": "Room {{room}} cleared",
+      "rewardPick": "Pick one",
+      "rewardNew": "New — yours for good",
+      "rewardBoon": "Lasts for this run",
+      "bossAhead": "A boss waits in the next room.",
+      "deadTitle": "The ink ran dry in room {{room}}",
+      "deadText": "You keep the ink you gathered: {{ink}} this run. Spend it on the skill tree.",
+      "toCamp": "Back to camp",
+      "keysHint": "Move: W A S D · Blade: click or J · Quill: right-click or K · Spell: Q or L · Dash: Space",
+      "castButton": "Cast spell",
+      "dashButton": "Dash",
+      "boons": "Boons",
+      "noBoons": "None yet",
+      "path": {
+        "blade": {
+          "name": "Blade",
+          "desc": "Close work: bigger swings that cash in marks and frost."
+        },
+        "quill": {
+          "name": "Quill",
+          "desc": "Distance: faster, piercing shots that mark and conduct."
+        },
+        "rune": {
+          "name": "Rune",
+          "desc": "Magic: stronger spells and statuses that set each other off."
+        },
+        "vigor": {
+          "name": "Vigor",
+          "desc": "Body: health, speed, a better dash, more ink."
+        }
+      },
+      "skill": {
+        "edge": {
+          "name": "Keen Edge",
+          "desc": "+15% blade damage per rank."
+        },
+        "reach": {
+          "name": "Long Reach",
+          "desc": "+12% blade reach per rank."
+        },
+        "rupture": {
+          "name": "Rupture",
+          "desc": "A swing that consumes marks bursts, hitting everything nearby for half the blade's damage per mark. Rank 2 doubles the burst."
+        },
+        "siphon": {
+          "name": "Siphon",
+          "desc": "Blade kills give back 8 mana per rank and, now and then, a point of health."
+        },
+        "shatter": {
+          "name": "Shatter",
+          "desc": "A swing on a chilled enemy always crits and breaks the frost into 4 shards per rank that fly outwards."
+        },
+        "whirl": {
+          "name": "Whirl",
+          "desc": "Every fourth swing is a full circle for double damage."
+        },
+        "sharp": {
+          "name": "Sharp Nib",
+          "desc": "+15% quill damage per rank."
+        },
+        "haste": {
+          "name": "Quick Hand",
+          "desc": "Quills fire 10% faster per rank."
+        },
+        "pierce": {
+          "name": "Through-line",
+          "desc": "Quills pass through one more enemy per rank."
+        },
+        "deepmark": {
+          "name": "Deep Marks",
+          "desc": "Enemies hold 5 marks instead of 3, and take 6% more damage from everything per mark."
+        },
+        "conductor": {
+          "name": "Conductor",
+          "desc": "A quill that hits a shocked enemy arcs lightning to one nearby enemy per rank."
+        },
+        "volley": {
+          "name": "Parting Volley",
+          "desc": "Dashing looses a ring of eight quills."
+        },
+        "lore": {
+          "name": "Lore",
+          "desc": "+15% spell and status damage per rank."
+        },
+        "well": {
+          "name": "Deep Well",
+          "desc": "+20 mana and faster mana recovery per rank."
+        },
+        "wildfire": {
+          "name": "Wildfire",
+          "desc": "A burning enemy that dies bursts and sets those around it burning. Rank 2 doubles the burst."
+        },
+        "spellblade": {
+          "name": "Spellblade",
+          "desc": "After a cast, your next swing deals double damage and carries the spell's status."
+        },
+        "overload": {
+          "name": "Overload",
+          "desc": "Two different statuses on one enemy overload: they are consumed in an explosion. Rank 2 doubles it."
+        },
+        "echo": {
+          "name": "Echo",
+          "desc": "Every third cast repeats itself for free."
+        },
+        "vigor": {
+          "name": "Thick Skin",
+          "desc": "+1 maximum health per rank."
+        },
+        "fleet": {
+          "name": "Fleet Foot",
+          "desc": "+6% movement speed per rank."
+        },
+        "blink": {
+          "name": "Light Step",
+          "desc": "Dash recovers 15% faster per rank."
+        },
+        "afterimage": {
+          "name": "Afterimage",
+          "desc": "Dashing through enemies cuts them and leaves a mark."
+        },
+        "greed": {
+          "name": "Blotter",
+          "desc": "+20% ink per rank."
+        },
+        "secondwind": {
+          "name": "Second Wind",
+          "desc": "Once per run, rise again at half health instead of falling."
+        }
+      },
+      "blade": {
+        "knife": {
+          "name": "Penknife",
+          "desc": "Very fast, very short."
+        },
+        "saber": {
+          "name": "Ink Saber",
+          "desc": "A wide sweep. Dependable."
+        },
+        "maul": {
+          "name": "Seal Hammer",
+          "desc": "Slow and heavy. Stuns what it hits."
+        },
+        "scythe": {
+          "name": "Margin Scythe",
+          "desc": "Cuts a full circle around you."
+        }
+      },
+      "quill": {
+        "dart": {
+          "name": "Dart Quill",
+          "desc": "A quick, straight shot."
+        },
+        "fan": {
+          "name": "Fan of Nibs",
+          "desc": "Three shots in a fan."
+        },
+        "lance": {
+          "name": "Long Nib",
+          "desc": "Slow to fire; passes through a line of enemies."
+        },
+        "skipper": {
+          "name": "Skipping Blot",
+          "desc": "Bounces off the walls."
+        }
+      },
+      "spell": {
+        "ember": {
+          "name": "Ember",
+          "desc": "A fireball that bursts and leaves enemies burning."
+        },
+        "frost": {
+          "name": "Frost Ring",
+          "desc": "A ring of frost around you: chills enemies and wipes bullets."
+        },
+        "spark": {
+          "name": "Spark",
+          "desc": "Lightning that jumps between enemies and leaves them shocked."
+        },
+        "rift": {
+          "name": "Rift",
+          "desc": "Opens a well where you aim: it drags enemies in, grinds them and marks them."
+        }
+      },
+      "boon": {
+        "might": {
+          "name": "Might",
+          "desc": "+20% damage from everything."
+        },
+        "swift": {
+          "name": "Swiftness",
+          "desc": "All attacks recover 12% faster."
+        },
+        "heart": {
+          "name": "Stout Heart",
+          "desc": "+1 maximum health, and heal 1."
+        },
+        "rest": {
+          "name": "Rest",
+          "desc": "Heal 3 health."
+        },
+        "fork": {
+          "name": "Forked Nib",
+          "desc": "Quills fire one more projectile."
+        },
+        "giant": {
+          "name": "Long Arm",
+          "desc": "+20% blade reach."
+        },
+        "flow": {
+          "name": "Flow",
+          "desc": "+50% mana recovery."
+        },
+        "keen": {
+          "name": "Keen Eye",
+          "desc": "+10% chance to crit for double damage."
+        },
+        "thorns": {
+          "name": "Thorns",
+          "desc": "When you are hit, a shockwave hurts everything nearby."
+        },
+        "burnblade": {
+          "name": "Hot Iron",
+          "desc": "Blade hits set enemies burning."
+        },
+        "frostquill": {
+          "name": "Rime Nib",
+          "desc": "Every third quill chills."
+        },
+        "stormcall": {
+          "name": "Stormcall",
+          "desc": "Your spells also shock."
+        },
+        "orbit": {
+          "name": "Orbiting Blade",
+          "desc": "A blade circles you. It counts as a blade hit, so it consumes marks."
+        },
+        "magnet": {
+          "name": "Ink Magnet",
+          "desc": "+30% ink."
+        }
+      },
+      "boss": {
+        "scribe": "The Blind Scribe",
+        "maw": "The Paper Maw",
+        "oracle": "The Smudged Oracle"
       }
     }
   },

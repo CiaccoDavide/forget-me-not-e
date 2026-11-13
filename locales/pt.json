@@ -1901,6 +1901,11 @@
         "title": "Inkstrike",
         "blurb": "Um quebra-tijolos roguelike: a bola é a heroína e os tijolos ripostam.",
         "howTo": "A bola voa sozinha. Clique ou toque no campo e ela vira para esse ponto; as setas (ou W A S D) viram-na nessa direção. Cada viragem gasta uma carga de foco, que regressa com o tempo.\n\nOs tijolos são inimigos: parta-os todos para limpar a sala. Uns disparam, outros ferem ao toque, outros curam, dividem-se, explodem, atraem a bola ou lançam-na para longe. A orla dentada em baixo é o abismo: tocar-lhe custa vida. As colunas marcadas estão prestes a ser atingidas por um raio.\n\nDepois de cada sala, gaste o ouro na loja em habilidades, objetos, relíquias e melhorias. Tudo o que compra fica consigo entre partidas; o ouro não. As habilidades disparam sozinhas; os objetos e as relíquias mudam o que fazem as balas, as explosões, os raios e as auras, e assim combinam-se.\n\nUma em cada cinco salas é um chefe. Vencer um permite que as partidas seguintes comecem na sala a seguir."
+      },
+      "fray": {
+        "title": "Inkfray",
+        "blurb": "Um roguelike de arena em tempo real: lâmina, pena e feitiço contra vagas de tinta, e um herói que cresce entre partidas.",
+        "howTo": "Mova-se livremente com W A S D ou as setas e aponte com o ponteiro. O clique (ou J) golpeia com a lâmina, o clique direito (ou K) dispara a pena, Q (ou L) lança o feitiço e Espaço faz a investida: durante a investida nada o pode ferir. Sem rato, o herói aponta ao inimigo mais próximo. Num ecrã tátil, arraste para se mover; os ataques são automáticos.\n\nOs inimigos chegam em vagas e mostram onde vão aparecer. Limpe a sala e depois escolha uma de três recompensas. Cada quinta sala é um chefe.\n\nOs três ataques alimentam-se uns aos outros. Os tiros de pena deixam marcas, e um golpe de lâmina consome-as para causar dano extra. Os golpes de lâmina cortam no ar as balas inimigas. Os feitiços deixam os inimigos a arder, gelados ou eletrizados; os inimigos eletrizados sofrem mais dano de tudo.\n\nAs dádivas duram a partida. A tinta fica consigo quando a partida termina: gaste-a no acampamento na árvore de habilidades, que tem quatro caminhos: Lâmina, Pena, Runa e Vigor. As armas e os feitiços que encontrar ficam desbloqueados para partidas futuras."
       }
     },
     "words": {
@@ -2474,6 +2479,279 @@
           "name": "Bola de vidro",
           "desc": "+2 de potência, −4 PV máximos."
         }
+      }
+    },
+    "fray": {
+      "statusLine": "Sala {{room}} · Vida {{hp}}/{{max}} · Tinta {{ink}}",
+      "canvasLabel": "Arena de Inkfray, sala {{room}}",
+      "hp": "Vida",
+      "mana": "Mana",
+      "dash": "Investida",
+      "inkLine": "{{n}} de tinta",
+      "tabLoadout": "Equipamento",
+      "tabTree": "Árvore de habilidades",
+      "loadoutTitle": "Escolha o que levar",
+      "slot": {
+        "blade": "Lâmina",
+        "quill": "Pena",
+        "spell": "Feitiço"
+      },
+      "locked": "Ainda por encontrar",
+      "start": "Iniciar uma partida",
+      "continueRun": "Continuar partida — sala {{n}}",
+      "record": "Sala mais funda: {{best}} · Partidas: {{runs}}",
+      "autoAttack": "Atacar automaticamente",
+      "autoAttackHint": "O herói golpeia os inimigos ao alcance e dispara sobre os restantes. Você move-se, lança feitiços e faz a investida.",
+      "treeHint": "A tinta mantém-se entre partidas. As habilidades de um caminho aprendem-se por ordem.",
+      "rank": "Grau {{n}}/{{max}}",
+      "learn": "Aprender — {{n}} de tinta",
+      "mastered": "Dominada",
+      "needsPrev": "Aprenda primeiro a habilidade acima",
+      "rewardTitle": "Sala {{room}} limpa",
+      "rewardPick": "Escolha uma",
+      "rewardNew": "Novo — seu para sempre",
+      "rewardBoon": "Dura esta partida",
+      "bossAhead": "Um chefe espera na próxima sala.",
+      "deadTitle": "A tinta secou na sala {{room}}",
+      "deadText": "Fica com a tinta que reuniu: {{ink}} nesta partida. Gaste-a na árvore de habilidades.",
+      "toCamp": "Voltar ao acampamento",
+      "keysHint": "Mover: W A S D · Lâmina: clique ou J · Pena: clique direito ou K · Feitiço: Q ou L · Investida: Espaço",
+      "castButton": "Lançar feitiço",
+      "dashButton": "Investida",
+      "boons": "Dádivas",
+      "noBoons": "Ainda nenhuma",
+      "path": {
+        "blade": {
+          "name": "Lâmina",
+          "desc": "Corpo a corpo: golpes maiores que tiram partido das marcas e do gelo."
+        },
+        "quill": {
+          "name": "Pena",
+          "desc": "Distância: tiros mais rápidos e perfurantes que marcam e conduzem."
+        },
+        "rune": {
+          "name": "Runa",
+          "desc": "Magia: feitiços mais fortes e estados que se desencadeiam uns aos outros."
+        },
+        "vigor": {
+          "name": "Vigor",
+          "desc": "Corpo: vida, velocidade, uma investida melhor, mais tinta."
+        }
+      },
+      "skill": {
+        "edge": {
+          "name": "Gume afiado",
+          "desc": "+15% de dano da lâmina por grau."
+        },
+        "reach": {
+          "name": "Longo alcance",
+          "desc": "+12% de alcance da lâmina por grau."
+        },
+        "rupture": {
+          "name": "Rutura",
+          "desc": "Um golpe que consome marcas rebenta, atingindo tudo o que está perto com metade do dano da lâmina por marca. O grau 2 duplica o rebentamento."
+        },
+        "siphon": {
+          "name": "Sifão",
+          "desc": "As mortes com a lâmina devolvem 8 de mana por grau e, de vez em quando, um ponto de vida."
+        },
+        "shatter": {
+          "name": "Estilhaçar",
+          "desc": "Um golpe num inimigo gelado é sempre crítico e parte o gelo em 4 estilhaços por grau que voam para fora."
+        },
+        "whirl": {
+          "name": "Remoinho",
+          "desc": "Cada quarto golpe é um círculo completo com o dobro do dano."
+        },
+        "sharp": {
+          "name": "Aparo afiado",
+          "desc": "+15% de dano da pena por grau."
+        },
+        "haste": {
+          "name": "Mão ligeira",
+          "desc": "As penas disparam 10% mais depressa por grau."
+        },
+        "pierce": {
+          "name": "Traço trespassante",
+          "desc": "As penas atravessam mais um inimigo por grau."
+        },
+        "deepmark": {
+          "name": "Marcas fundas",
+          "desc": "Os inimigos aguentam 5 marcas em vez de 3 e sofrem mais 6% de dano de tudo por marca."
+        },
+        "conductor": {
+          "name": "Condutor",
+          "desc": "Uma pena que atinge um inimigo eletrizado faz saltar um raio para um inimigo próximo por grau."
+        },
+        "volley": {
+          "name": "Rajada de despedida",
+          "desc": "A investida solta um anel de oito penas."
+        },
+        "lore": {
+          "name": "Saber",
+          "desc": "+15% de dano de feitiços e estados por grau."
+        },
+        "well": {
+          "name": "Poço fundo",
+          "desc": "+20 de mana e recuperação de mana mais rápida por grau."
+        },
+        "wildfire": {
+          "name": "Fogo bravo",
+          "desc": "Um inimigo a arder que morre rebenta e pega fogo aos que o rodeiam. O grau 2 duplica o rebentamento."
+        },
+        "spellblade": {
+          "name": "Lâmina enfeitiçada",
+          "desc": "Depois de um feitiço, o seu próximo golpe causa o dobro do dano e leva o estado do feitiço."
+        },
+        "overload": {
+          "name": "Sobrecarga",
+          "desc": "Dois estados diferentes no mesmo inimigo entram em sobrecarga: são consumidos numa explosão. O grau 2 duplica-a."
+        },
+        "echo": {
+          "name": "Eco",
+          "desc": "Cada terceiro feitiço repete-se de graça."
+        },
+        "vigor": {
+          "name": "Pele dura",
+          "desc": "+1 de vida máxima por grau."
+        },
+        "fleet": {
+          "name": "Pé ligeiro",
+          "desc": "+6% de velocidade de movimento por grau."
+        },
+        "blink": {
+          "name": "Passo leve",
+          "desc": "A investida recupera 15% mais depressa por grau."
+        },
+        "afterimage": {
+          "name": "Rasto",
+          "desc": "Atravessar inimigos com a investida corta-os e deixa uma marca."
+        },
+        "greed": {
+          "name": "Mata-borrão",
+          "desc": "+20% de tinta por grau."
+        },
+        "secondwind": {
+          "name": "Segundo fôlego",
+          "desc": "Uma vez por partida, levanta-se com metade da vida em vez de cair."
+        }
+      },
+      "blade": {
+        "knife": {
+          "name": "Canivete",
+          "desc": "Muito rápido, muito curto."
+        },
+        "saber": {
+          "name": "Sabre de tinta",
+          "desc": "Um varrimento largo. Fiável."
+        },
+        "maul": {
+          "name": "Martelo de selo",
+          "desc": "Lento e pesado. Atordoa o que atinge."
+        },
+        "scythe": {
+          "name": "Gadanha da margem",
+          "desc": "Corta um círculo completo à sua volta."
+        }
+      },
+      "quill": {
+        "dart": {
+          "name": "Pena-dardo",
+          "desc": "Um tiro rápido e a direito."
+        },
+        "fan": {
+          "name": "Leque de aparos",
+          "desc": "Três tiros em leque."
+        },
+        "lance": {
+          "name": "Aparo longo",
+          "desc": "Lento a disparar; atravessa uma fila de inimigos."
+        },
+        "skipper": {
+          "name": "Borrão saltitante",
+          "desc": "Faz ricochete nas paredes."
+        }
+      },
+      "spell": {
+        "ember": {
+          "name": "Brasa",
+          "desc": "Uma bola de fogo que rebenta e deixa os inimigos a arder."
+        },
+        "frost": {
+          "name": "Anel de gelo",
+          "desc": "Um anel de gelo à sua volta: gela os inimigos e apaga as balas."
+        },
+        "spark": {
+          "name": "Faísca",
+          "desc": "Um raio que salta entre inimigos e os deixa eletrizados."
+        },
+        "rift": {
+          "name": "Fenda",
+          "desc": "Abre um poço onde aponta: arrasta os inimigos, tritura-os e marca-os."
+        }
+      },
+      "boon": {
+        "might": {
+          "name": "Pujança",
+          "desc": "+20% de dano de tudo."
+        },
+        "swift": {
+          "name": "Rapidez",
+          "desc": "Todos os ataques recuperam 12% mais depressa."
+        },
+        "heart": {
+          "name": "Coração firme",
+          "desc": "+1 de vida máxima, e cura 1."
+        },
+        "rest": {
+          "name": "Descanso",
+          "desc": "Cura 3 de vida."
+        },
+        "fork": {
+          "name": "Aparo bifurcado",
+          "desc": "As penas disparam mais um projétil."
+        },
+        "giant": {
+          "name": "Braço longo",
+          "desc": "+20% de alcance da lâmina."
+        },
+        "flow": {
+          "name": "Fluxo",
+          "desc": "+50% de recuperação de mana."
+        },
+        "keen": {
+          "name": "Olho atento",
+          "desc": "+10% de probabilidade de crítico com o dobro do dano."
+        },
+        "thorns": {
+          "name": "Espinhos",
+          "desc": "Quando é atingido, uma onda de choque fere tudo o que está perto."
+        },
+        "burnblade": {
+          "name": "Ferro em brasa",
+          "desc": "Os golpes de lâmina deixam os inimigos a arder."
+        },
+        "frostquill": {
+          "name": "Aparo de geada",
+          "desc": "Cada terceira pena gela."
+        },
+        "stormcall": {
+          "name": "Chamado da tempestade",
+          "desc": "Os seus feitiços também eletrizam."
+        },
+        "orbit": {
+          "name": "Lâmina em órbita",
+          "desc": "Uma lâmina gira à sua volta. Conta como golpe de lâmina, por isso consome marcas."
+        },
+        "magnet": {
+          "name": "Íman de tinta",
+          "desc": "+30% de tinta."
+        }
+      },
+      "boss": {
+        "scribe": "O Escriba Cego",
+        "maw": "A Goela de Papel",
+        "oracle": "O Oráculo Borrado"
       }
     }
   },

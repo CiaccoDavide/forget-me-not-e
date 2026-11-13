@@ -1901,6 +1901,11 @@
         "title": "Inkstrike",
         "blurb": "Un rompeladrillos roguelike: la bola es la heroína y los ladrillos se defienden.",
         "howTo": "La bola vuela sola. Haz clic o toca el campo y girará hacia ese punto; las flechas (o W A S D) la giran en esa dirección. Cada giro gasta una carga de concentración, que vuelve con el tiempo.\n\nLos ladrillos son enemigos: rómpelos todos para despejar la sala. Unos disparan, otros hieren al tocarlos, otros curan, se dividen, explotan, atraen la bola o la lanzan lejos. El borde dentado de abajo es el abismo: tocarlo cuesta salud. Las columnas marcadas están a punto de recibir un rayo.\n\nTras cada sala, gasta el oro en la tienda: habilidades, objetos, reliquias y mejoras. Todo lo que compras se queda contigo entre partidas; el oro no. Las habilidades se disparan solas; los objetos y las reliquias cambian lo que hacen las balas, las explosiones, los rayos y las auras, y así se combinan.\n\nCada quinta sala es un jefe. Vencer a uno permite que las partidas siguientes empiecen en la sala posterior."
+      },
+      "fray": {
+        "title": "Inkfray",
+        "blurb": "Un roguelike de arena en tiempo real: hoja, pluma y hechizo contra oleadas de tinta, y un héroe que crece entre partidas.",
+        "howTo": "Muévete libremente con W A S D o las flechas y apunta con el puntero. El clic (o J) blande la hoja, el clic derecho (o K) dispara la pluma, Q (o L) lanza el hechizo y Espacio hace el impulso: durante el impulso nada puede herirte. Sin ratón, el héroe apunta al enemigo más cercano. En pantalla táctil, arrastra para moverte; los ataques son automáticos.\n\nLos enemigos llegan en oleadas y muestran dónde van a aparecer. Despeja la sala y luego elige una de tres recompensas. Cada quinta sala es un jefe.\n\nLos tres ataques se alimentan entre sí. Los impactos de pluma dejan marcas, y un golpe de hoja las consume para hacer daño extra. Los tajos de la hoja cortan en el aire las balas enemigas. Los hechizos dejan a los enemigos ardiendo, helados o electrizados; los enemigos electrizados reciben más daño de todo.\n\nLos dones duran toda la partida. La tinta se conserva al terminar la partida: gástala en el campamento en el árbol de habilidades, que tiene cuatro sendas: Hoja, Pluma, Runa y Vigor. Las armas y los hechizos que encuentras quedan desbloqueados para partidas futuras."
       }
     },
     "words": {
@@ -2474,6 +2479,279 @@
           "name": "Bola de cristal",
           "desc": "+2 de potencia, −4 PV máximos."
         }
+      }
+    },
+    "fray": {
+      "statusLine": "Sala {{room}} · Salud {{hp}}/{{max}} · Tinta {{ink}}",
+      "canvasLabel": "Arena de Inkfray, sala {{room}}",
+      "hp": "Salud",
+      "mana": "Maná",
+      "dash": "Impulso",
+      "inkLine": "{{n}} de tinta",
+      "tabLoadout": "Equipo",
+      "tabTree": "Árbol de habilidades",
+      "loadoutTitle": "Elige qué llevar",
+      "slot": {
+        "blade": "Hoja",
+        "quill": "Pluma",
+        "spell": "Hechizo"
+      },
+      "locked": "Aún sin encontrar",
+      "start": "Empezar una partida",
+      "continueRun": "Continuar partida — sala {{n}}",
+      "record": "Sala más profunda: {{best}} · Partidas: {{runs}}",
+      "autoAttack": "Atacar automáticamente",
+      "autoAttackHint": "El héroe golpea a los enemigos a su alcance y dispara al resto. Tú te mueves, lanzas hechizos y usas el impulso.",
+      "treeHint": "La tinta se conserva entre partidas. Las habilidades de una senda se aprenden en orden.",
+      "rank": "Rango {{n}}/{{max}}",
+      "learn": "Aprender — {{n}} de tinta",
+      "mastered": "Dominada",
+      "needsPrev": "Aprende antes la habilidad de arriba",
+      "rewardTitle": "Sala {{room}} despejada",
+      "rewardPick": "Elige una",
+      "rewardNew": "Nuevo — tuyo para siempre",
+      "rewardBoon": "Dura esta partida",
+      "bossAhead": "Un jefe espera en la siguiente sala.",
+      "deadTitle": "La tinta se secó en la sala {{room}}",
+      "deadText": "Conservas la tinta que reuniste: {{ink}} en esta partida. Gástala en el árbol de habilidades.",
+      "toCamp": "Volver al campamento",
+      "keysHint": "Mover: W A S D · Hoja: clic o J · Pluma: clic derecho o K · Hechizo: Q o L · Impulso: Espacio",
+      "castButton": "Lanzar hechizo",
+      "dashButton": "Impulso",
+      "boons": "Dones",
+      "noBoons": "Ninguno todavía",
+      "path": {
+        "blade": {
+          "name": "Hoja",
+          "desc": "Cuerpo a cuerpo: tajos más amplios que aprovechan las marcas y la escarcha."
+        },
+        "quill": {
+          "name": "Pluma",
+          "desc": "Distancia: disparos más rápidos y perforantes que marcan y conducen."
+        },
+        "rune": {
+          "name": "Runa",
+          "desc": "Magia: hechizos más fuertes y estados que se detonan entre sí."
+        },
+        "vigor": {
+          "name": "Vigor",
+          "desc": "Cuerpo: salud, velocidad, un impulso mejor, más tinta."
+        }
+      },
+      "skill": {
+        "edge": {
+          "name": "Filo agudo",
+          "desc": "+15 % de daño de hoja por rango."
+        },
+        "reach": {
+          "name": "Largo alcance",
+          "desc": "+12 % de alcance de hoja por rango."
+        },
+        "rupture": {
+          "name": "Ruptura",
+          "desc": "Un tajo que consume marcas estalla y golpea todo lo cercano con la mitad del daño de la hoja por marca. El rango 2 duplica el estallido."
+        },
+        "siphon": {
+          "name": "Sifón",
+          "desc": "Las bajas con la hoja devuelven 8 de maná por rango y, de vez en cuando, un punto de salud."
+        },
+        "shatter": {
+          "name": "Quebrar",
+          "desc": "Un tajo a un enemigo helado siempre es crítico y rompe la escarcha en 4 esquirlas por rango que salen despedidas."
+        },
+        "whirl": {
+          "name": "Torbellino",
+          "desc": "Cada cuarto tajo es un círculo completo con el doble de daño."
+        },
+        "sharp": {
+          "name": "Plumín afilado",
+          "desc": "+15 % de daño de pluma por rango."
+        },
+        "haste": {
+          "name": "Mano rápida",
+          "desc": "Las plumas disparan un 10 % más rápido por rango."
+        },
+        "pierce": {
+          "name": "Trazo pasante",
+          "desc": "Las plumas atraviesan un enemigo más por rango."
+        },
+        "deepmark": {
+          "name": "Marcas profundas",
+          "desc": "Los enemigos aguantan 5 marcas en vez de 3 y reciben un 6 % más de daño de todo por marca."
+        },
+        "conductor": {
+          "name": "Conductor",
+          "desc": "Una pluma que alcanza a un enemigo electrizado hace saltar un rayo a un enemigo cercano por rango."
+        },
+        "volley": {
+          "name": "Andanada de despedida",
+          "desc": "El impulso suelta un anillo de ocho plumas."
+        },
+        "lore": {
+          "name": "Saber",
+          "desc": "+15 % de daño de hechizos y estados por rango."
+        },
+        "well": {
+          "name": "Pozo profundo",
+          "desc": "+20 de maná y recuperación de maná más rápida por rango."
+        },
+        "wildfire": {
+          "name": "Fuego desatado",
+          "desc": "Un enemigo ardiendo que muere estalla y prende a los que lo rodean. El rango 2 duplica el estallido."
+        },
+        "spellblade": {
+          "name": "Hoja hechizada",
+          "desc": "Tras un hechizo, tu siguiente tajo hace el doble de daño y lleva el estado del hechizo."
+        },
+        "overload": {
+          "name": "Sobrecarga",
+          "desc": "Dos estados distintos en un mismo enemigo se sobrecargan: se consumen en una explosión. El rango 2 la duplica."
+        },
+        "echo": {
+          "name": "Eco",
+          "desc": "Cada tercer hechizo se repite gratis."
+        },
+        "vigor": {
+          "name": "Piel dura",
+          "desc": "+1 de salud máxima por rango."
+        },
+        "fleet": {
+          "name": "Pies ligeros",
+          "desc": "+6 % de velocidad de movimiento por rango."
+        },
+        "blink": {
+          "name": "Paso ligero",
+          "desc": "El impulso se recupera un 15 % más rápido por rango."
+        },
+        "afterimage": {
+          "name": "Estela",
+          "desc": "Atravesar enemigos con el impulso los corta y deja una marca."
+        },
+        "greed": {
+          "name": "Papel secante",
+          "desc": "+20 % de tinta por rango."
+        },
+        "secondwind": {
+          "name": "Segundo aliento",
+          "desc": "Una vez por partida, te levantas con la mitad de la salud en vez de caer."
+        }
+      },
+      "blade": {
+        "knife": {
+          "name": "Cortaplumas",
+          "desc": "Muy rápido, muy corto."
+        },
+        "saber": {
+          "name": "Sable de tinta",
+          "desc": "Un barrido amplio. Fiable."
+        },
+        "maul": {
+          "name": "Martillo de sello",
+          "desc": "Lento y pesado. Aturde lo que golpea."
+        },
+        "scythe": {
+          "name": "Guadaña del margen",
+          "desc": "Corta un círculo completo a tu alrededor."
+        }
+      },
+      "quill": {
+        "dart": {
+          "name": "Pluma dardo",
+          "desc": "Un disparo rápido y recto."
+        },
+        "fan": {
+          "name": "Abanico de plumines",
+          "desc": "Tres disparos en abanico."
+        },
+        "lance": {
+          "name": "Plumín largo",
+          "desc": "Lento al disparar; atraviesa una fila de enemigos."
+        },
+        "skipper": {
+          "name": "Borrón saltarín",
+          "desc": "Rebota en las paredes."
+        }
+      },
+      "spell": {
+        "ember": {
+          "name": "Ascua",
+          "desc": "Una bola de fuego que estalla y deja a los enemigos ardiendo."
+        },
+        "frost": {
+          "name": "Anillo de escarcha",
+          "desc": "Un anillo de escarcha a tu alrededor: hiela a los enemigos y borra las balas."
+        },
+        "spark": {
+          "name": "Chispa",
+          "desc": "Un rayo que salta entre enemigos y los deja electrizados."
+        },
+        "rift": {
+          "name": "Grieta",
+          "desc": "Abre un pozo donde apuntas: arrastra a los enemigos, los tritura y los marca."
+        }
+      },
+      "boon": {
+        "might": {
+          "name": "Poderío",
+          "desc": "+20 % de daño de todo."
+        },
+        "swift": {
+          "name": "Presteza",
+          "desc": "Todos los ataques se recuperan un 12 % más rápido."
+        },
+        "heart": {
+          "name": "Corazón recio",
+          "desc": "+1 de salud máxima, y cura 1."
+        },
+        "rest": {
+          "name": "Descanso",
+          "desc": "Cura 3 de salud."
+        },
+        "fork": {
+          "name": "Plumín bifurcado",
+          "desc": "Las plumas disparan un proyectil más."
+        },
+        "giant": {
+          "name": "Brazo largo",
+          "desc": "+20 % de alcance de hoja."
+        },
+        "flow": {
+          "name": "Flujo",
+          "desc": "+50 % de recuperación de maná."
+        },
+        "keen": {
+          "name": "Ojo agudo",
+          "desc": "+10 % de probabilidad de crítico con el doble de daño."
+        },
+        "thorns": {
+          "name": "Espinas",
+          "desc": "Cuando te golpean, una onda de choque hiere todo lo cercano."
+        },
+        "burnblade": {
+          "name": "Hierro candente",
+          "desc": "Los golpes de hoja prenden a los enemigos."
+        },
+        "frostquill": {
+          "name": "Plumín de escarcha",
+          "desc": "Cada tercera pluma hiela."
+        },
+        "stormcall": {
+          "name": "Llamada de la tormenta",
+          "desc": "Tus hechizos también electrizan."
+        },
+        "orbit": {
+          "name": "Hoja orbitante",
+          "desc": "Una hoja gira a tu alrededor. Cuenta como golpe de hoja, así que consume marcas."
+        },
+        "magnet": {
+          "name": "Imán de tinta",
+          "desc": "+30 % de tinta."
+        }
+      },
+      "boss": {
+        "scribe": "El Escriba Ciego",
+        "maw": "Las Fauces de Papel",
+        "oracle": "El Oráculo Emborronado"
       }
     }
   },

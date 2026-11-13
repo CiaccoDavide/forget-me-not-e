@@ -1901,6 +1901,11 @@
         "title": "Inkstrike",
         "blurb": "Ein Brick-Breaker-Roguelike: Der Ball ist der Held, und die Steine wehren sich.",
         "howTo": "Der Ball fliegt von selbst. Klicke oder tippe auf das Feld, und er dreht sich zu diesem Punkt; die Pfeiltasten (oder W A S D) drehen ihn in diese Richtung. Jede Wendung kostet eine Fokusladung, und Fokus kehrt mit der Zeit zurück.\n\nSteine sind Gegner: Zerbrich alle, um den Raum zu räumen. Manche schießen, manche verletzen bei Berührung, manche heilen, teilen sich, explodieren, ziehen den Ball an oder schleudern ihn weg. Die gezackte Kante unten ist der Abgrund: Ihn zu berühren kostet Gesundheit. Markierte Spalten werden gleich vom Blitz getroffen.\n\nNach jedem Raum gibst du Gold im Laden für Fähigkeiten, Gegenstände, Relikte und Wertverbesserungen aus. Alles Gekaufte bleibt dir zwischen den Läufen erhalten; Gold nicht. Fähigkeiten lösen von selbst aus; Gegenstände und Relikte verändern, was Kugeln, Explosionen, Blitze und Auren tun, und so greifen sie ineinander.\n\nJeder fünfte Raum ist ein Boss. Wer einen besiegt, kann spätere Läufe im Raum danach beginnen."
+      },
+      "fray": {
+        "title": "Inkfray",
+        "blurb": "Ein Arena-Roguelike in Echtzeit: Klinge, Feder und Zauber gegen Wellen aus Tinte, und ein Held, der zwischen den Läufen wächst.",
+        "howTo": "Bewege dich frei mit W A S D oder den Pfeiltasten und ziele mit dem Zeiger. Klick (oder J) schwingt die Klinge, Rechtsklick (oder K) feuert die Feder, Q (oder L) wirkt den Zauber, und die Leertaste löst den Sprint aus: Im Sprint kann dich nichts verletzen. Ohne Maus zielt der Held auf den nächsten Gegner. Auf dem Touchscreen ziehst du, um dich zu bewegen; Angriffe laufen automatisch.\n\nGegner kommen in Wellen und zeigen, wo sie erscheinen werden. Räume den Raum und wähle dann eine von drei Belohnungen. Jeder fünfte Raum ist ein Boss.\n\nDie drei Angriffe spielen einander zu. Federtreffer hinterlassen Markierungen, und ein Klingentreffer verbraucht sie für Zusatzschaden. Klingenhiebe schneiden gegnerische Geschosse aus der Luft. Zauber lassen Gegner brennen, vereisen oder schocken sie; geschockte Gegner erleiden mehr Schaden von allem.\n\nSegen halten für den Lauf. Tinte bleibt dir, wenn der Lauf endet: Gib sie im Lager im Fähigkeitenbaum aus, der vier Pfade hat – Klinge, Feder, Rune und Kraft. Gefundene Waffen und Zauber bleiben für spätere Läufe freigeschaltet."
       }
     },
     "words": {
@@ -2474,6 +2479,279 @@
           "name": "Glasball",
           "desc": "+2 Kraft, −4 maximale LP."
         }
+      }
+    },
+    "fray": {
+      "statusLine": "Raum {{room}} · Gesundheit {{hp}}/{{max}} · Tinte {{ink}}",
+      "canvasLabel": "Inkfray-Arena, Raum {{room}}",
+      "hp": "Gesundheit",
+      "mana": "Mana",
+      "dash": "Sprint",
+      "inkLine": "{{n}} Tinte",
+      "tabLoadout": "Ausrüstung",
+      "tabTree": "Fähigkeitenbaum",
+      "loadoutTitle": "Wähle, was du mitnimmst",
+      "slot": {
+        "blade": "Klinge",
+        "quill": "Feder",
+        "spell": "Zauber"
+      },
+      "locked": "Noch nicht gefunden",
+      "start": "Lauf starten",
+      "continueRun": "Lauf fortsetzen – Raum {{n}}",
+      "record": "Tiefster Raum: {{best}} · Läufe: {{runs}}",
+      "autoAttack": "Automatisch angreifen",
+      "autoAttackHint": "Der Held schlägt nach Gegnern in Reichweite und schießt auf die übrigen. Du bewegst dich, zauberst und sprintest.",
+      "treeHint": "Tinte bleibt zwischen den Läufen erhalten. Fähigkeiten eines Pfads werden der Reihe nach erlernt.",
+      "rank": "Rang {{n}}/{{max}}",
+      "learn": "Erlernen – {{n}} Tinte",
+      "mastered": "Gemeistert",
+      "needsPrev": "Erlerne zuerst die Fähigkeit darüber",
+      "rewardTitle": "Raum {{room}} geräumt",
+      "rewardPick": "Wähle eine",
+      "rewardNew": "Neu – für immer deins",
+      "rewardBoon": "Hält für diesen Lauf",
+      "bossAhead": "Im nächsten Raum wartet ein Boss.",
+      "deadTitle": "Die Tinte ist in Raum {{room}} versiegt",
+      "deadText": "Die gesammelte Tinte bleibt dir: {{ink}} in diesem Lauf. Gib sie im Fähigkeitenbaum aus.",
+      "toCamp": "Zurück zum Lager",
+      "keysHint": "Bewegen: W A S D · Klinge: Klick oder J · Feder: Rechtsklick oder K · Zauber: Q oder L · Sprint: Leertaste",
+      "castButton": "Zauber wirken",
+      "dashButton": "Sprint",
+      "boons": "Segen",
+      "noBoons": "Noch keine",
+      "path": {
+        "blade": {
+          "name": "Klinge",
+          "desc": "Nahkampf: größere Hiebe, die Markierungen und Frost ausnutzen."
+        },
+        "quill": {
+          "name": "Feder",
+          "desc": "Distanz: schnellere, durchschlagende Schüsse, die markieren und leiten."
+        },
+        "rune": {
+          "name": "Rune",
+          "desc": "Magie: stärkere Zauber und Zustände, die einander auslösen."
+        },
+        "vigor": {
+          "name": "Kraft",
+          "desc": "Körper: Gesundheit, Tempo, ein besserer Sprint, mehr Tinte."
+        }
+      },
+      "skill": {
+        "edge": {
+          "name": "Scharfe Schneide",
+          "desc": "+15 % Klingenschaden pro Rang."
+        },
+        "reach": {
+          "name": "Lange Reichweite",
+          "desc": "+12 % Klingenreichweite pro Rang."
+        },
+        "rupture": {
+          "name": "Aufbruch",
+          "desc": "Ein Hieb, der Markierungen verbraucht, birst und trifft alles in der Nähe mit dem halben Klingenschaden pro Markierung. Rang 2 verdoppelt den Ausbruch."
+        },
+        "siphon": {
+          "name": "Abzapfen",
+          "desc": "Kills mit der Klinge geben 8 Mana pro Rang zurück und hin und wieder einen Punkt Gesundheit."
+        },
+        "shatter": {
+          "name": "Zersplittern",
+          "desc": "Ein Hieb auf einen vereisten Gegner ist immer ein Krit und zerbricht den Frost in 4 Splitter pro Rang, die nach außen fliegen."
+        },
+        "whirl": {
+          "name": "Wirbel",
+          "desc": "Jeder vierte Hieb ist ein voller Kreis mit doppeltem Schaden."
+        },
+        "sharp": {
+          "name": "Spitze Feder",
+          "desc": "+15 % Federschaden pro Rang."
+        },
+        "haste": {
+          "name": "Flinke Hand",
+          "desc": "Federn feuern pro Rang 10 % schneller."
+        },
+        "pierce": {
+          "name": "Durchstrich",
+          "desc": "Federn durchschlagen pro Rang einen Gegner mehr."
+        },
+        "deepmark": {
+          "name": "Tiefe Markierungen",
+          "desc": "Gegner tragen 5 statt 3 Markierungen und erleiden pro Markierung 6 % mehr Schaden von allem."
+        },
+        "conductor": {
+          "name": "Leiter",
+          "desc": "Trifft eine Feder einen geschockten Gegner, springt pro Rang ein Blitz auf einen nahen Gegner über."
+        },
+        "volley": {
+          "name": "Abschiedssalve",
+          "desc": "Der Sprint entfesselt einen Ring aus acht Federn."
+        },
+        "lore": {
+          "name": "Wissen",
+          "desc": "+15 % Zauber- und Zustandsschaden pro Rang."
+        },
+        "well": {
+          "name": "Tiefer Quell",
+          "desc": "+20 Mana und schnellere Manaerholung pro Rang."
+        },
+        "wildfire": {
+          "name": "Lauffeuer",
+          "desc": "Stirbt ein brennender Gegner, birst er und setzt die Umstehenden in Brand. Rang 2 verdoppelt den Ausbruch."
+        },
+        "spellblade": {
+          "name": "Zauberklinge",
+          "desc": "Nach einem Zauber verursacht dein nächster Hieb doppelten Schaden und trägt den Zustand des Zaubers."
+        },
+        "overload": {
+          "name": "Überladung",
+          "desc": "Zwei verschiedene Zustände auf einem Gegner überladen: Sie werden in einer Explosion verbraucht. Rang 2 verdoppelt sie."
+        },
+        "echo": {
+          "name": "Echo",
+          "desc": "Jeder dritte Zauber wiederholt sich kostenlos."
+        },
+        "vigor": {
+          "name": "Dickes Fell",
+          "desc": "+1 maximale Gesundheit pro Rang."
+        },
+        "fleet": {
+          "name": "Schneller Fuß",
+          "desc": "+6 % Bewegungstempo pro Rang."
+        },
+        "blink": {
+          "name": "Leichter Schritt",
+          "desc": "Der Sprint lädt pro Rang 15 % schneller auf."
+        },
+        "afterimage": {
+          "name": "Nachbild",
+          "desc": "Sprintest du durch Gegner, schneidest du sie und hinterlässt eine Markierung."
+        },
+        "greed": {
+          "name": "Löschpapier",
+          "desc": "+20 % Tinte pro Rang."
+        },
+        "secondwind": {
+          "name": "Zweiter Atem",
+          "desc": "Einmal pro Lauf stehst du mit halber Gesundheit wieder auf, statt zu fallen."
+        }
+      },
+      "blade": {
+        "knife": {
+          "name": "Federmesser",
+          "desc": "Sehr schnell, sehr kurz."
+        },
+        "saber": {
+          "name": "Tintensäbel",
+          "desc": "Ein weiter Schwung. Verlässlich."
+        },
+        "maul": {
+          "name": "Siegelhammer",
+          "desc": "Langsam und schwer. Betäubt, was er trifft."
+        },
+        "scythe": {
+          "name": "Randsense",
+          "desc": "Schneidet einen vollen Kreis um dich."
+        }
+      },
+      "quill": {
+        "dart": {
+          "name": "Pfeilfeder",
+          "desc": "Ein schneller, gerader Schuss."
+        },
+        "fan": {
+          "name": "Federfächer",
+          "desc": "Drei Schüsse im Fächer."
+        },
+        "lance": {
+          "name": "Lange Feder",
+          "desc": "Feuert langsam; durchschlägt eine Reihe von Gegnern."
+        },
+        "skipper": {
+          "name": "Springender Klecks",
+          "desc": "Prallt von den Wänden ab."
+        }
+      },
+      "spell": {
+        "ember": {
+          "name": "Glut",
+          "desc": "Ein Feuerball, der birst und Gegner brennen lässt."
+        },
+        "frost": {
+          "name": "Frostring",
+          "desc": "Ein Frostring um dich: vereist Gegner und löscht Geschosse."
+        },
+        "spark": {
+          "name": "Funke",
+          "desc": "Ein Blitz, der zwischen Gegnern springt und sie schockt."
+        },
+        "rift": {
+          "name": "Riss",
+          "desc": "Öffnet einen Schlund, wo du hinzielst: Er zieht Gegner hinein, zermahlt und markiert sie."
+        }
+      },
+      "boon": {
+        "might": {
+          "name": "Macht",
+          "desc": "+20 % Schaden von allem."
+        },
+        "swift": {
+          "name": "Schnelligkeit",
+          "desc": "Alle Angriffe laden 12 % schneller auf."
+        },
+        "heart": {
+          "name": "Starkes Herz",
+          "desc": "+1 maximale Gesundheit und heilt 1."
+        },
+        "rest": {
+          "name": "Rast",
+          "desc": "Heilt 3 Gesundheit."
+        },
+        "fork": {
+          "name": "Gabelfeder",
+          "desc": "Federn feuern ein Geschoss mehr."
+        },
+        "giant": {
+          "name": "Langer Arm",
+          "desc": "+20 % Klingenreichweite."
+        },
+        "flow": {
+          "name": "Fluss",
+          "desc": "+50 % Manaerholung."
+        },
+        "keen": {
+          "name": "Scharfes Auge",
+          "desc": "+10 % Chance auf einen Krit mit doppeltem Schaden."
+        },
+        "thorns": {
+          "name": "Dornen",
+          "desc": "Wirst du getroffen, verletzt eine Druckwelle alles in der Nähe."
+        },
+        "burnblade": {
+          "name": "Heißes Eisen",
+          "desc": "Klingentreffer setzen Gegner in Brand."
+        },
+        "frostquill": {
+          "name": "Reiffeder",
+          "desc": "Jede dritte Feder vereist."
+        },
+        "stormcall": {
+          "name": "Sturmruf",
+          "desc": "Deine Zauber schocken zusätzlich."
+        },
+        "orbit": {
+          "name": "Kreisende Klinge",
+          "desc": "Eine Klinge umkreist dich. Sie zählt als Klingentreffer, verbraucht also Markierungen."
+        },
+        "magnet": {
+          "name": "Tintenmagnet",
+          "desc": "+30 % Tinte."
+        }
+      },
+      "boss": {
+        "scribe": "Der Blinde Schreiber",
+        "maw": "Der Papierschlund",
+        "oracle": "Das Verschmierte Orakel"
       }
     }
   },

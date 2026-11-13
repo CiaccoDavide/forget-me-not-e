@@ -1,0 +1,261 @@
+/* Inkfray (#181). The canvas reads its colours from the theme tokens. */
+.fr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.9rem;
+  width: 100%;
+  max-width: 1040px;
+}
+
+.fr-board {
+  position: relative;
+  flex: 1 1 520px;
+  min-width: 260px;
+  max-width: 760px;
+  line-height: 0;
+}
+
+.fr-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--bg);
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+
+.fr-canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.fr-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  line-height: 1.4;
+}
+
+.fr-card {
+  width: min(100%, 27rem);
+  max-height: 100%;
+  overflow: auto;
+  padding: 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--panel-solid);
+}
+
+.fr-card h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
+.fr-card p {
+  margin: 0.3rem 0;
+}
+
+.fr-camp {
+  width: min(100%, 60rem);
+}
+
+.fr-head {
+  align-items: center;
+  margin: 0 0 0.7rem;
+}
+
+.fr-head .btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+}
+
+.fr-ink {
+  margin-inline-start: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--warn);
+}
+
+.fr-side {
+  flex: 1 1 14rem;
+  min-width: 13rem;
+  max-width: 18rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+}
+
+.fr-meter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.fr-meter span {
+  flex: 0 0 6.5rem;
+}
+
+.fr-bar {
+  flex: 1;
+  height: 0.55rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  overflow: hidden;
+  appearance: none;
+  background: transparent;
+}
+
+.fr-bar::-webkit-progress-bar {
+  background: transparent;
+}
+
+.fr-bar::-webkit-progress-value {
+  background: var(--ok);
+}
+
+.fr-bar::-moz-progress-bar {
+  background: var(--ok);
+}
+
+.fr-bar[data-tone="mana"]::-webkit-progress-value {
+  background: var(--accent);
+}
+
+.fr-bar[data-tone="mana"]::-moz-progress-bar {
+  background: var(--accent);
+}
+
+.fr-bar[data-tone="dash"]::-webkit-progress-value {
+  background: var(--muted);
+}
+
+.fr-bar[data-tone="dash"]::-moz-progress-bar {
+  background: var(--muted);
+}
+
+.fr-bar[data-tone="low"]::-webkit-progress-value {
+  background: var(--danger);
+}
+
+.fr-bar[data-tone="low"]::-moz-progress-bar {
+  background: var(--danger);
+}
+
+.fr-label {
+  margin: 0.5rem 0 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.fr-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.fr-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fr-chip {
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  cursor: help;
+}
+
+.fr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 0.4rem;
+  margin: 0.3rem 0 0.2rem;
+}
+
+.fr-tree {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.8rem;
+  margin: 0.5rem 0;
+}
+
+.fr-path {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.fr-path h3 {
+  margin: 0;
+}
+
+.fr-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  text-align: start;
+  white-space: normal;
+}
+
+.fr-pick[aria-pressed="true"],
+.fr-pick[data-state="mastered"] {
+  border-color: var(--accent);
+}
+
+.fr-pick[aria-pressed="true"] {
+  outline: 1px solid var(--accent);
+}
+
+.fr-pick[data-state="mastered"]:disabled {
+  opacity: 1;
+}
+
+.fr-pick-name {
+  font-weight: 600;
+}
+
+.fr-pick-desc {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.fr-pick-cost {
+  font-size: 0.78rem;
+  color: var(--warn);
+}
+
+.fr-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+.fr-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
