@@ -2314,7 +2314,6 @@
     },
     "strike": {
       "statusLine": "Raum {{room}} · LP {{hp}}/{{max}} · {{gold}} Gold",
-      "statLine": "Gesundheit {{hp}} · Kraft {{power}} · Fokus {{focus}} · Kritisch {{crit}} %",
       "loadoutTitle": "Dein Ball",
       "skills": "Fähigkeiten",
       "items": "Gegenstände",
@@ -2479,7 +2478,51 @@
           "name": "Glasball",
           "desc": "+2 Kraft, −4 maximale LP."
         }
-      }
+      },
+      "slotsHint": "Jeder besiegte Boss öffnet einen weiteren Platz.",
+      "nextSlot": "Nächster Platz: der Boss in Raum {{n}}.",
+      "allSlots": "Alle Plätze sind offen.",
+      "slotsFull": "Alle {{n}} Plätze sind belegt. Lege etwas ab, um Platz zu schaffen.",
+      "slotOpened": {
+        "skills": "Neuer Platz: Du kannst jetzt eine weitere Fähigkeit ausrüsten.",
+        "items": "Neuer Platz: Du kannst jetzt einen weiteren Gegenstand ausrüsten.",
+        "relics": "Neuer Platz: Du kannst jetzt ein weiteres Relikt ausrüsten."
+      },
+      "launchHint": "Klicke, tippe oder drücke eine Pfeiltaste zum Starten",
+      "trigger": {
+        "deflect": "Beim Wenden",
+        "hit": "Bei einem Treffer",
+        "wall": "Beim Abprall an der Wand",
+        "kill": "Bei einem Sieg",
+        "hurt": "Bei Verletzung",
+        "timer": "Mit der Zeit"
+      },
+      "kind": {
+        "skill": "Fähigkeit",
+        "item": "Gegenstand",
+        "relic": "Relikt",
+        "stat": "Verbesserung"
+      },
+      "short": "Es fehlen {{n}} Gold",
+      "notWorn": "Gekauft, aber kein Platz ist frei. Tausche es bei deinem Ball ein.",
+      "legendTitle": "In diesem Raum",
+      "brick": {
+        "gold": "Gold: lässt mehr Gold fallen.",
+        "armored": "Gepanzert: erleidet 1 Schaden weniger pro Treffer.",
+        "shooter": "Schütze: feuert auf den Ball.",
+        "thorn": "Dorn: verletzt den Ball bei Berührung.",
+        "mender": "Heiler: heilt die Steine um sich herum.",
+        "splitter": "Spalter: zerbricht in zwei kleinere Steine.",
+        "bomb": "Bombe: explodiert, wenn sie zerstört wird.",
+        "magnet": "Magnet: zieht den Ball zu sich.",
+        "booster": "Beschleuniger: schickt den Ball schneller weiter.",
+        "phase": "Phaser: verblasst und ist dann nicht zu treffen.",
+        "mover": "Gleiter: bewegt sich hin und her.",
+        "spawner": "Erbauer: baut neue Steine neben sich.",
+        "bumper": "Prellbock: schleudert den Ball weg."
+      },
+      "deadSummary": "In diesem Lauf geräumte Räume: {{n}}",
+      "newBest": "Ein neuer tiefster Raum!"
     },
     "fray": {
       "statusLine": "Raum {{room}} · Gesundheit {{hp}}/{{max}} · Tinte {{ink}}",

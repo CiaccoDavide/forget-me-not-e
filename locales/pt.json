@@ -2314,7 +2314,6 @@
     },
     "strike": {
       "statusLine": "Sala {{room}} · PV {{hp}}/{{max}} · {{gold}} de ouro",
-      "statLine": "Vida {{hp}} · Potência {{power}} · Foco {{focus}} · Crítico {{crit}}%",
       "loadoutTitle": "A sua bola",
       "skills": "Habilidades",
       "items": "Objetos",
@@ -2479,7 +2478,51 @@
           "name": "Bola de vidro",
           "desc": "+2 de potência, −4 PV máximos."
         }
-      }
+      },
+      "slotsHint": "Cada boss derrotado abre mais um espaço.",
+      "nextSlot": "Próximo espaço: o boss da sala {{n}}.",
+      "allSlots": "Todos os espaços estão abertos.",
+      "slotsFull": "Os {{n}} espaços estão ocupados. Retire algo para abrir lugar.",
+      "slotOpened": {
+        "skills": "Novo espaço: já pode equipar mais uma habilidade.",
+        "items": "Novo espaço: já pode equipar mais um objeto.",
+        "relics": "Novo espaço: já pode equipar mais uma relíquia."
+      },
+      "launchHint": "Clique, toque ou prima uma seta para lançar",
+      "trigger": {
+        "deflect": "Ao virar",
+        "hit": "Ao atingir",
+        "wall": "Ao ressaltar numa parede",
+        "kill": "A cada vitória",
+        "hurt": "Ao sofrer dano",
+        "timer": "Com o tempo"
+      },
+      "kind": {
+        "skill": "Habilidade",
+        "item": "Objeto",
+        "relic": "Relíquia",
+        "stat": "Melhoria"
+      },
+      "short": "Faltam {{n}} de ouro",
+      "notWorn": "Comprado, mas não há nenhum espaço livre. Faça a troca na sua bola.",
+      "legendTitle": "Nesta sala",
+      "brick": {
+        "gold": "Ouro: larga mais ouro.",
+        "armored": "Blindado: sofre menos 1 de dano em cada golpe.",
+        "shooter": "Atirador: dispara contra a bola.",
+        "thorn": "Espinho: fere a bola ao toque.",
+        "mender": "Curandeiro: cura os tijolos à sua volta.",
+        "splitter": "Divisor: parte-se em dois tijolos mais pequenos.",
+        "bomb": "Bomba: explode ao ser destruído.",
+        "magnet": "Íman: puxa a bola para si.",
+        "booster": "Acelerador: devolve a bola mais depressa.",
+        "phase": "Fantasma: desvanece-se, e não pode ser atingido enquanto isso.",
+        "mover": "Deslizante: move-se de um lado para o outro.",
+        "spawner": "Construtor: cria novos tijolos ao seu lado.",
+        "bumper": "Ressaltador: atira a bola para longe."
+      },
+      "deadSummary": "Salas limpas nesta partida: {{n}}",
+      "newBest": "Nova sala mais funda!"
     },
     "fray": {
       "statusLine": "Sala {{room}} · Vida {{hp}}/{{max}} · Tinta {{ink}}",

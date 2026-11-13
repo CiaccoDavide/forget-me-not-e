@@ -5,6 +5,10 @@
 - Relax game Inkstrike: a brick-breaker roguelike where the ball is the hero. No paddle — click or use the arrow keys to turn the ball (each turn spends focus), keep it out of the abyss, and break bricks that shoot, bite, heal, split, explode, pull or boost. Rooms are generated and mirrored, harder every room, with a boss every fifth. Ten skills fire on triggers, and ten items and ten relics change what bullets, explosions, lightning and auras do, so builds chain. Gold is spent in a shop after each room and lost when the run ends; everything bought, the loadout and boss checkpoints persist (#180).
 - Relax game Inkfray: a real-time arena roguelike, next to the turn-based Inkdelve. Move freely, dash, and fight with a blade, a quill and a spell at once: quill hits leave marks that a blade hit cashes in, swings cut bullets out of the air, and spells leave enemies burning, chilled or shocked. Seven enemy kinds arrive in waves, with a boss every fifth room. Ink is kept between runs and spent on a permanent skill tree with four paths (Blade, Quill, Rune, Vigor); weapons and spells found in runs stay unlocked; boons last for the run. The profile and the run in progress are saved in the vault. Playable with mouse, keyboard only, or touch (#181).
 
+### Changed
+
+- Inkstrike: loadout slots grow with depth — each boss beaten for the first time opens one more slot (skill, relic, item in turn, up to 6 / 5 / 6), so later runs combine more. The room now waits for your first click, tap or key, which launches the ball for free; health and focus are drawn on the field; an aim line shows where a turn would send the ball. The shop shows what a stat upgrade changes, how much gold is missing and when a purchase had no free slot; the loadout shows when each skill fires; “In this room” explains the brick kinds present. The layout fits a phone, and the meters no longer read 0 at the start of a room (#182).
+
 ## [1.51.0] — 2026-11-12
 
 _Relax Inkdelve_

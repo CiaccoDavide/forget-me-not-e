@@ -2314,7 +2314,6 @@
     },
     "strike": {
       "statusLine": "Salle {{room}} · PV {{hp}}/{{max}} · {{gold}} or",
-      "statLine": "Santé {{hp}} · Puissance {{power}} · Concentration {{focus}} · Critique {{crit}} %",
       "loadoutTitle": "Votre balle",
       "skills": "Compétences",
       "items": "Objets",
@@ -2479,7 +2478,51 @@
           "name": "Balle de verre",
           "desc": "+2 puissance, −4 PV maximum."
         }
-      }
+      },
+      "slotsHint": "Chaque boss vaincu ouvre un emplacement de plus.",
+      "nextSlot": "Prochain emplacement : le boss de la salle {{n}}.",
+      "allSlots": "Tous les emplacements sont ouverts.",
+      "slotsFull": "Les {{n}} emplacements sont occupés. Retirez quelque chose pour faire de la place.",
+      "slotOpened": {
+        "skills": "Nouvel emplacement : vous pouvez équiper une compétence de plus.",
+        "items": "Nouvel emplacement : vous pouvez équiper un objet de plus.",
+        "relics": "Nouvel emplacement : vous pouvez équiper une relique de plus."
+      },
+      "launchHint": "Cliquez, touchez ou appuyez sur une flèche pour lancer",
+      "trigger": {
+        "deflect": "Quand vous tournez",
+        "hit": "À chaque coup",
+        "wall": "À chaque rebond sur un mur",
+        "kill": "À chaque victoire",
+        "hurt": "Quand vous êtes blessé",
+        "timer": "Au fil du temps"
+      },
+      "kind": {
+        "skill": "Compétence",
+        "item": "Objet",
+        "relic": "Relique",
+        "stat": "Amélioration"
+      },
+      "short": "Il manque {{n}} or",
+      "notWorn": "Acheté, mais aucun emplacement n'est libre. Faites l'échange depuis votre balle.",
+      "legendTitle": "Dans cette salle",
+      "brick": {
+        "gold": "Or : lâche plus d'or.",
+        "armored": "Blindée : subit 1 dégât de moins à chaque coup.",
+        "shooter": "Tireuse : tire sur la balle.",
+        "thorn": "Épine : blesse la balle au contact.",
+        "mender": "Soigneuse : soigne les briques autour d'elle.",
+        "splitter": "Diviseuse : se casse en deux briques plus petites.",
+        "bomb": "Bombe : explose quand elle est détruite.",
+        "magnet": "Aimant : attire la balle vers elle.",
+        "booster": "Accélérateur : renvoie la balle plus vite.",
+        "phase": "Fantôme : s'efface, et ne peut pas être touchée tant qu'elle est effacée.",
+        "mover": "Coulissante : se déplace d'un côté à l'autre.",
+        "spawner": "Bâtisseuse : construit de nouvelles briques à côté d'elle.",
+        "bumper": "Butoir : projette la balle au loin."
+      },
+      "deadSummary": "Salles vidées pendant cette partie : {{n}}",
+      "newBest": "Nouvelle salle la plus profonde !"
     },
     "fray": {
       "statusLine": "Salle {{room}} · Santé {{hp}}/{{max}} · Encre {{ink}}",

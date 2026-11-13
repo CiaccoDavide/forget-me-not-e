@@ -11,8 +11,10 @@
 
 .sk-board {
   position: relative;
-  flex: 0 1 420px;
-  min-width: 240px;
+  /* As large as the height on offer allows, and never wider than the screen. */
+  flex: 1 1 320px;
+  min-width: 0;
+  max-width: min(520px, max(300px, (100vh - 9.5rem) * 0.75));
   line-height: 0;
 }
 
@@ -69,7 +71,7 @@
 
 .sk-side {
   flex: 1 1 14rem;
-  min-width: 13rem;
+  min-width: 0;
   max-width: 20rem;
   display: flex;
   flex-direction: column;
@@ -177,9 +179,11 @@
 
 .sk-pick {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.1rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: flex-start;
+  justify-content: flex-start;
+  gap: 0.1rem 0.5rem;
   width: 100%;
   padding: 0.45rem 0.6rem;
   text-align: start;
@@ -195,9 +199,136 @@
   font-weight: 600;
 }
 
+.sk-pick-name {
+  flex: 1 1 auto;
+}
+
 .sk-pick-desc {
+  flex: 1 0 100%;
   font-size: 0.8rem;
+  font-weight: 400;
   color: var(--muted);
+}
+
+.sk-pick[data-dim] {
+  opacity: 0.6;
+}
+
+.sk-pick[data-done]:disabled {
+  opacity: 0.75;
+}
+
+.sk-tag {
+  flex: 0 0 auto;
+  padding: 0 0.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.sk-price {
+  flex: 1 0 100%;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--warn);
+}
+
+.sk-price[data-short] {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.sk-section {
+  margin-top: 0.6rem;
+}
+
+.sk-card .sk-note,
+.sk-note {
+  margin: 0.35rem 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.sk-card .sk-warn {
+  color: var(--warn);
+}
+
+.sk-card .sk-good {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.sk-pips {
+  display: inline-flex;
+  gap: 3px;
+  margin: 0 0.3rem;
+  vertical-align: middle;
+}
+
+.sk-pip {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+}
+
+.sk-pip[data-on] {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.sk-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.4rem, 1fr));
+  gap: 0.4rem;
+  margin: 0.2rem 0 0.4rem;
+}
+
+.sk-tile {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+}
+
+.sk-tile dt {
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sk-tile dd {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-purse {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sk-gold {
+  font-weight: 600;
+  color: var(--warn);
+}
+
+.sk-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+}
+
+.sk-legend-icon {
+  flex: 0 0 auto;
+  width: 33px;
+  height: 15px;
 }
 
 .sk-row {

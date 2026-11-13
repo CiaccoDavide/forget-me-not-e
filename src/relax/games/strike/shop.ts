@@ -8,9 +8,9 @@ import {
   ITEM_IDS,
   RELIC_IDS,
   SKILL_IDS,
-  SLOTS,
   STATS,
   derive,
+  slotsFor,
   starterLoadout,
   type ItemId,
   type Loadout,
@@ -54,16 +54,19 @@ export function normalizeProfile(raw: unknown): Profile {
   const equipped = <T>(list: unknown, have: readonly T[], max: number): T[] =>
     (Array.isArray(list) ? (list as T[]).filter((id, i, a) => have.includes(id) && a.indexOf(id) === i) : []).slice(0, max);
   const checkpoint = count(r.checkpoint);
+  const bestRoom = count(r.bestRoom);
+  // A loadout never holds more than the slots this ball has opened.
+  const slots = slotsFor(bestRoom);
   return {
     owned,
     loadout: {
-      skills: equipped(r.loadout?.skills, owned.skills, SLOTS.skills),
-      items: equipped(r.loadout?.items, owned.items, SLOTS.items),
-      relics: equipped(r.loadout?.relics, owned.relics, SLOTS.relics),
+      skills: equipped(r.loadout?.skills, owned.skills, slots.skills),
+      items: equipped(r.loadout?.items, owned.items, slots.items),
+      relics: equipped(r.loadout?.relics, owned.relics, slots.relics),
       levels,
     },
     checkpoint: checkpoint >= 1 ? checkpoint - ((checkpoint - 1) % BOSS_EVERY) : 1,
-    bestRoom: count(r.bestRoom),
+    bestRoom,
     runs: count(r.runs),
   };
 }
@@ -80,7 +83,7 @@ export function toggleEquip(profile: Profile, slot: Slot, id: SkillId | ItemId |
     worn.splice(at, 1);
     return true;
   }
-  if (worn.length >= SLOTS[slot]) return false;
+  if (worn.length >= slotsFor(profile.bestRoom)[slot]) return false;
   worn.push(id);
   return true;
 }
@@ -149,10 +152,14 @@ export function buy(profile: Profile, purse: Purse, offer: Offer): boolean {
   return true;
 }
 
-/** Clearing a boss room opens the next room as a starting point. */
-export function reachCheckpoint(profile: Profile, clearedRoom: number): void {
+/** Clearing a boss room opens the next room as a starting point. Returns the loadout slot it opened, if any. */
+export function reachCheckpoint(profile: Profile, clearedRoom: number): Slot | null {
   if (clearedRoom % BOSS_EVERY === 0) profile.checkpoint = Math.max(profile.checkpoint, clearedRoom + 1);
+  const before = slotsFor(profile.bestRoom);
   profile.bestRoom = Math.max(profile.bestRoom, clearedRoom);
+  const after = slotsFor(profile.bestRoom);
+  // A boss beaten for the first time opens one more loadout slot.
+  return (["skills", "items", "relics"] as const).find((k) => after[k] > before[k]) ?? null;
 }
 
 export function startRooms(profile: Profile): number[] {

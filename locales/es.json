@@ -2314,7 +2314,6 @@
     },
     "strike": {
       "statusLine": "Sala {{room}} · PV {{hp}}/{{max}} · {{gold}} de oro",
-      "statLine": "Salud {{hp}} · Potencia {{power}} · Concentración {{focus}} · Crítico {{crit}} %",
       "loadoutTitle": "Tu bola",
       "skills": "Habilidades",
       "items": "Objetos",
@@ -2479,7 +2478,51 @@
           "name": "Bola de cristal",
           "desc": "+2 de potencia, −4 PV máximos."
         }
-      }
+      },
+      "slotsHint": "Cada jefe que derrotas abre un espacio más.",
+      "nextSlot": "Próximo espacio: el jefe de la sala {{n}}.",
+      "allSlots": "Todos los espacios están abiertos.",
+      "slotsFull": "Los {{n}} espacios están ocupados. Quita algo para hacer sitio.",
+      "slotOpened": {
+        "skills": "Nuevo espacio: ya puedes equipar una habilidad más.",
+        "items": "Nuevo espacio: ya puedes equipar un objeto más.",
+        "relics": "Nuevo espacio: ya puedes equipar una reliquia más."
+      },
+      "launchHint": "Haz clic, toca o pulsa una flecha para lanzar",
+      "trigger": {
+        "deflect": "Al girar",
+        "hit": "Al golpear",
+        "wall": "Al rebotar en una pared",
+        "kill": "Con cada baja",
+        "hurt": "Al recibir daño",
+        "timer": "Con el tiempo"
+      },
+      "kind": {
+        "skill": "Habilidad",
+        "item": "Objeto",
+        "relic": "Reliquia",
+        "stat": "Mejora"
+      },
+      "short": "Faltan {{n}} de oro",
+      "notWorn": "Comprado, pero no hay ningún espacio libre. Haz el cambio desde tu bola.",
+      "legendTitle": "En esta sala",
+      "brick": {
+        "gold": "Oro: suelta más oro.",
+        "armored": "Blindado: recibe 1 de daño menos con cada golpe.",
+        "shooter": "Tirador: dispara a la bola.",
+        "thorn": "Espina: hiere a la bola al tocarlo.",
+        "mender": "Sanador: cura los ladrillos que lo rodean.",
+        "splitter": "Divisor: se rompe en dos ladrillos más pequeños.",
+        "bomb": "Bomba: explota al ser destruido.",
+        "magnet": "Imán: atrae la bola hacia sí.",
+        "booster": "Acelerador: despide la bola más rápido.",
+        "phase": "Fantasma: se desvanece, y no se le puede golpear mientras tanto.",
+        "mover": "Deslizante: se mueve de un lado a otro.",
+        "spawner": "Constructor: crea nuevos ladrillos a su lado.",
+        "bumper": "Rebotador: lanza la bola lejos."
+      },
+      "deadSummary": "Salas despejadas en esta partida: {{n}}",
+      "newBest": "¡Nueva sala más profunda!"
     },
     "fray": {
       "statusLine": "Sala {{room}} · Salud {{hp}}/{{max}} · Tinta {{ink}}",

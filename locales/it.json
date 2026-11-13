@@ -2314,7 +2314,6 @@
     },
     "strike": {
       "statusLine": "Stanza {{room}} · PV {{hp}}/{{max}} · {{gold}} oro",
-      "statLine": "Salute {{hp}} · Potenza {{power}} · Concentrazione {{focus}} · Critico {{crit}}%",
       "loadoutTitle": "La tua palla",
       "skills": "Abilità",
       "items": "Oggetti",
@@ -2479,7 +2478,51 @@
           "name": "Palla di vetro",
           "desc": "+2 potenza, −4 PV massimi."
         }
-      }
+      },
+      "slotsHint": "Ogni boss sconfitto apre uno slot in più.",
+      "nextSlot": "Prossimo slot: il boss della stanza {{n}}.",
+      "allSlots": "Tutti gli slot sono aperti.",
+      "slotsFull": "Tutti e {{n}} gli slot sono occupati. Togli qualcosa per fare spazio.",
+      "slotOpened": {
+        "skills": "Nuovo slot: ora puoi equipaggiare un'abilità in più.",
+        "items": "Nuovo slot: ora puoi equipaggiare un oggetto in più.",
+        "relics": "Nuovo slot: ora puoi equipaggiare una reliquia in più."
+      },
+      "launchHint": "Clicca, tocca o premi un tasto freccia per lanciare",
+      "trigger": {
+        "deflect": "Quando devii",
+        "hit": "A ogni colpo",
+        "wall": "A ogni rimbalzo sul muro",
+        "kill": "A ogni uccisione",
+        "hurt": "Quando subisci danni",
+        "timer": "Col tempo"
+      },
+      "kind": {
+        "skill": "Abilità",
+        "item": "Oggetto",
+        "relic": "Reliquia",
+        "stat": "Potenziamento"
+      },
+      "short": "Mancano {{n}} oro",
+      "notWorn": "Comprato, ma non c'è uno slot libero. Fai il cambio dalla tua palla.",
+      "legendTitle": "In questa stanza",
+      "brick": {
+        "gold": "Oro: lascia cadere più oro.",
+        "armored": "Corazzato: subisce 1 danno in meno da ogni colpo.",
+        "shooter": "Tiratore: spara alla palla.",
+        "thorn": "Spina: ferisce la palla al contatto.",
+        "mender": "Guaritore: cura i mattoni intorno a sé.",
+        "splitter": "Divisore: si rompe in due mattoni più piccoli.",
+        "bomb": "Bomba: esplode quando viene distrutto.",
+        "magnet": "Magnete: attira la palla verso di sé.",
+        "booster": "Acceleratore: rilancia la palla più veloce.",
+        "phase": "Evanescente: svanisce, e finché è svanito non può essere colpito.",
+        "mover": "Scorrevole: si muove da un lato all'altro.",
+        "spawner": "Generatore: crea nuovi mattoni accanto a sé.",
+        "bumper": "Respingente: scaglia via la palla."
+      },
+      "deadSummary": "Stanze superate in questa partita: {{n}}",
+      "newBest": "Nuova stanza più profonda!"
     },
     "fray": {
       "statusLine": "Stanza {{room}} · Salute {{hp}}/{{max}} · Inchiostro {{ink}}",

@@ -2314,7 +2314,6 @@
     },
     "strike": {
       "statusLine": "房间 {{room}} · 生命 {{hp}}/{{max}} · 金币 {{gold}}",
-      "statLine": "生命 {{hp}} · 力量 {{power}} · 专注 {{focus}} · 暴击 {{crit}}%",
       "loadoutTitle": "你的球",
       "skills": "技能",
       "items": "道具",
@@ -2479,7 +2478,51 @@
           "name": "玻璃球",
           "desc": "力量 +2，生命上限 −4。"
         }
-      }
+      },
+      "slotsHint": "每击败一个首领，就多开启一个栏位。",
+      "nextSlot": "下一个栏位：房间 {{n}} 的首领。",
+      "allSlots": "所有栏位均已开启。",
+      "slotsFull": "{{n}} 个栏位都已占用。卸下一件来腾出位置。",
+      "slotOpened": {
+        "skills": "新栏位：现在可以多装备一个技能。",
+        "items": "新栏位：现在可以多装备一件道具。",
+        "relics": "新栏位：现在可以多装备一件遗物。"
+      },
+      "launchHint": "点击、轻触或按方向键发射",
+      "trigger": {
+        "deflect": "转向时",
+        "hit": "命中时",
+        "wall": "撞墙反弹时",
+        "kill": "击碎时",
+        "hurt": "受伤时",
+        "timer": "随时间"
+      },
+      "kind": {
+        "skill": "技能",
+        "item": "道具",
+        "relic": "遗物",
+        "stat": "强化"
+      },
+      "short": "还差 {{n}} 金币",
+      "notWorn": "已购买，但没有空栏位。回到你的球那里替换。",
+      "legendTitle": "本房间",
+      "brick": {
+        "gold": "金砖：掉落更多金币。",
+        "armored": "装甲砖：每次命中少受 1 点伤害。",
+        "shooter": "射手砖：向球开火。",
+        "thorn": "荆棘砖：碰到会伤害球。",
+        "mender": "治疗砖：治疗周围的砖块。",
+        "splitter": "分裂砖：碎成两块更小的砖块。",
+        "bomb": "炸弹砖：被摧毁时爆炸。",
+        "magnet": "磁力砖：把球吸向自己。",
+        "booster": "加速砖：让球以更快的速度弹开。",
+        "phase": "相位砖：会隐去，隐去时无法被击中。",
+        "mover": "滑动砖：左右移动。",
+        "spawner": "生成砖：在旁边造出新砖块。",
+        "bumper": "弹射砖：把球弹飞。"
+      },
+      "deadSummary": "本次探险清空的房间：{{n}}",
+      "newBest": "新的最深房间！"
     },
     "fray": {
       "statusLine": "房间 {{room}} · 生命 {{hp}}/{{max}} · 墨水 {{ink}}",

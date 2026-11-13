@@ -2314,7 +2314,6 @@
     },
     "strike": {
       "statusLine": "Kamer {{room}} · LP {{hp}}/{{max}} · {{gold}} goud",
-      "statLine": "Gezondheid {{hp}} · Kracht {{power}} · Focus {{focus}} · Kritiek {{crit}}%",
       "loadoutTitle": "Jouw bal",
       "skills": "Vaardigheden",
       "items": "Voorwerpen",
@@ -2479,7 +2478,51 @@
           "name": "Glazen bal",
           "desc": "+2 kracht, −4 maximale LP."
         }
-      }
+      },
+      "slotsHint": "Elke baas die je verslaat opent één extra plek.",
+      "nextSlot": "Volgende plek: de baas in kamer {{n}}.",
+      "allSlots": "Alle plekken zijn open.",
+      "slotsFull": "Alle {{n}} plekken zijn bezet. Haal er iets af om ruimte te maken.",
+      "slotOpened": {
+        "skills": "Nieuwe plek: je kunt nu één vaardigheid meer uitrusten.",
+        "items": "Nieuwe plek: je kunt nu één voorwerp meer uitrusten.",
+        "relics": "Nieuwe plek: je kunt nu één relikwie meer uitrusten."
+      },
+      "launchHint": "Klik, tik of druk op een pijltjestoets om te lanceren",
+      "trigger": {
+        "deflect": "Bij het draaien",
+        "hit": "Bij een treffer",
+        "wall": "Bij een muurstuit",
+        "kill": "Bij een overwinning",
+        "hurt": "Bij verwonding",
+        "timer": "Na verloop van tijd"
+      },
+      "kind": {
+        "skill": "Vaardigheid",
+        "item": "Voorwerp",
+        "relic": "Relikwie",
+        "stat": "Verbetering"
+      },
+      "short": "{{n}} goud te weinig",
+      "notWorn": "Gekocht, maar er is geen plek vrij. Wissel het in bij je bal.",
+      "legendTitle": "In deze kamer",
+      "brick": {
+        "gold": "Goud: laat meer goud vallen.",
+        "armored": "Gepantserd: krijgt 1 schade minder per treffer.",
+        "shooter": "Schutter: vuurt op de bal.",
+        "thorn": "Doorn: verwondt de bal bij aanraking.",
+        "mender": "Genezer: geneest de stenen eromheen.",
+        "splitter": "Splijter: breekt in twee kleinere stenen.",
+        "bomb": "Bom: ontploft als hij vernietigd wordt.",
+        "magnet": "Magneet: trekt de bal naar zich toe.",
+        "booster": "Versneller: stuurt de bal sneller weg.",
+        "phase": "Vervager: vervaagt en is dan niet te raken.",
+        "mover": "Schuiver: beweegt heen en weer.",
+        "spawner": "Bouwer: bouwt nieuwe stenen naast zich.",
+        "bumper": "Stuiter: slingert de bal weg."
+      },
+      "deadSummary": "Geruimde kamers deze run: {{n}}",
+      "newBest": "Een nieuwe diepste kamer!"
     },
     "fray": {
       "statusLine": "Kamer {{room}} · Gezondheid {{hp}}/{{max}} · Inkt {{ink}}",

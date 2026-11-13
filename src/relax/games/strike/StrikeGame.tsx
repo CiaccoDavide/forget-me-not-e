@@ -7,10 +7,23 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { sprayParticles, stepParticles, type Particle } from "../../particles";
 import type { GameProps } from "../../registry";
-import { BOSS_EVERY, SKILLS, SLOTS, STATS, derive, type ItemId, type RelicId, type SkillId } from "./content";
+import {
+  BOSS_EVERY,
+  ROOM_KINDS,
+  SKILLS,
+  STATS,
+  derive,
+  nextSlotRoom,
+  slotsFor,
+  type BrickKind,
+  type ItemId,
+  type RelicId,
+  type SkillId,
+  type StatId,
+} from "./content";
 import { createStepper, createWorld, deflect, deflectDir, drainEvents, type Ev, type World } from "./engine";
-import { WORLD_H, WORLD_W } from "./field";
-import { draw, readPalette, type Palette } from "./render";
+import { BRICK_H, BRICK_W, WORLD_H, WORLD_W } from "./field";
+import { draw, drawBrickIcon, readPalette, type Palette } from "./render";
 import {
   buy,
   normalizeProfile,
@@ -77,6 +90,40 @@ function feed(fx: Effects, events: Ev[], now: number): void {
   if (fx.floaters.length > 30) fx.floaters.splice(0, fx.floaters.length - 30);
 }
 
+type LegendKind = BrickKind | "bumper";
+
+/** A brick of one kind, drawn the way the field draws it. */
+function BrickIcon({ kind }: { kind: LegendKind }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = BRICK_W * dpr;
+    canvas.height = BRICK_H * dpr;
+    drawBrickIcon(ctx, kind, readPalette(canvas), dpr);
+  }, [kind]);
+  return <canvas ref={ref} className="sk-legend-icon" aria-hidden />;
+}
+
+/** The kinds worth explaining in a room: everything but plain bricks. */
+function legendOf(w: World): LegendKind[] {
+  const out: LegendKind[] = ROOM_KINDS.filter((k) => k !== "plain" && w.bricks.some((b) => b.kind === k));
+  if (w.bumpers.length > 0) out.push("bumper");
+  return out;
+}
+
+/** What a stat upgrade changes, as "now → after". */
+function statStep(profile: Profile, stat: StatId): string {
+  const now = derive(profile.loadout);
+  const next = derive({ ...profile.loadout, levels: { ...profile.loadout.levels, [stat]: profile.loadout.levels[stat] + 1 } });
+  if (stat === "hp") return `${now.maxHp} → ${next.maxHp}`;
+  if (stat === "power") return `${now.power} → ${next.power}`;
+  if (stat === "focus") return `${now.focusMax} → ${next.focusMax}`;
+  return `${Math.round(now.crit * 100)}% → ${Math.round(next.crit * 100)}%`;
+}
+
 export default function StrikeGame({ paused, stats, saveProgress, reportResult, setStatus, celebrate }: GameProps) {
   const { t } = useTranslation();
   const initial = useMemo(() => readSaved(stats.progress), [stats.progress]);
@@ -93,6 +140,15 @@ export default function StrikeGame({ paused, stats, saveProgress, reportResult, 
   const paletteRef = useRef<Palette | null>(null);
   const fxRef = useRef<Effects>(noEffects());
   const reported = useRef(false);
+  // The room waits for the first input; the pointer shows where a turn would go.
+  const waitingRef = useRef(false);
+  const aimRef = useRef<{ x: number; y: number } | null>(null);
+  const openedRef = useRef<Slot | null>(null);
+  const lastRunRef = useRef({ cleared: 0, best: false });
+  // The record when this run began; unknown (so never claimed) for a run resumed from disk.
+  const bestBeforeRef = useRef(Infinity);
+  const [legend, setLegend] = useState<LegendKind[]>([]);
+  const [fullSlot, setFullSlot] = useState<Slot | null>(null);
   const reducedMotion = useRef(
     typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true,
   );
@@ -123,6 +179,8 @@ export default function StrikeGame({ paused, stats, saveProgress, reportResult, 
         bossName: (boss) => t(`relax.strike.boss.${boss}`),
         aura: auraOn ? 58 * (w.loadout.items.includes("lens") ? 1.5 : 1) : 0,
         shake: still ? 0 : fx.shake,
+        aim: aimRef.current,
+        waiting: waitingRef.current ? t("relax.strike.launchHint") : null,
       });
       // Effects on top: lightning, blast rings, sparks, numbers.
       ctx.lineJoin = "round";
@@ -190,6 +248,11 @@ export default function StrikeGame({ paused, stats, saveProgress, reportResult, 
       worldRef.current = createWorld(run.seed, run.room, profileRef.current.loadout, { hp: run.hp, revived: run.revived });
       fxRef.current = noEffects();
       reported.current = false;
+      waitingRef.current = true;
+      aimRef.current = null;
+      const w = worldRef.current;
+      setLegend(legendOf(w));
+      setHud({ hp: w.ball.hp, focus: w.ball.focus, gold: 0, cds: "" });
       setScreen("room");
       requestAnimationFrame(() => {
         paint(performance.now());
@@ -202,6 +265,7 @@ export default function StrikeGame({ paused, stats, saveProgress, reportResult, 
   const startRun = useCallback(
     (room: number) => {
       const profile = profileRef.current;
+      bestBeforeRef.current = profile.bestRoom;
       enterRoom({
         seed: (Math.random() * 0xffffffff) >>> 0,
         room,
@@ -219,7 +283,7 @@ export default function StrikeGame({ paused, stats, saveProgress, reportResult, 
     (w: World) => {
       const run = runRef.current!;
       const profile = profileRef.current;
-      reachCheckpoint(profile, run.room);
+      openedRef.current = reachCheckpoint(profile, run.room);
       if (run.room % BOSS_EVERY === 0) celebrate();
       const next: RunState = {
         ...run,
@@ -242,6 +306,7 @@ export default function StrikeGame({ paused, stats, saveProgress, reportResult, 
     const run = runRef.current!;
     const profile = profileRef.current;
     profile.runs += 1;
+    lastRunRef.current = { cleared: run.room - run.start, best: run.room - 1 > bestBeforeRef.current };
     // The room the ball reached is the score; gold dies with the run.
     reportResult({ won: run.room > run.start, score: run.room });
     runRef.current = null;
@@ -262,7 +327,7 @@ export default function StrikeGame({ paused, stats, saveProgress, reportResult, 
       if (!w) return;
       const elapsed = Math.max(0, (now - last) / 1000);
       last = now;
-      advance(w, elapsed);
+      if (!waitingRef.current) advance(w, elapsed);
       const fx = fxRef.current;
       feed(fx, drainEvents(w), now);
       const dt = Math.min(0.05, elapsed);
@@ -312,6 +377,20 @@ export default function StrikeGame({ paused, stats, saveProgress, reportResult, 
     };
   }, [paint, screen]);
 
+  /** A turn; the first one in a room launches the ball and costs nothing. */
+  const turn = useCallback((go: (w: World) => void) => {
+    const w = worldRef.current;
+    if (!w) return;
+    if (!waitingRef.current) {
+      go(w);
+      return;
+    }
+    waitingRef.current = false;
+    const focus = w.ball.focus;
+    go(w);
+    w.ball.focus = focus;
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || paused || screen !== "room") return;
@@ -325,11 +404,12 @@ export default function StrikeGame({ paused, stats, saveProgress, reportResult, 
       )[e.key.toLowerCase()];
       if (!dir || !worldRef.current) return;
       e.preventDefault();
-      deflectDir(worldRef.current, dir[0], dir[1]);
+      aimRef.current = null;
+      turn((w) => deflectDir(w, dir[0], dir[1]));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [paused, screen]);
+  }, [paused, screen, turn]);
 
   const profile = profileRef.current;
   const run = runRef.current;
@@ -344,55 +424,90 @@ export default function StrikeGame({ paused, stats, saveProgress, reportResult, 
     );
   });
 
-  const nameOf = (slot: Slot, id: string) => t(`relax.strike.${slot === "skills" ? "skill" : slot === "items" ? "item" : "relic"}.${id}.name`);
-  const descOf = (slot: Slot, id: string) => t(`relax.strike.${slot === "skills" ? "skill" : slot === "items" ? "item" : "relic"}.${id}.desc`);
-  const statLine = t("relax.strike.statLine", {
-    hp: stat.maxHp,
-    power: stat.power,
-    focus: stat.focusMax,
-    crit: Math.round(stat.crit * 100),
-  });
+
+  const slots = slotsFor(profile.bestRoom);
+  const nextSlot = nextSlotRoom(profile.bestRoom);
+  const groupOf = (slot: Slot) => (slot === "skills" ? "skill" : slot === "items" ? "item" : "relic");
+  const nameOf = (slot: Slot, id: string) => t(`relax.strike.${groupOf(slot)}.${id}.name`);
+  const descOf = (slot: Slot, id: string) => t(`relax.strike.${groupOf(slot)}.${id}.desc`);
+  const pips = (used: number, total: number) => (
+    <span className="sk-pips" aria-hidden>
+      {Array.from({ length: total }, (_, i) => (
+        <span key={i} className="sk-pip" data-on={i < used || undefined} />
+      ))}
+    </span>
+  );
 
   // ---- loadout (start screen)
   if (screen === "menu") {
     const section = (slot: Slot, title: string) => {
       const owned = profile.owned[slot] as string[];
       const worn = profile.loadout[slot] as string[];
+      const full = worn.length >= slots[slot];
       return (
-        <>
+        <section className="sk-section">
           <p className="sk-label">
-            {title} · {worn.length}/{SLOTS[slot]}
+            {title} {pips(worn.length, slots[slot])} {worn.length}/{slots[slot]}
           </p>
-          {owned.length === 0 ? <p className="muted">{t("relax.strike.none")}</p> : null}
+          {owned.length === 0 ? <p className="sk-note">{t("relax.strike.none")}</p> : null}
           <div className="sk-grid">
-            {owned.map((id) => (
-              <button
-                key={id}
-                type="button"
-                className="btn sk-pick"
-                aria-pressed={worn.includes(id)}
-                onClick={() => {
-                  toggleEquip(profile, slot, id as SkillId | ItemId | RelicId);
-                  persist();
-                  refresh();
-                }}
-              >
-                <span className="sk-pick-name">{nameOf(slot, id)}</span>
-                <span className="sk-pick-desc">{descOf(slot, id)}</span>
-              </button>
-            ))}
+            {owned.map((id) => {
+              const on = worn.includes(id);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className="btn sk-pick"
+                  aria-pressed={on}
+                  data-dim={(full && !on) || undefined}
+                  onClick={() => {
+                    const ok = toggleEquip(profile, slot, id as SkillId | ItemId | RelicId);
+                    setFullSlot(ok ? null : slot);
+                    if (!ok) return;
+                    persist();
+                    refresh();
+                  }}
+                >
+                  <span className="sk-pick-name">{nameOf(slot, id)}</span>
+                  {slot === "skills" ? <span className="sk-tag">{t(`relax.strike.trigger.${SKILLS[id as SkillId].trigger}`)}</span> : null}
+                  <span className="sk-pick-desc">{descOf(slot, id)}</span>
+                </button>
+              );
+            })}
           </div>
-        </>
+          {fullSlot === slot ? (
+            <p className="sk-note sk-warn" role="status">
+              {t("relax.strike.slotsFull", { n: slots[slot] })}
+            </p>
+          ) : null}
+        </section>
       );
     };
     return (
       <div className="sk">
         <div className="sk-card sk-menu">
           <h3>{t("relax.strike.loadoutTitle")}</h3>
-          <p>{statLine}</p>
+          <dl className="sk-tiles">
+            {(
+              [
+                ["hp", stat.maxHp],
+                ["power", stat.power],
+                ["focus", stat.focusMax],
+                ["luck", `${Math.round(stat.crit * 100)}%`],
+              ] as const
+            ).map(([id, value]) => (
+              <div key={id} className="sk-tile" title={t(`relax.strike.statDesc.${id}`)}>
+                <dt>{t(`relax.strike.stat.${id}`)}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
           {section("skills", t("relax.strike.skills"))}
           {section("items", t("relax.strike.items"))}
           {section("relics", t("relax.strike.relics"))}
+          <p className="sk-note">
+            {t("relax.strike.slotsHint")} {nextSlot ? t("relax.strike.nextSlot", { n: nextSlot }) : t("relax.strike.allSlots")}
+          </p>
           <div className="sk-row">
             {run ? (
               <button
@@ -404,6 +519,7 @@ export default function StrikeGame({ paused, stats, saveProgress, reportResult, 
                     return;
                   }
                   // Back to the shop of the room just cleared.
+                  openedRef.current = null;
                   offersRef.current = rollOffers({ rng: (run.seed ^ Math.imul(run.room - 1, 0x85ebca6b)) >>> 0 }, profile, run.room - 1);
                   setScreen("shop");
                 }}
@@ -411,13 +527,13 @@ export default function StrikeGame({ paused, stats, saveProgress, reportResult, 
                 {t("relax.strike.continueRun", { n: run.room, gold: run.gold })}
               </button>
             ) : null}
-            {startRooms(profile).map((room) => (
-              <button key={room} type="button" className={`btn${run || room > 1 ? "" : " btn-primary"}`} onClick={() => startRun(room)}>
+            {startRooms(profile).map((room, i, all) => (
+              <button key={room} type="button" className={`btn${!run && i === all.length - 1 ? " btn-primary" : ""}`} onClick={() => startRun(room)}>
                 {t("relax.strike.startAt", { n: room })}
               </button>
             ))}
           </div>
-          <p className="muted">{t("relax.strike.record", { best: profile.bestRoom, runs: profile.runs })}</p>
+          <p className="sk-note">{t("relax.strike.record", { best: profile.bestRoom, runs: profile.runs })}</p>
         </div>
       </div>
     );
@@ -428,22 +544,23 @@ export default function StrikeGame({ paused, stats, saveProgress, reportResult, 
   const inRoom = screen === "room";
   const hpNow = inRoom ? hud.hp : (run?.hp ?? 0);
   const focusNow = inRoom ? hud.focus : stat.focusMax;
+  const offerSlot = (o: Offer): Slot | null => (o.kind === "skill" ? "skills" : o.kind === "item" ? "items" : o.kind === "relic" ? "relics" : null);
   const offerName = (o: Offer): string =>
-    o.kind === "mend"
-      ? t("relax.strike.mend")
-      : o.kind === "stat"
-        ? t("relax.strike.upgrade", { stat: t(`relax.strike.stat.${o.stat}`) })
-        : nameOf(o.kind === "skill" ? "skills" : o.kind === "item" ? "items" : "relics", o.id);
+    o.kind === "mend" ? t("relax.strike.mend") : o.kind === "stat" ? t("relax.strike.upgrade", { stat: t(`relax.strike.stat.${o.stat}`) }) : nameOf(offerSlot(o)!, o.id);
   const offerDesc = (o: Offer): string =>
-    o.kind === "mend"
-      ? ""
-      : o.kind === "stat"
-        ? t(`relax.strike.statDesc.${o.stat}`)
-        : descOf(o.kind === "skill" ? "skills" : o.kind === "item" ? "items" : "relics", o.id);
-  const ownedAlready = (o: Offer): boolean =>
-    (o.kind === "skill" && profile.owned.skills.includes(o.id)) ||
-    (o.kind === "item" && profile.owned.items.includes(o.id)) ||
-    (o.kind === "relic" && profile.owned.relics.includes(o.id));
+    o.kind === "mend" ? "" : o.kind === "stat" ? `${t(`relax.strike.statDesc.${o.stat}`)} (${statStep(profile, o.stat)})` : descOf(offerSlot(o)!, o.id);
+  const ownedAlready = (o: Offer): boolean => {
+    const slot = offerSlot(o);
+    return slot != null && o.kind !== "mend" && o.kind !== "stat" && (profile.owned[slot] as string[]).includes(o.id);
+  };
+  const wornAlready = (o: Offer): boolean => {
+    const slot = offerSlot(o);
+    return slot != null && o.kind !== "mend" && o.kind !== "stat" && (profile.loadout[slot] as string[]).includes(o.id);
+  };
+  const toWorld = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    return { x: ((e.clientX - rect.left) / rect.width) * WORLD_W, y: ((e.clientY - rect.top) / rect.height) * WORLD_H };
+  };
 
   return (
     <div className="sk">
@@ -455,28 +572,44 @@ export default function StrikeGame({ paused, stats, saveProgress, reportResult, 
           role="img"
           aria-label={t("relax.strike.canvasLabel", { room: run?.room ?? 1 })}
           onPointerDown={(e) => {
-            const w = worldRef.current;
-            if (!w || paused || screen !== "room") return;
-            const rect = e.currentTarget.getBoundingClientRect();
-            deflect(w, ((e.clientX - rect.left) / rect.width) * WORLD_W, ((e.clientY - rect.top) / rect.height) * WORLD_H);
+            if (paused || screen !== "room") return;
+            const at = toWorld(e);
+            turn((w) => deflect(w, at.x, at.y));
+          }}
+          onPointerMove={(e) => {
+            aimRef.current = e.pointerType === "mouse" ? toWorld(e) : null;
+          }}
+          onPointerLeave={() => {
+            aimRef.current = null;
           }}
         />
         {screen === "shop" && run ? (
           <div className="sk-overlay">
             <div className="sk-card" role="dialog" aria-label={t("relax.strike.shopTitle", { room: run.room - 1 })}>
               <h3>{t("relax.strike.shopTitle", { room: run.room - 1 })}</h3>
-              <p>
-                {t("relax.strike.goldLine", { n: run.gold })} · {t("relax.strike.hp")} {run.hp}/{stat.maxHp}
+              <p className="sk-purse">
+                <span className="sk-gold">◆ {t("relax.strike.goldLine", { n: run.gold })}</span>
+                <span>
+                  {t("relax.strike.hp")} {run.hp}/{stat.maxHp}
+                </span>
               </p>
+              {openedRef.current ? (
+                <p className="sk-note sk-good" role="status">
+                  {t(`relax.strike.slotOpened.${openedRef.current}`)}
+                </p>
+              ) : null}
               <div className="sk-list">
                 {offersRef.current.map((offer, i) => {
                   const done = ownedAlready(offer);
+                  const healthy = offer.kind === "mend" && run.hp >= stat.maxHp;
+                  const short = offer.price - run.gold;
                   return (
                     <button
                       key={i}
                       type="button"
                       className="btn sk-pick"
-                      disabled={done || offer.price > run.gold || (offer.kind === "mend" && run.hp >= stat.maxHp)}
+                      data-done={done || undefined}
+                      disabled={done || short > 0 || healthy}
                       onClick={() => {
                         const purse = { gold: run.gold, hp: run.hp };
                         if (!buy(profile, purse, offer)) return;
@@ -487,15 +620,23 @@ export default function StrikeGame({ paused, stats, saveProgress, reportResult, 
                         refresh();
                       }}
                     >
-                      <span className="sk-pick-name">
-                        {offerName(offer)} — {done ? t("relax.strike.bought") : t("relax.strike.goldLine", { n: offer.price })}
-                      </span>
+                      <span className="sk-pick-name">{offerName(offer)}</span>
+                      {offer.kind === "mend" ? null : <span className="sk-tag">{t(`relax.strike.kind.${offer.kind}`)}</span>}
                       {offerDesc(offer) ? <span className="sk-pick-desc">{offerDesc(offer)}</span> : null}
+                      <span className="sk-price" data-short={(!done && short > 0) || undefined}>
+                        {done
+                          ? wornAlready(offer)
+                            ? t("relax.strike.bought")
+                            : t("relax.strike.notWorn")
+                          : short > 0
+                            ? `${t("relax.strike.goldLine", { n: offer.price })} · ${t("relax.strike.short", { n: short })}`
+                            : t("relax.strike.goldLine", { n: offer.price })}
+                      </span>
                     </button>
                   );
                 })}
               </div>
-              <p className="muted">{t("relax.strike.shopNote")}</p>
+              <p className="sk-note">{t("relax.strike.shopNote")}</p>
               <div className="sk-row">
                 <button type="button" className="btn btn-primary" autoFocus onClick={() => enterRoom(run)}>
                   {t("relax.strike.nextRoom", { n: run.room })}
@@ -518,8 +659,13 @@ export default function StrikeGame({ paused, stats, saveProgress, reportResult, 
           <div className="sk-overlay">
             <div className="sk-card" role="dialog" aria-label={t("relax.strike.deadTitle", { room: world?.room ?? 1 })}>
               <h3>{t("relax.strike.deadTitle", { room: world?.room ?? 1 })}</h3>
-              <p>{t("relax.strike.deadText")}</p>
-              <p className="muted">{t("relax.strike.record", { best: profile.bestRoom, runs: profile.runs })}</p>
+              <p>{t("relax.strike.deadSummary", { n: lastRunRef.current.cleared })}</p>
+              {lastRunRef.current.best ? <p className="sk-note sk-good">{t("relax.strike.newBest")}</p> : null}
+              <p className="sk-note">{t("relax.strike.deadText")}</p>
+              <p className="sk-note">
+                {t("relax.strike.record", { best: profile.bestRoom, runs: profile.runs })}
+                {nextSlot ? ` · ${t("relax.strike.nextSlot", { n: nextSlot })}` : ""}
+              </p>
               <div className="sk-row">
                 <button
                   type="button"
@@ -551,8 +697,10 @@ export default function StrikeGame({ paused, stats, saveProgress, reportResult, 
           </span>
           <progress className="sk-bar" max={stat.focusMax} value={focusNow} data-tone="focus" aria-hidden />
         </div>
-        <p className="muted">{t("relax.strike.deflectHint")}</p>
-        <p className="sk-label">{t("relax.strike.skills")}</p>
+        <p className="sk-note">{t("relax.strike.deflectHint")}</p>
+        <p className="sk-label">
+          {t("relax.strike.skills")} {pips(profile.loadout.skills.length, slots.skills)}
+        </p>
         <ul className="sk-list">
           {profile.loadout.skills.length === 0 ? <li className="muted">—</li> : null}
           {profile.loadout.skills.map((id, i) => (
@@ -578,7 +726,20 @@ export default function StrikeGame({ paused, stats, saveProgress, reportResult, 
           ))}
           {profile.loadout.items.length + profile.loadout.relics.length === 0 ? <li className="muted">—</li> : null}
         </ul>
-        <p className="muted">{STATS.map((s) => `${t(`relax.strike.stat.${s}`)} +${profile.loadout.levels[s]}`).join(" · ")}</p>
+        {inRoom && legend.length > 0 ? (
+          <>
+            <p className="sk-label">{t("relax.strike.legendTitle")}</p>
+            <ul className="sk-list sk-legend">
+              {legend.map((kind) => (
+                <li key={kind}>
+                  <BrickIcon kind={kind} />
+                  <span>{t(`relax.strike.brick.${kind}`)}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        <p className="sk-note">{STATS.map((s) => `${t(`relax.strike.stat.${s}`)} +${profile.loadout.levels[s]}`).join(" · ")}</p>
       </div>
     </div>
   );

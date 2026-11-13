@@ -2314,7 +2314,6 @@
     },
     "strike": {
       "statusLine": "Sala {{room}} · PŻ {{hp}}/{{max}} · złoto: {{gold}}",
-      "statLine": "Zdrowie {{hp}} · Moc {{power}} · Skupienie {{focus}} · Krytyk {{crit}}%",
       "loadoutTitle": "Twoja piłka",
       "skills": "Umiejętności",
       "items": "Przedmioty",
@@ -2479,7 +2478,51 @@
           "name": "Szklana piłka",
           "desc": "+2 moc, −4 maksymalne PŻ."
         }
-      }
+      },
+      "slotsHint": "Każdy pokonany boss otwiera jedno dodatkowe miejsce.",
+      "nextSlot": "Następne miejsce: boss w sali {{n}}.",
+      "allSlots": "Wszystkie miejsca są otwarte.",
+      "slotsFull": "Wszystkie miejsca ({{n}}) są zajęte. Zdejmij coś, by zrobić miejsce.",
+      "slotOpened": {
+        "skills": "Nowe miejsce: możesz założyć jeszcze jedną umiejętność.",
+        "items": "Nowe miejsce: możesz założyć jeszcze jeden przedmiot.",
+        "relics": "Nowe miejsce: możesz założyć jeszcze jedną relikwię."
+      },
+      "launchHint": "Kliknij, dotknij lub naciśnij strzałkę, by wystrzelić",
+      "trigger": {
+        "deflect": "Przy skręcie",
+        "hit": "Przy trafieniu",
+        "wall": "Przy odbiciu od ściany",
+        "kill": "Przy zabójstwie",
+        "hurt": "Po otrzymaniu obrażeń",
+        "timer": "Z upływem czasu"
+      },
+      "kind": {
+        "skill": "Umiejętność",
+        "item": "Przedmiot",
+        "relic": "Relikwia",
+        "stat": "Ulepszenie"
+      },
+      "short": "Brakuje złota: {{n}}",
+      "notWorn": "Kupione, ale nie ma wolnego miejsca. Podmień przy swojej piłce.",
+      "legendTitle": "W tej sali",
+      "brick": {
+        "gold": "Złota: upuszcza więcej złota.",
+        "armored": "Pancerna: otrzymuje o 1 mniej obrażeń od każdego trafienia.",
+        "shooter": "Strzelec: strzela do piłki.",
+        "thorn": "Cierń: rani piłkę przy dotknięciu.",
+        "mender": "Uzdrowiciel: leczy cegły wokół siebie.",
+        "splitter": "Rozdzielacz: rozpada się na dwie mniejsze cegły.",
+        "bomb": "Bomba: wybucha po zniszczeniu.",
+        "magnet": "Magnes: przyciąga piłkę do siebie.",
+        "booster": "Przyspieszacz: odbija piłkę z większą prędkością.",
+        "phase": "Widmo: zanika i wtedy nie da się jej trafić.",
+        "mover": "Suwak: przesuwa się z boku na bok.",
+        "spawner": "Budowniczy: stawia obok siebie nowe cegły.",
+        "bumper": "Odbijak: odrzuca piłkę daleko."
+      },
+      "deadSummary": "Sale oczyszczone w tym podejściu: {{n}}",
+      "newBest": "Nowa najgłębsza sala!"
     },
     "fray": {
       "statusLine": "Sala {{room}} · Zdrowie {{hp}}/{{max}} · Atrament {{ink}}",

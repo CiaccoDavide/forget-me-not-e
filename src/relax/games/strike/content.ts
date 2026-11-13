@@ -125,7 +125,35 @@ export type RelicId =
   | "glass";
 export const RELIC_IDS: RelicId[] = ["overload", "echo", "vampire", "secondwind", "abysswalker", "chain", "momentum", "bounty", "static", "glass"];
 
-export const SLOTS = { skills: 3, items: 2, relics: 3 } as const;
+export type SlotKind = "skills" | "items" | "relics";
+export type Slots = Record<SlotKind, number>;
+export const BASE_SLOTS: Slots = { skills: 3, items: 2, relics: 3 };
+export const MAX_SLOTS: Slots = { skills: 6, items: 5, relics: 6 };
+/** The slot each beaten boss opens, in turn. */
+const SLOT_TURNS: SlotKind[] = ["skills", "relics", "items"];
+const EXTRA_SLOTS = SLOT_TURNS.reduce((n, k) => n + MAX_SLOTS[k] - BASE_SLOTS[k], 0);
+
+/** Which slot the n-th boss (1-based) opens, or null once all are open. */
+export function slotOpenedBy(boss: number): SlotKind | null {
+  return boss >= 1 && boss <= EXTRA_SLOTS ? SLOT_TURNS[(boss - 1) % SLOT_TURNS.length]! : null;
+}
+
+/** Loadout slots for a ball whose deepest cleared room is `bestRoom`: one more per boss beaten. */
+export function slotsFor(bestRoom: number): Slots {
+  const out = { ...BASE_SLOTS };
+  const bosses = Math.floor(Math.max(0, bestRoom) / BOSS_EVERY);
+  for (let b = 1; b <= bosses; b += 1) {
+    const kind = slotOpenedBy(b);
+    if (kind) out[kind] += 1;
+  }
+  return out;
+}
+
+/** The boss room that opens the next slot, or null when every slot is open. */
+export function nextSlotRoom(bestRoom: number): number | null {
+  const next = Math.floor(Math.max(0, bestRoom) / BOSS_EVERY) + 1;
+  return slotOpenedBy(next) ? next * BOSS_EVERY : null;
+}
 
 export type Loadout = {
   skills: SkillId[];

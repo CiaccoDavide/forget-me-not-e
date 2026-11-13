@@ -2314,7 +2314,6 @@
     },
     "strike": {
       "statusLine": "Room {{room}} · HP {{hp}}/{{max}} · {{gold}} gold",
-      "statLine": "Health {{hp}} · Power {{power}} · Focus {{focus}} · Critical {{crit}}%",
       "loadoutTitle": "Your ball",
       "skills": "Skills",
       "items": "Items",
@@ -2479,7 +2478,51 @@
           "name": "Glass ball",
           "desc": "+2 power, −4 maximum health."
         }
-      }
+      },
+      "slotsHint": "Each boss you beat opens one more slot.",
+      "nextSlot": "Next slot: the boss in room {{n}}.",
+      "allSlots": "Every slot is open.",
+      "slotsFull": "All {{n}} slots are in use. Take one off to make room.",
+      "slotOpened": {
+        "skills": "New slot: you can now equip one more skill.",
+        "items": "New slot: you can now equip one more item.",
+        "relics": "New slot: you can now equip one more relic."
+      },
+      "launchHint": "Click, tap or press an arrow key to launch",
+      "trigger": {
+        "deflect": "When you turn",
+        "hit": "On a hit",
+        "wall": "On a wall bounce",
+        "kill": "On a kill",
+        "hurt": "When hurt",
+        "timer": "Over time"
+      },
+      "kind": {
+        "skill": "Skill",
+        "item": "Item",
+        "relic": "Relic",
+        "stat": "Upgrade"
+      },
+      "short": "{{n}} gold short",
+      "notWorn": "Bought, but there is no free slot. Swap it in at your ball.",
+      "legendTitle": "In this room",
+      "brick": {
+        "gold": "Gold: drops more gold.",
+        "armored": "Armoured: takes 1 less damage from every hit.",
+        "shooter": "Shooter: fires at the ball.",
+        "thorn": "Thorn: hurts the ball when touched.",
+        "mender": "Mender: heals the bricks around it.",
+        "splitter": "Splitter: breaks into two smaller bricks.",
+        "bomb": "Bomb: explodes when destroyed.",
+        "magnet": "Magnet: pulls the ball towards it.",
+        "booster": "Booster: sends the ball off faster.",
+        "phase": "Phaser: fades out, and cannot be hit while faded.",
+        "mover": "Slider: moves from side to side.",
+        "spawner": "Spawner: builds new bricks next to it.",
+        "bumper": "Bouncer: flings the ball away."
+      },
+      "deadSummary": "Rooms cleared this run: {{n}}",
+      "newBest": "A new deepest room!"
     },
     "fray": {
       "statusLine": "Room {{room}} · Health {{hp}}/{{max}} · Ink {{ink}}",

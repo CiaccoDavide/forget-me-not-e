@@ -2,7 +2,7 @@
  * Run: npx --yes vite-node src/relax/games/strike/shop.selftest.ts
  * Inkstrike (#180): purchases persist, gold does not; loadout slots; checkpoints.
  */
-import { ITEM_IDS, RELIC_IDS, SKILL_IDS, SLOTS, derive } from "./content";
+import { ITEM_IDS, RELIC_IDS, BASE_SLOTS, MAX_SLOTS, SKILL_IDS, derive, nextSlotRoom, slotsFor } from "./content";
 import { MEND, PRICES, buy, mendPrice, newProfile, normalizeProfile, reachCheckpoint, rollOffers, startRooms, statPrice, toggleEquip } from "./shop";
 
 function assert(cond: unknown, msg: string): asserts cond {
@@ -45,9 +45,9 @@ assert(buy(p, purse, { kind: "relic", id: "glass", price: PRICES.relic }) && pur
 p = newProfile();
 p.owned.skills = [...SKILL_IDS];
 p.loadout.skills = [];
-for (const id of SKILL_IDS.slice(0, SLOTS.skills)) assert(toggleEquip(p, "skills", id), "equip");
-assert(!toggleEquip(p, "skills", SKILL_IDS[SLOTS.skills]!), "slots are limited");
-assert(toggleEquip(p, "skills", SKILL_IDS[0]!) && p.loadout.skills.length === SLOTS.skills - 1, "toggling again unequips");
+for (const id of SKILL_IDS.slice(0, BASE_SLOTS.skills)) assert(toggleEquip(p, "skills", id), "equip");
+assert(!toggleEquip(p, "skills", SKILL_IDS[BASE_SLOTS.skills]!), "slots are limited");
+assert(toggleEquip(p, "skills", SKILL_IDS[0]!) && p.loadout.skills.length === BASE_SLOTS.skills - 1, "toggling again unequips");
 assert(!toggleEquip(p, "items", "powder"), "cannot equip what is not owned");
 // A fourth skill bought with full slots is owned but stays on the shelf.
 p.loadout.skills = SKILL_IDS.slice(0, 3);
@@ -72,5 +72,22 @@ reachCheckpoint(p, 5);
 reachCheckpoint(p, 10);
 reachCheckpoint(p, 7);
 assert(startRooms(p).join() === "1,6,11" && JSON.stringify([p.checkpoint, p.bestRoom]) === "[11,10]", "each boss opens the next start");
+
+// Slots grow with depth: each boss beaten opens one more, in turn, up to the caps.
+assert(JSON.stringify(slotsFor(0)) === JSON.stringify(BASE_SLOTS) && JSON.stringify(slotsFor(4)) === JSON.stringify(BASE_SLOTS), "no boss, base slots");
+assert(JSON.stringify(slotsFor(5)) === '{"skills":4,"items":2,"relics":3}', "the first boss opens a skill slot");
+assert(JSON.stringify(slotsFor(10)) === '{"skills":4,"items":2,"relics":4}', "the second a relic slot");
+assert(JSON.stringify(slotsFor(19)) === '{"skills":4,"items":3,"relics":4}', "the third an item slot");
+assert(JSON.stringify(slotsFor(45)) === JSON.stringify(MAX_SLOTS) && JSON.stringify(slotsFor(500)) === JSON.stringify(MAX_SLOTS), "slots stop at the caps");
+assert(nextSlotRoom(0) === 5 && nextSlotRoom(7) === 10 && nextSlotRoom(44) === 45 && nextSlotRoom(45) === null, "the next slot is at the next boss");
+p = newProfile();
+p.owned.skills = [...SKILL_IDS];
+p.loadout.skills = SKILL_IDS.slice(0, 3);
+assert(reachCheckpoint(p, 4) === null && !toggleEquip(p, "skills", SKILL_IDS[3]!), "no new slot before the boss");
+assert(reachCheckpoint(p, 5) === "skills" && toggleEquip(p, "skills", SKILL_IDS[3]!) && p.loadout.skills.length === 4, "beating the boss opens a skill slot");
+assert(reachCheckpoint(p, 5) === null && !toggleEquip(p, "skills", SKILL_IDS[4]!), "beating it again opens nothing");
+assert(reachCheckpoint(p, 10) === "relics", "the next boss opens a relic slot");
+const trimmed = normalizeProfile({ ...JSON.parse(JSON.stringify(p)), bestRoom: 0 });
+assert(trimmed.loadout.skills.length === 3, "a saved loadout is trimmed to the slots open");
 
 console.log("strike shop selftest ok");

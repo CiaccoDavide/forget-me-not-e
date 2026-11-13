@@ -4,7 +4,7 @@
  */
 import type { BrickKind } from "./content";
 import { ballSpeed, phasedOut, type Brick, type World } from "./engine";
-import { BALL_R, WORLD_H, WORLD_W } from "./field";
+import { BALL_R, BRICK_H, BRICK_W, WORLD_H, WORLD_W } from "./field";
 
 export type Palette = Record<"bg" | "panel" | "line" | "text" | "muted" | "accent" | "ok" | "warn" | "danger", string>;
 
@@ -242,7 +242,70 @@ export type DrawOptions = {
   /** Aura radius to show around the ball, or 0. */
   aura: number;
   shake: number;
+  /** Where the pointer is, to show where a turn would send the ball. */
+  aim: { x: number; y: number } | null;
+  /** Shown while the room waits for the first input. */
+  waiting: string | null;
 };
+
+/** One brick of a kind, drawn at the origin: for the legend beside the field. */
+export function drawBrickIcon(ctx: Ctx, kind: BrickKind | "bumper", pal: Palette, scale: number): void {
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.clearRect(0, 0, BRICK_W, BRICK_H);
+  if (kind === "bumper") {
+    ctx.fillStyle = pal.panel;
+    ctx.strokeStyle = pal.text;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(BRICK_W / 2, BRICK_H / 2, BRICK_H / 2 - 1.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = pal.text;
+    ctx.beginPath();
+    ctx.arc(BRICK_W / 2, BRICK_H / 2, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    return;
+  }
+  const b = { id: 0, kind, boss: null, x: 0, y: 0, w: BRICK_W, h: BRICK_H, hp: 1, maxHp: 1, t: 99, t2: 0, vx: 0, burn: 0, burnTick: 0, brittle: 0, shock: 0, phase: 1, overloadAt: 0, piercedAt: 0 } satisfies Brick;
+  drawBrick(ctx, b, pal, { time: 0 } as World, "");
+}
+
+/** Health and focus, on the field itself so they are in view while playing. */
+function drawHud(ctx: Ctx, w: World, pal: Palette): void {
+  const ball = w.ball;
+  const max = w.stats.maxHp;
+  const bw = 150;
+  ctx.fillStyle = pal.line;
+  ctx.fillRect(12, 14, bw, 7);
+  ctx.fillStyle = ball.hp <= max / 3 ? pal.danger : pal.ok;
+  ctx.fillRect(12, 14, bw * Math.max(0, Math.min(1, ball.hp / max)), 7);
+  ctx.fillStyle = pal.text;
+  ctx.font = "bold 11px sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(`${Math.max(0, ball.hp)}/${max}`, 12 + bw + 7, 18);
+  // Focus: one pip per charge; the one recharging fills up like a clock.
+  const n = w.stats.focusMax;
+  const gap = Math.min(15, 150 / n);
+  for (let i = 0; i < n; i += 1) {
+    const x = WORLD_W - 16 - (n - 1 - i) * gap;
+    const fill = Math.max(0, Math.min(1, ball.focus - i));
+    ctx.strokeStyle = pal.accent;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(x, 18, 5, 0, Math.PI * 2);
+    ctx.stroke();
+    if (fill <= 0) continue;
+    ctx.fillStyle = pal.accent;
+    ctx.globalAlpha = fill >= 1 ? 1 : 0.45;
+    ctx.beginPath();
+    ctx.moveTo(x, 18);
+    ctx.arc(x, 18, 5, -Math.PI / 2, -Math.PI / 2 + fill * Math.PI * 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}
 
 export function draw(ctx: Ctx, w: World, pal: Palette, scale: number, opts: DrawOptions): void {
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
@@ -339,6 +402,31 @@ export function draw(ctx: Ctx, w: World, pal: Palette, scale: number, opts: Draw
   }
 
   const ball = w.ball;
+  if (opts.aim && w.phase === "play") {
+    // Where a turn would send the ball; faint and short when there is no focus for it.
+    const ready = ball.focus >= 1 || opts.waiting != null;
+    const dx = opts.aim.x - ball.x;
+    const dy = opts.aim.y - ball.y;
+    const d = Math.hypot(dx, dy);
+    if (d > BALL_R + 4) {
+      const len = ready ? d : Math.min(d, 26);
+      ctx.strokeStyle = ready ? pal.accent : pal.muted;
+      ctx.globalAlpha = ready ? 0.55 : 0.4;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 6]);
+      ctx.beginPath();
+      ctx.moveTo(ball.x, ball.y);
+      ctx.lineTo(ball.x + (dx / d) * len, ball.y + (dy / d) * len);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (ready) {
+        ctx.beginPath();
+        ctx.arc(opts.aim.x, opts.aim.y, 5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
   if (opts.aura > 0) {
     ctx.strokeStyle = pal.warn;
     ctx.globalAlpha = 0.45;
@@ -377,5 +465,22 @@ export function draw(ctx: Ctx, w: World, pal: Palette, scale: number, opts: Draw
     ctx.beginPath();
     ctx.arc(ball.x, ball.y, BALL_R + 5, 0, Math.PI * 2);
     ctx.stroke();
+  }
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  drawHud(ctx, w, pal);
+  if (opts.waiting) {
+    ctx.font = "bold 13px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const tw = Math.min(WORLD_W - 24, ctx.measureText(opts.waiting).width + 28);
+    ctx.fillStyle = pal.panel;
+    ctx.strokeStyle = pal.line;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect((WORLD_W - tw) / 2, 488, tw, 30, 15);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = pal.text;
+    ctx.fillText(opts.waiting, WORLD_W / 2, 503.5, WORLD_W - 40);
   }
 }
