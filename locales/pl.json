@@ -1906,6 +1906,11 @@
         "title": "Inkfray",
         "blurb": "Arenowy roguelike w czasie rzeczywistym: ostrze, pióro i zaklęcie przeciw falom atramentu oraz bohater, który rośnie w siłę między podejściami.",
         "howTo": "Poruszaj się swobodnie klawiszami W A S D lub strzałkami i celuj wskaźnikiem. Kliknięcie (lub J) to cięcie ostrzem, prawy przycisk (lub K) wystrzeliwuje pióro, Q (lub L) rzuca zaklęcie, a Spacja to zryw: podczas zrywu nic nie może cię zranić. Bez myszy bohater celuje w najbliższego wroga. Na ekranie dotykowym przeciągaj, by się poruszać; ataki są automatyczne.\n\nWrogowie nadchodzą falami i pokazują, gdzie się pojawią. Oczyść salę, a potem wybierz jedną z trzech nagród. Co piąta sala to boss.\n\nTrzy ataki napędzają się nawzajem. Trafienia piórem zostawiają znaki, a trafienie ostrzem zużywa je, zadając dodatkowe obrażenia. Cięcia ostrzem strącają wrogie pociski w locie. Zaklęcia sprawiają, że wrogowie płoną, są zmrożeni lub porażeni; porażeni wrogowie otrzymują więcej obrażeń od wszystkiego.\n\nDary trwają do końca podejścia. Atrament zostaje po zakończeniu podejścia: wydaj go w obozie na drzewko umiejętności, które ma cztery ścieżki: Ostrze, Pióro, Runa i Wigor. Znalezione bronie i zaklęcia pozostają odblokowane na kolejne podejścia."
+      },
+      "pegs": {
+        "title": "Inkfall",
+        "blurb": "Spokojna plansza z kołkami: upuść kulkę, patrz, jak odbija się między kołkami, i usuń te oznaczone.",
+        "howTo": "Wyceluj wyrzutnię u góry wskaźnikiem (lub ← →) i upuść kulkę kliknięciem albo Spacją. Kropkowana linia pokazuje początek jej toru.\n\nKulka spada, odbijając się między kołkami. Każdy kołek, którego dotknie, zapala się i znika, gdy kulka opuści planszę. Usuń wszystkie kołki docelowe, czyli romby, aby ukończyć planszę. Masz określoną liczbę kulek; te, których nie zużyjesz, zamieniają się w punkty.\n\nPo dnie przesuwa się kubek: traf do niego, a kulka wróci. Każdy kołek zapalony przez tę samą kulkę jest wart więcej niż poprzedni. Kwadratowe kołki kryją wzmocnienia, wymienione obok planszy.\n\nNie ma limitu czasu. Przytrzymaj F, aby przyspieszyć, gdy kulka jest w grze. Plansza dnia jest przez cały dzień taka sama dla wszystkich; gra bez końca toczy się plansza po planszy."
       }
     },
     "words": {
@@ -2795,6 +2800,56 @@
         "scribe": "Ślepy Skryba",
         "maw": "Papierowa Paszcza",
         "oracle": "Rozmazana Wyrocznia"
+      }
+    },
+    "pegs": {
+      "statusLine": "Plansza {{board}} · {{score}} pkt",
+      "statusDaily": "Plansza dnia · {{score}} pkt",
+      "canvasLabel": "Plansza Inkfall. Celuj wskaźnikiem lub klawiszami strzałek; kliknij lub naciśnij Spację, aby upuścić kulkę.",
+      "menuTitle": "Wybierz planszę",
+      "endless": "Gra bez końca",
+      "endlessHint": "Plansza po planszy, za każdym razem odrobinę trudniej.",
+      "daily": "Plansza dnia",
+      "dailyHint": "Ta sama plansza dla wszystkich, przez cały dzień.",
+      "dailyBest": "Najlepszy wynik dziś: {{score}}",
+      "continueRun": "Kontynuuj: plansza {{n}}, {{score}} pkt",
+      "continueDaily": "Kontynuuj planszę dnia",
+      "visualEffects": "Efekty wizualne",
+      "score": "Wynik",
+      "balls": "Kulki",
+      "goals": "Pozostałe kołki docelowe",
+      "fast": "Przyspieszenie",
+      "keysHint": "Celowanie: wskaźnik lub ← →. Upuszczenie: kliknięcie lub Spacja. Przyspieszenie: przytrzymaj F.",
+      "wonTitle": "Plansza {{n}} ukończona",
+      "wonDaily": "Plansza dnia ukończona",
+      "nextBoard": "Następna plansza",
+      "overTitle": "Koniec kulek",
+      "overText": "Pozostałe kołki docelowe: {{n}}.",
+      "total": "Wynik: {{score}}",
+      "newRun": "Nowa gra",
+      "tryAgain": "Spróbuj ponownie",
+      "toMenu": "Wróć do plansz",
+      "bonusLine": "{{name}} +{{pts}}",
+      "bonus": {
+        "chain": "Długi łańcuch",
+        "bank": "Dalekie odbicie od bandy",
+        "save": "Ratunek w kubku",
+        "lastGoal": "Ostatni kołek docelowy",
+        "group": "Wzór ukończony",
+        "spare": "Zapasowe kulki"
+      },
+      "legendTitle": "Na tej planszy",
+      "goalPeg": "Kołek docelowy: usuń wszystkie, aby ukończyć planszę.",
+      "bumper": "Odbijak: odrzuca kulkę daleko i nigdy nie znika.",
+      "power": {
+        "split": "Podział: kulka dzieli się na dwie.",
+        "bloom": "Rozkwit: zapalają się też kołki dookoła.",
+        "guide": "Podgląd: następny rzut pokazuje dłuższy tor, razem z odbiciami.",
+        "heavy": "Ciężka: kulka przez chwilę przebija się przez kołki.",
+        "wide": "Szeroki kubek: kubek jest szerszy przez kilka kolejnych rzutów.",
+        "magnet": "Magnes: kołki docelowe łagodnie przyciągają kulkę.",
+        "extra": "Dodatkowa kulka: jedna kulka więcej na tej planszy.",
+        "drift": "Dryf: słaba grawitacja do końca rzutu."
       }
     }
   },

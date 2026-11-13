@@ -1906,6 +1906,11 @@
         "title": "Inkfray",
         "blurb": "A real-time arena roguelike: blade, quill and spell against waves of ink, and a hero who grows between runs.",
         "howTo": "Move freely with W A S D or the arrow keys and aim with the pointer. Click (or J) swings the blade, right-click (or K) fires the quill, Q (or L) casts the spell, and Space dashes: while dashing nothing can hurt you. Without a mouse the hero aims at the nearest enemy. On a touch screen, drag to move; attacks are automatic.\n\nEnemies arrive in waves and show where they will appear. Clear the room, then pick one of three rewards. Every fifth room is a boss.\n\nThe three attacks feed each other. Quill hits leave marks, and a blade hit consumes them for extra damage. Blade swings cut enemy bullets out of the air. Spells leave enemies burning, chilled or shocked; shocked enemies take more damage from everything.\n\nBoons last for the run. Ink is kept when the run ends: spend it at camp on the skill tree, which has four paths — Blade, Quill, Rune and Vigor. Weapons and spells you find stay unlocked for later runs."
+      },
+      "pegs": {
+        "title": "Inkfall",
+        "blurb": "A calm peg-board: drop a ball, watch it bounce down through the pegs, clear the marked ones.",
+        "howTo": "Aim the launcher at the top with the pointer (or ← →) and drop a ball with a click or Space. The dotted line shows the start of its path.\n\nThe ball bounces down through the pegs. Every peg it touches lights up and is cleared once the ball has left. Clear all the goal pegs, the diamonds, to finish the board. You have a set number of balls; the ones you do not need become points.\n\nA cup slides along the bottom: land in it and the ball comes back. Each peg lit by the same ball is worth more than the last. Square pegs carry power-ups, listed beside the board.\n\nThere is no timer. Hold F to fast-forward while the ball is in play. The daily board is the same for everyone all day; the endless run goes on board after board."
       }
     },
     "words": {
@@ -2795,6 +2800,56 @@
         "scribe": "The Blind Scribe",
         "maw": "The Paper Maw",
         "oracle": "The Smudged Oracle"
+      }
+    },
+    "pegs": {
+      "statusLine": "Board {{board}} · {{score}} points",
+      "statusDaily": "Daily board · {{score}} points",
+      "canvasLabel": "Inkfall board. Aim with the pointer or the arrow keys; click or press Space to drop the ball.",
+      "menuTitle": "Pick a board",
+      "endless": "Endless run",
+      "endlessHint": "Board after board, a little harder each time.",
+      "daily": "Daily board",
+      "dailyHint": "The same board for everyone, all day.",
+      "dailyBest": "Today's best: {{score}}",
+      "continueRun": "Continue: board {{n}}, {{score}} points",
+      "continueDaily": "Continue the daily board",
+      "visualEffects": "Visual effects",
+      "score": "Score",
+      "balls": "Balls",
+      "goals": "Goal pegs left",
+      "fast": "Fast-forward",
+      "keysHint": "Aim: pointer or ← →. Drop: click or Space. Fast-forward: hold F.",
+      "wonTitle": "Board {{n}} cleared",
+      "wonDaily": "Daily board cleared",
+      "nextBoard": "Next board",
+      "overTitle": "Out of balls",
+      "overText": "Goal pegs left: {{n}}.",
+      "total": "Score: {{score}}",
+      "newRun": "New run",
+      "tryAgain": "Try again",
+      "toMenu": "Back to the boards",
+      "bonusLine": "{{name}} +{{pts}}",
+      "bonus": {
+        "chain": "Long chain",
+        "bank": "Far bank shot",
+        "save": "Catcher save",
+        "lastGoal": "Last goal peg",
+        "group": "Pattern cleared",
+        "spare": "Spare balls"
+      },
+      "legendTitle": "On this board",
+      "goalPeg": "Goal peg: clear them all to finish.",
+      "bumper": "Bumper: flings the ball away and never clears.",
+      "power": {
+        "split": "Split: the ball splits into two.",
+        "bloom": "Bloom: the pegs around it light up as well.",
+        "guide": "Guide: your next shot shows a longer path, bounces included.",
+        "heavy": "Heavy: the ball ploughs through pegs for a moment.",
+        "wide": "Wide cup: the cup is wider for the next few shots.",
+        "magnet": "Magnet: goal pegs gently pull the ball.",
+        "extra": "Extra ball: one more ball for this board.",
+        "drift": "Drift: low gravity for the rest of the shot."
       }
     }
   },

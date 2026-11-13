@@ -5,6 +5,7 @@
  */
 import {
   BrickWall,
+  CircleDot,
   Copy,
   Flame,
   Flower2,
@@ -122,6 +123,14 @@ export const RELAX_GAMES: RelaxGame[] = [
     howToKey: "relax.games.fray.howTo",
     icon: Flame,
     load: () => import("./games/fray/FrayGame"),
+  },
+  {
+    id: "pegs",
+    titleKey: "relax.games.pegs.title",
+    blurbKey: "relax.games.pegs.blurb",
+    howToKey: "relax.games.pegs.howTo",
+    icon: CircleDot,
+    load: () => import("./games/pegs/PegsGame"),
   },
 ];
 

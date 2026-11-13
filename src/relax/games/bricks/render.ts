@@ -4,7 +4,7 @@
  * shape or mark, never colour alone.
  */
 import { RING_SECONDS, fxTrail, type Fx } from "./effects";
-import type { Rgb } from "./fluid";
+import type { Rgb } from "../../fluid";
 import {
   BALL_R,
   BRICK_H,

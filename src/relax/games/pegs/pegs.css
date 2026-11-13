@@ -1,0 +1,213 @@
+/* Inkfall (#178). The canvas reads its colours from the theme tokens. */
+.pg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.9rem;
+  width: 100%;
+  max-width: 900px;
+}
+
+.pg-board {
+  position: relative;
+  /* As large as the height on offer allows, and never wider than the screen. */
+  flex: 1 1 320px;
+  min-width: 0;
+  max-width: min(520px, max(300px, (100vh - 9.5rem) * 0.75));
+  line-height: 0;
+}
+
+.pg-canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--bg);
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.pg-canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Liquid background: under the board, shown only once WebGL is confirmed. */
+.pg-liquid {
+  display: none;
+  position: absolute;
+  inset: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  border-radius: 7px;
+  pointer-events: none;
+}
+
+.pg-board[data-fluid] .pg-liquid {
+  display: block;
+}
+
+.pg-board[data-fluid] .pg-canvas {
+  background: transparent;
+}
+
+.pg-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  line-height: 1.4;
+}
+
+.pg-card {
+  width: min(100%, 22rem);
+  padding: 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--panel-solid);
+}
+
+.pg-card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.pg-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(100%, 26rem);
+}
+
+.pg-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  text-align: start;
+  white-space: normal;
+}
+
+.pg-choice-name {
+  font-weight: 600;
+}
+
+.pg-choice-hint {
+  font-size: 0.8rem;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.pg-total {
+  margin: 0.2rem 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-note {
+  margin: 0.3rem 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.pg-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+.pg-side {
+  flex: 1 1 14rem;
+  min-width: 0;
+  max-width: 20rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+}
+
+.pg-tiles {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.pg-tile {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+}
+
+.pg-tile dt {
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pg-tile dd {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-bonus {
+  min-height: 1.3em;
+  margin: 0;
+  font-weight: 600;
+  color: var(--warn);
+}
+
+.pg-side .btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+}
+
+.pg-label {
+  margin: 0.3rem 0 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pg-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pg-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+}
+
+.pg-icon {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+}
+
+.pg-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}

@@ -1906,6 +1906,11 @@
         "title": "Inkfray",
         "blurb": "Un roguelike d'arène en temps réel : lame, plume et sort contre des vagues d'encre, et un héros qui progresse d'une partie à l'autre.",
         "howTo": "Déplacez-vous librement avec W A S D ou les flèches et visez avec le pointeur. Le clic (ou J) frappe avec la lame, le clic droit (ou K) tire la plume, Q (ou L) lance le sort et Espace déclenche la ruée : pendant la ruée, rien ne peut vous blesser. Sans souris, le héros vise l'ennemi le plus proche. Sur écran tactile, faites glisser pour vous déplacer ; les attaques sont automatiques.\n\nLes ennemis arrivent par vagues et montrent où ils vont apparaître. Videz la salle, puis choisissez l'une des trois récompenses. Une salle sur cinq est un boss.\n\nLes trois attaques se nourrissent l'une l'autre. Les tirs de plume laissent des marques, et un coup de lame les consomme pour des dégâts supplémentaires. Les coups de lame tranchent les projectiles ennemis en plein vol. Les sorts laissent les ennemis en feu, glacés ou électrisés ; les ennemis électrisés subissent plus de dégâts de toute source.\n\nLes bienfaits durent toute la partie. L'encre est conservée à la fin de la partie : dépensez-la au camp dans l'arbre de compétences, qui compte quatre voies : Lame, Plume, Rune et Vigueur. Les armes et les sorts trouvés restent débloqués pour les parties suivantes."
+      },
+      "pegs": {
+        "title": "Inkfall",
+        "blurb": "Un plateau de plots tout en calme : lâchez une bille, regardez-la rebondir entre les plots, éliminez ceux qui sont marqués.",
+        "howTo": "Orientez le lanceur en haut avec le pointeur (ou ← →) et lâchez une bille d'un clic ou avec Espace. La ligne pointillée montre le début de sa trajectoire.\n\nLa bille descend en rebondissant entre les plots. Chaque plot qu'elle touche s'allume, puis est éliminé une fois la bille sortie. Éliminez tous les plots cibles, les losanges, pour terminer le plateau. Vous disposez d'un nombre fixe de billes ; celles dont vous n'avez pas besoin deviennent des points.\n\nUne coupe glisse le long du bas : tombez dedans et la bille vous revient. Chaque plot allumé par la même bille vaut plus que le précédent. Les plots carrés renferment des pouvoirs, listés à côté du plateau.\n\nIl n'y a pas de chrono. Maintenez F pour l'avance rapide pendant que la bille est en jeu. Le plateau du jour est le même pour tout le monde toute la journée ; la partie sans fin enchaîne les plateaux."
       }
     },
     "words": {
@@ -2795,6 +2800,56 @@
         "scribe": "Le Scribe aveugle",
         "maw": "La Gueule de papier",
         "oracle": "L'Oracle maculé"
+      }
+    },
+    "pegs": {
+      "statusLine": "Plateau {{board}} · {{score}} points",
+      "statusDaily": "Plateau du jour · {{score}} points",
+      "canvasLabel": "Plateau Inkfall. Visez avec le pointeur ou les touches fléchées ; cliquez ou appuyez sur Espace pour lâcher la bille.",
+      "menuTitle": "Choisissez un plateau",
+      "endless": "Partie sans fin",
+      "endlessHint": "Plateau après plateau, un peu plus difficile à chaque fois.",
+      "daily": "Plateau du jour",
+      "dailyHint": "Le même plateau pour tout le monde, toute la journée.",
+      "dailyBest": "Meilleur score du jour : {{score}}",
+      "continueRun": "Continuer : plateau {{n}}, {{score}} points",
+      "continueDaily": "Continuer le plateau du jour",
+      "visualEffects": "Effets visuels",
+      "score": "Score",
+      "balls": "Billes",
+      "goals": "Plots cibles restants",
+      "fast": "Avance rapide",
+      "keysHint": "Viser : pointeur ou ← →. Lâcher : clic ou Espace. Avance rapide : maintenir F.",
+      "wonTitle": "Plateau {{n}} terminé",
+      "wonDaily": "Plateau du jour terminé",
+      "nextBoard": "Plateau suivant",
+      "overTitle": "Plus de billes",
+      "overText": "Plots cibles restants : {{n}}.",
+      "total": "Score : {{score}}",
+      "newRun": "Nouvelle partie",
+      "tryAgain": "Réessayer",
+      "toMenu": "Retour aux plateaux",
+      "bonusLine": "{{name}} +{{pts}}",
+      "bonus": {
+        "chain": "Longue chaîne",
+        "bank": "Tir par la bande lointain",
+        "save": "Sauvetage par la coupe",
+        "lastGoal": "Dernier plot cible",
+        "group": "Motif complété",
+        "spare": "Billes restantes"
+      },
+      "legendTitle": "Sur ce plateau",
+      "goalPeg": "Plot cible : éliminez-les tous pour terminer.",
+      "bumper": "Bumper : renvoie la bille au loin et ne s'élimine jamais.",
+      "power": {
+        "split": "Division : la bille se sépare en deux.",
+        "bloom": "Éclosion : les plots alentour s'allument aussi.",
+        "guide": "Guide : votre prochain tir montre une trajectoire plus longue, rebonds compris.",
+        "heavy": "Lourde : la bille traverse les plots pendant un instant.",
+        "wide": "Coupe large : la coupe est plus large pour les prochains tirs.",
+        "magnet": "Aimant : les plots cibles attirent doucement la bille.",
+        "extra": "Bille en plus : une bille de plus pour ce plateau.",
+        "drift": "Flottement : gravité réduite pour le reste du tir."
       }
     }
   },

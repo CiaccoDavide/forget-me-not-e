@@ -1906,6 +1906,11 @@
         "title": "Inkfray",
         "blurb": "Um roguelike de arena em tempo real: lâmina, pena e feitiço contra vagas de tinta, e um herói que cresce entre partidas.",
         "howTo": "Mova-se livremente com W A S D ou as setas e aponte com o ponteiro. O clique (ou J) golpeia com a lâmina, o clique direito (ou K) dispara a pena, Q (ou L) lança o feitiço e Espaço faz a investida: durante a investida nada o pode ferir. Sem rato, o herói aponta ao inimigo mais próximo. Num ecrã tátil, arraste para se mover; os ataques são automáticos.\n\nOs inimigos chegam em vagas e mostram onde vão aparecer. Limpe a sala e depois escolha uma de três recompensas. Cada quinta sala é um chefe.\n\nOs três ataques alimentam-se uns aos outros. Os tiros de pena deixam marcas, e um golpe de lâmina consome-as para causar dano extra. Os golpes de lâmina cortam no ar as balas inimigas. Os feitiços deixam os inimigos a arder, gelados ou eletrizados; os inimigos eletrizados sofrem mais dano de tudo.\n\nAs dádivas duram a partida. A tinta fica consigo quando a partida termina: gaste-a no acampamento na árvore de habilidades, que tem quatro caminhos: Lâmina, Pena, Runa e Vigor. As armas e os feitiços que encontrar ficam desbloqueados para partidas futuras."
+      },
+      "pegs": {
+        "title": "Inkfall",
+        "blurb": "Um tabuleiro de pinos tranquilo: solte uma bola, veja-a saltar por entre os pinos e limpe os marcados.",
+        "howTo": "Aponte o lançador no topo com o ponteiro (ou ← →) e solte uma bola com um clique ou com Espaço. A linha pontilhada mostra o início do percurso.\n\nA bola desce saltando por entre os pinos. Cada pino em que toca acende-se e é limpo depois de a bola sair. Limpe todos os pinos-alvo, os losangos, para concluir o tabuleiro. Tem um número fixo de bolas; as que não forem precisas transformam-se em pontos.\n\nUma taça desliza ao longo do fundo: se cair nela, a bola volta. Cada pino aceso pela mesma bola vale mais do que o anterior. Os pinos quadrados guardam poderes, listados ao lado do tabuleiro.\n\nNão há temporizador. Mantenha F premido para o avanço rápido enquanto a bola está em jogo. O tabuleiro diário é o mesmo para todos durante todo o dia; a partida sem fim continua tabuleiro após tabuleiro."
       }
     },
     "words": {
@@ -2795,6 +2800,56 @@
         "scribe": "O Escriba Cego",
         "maw": "A Goela de Papel",
         "oracle": "O Oráculo Borrado"
+      }
+    },
+    "pegs": {
+      "statusLine": "Tabuleiro {{board}} · {{score}} pontos",
+      "statusDaily": "Tabuleiro diário · {{score}} pontos",
+      "canvasLabel": "Tabuleiro do Inkfall. Aponte com o ponteiro ou com as teclas de seta; clique ou prima Espaço para soltar a bola.",
+      "menuTitle": "Escolha um tabuleiro",
+      "endless": "Partida sem fim",
+      "endlessHint": "Tabuleiro após tabuleiro, um pouco mais difícil de cada vez.",
+      "daily": "Tabuleiro diário",
+      "dailyHint": "O mesmo tabuleiro para todos, o dia inteiro.",
+      "dailyBest": "Melhor de hoje: {{score}}",
+      "continueRun": "Continuar: tabuleiro {{n}}, {{score}} pontos",
+      "continueDaily": "Continuar o tabuleiro diário",
+      "visualEffects": "Efeitos visuais",
+      "score": "Pontos",
+      "balls": "Bolas",
+      "goals": "Pinos-alvo restantes",
+      "fast": "Avanço rápido",
+      "keysHint": "Apontar: ponteiro ou ← →. Soltar: clique ou Espaço. Avanço rápido: manter F.",
+      "wonTitle": "Tabuleiro {{n}} concluído",
+      "wonDaily": "Tabuleiro diário concluído",
+      "nextBoard": "Tabuleiro seguinte",
+      "overTitle": "Sem bolas",
+      "overText": "Pinos-alvo restantes: {{n}}.",
+      "total": "Pontos: {{score}}",
+      "newRun": "Nova partida",
+      "tryAgain": "Tentar de novo",
+      "toMenu": "Voltar aos tabuleiros",
+      "bonusLine": "{{name}} +{{pts}}",
+      "bonus": {
+        "chain": "Cadeia longa",
+        "bank": "Tabela de longe",
+        "save": "Salva pela taça",
+        "lastGoal": "Último pino-alvo",
+        "group": "Padrão concluído",
+        "spare": "Bolas de sobra"
+      },
+      "legendTitle": "Neste tabuleiro",
+      "goalPeg": "Pino-alvo: limpe-os todos para concluir.",
+      "bumper": "Batente: atira a bola para longe e nunca é limpo.",
+      "power": {
+        "split": "Divisão: a bola divide-se em duas.",
+        "bloom": "Florescer: os pinos à volta também se acendem.",
+        "guide": "Guia: o próximo lançamento mostra um percurso mais longo, ressaltos incluídos.",
+        "heavy": "Pesada: a bola atravessa os pinos por um momento.",
+        "wide": "Taça larga: a taça fica mais larga nos próximos lançamentos.",
+        "magnet": "Íman: os pinos-alvo atraem suavemente a bola.",
+        "extra": "Bola extra: mais uma bola para este tabuleiro.",
+        "drift": "Deriva: gravidade reduzida no resto do lançamento."
       }
     }
   },

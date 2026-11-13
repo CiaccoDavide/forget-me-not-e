@@ -1906,6 +1906,11 @@
         "title": "Inkfray",
         "blurb": "Ein Arena-Roguelike in Echtzeit: Klinge, Feder und Zauber gegen Wellen aus Tinte, und ein Held, der zwischen den Läufen wächst.",
         "howTo": "Bewege dich frei mit W A S D oder den Pfeiltasten und ziele mit dem Zeiger. Klick (oder J) schwingt die Klinge, Rechtsklick (oder K) feuert die Feder, Q (oder L) wirkt den Zauber, und die Leertaste löst den Sprint aus: Im Sprint kann dich nichts verletzen. Ohne Maus zielt der Held auf den nächsten Gegner. Auf dem Touchscreen ziehst du, um dich zu bewegen; Angriffe laufen automatisch.\n\nGegner kommen in Wellen und zeigen, wo sie erscheinen werden. Räume den Raum und wähle dann eine von drei Belohnungen. Jeder fünfte Raum ist ein Boss.\n\nDie drei Angriffe spielen einander zu. Federtreffer hinterlassen Markierungen, und ein Klingentreffer verbraucht sie für Zusatzschaden. Klingenhiebe schneiden gegnerische Geschosse aus der Luft. Zauber lassen Gegner brennen, vereisen oder schocken sie; geschockte Gegner erleiden mehr Schaden von allem.\n\nSegen halten für den Lauf. Tinte bleibt dir, wenn der Lauf endet: Gib sie im Lager im Fähigkeitenbaum aus, der vier Pfade hat – Klinge, Feder, Rune und Kraft. Gefundene Waffen und Zauber bleiben für spätere Läufe freigeschaltet."
+      },
+      "pegs": {
+        "title": "Inkfall",
+        "blurb": "Ein ruhiges Stiftebrett: Lass eine Kugel fallen, sieh zu, wie sie durch die Stifte springt, und räume die markierten ab.",
+        "howTo": "Richte den Werfer oben mit dem Zeiger (oder ← →) aus und lass eine Kugel per Klick oder Leertaste fallen. Die gepunktete Linie zeigt den Anfang ihrer Bahn.\n\nDie Kugel springt durch die Stifte nach unten. Jeder Stift, den sie berührt, leuchtet auf und wird abgeräumt, sobald die Kugel das Brett verlassen hat. Räume alle Zielstifte, die Rauten, ab, um das Brett abzuschließen. Du hast eine feste Anzahl Kugeln; die, die du nicht brauchst, werden zu Punkten.\n\nUnten gleitet ein Becher hin und her: Landet die Kugel darin, bekommst du sie zurück. Jeder Stift, den dieselbe Kugel zum Leuchten bringt, ist mehr wert als der vorige. Quadratische Stifte enthalten Power-ups, die neben dem Brett aufgelistet sind.\n\nEs gibt keinen Timer. Halte F gedrückt, um vorzuspulen, solange die Kugel im Spiel ist. Das Tagesbrett ist den ganzen Tag für alle gleich; der Endloslauf geht Brett für Brett weiter."
       }
     },
     "words": {
@@ -2795,6 +2800,56 @@
         "scribe": "Der Blinde Schreiber",
         "maw": "Der Papierschlund",
         "oracle": "Das Verschmierte Orakel"
+      }
+    },
+    "pegs": {
+      "statusLine": "Brett {{board}} · {{score}} Punkte",
+      "statusDaily": "Tagesbrett · {{score}} Punkte",
+      "canvasLabel": "Inkfall-Brett. Ziele mit dem Zeiger oder den Pfeiltasten; klicke oder drücke die Leertaste, um die Kugel fallen zu lassen.",
+      "menuTitle": "Wähle ein Brett",
+      "endless": "Endloslauf",
+      "endlessHint": "Brett für Brett, jedes Mal ein wenig schwerer.",
+      "daily": "Tagesbrett",
+      "dailyHint": "Dasselbe Brett für alle, den ganzen Tag.",
+      "dailyBest": "Bestwert heute: {{score}}",
+      "continueRun": "Fortsetzen: Brett {{n}}, {{score}} Punkte",
+      "continueDaily": "Tagesbrett fortsetzen",
+      "visualEffects": "Visuelle Effekte",
+      "score": "Punkte",
+      "balls": "Kugeln",
+      "goals": "Übrige Zielstifte",
+      "fast": "Vorspulen",
+      "keysHint": "Zielen: Zeiger oder ← →. Fallen lassen: Klick oder Leertaste. Vorspulen: F halten.",
+      "wonTitle": "Brett {{n}} abgeräumt",
+      "wonDaily": "Tagesbrett abgeräumt",
+      "nextBoard": "Nächstes Brett",
+      "overTitle": "Keine Kugeln mehr",
+      "overText": "Übrige Zielstifte: {{n}}.",
+      "total": "Punkte: {{score}}",
+      "newRun": "Neuer Lauf",
+      "tryAgain": "Noch einmal",
+      "toMenu": "Zurück zu den Brettern",
+      "bonusLine": "{{name}} +{{pts}}",
+      "bonus": {
+        "chain": "Lange Kette",
+        "bank": "Weiter Bandenschuss",
+        "save": "Vom Becher gerettet",
+        "lastGoal": "Letzter Zielstift",
+        "group": "Muster abgeräumt",
+        "spare": "Übrige Kugeln"
+      },
+      "legendTitle": "Auf diesem Brett",
+      "goalPeg": "Zielstift: Räume alle ab, um das Brett abzuschließen.",
+      "bumper": "Bumper: Schleudert die Kugel weg und wird nie abgeräumt.",
+      "power": {
+        "split": "Teilung: Die Kugel teilt sich in zwei.",
+        "bloom": "Blüte: Auch die Stifte ringsum leuchten auf.",
+        "guide": "Vorschau: Dein nächster Schuss zeigt eine längere Bahn, samt Abprallern.",
+        "heavy": "Schwer: Die Kugel pflügt kurz durch die Stifte.",
+        "wide": "Breiter Becher: Der Becher ist für die nächsten Schüsse breiter.",
+        "magnet": "Magnet: Zielstifte ziehen die Kugel sanft an.",
+        "extra": "Extrakugel: Eine Kugel mehr für dieses Brett.",
+        "drift": "Schweben: Geringe Schwerkraft für den Rest des Schusses."
       }
     }
   },

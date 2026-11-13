@@ -1906,6 +1906,11 @@
         "title": "Inkfray",
         "blurb": "Een realtime arena-roguelike: kling, veer en spreuk tegen golven van inkt, en een held die tussen runs sterker wordt.",
         "howTo": "Beweeg vrij met W A S D of de pijltjestoetsen en mik met de aanwijzer. Klikken (of J) zwaait de kling, rechtsklikken (of K) vuurt de veer af, Q (of L) spreekt de spreuk uit en Spatie maakt een sprint: tijdens de sprint kan niets je raken. Zonder muis mikt de held op de dichtstbijzijnde vijand. Op een aanraakscherm sleep je om te bewegen; aanvallen gaan automatisch.\n\nVijanden komen in golven en laten zien waar ze verschijnen. Ruim de kamer en kies dan een van drie beloningen. Elke vijfde kamer is een baas.\n\nDe drie aanvallen versterken elkaar. Treffers met de veer laten merktekens achter, en een treffer met de kling verbruikt ze voor extra schade. Slagen met de kling hakken vijandelijke kogels uit de lucht. Spreuken laten vijanden branden, verkillen of schokken ze; geschokte vijanden krijgen meer schade van alles.\n\nZegens gelden voor de run. Inkt houd je als de run eindigt: geef het in het kamp uit aan de vaardighedenboom, die vier paden heeft: Kling, Veer, Rune en Kracht. Wapens en spreuken die je vindt blijven ontgrendeld voor latere runs."
+      },
+      "pegs": {
+        "title": "Inkfall",
+        "blurb": "Een rustig pinnenbord: laat een bal vallen, kijk hoe hij tussen de pinnen door stuitert en ruim de gemarkeerde op.",
+        "howTo": "Richt de werper bovenaan met de aanwijzer (of ← →) en laat een bal vallen met een klik of de spatiebalk. De stippellijn toont het begin van zijn baan.\n\nDe bal stuitert tussen de pinnen door naar beneden. Elke pin die hij raakt licht op en wordt opgeruimd zodra de bal weg is. Ruim alle doelpinnen, de ruiten, op om het bord af te maken. Je hebt een vast aantal ballen; de ballen die je niet nodig hebt worden punten.\n\nOnderaan schuift een beker heen en weer: land erin en je krijgt de bal terug. Elke pin die door dezelfde bal oplicht is meer waard dan de vorige. Vierkante pinnen bevatten power-ups, die naast het bord staan.\n\nEr is geen timer. Houd F ingedrukt om te versnellen terwijl de bal in het spel is. Het dagbord is de hele dag voor iedereen hetzelfde; het eindeloze spel gaat door, bord na bord."
       }
     },
     "words": {
@@ -2795,6 +2800,56 @@
         "scribe": "De Blinde Schrijver",
         "maw": "De Papieren Muil",
         "oracle": "Het Besmeurde Orakel"
+      }
+    },
+    "pegs": {
+      "statusLine": "Bord {{board}} · {{score}} punten",
+      "statusDaily": "Dagbord · {{score}} punten",
+      "canvasLabel": "Inkfall-bord. Richt met de aanwijzer of de pijltjestoetsen; klik of druk op de spatiebalk om de bal te laten vallen.",
+      "menuTitle": "Kies een bord",
+      "endless": "Eindeloos spel",
+      "endlessHint": "Bord na bord, elke keer iets moeilijker.",
+      "daily": "Dagbord",
+      "dailyHint": "Hetzelfde bord voor iedereen, de hele dag.",
+      "dailyBest": "Beste van vandaag: {{score}}",
+      "continueRun": "Verder: bord {{n}}, {{score}} punten",
+      "continueDaily": "Verder met het dagbord",
+      "visualEffects": "Visuele effecten",
+      "score": "Score",
+      "balls": "Ballen",
+      "goals": "Doelpinnen over",
+      "fast": "Versnellen",
+      "keysHint": "Richten: aanwijzer of ← →. Laten vallen: klik of spatiebalk. Versnellen: houd F ingedrukt.",
+      "wonTitle": "Bord {{n}} opgeruimd",
+      "wonDaily": "Dagbord opgeruimd",
+      "nextBoard": "Volgend bord",
+      "overTitle": "Geen ballen meer",
+      "overText": "Doelpinnen over: {{n}}.",
+      "total": "Score: {{score}}",
+      "newRun": "Nieuw spel",
+      "tryAgain": "Opnieuw proberen",
+      "toMenu": "Terug naar de borden",
+      "bonusLine": "{{name}} +{{pts}}",
+      "bonus": {
+        "chain": "Lange reeks",
+        "bank": "Verre bandstoot",
+        "save": "Gered door de beker",
+        "lastGoal": "Laatste doelpin",
+        "group": "Patroon opgeruimd",
+        "spare": "Ballen over"
+      },
+      "legendTitle": "Op dit bord",
+      "goalPeg": "Doelpin: ruim ze allemaal op om het bord af te maken.",
+      "bumper": "Bumper: slingert de bal weg en wordt nooit opgeruimd.",
+      "power": {
+        "split": "Splitsen: de bal splitst in tweeën.",
+        "bloom": "Bloei: de pinnen eromheen lichten ook op.",
+        "guide": "Gids: je volgende schot toont een langere baan, inclusief stuiters.",
+        "heavy": "Zwaar: de bal ploegt even dwars door de pinnen.",
+        "wide": "Brede beker: de beker is breder voor de volgende paar schoten.",
+        "magnet": "Magneet: doelpinnen trekken de bal zachtjes aan.",
+        "extra": "Extra bal: één bal erbij voor dit bord.",
+        "drift": "Zweven: lage zwaartekracht voor de rest van het schot."
       }
     }
   },

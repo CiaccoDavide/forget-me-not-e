@@ -1,5 +1,5 @@
 /**
- * Inkbreak (#151): faint liquid background. A small stable-fluids solver on
+ * Relax (#151, #178): faint liquid background, shared by Inkbreak and Inkfall. A small stable-fluids solver on
  * WebGL2 (velocity + pressure + dye fields in half-float textures), drawn
  * under the gameplay canvas.
  *
@@ -443,4 +443,25 @@ export function createFluid(canvas: HTMLCanvasElement): Fluid | null {
       lost = true;
     },
   };
+}
+
+/**
+ * A CSS colour as linear 0..1 components, composited over `under` (theme
+ * tokens can be translucent). `probe` is a 1×1 2D context to resolve it in.
+ */
+export function cssRgb(probe: CanvasRenderingContext2D | null, color: string, under: string, fallback: Rgb): Rgb {
+  if (!probe) return fallback;
+  try {
+    probe.globalAlpha = 1;
+    probe.fillStyle = "#000";
+    probe.fillRect(0, 0, 1, 1);
+    probe.fillStyle = under;
+    probe.fillRect(0, 0, 1, 1);
+    probe.fillStyle = color;
+    probe.fillRect(0, 0, 1, 1);
+    const d = probe.getImageData(0, 0, 1, 1).data;
+    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
+  } catch {
+    return fallback;
+  }
 }

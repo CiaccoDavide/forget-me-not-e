@@ -1906,6 +1906,11 @@
         "title": "Inkfray",
         "blurb": "Un roguelike de arena en tiempo real: hoja, pluma y hechizo contra oleadas de tinta, y un héroe que crece entre partidas.",
         "howTo": "Muévete libremente con W A S D o las flechas y apunta con el puntero. El clic (o J) blande la hoja, el clic derecho (o K) dispara la pluma, Q (o L) lanza el hechizo y Espacio hace el impulso: durante el impulso nada puede herirte. Sin ratón, el héroe apunta al enemigo más cercano. En pantalla táctil, arrastra para moverte; los ataques son automáticos.\n\nLos enemigos llegan en oleadas y muestran dónde van a aparecer. Despeja la sala y luego elige una de tres recompensas. Cada quinta sala es un jefe.\n\nLos tres ataques se alimentan entre sí. Los impactos de pluma dejan marcas, y un golpe de hoja las consume para hacer daño extra. Los tajos de la hoja cortan en el aire las balas enemigas. Los hechizos dejan a los enemigos ardiendo, helados o electrizados; los enemigos electrizados reciben más daño de todo.\n\nLos dones duran toda la partida. La tinta se conserva al terminar la partida: gástala en el campamento en el árbol de habilidades, que tiene cuatro sendas: Hoja, Pluma, Runa y Vigor. Las armas y los hechizos que encuentras quedan desbloqueados para partidas futuras."
+      },
+      "pegs": {
+        "title": "Inkfall",
+        "blurb": "Un tablero de clavijas tranquilo: suelta una bola, mírala rebotar entre las clavijas y despeja las marcadas.",
+        "howTo": "Apunta el lanzador de arriba con el puntero (o ← →) y suelta una bola con un clic o con Espacio. La línea de puntos muestra el inicio de su trayectoria.\n\nLa bola baja rebotando entre las clavijas. Cada clavija que toca se ilumina y se despeja cuando la bola ha salido. Despeja todas las clavijas objetivo, los rombos, para completar el tablero. Tienes un número fijo de bolas; las que no necesites se convierten en puntos.\n\nUna copa se desliza por el fondo: si caes en ella, la bola vuelve. Cada clavija iluminada por la misma bola vale más que la anterior. Las clavijas cuadradas guardan potenciadores, que se listan junto al tablero.\n\nNo hay temporizador. Mantén pulsada F para el avance rápido mientras la bola está en juego. El tablero diario es el mismo para todos durante todo el día; la partida sin fin continúa tablero tras tablero."
       }
     },
     "words": {
@@ -2795,6 +2800,56 @@
         "scribe": "El Escriba Ciego",
         "maw": "Las Fauces de Papel",
         "oracle": "El Oráculo Emborronado"
+      }
+    },
+    "pegs": {
+      "statusLine": "Tablero {{board}} · {{score}} puntos",
+      "statusDaily": "Tablero diario · {{score}} puntos",
+      "canvasLabel": "Tablero de Inkfall. Apunta con el puntero o las teclas de flecha; haz clic o pulsa Espacio para soltar la bola.",
+      "menuTitle": "Elige un tablero",
+      "endless": "Partida sin fin",
+      "endlessHint": "Tablero tras tablero, cada vez un poco más difícil.",
+      "daily": "Tablero diario",
+      "dailyHint": "El mismo tablero para todos, todo el día.",
+      "dailyBest": "Mejor de hoy: {{score}}",
+      "continueRun": "Continuar: tablero {{n}}, {{score}} puntos",
+      "continueDaily": "Continuar el tablero diario",
+      "visualEffects": "Efectos visuales",
+      "score": "Puntos",
+      "balls": "Bolas",
+      "goals": "Clavijas objetivo restantes",
+      "fast": "Avance rápido",
+      "keysHint": "Apuntar: puntero o ← →. Soltar: clic o Espacio. Avance rápido: mantén F.",
+      "wonTitle": "Tablero {{n}} completado",
+      "wonDaily": "Tablero diario completado",
+      "nextBoard": "Siguiente tablero",
+      "overTitle": "Sin bolas",
+      "overText": "Clavijas objetivo restantes: {{n}}.",
+      "total": "Puntos: {{score}}",
+      "newRun": "Nueva partida",
+      "tryAgain": "Reintentar",
+      "toMenu": "Volver a los tableros",
+      "bonusLine": "{{name}} +{{pts}}",
+      "bonus": {
+        "chain": "Cadena larga",
+        "bank": "Tiro a banda lejano",
+        "save": "Salvada de la copa",
+        "lastGoal": "Última clavija objetivo",
+        "group": "Figura completada",
+        "spare": "Bolas sobrantes"
+      },
+      "legendTitle": "En este tablero",
+      "goalPeg": "Clavija objetivo: despéjalas todas para terminar.",
+      "bumper": "Tope: lanza la bola lejos y nunca se despeja.",
+      "power": {
+        "split": "División: la bola se divide en dos.",
+        "bloom": "Floración: las clavijas de alrededor también se iluminan.",
+        "guide": "Guía: tu próximo tiro muestra una trayectoria más larga, rebotes incluidos.",
+        "heavy": "Pesada: la bola atraviesa las clavijas durante un momento.",
+        "wide": "Copa ancha: la copa es más ancha durante los próximos tiros.",
+        "magnet": "Imán: las clavijas objetivo atraen suavemente la bola.",
+        "extra": "Bola extra: una bola más para este tablero.",
+        "drift": "Deriva: gravedad baja durante el resto del tiro."
       }
     }
   },

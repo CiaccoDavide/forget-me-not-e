@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { GameProps } from "../../registry";
 import { createFx, fxConsume, fxStep, type Fx } from "./effects";
-import { createFluid, type Fluid, type Rgb } from "./fluid";
+import { createFluid, type Fluid, type Rgb } from "../../fluid";
 import {
   NEGATIVE_POWERS,
   PADDLE_Y,

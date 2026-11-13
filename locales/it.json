@@ -1906,6 +1906,11 @@
         "title": "Inkfray",
         "blurb": "Un roguelike d'arena in tempo reale: lama, penna e incantesimo contro ondate d'inchiostro, e un eroe che cresce tra una partita e l'altra.",
         "howTo": "Muoviti liberamente con W A S D o i tasti freccia e mira con il puntatore. Il clic (o J) vibra la lama, il clic destro (o K) scaglia la penna, Q (o L) lancia l'incantesimo e Spazio fa lo scatto: durante lo scatto niente può ferirti. Senza mouse l'eroe mira al nemico più vicino. Su schermo tattile trascina per muoverti; gli attacchi sono automatici.\n\nI nemici arrivano a ondate e mostrano dove appariranno. Ripulisci la stanza, poi scegli una di tre ricompense. Ogni quinta stanza c'è un boss.\n\nI tre attacchi si alimentano a vicenda. I colpi di penna lasciano segni, e un colpo di lama li consuma per infliggere danni extra. I fendenti tagliano in aria i proiettili nemici. Gli incantesimi lasciano i nemici in fiamme, raggelati o folgorati; i nemici folgorati subiscono più danni da tutto.\n\nI doni durano per la partita. L'inchiostro resta quando la partita finisce: spendilo al campo nell'albero delle abilità, che ha quattro vie: Lama, Penna, Runa e Vigore. Le armi e gli incantesimi che trovi restano sbloccati per le partite successive."
+      },
+      "pegs": {
+        "title": "Inkfall",
+        "blurb": "Una tavola di pioli tranquilla: lascia cadere una palla, guardala rimbalzare tra i pioli, elimina quelli segnati.",
+        "howTo": "Punta il lanciatore in alto con il puntatore (o ← →) e lascia cadere una palla con un clic o con Spazio. La linea punteggiata mostra l'inizio della traiettoria.\n\nLa palla scende rimbalzando tra i pioli. Ogni piolo che tocca si accende e viene eliminato quando la palla è uscita. Elimina tutti i pioli obiettivo, i rombi, per completare la tavola. Hai un numero fisso di palle; quelle che non ti servono diventano punti.\n\nUna coppa scorre lungo il fondo: se ci cadi dentro, la palla torna indietro. Ogni piolo acceso dalla stessa palla vale più del precedente. I pioli quadrati contengono potenziamenti, elencati accanto alla tavola.\n\nNon c'è alcun timer. Tieni premuto F per l'avanti veloce mentre la palla è in gioco. La tavola del giorno è la stessa per tutti per l'intera giornata; la partita infinita prosegue tavola dopo tavola."
       }
     },
     "words": {
@@ -2795,6 +2800,56 @@
         "scribe": "Lo Scriba Cieco",
         "maw": "Le Fauci di Carta",
         "oracle": "L'Oracolo Sbavato"
+      }
+    },
+    "pegs": {
+      "statusLine": "Tavola {{board}} · {{score}} punti",
+      "statusDaily": "Tavola del giorno · {{score}} punti",
+      "canvasLabel": "Tavola di Inkfall. Mira con il puntatore o con i tasti freccia; fai clic o premi Spazio per lasciar cadere la palla.",
+      "menuTitle": "Scegli una tavola",
+      "endless": "Partita infinita",
+      "endlessHint": "Tavola dopo tavola, ogni volta un po' più difficile.",
+      "daily": "Tavola del giorno",
+      "dailyHint": "La stessa tavola per tutti, per l'intera giornata.",
+      "dailyBest": "Migliore di oggi: {{score}}",
+      "continueRun": "Continua: tavola {{n}}, {{score}} punti",
+      "continueDaily": "Continua la tavola del giorno",
+      "visualEffects": "Effetti visivi",
+      "score": "Punti",
+      "balls": "Palle",
+      "goals": "Pioli obiettivo rimasti",
+      "fast": "Avanti veloce",
+      "keysHint": "Mira: puntatore o ← →. Lancio: clic o Spazio. Avanti veloce: tieni premuto F.",
+      "wonTitle": "Tavola {{n}} completata",
+      "wonDaily": "Tavola del giorno completata",
+      "nextBoard": "Tavola successiva",
+      "overTitle": "Palle finite",
+      "overText": "Pioli obiettivo rimasti: {{n}}.",
+      "total": "Punti: {{score}}",
+      "newRun": "Nuova partita",
+      "tryAgain": "Riprova",
+      "toMenu": "Torna alle tavole",
+      "bonusLine": "{{name}} +{{pts}}",
+      "bonus": {
+        "chain": "Catena lunga",
+        "bank": "Sponda da lontano",
+        "save": "Salvataggio della coppa",
+        "lastGoal": "Ultimo piolo obiettivo",
+        "group": "Figura completata",
+        "spare": "Palle avanzate"
+      },
+      "legendTitle": "In questa tavola",
+      "goalPeg": "Piolo obiettivo: eliminali tutti per completare la tavola.",
+      "bumper": "Respingente: scaglia via la palla e non si elimina mai.",
+      "power": {
+        "split": "Sdoppia: la palla si divide in due.",
+        "bloom": "Fioritura: si accendono anche i pioli intorno.",
+        "guide": "Guida: il prossimo tiro mostra una traiettoria più lunga, rimbalzi compresi.",
+        "heavy": "Pesante: per un momento la palla travolge i pioli.",
+        "wide": "Coppa larga: la coppa è più larga per i prossimi tiri.",
+        "magnet": "Calamita: i pioli obiettivo attirano dolcemente la palla.",
+        "extra": "Palla extra: una palla in più per questa tavola.",
+        "drift": "Deriva: gravità ridotta per il resto del tiro."
       }
     }
   },
