@@ -45,6 +45,14 @@
   z-index: 60;
 }
 
+.menu-popover-group {
+  padding: 0.45rem 0.6rem 0.15rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
 .menu-popover.align-left {
   right: auto;
   left: 0;

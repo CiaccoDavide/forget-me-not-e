@@ -16,6 +16,8 @@ export type ToolbarMenuItem = {
   disabled?: boolean;
   /** Set for single-choice items (e.g. sort order): rendered as a radio item. */
   checked?: boolean;
+  /** Heading shown above the first item of each group (long menus, #198). */
+  group?: string;
   onSelect: () => void;
 };
 
@@ -144,7 +146,16 @@ export function ToolbarMenu({
           {panel ? (
             panel
           ) : (
-            items.map((item, index) => (
+            items.map((item, index) => [
+              item.group && item.group !== items[index - 1]?.group ? (
+                <div
+                  key={`group:${item.group}`}
+                  className="menu-popover-group"
+                  role="presentation"
+                >
+                  {item.group}
+                </div>
+              ) : null,
               <button
                 key={item.id}
                 ref={(el) => {
@@ -162,8 +173,8 @@ export function ToolbarMenu({
                 }}
               >
                 {item.label}
-              </button>
-            ))
+              </button>,
+            ])
           )}
         </div>
       )}

@@ -325,3 +325,14 @@ html[data-form-factor="phone"] .app-toast,
 html[data-form-factor="phone"] .app-toast-stack {
   bottom: calc(var(--mobile-nav-height) + var(--safe-bottom) + 0.75rem);
 }
+
+/* Phone editor ⋯ menu (#198): long, grouped list that scrolls. */
+html[data-form-factor="phone"] .editor-more .menu-popover {
+  max-height: min(70vh, 32rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-width: 14rem;
+}
+html[data-form-factor="phone"] .editor-more .menu-popover-item {
+  min-height: 44px;
+}

@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- Android: notes open in one full-height view (Edit, with Preview one tap away) instead of Split, without the line-number gutter; the editor toolbar keeps Back, Edit/Preview and Format, and everything else moves into a grouped ⋯ menu (#198)
 - Android: the Calendar header keeps previous / today / next in view and moves ICS import/export, agenda export and print into a ⋯ menu (#197)
 - Android: the Morning brief header fits a phone ("Today · Fri, Nov 20", Read my brief plus a ⋯ menu), Getting started aligns its "Do it" buttons, and its Quick open step reads "Find a note by name" (#196)
 - Android: Settings no longer scrolls sideways (theme, font and editor fields stack on phones), and Calendar shows all three view options with its actions on a second row (#195)

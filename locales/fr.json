@@ -756,6 +756,7 @@
     "noteActions": "Actions note",
     "headingOutline": "Plan des titres",
     "toggleOutline": "Afficher/masquer le plan des titres",
+    "groupView": "Affichage",
     "backlinks": "Backlinks",
     "exportHtml": "Exporter HTML",
     "exportPdf": "Exporter PDF",

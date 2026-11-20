@@ -42,6 +42,7 @@ import {
 } from "../../editor/exportNote";
 import { WorkspaceCtxProvider } from "./WorkspaceCtx";
 import { markOnboardingCommandsUsed } from "../onboarding/OnboardingHost";
+import { effectiveEditorViewMode } from "../editorViewMode";
 import { MainModePanel } from "./MainModePanel";
 import {
   prefsFromAppConfig,
@@ -1061,8 +1062,7 @@ export function Workspace({
   }, []);
 
   const handleViewModeChange = useCallback((mode: EditorViewMode) => {
-    const next =
-      formFactor === "phone" && mode === "split" ? ("edit" as const) : mode;
+    const next = effectiveEditorViewMode(mode, formFactor);
     setEditorViewMode(next);
     if (next !== "preview") {
       setReadableMode(false);
@@ -4277,7 +4277,7 @@ export function Workspace({
           dirty,
           dirtyRef,
           editorSpellcheck,
-          editorViewMode,
+          editorViewMode: effectiveEditorViewMode(editorViewMode, formFactor),
           fileInboxChunk,
           focusLaunch,
           folders,

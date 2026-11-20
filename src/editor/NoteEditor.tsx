@@ -25,6 +25,7 @@ import {
   List,
   ListTree,
   MessageSquareText,
+  MoreHorizontal,
   Plus,
   Sparkles,
   SquarePen,
@@ -120,7 +121,7 @@ import {
   type TaskItem,
 } from "../tasks/types";
 import { IconBtn } from "../ui/IconBtn";
-import { ToolbarMenu } from "../ui/ToolbarMenu";
+import { ToolbarMenu, type ToolbarMenuItem } from "../ui/ToolbarMenu";
 import { useDialog } from "../ui/useDialog";
 import type { EditorViewMode } from "../vault/types";
 import { BacklinksPanel } from "./BacklinksPanel";
@@ -667,6 +668,15 @@ export function NoteEditor({
   }, []);
 
   const formFactor = useFormFactor();
+  const phone = formFactor === "phone";
+  // Phone toolbar (#198): Read aloud lives in ⋯ until it is playing.
+  const [readAloudActive, setReadAloudActive] = useState(
+    () => readAloudPlayer.snapshot().playing || readAloudPlayer.snapshot().paused,
+  );
+  useEffect(
+    () => readAloudPlayer.onChange((snap) => setReadAloudActive(snap.playing || snap.paused)),
+    [],
+  );
   const physicalKeyboard = useCapability("physicalKeyboard");
   const dictationAvailable = useCapability("dictation");
   const showMobileFormatBar =
@@ -1716,6 +1726,277 @@ export function NoteEditor({
     audioCaptureOpen,
   ]);
 
+  const assistMenuItems: ToolbarMenuItem[] = [
+    {
+      id: "assist-open",
+      label: t("assist.open"),
+      onSelect: () => {
+        setAssistSeed(null);
+        setAssistOpen(true);
+      },
+    },
+    {
+      id: "assist-summarize",
+      label: t("assist.summarize"),
+      disabled: formatDisabled,
+      onSelect: () => openAssistWithSelection("summarize"),
+    },
+    {
+      id: "assist-grammar",
+      label: t("assist.grammar"),
+      disabled: formatDisabled,
+      onSelect: () => openAssistWithSelection("grammar"),
+    },
+    ...assistRecipes.map((recipe) => ({
+      id: `assist-recipe-${recipe.id}`,
+      label: recipe.title,
+      disabled: recipe.mode === "selection" && formatDisabled,
+      onSelect: () => openAssistRecipe(recipe),
+    })),
+  ];
+
+  const insertMenuItems: ToolbarMenuItem[] = [
+    {
+      id: "event",
+      label: t("editor.eventEllipsis"),
+      disabled: formatDisabled,
+      onSelect: () =>
+        eventInputRef.current?.showPicker?.() ??
+        eventInputRef.current?.click(),
+    },
+    {
+      id: "focus-marker",
+      label: t("editor.focusMarker"),
+      disabled: formatDisabled,
+      onSelect: insertFocusMarker,
+    },
+    ...(onStartFocus
+      ? [
+          {
+            id: "start-focus",
+            label: t("focus.start25"),
+            onSelect: () =>
+              onStartFocus(25 * 60_000, {
+                lineIndex: focusTaskLineIndex(),
+              }),
+          },
+        ]
+      : []),
+    {
+      id: "canvas",
+      label: t("canvas.insertBoard"),
+      onSelect: insertCanvas,
+    },
+    {
+      id: "embed-video",
+      label: t("media.embedVideo"),
+      disabled: formatDisabled,
+      onSelect: () => void insertVideoUrl(),
+    },
+    {
+      id: "encrypt",
+      label: t("lock.encryptSelection"),
+      disabled: formatDisabled,
+      onSelect: () => void encryptSelection(),
+    },
+    {
+      id: "flashcard",
+      label: t("cards.insert"),
+      onSelect: insertCard,
+    },
+    {
+      id: "script",
+      label: t("editor.scriptBlock"),
+      onSelect: () => insertScript("tmn-script"),
+    },
+    {
+      id: "three",
+      label: t("editor.threeBlock"),
+      onSelect: () => insertScript("tmn-three"),
+    },
+    {
+      id: "audio-note",
+      label: t("dictation.audioNote"),
+      onSelect: () => setAudioCaptureOpen(true),
+    },
+    {
+      id: "record-meeting",
+      label: t("meeting.recordMenu"),
+      onSelect: () => setMeetingCaptureOpen(true),
+    },
+    {
+      id: "dictate-local",
+      label: dictateRecording
+        ? t("dictation.stopDictate")
+        : t("dictation.dictate"),
+      disabled:
+        dictatePhase === "downloading" ||
+        dictatePhase === "transcribing",
+      onSelect: () => {
+        if (dictateRecording) {
+          void stopOnDeviceDictate();
+        } else {
+          startOnDeviceDictate();
+        }
+      },
+    },
+    {
+      id: "dictate-os",
+      label: t("dictation.systemDictation"),
+      disabled: dictateBusy,
+      onSelect: startOsDictate,
+    },
+  ];
+
+  const noteMenuItems: ToolbarMenuItem[] = [
+    { id: "rename", label: t("common.rename"), onSelect: onRename },
+    { id: "duplicate", label: t("common.duplicate"), onSelect: onDuplicate },
+    { id: "reveal", label: revealLabel, onSelect: onReveal },
+    ...(isInboxNote && onFileInbox
+      ? (
+          [
+            ["file-daily", "inbox.fileToDaily", "daily"],
+            ["file-folder", "inbox.fileToFolder", "folder"],
+            ["file-note", "inbox.fileToNote", "note"],
+          ] as const
+        ).map(([id, labelKey, target]) => ({
+          id,
+          label: t(labelKey),
+          onSelect: () => {
+            const view = viewRef.current;
+            const main = view?.state.selection.main;
+            const selection =
+              view && main && !main.empty
+                ? view.state.sliceDoc(main.from, main.to)
+                : "";
+            const cursorOffset = main?.head ?? 0;
+            onFileInbox(target, { selection, cursorOffset });
+          },
+        }))
+      : []),
+    ...(onTogglePin
+      ? [
+          {
+            id: "pin",
+            label: pinned ? t("notes.unpin") : t("notes.pin"),
+            onSelect: onTogglePin,
+          },
+        ]
+      : []),
+    {
+      id: "history",
+      label: t("history.open"),
+      onSelect: () => setHistoryOpen(true),
+    },
+    ...(onOpenBoard && hasCanvasFence(content)
+      ? [
+          {
+            id: "open-board",
+            label: t("canvas.openBoard"),
+            onSelect: onOpenBoard,
+          },
+        ]
+      : []),
+    {
+      id: "html",
+      label: t("editor.exportHtml"),
+      disabled: exportBusy,
+      onSelect: () => void runExportHtml(),
+    },
+    {
+      id: "pdf",
+      label: t("editor.exportPdf"),
+      disabled: exportBusy,
+      onSelect: () => void runPrintPdf(),
+    },
+    {
+      id: "docx",
+      label: t("editor.exportDocx"),
+      disabled: exportBusy,
+      onSelect: () => void runExportDocx(),
+    },
+    {
+      id: "audio",
+      label: t("readAloud.exportAudio"),
+      disabled: exportBusy,
+      onSelect: () => void runExportAudio(),
+    },
+    {
+      id: "delete",
+      label: t("common.delete"),
+      danger: true,
+      onSelect: onDelete,
+    },
+  ];
+
+  // Phone (#198): Back, Edit/Preview and Format stay; the rest is one ⋯ menu.
+  // Phones have no keyboard, so drop "(⌘⇧R)"-style shortcut hints.
+  const noShortcut = (label: string) =>
+    label.replace(/\s*\([^()]*[⌘⌥⇧⌃][^()]*\)\s*$/u, "");
+  const phoneMoreItems: ToolbarMenuItem[] = [
+    ...(readAloudActive
+      ? []
+      : [
+          {
+            id: "read-aloud",
+            label: t("readAloud.readNote"),
+            group: t("editor.groupView"),
+            onSelect: () => {
+              followSpeakRef.current = true;
+              void startReadAloud(contentRef.current, "note");
+            },
+          },
+        ]),
+    ...(onReadableChange
+      ? [
+          {
+            id: "readable",
+            label: noShortcut(t("editor.readableMode")),
+            group: t("editor.groupView"),
+            onSelect: () => onReadableChange(!readable),
+          },
+        ]
+      : []),
+    ...(onZenChange
+      ? [
+          {
+            id: "zen",
+            label: noShortcut(t("editor.zenMode")),
+            group: t("editor.groupView"),
+            onSelect: () => onZenChange(!zen),
+          },
+        ]
+      : []),
+    {
+      id: "outline",
+      label: t("editor.toggleOutline"),
+      group: t("editor.groupView"),
+      onSelect: () => setOutlineOpen((open) => !open),
+    },
+    {
+      id: "backlinks",
+      label:
+        backlinks.length > 0
+          ? t("editor.backlinksCount", { count: backlinks.length })
+          : t("editor.backlinks"),
+      group: t("editor.groupView"),
+      onSelect: () => setBacklinksOpen((open) => !open),
+    },
+    ...(pdfPath
+      ? [
+          {
+            id: "pdf-toggle",
+            label: t("pdf.toggle"),
+            group: t("editor.groupView"),
+            onSelect: () => setPdfOpen((open) => !open),
+          },
+        ]
+      : []),
+    ...assistMenuItems.map((item) => ({ ...item, group: t("assist.menu") })),
+    ...insertMenuItems.map((item) => ({ ...item, group: t("common.insert") })),
+    ...noteMenuItems.map((item) => ({ ...item, group: t("common.note") })),
+  ];
+
   return (
     <div
       className="editor-pane"
@@ -1787,18 +2068,20 @@ export function NoteEditor({
             <span className="save-status-dot" aria-hidden />
             <span className="save-status-label">{status}</span>
           </span>
-          <ReadAloudBar
-            markdown={content}
-            selection={selection}
-            onStart={() => {
-              followSpeakRef.current = true;
-            }}
-            onNeedVoice={() => {
-              onOpenReadAloudSettingsRef.current?.();
-              onError?.(t("readAloud.needVoice"));
-            }}
-            onError={onError}
-          />
+          {!phone || readAloudActive ? (
+            <ReadAloudBar
+              markdown={content}
+              selection={selection}
+              onStart={() => {
+                followSpeakRef.current = true;
+              }}
+              onNeedVoice={() => {
+                onOpenReadAloudSettingsRef.current?.();
+                onError?.(t("readAloud.needVoice"));
+              }}
+              onError={onError}
+            />
+          ) : null}
           <div className="segmented" role="group" aria-label={t("editor.editorView")}>
             <button
               type="button"
@@ -1833,7 +2116,7 @@ export function NoteEditor({
               <Eye aria-hidden />
             </button>
           </div>
-          {onReadableChange && (
+          {!phone && onReadableChange && (
             <IconBtn
               icon={BookOpen}
               className="readable-toggle"
@@ -1843,7 +2126,7 @@ export function NoteEditor({
               onClick={() => onReadableChange(!readable)}
             />
           )}
-          {onZenChange && (
+          {!phone && onZenChange && (
             <IconBtn
               icon={Focus}
               className="zen-toggle"
@@ -1853,7 +2136,7 @@ export function NoteEditor({
               onClick={() => onZenChange(!zen)}
             />
           )}
-          {zen && onZenTypewriterChange && (
+          {!phone && zen && onZenTypewriterChange && (
             <IconBtn
               icon={AlignVerticalJustifyCenter}
               className="zen-typewriter-toggle"
@@ -2189,260 +2472,74 @@ export function NoteEditor({
               </div>
             }
           />
-          <ToolbarMenu
-            label={t("assist.menu")}
-            icon={Sparkles}
-            title={t("assist.menuTitle")}
-            items={[
-              {
-                id: "assist-open",
-                label: t("assist.open"),
-                onSelect: () => {
-                  setAssistSeed(null);
-                  setAssistOpen(true);
-                },
-              },
-              {
-                id: "assist-summarize",
-                label: t("assist.summarize"),
-                disabled: formatDisabled,
-                onSelect: () => openAssistWithSelection("summarize"),
-              },
-              {
-                id: "assist-grammar",
-                label: t("assist.grammar"),
-                disabled: formatDisabled,
-                onSelect: () => openAssistWithSelection("grammar"),
-              },
-              ...assistRecipes.map((recipe) => ({
-                id: `assist-recipe-${recipe.id}`,
-                label: recipe.title,
-                disabled: recipe.mode === "selection" && formatDisabled,
-                onSelect: () => openAssistRecipe(recipe),
-              })),
-            ]}
-          />
-          <IconBtn
-            icon={ListTree}
-            title={t("editor.toggleOutline")}
-            active={outlineOpen}
-            aria-pressed={outlineOpen}
-            onClick={() => setOutlineOpen((open) => !open)}
-          />
-          <IconBtn
-            icon={Link2}
-            title={
-              backlinks.length > 0
-                ? t("editor.backlinksCount", { count: backlinks.length })
-                : t("editor.backlinks")
-            }
-            active={backlinksOpen}
-            aria-pressed={backlinksOpen}
-            onClick={() => setBacklinksOpen((open) => !open)}
-          />
-          {pdfPath && (
-            <IconBtn
-              icon={FileType2}
-              title={t("pdf.toggle")}
-              active={pdfOpen}
-              aria-pressed={pdfOpen}
-              onClick={() => setPdfOpen((open) => !open)}
+          {phone ? (
+            <ToolbarMenu
+              label={t("common.more")}
+              icon={MoreHorizontal}
+              className="editor-more"
+              items={phoneMoreItems}
             />
+          ) : (
+            <>
+              <ToolbarMenu
+                label={t("assist.menu")}
+                icon={Sparkles}
+                title={t("assist.menuTitle")}
+                items={assistMenuItems}
+              />
+              <IconBtn
+                icon={ListTree}
+                title={t("editor.toggleOutline")}
+                active={outlineOpen}
+                aria-pressed={outlineOpen}
+                onClick={() => setOutlineOpen((open) => !open)}
+              />
+              <IconBtn
+                icon={Link2}
+                title={
+                  backlinks.length > 0
+                    ? t("editor.backlinksCount", { count: backlinks.length })
+                    : t("editor.backlinks")
+                }
+                active={backlinksOpen}
+                aria-pressed={backlinksOpen}
+                onClick={() => setBacklinksOpen((open) => !open)}
+              />
+              {pdfPath && (
+                <IconBtn
+                  icon={FileType2}
+                  title={t("pdf.toggle")}
+                  active={pdfOpen}
+                  aria-pressed={pdfOpen}
+                  onClick={() => setPdfOpen((open) => !open)}
+                />
+              )}
+              <IconBtn
+                icon={Sparkles}
+                title={t("assist.open")}
+                active={assistOpen}
+                aria-pressed={assistOpen}
+                onClick={() =>
+                  setAssistOpen((open) => {
+                    if (open) setAssistSeed(null);
+                    return !open;
+                  })
+                }
+              />
+              <ToolbarMenu
+                label={t("common.insert")}
+                icon={Plus}
+                title={t("common.insert")}
+                items={insertMenuItems}
+              />
+              <ToolbarMenu
+                label={t("common.note")}
+                icon={FilePen}
+                title={t("editor.noteActions")}
+                items={noteMenuItems}
+              />
+            </>
           )}
-          <IconBtn
-            icon={Sparkles}
-            title={t("assist.open")}
-            active={assistOpen}
-            aria-pressed={assistOpen}
-            onClick={() =>
-              setAssistOpen((open) => {
-                if (open) setAssistSeed(null);
-                return !open;
-              })
-            }
-          />
-          <ToolbarMenu
-            label={t("common.insert")}
-            icon={Plus}
-            title={t("common.insert")}
-            items={[
-              {
-                id: "event",
-                label: t("editor.eventEllipsis"),
-                disabled: formatDisabled,
-                onSelect: () =>
-                  eventInputRef.current?.showPicker?.() ??
-                  eventInputRef.current?.click(),
-              },
-              {
-                id: "focus-marker",
-                label: t("editor.focusMarker"),
-                disabled: formatDisabled,
-                onSelect: insertFocusMarker,
-              },
-              ...(onStartFocus
-                ? [
-                    {
-                      id: "start-focus",
-                      label: t("focus.start25"),
-                      onSelect: () =>
-                        onStartFocus(25 * 60_000, {
-                          lineIndex: focusTaskLineIndex(),
-                        }),
-                    },
-                  ]
-                : []),
-              {
-                id: "canvas",
-                label: t("canvas.insertBoard"),
-                onSelect: insertCanvas,
-              },
-              {
-                id: "embed-video",
-                label: t("media.embedVideo"),
-                disabled: formatDisabled,
-                onSelect: () => void insertVideoUrl(),
-              },
-              {
-                id: "encrypt",
-                label: t("lock.encryptSelection"),
-                disabled: formatDisabled,
-                onSelect: () => void encryptSelection(),
-              },
-              {
-                id: "flashcard",
-                label: t("cards.insert"),
-                onSelect: insertCard,
-              },
-              {
-                id: "script",
-                label: t("editor.scriptBlock"),
-                onSelect: () => insertScript("tmn-script"),
-              },
-              {
-                id: "three",
-                label: t("editor.threeBlock"),
-                onSelect: () => insertScript("tmn-three"),
-              },
-              {
-                id: "audio-note",
-                label: t("dictation.audioNote"),
-                onSelect: () => setAudioCaptureOpen(true),
-              },
-              {
-                id: "record-meeting",
-                label: t("meeting.recordMenu"),
-                onSelect: () => setMeetingCaptureOpen(true),
-              },
-              {
-                id: "dictate-local",
-                label: dictateRecording
-                  ? t("dictation.stopDictate")
-                  : t("dictation.dictate"),
-                disabled:
-                  dictatePhase === "downloading" ||
-                  dictatePhase === "transcribing",
-                onSelect: () => {
-                  if (dictateRecording) {
-                    void stopOnDeviceDictate();
-                  } else {
-                    startOnDeviceDictate();
-                  }
-                },
-              },
-              {
-                id: "dictate-os",
-                label: t("dictation.systemDictation"),
-                disabled: dictateBusy,
-                onSelect: startOsDictate,
-              },
-            ]}
-          />
-          <ToolbarMenu
-            label={t("common.note")}
-            icon={FilePen}
-            title={t("editor.noteActions")}
-            items={[
-              { id: "rename", label: t("common.rename"), onSelect: onRename },
-              { id: "duplicate", label: t("common.duplicate"), onSelect: onDuplicate },
-              { id: "reveal", label: revealLabel, onSelect: onReveal },
-              ...(isInboxNote && onFileInbox
-                ? (
-                    [
-                      ["file-daily", "inbox.fileToDaily", "daily"],
-                      ["file-folder", "inbox.fileToFolder", "folder"],
-                      ["file-note", "inbox.fileToNote", "note"],
-                    ] as const
-                  ).map(([id, labelKey, target]) => ({
-                    id,
-                    label: t(labelKey),
-                    onSelect: () => {
-                      const view = viewRef.current;
-                      const main = view?.state.selection.main;
-                      const selection =
-                        view && main && !main.empty
-                          ? view.state.sliceDoc(main.from, main.to)
-                          : "";
-                      const cursorOffset = main?.head ?? 0;
-                      onFileInbox(target, { selection, cursorOffset });
-                    },
-                  }))
-                : []),
-              ...(onTogglePin
-                ? [
-                    {
-                      id: "pin",
-                      label: pinned ? t("notes.unpin") : t("notes.pin"),
-                      onSelect: onTogglePin,
-                    },
-                  ]
-                : []),
-              {
-                id: "history",
-                label: t("history.open"),
-                onSelect: () => setHistoryOpen(true),
-              },
-              ...(onOpenBoard && hasCanvasFence(content)
-                ? [
-                    {
-                      id: "open-board",
-                      label: t("canvas.openBoard"),
-                      onSelect: onOpenBoard,
-                    },
-                  ]
-                : []),
-              {
-                id: "html",
-                label: t("editor.exportHtml"),
-                disabled: exportBusy,
-                onSelect: () => void runExportHtml(),
-              },
-              {
-                id: "pdf",
-                label: t("editor.exportPdf"),
-                disabled: exportBusy,
-                onSelect: () => void runPrintPdf(),
-              },
-              {
-                id: "docx",
-                label: t("editor.exportDocx"),
-                disabled: exportBusy,
-                onSelect: () => void runExportDocx(),
-              },
-              {
-                id: "audio",
-                label: t("readAloud.exportAudio"),
-                disabled: exportBusy,
-                onSelect: () => void runExportAudio(),
-              },
-              {
-                id: "delete",
-                label: t("common.delete"),
-                danger: true,
-                onSelect: onDelete,
-              },
-            ]}
-          />
           </div>
         </div>
       </div>
@@ -2571,7 +2668,7 @@ export function NoteEditor({
                 height="100%"
                 theme="none"
                 basicSetup={{
-                  lineNumbers: true,
+                  lineNumbers: !phone, // no gutter on phones (#198)
                   foldGutter: false,
                   highlightActiveLine: true,
                 }}

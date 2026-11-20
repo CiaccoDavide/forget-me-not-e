@@ -756,6 +756,7 @@
     "noteActions": "笔记操作",
     "headingOutline": "标题大纲",
     "toggleOutline": "切换标题大纲",
+    "groupView": "视图",
     "backlinks": "反向链接",
     "exportHtml": "导出 HTML",
     "exportPdf": "导出 PDF",
