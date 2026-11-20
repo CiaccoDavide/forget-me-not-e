@@ -273,6 +273,8 @@ pub struct VaultSettings {
     pub tts_read_code: Option<bool>,
     /// When true (default), keep longer pauses between paragraphs (#88).
     pub tts_pause_paragraphs: Option<bool>,
+    /// Opt-in semantic vault index for Assist retrieval (#110). Default off.
+    pub semantic_index: Option<bool>,
 }
 
 pub fn resolve_template_body(settings: &VaultSettings, template_key: Option<&str>) -> String {

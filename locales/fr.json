@@ -3018,5 +3018,23 @@
   "mobile": {
     "nav": "Navigation principale",
     "quickCapture": "Capture rapide"
+  },
+  "semanticIndex": {
+    "title": "Index sémantique",
+    "help": "Permet à Assist de trouver des notes par leur sens, pas seulement par mots identiques. Fonctionne entièrement sur cet appareil ; l'index est stocké dans .forgetmenote/embeddings/ et n'est jamais synchronisé. Désactivé par défaut : rien n'est téléchargé ni indexé tant que vous ne l'activez pas.",
+    "enable": "Trouver les notes par leur sens dans Assist",
+    "lowRam": "Cette machine a {{gb}} Go de RAM. Le modèle d'index ne se charge que pendant l'indexation ou la recherche, mais l'utiliser à côté d'un gros modèle Assist peut ralentir.",
+    "needsLlama": "Nécessite le moteur llama.cpp d'Assist. Configurez-le d'abord ci-dessus.",
+    "modelMissing": "Nécessite le modèle {{model}} ({{size}}). Il n'est téléchargé que lorsque vous cliquez sur Télécharger.",
+    "download": "Télécharger le modèle ({{size}})",
+    "downloading": "Téléchargement du modèle…",
+    "indexing": "Indexation des notes… {{done}} / {{total}}",
+    "status": "{{notes}} notes indexées ({{chunks}} passages). Les notes modifiées sont réindexées automatiquement.",
+    "notBuilt": "Pas encore indexé.",
+    "updateNow": "Mettre à jour",
+    "rebuild": "Reconstruire",
+    "cancel": "Annuler",
+    "deleteModel": "Supprimer le modèle",
+    "deleteModelConfirm": "Supprimer le modèle de l'index sémantique ({{size}}) ? Vous pourrez le retélécharger plus tard."
   }
 }

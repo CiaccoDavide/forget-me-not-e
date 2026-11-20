@@ -3018,5 +3018,23 @@
   "mobile": {
     "nav": "Hauptnavigation",
     "quickCapture": "Schnellnotiz"
+  },
+  "semanticIndex": {
+    "title": "Semantischer Index",
+    "help": "Assist findet Notizen nach Bedeutung, nicht nur nach gleichen Wörtern. Läuft vollständig auf diesem Gerät; der Index liegt in .forgetmenote/embeddings/ und wird nie synchronisiert. Standardmäßig aus: Nichts wird heruntergeladen oder indexiert, bis du es einschaltest.",
+    "enable": "Notizen in Assist nach Bedeutung finden",
+    "lowRam": "Dieser Rechner hat {{gb}} GB RAM. Das Indexmodell wird nur beim Indexieren oder Suchen geladen, kann neben einem großen Assist-Modell aber bremsen.",
+    "needsLlama": "Benötigt die llama.cpp-Engine von Assist. Richte sie zuerst oben ein.",
+    "modelMissing": "Benötigt das Modell {{model}} ({{size}}). Es wird erst heruntergeladen, wenn du auf Herunterladen klickst.",
+    "download": "Modell herunterladen ({{size}})",
+    "downloading": "Modell wird heruntergeladen…",
+    "indexing": "Notizen werden indexiert… {{done}} / {{total}}",
+    "status": "{{notes}} Notizen indexiert ({{chunks}} Abschnitte). Bearbeitete Notizen werden automatisch neu indexiert.",
+    "notBuilt": "Noch nicht indexiert.",
+    "updateNow": "Jetzt aktualisieren",
+    "rebuild": "Neu aufbauen",
+    "cancel": "Abbrechen",
+    "deleteModel": "Modell löschen",
+    "deleteModelConfirm": "Das Modell des semantischen Index löschen ({{size}})? Du kannst es später erneut herunterladen."
   }
 }

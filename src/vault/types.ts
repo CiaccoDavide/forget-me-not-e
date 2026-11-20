@@ -112,6 +112,8 @@ export type VaultSettings = {
   activePerspectiveId?: string | null;
   /** Default true — auto-save Assist chats under `.forgetmenote/assist/`. */
   assistPersistConversations?: boolean | null;
+  /** Opt-in semantic vault index for Assist retrieval (#110). Default off. */
+  semanticIndex?: boolean | null;
   /** S3 bucket for remote media (AWS CLI). */
   mediaS3Bucket?: string | null;
   /** Key prefix inside the bucket (default media/). */

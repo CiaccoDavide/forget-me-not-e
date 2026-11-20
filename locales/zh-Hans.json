@@ -3018,5 +3018,23 @@
   "mobile": {
     "nav": "主导航",
     "quickCapture": "快速捕获"
+  },
+  "semanticIndex": {
+    "title": "语义索引",
+    "help": "让 Assist 按含义查找笔记，而不只是匹配相同的词。完全在本设备上运行；索引保存在 .forgetmenote/embeddings/，永远不会同步。默认关闭：在你开启之前不会下载或建立任何索引。",
+    "enable": "在 Assist 中按含义查找笔记",
+    "lowRam": "这台电脑有 {{gb}} GB 内存。索引模型只在建立索引或搜索时加载，但与大型 Assist 模型同时运行可能会变慢。",
+    "needsLlama": "需要 Assist 的 llama.cpp 引擎。请先在上方完成设置。",
+    "modelMissing": "需要 {{model}} 模型（{{size}}）。只有点击“下载”时才会下载。",
+    "download": "下载模型（{{size}}）",
+    "downloading": "正在下载模型…",
+    "indexing": "正在建立笔记索引… {{done}} / {{total}}",
+    "status": "已索引 {{notes}} 篇笔记（{{chunks}} 个段落）。编辑过的笔记会自动重新索引。",
+    "notBuilt": "尚未建立索引。",
+    "updateNow": "立即更新",
+    "rebuild": "重建",
+    "cancel": "取消",
+    "deleteModel": "删除模型",
+    "deleteModelConfirm": "删除语义索引模型（{{size}}）？之后可以重新下载。"
   }
 }

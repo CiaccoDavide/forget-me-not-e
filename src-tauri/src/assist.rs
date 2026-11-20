@@ -209,7 +209,7 @@ fn assist_dir() -> Result<PathBuf, String> {
     Ok(dir)
 }
 
-fn llm_models_dir() -> Result<PathBuf, String> {
+pub(crate) fn llm_models_dir() -> Result<PathBuf, String> {
     let dir = app_data_dir()?.join("models").join("llm");
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     Ok(dir)
@@ -372,7 +372,7 @@ fn llama_sidecar_candidates(app: &tauri::AppHandle) -> Vec<PathBuf> {
     out
 }
 
-fn find_llama_sidecar(app: &tauri::AppHandle) -> Option<PathBuf> {
+pub(crate) fn find_llama_sidecar(app: &tauri::AppHandle) -> Option<PathBuf> {
     llama_sidecar_candidates(app)
         .into_iter()
         .find(|p| p.is_file())

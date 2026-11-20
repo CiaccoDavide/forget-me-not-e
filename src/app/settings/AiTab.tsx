@@ -3,6 +3,7 @@
 import type { AssistRecipe } from "../../assist";
 import type { SttLanguage } from "../config";
 import { HfModelsSection } from "../../assist/HfModelsSection";
+import { SemanticIndexSection } from "../../assist/SemanticIndexSection";
 import { ProfileSection } from "../../profile/ProfileSection";
 import { ReadAloudSettings } from "../../tts/ReadAloudSettings";
 import { ProgressBar } from "../../ui/ProgressBar";
@@ -185,6 +186,10 @@ export function AiTab() {
           <p className="tmn-help muted tmn-mt-1">
             {t("assist.actionsEnabledHelp")}
           </p>
+          <SemanticIndexSection
+            onError={(m: string) => setError(m)}
+            confirm={confirm}
+          />
           <p className="tmn-help muted settings-mt-sm">
             {t("settings.assistMemoryHelp")}
           </p>

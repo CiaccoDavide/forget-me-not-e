@@ -1,4 +1,7 @@
-/** Lexical vault RAG over SearchCorpus (embeddings deferred). */
+/**
+ * Vault RAG for Assist: lexical hits over SearchCorpus, fused with semantic
+ * hits from the opt-in embeddings index (#110) by reciprocal-rank fusion.
+ */
 
 import { searchCorpus } from "../search/corpus";
 import type { SearchCorpus, SearchHit } from "../search/types";
@@ -7,6 +10,9 @@ const CONTEXT_RADIUS = 3;
 const HIT_LIMIT = 12;
 const MIN_HITS_BEFORE_TOKENS = 4;
 const CHAR_BUDGET = 3000;
+/** Reciprocal-rank fusion constant (the usual 60). */
+const RRF_K = 60;
+const MAX_SEMANTIC_LINES = 12;
 const STOP = new Set([
   "the",
   "and",
@@ -79,6 +85,19 @@ const STOP = new Set([
   "una",
 ]);
 
+/** A chunk from the semantic index (Rust `SemanticHit`). */
+export type SemanticHit = {
+  path: string;
+  /** 0-based, inclusive. */
+  startLine: number;
+  endLine: number;
+  score: number;
+  /** The chunk's lines as read from disk. */
+  text?: string;
+};
+
+type Snippet = { path: string; startLine: number; lines: string[] };
+
 export type VaultContextResult = {
   block: string;
   noteCount: number;
@@ -117,10 +136,7 @@ function mergeHits(hits: SearchHit[]): SearchHit[] {
   );
 }
 
-function expandHit(
-  corpus: SearchCorpus,
-  hit: SearchHit,
-): { path: string; startLine: number; lines: string[] } | null {
+function expandHit(corpus: SearchCorpus, hit: SearchHit): Snippet | null {
   const doc = corpus.byPath.get(hit.path);
   if (!doc || doc.lines.length === 0) return null;
   const start = Math.max(0, hit.lineIndex - CONTEXT_RADIUS);
@@ -134,13 +150,50 @@ function expandHit(
  * Build a vault context block for Assist, or null if nothing useful matched.
  * Does not mutate the corpus.
  */
+function semanticSnippet(hit: SemanticHit): Snippet | null {
+  const lines = (hit.text ?? "").split("\n").slice(0, MAX_SEMANTIC_LINES);
+  if (lines.every((l) => !l.trim())) return null;
+  return { path: hit.path.replace(/\\/g, "/"), startLine: hit.startLine, lines };
+}
+
+/**
+ * Merge ranked snippet lists by reciprocal-rank fusion. Snippets of the same
+ * note whose line ranges overlap count as one (the first one seen is kept).
+ */
+export function fuseSnippets(lists: Snippet[][]): Snippet[] {
+  const fused: { snippet: Snippet; score: number }[] = [];
+  for (const list of lists) {
+    list.forEach((snippet, rank) => {
+      const end = snippet.startLine + snippet.lines.length - 1;
+      const same = fused.find(
+        (f) =>
+          f.snippet.path === snippet.path &&
+          f.snippet.startLine <= end &&
+          snippet.startLine <= f.snippet.startLine + f.snippet.lines.length - 1,
+      );
+      const score = 1 / (RRF_K + rank + 1);
+      if (same) same.score += score;
+      else fused.push({ snippet, score });
+    });
+  }
+  return fused
+    .map((f, i) => ({ ...f, i }))
+    .sort((a, b) => b.score - a.score || a.i - b.i)
+    .map((f) => f.snippet);
+}
+
 export function retrieveVaultContext(
   corpus: SearchCorpus,
   query: string,
-  opts?: { excludePath?: string | null; charBudget?: number },
+  opts?: {
+    excludePath?: string | null;
+    charBudget?: number;
+    semanticHits?: SemanticHit[];
+  },
 ): VaultContextResult | null {
   const q = query.trim();
-  if (!q || corpus.docs.length === 0) return null;
+  const semanticHits = opts?.semanticHits ?? [];
+  if (!q || (corpus.docs.length === 0 && semanticHits.length === 0)) return null;
 
   const exclude = opts?.excludePath?.replace(/\\/g, "/") ?? null;
   const budget = opts?.charBudget ?? CHAR_BUDGET;
@@ -159,16 +212,24 @@ export function retrieveVaultContext(
   }
 
   hits = hits.slice(0, HIT_LIMIT);
-  if (hits.length === 0) return null;
+
+  const lexical = hits
+    .map((h) => expandHit(corpus, h))
+    .filter((s): s is Snippet => s !== null);
+  const semantic = semanticHits
+    .filter((h) => !exclude || h.path.replace(/\\/g, "/") !== exclude)
+    .slice(0, HIT_LIMIT)
+    .map(semanticSnippet)
+    .filter((s): s is Snippet => s !== null);
+  const snippets = fuseSnippets([lexical, semantic]);
+  if (snippets.length === 0) return null;
 
   const chunks: string[] = [];
   const notePaths = new Set<string>();
   let used = 0;
   let hitCount = 0;
 
-  for (const hit of hits) {
-    const expanded = expandHit(corpus, hit);
-    if (!expanded) continue;
+  for (const expanded of snippets) {
     const header = `${expanded.path}:${expanded.startLine + 1}`;
     const body = expanded.lines
       .map((line, i) => `${expanded.startLine + i + 1}| ${line}`)

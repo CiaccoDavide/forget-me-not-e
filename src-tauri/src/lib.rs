@@ -10,6 +10,7 @@ mod context_fit;
 mod crash;
 mod dictation;
 mod download;
+mod embeddings;
 mod github;
 mod global_hotkey;
 mod hf;
@@ -150,6 +151,13 @@ pub fn run() {
             download::cancel_model_download,
             llama_server::assist_cancel,
             model_catalog::assist_hardware,
+            embeddings::semantic_index_status,
+            embeddings::semantic_index_download,
+            embeddings::semantic_index_sync,
+            embeddings::semantic_index_cancel,
+            embeddings::semantic_index_query,
+            embeddings::semantic_index_clear,
+            embeddings::semantic_index_delete_model,
             hf::hf_list_ggufs,
             hf::hf_download_gguf,
             hf::assist_installed_models,

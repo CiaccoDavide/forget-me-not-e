@@ -3018,5 +3018,23 @@
   "mobile": {
     "nav": "Hoofdnavigatie",
     "quickCapture": "Snelle vastlegging"
+  },
+  "semanticIndex": {
+    "title": "Semantische index",
+    "help": "Laat Assist notities vinden op betekenis, niet alleen op gelijke woorden. Werkt volledig op dit apparaat; de index staat in .forgetmenote/embeddings/ en wordt nooit gesynchroniseerd. Standaard uit: er wordt niets gedownload of geïndexeerd tot je het aanzet.",
+    "enable": "Notities op betekenis vinden in Assist",
+    "lowRam": "Deze computer heeft {{gb}} GB RAM. Het indexmodel laadt alleen tijdens indexeren of zoeken, maar naast een groot Assist-model kan het vertragen.",
+    "needsLlama": "Vereist de llama.cpp-engine van Assist. Stel die eerst hierboven in.",
+    "modelMissing": "Vereist het model {{model}} ({{size}}). Het wordt pas gedownload als je op Downloaden klikt.",
+    "download": "Model downloaden ({{size}})",
+    "downloading": "Model downloaden…",
+    "indexing": "Notities indexeren… {{done}} / {{total}}",
+    "status": "{{notes}} notities geïndexeerd ({{chunks}} passages). Bewerkte notities worden automatisch opnieuw geïndexeerd.",
+    "notBuilt": "Nog niet geïndexeerd.",
+    "updateNow": "Nu bijwerken",
+    "rebuild": "Opnieuw opbouwen",
+    "cancel": "Annuleren",
+    "deleteModel": "Model verwijderen",
+    "deleteModelConfirm": "Het model van de semantische index verwijderen ({{size}})? Je kunt het later opnieuw downloaden."
   }
 }

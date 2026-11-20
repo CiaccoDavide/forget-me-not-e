@@ -61,6 +61,7 @@ import {
   truncateMemory,
   utf8ByteLength,
 } from "./noteMemory";
+import { semanticIndexQuery } from "./semanticIndex";
 import {
   injectVaultContextIntoMessages,
   retrieveVaultContext,
@@ -524,8 +525,13 @@ export function AssistPanel({
           const lastUser =
             [...history].reverse().find((m) => m.role === "user")?.content ??
             "";
+          // Semantic hits when the opt-in index is on (#110); [] otherwise.
+          const semanticHits = await semanticIndexQuery(lastUser, {
+            excludePath: activeNotePath,
+          }).catch(() => []);
           const vault = retrieveVaultContext(corpus, lastUser, {
             excludePath: activeNotePath,
+            semanticHits,
           });
           if (vault) {
             payload = injectVaultContextIntoMessages(

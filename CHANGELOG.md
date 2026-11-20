@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Added
+
+- Semantic index (opt-in, Settings → AI → Assist): Assist can find notes by meaning, not just matching words. Uses an on-device Qwen3 Embedding model (downloaded only when you click Download) in a second llama-server that unloads after 3 idle minutes. The index lives in `.forgetmenote/embeddings/`, is never synced, re-embeds only edited notes, and never includes frontmatter, code or `tmn-lock` blocks. Turning it off deletes the index. (#110)
+
 ### Fixed
 
 - Editor: the source pane (with line numbers) scrolls again in Edit and Split view. It used to grow to the note's full height and cut off everything below the fold.

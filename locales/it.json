@@ -3018,5 +3018,23 @@
   "mobile": {
     "nav": "Navigazione principale",
     "quickCapture": "Cattura rapida"
+  },
+  "semanticIndex": {
+    "title": "Indice semantico",
+    "help": "Permette ad Assist di trovare le note per significato, non solo per parole uguali. Funziona interamente su questo dispositivo; l'indice è salvato in .forgetmenote/embeddings/ e non viene mai sincronizzato. Disattivato di default: nulla viene scaricato o indicizzato finché non lo attivi.",
+    "enable": "Trova le note per significato in Assist",
+    "lowRam": "Questo computer ha {{gb}} GB di RAM. Il modello dell'indice si carica solo durante l'indicizzazione o la ricerca, ma usarlo insieme a un modello Assist grande può rallentare.",
+    "needsLlama": "Richiede il motore llama.cpp di Assist. Configuralo prima qui sopra.",
+    "modelMissing": "Richiede il modello {{model}} ({{size}}). Viene scaricato solo quando fai clic su Scarica.",
+    "download": "Scarica modello ({{size}})",
+    "downloading": "Download del modello…",
+    "indexing": "Indicizzazione note… {{done}} / {{total}}",
+    "status": "{{notes}} note indicizzate ({{chunks}} passaggi). Le note modificate vengono reindicizzate automaticamente.",
+    "notBuilt": "Non ancora indicizzato.",
+    "updateNow": "Aggiorna ora",
+    "rebuild": "Ricostruisci",
+    "cancel": "Annulla",
+    "deleteModel": "Elimina modello",
+    "deleteModelConfirm": "Eliminare il modello dell'indice semantico ({{size}})? Potrai scaricarlo di nuovo in seguito."
   }
 }

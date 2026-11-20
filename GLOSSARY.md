@@ -64,6 +64,7 @@ Preview split order (see ADR-0002): **canvas → lock → query → card → scr
 | **Voice** | A downloaded TTS model pack under `~/.forgetmenote-app/models/tts/<id>/` (catalog: `tts-voices.json`) | “speaker” alone (that’s a multi-speaker id inside a Voice) |
 | **Assist** | On-device chat rail (`⌘⇧A`) | Calling it “Needle” |
 | **Assist engine** | `llama-server` (llama.cpp, GGUF models, default) kept running while in use; **cactus** is the legacy engine kept for people who chose it | “llama-cli” (removed) |
+| **Semantic index** | Opt-in, on-device embeddings of a vault's notes (`.forgetmenote/embeddings/`, never synced) so Assist finds notes by meaning; ADR-0014 | “vector DB”, “AI search”, “embeddings sync” |
 | **Assist recipe** | Canned offline prompt (summarise, extract tasks, …) in `assist-recipes.json` | |
 | **Assist memory** | Note-scoped sidecar under `.forgetmenote/assist-memory/`, size-capped and injected into prompts | |
 | **Assist thread** | Saved chat under `.forgetmenote/assist/threads` | |

@@ -1,4 +1,5 @@
 import { listen } from "@tauri-apps/api/event";
+import { semanticIndexSync } from "../../assist/semanticIndex";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { sendNotification } from "@tauri-apps/plugin-notification";
 import {
@@ -617,6 +618,16 @@ export function Workspace({
         : brand;
     void setTrayTooltip(tip);
   }, [allTasks, mainMode, t]);
+
+  // Keep the opt-in semantic index current (#110): after notes settle, embed
+  // what changed. Rust no-ops when the feature is off or the model is missing.
+  useEffect(() => {
+    if (corpus.docs.length === 0) return;
+    const id = window.setTimeout(() => {
+      void semanticIndexSync().catch(() => undefined);
+    }, 30_000);
+    return () => window.clearTimeout(id);
+  }, [corpus]);
 
   const refreshIndex = useCallback(
     async (

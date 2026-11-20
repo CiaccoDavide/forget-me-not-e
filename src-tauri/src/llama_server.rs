@@ -6,6 +6,10 @@
 //! app exit. Chats stream from the OpenAI-compatible
 //! `/v1/chat/completions` endpoint; `--jinja` makes the server apply the
 //! GGUF's own chat template.
+//!
+//! A second, independent [`EMBED`] instance serves `/v1/embeddings` for the
+//! semantic vault index (#110, ADR-0014): started on demand, stopped after a
+//! short idle, never swapped with the chat model.
 
 use parking_lot::Mutex;
 use sha2::{Digest, Sha256};
@@ -16,8 +20,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-/// Stop the server (and free the model's RAM) after this long unused.
+/// Stop the chat server (and free the model's RAM) after this long unused.
 const IDLE_STOP: Duration = Duration::from_secs(10 * 60);
+/// The embedding server only runs while indexing or answering a query.
+const EMBED_IDLE_STOP: Duration = Duration::from_secs(3 * 60);
 /// Loading a 20 GB model from disk can take a while.
 const LOAD_TIMEOUT: Duration = Duration::from_secs(180);
 /// Default context window (#75 will make this smarter).
@@ -33,23 +39,46 @@ struct Running {
     stderr_tail: Arc<Mutex<String>>,
 }
 
-static SERVER: Mutex<Option<Running>> = Mutex::new(None);
-static STALE_CHECKED: AtomicBool = AtomicBool::new(false);
+/// One llama-server process slot: its own PID file and idle timeout.
+pub struct Slot {
+    running: Mutex<Option<Running>>,
+    pid_name: &'static str,
+    idle_stop: Duration,
+    stale_checked: AtomicBool,
+    idle_watcher: AtomicBool,
+}
+
+impl Slot {
+    const fn new(pid_name: &'static str, idle_stop: Duration) -> Self {
+        Self {
+            running: Mutex::new(None),
+            pid_name,
+            idle_stop,
+            stale_checked: AtomicBool::new(false),
+            idle_watcher: AtomicBool::new(false),
+        }
+    }
+}
+
+/// Assist chat.
+static SERVER: Slot = Slot::new("llama-server.pid", IDLE_STOP);
+/// Semantic index embeddings (#110).
+pub static EMBED: Slot = Slot::new("llama-embed.pid", EMBED_IDLE_STOP);
 
 /// PID of the server we started, so a crash of the app can't leave an
 /// orphaned llama-server (with a multi-GB model in RAM) running forever.
-fn pid_file() -> Option<PathBuf> {
-    crate::github::app_data_dir()
-        .ok()
-        .map(|d| d.join("llama-server.pid"))
+fn pid_file(name: &str) -> Option<PathBuf> {
+    crate::github::app_data_dir().ok().map(|d| d.join(name))
 }
 
 /// Kill a llama-server left over from a previous app run (unix).
-fn kill_stale_server() {
-    if STALE_CHECKED.swap(true, Ordering::SeqCst) {
+fn kill_stale_server(slot: &Slot) {
+    if slot.stale_checked.swap(true, Ordering::SeqCst) {
         return;
     }
-    let Some(path) = pid_file() else { return };
+    let Some(path) = pid_file(slot.pid_name) else {
+        return;
+    };
     let Some(pid) = std::fs::read_to_string(&path)
         .ok()
         .and_then(|s| s.trim().parse::<i32>().ok())
@@ -73,7 +102,6 @@ fn kill_stale_server() {
         }
     }
 }
-static IDLE_WATCHER: AtomicBool = AtomicBool::new(false);
 /// Set by `assist_cancel`; checked between streamed chunks.
 pub static CANCEL: AtomicBool = AtomicBool::new(false);
 
@@ -197,8 +225,14 @@ fn health_ok(port: u16) -> bool {
         .unwrap_or(false)
 }
 
-fn spawn(bin: &Path, model: &Path, ctx: u32) -> Result<Running, String> {
-    kill_stale_server();
+fn spawn(
+    slot: &Slot,
+    bin: &Path,
+    model: &Path,
+    ctx: u32,
+    extra: &[&str],
+) -> Result<Running, String> {
+    kill_stale_server(slot);
     let port = free_port()?;
     let api_key = random_key();
     let threads = std::thread::available_parallelism()
@@ -216,7 +250,8 @@ fn spawn(bin: &Path, model: &Path, ctx: u32) -> Result<Running, String> {
             "-ngl",
             "99",
         ])
-        .args(["--jinja", "--no-webui"])
+        .args(["--no-webui"])
+        .args(extra)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
@@ -245,7 +280,7 @@ fn spawn(bin: &Path, model: &Path, ctx: u32) -> Result<Running, String> {
             }
         });
     }
-    if let Some(path) = pid_file() {
+    if let Some(path) = pid_file(slot.pid_name) {
         let _ = std::fs::write(path, child.id().to_string());
     }
     let started = Instant::now();
@@ -279,41 +314,60 @@ fn spawn(bin: &Path, model: &Path, ctx: u32) -> Result<Running, String> {
     })
 }
 
-fn stop_locked(slot: &mut Option<Running>) {
-    if let Some(mut r) = slot.take() {
+fn stop_locked(pid_name: &str, running: &mut Option<Running>) {
+    if let Some(mut r) = running.take() {
         let _ = r.child.kill();
         let _ = r.child.wait();
-        if let Some(path) = pid_file() {
+        if let Some(path) = pid_file(pid_name) {
             let _ = std::fs::remove_file(path);
         }
     }
 }
 
-/// Stop the server (app exit, model change, idle).
-pub fn shutdown() {
-    stop_locked(&mut SERVER.lock());
-}
-
-fn start_idle_watcher() {
-    if IDLE_WATCHER.swap(true, Ordering::SeqCst) {
-        return;
+impl Slot {
+    /// Stop this server (app exit, model change, idle).
+    pub fn stop(&self) {
+        stop_locked(self.pid_name, &mut self.running.lock());
     }
-    std::thread::spawn(|| loop {
-        std::thread::sleep(Duration::from_secs(30));
-        let mut slot = SERVER.lock();
-        if slot
-            .as_ref()
-            .is_some_and(|r| r.last_used.elapsed() > IDLE_STOP)
-        {
-            stop_locked(&mut slot);
+
+    fn start_idle_watcher(&'static self) {
+        if self.idle_watcher.swap(true, Ordering::SeqCst) {
+            return;
         }
-    });
+        std::thread::spawn(move || loop {
+            std::thread::sleep(Duration::from_secs(30));
+            let mut running = self.running.lock();
+            if running
+                .as_ref()
+                .is_some_and(|r| r.last_used.elapsed() > self.idle_stop)
+            {
+                stop_locked(self.pid_name, &mut running);
+            }
+        });
+    }
 }
 
-/// Base URL + key of a healthy server for `model`, starting one if needed.
+/// Stop every server (app exit; also before a model file is deleted).
+pub fn shutdown() {
+    SERVER.stop();
+    EMBED.stop();
+}
+
+/// Base URL + key of a healthy chat server for `model`, starting one if needed.
 fn ensure(bin: &Path, model: &Path, ctx: u32) -> Result<(String, String), String> {
-    let mut slot = SERVER.lock();
-    let reusable = match slot.as_mut() {
+    ensure_in(&SERVER, bin, model, ctx, &["--jinja"])
+}
+
+/// Base URL + key of a healthy server in `slot`, starting one if needed.
+pub(crate) fn ensure_in(
+    slot: &'static Slot,
+    bin: &Path,
+    model: &Path,
+    ctx: u32,
+    extra: &[&str],
+) -> Result<(String, String), String> {
+    let mut running = slot.running.lock();
+    let reusable = match running.as_mut() {
         Some(r) => {
             r.model == model
                 && r.ctx == ctx
@@ -323,11 +377,11 @@ fn ensure(bin: &Path, model: &Path, ctx: u32) -> Result<(String, String), String
         None => false,
     };
     if !reusable {
-        stop_locked(&mut slot);
-        *slot = Some(spawn(bin, model, ctx)?);
-        start_idle_watcher();
+        stop_locked(slot.pid_name, &mut running);
+        *running = Some(spawn(slot, bin, model, ctx, extra)?);
+        slot.start_idle_watcher();
     }
-    let r = slot.as_mut().expect("server running");
+    let r = running.as_mut().expect("server running");
     r.last_used = Instant::now();
     Ok((format!("http://127.0.0.1:{}", r.port), r.api_key.clone()))
 }
@@ -398,7 +452,7 @@ pub fn chat(
     let (text, cancelled) = match stream_chat(&url, &key, &body, &CANCEL, &mut on_token) {
         Ok(r) => r,
         Err(e) if e.contains("request failed") => {
-            shutdown();
+            SERVER.stop();
             let (url, key) = ensure(bin, model, ctx)?;
             stream_chat(&url, &key, &body, &CANCEL, &mut on_token)?
         }
@@ -415,6 +469,7 @@ pub fn chat(
 #[allow(dead_code)]
 pub fn stderr_tail() -> String {
     SERVER
+        .running
         .lock()
         .as_ref()
         .map(|r| r.stderr_tail.lock().clone())
@@ -501,7 +556,7 @@ mod tests {
         );
 
         // Server survives a crash: kill it, next chat starts a new one.
-        if let Some(r) = SERVER.lock().as_mut() {
+        if let Some(r) = SERVER.running.lock().as_mut() {
             let _ = r.child.kill();
         }
         let again = chat(&bin, &model, 2048, &msgs, 24, |_| {})

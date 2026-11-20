@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "verified": "2026-11-20",
+  "source": "Hugging Face API (size + LFS sha256 + license)",
+  "models": [
+    {
+      "id": "Qwen3-Embedding-0.6B-Q8_0.gguf",
+      "repo": "Qwen/Qwen3-Embedding-0.6B-GGUF",
+      "file": "Qwen3-Embedding-0.6B-Q8_0.gguf",
+      "quant": "Q8_0",
+      "sizeBytes": 639150592,
+      "sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+      "minRamGb": 4,
+      "license": "apache-2.0",
+      "label": "Qwen3 Embedding 0.6B",
+      "note": "Multilingual semantic index model (ADR-0014)"
+    }
+  ]
+}

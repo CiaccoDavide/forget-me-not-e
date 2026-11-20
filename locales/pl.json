@@ -3018,5 +3018,23 @@
   "mobile": {
     "nav": "Główna nawigacja",
     "quickCapture": "Szybka notatka"
+  },
+  "semanticIndex": {
+    "title": "Indeks semantyczny",
+    "help": "Pozwala Assist znajdować notatki po znaczeniu, nie tylko po tych samych słowach. Działa w całości na tym urządzeniu; indeks jest zapisany w .forgetmenote/embeddings/ i nigdy nie jest synchronizowany. Domyślnie wyłączony: nic nie jest pobierane ani indeksowane, dopóki go nie włączysz.",
+    "enable": "Znajduj notatki po znaczeniu w Assist",
+    "lowRam": "Ten komputer ma {{gb}} GB RAM. Model indeksu ładuje się tylko podczas indeksowania lub wyszukiwania, ale obok dużego modelu Assist może spowalniać pracę.",
+    "needsLlama": "Wymaga silnika llama.cpp w Assist. Najpierw skonfiguruj go powyżej.",
+    "modelMissing": "Wymaga modelu {{model}} ({{size}}). Pobiera się dopiero po kliknięciu Pobierz.",
+    "download": "Pobierz model ({{size}})",
+    "downloading": "Pobieranie modelu…",
+    "indexing": "Indeksowanie notatek… {{done}} / {{total}}",
+    "status": "Zaindeksowane notatki: {{notes}} (fragmenty: {{chunks}}). Edytowane notatki są indeksowane ponownie automatycznie.",
+    "notBuilt": "Jeszcze nie zaindeksowano.",
+    "updateNow": "Aktualizuj teraz",
+    "rebuild": "Odbuduj",
+    "cancel": "Anuluj",
+    "deleteModel": "Usuń model",
+    "deleteModelConfirm": "Usunąć model indeksu semantycznego ({{size}})? Możesz pobrać go ponownie później."
   }
 }

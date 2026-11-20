@@ -3018,5 +3018,23 @@
   "mobile": {
     "nav": "Main navigation",
     "quickCapture": "Quick capture"
+  },
+  "semanticIndex": {
+    "title": "Semantic index",
+    "help": "Lets Assist find notes by meaning, not just matching words. Runs entirely on this device; the index is stored in .forgetmenote/embeddings/ and is never synced. Off by default: nothing is downloaded or indexed until you turn it on.",
+    "enable": "Find notes by meaning in Assist",
+    "lowRam": "This machine has {{gb}} GB of RAM. The index model loads only while indexing or searching, but running it next to a large Assist model can slow things down.",
+    "needsLlama": "Needs Assist's llama.cpp engine. Set it up above first.",
+    "modelMissing": "Needs the {{model}} model ({{size}}). It downloads only when you click Download.",
+    "download": "Download model ({{size}})",
+    "downloading": "Downloading model…",
+    "indexing": "Indexing notes… {{done}} / {{total}}",
+    "status": "{{notes}} notes indexed ({{chunks}} passages). Edited notes are re-indexed automatically.",
+    "notBuilt": "Not indexed yet.",
+    "updateNow": "Update now",
+    "rebuild": "Rebuild",
+    "cancel": "Cancel",
+    "deleteModel": "Delete model",
+    "deleteModelConfirm": "Delete the semantic index model ({{size}})? You can download it again later."
   }
 }
