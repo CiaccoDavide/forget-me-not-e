@@ -2,9 +2,11 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useFocusTrap } from "../ui/useFocusTrap";
 import {
+  filterGroupsForPlatform,
   parseChangelogBody,
   type ChangelogSection,
 } from "./changelog";
+import { currentPlatform } from "./platform";
 
 type Props = {
   version: string;
@@ -81,7 +83,11 @@ export function WhatsNewModal({ version, sections, onDismiss }: Props) {
 
         <div className="whats-new-body">
           {sections.map((s) => {
-            const groups = parseChangelogBody(s.body);
+            // Hide entries tagged for other platforms (#203).
+            const groups = filterGroupsForPlatform(
+              parseChangelogBody(s.body),
+              currentPlatform(),
+            );
             return (
               <article key={s.version} className="whats-new-release">
                 {multi && (

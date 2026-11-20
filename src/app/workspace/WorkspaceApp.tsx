@@ -158,7 +158,12 @@ import {
   setLastSeenVersion,
   setTrayTooltip,
 } from "../config";
-import { parseChangelog, sectionsSince } from "../changelog";
+import {
+  filterGroupsForPlatform,
+  parseChangelog,
+  parseChangelogBody,
+  whatsNewPlan,
+} from "../changelog";
 import { useVaultBackupScheduler } from "../useVaultBackupScheduler";
 import { WhatsNewModal } from "../WhatsNewModal";
 import { SpaceEditModal, type SpaceEditPatch } from "../SpaceEditModal";
@@ -246,7 +251,7 @@ import {
   resolvePinnedModes,
 } from "../pinnedModes";
 import { MODE_NAV_BY_ID } from "../modeNav";
-import { hasCapability, useCapability, useFormFactor } from "../platform";
+import { currentPlatform, hasCapability, useCapability, useFormFactor } from "../platform";
 import { NotesFlyout } from "./NotesFlyout";
 import { FolderPickDialog } from "../../ui/FolderPickDialog";
 import { Toast } from "../../ui/Toast";
@@ -597,10 +602,21 @@ export function Workspace({
           setPinnedModes(DEFAULT_PINNED_MODES.slice());
         }
         setWhatsNewVersion(version);
-        const sections = parseChangelog(changelogMd);
-        if (!cfg.lastSeenVersion || cfg.lastSeenVersion !== version) {
-          setWhatsNewSections(sectionsSince(sections, cfg.lastSeenVersion, version));
-        }
+        // First run: no What's new, just remember the version (#203).
+        const plan = whatsNewPlan(
+          parseChangelog(changelogMd),
+          cfg.lastSeenVersion,
+          version,
+        );
+        if (plan.markSeen) void setLastSeenVersion(plan.markSeen);
+        // Skip releases with nothing for this platform.
+        const os = currentPlatform();
+        const visible = plan.sections.filter((s) => {
+          const groups = parseChangelogBody(s.body);
+          return groups.length === 0 || filterGroupsForPlatform(groups, os).length > 0;
+        });
+        if (visible.length > 0) setWhatsNewSections(visible);
+        else if (plan.sections.length > 0) void setLastSeenVersion(version);
       } catch {
         /* ignore */
       }

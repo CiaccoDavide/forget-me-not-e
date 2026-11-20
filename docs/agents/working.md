@@ -24,7 +24,7 @@ Operational guide for agents. Vocabulary: [GLOSSARY.md](../../GLOSSARY.md). Deci
 
 ## Ship ritual
 
-Per issue, follow the `issue-loop` skill (`.claude/skills/issue-loop/SKILL.md`): plan → fix → `[Unreleased]` CHANGELOG line → commit on `main` with `Fixes #n` → push → issue closed. Add new UI keys to **all** `locales/*.json` (`npm test` checks parity). No force-push to `main`; no secrets.
+Per issue, follow the `issue-loop` skill (`.claude/skills/issue-loop/SKILL.md`): plan → fix → `[Unreleased]` CHANGELOG line → commit on `main` with `Fixes #n` → push → issue closed. Add new UI keys to **all** `locales/*.json` (`npm test` checks parity). Start a CHANGELOG entry with `Android:`, `iOS:`, `Desktop:`, `macOS:`, `Windows:` or `Linux:` when it only applies there: What's new hides entries for other platforms (`entryAppliesTo` in `src/app/changelog.ts`). No force-push to `main`; no secrets.
 
 Per release (only when asked): bump the **same** version in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` (`name = "forget-me-note"`); rename `[Unreleased]` to `## [X.Y.Z] — <date>`; tick shipped DESIDERATA items. See ADR-0006.
 

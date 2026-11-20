@@ -103,3 +103,54 @@ export function compareSemver(a: string, b: string): number {
   }
   return 0;
 }
+
+/**
+ * What to show at startup (#203). First run (nothing recorded) shows
+ * nothing and records the installed version, so brand-new users don't
+ * get a changelog; after an upgrade the new releases show until dismissed.
+ */
+export function whatsNewPlan(
+  sections: ChangelogSection[],
+  lastSeen: string | null,
+  currentVersion: string,
+): { sections: ChangelogSection[]; markSeen: string | null } {
+  if (!lastSeen) return { sections: [], markSeen: currentVersion };
+  if (lastSeen === currentVersion) return { sections: [], markSeen: null };
+  return { sections: sectionsSince(sections, lastSeen, currentVersion), markSeen: null };
+}
+
+const MOBILE = new Set(["android", "ios"]);
+const DESKTOP = new Set(["macos", "windows", "linux"]);
+
+/**
+ * Platform tag at the start of a changelog entry ("Android: …",
+ * "Desktop: …", "macOS: …", "Phone shell: …"); null when untagged.
+ */
+function entryPlatforms(item: string): Set<string> | null {
+  const m = /^(Android|iOS|Phone[^:]{0,24}|Desktop|macOS|Windows|Linux):\s/.exec(item);
+  if (!m) return null;
+  const tag = m[1]!;
+  if (tag === "Android") return new Set(["android"]);
+  if (tag === "iOS") return new Set(["ios"]);
+  if (tag.startsWith("Phone")) return MOBILE;
+  if (tag === "Desktop") return DESKTOP;
+  return new Set([tag.toLowerCase()]);
+}
+
+/** Whether a changelog entry applies on `os` (`currentPlatform()`). */
+export function entryAppliesTo(item: string, os: string): boolean {
+  const platforms = entryPlatforms(item);
+  if (!platforms) return true;
+  if (!MOBILE.has(os) && !DESKTOP.has(os)) return true; // unknown: show all
+  return platforms.has(os);
+}
+
+/** Drop entries for other platforms, then groups left empty. */
+export function filterGroupsForPlatform(
+  groups: ChangelogGroup[],
+  os: string,
+): ChangelogGroup[] {
+  return groups
+    .map((g) => ({ ...g, items: g.items.filter((item) => entryAppliesTo(item, os)) }))
+    .filter((g) => g.items.length > 0);
+}

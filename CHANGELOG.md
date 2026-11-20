@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- What's new no longer opens on a brand-new install (it starts with the next upgrade), and it hides entries tagged for another platform, so phones don't list desktop-only changes (#203)
 - Android: the app no longer asks for notification permission on launch or keeps asking after "Don't allow". It asks once, when you pick a due or event date, add an alarm or start a Focus timer; the Settings button can still ask (#202)
 - Android: Library's header wraps cleanly on phones, Weather folds "Add by coordinates" away, Sync no longer says Git must be on PATH or suggests a terminal, and Review's empty state reads "No flashcards yet" instead of naming tmn-card fences (#201)
 - Android: Focus centres its timer, stretches the name field and mode switch to the screen width and drops desktop "tray" wording; the Task board snaps one column per screen with a dot indicator (#200)
@@ -40,7 +41,7 @@
 
 ### Changed
 
-- Sidebar: the Notes button now opens the same notes menu as the collapsed sidebar, instead of listing folders and notes inline in the sidebar. The inline list remains on phones.
+- Desktop: the sidebar's Notes button now opens the same notes menu as the collapsed sidebar, instead of listing folders and notes inline in the sidebar. The inline list remains on phones.
 
 ## [1.54.0] — 2026-11-13
 
