@@ -988,7 +988,8 @@
       "state": "Attività aperte, completate, in attesa di qualcuno o rimandate",
       "due": "Attività in scadenza oggi, entro una settimana o in una data",
       "or": "Basta che corrisponda uno dei due lati"
-    }
+    },
+    "similarMeaning": "Significato simile"
   },
   "media": {
     "title": "Media",

@@ -988,7 +988,8 @@
       "state": "Zadania otwarte, ukończone, oczekujące na kogoś lub odroczone",
       "due": "Zadania z terminem dziś, w ciągu tygodnia lub w danym dniu",
       "or": "Wystarczy dopasowanie jednej ze stron"
-    }
+    },
+    "similarMeaning": "Podobne znaczenie"
   },
   "media": {
     "title": "Media",

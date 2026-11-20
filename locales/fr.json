@@ -988,7 +988,8 @@
       "state": "Tâches ouvertes, terminées, en attente de quelqu’un ou reportées",
       "due": "Tâches à échéance aujourd’hui, dans la semaine ou à une date",
       "or": "L’un des deux côtés suffit"
-    }
+    },
+    "similarMeaning": "Sens similaire"
   },
   "media": {
     "title": "Médias",

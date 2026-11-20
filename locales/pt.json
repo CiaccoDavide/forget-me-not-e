@@ -988,7 +988,8 @@
       "state": "Tarefas abertas, concluídas, à espera de alguém ou adiadas",
       "due": "Tarefas que vencem hoje, numa semana ou numa data",
       "or": "Basta um dos lados corresponder"
-    }
+    },
+    "similarMeaning": "Significado semelhante"
   },
   "media": {
     "title": "Multimédia",

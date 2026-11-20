@@ -1083,7 +1083,8 @@
       "state": "Tasks that are open, done, waiting on someone, or deferred",
       "due": "Tasks due today, within a week, or on a date",
       "or": "Either side may match"
-    }
+    },
+    "similarMeaning": "Similar meaning"
   },
   "media": {
     "title": "Media",

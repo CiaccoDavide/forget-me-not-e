@@ -988,7 +988,8 @@
       "state": "Taken die open, klaar, wachtend op iemand of uitgesteld zijn",
       "due": "Taken die vandaag, binnen een week of op een datum verlopen",
       "or": "Een van beide kanten mag overeenkomen"
-    }
+    },
+    "similarMeaning": "Vergelijkbare betekenis"
   },
   "media": {
     "title": "Media",

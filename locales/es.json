@@ -988,7 +988,8 @@
       "state": "Tareas abiertas, hechas, en espera de alguien o aplazadas",
       "due": "Tareas que vencen hoy, en una semana o en una fecha",
       "or": "Basta con que coincida uno de los lados"
-    }
+    },
+    "similarMeaning": "Significado similar"
   },
   "media": {
     "title": "Medios",

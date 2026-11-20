@@ -988,7 +988,8 @@
       "state": "Aufgaben, die offen, erledigt, wartend oder zurückgestellt sind",
       "due": "Aufgaben, die heute, innerhalb einer Woche oder an einem Datum fällig sind",
       "or": "Eine der beiden Seiten muss passen"
-    }
+    },
+    "similarMeaning": "Ähnliche Bedeutung"
   },
   "media": {
     "title": "Medien",
