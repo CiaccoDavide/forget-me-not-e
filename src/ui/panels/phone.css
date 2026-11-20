@@ -398,11 +398,19 @@ html[data-form-factor="phone"] .sidebar .tree-chevron::after,
 html[data-form-factor="phone"] .sidebar .tree-rollup-badge::after {
   content: "";
   position: absolute;
-  left: 50%;
   top: 50%;
   width: 44px;
   height: 44px;
-  transform: translate(-50%, -50%);
+  transform: translateY(-50%);
+}
+/* Grow inward from the edge each sits against, so the hit areas never
+   widen the tree (a centred one made it scroll sideways; caught by
+   scripts/android-ui-audit.sh, #206). */
+html[data-form-factor="phone"] .sidebar .tree-chevron::after {
+  inset-inline-start: 0;
+}
+html[data-form-factor="phone"] .sidebar .tree-rollup-badge::after {
+  inset-inline-end: 0;
 }
 html[data-form-factor="phone"] .sidebar .upcoming-toggle {
   min-height: 44px;

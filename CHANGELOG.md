@@ -2,6 +2,7 @@
 
 ### Added
 
+- Developer: `npm run audit:android-ui` checks every phone screen on an emulator (dark, light and RTL) for content past the screen edge and sideways scrolling, and saves a report with screenshots (#206)
 - Android: Assist works on the phone, fully on-device (llama.cpp runs inside the app). Phones get small models (Qwen3.5 0.8B by default, 2B offered) and a shorter prompt so the first word arrives in seconds. Leaving the app stops the reply and frees the model's memory; come back and tap Retry. Without a Needle runtime, the Command overlay shortcuts open the command palette. (#148)
 - Android: Dictation and Read aloud now work on the phone, fully on-device (sherpa-onnx runs inside the app; no system speech services). The phone format bar has a mic: hold to talk, or tap to start and tap again to stop. Dictation models (Whisper tiny / base / small) and voices download only when you ask. Timed meeting transcripts and compressed audio files aren't supported on Android yet. (#147)
 - Developer: `scripts/android-ai-bench.sh` benchmarks llama.cpp and sherpa-onnx in-process on connected Android phones; results and phone tiers recorded in ADR-0013. (#146)
@@ -15,6 +16,7 @@
 
 ### Fixed
 
+- Android: the Notes list no longer scrolls sideways by a few pixels on phones (#206)
 - Android: bottom-nav tabs show a short label under each icon (New, Notes, Brief, Calendar, Focus, More, or whichever modes you pin), sized to fit a 360 px phone in every language (#205)
 - Android: the welcome screen no longer says "Open a folder" or calls vault zips "coming soon"; the vault name has a stacked label and a themed input, and disabled buttons stay readable (#204)
 - What's new no longer opens on a brand-new install (it starts with the next upgrade), and it hides entries tagged for another platform, so phones don't list desktop-only changes (#203)

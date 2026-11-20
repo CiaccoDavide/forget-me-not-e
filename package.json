@@ -11,6 +11,7 @@
     "android:dev": "bash scripts/android-with-env.sh npx tauri android dev",
     "android:build": "bash scripts/android-with-env.sh npx tauri android build",
     "android:apk": "bash scripts/android-debug-apk.sh",
+    "audit:android-ui": "bash scripts/android-ui-audit.sh",
     "release:android": "bash scripts/release-android.sh",
     "build:macos": "bash scripts/build-macos-app.sh",
     "fetch-whisper": "bash scripts/fetch-whisper-sidecar.sh",

@@ -71,6 +71,7 @@ export function MobileBottomNav({
       <button
         type="button"
         className="mobile-bottom-nav-btn"
+        data-mode="new"
         title={t("vault.newNote")}
         aria-label={t("vault.newNote")}
         onClick={onNewNote}
@@ -91,6 +92,7 @@ export function MobileBottomNav({
             key={entry.id}
             type="button"
             className={`mobile-bottom-nav-btn${active ? " active" : ""}`}
+            data-mode={entry.id}
             title={t(entry.labelKey)}
             aria-label={t(entry.labelKey)}
             aria-current={active ? "page" : undefined}
@@ -114,6 +116,7 @@ export function MobileBottomNav({
         <button
           type="button"
           className={`mobile-bottom-nav-btn${moreActive || moreOpen ? " active" : ""}`}
+          data-mode="more"
           title={t("common.more")}
           aria-label={t("common.more")}
           aria-expanded={moreOpen}
@@ -162,6 +165,7 @@ export function MobileBottomNav({
                         type="button"
                         role="menuitem"
                         className={`mobile-bottom-nav-sheet-item${active ? " active" : ""}`}
+                  data-mode={entry.id}
                         onClick={() => {
                           setMoreOpen(false);
                           onSelectMode(entry.id);

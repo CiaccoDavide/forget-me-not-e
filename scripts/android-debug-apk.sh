@@ -36,7 +36,8 @@ fi
 bash "$ROOT/scripts/sync-android-icons.sh"
 
 printf 'Building debug APK…\n'
-npm run tauri -- android build --debug --apk "${TARGET_ARGS[@]}"
+# ${arr[@]+…}: an empty array is "unbound" under set -u in bash 3.2 (macOS).
+npm run tauri -- android build --debug --apk ${TARGET_ARGS[@]+"${TARGET_ARGS[@]}"}
 
 APK_ROOT="src-tauri/gen/android/app/build/outputs/apk"
 APK="$(find "$APK_ROOT" -type f -path '*/universal/debug/*.apk' 2>/dev/null | head -1 || true)"
