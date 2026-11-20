@@ -422,5 +422,9 @@ html[data-form-factor="phone"] .calendar-pane .calendar-view-toggle {
 }
 html[data-form-factor="phone"] .calendar-pane > .editor-toolbar > .editor-toolbar-right {
   flex: 1 1 100%;
-  justify-content: space-between;
+  justify-content: flex-start;
+}
+/* #197: prev / today / next on the start, ⋯ and back on the end. */
+html[data-form-factor="phone"] .calendar-pane .calendar-more {
+  margin-inline-start: auto;
 }

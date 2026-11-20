@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Download,
   FileDown,
+  MoreHorizontal,
   NotebookPen,
   Printer,
   Upload,
@@ -18,6 +19,8 @@ import { rangeToEndTime, rangeToStartIso } from "./timeSnap";
 import { useDialog } from "../ui/useDialog";
 import { useTranslation } from "react-i18next";
 import { IconBtn } from "../ui/IconBtn";
+import { ToolbarMenu } from "../ui/ToolbarMenu";
+import { useFormFactor } from "../app/platform";
 import {
   eventDayKey,
   eventHasTime,
@@ -187,6 +190,7 @@ export function CalendarView({
   onError,
 }: Props) {
   const { t, i18n } = useTranslation();
+  const phone = useFormFactor() === "phone";
   const [view, setView] = useState<CalendarViewMode>("month");
   const [settingsReady, setSettingsReady] = useState(false);
   const [icsBusy, setIcsBusy] = useState(false);
@@ -520,30 +524,35 @@ export function CalendarView({
           </div>
         </div>
         <div className="editor-toolbar-right">
-          <IconBtn
-            icon={Download}
-            title={t("calendar.exportIcs")}
-            disabled={icsBusy}
-            onClick={() => void runExportIcs()}
-          />
-          <IconBtn
-            icon={Upload}
-            title={t("calendar.importIcs")}
-            disabled={icsBusy}
-            onClick={() => void runImportIcs()}
-          />
-          <IconBtn
-            icon={FileDown}
-            title={t("calendar.exportAgendaHtml")}
-            disabled={agendaBusy}
-            onClick={() => void runExportAgendaHtml()}
-          />
-          <IconBtn
-            icon={Printer}
-            title={t("calendar.printAgenda")}
-            disabled={agendaBusy}
-            onClick={() => void runPrintAgenda()}
-          />
+          {/* Phone (#197): file actions live in a ⋯ menu. */}
+          {phone ? null : (
+            <>
+              <IconBtn
+                icon={Download}
+                title={t("calendar.exportIcs")}
+                disabled={icsBusy}
+                onClick={() => void runExportIcs()}
+              />
+              <IconBtn
+                icon={Upload}
+                title={t("calendar.importIcs")}
+                disabled={icsBusy}
+                onClick={() => void runImportIcs()}
+              />
+              <IconBtn
+                icon={FileDown}
+                title={t("calendar.exportAgendaHtml")}
+                disabled={agendaBusy}
+                onClick={() => void runExportAgendaHtml()}
+              />
+              <IconBtn
+                icon={Printer}
+                title={t("calendar.printAgenda")}
+                disabled={agendaBusy}
+                onClick={() => void runPrintAgenda()}
+              />
+            </>
+          )}
           <IconBtn
             icon={ChevronLeft} flipInRtl
             title={t("common.previous")}
@@ -559,6 +568,39 @@ export function CalendarView({
             title={t("common.next")}
             onClick={goNext}
           />
+          {phone ? (
+            <ToolbarMenu
+              label={t("common.more")}
+              icon={MoreHorizontal}
+              className="calendar-more"
+              items={[
+                {
+                  id: "export-ics",
+                  label: t("calendar.exportIcs"),
+                  disabled: icsBusy,
+                  onSelect: () => void runExportIcs(),
+                },
+                {
+                  id: "import-ics",
+                  label: t("calendar.importIcs"),
+                  disabled: icsBusy,
+                  onSelect: () => void runImportIcs(),
+                },
+                {
+                  id: "export-html",
+                  label: t("calendar.exportAgendaHtml"),
+                  disabled: agendaBusy,
+                  onSelect: () => void runExportAgendaHtml(),
+                },
+                {
+                  id: "print",
+                  label: t("calendar.printAgenda"),
+                  disabled: agendaBusy,
+                  onSelect: () => void runPrintAgenda(),
+                },
+              ]}
+            />
+          ) : null}
           <IconBtn
             icon={ArrowLeft} flipInRtl
             title={t("common.backToNotes")}

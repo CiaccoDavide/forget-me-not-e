@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- Android: the Calendar header keeps previous / today / next in view and moves ICS import/export, agenda export and print into a ⋯ menu (#197)
 - Android: the Morning brief header fits a phone ("Today · Fri, Nov 20", Read my brief plus a ⋯ menu), Getting started aligns its "Do it" buttons, and its Quick open step reads "Find a note by name" (#196)
 - Android: Settings no longer scrolls sideways (theme, font and editor fields stack on phones), and Calendar shows all three view options with its actions on a second row (#195)
 - Android: the More menu opens as a scrollable bottom sheet, so every entry including Settings is reachable; tapping outside it or the back gesture closes it (#194)
