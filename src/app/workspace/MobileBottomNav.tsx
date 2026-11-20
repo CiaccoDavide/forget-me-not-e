@@ -76,6 +76,9 @@ export function MobileBottomNav({
         onClick={onNewNote}
       >
         <FilePlus size={20} strokeWidth={1.75} aria-hidden />
+        <span className="mobile-bottom-nav-label" aria-hidden>
+          {t("mobile.tabs.new")}
+        </span>
       </button>
       {pins.map((id) => {
         const entry = MODE_NAV_BY_ID[id];
@@ -97,6 +100,10 @@ export function MobileBottomNav({
             }}
           >
             <Icon size={20} strokeWidth={1.75} aria-hidden />
+            {/* Short label under the icon (#205); aria-label keeps the full name. */}
+            <span className="mobile-bottom-nav-label" aria-hidden>
+              {t(`mobile.tabs.${entry.id}`, { defaultValue: t(entry.labelKey) })}
+            </span>
             {badge != null && badge !== "" ? (
               <span className="mobile-bottom-nav-badge">{badge}</span>
             ) : null}
@@ -114,6 +121,9 @@ export function MobileBottomNav({
           onClick={() => setMoreOpen((o) => !o)}
         >
           <MoreHorizontal size={20} strokeWidth={1.75} aria-hidden />
+          <span className="mobile-bottom-nav-label" aria-hidden>
+            {t("mobile.tabs.more")}
+          </span>
         </button>
         {moreOpen
           ? createPortal(

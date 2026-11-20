@@ -3029,7 +3029,25 @@
   },
   "mobile": {
     "nav": "メインナビゲーション",
-    "quickCapture": "クイックキャプチャ"
+    "quickCapture": "クイックキャプチャ",
+    "tabs": {
+      "new": "新規",
+      "note": "ノート",
+      "brief": "ブリーフ",
+      "insight": "インサイト",
+      "library": "ライブラリ",
+      "calendar": "カレンダー",
+      "focus": "集中",
+      "board": "ボード",
+      "review": "復習",
+      "news": "ニュース",
+      "weather": "天気",
+      "relax": "休憩",
+      "sync": "同期",
+      "trash": "ゴミ箱",
+      "settings": "設定",
+      "more": "その他"
+    }
   },
   "semanticIndex": {
     "title": "セマンティックインデックス",

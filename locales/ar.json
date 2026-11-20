@@ -3029,7 +3029,25 @@
   },
   "mobile": {
     "nav": "التنقل الرئيسي",
-    "quickCapture": "التقاط سريع"
+    "quickCapture": "التقاط سريع",
+    "tabs": {
+      "new": "جديدة",
+      "note": "ملاحظات",
+      "brief": "الموجز",
+      "insight": "رؤى",
+      "library": "المكتبة",
+      "calendar": "التقويم",
+      "focus": "تركيز",
+      "board": "اللوحة",
+      "review": "مراجعة",
+      "news": "أخبار",
+      "weather": "الطقس",
+      "relax": "استرخاء",
+      "sync": "مزامنة",
+      "trash": "المهملات",
+      "settings": "الإعدادات",
+      "more": "المزيد"
+    }
   },
   "semanticIndex": {
     "title": "الفهرس الدلالي",

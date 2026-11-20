@@ -3029,7 +3029,25 @@
   },
   "mobile": {
     "nav": "Navigazione principale",
-    "quickCapture": "Cattura rapida"
+    "quickCapture": "Cattura rapida",
+    "tabs": {
+      "new": "Nuova",
+      "note": "Note",
+      "brief": "Brief",
+      "insight": "Insight",
+      "library": "Libreria",
+      "calendar": "Agenda",
+      "focus": "Focus",
+      "board": "Bacheca",
+      "review": "Ripasso",
+      "news": "Notizie",
+      "weather": "Meteo",
+      "relax": "Relax",
+      "sync": "Sync",
+      "trash": "Cestino",
+      "settings": "Opzioni",
+      "more": "Altro"
+    }
   },
   "semanticIndex": {
     "title": "Indice semantico",

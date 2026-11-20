@@ -3029,7 +3029,25 @@
   },
   "mobile": {
     "nav": "Navigation principale",
-    "quickCapture": "Capture rapide"
+    "quickCapture": "Capture rapide",
+    "tabs": {
+      "new": "Nouv.",
+      "note": "Notes",
+      "brief": "Brief",
+      "insight": "Insight",
+      "library": "Médias",
+      "calendar": "Agenda",
+      "focus": "Focus",
+      "board": "Tableau",
+      "review": "Révision",
+      "news": "Actus",
+      "weather": "Météo",
+      "relax": "Détente",
+      "sync": "Synchro",
+      "trash": "Corbeille",
+      "settings": "Réglages",
+      "more": "Plus"
+    }
   },
   "semanticIndex": {
     "title": "Index sémantique",

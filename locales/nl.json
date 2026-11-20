@@ -3029,7 +3029,25 @@
   },
   "mobile": {
     "nav": "Hoofdnavigatie",
-    "quickCapture": "Snelle vastlegging"
+    "quickCapture": "Snelle vastlegging",
+    "tabs": {
+      "new": "Nieuw",
+      "note": "Notities",
+      "brief": "Brief",
+      "insight": "Insight",
+      "library": "Media",
+      "calendar": "Agenda",
+      "focus": "Focus",
+      "board": "Bord",
+      "review": "Leren",
+      "news": "Nieuws",
+      "weather": "Weer",
+      "relax": "Relax",
+      "sync": "Sync",
+      "trash": "Prullenbak",
+      "settings": "Opties",
+      "more": "Meer"
+    }
   },
   "semanticIndex": {
     "title": "Semantische index",

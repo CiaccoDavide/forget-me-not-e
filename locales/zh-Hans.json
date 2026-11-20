@@ -3029,7 +3029,25 @@
   },
   "mobile": {
     "nav": "主导航",
-    "quickCapture": "快速捕获"
+    "quickCapture": "快速捕获",
+    "tabs": {
+      "new": "新建",
+      "note": "笔记",
+      "brief": "简报",
+      "insight": "洞察",
+      "library": "资料库",
+      "calendar": "日历",
+      "focus": "专注",
+      "board": "看板",
+      "review": "复习",
+      "news": "新闻",
+      "weather": "天气",
+      "relax": "放松",
+      "sync": "同步",
+      "trash": "废纸篓",
+      "settings": "设置",
+      "more": "更多"
+    }
   },
   "semanticIndex": {
     "title": "语义索引",

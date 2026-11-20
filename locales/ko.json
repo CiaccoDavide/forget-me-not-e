@@ -3029,7 +3029,25 @@
   },
   "mobile": {
     "nav": "주 탐색",
-    "quickCapture": "빠른 캡처"
+    "quickCapture": "빠른 캡처",
+    "tabs": {
+      "new": "새 노트",
+      "note": "노트",
+      "brief": "브리프",
+      "insight": "인사이트",
+      "library": "라이브러리",
+      "calendar": "캘린더",
+      "focus": "집중",
+      "board": "보드",
+      "review": "복습",
+      "news": "뉴스",
+      "weather": "날씨",
+      "relax": "휴식",
+      "sync": "동기화",
+      "trash": "휴지통",
+      "settings": "설정",
+      "more": "더보기"
+    }
   },
   "semanticIndex": {
     "title": "의미 인덱스",

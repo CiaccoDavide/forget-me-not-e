@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- Android: bottom-nav tabs show a short label under each icon (New, Notes, Brief, Calendar, Focus, More, or whichever modes you pin), sized to fit a 360 px phone in every language (#205)
 - Android: the welcome screen no longer says "Open a folder" or calls vault zips "coming soon"; the vault name has a stacked label and a themed input, and disabled buttons stay readable (#204)
 - What's new no longer opens on a brand-new install (it starts with the next upgrade), and it hides entries tagged for another platform, so phones don't list desktop-only changes (#203)
 - Android: the app no longer asks for notification permission on launch or keeps asking after "Don't allow". It asks once, when you pick a due or event date, add an alarm or start a Focus timer; the Settings button can still ask (#202)
