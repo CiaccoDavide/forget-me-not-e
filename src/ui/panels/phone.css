@@ -336,3 +336,66 @@ html[data-form-factor="phone"] .editor-more .menu-popover {
 html[data-form-factor="phone"] .editor-more .menu-popover-item {
   min-height: 44px;
 }
+
+/* Phone Notes footer (#199): vault name + 44 px Switch / Close buttons. */
+html[data-form-factor="phone"] .sidebar-footer {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+html[data-form-factor="phone"] .sidebar-footer-status {
+  flex: 1;
+}
+html[data-form-factor="phone"] .sidebar-vault-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9rem;
+  font-weight: 560;
+  color: var(--text);
+}
+html[data-form-factor="phone"] .sidebar-footer-tools .btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Phone Notes list touch targets (#199): 44 px rows, fields and buttons. */
+html[data-form-factor="phone"] .sidebar .sidebar-toolbar .field {
+  min-height: 44px;
+}
+html[data-form-factor="phone"] .sidebar .sidebar-toolbar .btn,
+html[data-form-factor="phone"] .sidebar .sidebar-preset-add,
+html[data-form-factor="phone"] .sidebar .upcoming-inbox-wrap .btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+html[data-form-factor="phone"] .sidebar .tree-row {
+  min-height: 44px;
+}
+/* Chevron and rollup badge keep their look; a transparent ::after
+   grows the hit area to 44 × 44 px. */
+html[data-form-factor="phone"] .sidebar .tree-chevron,
+html[data-form-factor="phone"] .sidebar .tree-rollup-badge {
+  position: relative;
+}
+html[data-form-factor="phone"] .sidebar .tree-chevron::after,
+html[data-form-factor="phone"] .sidebar .tree-rollup-badge::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
+html[data-form-factor="phone"] .sidebar .upcoming-toggle {
+  min-height: 44px;
+}
+
+/* Phone (#199): empty Saved searches / Perspectives sections give their
+   room to the tree; sections with entries still show. */
+html[data-form-factor="phone"] .sidebar .sidebar-presets:has(.sidebar-preset-empty) {
+  display: none;
+}

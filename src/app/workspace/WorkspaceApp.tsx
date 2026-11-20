@@ -246,7 +246,7 @@ import {
   resolvePinnedModes,
 } from "../pinnedModes";
 import { MODE_NAV_BY_ID } from "../modeNav";
-import { hasCapability, useFormFactor } from "../platform";
+import { hasCapability, useCapability, useFormFactor } from "../platform";
 import { NotesFlyout } from "./NotesFlyout";
 import { FolderPickDialog } from "../../ui/FolderPickDialog";
 import { Toast } from "../../ui/Toast";
@@ -393,6 +393,7 @@ export function Workspace({
     useState<EditorViewMode>("split");
   const formFactor = useFormFactor();
   const isPhone = formFactor === "phone";
+  const canRevealVault = useCapability("revealInFileManager");
   /** Phone notes stack: list vs open note (#139). */
   const [phoneNoteOpen, setPhoneNoteOpen] = useState(false);
   const [readableMode, setReadableMode] = useState(false);
@@ -3399,6 +3400,8 @@ export function Workspace({
 
   const shortPath =
     vaultPath.length > 42 ? `…${vaultPath.slice(-40)}` : vaultPath;
+  // Phones show the vault's name, not its app-storage path (#199).
+  const vaultName = vaultPath.split(/[\\/]/).filter(Boolean).pop() ?? vaultPath;
   const showInFolderLabel = revealLabel();
 
   const handleRevealVault = async () => {
@@ -4117,9 +4120,15 @@ export function Workspace({
 
         <div className="sidebar-footer">
           <div className="sidebar-footer-status">
-            <span className="path" title={vaultPath}>
-              {shortPath}
-            </span>
+            {isPhone ? (
+              <span className="sidebar-vault-name" title={vaultPath}>
+                {vaultName}
+              </span>
+            ) : (
+              <span className="path" title={vaultPath}>
+                {shortPath}
+              </span>
+            )}
             {autoSyncHint && (
               <span className="sidebar-sync" title={autoSyncHint.title}>
                 <span
@@ -4131,25 +4140,32 @@ export function Workspace({
             )}
           </div>
           <div className="sidebar-footer-tools">
-            <IconBtn
-              icon={FolderOpen}
-              title={showInFolderLabel}
-              onClick={() => void handleRevealVault()}
-            />
-            <IconBtn
-              icon={Trash2}
-              title={t("common.trash")}
-              active={mainMode === "trash"}
-              aria-pressed={mainMode === "trash"}
-              onClick={() => setMainMode("trash")}
-            />
-            <IconBtn
-              icon={Settings}
-              title={t("common.settings")}
-              active={mainMode === "settings"}
-              aria-pressed={mainMode === "settings"}
-              onClick={() => setMainMode("settings")}
-            />
+            {canRevealVault ? (
+              <IconBtn
+                icon={FolderOpen}
+                title={showInFolderLabel}
+                onClick={() => void handleRevealVault()}
+              />
+            ) : null}
+            {/* Phone: Trash and Settings live in the More sheet (#199). */}
+            {!isPhone ? (
+              <>
+                <IconBtn
+                  icon={Trash2}
+                  title={t("common.trash")}
+                  active={mainMode === "trash"}
+                  aria-pressed={mainMode === "trash"}
+                  onClick={() => setMainMode("trash")}
+                />
+                <IconBtn
+                  icon={Settings}
+                  title={t("common.settings")}
+                  active={mainMode === "settings"}
+                  aria-pressed={mainMode === "settings"}
+                  onClick={() => setMainMode("settings")}
+                />
+              </>
+            ) : null}
             <IconBtn
               icon={ArrowLeftRight}
               title={t("vault.switchVault")}

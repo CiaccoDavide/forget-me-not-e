@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- Android: the Notes list shows the vault name instead of its storage path, keeps only Switch vault and Close vault in the footer, drops keyboard shortcuts from labels, hides empty Saved searches / Perspectives sections, and makes every row and button at least 44 px (#199)
 - Android: notes open in one full-height view (Edit, with Preview one tap away) instead of Split, without the line-number gutter; the editor toolbar keeps Back, Edit/Preview and Format, and everything else moves into a grouped ⋯ menu (#198)
 - Android: the Calendar header keeps previous / today / next in view and moves ICS import/export, agenda export and print into a ⋯ menu (#197)
 - Android: the Morning brief header fits a phone ("Today · Fri, Nov 20", Read my brief plus a ⋯ menu), Getting started aligns its "Do it" buttons, and its Quick open step reads "Find a note by name" (#196)

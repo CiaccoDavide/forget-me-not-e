@@ -2,6 +2,7 @@ import { ChevronDown, ChevronRight, Inbox } from "lucide-react";
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IconBtn } from "../ui/IconBtn";
+import { useFormFactor } from "../app/platform";
 import { dueUrgency, formatDueLabel } from "./parse";
 import { recurrenceLabel } from "./recurrence";
 import type { TaskItem } from "./types";
@@ -22,6 +23,7 @@ function UpcomingStripImpl({
   onOpenInbox,
 }: Props) {
   const { t } = useTranslation();
+  const phone = useFormFactor() === "phone";
   const [expanded, setExpanded] = useState(false);
   const visible = tasks.slice(0, VISIBLE);
   const more = tasks.length - visible.length;
@@ -51,9 +53,14 @@ function UpcomingStripImpl({
           <IconBtn
             icon={Inbox}
             title={
-              openCount > 0
-                ? t("tasks.taskInboxCount", { count: openCount })
-                : t("tasks.inboxShortcut")
+              phone
+                ? // No keyboard on phones: no shortcut in the label (#199).
+                  openCount > 0
+                  ? `${t("tasks.inbox")} (${openCount})`
+                  : t("tasks.inbox")
+                : openCount > 0
+                  ? t("tasks.taskInboxCount", { count: openCount })
+                  : t("tasks.inboxShortcut")
             }
             onClick={onOpenInbox}
           />
