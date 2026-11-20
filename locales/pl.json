@@ -1284,6 +1284,7 @@
     "trimmedNote": "Starsze wiadomości pominięto, aby zmieścić się w pamięci modelu.",
     "stoppedNote": "Zatrzymano.",
     "noReplyInterrupted": "Brak odpowiedzi. Aplikacja zamknęła się podczas odpowiadania.",
+    "stoppedInBackground": "Zatrzymano, gdy aplikacja przeszła w tło.",
     "retry": "Ponów",
     "recipeFlashcards": "Fiszki",
     "cardsNone": "Brak użytecznych fiszek w tej odpowiedzi. Spróbuj ponownie lub zaznacz krótszy fragment.",

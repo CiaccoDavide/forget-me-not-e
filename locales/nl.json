@@ -1284,6 +1284,7 @@
     "trimmedNote": "Eerdere berichten zijn weggelaten om in het geheugen van het model te passen.",
     "stoppedNote": "Gestopt.",
     "noReplyInterrupted": "Geen antwoord. De app sloot tijdens het antwoorden.",
+    "stoppedInBackground": "Gestopt toen de app naar de achtergrond ging.",
     "retry": "Opnieuw",
     "recipeFlashcards": "Flashcards",
     "cardsNone": "Geen bruikbare flashcards in dit antwoord. Probeer het opnieuw of selecteer een korter stuk.",

@@ -30,9 +30,12 @@ import {
 } from "../vault/api";
 import type { AssistThread, AssistThreadSummary } from "../vault/types";
 import { getAppConfig } from "../app/config";
+import { currentPlatform } from "../app/platform";
+import { assistBudgets, retryHistory } from "./phoneAssist";
 import {
   assistCancel,
   assistComplete,
+  assistUnload,
   assistStatus,
   ensureAssistCactus,
   onAssistModelProgress,
@@ -105,6 +108,8 @@ type UiMessage = {
   streaming?: boolean;
   /** Shown under the reply, never sent to the model (#75). */
   note?: string;
+  /** Reply was cancelled before it finished (partial text). */
+  stopped?: boolean;
   /** Reply holds flashcard drafts; value = fronts the note already has (#112). */
   cardFronts?: string[];
 };
@@ -192,6 +197,27 @@ export function AssistPanel({
   /** Last message is a user turn with no assistant reply (crash mid-answer) (#91). */
   const [interruptedReply, setInterruptedReply] = useState(false);
   const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+  busyRef.current = busy;
+  /** Set when Android backgrounding stopped the reply, to offer Retry (#148). */
+  const backgroundStopRef = useRef(false);
+  const budgets = useMemo(() => assistBudgets(currentPlatform()), []);
+
+  // Android: never hold the model (or keep generating) while the app is
+  // hidden; the partial reply stays and Retry resends the turn (#148).
+  useEffect(() => {
+    if (currentPlatform() !== "android") return;
+    const onVisibility = () => {
+      if (!document.hidden) return;
+      if (busyRef.current) {
+        backgroundStopRef.current = true;
+        void assistCancel().catch(() => undefined);
+      }
+      void assistUnload().catch(() => undefined);
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
   const [progress, setProgress] = useState<string | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [awaitingFirstToken, setAwaitingFirstToken] = useState(false);
@@ -532,6 +558,7 @@ export function AssistPanel({
           const vault = retrieveVaultContext(corpus, lastUser, {
             excludePath: activeNotePath,
             semanticHits,
+            charBudget: budgets.vaultChars,
           });
           if (vault) {
             payload = injectVaultContextIntoMessages(
@@ -560,7 +587,7 @@ export function AssistPanel({
         // The user's profile (#78), size-capped; part of the pinned system
         // prompt, so history trimming never drops it (#75).
         const profileBlock = await profileRead()
-          .then((text) => profilePromptBlock(parseProfile(text), 2000))
+          .then((text) => profilePromptBlock(parseProfile(text), budgets.profileChars))
           .catch(() => "");
         if (profileBlock) systemWithMemory = `${systemWithMemory}\n\n${profileBlock}`;
         if (actionsEnabled && actionHandlers) {
@@ -599,11 +626,14 @@ export function AssistPanel({
               ...m,
               content: displayText,
               streaming: false,
+              stopped: result.cancelled || undefined,
               note: notes.length ? notes.join(" ") : undefined,
             };
           });
           return latestMessages;
         });
+        if (result.cancelled && backgroundStopRef.current) setInterruptedReply(true);
+        backgroundStopRef.current = false;
         if (proposal) setPendingActions(proposal);
       } catch (e) {
         if (pendingTokens) flushTokens();
@@ -638,6 +668,7 @@ export function AssistPanel({
       actionHandlers,
       actionsEnabled,
       activeNotePath,
+      budgets,
       corpus,
       draft,
       flushSave,
@@ -766,12 +797,15 @@ export function AssistPanel({
 
   const retryInterrupted = () => {
     if (busy || !interruptedReply) return;
-    const history: AssistChatMessage[] = messages
-      .filter((m) => !m.error)
-      .map((m) => ({ role: m.role, content: m.content }));
-    if (!history.length || history[history.length - 1]?.role !== "user") return;
+    const history = retryHistory(messages);
+    if (!history) return;
+    // Drop a partial reply stopped by backgrounding before asking again.
+    const last = messages[messages.length - 1];
+    if (last?.role === "assistant" && last.stopped) {
+      setMessages((prev) => prev.slice(0, -1));
+    }
     setInterruptedReply(false);
-    void runCompletion(history, SYSTEM_CHAT);
+    void runCompletion(history as AssistChatMessage[], SYSTEM_CHAT);
   };
 
   const copyText = async (text: string) => {
@@ -1001,7 +1035,11 @@ export function AssistPanel({
         )}
         {interruptedReply && !busy && (
           <div className="assist-interrupted" role="status">
-            <p className="muted">{t("assist.noReplyInterrupted")}</p>
+            <p className="muted">
+              {messages[messages.length - 1]?.stopped
+                ? t("assist.stoppedInBackground")
+                : t("assist.noReplyInterrupted")}
+            </p>
             <button
               type="button"
               className="btn btn-primary"

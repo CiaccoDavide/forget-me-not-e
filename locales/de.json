@@ -1284,6 +1284,7 @@
     "trimmedNote": "Ältere Nachrichten wurden weggelassen, damit alles in den Speicher des Modells passt.",
     "stoppedNote": "Gestoppt.",
     "noReplyInterrupted": "Keine Antwort. Die App wurde während der Antwort beendet.",
+    "stoppedInBackground": "Angehalten, als die App in den Hintergrund ging.",
     "retry": "Erneut versuchen",
     "recipeFlashcards": "Karteikarten",
     "cardsNone": "Keine brauchbaren Karteikarten in dieser Antwort. Versuche es erneut oder wähle einen kürzeren Abschnitt.",

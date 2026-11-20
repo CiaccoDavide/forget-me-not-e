@@ -1328,6 +1328,7 @@
     "trimmedNote": "Earlier messages were left out to fit the model's memory.",
     "stoppedNote": "Stopped.",
     "noReplyInterrupted": "No reply. The app closed while answering.",
+    "stoppedInBackground": "Stopped when the app went to the background.",
     "retry": "Retry",
     "recipeFlashcards": "Flashcards",
     "cardsNone": "No usable flashcards in this reply. Try again, or select a shorter passage.",

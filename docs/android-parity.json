@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-11",
+  "updated": "2026-11-20",
   "parentIssue": 135,
   "statuses": {
     "same": "Works like desktop",
@@ -157,25 +157,25 @@
       "id": "cap.assist",
       "kind": "capability",
       "label": "Assist",
-      "status": "later",
+      "status": "adapted",
       "issue": 148,
-      "reason": "llama.cpp in-process (ADR-0013)"
+      "reason": "llama.cpp in-process, phone tier (0.8B default, 2B; ~512-token prompt); stops + unloads in background. Guardrails #187"
     },
     {
       "id": "cap.dictation",
       "kind": "capability",
       "label": "Dictation",
-      "status": "later",
+      "status": "adapted",
       "issue": 147,
-      "reason": "sherpa-onnx ASR (ADR-0013)"
+      "reason": "sherpa-onnx Whisper int8 in-process; WAV-only media, no timed meeting transcripts yet. Downloads #186"
     },
     {
       "id": "cap.readAloud",
       "kind": "capability",
       "label": "Read aloud",
-      "status": "later",
+      "status": "adapted",
       "issue": 147,
-      "reason": "sherpa-onnx TTS in-process (ADR-0008 / ADR-0013)"
+      "reason": "sherpa-onnx TTS in-process, same voice catalog; media session (focus, screen-off) #185"
     },
     {
       "id": "cap.needle",
@@ -183,7 +183,7 @@
       "label": "Needle / Command overlay voice",
       "status": "later",
       "issue": 148,
-      "reason": "Palette always; libcactus optional (ADR-0013)"
+      "reason": "Command overlay shortcuts open the command palette (#148); libcactus optional later (ADR-0013)"
     },
     {
       "id": "cap.gitSync",

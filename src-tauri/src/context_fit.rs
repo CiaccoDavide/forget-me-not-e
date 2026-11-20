@@ -7,7 +7,7 @@
 
 /// Tokens kept free for chat-template overhead per message and safety.
 const PER_MESSAGE_OVERHEAD: usize = 8;
-const MARGIN: usize = 64;
+pub(crate) const MARGIN: usize = 64;
 
 /// Rough token estimate for engines without a tokenizer endpoint.
 pub fn estimate_tokens(text: &str) -> usize {

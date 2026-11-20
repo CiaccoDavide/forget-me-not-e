@@ -1284,6 +1284,7 @@
     "trimmedNote": "Mensagens anteriores foram omitidas para caber na memória do modelo.",
     "stoppedNote": "Parado.",
     "noReplyInterrupted": "Sem resposta. A app fechou ao responder.",
+    "stoppedInBackground": "Parou quando o app foi para segundo plano.",
     "retry": "Tentar de novo",
     "recipeFlashcards": "Cartões",
     "cardsNone": "Não há cartões utilizáveis nesta resposta. Tente de novo ou selecione um excerto mais curto.",

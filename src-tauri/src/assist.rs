@@ -43,6 +43,24 @@ pub struct AssistCatalogEntry {
 }
 
 fn assist_catalog_entries() -> Vec<AssistCatalogEntry> {
+    let mut out = assist_catalog_all();
+    // Android: llama.cpp in-process only, small models (ADR-0013 phone tier, #148).
+    if cfg!(target_os = "android") {
+        out.retain(|e| e.backend == "llama" && phone_tier(e.size_bytes));
+    }
+    out
+}
+
+#[cfg(target_os = "android")]
+fn phone_tier(size: Option<u64>) -> bool {
+    crate::assist_phone::in_phone_tier(size)
+}
+#[cfg(not(target_os = "android"))]
+fn phone_tier(_size: Option<u64>) -> bool {
+    true
+}
+
+fn assist_catalog_all() -> Vec<AssistCatalogEntry> {
     let mut out = vec![
         AssistCatalogEntry {
             id: DEFAULT_CACTUS_MODEL.into(),
@@ -386,6 +404,9 @@ fn llama_model_path() -> Result<PathBuf, String> {
 /// (the primary engine), falling back to cactus only when it is installed
 /// and no GGUF model is present yet.
 fn assist_backend() -> String {
+    if cfg!(target_os = "android") {
+        return "llama".into(); // no Python / cactus on a phone
+    }
     let cfg = load_config().unwrap_or_default();
     match cfg.assist_backend.as_deref() {
         Some("cactus") => "cactus".into(),
@@ -738,6 +759,11 @@ fn complete_llama(
     system: Option<&str>,
     max_tokens: u32,
 ) -> Result<AssistCompleteResult, String> {
+    #[cfg(target_os = "android")]
+    {
+        return complete_llama_phone(app, messages, system, max_tokens);
+    }
+    #[allow(unreachable_code)]
     let bin = find_llama_sidecar(app).ok_or_else(|| {
         "llama-server is missing from this build — run scripts/fetch-llama-sidecar.sh (dev) or reinstall the app".to_string()
     })?;
@@ -780,6 +806,61 @@ fn complete_llama(
     })
 }
 
+/// Android: one Assist turn through in-process llama.cpp, fitted to the
+/// phone prompt budget (#148). Streams the same `assist-token` events.
+#[cfg(target_os = "android")]
+fn complete_llama_phone(
+    app: &tauri::AppHandle,
+    messages: &[AssistChatMessage],
+    system: Option<&str>,
+    max_tokens: u32,
+) -> Result<AssistCompleteResult, String> {
+    use std::sync::atomic::Ordering;
+    let model = llama_model_path()?;
+    let entry = llama_catalog_entry(&llama_model_filename());
+    if !gguf_size_ok(&model, &entry) {
+        return Err(
+            "The Assist model isn't downloaded yet — download it in Settings → Assist".into(),
+        );
+    }
+    let mut chat: Vec<(String, String)> = Vec::new();
+    if let Some(sys) = system.filter(|s| !s.trim().is_empty()) {
+        chat.push(("system".into(), sys.to_string()));
+    }
+    chat.extend(messages.iter().map(|m| (m.role.clone(), m.content.clone())));
+    crate::llama_server::CANCEL.store(false, Ordering::SeqCst);
+    let heartbeat = assist_heartbeat(app.clone());
+    let out = crate::assist_phone::chat(
+        &model,
+        &chat,
+        max_tokens,
+        &crate::llama_server::CANCEL,
+        |tok| {
+            heartbeat.stop();
+            emit_assist_token(app, tok);
+        },
+    );
+    drop(heartbeat);
+    let out = out?;
+    Ok(AssistCompleteResult {
+        text: out.text.trim().to_string(),
+        backend: "llama".into(),
+        model_id: assist_model_id(),
+        web_context: None,
+        trimmed: out.trimmed,
+        cancelled: out.cancelled,
+    })
+}
+
+/// Free the in-process Assist model (Android, app backgrounded). Desktop's
+/// llama-server has its own idle stop, so this is a no-op there.
+#[tauri::command]
+pub fn assist_unload() {
+    crate::llama_server::CANCEL.store(true, std::sync::atomic::Ordering::SeqCst);
+    #[cfg(target_os = "android")]
+    crate::assist_phone::unload();
+}
+
 #[tauri::command]
 pub fn assist_catalog() -> Result<Vec<AssistCatalogEntry>, String> {
     Ok(assist_catalog_entries())
@@ -795,7 +876,8 @@ pub fn assist_status(app: tauri::AppHandle) -> Result<AssistStatus, String> {
     let cactus_ready = python_bin(&runtime).exists() && bundle_ok(&bundle);
     let llama_path = llama_model_path()?;
     let llama_entry = llama_catalog_entry(&llama_model_filename());
-    let llama_sidecar = find_llama_sidecar(&app).is_some();
+    // Android links llama.cpp in-process (#148).
+    let llama_sidecar = find_llama_sidecar(&app).is_some() || cfg!(target_os = "android");
     let llama_model_ok = gguf_size_ok(&llama_path, &llama_entry);
     let llama_ready = llama_enabled() && llama_sidecar && llama_model_ok;
     let ready = match backend.as_str() {
@@ -886,7 +968,7 @@ fn ensure_assist_llama_inner(app: tauri::AppHandle) -> Result<AssistStatus, Stri
         return Err("Enable llama.cpp in Settings → Assist → Advanced first".into());
     }
     let _ = app.emit("assist-runtime-progress", "Preparing llama.cpp sidecar…");
-    if find_llama_sidecar(&app).is_none() {
+    if !cfg!(target_os = "android") && find_llama_sidecar(&app).is_none() {
         if let Some(script) = find_fetch_llama_script() {
             let output = Command::new("bash")
                 .arg(&script)

@@ -1284,6 +1284,7 @@
     "trimmedNote": "Les messages plus anciens ont été omis pour tenir dans la mémoire du modèle.",
     "stoppedNote": "Arrêté.",
     "noReplyInterrupted": "Pas de réponse. L’app s’est fermée pendant la réponse.",
+    "stoppedInBackground": "Arrêtée quand l'app est passée en arrière-plan.",
     "retry": "Réessayer",
     "recipeFlashcards": "Cartes mémoire",
     "cardsNone": "Aucune carte utilisable dans cette réponse. Réessayez ou sélectionnez un passage plus court.",

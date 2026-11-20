@@ -1,5 +1,7 @@
 mod alarms;
 mod assist;
+#[cfg(any(test, target_os = "android"))]
+mod assist_phone;
 mod atomic;
 mod capture_queue;
 mod clip;
@@ -204,6 +206,7 @@ pub fn run() {
             assist::ensure_assist_llama,
             assist::assist_set_prefs,
             assist::assist_complete,
+            assist::assist_unload,
             commands::get_vault_path,
             commands::open_vault,
             commands::create_vault,

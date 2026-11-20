@@ -1284,6 +1284,7 @@
     "trimmedNote": "为适配模型的上下文，较早的消息已被省略。",
     "stoppedNote": "已停止。",
     "noReplyInterrupted": "没有回复。应用在回答时退出了。",
+    "stoppedInBackground": "应用转到后台时已停止。",
     "retry": "重试",
     "recipeFlashcards": "闪卡",
     "cardsNone": "这条回复中没有可用的闪卡。请重试，或选择更短的一段文字。",

@@ -27,6 +27,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { AudioCaptureOverlay } from "../../audio";
 import { CommandOverlay, type CommandOverlayHandle } from "../../commands";
+import { commandSurface } from "../../commands/commandSurface";
 import "../../commands/commands.css";
 import {
   loadUserRecipes,
@@ -2519,12 +2520,19 @@ export function Workspace({
       }
       if (key === "k" && e.shiftKey) {
         e.preventDefault();
-        setQuickOpenOpen(false);
         setSearchOpen(false);
         setShortcutsOpen(false);
         setInboxOpen(false);
         setInboxScope(null);
         setCommandPtt(false);
+        if (commandSurface({ needle: hasCapability("needle") }) === "palette") {
+          // No Needle runtime (Android): typed command palette instead (#148).
+          setCommandOpen(false);
+          setQuickOpenCommands(true);
+          setQuickOpenOpen(true);
+          return;
+        }
+        setQuickOpenOpen(false);
         setCommandOpen((open) => !open);
         return;
       }
@@ -2612,6 +2620,11 @@ export function Workspace({
       if (e.repeat) return;
       e.preventDefault();
       e.stopPropagation();
+      if (commandSurface({ needle: hasCapability("needle") }) === "palette") {
+        setQuickOpenCommands(true);
+        setQuickOpenOpen(true);
+        return;
+      }
       commandPttHeld.current = true;
       setQuickOpenOpen(false);
       setSearchOpen(false);

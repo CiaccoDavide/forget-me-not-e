@@ -2,6 +2,7 @@
 
 ### Added
 
+- Android: Assist works on the phone, fully on-device (llama.cpp runs inside the app). Phones get small models (Qwen3.5 0.8B by default, 2B offered) and a shorter prompt so the first word arrives in seconds. Leaving the app stops the reply and frees the model's memory; come back and tap Retry. Without a Needle runtime, the Command overlay shortcuts open the command palette. (#148)
 - Android: Dictation and Read aloud now work on the phone, fully on-device (sherpa-onnx runs inside the app; no system speech services). The phone format bar has a mic: hold to talk, or tap to start and tap again to stop. Dictation models (Whisper tiny / base / small) and voices download only when you ask. Timed meeting transcripts and compressed audio files aren't supported on Android yet. (#147)
 - Developer: `scripts/android-ai-bench.sh` benchmarks llama.cpp and sherpa-onnx in-process on connected Android phones; results and phone tiers recorded in ADR-0013. (#146)
 - Search shows a "Similar meaning" section under the exact matches when the semantic index is on: notes about the same thing, even with different wording. Only plain-language queries are used; `#tag`, `is:` and other filters stay exact-only. (#184)

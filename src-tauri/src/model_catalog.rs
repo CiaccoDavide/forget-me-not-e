@@ -133,8 +133,13 @@ pub fn hardware() -> Hardware {
         ram_bytes: ram,
         ram_gb: gb,
         apple_silicon: cfg!(all(target_os = "macos", target_arch = "aarch64")),
+        // Phones default to the smallest model (ADR-0013 phone tier, #148).
         // Unknown RAM: suggest a model that runs almost anywhere.
-        recommended_model: recommended_for(gb.unwrap_or(8)),
+        recommended_model: if cfg!(target_os = "android") {
+            crate::assist::DEFAULT_LLAMA_MODEL.to_string()
+        } else {
+            recommended_for(gb.unwrap_or(8))
+        },
     }
 }
 

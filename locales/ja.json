@@ -1284,6 +1284,7 @@
     "trimmedNote": "モデルのメモリに収めるため、以前のメッセージを省略しました。",
     "stoppedNote": "停止しました。",
     "noReplyInterrupted": "返答がありません。応答中にアプリが終了しました。",
+    "stoppedInBackground": "アプリがバックグラウンドに移ったため停止しました。",
     "retry": "再試行",
     "recipeFlashcards": "フラッシュカード",
     "cardsNone": "この返答には使えるカードがありません。もう一度試すか、短い範囲を選択してください。",

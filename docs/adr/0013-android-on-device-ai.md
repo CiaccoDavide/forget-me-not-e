@@ -59,8 +59,8 @@ Findings:
 | --- | --- | --- | --- |
 | **Read aloud** | **Yes** (#147, shipped) | **sherpa-onnx** in-process (same voice catalog as ADR-0008); archives unpacked in Rust | `readAloud: true` |
 | **Dictation** | **Yes** (#147, shipped) | **sherpa-onnx** Whisper int8 in-process (tiny / base / small from the `csukuangfj/sherpa-onnx-whisper-*` mirrors, sha256-checked). Default **base**; WAV-only media transcription; timed meeting transcripts not yet | `dictation: true` |
-| **Assist** | **Yes, phone tier** (#148) | **llama.cpp** in-process via `llama-cpp-2`, no HTTP server. See **Phone tier** | `assist: false` until #148 lands |
-| **Command overlay (Needle)** | **Later / adapted** (#148) | Try **libcactus** Android build; **v1 fallback** = command palette only (`needle: false`) | `needle: false` |
+| **Assist** | **Yes, phone tier** (#148, shipped) | **llama.cpp** in-process via `llama-cpp-2` (`src-tauri/src/assist_phone.rs`), no HTTP server. See **Phone tier** | `assist: true` |
+| **Command overlay (Needle)** | **Adapted** (#148) | ⌘⇧K / ⌘⇧L open the **command palette** when Needle is unavailable; libcactus Android build optional later | `needle: false` |
 
 ### Phone tier for Assist (from the benchmarks)
 
@@ -69,6 +69,8 @@ Findings:
 3. Context window 2048, max ≈ 256 new tokens; prefill an empty `<think></think>`.
 4. Threads: start at 4 and tune per device in #148 (big cores only).
 5. GPU (Vulkan/OpenCL) not evaluated; CPU numbers above are the baseline.
+6. Lifecycle: when the app goes to the background, generation is cancelled and the model unloaded (`assist_unload`); the partial reply stays with Retry. The model also unloads after 5 idle minutes.
+7. Thermal / battery guardrails and "only while charging": #187.
 
 ### Policy (ADR-0008 on mobile)
 

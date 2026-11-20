@@ -1284,6 +1284,7 @@
     "trimmedNote": "I messaggi precedenti sono stati esclusi per stare nella memoria del modello.",
     "stoppedNote": "Interrotto.",
     "noReplyInterrupted": "Nessuna risposta. L’app si è chiusa durante la risposta.",
+    "stoppedInBackground": "Interrotta quando l'app è passata in background.",
     "retry": "Riprova",
     "recipeFlashcards": "Flashcard",
     "cardsNone": "Nessuna flashcard utilizzabile in questa risposta. Riprova o seleziona un passaggio più breve.",

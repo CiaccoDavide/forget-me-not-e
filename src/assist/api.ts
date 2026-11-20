@@ -107,6 +107,11 @@ export function assistCancel(): Promise<void> {
   return invoke("assist_cancel");
 }
 
+/** Stop and free the in-process model (Android, app backgrounded; #148). */
+export function assistUnload(): Promise<void> {
+  return invoke("assist_unload");
+}
+
 export function assistComplete(opts: {
   messages: AssistChatMessage[];
   system?: string | null;

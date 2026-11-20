@@ -79,8 +79,9 @@ impl Capabilities {
             background_agent: false,
             sidecars: false,
             // On-device AI: ADR-0013. Dictation + Read aloud run sherpa-onnx
-            // in-process (#147); Assist waits for #148; needle stays false.
-            assist: false,
+            // in-process (#147); Assist runs llama.cpp in-process on the phone
+            // tier (#148); needle stays false (Command overlay → palette).
+            assist: true,
             dictation: true,
             read_aloud: true,
             needle: false,
