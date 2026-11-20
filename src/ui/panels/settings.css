@@ -144,6 +144,15 @@
 }
 .settings-flex-1 {
   flex: 1;
+  min-width: 0;
+}
+
+/* Phone (#195): paired fields (theme, fonts, editor sizes) stack. */
+html[data-form-factor="phone"] .tmn-form-row:has(> .settings-flex-1) {
+  flex-wrap: wrap;
+}
+html[data-form-factor="phone"] .tmn-form-row > .settings-flex-1 {
+  flex: 1 1 100%;
 }
 .settings-row-wrap {
   display: flex;

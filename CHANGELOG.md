@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- Android: Settings no longer scrolls sideways (theme, font and editor fields stack on phones), and Calendar shows all three view options with its actions on a second row (#195)
 - Android: the More menu opens as a scrollable bottom sheet, so every entry including Settings is reachable; tapping outside it or the back gesture closes it (#194)
 - Android: Quick capture asks for the text to save instead of failing with "This feature is not available on this device". On phones, error toasts sit above the bottom bar and clear when you switch section. (#193)
 - Android: the Notes list gives the note tree the whole pane, so the first notes are no longer hidden under "Vault root" and nothing paints over a note you open. The views list there (duplicate of the bottom bar) is hidden on phones, and empty Saved searches / Perspectives shrink to their headers. (#192)

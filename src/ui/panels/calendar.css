@@ -78,6 +78,7 @@
 }
 
 .calendar-view-toggle {
+  flex: none; /* never squeeze the three views (#195) */
   margin-inline-start: 0.35rem;
 }
 
@@ -397,4 +398,29 @@
 .calendar-new-block {
   align-self: flex-start;
   margin-block: 0.25rem 0.5rem;
+}
+
+/* Phone (#195): title, count and view toggle on one row, actions below. */
+html[data-form-factor="phone"] .calendar-pane > .editor-toolbar {
+  height: auto;
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+  padding-block: 0.35rem;
+}
+html[data-form-factor="phone"] .calendar-pane > .editor-toolbar > .editor-toolbar-left {
+  flex: 1 1 100%;
+  gap: 0.45rem;
+}
+html[data-form-factor="phone"] .calendar-pane .editor-toolbar-left .muted {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-form-factor="phone"] .calendar-pane .calendar-view-toggle {
+  margin-inline-start: auto;
+}
+html[data-form-factor="phone"] .calendar-pane > .editor-toolbar > .editor-toolbar-right {
+  flex: 1 1 100%;
+  justify-content: space-between;
 }
