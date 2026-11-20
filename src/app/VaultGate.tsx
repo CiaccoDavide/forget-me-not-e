@@ -141,7 +141,9 @@ export function VaultGate({ onOpened }: Props) {
         <div>
           <BrandMark size="lg" />
           <p className="vault-gate-lead">
-            {t("vault.gateLead", { media: "media/" })}
+            {t(canPickFolder ? "vault.gateLead" : "vault.gateLeadMobile", {
+              media: "media/",
+            })}
           </p>
           <p className="muted tmn-mt-3 tmn-text-md">
             {canPickFolder ? t("vault.gateExplain") : t("vault.gateExplainMobile")}
@@ -242,10 +244,12 @@ export function VaultGate({ onOpened }: Props) {
 
         {!canPickFolder ? (
           <div className="tmn-grid tmn-gap-3 tmn-mt-4">
-            <label className="field">
-              <span className="field-label">{t("vault.vaultName")}</span>
+            {/* Stacked label + themed input (#204). */}
+            <label className="meta-field">
+              <span className="meta-label">{t("vault.vaultName")}</span>
               <input
                 type="text"
+                className="field"
                 value={newName}
                 disabled={busy}
                 placeholder={t("vault.vaultNamePlaceholder")}

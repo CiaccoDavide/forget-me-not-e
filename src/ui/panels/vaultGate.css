@@ -49,3 +49,15 @@
   color: var(--danger);
   font-size: 0.85rem;
 }
+
+/* #204: disabled actions stay legible until a vault name is entered. */
+.vault-gate .btn:disabled,
+.vault-gate .btn:disabled:hover {
+  opacity: 0.55;
+}
+.vault-gate .btn-primary:disabled,
+.vault-gate .btn-primary:disabled:hover {
+  opacity: 0.6;
+  color: var(--text-dim);
+  border-color: var(--accent-border-soft);
+}

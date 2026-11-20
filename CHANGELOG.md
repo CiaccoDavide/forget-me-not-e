@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- Android: the welcome screen no longer says "Open a folder" or calls vault zips "coming soon"; the vault name has a stacked label and a themed input, and disabled buttons stay readable (#204)
 - What's new no longer opens on a brand-new install (it starts with the next upgrade), and it hides entries tagged for another platform, so phones don't list desktop-only changes (#203)
 - Android: the app no longer asks for notification permission on launch or keeps asking after "Don't allow". It asks once, when you pick a due or event date, add an alarm or start a Focus timer; the Settings button can still ask (#202)
 - Android: Library's header wraps cleanly on phones, Weather folds "Add by coordinates" away, Sync no longer says Git must be on PATH or suggests a terminal, and Review's empty state reads "No flashcards yet" instead of naming tmn-card fences (#201)
