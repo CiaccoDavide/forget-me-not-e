@@ -269,3 +269,17 @@ html[data-form-factor="phone"] .mobile-format-bar {
   padding: 0.55rem 0.85rem 0.85rem;
   border-top: 1px solid var(--hairline);
 }
+
+/* Phone panes are opaque and unblurred (#190). A full-screen sidebar with
+   backdrop-filter over the animated ambient canvas left stale, garbled tiles
+   in the Android WebView (ghost lists over the editor), and blurring the
+   whole screen every frame costs battery. */
+html[data-form-factor="phone"] .sidebar {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--ambient-fill);
+}
+
+html[data-form-factor="phone"] .phone-main > .editor-pane {
+  background: var(--ambient-fill);
+}

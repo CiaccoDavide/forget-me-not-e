@@ -9,6 +9,10 @@
 - Related notes also lists notes with similar content (labelled "similar") when the semantic index is on, even without shared links or tags. Uses the stored index only, so no model has to load. (#183)
 - Semantic index (opt-in, Settings → AI → Assist): Assist can find notes by meaning, not just matching words. Uses an on-device Qwen3 Embedding model (downloaded only when you click Download) in a second llama-server that unloads after 3 idle minutes. The index lives in `.forgetmenote/embeddings/`, is never synced, re-embeds only edited notes, and never includes frontmatter, code or `tmn-lock` blocks. Turning it off deletes the index. (#110)
 
+### Changed
+
+- Android: the notes sidebar and editor use solid backgrounds without the background blur on phones, which is lighter on the GPU and battery. (#190)
+
 ### Fixed
 
 - Android: the status bar is readable again (light icons on dark themes, dark on light), and the bottom bar no longer sits under the gesture handle. The app now uses the phone's real system-bar and camera-cutout sizes, including after rotation. (#189)
