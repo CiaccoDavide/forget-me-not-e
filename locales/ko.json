@@ -1330,6 +1330,7 @@
   "brief": {
     "menu": "Morning brief",
     "title": "Morning brief — {{day}}",
+    "titlePhone": "오늘 · {{day}}",
     "help": "Overdue tasks, today’s events, pins, and daily notes. Assist priorities never write without Insert.",
     "openNotes": "Open notes",
     "dismissToday": "Dismiss today",
@@ -2989,6 +2990,7 @@
       "link": "[[wiki]]로 두 노트 연결",
       "due": "@due(…) 작업 추가",
       "commands": "빠른 열기 또는 명령 오버레이 사용해 보기",
+      "commandsPhone": "이름으로 노트 찾기",
       "backup": "Sync 또는 백업 설정"
     }
   },

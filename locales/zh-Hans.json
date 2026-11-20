@@ -1330,6 +1330,7 @@
   "brief": {
     "menu": "Morning brief",
     "title": "Morning brief — {{day}}",
+    "titlePhone": "今天 · {{day}}",
     "help": "Overdue tasks, today’s events, pins, and daily notes. Assist priorities never write without Insert.",
     "openNotes": "Open notes",
     "dismissToday": "Dismiss today",
@@ -2989,6 +2990,7 @@
       "link": "用 [[wiki]] 链接两条笔记",
       "due": "添加带 @due(…) 的任务",
       "commands": "试用快速打开或命令面板",
+      "commandsPhone": "按名称查找笔记",
       "backup": "设置同步或备份"
     }
   },

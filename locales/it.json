@@ -1330,6 +1330,7 @@
   "brief": {
     "menu": "Brief del mattino",
     "title": "Brief del mattino — {{day}}",
+    "titlePhone": "Oggi · {{day}}",
     "help": "Scadenze, eventi di oggi, pin e daily. Le priorità Assist non scrivono senza Inserisci.",
     "openNotes": "Apri note",
     "dismissToday": "Nascondi oggi",
@@ -2989,6 +2990,7 @@
       "link": "Collega due note con [[wiki]]",
       "due": "Aggiungi un task con @due(…)",
       "commands": "Prova Quick open o l’overlay Comandi",
+      "commandsPhone": "Trova una nota per nome",
       "backup": "Configura Sync o Backup"
     }
   },

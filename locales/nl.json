@@ -1330,6 +1330,7 @@
   "brief": {
     "menu": "Morning brief",
     "title": "Morning brief — {{day}}",
+    "titlePhone": "Vandaag · {{day}}",
     "help": "Overdue tasks, today’s events, pins, and daily notes. Assist priorities never write without Insert.",
     "openNotes": "Open notes",
     "dismissToday": "Dismiss today",
@@ -2989,6 +2990,7 @@
       "link": "Koppel twee notities met [[wiki]]",
       "due": "Voeg een taak toe met @due(…)",
       "commands": "Probeer Snel openen of het Opdracht-overlay",
+      "commandsPhone": "Een notitie op naam zoeken",
       "backup": "Stel Sync of Back-ups in"
     }
   },

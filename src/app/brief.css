@@ -284,3 +284,28 @@
 .brief-daily-chip-meta {
   margin-inline-start: var(--space-2);
 }
+
+/* Getting started checklist (#196): label takes the row, "Do it" at the end. */
+.getting-started-step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.getting-started-step-label {
+  flex: 1;
+  min-width: 0;
+}
+.getting-started-step > .btn {
+  flex: none;
+}
+
+/* Phone (#196): title + Dismiss today on one row, never split the date. */
+html[data-form-factor="phone"] .brief-header-bar {
+  align-items: center;
+}
+html[data-form-factor="phone"] .brief-title {
+  font-size: 1.2rem;
+}
+html[data-form-factor="phone"] .brief-dismiss {
+  flex: none;
+}

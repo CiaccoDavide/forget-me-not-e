@@ -1330,6 +1330,7 @@
   "brief": {
     "menu": "Morning brief",
     "title": "Morning brief — {{day}}",
+    "titlePhone": "Heute · {{day}}",
     "help": "Overdue tasks, today’s events, pins, and daily notes. Assist priorities never write without Insert.",
     "openNotes": "Open notes",
     "dismissToday": "Dismiss today",
@@ -2989,6 +2990,7 @@
       "link": "Zwei Notizen mit [[wiki]] verknüpfen",
       "due": "Aufgabe mit @due(…) hinzufügen",
       "commands": "Schnellöffnen oder Befehls-Overlay ausprobieren",
+      "commandsPhone": "Notiz nach Namen finden",
       "backup": "Sync oder Backups einrichten"
     }
   },

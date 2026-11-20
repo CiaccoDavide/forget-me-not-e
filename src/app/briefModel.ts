@@ -223,3 +223,23 @@ export function briefPrioritiesPrompt(model: MorningBriefModel): string {
   else for (const p of model.pins.slice(0, 12)) lines.push(`- ${p}`);
   return lines.join("\n");
 }
+
+/**
+ * Short weekday + date for the phone title (#196), e.g. "Fri, Nov 20".
+ * Returns the key itself when it isn't `YYYY-MM-DD`.
+ */
+export function briefShortDay(dayKey: string, locale: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dayKey);
+  if (!m) return dayKey;
+  const date = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const opts: Intl.DateTimeFormatOptions = {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  };
+  try {
+    return new Intl.DateTimeFormat(locale, opts).format(date);
+  } catch {
+    return new Intl.DateTimeFormat(undefined, opts).format(date);
+  }
+}

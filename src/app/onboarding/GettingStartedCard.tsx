@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { useFormFactor } from "../platform";
 import {
   ONBOARDING_STEPS,
   type OnboardingProgress,
@@ -13,6 +14,12 @@ type Props = {
 
 export function GettingStartedCard({ progress, onDismiss, onStep }: Props) {
   const { t } = useTranslation();
+  const phone = useFormFactor() === "phone";
+  // Phones have no keyboard: name the step by what it does (#196).
+  const stepLabel = (id: OnboardingStepId) =>
+    phone && id === "commands"
+      ? t("onboarding.steps.commandsPhone")
+      : t(`onboarding.steps.${id}`);
   return (
     <div
       className="tmn-card getting-started-card"
@@ -34,10 +41,12 @@ export function GettingStartedCard({ progress, onDismiss, onStep }: Props) {
           return (
             <li
               key={id}
-              className="session-log-item tmn-row-wrap tmn-gap-3 tmn-items-center">
+              className="session-log-item getting-started-step">
               <span aria-hidden="true">{done ? "✓" : "○"}</span>
-              <span className={done ? "muted" : undefined}>
-                {t(`onboarding.steps.${id}`)}
+              <span
+                className={`getting-started-step-label${done ? " muted" : ""}`}
+              >
+                {stepLabel(id)}
               </span>
               {!done ? (
                 <button

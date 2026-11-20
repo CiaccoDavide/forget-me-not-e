@@ -20,6 +20,7 @@ import {
 import { WeatherStrip } from "../weather/WeatherStrip";
 import {
   briefPrioritiesPrompt,
+  briefShortDay,
   briefToSpeakableMarkdown,
   buildMorningBrief,
   type MorningBriefModel,
@@ -41,6 +42,9 @@ import { BriefFunFact, type FunFact } from "../funfact";
 import { parseFrontmatter } from "../meta/frontmatter";
 import { Card } from "../ui/Card";
 import { Row } from "../ui/Row";
+import { ToolbarMenu, type ToolbarMenuItem } from "../ui/ToolbarMenu";
+import { useFormFactor } from "./platform";
+import { MoreHorizontal } from "lucide-react";
 import { localVault, readSettings, patchSettings } from "../vault/api";
 import "./brief.css";
 import {
@@ -111,6 +115,7 @@ export function MorningBrief({
   onOnboardingStep,
 }: Props) {
   const { t, i18n } = useTranslation();
+  const phone = useFormFactor() === "phone";
   const [layout, setLayout] = useState<BriefLayoutPrefs>(() =>
     resolveBriefLayout(null),
   );
@@ -567,6 +572,65 @@ export function MorningBrief({
     }
   };
 
+  const toggleReadAloud = () => {
+    if (reading) {
+      void stopReadAloud();
+      return;
+    }
+    const md = speakableMd();
+    void startReadAloud(md, "note").then((ok) => {
+      if (ok) return;
+      const err = readAloudPlayer.snapshot().error;
+      if (err === "no-voice" || err === "sidecar-missing") {
+        onNeedReadAloudVoice?.();
+        onError?.(t("readAloud.needVoice"));
+      } else if (err === "empty") {
+        onError?.(t("readAloud.empty"));
+      }
+    });
+  };
+
+  const exportAudio = () => {
+    setExportBusy(true);
+    const md = speakableMd();
+    void exportMarkdownAsAudio(md, {
+      defaultName: `morning-brief-${model.dayKey}.wav`,
+      labels: {
+        todo: t("readAloud.todo"),
+        done: t("readAloud.done"),
+        codeSkipped: t("readAloud.codeSkipped"),
+        mathSkipped: t("readAloud.mathSkipped"),
+        image: t("readAloud.image"),
+      },
+    })
+      .catch((err) => {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (msg === "no-voice" || msg === "sidecar-missing") {
+          onNeedReadAloudVoice?.();
+          onError?.(t("readAloud.needVoice"));
+        } else if (msg === "empty") {
+          onError?.(t("readAloud.empty"));
+        } else if (msg !== "cancelled") {
+          onError?.(msg);
+        }
+      })
+      .finally(() => setExportBusy(false));
+  };
+
+  // Phone (#196): short title, Read my brief + an overflow menu.
+  const phoneMenuItems: ToolbarMenuItem[] = [
+    { id: "notes", label: t("brief.openNotes"), onSelect: onOpenNotes },
+    {
+      id: "export",
+      label: exportBusy ? t("common.working") : t("brief.exportAudio"),
+      disabled: exportBusy,
+      onSelect: exportAudio,
+    },
+    ...(onCarryOverTasks
+      ? [{ id: "carry", label: t("rollover.title"), onSelect: onCarryOverTasks }]
+      : []),
+  ];
+
   return (
     <div className="editor-pane morning-brief">
       <div className="morning-brief-inner">
@@ -576,7 +640,11 @@ export function MorningBrief({
               className="brief-title"
               id="morning-brief-title"
               aria-describedby="brief-help">
-              {t("brief.title", { day: model.dayKey })}
+              {phone
+                ? t("brief.titlePhone", {
+                    day: briefShortDay(model.dayKey, i18n.language),
+                  })
+                : t("brief.title", { day: model.dayKey })}
             </h1>
             <button
               type="button"
@@ -601,70 +669,42 @@ export function MorningBrief({
                 })}
               </button>
             ) : null}
-            <button type="button" className="btn btn-ghost" onClick={onOpenNotes}>
-              {t("brief.openNotes")}
-            </button>
+            {!phone ? (
+              <button type="button" className="btn btn-ghost" onClick={onOpenNotes}>
+                {t("brief.openNotes")}
+              </button>
+            ) : null}
             <button
               type="button"
               className="btn btn-ghost"
               aria-label={
                 reading ? t("readAloud.stop") : t("brief.readAloud")
               }
-              onClick={() => {
-                if (reading) {
-                  void stopReadAloud();
-                  return;
-                }
-                const md = speakableMd();
-                void startReadAloud(md, "note").then((ok) => {
-                  if (ok) return;
-                  const err = readAloudPlayer.snapshot().error;
-                  if (err === "no-voice" || err === "sidecar-missing") {
-                    onNeedReadAloudVoice?.();
-                    onError?.(t("readAloud.needVoice"));
-                  } else if (err === "empty") {
-                    onError?.(t("readAloud.empty"));
-                  }
-                });
-              }}
+              onClick={toggleReadAloud}
             >
               {reading ? t("readAloud.stop") : t("brief.readAloud")}
             </button>
-            <button
-              type="button"
-              className="btn btn-ghost"
-              disabled={exportBusy}
-              aria-label={t("readAloud.exportAudio")}
-              onClick={() => {
-                setExportBusy(true);
-                const md = speakableMd();
-                void exportMarkdownAsAudio(md, {
-                  defaultName: `morning-brief-${model.dayKey}.wav`,
-                  labels: {
-                    todo: t("readAloud.todo"),
-                    done: t("readAloud.done"),
-                    codeSkipped: t("readAloud.codeSkipped"),
-                    mathSkipped: t("readAloud.mathSkipped"),
-                    image: t("readAloud.image"),
-                  },
-                })
-                  .catch((err) => {
-                    const msg = err instanceof Error ? err.message : String(err);
-                    if (msg === "no-voice" || msg === "sidecar-missing") {
-                      onNeedReadAloudVoice?.();
-                      onError?.(t("readAloud.needVoice"));
-                    } else if (msg === "empty") {
-                      onError?.(t("readAloud.empty"));
-                    } else if (msg !== "cancelled") {
-                      onError?.(msg);
-                    }
-                  })
-                  .finally(() => setExportBusy(false));
-              }}
-            >
-              {exportBusy ? t("common.working") : t("brief.exportAudio")}
-            </button>
-            {onCarryOverTasks ? (
+            {phone ? (
+              <ToolbarMenu
+                label={t("common.more")}
+                icon={MoreHorizontal}
+                items={phoneMenuItems}
+                align="left"
+                className="brief-header-more"
+              />
+            ) : null}
+            {!phone ? (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={exportBusy}
+                aria-label={t("readAloud.exportAudio")}
+                onClick={exportAudio}
+              >
+                {exportBusy ? t("common.working") : t("brief.exportAudio")}
+              </button>
+            ) : null}
+            {!phone && onCarryOverTasks ? (
               <button
                 type="button"
                 className="btn btn-ghost"
