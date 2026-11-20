@@ -144,3 +144,49 @@
   width: 100%;
   font-size: 0.78rem;
 }
+
+/* Phone (#200): one column per screen, snapping, with a dot indicator. */
+.board-column-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.15rem 0 0;
+}
+.board-column-dot {
+  appearance: none;
+  border: none;
+  background: transparent;
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+}
+.board-column-dot::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--line);
+}
+.board-column-dot.active::before {
+  background: var(--accent);
+}
+html[data-form-factor="phone"] .board-pane .board-body {
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 1rem;
+}
+html[data-form-factor="phone"] .board-column {
+  flex: 0 0 100%;
+  max-width: none;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+/* The body's end padding is lost in flex overflow; a spacer element (plus
+   the 0.75rem gap) restores it so the last column snaps flush. A ::after
+   doesn't count toward the scroll width in the Android WebView. */
+.board-columns-end {
+  flex: 0 0 0.25rem;
+  height: 1px;
+}

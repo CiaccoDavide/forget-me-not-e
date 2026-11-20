@@ -16,6 +16,7 @@ import {
   isQuietHours,
 } from "../tasks/notifications";
 import { IconBtn } from "../ui/IconBtn";
+import { useFormFactor } from "../app/platform";
 import { AlarmsSection } from "./AlarmsSection";
 import { formatTrayLeft, msToMinutesRounded } from "./format";
 import { TimerList } from "./TimerList";
@@ -120,6 +121,7 @@ export function FocusPanel({
   onLinkedTaskComplete,
 }: Props) {
   const { t } = useTranslation();
+  const phone = useFormFactor() === "phone";
   const defaultsRef = useRef<FocusDefaults>({ ...DEFAULT_FOCUS });
   const [timers, setTimers] = useState<FocusTimer[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -960,7 +962,9 @@ export function FocusPanel({
         <AlarmsSection onStatus={setStatus} />
 
         <p className="tmn-help muted tmn-mt-xl">
-          {t("focus.trayTimersHint", { marker: t("editor.focusMarker") })}
+          {t(phone ? "focus.timersHintPhone" : "focus.trayTimersHint", {
+            marker: t("editor.focusMarker"),
+          })}
         </p>
       </div>
     </div>

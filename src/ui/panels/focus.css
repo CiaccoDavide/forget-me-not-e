@@ -385,3 +385,35 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Phone (#200): centred timer, full-width name field and mode switch. */
+html[data-form-factor="phone"] .focus-timer-label {
+  max-width: none;
+  width: 100%;
+}
+html[data-form-factor="phone"] .focus-modes {
+  display: flex;
+  width: 100%;
+}
+html[data-form-factor="phone"] .focus-modes button {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.45rem 0.25rem;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.78rem;
+  min-height: 40px;
+}
+html[data-form-factor="phone"] .focus-ring-wrap {
+  margin-inline: auto;
+}
+html[data-form-factor="phone"] .focus-phase {
+  justify-content: center;
+  text-align: center;
+}
+html[data-form-factor="phone"] .focus-controls,
+html[data-form-factor="phone"] .focus-presets {
+  justify-content: center;
+}

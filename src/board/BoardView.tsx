@@ -6,7 +6,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { Modal } from "../ui/Modal";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFormFactor } from "../app/platform";
 import { IconBtn } from "../ui/IconBtn";
@@ -28,6 +28,7 @@ import {
 } from "./boardOps";
 import type { TaskBoard, TaskBoardCard } from "./types";
 import "./board.css";
+import { snapColumnIndex } from "./columnSnap";
 
 type Props = {
   tasks: TaskItem[];
@@ -60,6 +61,10 @@ export function BoardView({
   const { prompt, dialog } = useDialog();
   const formFactor = useFormFactor();
   const allowHtml5Drag = formFactor === "desktop";
+  // Phone (#200): one column per screen, snapped, with a dot indicator.
+  const phone = formFactor === "phone";
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  const [activeColumn, setActiveColumn] = useState(0);
   const [board, setBoard] = useState<TaskBoard | null>(null);
   const [busy, setBusy] = useState(false);
   const [dragCardId, setDragCardId] = useState<string | null>(null);
@@ -263,7 +268,43 @@ export function BoardView({
         </div>
       </div>
 
-      <div className="board-body">
+      {phone && columns.length > 1 ? (
+        <div className="board-column-dots" role="tablist" aria-label={t("board.columns")}>
+          {columns.map((col, i) => (
+            <button
+              key={col.id}
+              type="button"
+              role="tab"
+              className={`board-column-dot${i === activeColumn ? " active" : ""}`}
+              aria-selected={i === activeColumn}
+              aria-label={col.title}
+              onClick={() => {
+                const section = bodyRef.current?.querySelectorAll(".board-column")[i];
+                section?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+              }}
+            />
+          ))}
+        </div>
+      ) : null}
+      <div
+        className="board-body"
+        ref={bodyRef}
+        onScroll={
+          phone
+            ? (e) => {
+                const el = e.currentTarget;
+                setActiveColumn(
+                  snapColumnIndex({
+                    scrollLeft: el.scrollLeft,
+                    scrollWidth: el.scrollWidth,
+                    clientWidth: el.clientWidth,
+                    count: columns.length,
+                  }),
+                );
+              }
+            : undefined
+        }
+      >
         <div className="board-columns">
           {columns.map((col) => {
             const cards = cardsInColumn(board, col.id);
@@ -464,6 +505,7 @@ export function BoardView({
               </section>
             );
           })}
+          {phone ? <div className="board-columns-end" aria-hidden /> : null}
         </div>
       </div>
 

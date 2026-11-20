@@ -1,6 +1,7 @@
 import { Copy, Plus, Star, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { IconBtn } from "../ui/IconBtn";
+import { useFormFactor } from "../app/platform";
 import { formatMs } from "./format";
 import type { FocusTimer } from "./types";
 
@@ -33,6 +34,7 @@ export function TimerList({
   onSetPrimary,
 }: Props) {
   const { t } = useTranslation();
+  const phone = useFormFactor() === "phone";
 
   return (
     <aside className="focus-timer-list" aria-label={t("focus.timers")}>
@@ -56,7 +58,10 @@ export function TimerList({
                 <span className="focus-timer-item-top">
                   <span className="focus-timer-item-title">{title}</span>
                   {timer.isPrimary && (
-                    <span className="focus-badge-pill" title={t("focus.primary")}>
+                    <span
+                      className="focus-badge-pill"
+                      title={phone ? t("focus.primaryShort") : t("focus.primary")}
+                    >
                       {t("focus.primaryShort")}
                     </span>
                   )}
@@ -78,7 +83,9 @@ export function TimerList({
               <div className="focus-timer-item-actions">
                 <IconBtn
                   icon={Star}
-                  title={t("focus.makePrimary")}
+                  title={
+                    phone ? t("focus.makePrimaryPhone") : t("focus.makePrimary")
+                  }
                   active={timer.isPrimary}
                   onClick={() => onSetPrimary(timer.id)}
                 />

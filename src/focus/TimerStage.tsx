@@ -1,4 +1,5 @@
 import { Hourglass, Timer, Watch } from "lucide-react";
+import { useFormFactor } from "../app/platform";
 import { useTranslation } from "react-i18next";
 import { DurationFields } from "./DurationFields";
 import { formatMs } from "./format";
@@ -41,6 +42,7 @@ export function TimerStage({
   onSaveDefaults,
 }: Props) {
   const { t } = useTranslation();
+  const phone = useFormFactor() === "phone";
   const ratio = progressRatio(timer);
   const canResume =
     !timer.running &&
@@ -161,7 +163,8 @@ export function TimerStage({
         )}
         {timer.isPrimary && (
           <span className="focus-badge-pill tmn-ms-sm">
-            {t("focus.primary")}
+            {/* No tray on phones (#200). */}
+            {phone ? t("focus.primaryShort") : t("focus.primary")}
           </span>
         )}
       </div>
