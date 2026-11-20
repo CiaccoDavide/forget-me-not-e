@@ -39,11 +39,36 @@ export function registerPhoneBackHandler(fn: BackHandler): () => void {
   };
 }
 
+/**
+ * Sheets and menus that Back should close first (#194), topmost last.
+ * Each push is its own entry, so the same callback can be pushed twice.
+ */
+const dismissers: { run: () => void }[] = [];
+
+/** Close this on the next Back; returns a release for other ways of closing. */
+export function pushBackDismiss(run: () => void): () => void {
+  const entry = { run };
+  dismissers.push(entry);
+  return () => {
+    const i = dismissers.indexOf(entry);
+    if (i >= 0) dismissers.splice(i, 1);
+  };
+}
+
+/** Close the topmost sheet; false when none is open. */
+export function runBackDismiss(): boolean {
+  const entry = dismissers.pop();
+  if (!entry) return false;
+  entry.run();
+  return true;
+}
+
 /** Start listening (no-op / never fires off Android). */
 export async function startPhoneBackListener(): Promise<() => void> {
   try {
     const { onBackButtonPress, exit } = await import("@tauri-apps/api/app");
     const listener = await onBackButtonPress(() => {
+      if (runBackDismiss()) return;
       const run = handler;
       if (run) {
         void Promise.resolve(run());

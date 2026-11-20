@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- Android: the More menu opens as a scrollable bottom sheet, so every entry including Settings is reachable; tapping outside it or the back gesture closes it (#194)
 - Android: Quick capture asks for the text to save instead of failing with "This feature is not available on this device". On phones, error toasts sit above the bottom bar and clear when you switch section. (#193)
 - Android: the Notes list gives the note tree the whole pane, so the first notes are no longer hidden under "Vault root" and nothing paints over a note you open. The views list there (duplicate of the bottom bar) is hidden on phones, and empty Saved searches / Perspectives shrink to their headers. (#192)
 - Android: tapping a note in the list just opens it; it no longer also selects it and shows the "1 selected" bulk bar. Long-press still selects and opens the note actions. (#191)

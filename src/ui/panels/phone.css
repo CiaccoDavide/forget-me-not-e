@@ -84,22 +84,31 @@ html[data-form-factor="phone"][data-zen="true"] .mobile-bottom-nav {
   justify-content: center;
 }
 
+/* More menu as a bottom sheet (#194), portalled to <body>. */
+.mobile-bottom-nav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  background: color-mix(in srgb, var(--bg) 45%, transparent);
+}
+
 .mobile-bottom-nav-sheet {
-  position: absolute;
-  bottom: calc(100% + 0.35rem);
-  inset-inline-end: 0;
-  min-width: 12rem;
-  max-height: min(60vh, 22rem);
-  overflow: auto;
-  padding: 0.35rem;
-  border-radius: 10px;
+  width: 100%;
+  max-height: min(85vh, 40rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem calc(0.5rem + var(--safe-right))
+    calc(0.5rem + var(--safe-bottom)) calc(0.5rem + var(--safe-left));
+  border-radius: 14px 14px 0 0;
   border: 1px solid var(--line);
+  border-block-end: none;
   background: var(--panel-solid);
   box-shadow: var(--shadow-popover);
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
-  z-index: 45;
 }
 
 .mobile-bottom-nav-sheet-item {
@@ -111,10 +120,11 @@ html[data-form-factor="phone"][data-zen="true"] .mobile-bottom-nav {
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  min-height: var(--hit-min);
-  padding: 0.35rem 0.55rem;
-  border-radius: 7px;
-  font-size: 0.875rem;
+  flex: none;
+  min-height: max(var(--hit-min), 44px);
+  padding: 0.35rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
 }
 
 .mobile-bottom-nav-sheet-item:hover,

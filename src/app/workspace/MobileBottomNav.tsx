@@ -3,8 +3,10 @@
  * Quick capture entry when `shareTarget` (#144).
  */
 import { FilePlus, Inbox, MoreHorizontal } from "lucide-react";
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { pushBackDismiss } from "../phoneBack";
 import {
   MODE_NAV_BY_ID,
   MODE_NAV_RAIL,
@@ -49,6 +51,20 @@ export function MobileBottomNav({
   }, [pins]);
 
   const moreActive = moreEntries.some((e) => e.id === activeMode);
+
+  // More is a bottom sheet (#194): Back gesture and Escape close it.
+  useEffect(() => {
+    if (!moreOpen) return;
+    const release = pushBackDismiss(() => setMoreOpen(false));
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMoreOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      release();
+    };
+  }, [moreOpen]);
 
   return (
     <nav className="mobile-bottom-nav" aria-label={t("mobile.nav")}>
@@ -99,47 +115,63 @@ export function MobileBottomNav({
         >
           <MoreHorizontal size={20} strokeWidth={1.75} aria-hidden />
         </button>
-        {moreOpen ? (
-          <div id={moreId} className="mobile-bottom-nav-sheet" role="menu">
-            {showQuickCapture ? (
-              <button
-                type="button"
-                role="menuitem"
-                className="mobile-bottom-nav-sheet-item"
-                onClick={() => {
-                  setMoreOpen(false);
-                  onQuickCapture?.();
-                }}
+        {moreOpen
+          ? createPortal(
+              <div
+                className="mobile-bottom-nav-backdrop"
+                onClick={() => setMoreOpen(false)}
               >
-                <Inbox size={18} strokeWidth={1.75} aria-hidden />
-                <span>{t("mobile.quickCapture")}</span>
-              </button>
-            ) : null}
-            {moreEntries.map((entry) => {
-              const Icon = entry.icon;
-              const active = activeMode === entry.id;
-              const badge = entry.badge?.(badges);
-              return (
-                <button
-                  key={entry.id}
-                  type="button"
-                  role="menuitem"
-                  className={`mobile-bottom-nav-sheet-item${active ? " active" : ""}`}
-                  onClick={() => {
-                    setMoreOpen(false);
-                    onSelectMode(entry.id);
-                  }}
+                <div
+                  id={moreId}
+                  className="mobile-bottom-nav-sheet"
+                  role="menu"
+                  aria-label={t("common.more")}
+                  onClick={(e) => e.stopPropagation()}
                 >
-                  <Icon size={18} strokeWidth={1.75} aria-hidden />
-                  <span>{t(entry.labelKey)}</span>
-                  {badge != null && badge !== "" ? (
-                    <span className="mobile-bottom-nav-sheet-badge">{badge}</span>
+                  {showQuickCapture ? (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="mobile-bottom-nav-sheet-item"
+                      onClick={() => {
+                        setMoreOpen(false);
+                        onQuickCapture?.();
+                      }}
+                    >
+                      <Inbox size={18} strokeWidth={1.75} aria-hidden />
+                      <span>{t("mobile.quickCapture")}</span>
+                    </button>
                   ) : null}
-                </button>
-              );
-            })}
-          </div>
-        ) : null}
+                  {moreEntries.map((entry) => {
+                    const Icon = entry.icon;
+                    const active = activeMode === entry.id;
+                    const badge = entry.badge?.(badges);
+                    return (
+                      <button
+                        key={entry.id}
+                        type="button"
+                        role="menuitem"
+                        className={`mobile-bottom-nav-sheet-item${active ? " active" : ""}`}
+                        onClick={() => {
+                          setMoreOpen(false);
+                          onSelectMode(entry.id);
+                        }}
+                      >
+                        <Icon size={18} strokeWidth={1.75} aria-hidden />
+                        <span>{t(entry.labelKey)}</span>
+                        {badge != null && badge !== "" ? (
+                          <span className="mobile-bottom-nav-sheet-badge">
+                            {badge}
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>,
+              document.body,
+            )
+          : null}
       </div>
     </nav>
   );
