@@ -659,7 +659,9 @@
     "themeMoss": "طحلب",
     "themeInk": "حبر",
     "modelsWifiOnly": "تنزيل النماذج عبر Wi-Fi فقط",
-    "modelsWifiOnlyHelp": "حجم الأصوات ونماذج الإملاء وAssist بين 60 ميغابايت و1.5 غيغابايت. عند استخدام بيانات الجوّال يسأل التطبيق قبل التنزيل."
+    "modelsWifiOnlyHelp": "حجم الأصوات ونماذج الإملاء وAssist بين 60 ميغابايت و1.5 غيغابايت. عند استخدام بيانات الجوّال يسأل التطبيق قبل التنزيل.",
+    "heavyRecipesChargingOnly": "تشغيل الوصفات الطويلة أثناء الشحن فقط",
+    "heavyRecipesChargingOnlyHelp": "تسأل وصفات Assist الطويلة مثل المراجعة الأسبوعية أولًا عندما لا يكون الهاتف قيد الشحن. يتوقف Assist دائمًا إذا سخن الهاتف أو انخفضت البطارية إلى 15 ٪."
   },
   "vault": {
     "openFolder": "فتح مجلد vault",
@@ -1299,7 +1301,12 @@
     "cardsInsert": "إدراج المحدد ({{count}})",
     "cardsInserted": "أُضيفت {{count}} بطاقة إلى الملاحظة.",
     "cardsKeep": "الاحتفاظ بالبطاقة {{n}}",
-    "cardsHeading": "بطاقات تعليمية"
+    "cardsHeading": "بطاقات تعليمية",
+    "stoppedThermal": "توقف Assist لأن الهاتف يسخن. اتركه يبرد ثم اضغط إعادة المحاولة.",
+    "stoppedBattery": "توقف Assist لأن البطارية منخفضة. اشحن الهاتف ثم اضغط إعادة المحاولة.",
+    "heavyRecipeTitle": "الهاتف لا يشحن",
+    "heavyRecipeConfirm": "{{title}} وصفة طويلة وقد تستنزف البطارية. هل تريد تشغيلها رغم ذلك؟",
+    "heavyRecipeRun": "شغّلها رغم ذلك"
   },
   "lock": {
     "title": "Encrypted block",

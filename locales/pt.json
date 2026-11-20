@@ -659,7 +659,9 @@
     "themeMoss": "Musgo",
     "themeInk": "Tinta",
     "modelsWifiOnly": "Transferir modelos só por Wi-Fi",
-    "modelsWifiOnlyHelp": "As vozes e os modelos de ditado e do Assist têm de 60 MB a 1,5 GB. Com dados móveis, a app pergunta antes de os transferir."
+    "modelsWifiOnlyHelp": "As vozes e os modelos de ditado e do Assist têm de 60 MB a 1,5 GB. Com dados móveis, a app pergunta antes de os transferir.",
+    "heavyRecipesChargingOnly": "Executar receitas longas só a carregar",
+    "heavyRecipesChargingOnlyHelp": "As receitas longas do Assist, como a revisão semanal, perguntam primeiro se o telefone não estiver a carregar. O Assist para sempre se o telefone aquecer ou a bateria descer aos 15 %."
   },
   "vault": {
     "openFolder": "Abrir pasta do vault",
@@ -1299,7 +1301,12 @@
     "cardsInsert": "Inserir selecionados ({{count}})",
     "cardsInserted": "{{count}} cartões adicionados à nota.",
     "cardsKeep": "Manter o cartão {{n}}",
-    "cardsHeading": "Cartões"
+    "cardsHeading": "Cartões",
+    "stoppedThermal": "O Assist parou porque o telefone está a aquecer. Deixe-o arrefecer e toque em Tentar de novo.",
+    "stoppedBattery": "O Assist parou porque a bateria está fraca. Carregue o telefone e toque em Tentar de novo.",
+    "heavyRecipeTitle": "O telefone não está a carregar",
+    "heavyRecipeConfirm": "{{title}} é uma receita longa e pode gastar a bateria. Executar mesmo assim?",
+    "heavyRecipeRun": "Executar mesmo assim"
   },
   "lock": {
     "title": "Encrypted block",

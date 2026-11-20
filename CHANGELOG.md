@@ -2,6 +2,7 @@
 
 ### Added
 
+- Android: Assist stops cleanly when the phone runs hot or the battery drops to 15 % unplugged, keeping the partial reply with Retry. A new "Run long recipes only while charging" setting makes Weekly review ask first on battery (#187)
 - Android: model downloads ask first on mobile data, naming the model and its size ("Download models on Wi-Fi only" in Settings → AI, on by default). Pickers follow the phone's RAM: the 2B Assist model needs 6 GB and Whisper small needs 4 GB (#186)
 - Android: Read aloud behaves like a media app. It pauses for calls, other audio apps and unplugged headphones (and waits for you to resume), keeps reading with the screen off, and can be paused or stopped from its notification, the lock screen or headset buttons (#185)
 - Developer: `npm run audit:android-ui` checks every phone screen on an emulator (dark, light and RTL) for content past the screen edge and sideways scrolling, and saves a report with screenshots (#206)
@@ -18,6 +19,7 @@
 
 ### Fixed
 
+- Android: Assist no longer fails with "Cannot resolve home directory" when checking its model (#187)
 - Downloading a Read aloud voice, Dictation model, Assist model, Hugging Face GGUF or the semantic index model no longer fails with "Cannot drop a runtime in a context where blocking is not allowed" (#209)
 - Android: every section header follows one phone pattern: titles never collapse, actions wrap to a second row when needed, header buttons and bottom-nav tabs are 44 px touch targets, and keyboard-shortcut tips are hidden on phones (#207)
 - Android: the Notes list no longer scrolls sideways by a few pixels on phones (#206)

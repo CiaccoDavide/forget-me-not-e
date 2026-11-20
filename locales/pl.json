@@ -659,7 +659,9 @@
     "themeMoss": "Mech",
     "themeInk": "Atrament",
     "modelsWifiOnly": "Pobieraj modele tylko przez Wi-Fi",
-    "modelsWifiOnlyHelp": "Głosy oraz modele dyktowania i Assist mają od 60 MB do 1,5 GB. Przy danych komórkowych aplikacja najpierw pyta."
+    "modelsWifiOnlyHelp": "Głosy oraz modele dyktowania i Assist mają od 60 MB do 1,5 GB. Przy danych komórkowych aplikacja najpierw pyta.",
+    "heavyRecipesChargingOnly": "Uruchamiaj długie przepisy tylko podczas ładowania",
+    "heavyRecipesChargingOnlyHelp": "Długie przepisy Assist, np. przegląd tygodnia, pytają najpierw, gdy telefon się nie ładuje. Assist zawsze się zatrzymuje, gdy telefon się nagrzewa lub bateria spadnie do 15 %."
   },
   "vault": {
     "openFolder": "Otwórz folder vault",
@@ -1299,7 +1301,12 @@
     "cardsInsert": "Wstaw zaznaczone ({{count}})",
     "cardsInserted": "Dodano fiszki do notatki: {{count}}.",
     "cardsKeep": "Zachowaj fiszkę {{n}}",
-    "cardsHeading": "Fiszki"
+    "cardsHeading": "Fiszki",
+    "stoppedThermal": "Assist zatrzymał się, bo telefon się nagrzewa. Poczekaj, aż ostygnie, i dotknij Ponów.",
+    "stoppedBattery": "Assist zatrzymał się, bo bateria jest słaba. Naładuj telefon i dotknij Ponów.",
+    "heavyRecipeTitle": "Telefon się nie ładuje",
+    "heavyRecipeConfirm": "{{title}} to długi przepis, który może rozładować baterię. Uruchomić mimo to?",
+    "heavyRecipeRun": "Uruchom mimo to"
   },
   "lock": {
     "title": "Encrypted block",

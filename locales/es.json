@@ -659,7 +659,9 @@
     "themeMoss": "Musgo",
     "themeInk": "Tinta",
     "modelsWifiOnly": "Descargar modelos solo con Wi-Fi",
-    "modelsWifiOnlyHelp": "Las voces y los modelos de dictado y de Assist ocupan de 60 MB a 1,5 GB. Con datos móviles, la app pregunta antes de descargarlos."
+    "modelsWifiOnlyHelp": "Las voces y los modelos de dictado y de Assist ocupan de 60 MB a 1,5 GB. Con datos móviles, la app pregunta antes de descargarlos.",
+    "heavyRecipesChargingOnly": "Ejecutar recetas largas solo mientras carga",
+    "heavyRecipesChargingOnlyHelp": "Las recetas largas de Assist, como la revisión semanal, preguntan antes si el teléfono no se está cargando. Assist se detiene siempre si el teléfono se calienta o la batería baja al 15 %."
   },
   "vault": {
     "openFolder": "Abrir carpeta del vault",
@@ -1299,7 +1301,12 @@
     "cardsInsert": "Insertar seleccionadas ({{count}})",
     "cardsInserted": "Se añadieron {{count}} tarjetas a la nota.",
     "cardsKeep": "Conservar la tarjeta {{n}}",
-    "cardsHeading": "Tarjetas"
+    "cardsHeading": "Tarjetas",
+    "stoppedThermal": "Assist se detuvo porque el teléfono se está calentando. Deja que se enfríe y toca Reintentar.",
+    "stoppedBattery": "Assist se detuvo porque la batería está baja. Carga el teléfono y toca Reintentar.",
+    "heavyRecipeTitle": "El teléfono no se está cargando",
+    "heavyRecipeConfirm": "{{title}} es una receta larga y puede agotar la batería. ¿Ejecutarla igualmente?",
+    "heavyRecipeRun": "Ejecutar igualmente"
   },
   "lock": {
     "title": "Encrypted block",

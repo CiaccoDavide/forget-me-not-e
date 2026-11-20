@@ -659,7 +659,9 @@
     "themeMoss": "Mousse",
     "themeInk": "Encre",
     "modelsWifiOnly": "Télécharger les modèles en Wi-Fi uniquement",
-    "modelsWifiOnlyHelp": "Les voix et les modèles de dictée et d’Assist pèsent de 60 Mo à 1,5 Go. Sur les données mobiles, l’app demande avant de les télécharger."
+    "modelsWifiOnlyHelp": "Les voix et les modèles de dictée et d’Assist pèsent de 60 Mo à 1,5 Go. Sur les données mobiles, l’app demande avant de les télécharger.",
+    "heavyRecipesChargingOnly": "Exécuter les recettes longues seulement en charge",
+    "heavyRecipesChargingOnlyHelp": "Les recettes Assist longues comme la revue hebdomadaire demandent d’abord si le téléphone n’est pas en charge. Assist s’arrête toujours si le téléphone chauffe ou si la batterie descend à 15 %."
   },
   "vault": {
     "openFolder": "Ouvrir le dossier vault",
@@ -1299,7 +1301,12 @@
     "cardsInsert": "Insérer la sélection ({{count}})",
     "cardsInserted": "{{count}} cartes ajoutées à la note.",
     "cardsKeep": "Garder la carte {{n}}",
-    "cardsHeading": "Cartes mémoire"
+    "cardsHeading": "Cartes mémoire",
+    "stoppedThermal": "Assist s’est arrêté car le téléphone chauffe. Laissez-le refroidir, puis touchez Réessayer.",
+    "stoppedBattery": "Assist s’est arrêté car la batterie est faible. Chargez le téléphone, puis touchez Réessayer.",
+    "heavyRecipeTitle": "Le téléphone n’est pas en charge",
+    "heavyRecipeConfirm": "{{title}} est une recette longue qui peut vider la batterie. L’exécuter quand même ?",
+    "heavyRecipeRun": "Exécuter quand même"
   },
   "lock": {
     "title": "Encrypted block",

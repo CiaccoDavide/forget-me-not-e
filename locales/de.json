@@ -659,7 +659,9 @@
     "themeMoss": "Moos",
     "themeInk": "Tinte",
     "modelsWifiOnly": "Modelle nur über WLAN laden",
-    "modelsWifiOnlyHelp": "Stimmen, Diktier- und Assist-Modelle sind 60 MB bis 1,5 GB groß. Über mobile Daten fragt die App vor dem Download."
+    "modelsWifiOnlyHelp": "Stimmen, Diktier- und Assist-Modelle sind 60 MB bis 1,5 GB groß. Über mobile Daten fragt die App vor dem Download.",
+    "heavyRecipesChargingOnly": "Lange Rezepte nur beim Laden ausführen",
+    "heavyRecipesChargingOnlyHelp": "Lange Assist-Rezepte wie der Wochenrückblick fragen nach, wenn das Telefon nicht lädt. Assist stoppt immer, wenn das Telefon heiß wird oder der Akku auf 15 % fällt."
   },
   "vault": {
     "openFolder": "Vault-Ordner öffnen",
@@ -1299,7 +1301,12 @@
     "cardsInsert": "Ausgewählte einfügen ({{count}})",
     "cardsInserted": "{{count}} Karteikarten zur Notiz hinzugefügt.",
     "cardsKeep": "Karte {{n}} behalten",
-    "cardsHeading": "Karteikarten"
+    "cardsHeading": "Karteikarten",
+    "stoppedThermal": "Assist wurde angehalten, weil das Telefon heiß wird. Lass es abkühlen und tippe dann auf Erneut versuchen.",
+    "stoppedBattery": "Assist wurde angehalten, weil der Akku fast leer ist. Lade das Telefon und tippe dann auf Erneut versuchen.",
+    "heavyRecipeTitle": "Telefon wird nicht geladen",
+    "heavyRecipeConfirm": "{{title}} ist ein langes Rezept und kann den Akku leeren. Trotzdem ausführen?",
+    "heavyRecipeRun": "Trotzdem ausführen"
   },
   "lock": {
     "title": "Encrypted block",

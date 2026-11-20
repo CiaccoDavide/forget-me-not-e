@@ -659,7 +659,9 @@
     "themeMoss": "モス",
     "themeInk": "インク",
     "modelsWifiOnly": "モデルは Wi-Fi でのみダウンロード",
-    "modelsWifiOnlyHelp": "音声、音声入力、Assist のモデルは 60 MB〜1.5 GB あります。モバイルデータ通信中はダウンロード前に確認します。"
+    "modelsWifiOnlyHelp": "音声、音声入力、Assist のモデルは 60 MB〜1.5 GB あります。モバイルデータ通信中はダウンロード前に確認します。",
+    "heavyRecipesChargingOnly": "長いレシピは充電中のみ実行",
+    "heavyRecipesChargingOnlyHelp": "週次レビューなどの長い Assist レシピは、充電していないときに確認します。端末が熱くなったりバッテリーが 15 % まで減ったりすると、Assist は常に停止します。"
   },
   "vault": {
     "openFolder": "vault フォルダを開く",
@@ -1299,7 +1301,12 @@
     "cardsInsert": "選択したカードを挿入（{{count}}）",
     "cardsInserted": "{{count}} 枚のカードをノートに追加しました。",
     "cardsKeep": "カード {{n}} を残す",
-    "cardsHeading": "フラッシュカード"
+    "cardsHeading": "フラッシュカード",
+    "stoppedThermal": "端末が熱くなっているため Assist を停止しました。冷めてから「再試行」をタップしてください。",
+    "stoppedBattery": "バッテリー残量が少ないため Assist を停止しました。充電してから「再試行」をタップしてください。",
+    "heavyRecipeTitle": "充電していません",
+    "heavyRecipeConfirm": "{{title}} は長いレシピで、バッテリーを消費することがあります。実行しますか？",
+    "heavyRecipeRun": "実行する"
   },
   "lock": {
     "title": "Encrypted block",

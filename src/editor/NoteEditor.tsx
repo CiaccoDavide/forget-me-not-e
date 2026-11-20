@@ -1307,6 +1307,7 @@ export function NoteEditor({
         prompt: recipe.prompt,
         body: capRecipeBody(content),
         selectionAction: false,
+        heavy: recipe.heavy || undefined,
       });
       setAssistOpen(true);
     },

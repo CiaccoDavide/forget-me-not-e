@@ -659,7 +659,9 @@
     "themeMoss": "苔藓",
     "themeInk": "墨色",
     "modelsWifiOnly": "仅在 Wi-Fi 下下载模型",
-    "modelsWifiOnlyHelp": "语音、听写和 Assist 模型大小为 60 MB 至 1.5 GB。使用移动数据时，下载前会先询问。"
+    "modelsWifiOnlyHelp": "语音、听写和 Assist 模型大小为 60 MB 至 1.5 GB。使用移动数据时，下载前会先询问。",
+    "heavyRecipesChargingOnly": "仅在充电时运行耗时配方",
+    "heavyRecipesChargingOnlyHelp": "每周回顾等耗时的 Assist 配方在未充电时会先询问。手机过热或电量降到 15% 时，Assist 总会停止。"
   },
   "vault": {
     "openFolder": "打开 vault 文件夹",
@@ -1299,7 +1301,12 @@
     "cardsInsert": "插入所选（{{count}}）",
     "cardsInserted": "已向笔记添加 {{count}} 张闪卡。",
     "cardsKeep": "保留第 {{n}} 张卡片",
-    "cardsHeading": "闪卡"
+    "cardsHeading": "闪卡",
+    "stoppedThermal": "手机温度过高，Assist 已停止。等手机降温后点“重试”。",
+    "stoppedBattery": "电量不足，Assist 已停止。给手机充电后点“重试”。",
+    "heavyRecipeTitle": "手机未在充电",
+    "heavyRecipeConfirm": "{{title}} 是耗时较长的配方，可能消耗较多电量。仍要运行吗？",
+    "heavyRecipeRun": "仍要运行"
   },
   "lock": {
     "title": "Encrypted block",

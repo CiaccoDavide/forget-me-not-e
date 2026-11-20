@@ -2,7 +2,11 @@ package com.davidecondense.forgetmenote
 
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.net.ConnectivityManager
+import android.os.BatteryManager
+import android.os.Build
+import android.os.PowerManager
 import android.net.Uri
 import android.os.Bundle
 import android.webkit.JavascriptInterface
@@ -72,6 +76,26 @@ class MainActivity : TauriActivity() {
     fun isMeteredNetwork(): Boolean {
       val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
       return cm.isActiveNetworkMetered
+    }
+
+    /**
+     * Battery level, charging and thermal status for Assist's guardrails
+     * (#187): {"level":0-100,"charging":bool,"thermal":0-6}.
+     */
+    @JavascriptInterface
+    fun powerState(): String {
+      val battery = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+      val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+      val scale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+      val percent = if (level >= 0 && scale > 0) level * 100 / scale else -1
+      // On power = plugged in (a full or paused battery on a charger isn't draining).
+      val charging = (battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
+      val thermal = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        (getSystemService(Context.POWER_SERVICE) as PowerManager).currentThermalStatus
+      } else {
+        0
+      }
+      return "{\"level\":$percent,\"charging\":$charging,\"thermal\":$thermal}"
     }
 
     @JavascriptInterface

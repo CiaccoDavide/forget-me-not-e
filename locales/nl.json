@@ -659,7 +659,9 @@
     "themeMoss": "Mos",
     "themeInk": "Inkt",
     "modelsWifiOnly": "Modellen alleen via wifi downloaden",
-    "modelsWifiOnlyHelp": "Stemmen, dicteer- en Assist-modellen zijn 60 MB tot 1,5 GB. Op mobiele data vraagt de app eerst."
+    "modelsWifiOnlyHelp": "Stemmen, dicteer- en Assist-modellen zijn 60 MB tot 1,5 GB. Op mobiele data vraagt de app eerst.",
+    "heavyRecipesChargingOnly": "Lange recepten alleen tijdens opladen",
+    "heavyRecipesChargingOnlyHelp": "Lange Assist-recepten zoals de weekreview vragen eerst als de telefoon niet oplaadt. Assist stopt altijd als de telefoon warm wordt of de batterij tot 15 % zakt."
   },
   "vault": {
     "openFolder": "Vault-map openen",
@@ -1299,7 +1301,12 @@
     "cardsInsert": "Selectie invoegen ({{count}})",
     "cardsInserted": "{{count}} flashcards aan de notitie toegevoegd.",
     "cardsKeep": "Kaart {{n}} behouden",
-    "cardsHeading": "Flashcards"
+    "cardsHeading": "Flashcards",
+    "stoppedThermal": "Assist is gestopt omdat de telefoon warm wordt. Laat hem afkoelen en tik dan op Opnieuw.",
+    "stoppedBattery": "Assist is gestopt omdat de batterij bijna leeg is. Laad de telefoon op en tik dan op Opnieuw.",
+    "heavyRecipeTitle": "Telefoon laadt niet op",
+    "heavyRecipeConfirm": "{{title}} is een lang recept en kan de batterij leegtrekken. Toch uitvoeren?",
+    "heavyRecipeRun": "Toch uitvoeren"
   },
   "lock": {
     "title": "Encrypted block",

@@ -659,7 +659,9 @@
     "themeMoss": "Muschio",
     "themeInk": "Inchiostro",
     "modelsWifiOnly": "Scarica i modelli solo in Wi-Fi",
-    "modelsWifiOnlyHelp": "Voci, modelli di dettatura e di Assist pesano da 60 MB a 1,5 GB. Con i dati mobili l'app chiede prima di scaricarli."
+    "modelsWifiOnlyHelp": "Voci, modelli di dettatura e di Assist pesano da 60 MB a 1,5 GB. Con i dati mobili l'app chiede prima di scaricarli.",
+    "heavyRecipesChargingOnly": "Esegui le ricette lunghe solo in carica",
+    "heavyRecipesChargingOnlyHelp": "Le ricette lunghe di Assist, come la revisione settimanale, chiedono conferma se il telefono non è in carica. Assist si ferma sempre se il telefono si scalda o la batteria scende al 15 %."
   },
   "vault": {
     "openFolder": "Apri cartella vault",
@@ -1299,7 +1301,12 @@
     "cardsInsert": "Inserisci selezionate ({{count}})",
     "cardsInserted": "Aggiunte {{count}} flashcard alla nota.",
     "cardsKeep": "Mantieni la scheda {{n}}",
-    "cardsHeading": "Flashcard"
+    "cardsHeading": "Flashcard",
+    "stoppedThermal": "Assist si è fermato perché il telefono si sta scaldando. Lascialo raffreddare, poi tocca Riprova.",
+    "stoppedBattery": "Assist si è fermato perché la batteria è scarica. Metti in carica il telefono, poi tocca Riprova.",
+    "heavyRecipeTitle": "Il telefono non è in carica",
+    "heavyRecipeConfirm": "{{title}} è una ricetta lunga e può consumare la batteria. Eseguirla comunque?",
+    "heavyRecipeRun": "Esegui comunque"
   },
   "lock": {
     "title": "Blocco cifrato",

@@ -133,6 +133,11 @@ pub fn set_models_wifi_only(enabled: bool) -> Result<(), String> {
 }
 
 #[tauri::command]
+pub fn set_heavy_recipes_charging_only(enabled: bool) -> Result<(), String> {
+    github::set_heavy_recipes_charging_only(enabled)
+}
+
+#[tauri::command]
 pub fn set_github_releases_repo(repo: Option<String>) -> Result<(), String> {
     github::set_github_releases_repo(repo)
 }

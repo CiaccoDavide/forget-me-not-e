@@ -9,7 +9,7 @@ import { ReadAloudSettings } from "../../tts/ReadAloudSettings";
 import { ProgressBar } from "../../ui/ProgressBar";
 import { STT_LANGUAGES, STT_WHISPER_SIZES } from "../config";
 import { useSettingsCtx } from "./SettingsCtx";
-import { ModelDownloadsSetting } from "./ModelDownloadsSetting";
+import { PhoneAiSettings } from "./PhoneAiSettings";
 import { whisperSizesFor } from "../downloadGuard";
 import { isMobilePlatform } from "../platform";
 
@@ -35,7 +35,7 @@ export function AiTab() {
             {t("settings.aiTabIntro")}
           </p>
         )}
-        {!searching && <ModelDownloadsSetting />}
+        {!searching && <PhoneAiSettings />}
 
         {show("assist") && (
         <section className="tmn-card settings-ai-section" data-settings-section="assist">

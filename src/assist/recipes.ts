@@ -11,6 +11,8 @@ export type AssistRecipe = {
   mode: AssistRecipeMode;
   /** Built-in recipes are not editable in Settings. */
   builtin?: boolean;
+  /** Long generation: on phones it can wait for a charger (#187). */
+  heavy?: boolean;
 };
 
 export type AssistRecipesFile = {
@@ -37,6 +39,7 @@ type BuiltinDef = {
   titleKey: string;
   prompt: string;
   mode: AssistRecipeMode;
+  heavy?: boolean;
 };
 
 const BUILTIN_DEFS: BuiltinDef[] = [
@@ -46,6 +49,7 @@ const BUILTIN_DEFS: BuiltinDef[] = [
     prompt:
       "Weekly review: list wins, open loops, and 3 priorities for next week. Be concise.",
     mode: "note",
+    heavy: true,
   },
   {
     id: "meeting-actions",
@@ -83,6 +87,7 @@ export function builtinRecipes(t: TFunction): AssistRecipe[] {
     prompt: d.prompt,
     mode: d.mode,
     builtin: true,
+    ...(d.heavy ? { heavy: true } : {}),
   }));
 }
 

@@ -31,6 +31,13 @@ import {
 import type { AssistThread, AssistThreadSummary } from "../vault/types";
 import { getAppConfig } from "../app/config";
 import { currentPlatform } from "../app/platform";
+import { workspaceConfirm } from "../app/downloadGuard";
+import {
+  heavyRecipeNeedsConfirm,
+  powerStopReason,
+  readPowerState,
+  type PowerStopReason,
+} from "./powerGuard";
 import { assistBudgets, retryHistory } from "./phoneAssist";
 import {
   assistCancel,
@@ -88,6 +95,8 @@ export type AssistSeed =
       selectionAction?: boolean;
       /** Flashcards recipe: fronts already in the note, to skip duplicates (#112). */
       cardFronts?: string[];
+      /** Long recipe: on phones it can wait for a charger (#187). */
+      heavy?: boolean;
     };
 
 export type AssistSelectionActions = {
@@ -199,8 +208,9 @@ export function AssistPanel({
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   busyRef.current = busy;
-  /** Set when Android backgrounding stopped the reply, to offer Retry (#148). */
-  const backgroundStopRef = useRef(false);
+  /** Why Android stopped the reply (#148 background, #187 heat / battery), to offer Retry. */
+  const stopReasonRef = useRef<"background" | PowerStopReason | null>(null);
+  const [interruptReason, setInterruptReason] = useState<"background" | PowerStopReason | null>(null);
   const budgets = useMemo(() => assistBudgets(currentPlatform()), []);
 
   // Android: never hold the model (or keep generating) while the app is
@@ -210,7 +220,7 @@ export function AssistPanel({
     const onVisibility = () => {
       if (!document.hidden) return;
       if (busyRef.current) {
-        backgroundStopRef.current = true;
+        stopReasonRef.current = "background";
         void assistCancel().catch(() => undefined);
       }
       void assistUnload().catch(() => undefined);
@@ -218,6 +228,23 @@ export function AssistPanel({
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
+
+  // Android: stop cleanly when the phone runs hot or the battery is low
+  // (#187), checked as a reply starts and every few seconds while it runs.
+  // The partial reply stays and Retry resends the turn.
+  useEffect(() => {
+    if (!busy || currentPlatform() !== "android") return;
+    const check = () => {
+      if (stopReasonRef.current) return;
+      const reason = powerStopReason(readPowerState());
+      if (!reason) return;
+      stopReasonRef.current = reason;
+      void assistCancel().catch(() => undefined);
+    };
+    check();
+    const id = window.setInterval(check, 3000);
+    return () => window.clearInterval(id);
+  }, [busy]);
   const [progress, setProgress] = useState<string | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [awaitingFirstToken, setAwaitingFirstToken] = useState(false);
@@ -618,9 +645,16 @@ export function AssistPanel({
         setMessages((prev) => {
           latestMessages = prev.map((m) => {
             if (m.id !== streamId) return m;
+            const reason = stopReasonRef.current;
             const notes = [
               result.trimmed ? t("assist.trimmedNote") : "",
-              result.cancelled ? t("assist.stoppedNote") : "",
+              result.cancelled
+                ? reason === "thermal"
+                  ? t("assist.stoppedThermal")
+                  : reason === "battery"
+                    ? t("assist.stoppedBattery")
+                    : t("assist.stoppedNote")
+                : "",
             ].filter(Boolean);
             return {
               ...m,
@@ -632,8 +666,11 @@ export function AssistPanel({
           });
           return latestMessages;
         });
-        if (result.cancelled && backgroundStopRef.current) setInterruptedReply(true);
-        backgroundStopRef.current = false;
+        if (result.cancelled && stopReasonRef.current) {
+          setInterruptReason(stopReasonRef.current);
+          setInterruptedReply(true);
+        }
+        stopReasonRef.current = null;
         if (proposal) setPendingActions(proposal);
       } catch (e) {
         if (pendingTokens) flushTokens();
@@ -745,30 +782,60 @@ export function AssistPanel({
         { selectionAction: true, diffOriginal: seed.selection },
       );
     } else if (seed.kind === "recipe") {
-      const prompt = seed.prompt.trim() || seed.title.trim();
-      const body = seed.body.trim();
-      const userContent = body
-        ? `${prompt}\n\n---\n${body}\n---`
-        : prompt;
-      const selectionAction = seed.selectionAction === true;
-      setReviewedIds(new Set());
-      setMessages([
-        {
-          id: nextId(),
-          role: "user",
-          content: userContent,
-          selectionAction: selectionAction || undefined,
-        },
-      ]);
-      void runCompletion(
-        [{ role: "user", content: userContent }],
-        SYSTEM_CHAT,
-        seed.cardFronts
-          ? { cardFronts: seed.cardFronts }
-          : selectionAction
-            ? { selectionAction: true, diffOriginal: body || undefined }
-            : undefined,
-      );
+      const run = () => {
+        const prompt = seed.prompt.trim() || seed.title.trim();
+        const body = seed.body.trim();
+        const userContent = body
+          ? `${prompt}\n\n---\n${body}\n---`
+          : prompt;
+        const selectionAction = seed.selectionAction === true;
+        setReviewedIds(new Set());
+        setMessages([
+          {
+            id: nextId(),
+            role: "user",
+            content: userContent,
+            selectionAction: selectionAction || undefined,
+          },
+        ]);
+        void runCompletion(
+          [{ role: "user", content: userContent }],
+          SYSTEM_CHAT,
+          seed.cardFronts
+            ? { cardFronts: seed.cardFronts }
+            : selectionAction
+              ? { selectionAction: true, diffOriginal: body || undefined }
+              : undefined,
+        );
+      };
+      // Phones: a heavy recipe on battery asks first when the user wants
+      // long recipes only while charging (#187).
+      if (seed.heavy && currentPlatform() === "android") {
+        const title = seed.title;
+        void (async () => {
+          const cfg = await getAppConfig().catch(() => null);
+          const power = readPowerState();
+          const ask = heavyRecipeNeedsConfirm({
+            heavy: true,
+            chargingOnly: cfg?.heavyRecipesChargingOnly === true,
+            charging: power ? power.charging : null,
+          });
+          if (
+            ask &&
+            !(await workspaceConfirm(t("assist.heavyRecipeConfirm", { title }), {
+              title: t("assist.heavyRecipeTitle"),
+              confirmLabel: t("assist.heavyRecipeRun"),
+              cancelLabel: t("common.cancel"),
+            }))
+          ) {
+            seedHandled.current = null; // let the same recipe run next time
+            return;
+          }
+          run();
+        })();
+      } else {
+        run();
+      }
     } else if (seed.kind === "chat" && seed.prompt?.trim()) {
       const prompt = seed.prompt.trim();
       setMessages([{ id: nextId(), role: "user", content: prompt }]);
@@ -1036,9 +1103,13 @@ export function AssistPanel({
         {interruptedReply && !busy && (
           <div className="assist-interrupted" role="status">
             <p className="muted">
-              {messages[messages.length - 1]?.stopped
-                ? t("assist.stoppedInBackground")
-                : t("assist.noReplyInterrupted")}
+              {!messages[messages.length - 1]?.stopped
+                ? t("assist.noReplyInterrupted")
+                : interruptReason === "thermal"
+                  ? t("assist.stoppedThermal")
+                  : interruptReason === "battery"
+                    ? t("assist.stoppedBattery")
+                    : t("assist.stoppedInBackground")}
             </p>
             <button
               type="button"

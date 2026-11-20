@@ -259,11 +259,16 @@ fn cactus_slug(model_id: &str) -> String {
 fn cactus_bundle_candidates(model_id: &str) -> Result<Vec<PathBuf>, String> {
     let slug = cactus_slug(model_id);
     let weights = assist_dir()?.join("weights");
-    let home = std::env::var_os("HOME")
+    // The ~/.cache copy is a desktop convenience; Android apps have no HOME,
+    // which used to fail Assist status on phones (#187).
+    let cache = std::env::var_os("HOME")
         .or_else(|| std::env::var_os("USERPROFILE"))
-        .map(PathBuf::from)
-        .ok_or_else(|| "Cannot resolve home directory".to_string())?;
-    let cache = home.join(".cache").join("cactus").join("weights");
+        .map(|home| {
+            PathBuf::from(home)
+                .join(".cache")
+                .join("cactus")
+                .join("weights")
+        });
     let suffixes = ["-cq4", "-cq", ""];
     let mut out = Vec::new();
     for suffix in suffixes {
@@ -273,7 +278,9 @@ fn cactus_bundle_candidates(model_id: &str) -> Result<Vec<PathBuf>, String> {
             format!("{slug}{suffix}")
         };
         out.push(weights.join(&name));
-        out.push(cache.join(&name));
+        if let Some(cache) = &cache {
+            out.push(cache.join(&name));
+        }
     }
     Ok(out)
 }

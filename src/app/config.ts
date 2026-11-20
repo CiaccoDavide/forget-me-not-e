@@ -159,6 +159,8 @@ export type AppConfig = {
   wikiPeekEnabled: boolean;
   /** Phones: ask before model downloads on mobile data (#186). */
   modelsWifiOnly: boolean;
+  /** Phones: heavy Assist recipes ask first when not charging (#187). */
+  heavyRecipesChargingOnly: boolean;
   githubReleasesRepo: string | null;
   briefShowOnOpen: boolean;
   briefDismissedDay: string | null;
@@ -234,6 +236,7 @@ export async function getAppConfig(): Promise<AppConfig> {
     editorSpellcheck?: boolean;
     wikiPeekEnabled?: boolean;
     modelsWifiOnly?: boolean;
+    heavyRecipesChargingOnly?: boolean;
     githubReleasesRepo?: string | null;
     briefShowOnOpen?: boolean;
     briefDismissedDay?: string | null;
@@ -331,6 +334,7 @@ export async function getAppConfig(): Promise<AppConfig> {
     editorSpellcheck: raw.editorSpellcheck !== false,
     wikiPeekEnabled: raw.wikiPeekEnabled !== false,
     modelsWifiOnly: raw.modelsWifiOnly !== false,
+    heavyRecipesChargingOnly: raw.heavyRecipesChargingOnly === true,
     githubReleasesRepo: raw.githubReleasesRepo?.trim()
       ? raw.githubReleasesRepo.trim()
       : null,
@@ -560,6 +564,10 @@ export async function setCustomCssPath(path: string | null): Promise<void> {
 
 export async function setLastSeenVersion(version: string): Promise<void> {
   await invoke("set_last_seen_version", { version });
+}
+
+export async function setHeavyRecipesChargingOnly(enabled: boolean): Promise<void> {
+  await invoke("set_heavy_recipes_charging_only", { enabled });
 }
 
 export async function setModelsWifiOnly(enabled: boolean): Promise<void> {

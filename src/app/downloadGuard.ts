@@ -45,6 +45,14 @@ export function setDownloadConfirm(fn: ConfirmFn): () => void {
   };
 }
 
+/** The workspace's themed confirm (false when no workspace is mounted). */
+export function workspaceConfirm(
+  message: string,
+  opts?: { title?: string; confirmLabel?: string; cancelLabel?: string },
+): Promise<boolean> {
+  return confirmFn ? confirmFn(message, opts) : Promise.resolve(false);
+}
+
 function meteredNow(): boolean | null {
   try {
     const bridge = window.FmnAndroid as { isMeteredNetwork?: () => boolean } | undefined;

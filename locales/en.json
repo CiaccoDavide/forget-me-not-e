@@ -659,7 +659,9 @@
     "themeMoss": "Moss",
     "themeInk": "Ink",
     "modelsWifiOnly": "Download models on Wi-Fi only",
-    "modelsWifiOnlyHelp": "Voices, Dictation and Assist models are 60 MB to 1.5 GB. On mobile data the app asks before downloading one."
+    "modelsWifiOnlyHelp": "Voices, Dictation and Assist models are 60 MB to 1.5 GB. On mobile data the app asks before downloading one.",
+    "heavyRecipesChargingOnly": "Run long recipes only while charging",
+    "heavyRecipesChargingOnlyHelp": "Long Assist recipes such as Weekly review ask first when the phone isn't charging. Assist always stops if the phone runs hot or the battery drops to 15 %."
   },
   "pdf": {
     "toggle": "Toggle PDF pane",
@@ -1343,7 +1345,12 @@
     "cardsInsert": "Insert selected ({{count}})",
     "cardsInserted": "Added {{count}} flashcards to the note.",
     "cardsKeep": "Keep card {{n}}",
-    "cardsHeading": "Flashcards"
+    "cardsHeading": "Flashcards",
+    "stoppedThermal": "Assist stopped because the phone is running hot. Let it cool down, then tap Retry.",
+    "stoppedBattery": "Assist stopped because the battery is low. Charge the phone, then tap Retry.",
+    "heavyRecipeTitle": "Phone isn't charging",
+    "heavyRecipeConfirm": "{{title}} is a long recipe and can drain the battery. Run it anyway?",
+    "heavyRecipeRun": "Run anyway"
   },
   "canvas": {
     "title": "Canvas board",
