@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Android AI bench (#146)
+tools/android-ai-bench/target
+docs/benchmarks/.size.md

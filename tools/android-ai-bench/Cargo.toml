@@ -1,0 +1,31 @@
+# Throwaway on-device AI benchmark for #146 / ADR-0013.
+# Links llama.cpp and sherpa-onnx in-process (no sidecars) and is run on a
+# phone via `adb shell` by scripts/android-ai-bench.sh. Not part of the app.
+[package]
+name = "fmn-ai-bench"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[features]
+default = ["llm", "asr"]
+llm = ["dep:llama-cpp-2"]
+asr = ["dep:sherpa-onnx"]
+
+[dependencies]
+serde_json = "1"
+
+[target.'cfg(target_os = "android")'.dependencies]
+llama-cpp-2 = { version = "=0.1.161", optional = true, default-features = false, features = ["android-static-stdcxx"] }
+sherpa-onnx = { version = "=2.0.2", optional = true, default-features = false, features = ["shared"] }
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+llama-cpp-2 = { version = "=0.1.161", optional = true, default-features = false }
+sherpa-onnx = { version = "=2.0.2", optional = true, default-features = false, features = ["shared"] }
+
+[profile.release]
+opt-level = 3
+strip = true
+lto = "thin"
