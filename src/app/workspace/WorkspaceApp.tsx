@@ -28,6 +28,7 @@ import { useTranslation } from "react-i18next";
 import { AudioCaptureOverlay } from "../../audio";
 import { CommandOverlay, type CommandOverlayHandle } from "../../commands";
 import { commandSurface } from "../../commands/commandSurface";
+import { shouldPromptForCapture } from "../captureFallback";
 import "../../commands/commands.css";
 import {
   loadUserRecipes,
@@ -619,6 +620,12 @@ export function Workspace({
         : brand;
     void setTrayTooltip(tip);
   }, [allTasks, mainMode, t]);
+
+  // Phones: an error belongs to the section it happened in; don't carry
+  // the toast over the next one (#193).
+  useEffect(() => {
+    if (formFactor === "phone") setError(null);
+  }, [mainMode, formFactor]);
 
   // Keep the opt-in semantic index current (#110): after notes settle, embed
   // what changed. Rust no-ops when the feature is off or the model is missing.
@@ -2262,7 +2269,8 @@ export function Workspace({
         result = await quickCapture(undefined, source);
       } catch (err) {
         const msg = errMessage(err);
-        if (!msg.includes(t("vault.clipboardEmpty"))) throw err;
+        // Empty clipboard, or no clipboard API on this platform (#193).
+        if (!shouldPromptForCapture(msg, t("vault.clipboardEmpty"))) throw err;
         const snippet = await prompt(t("vault.quickCapture"), "");
         if (!snippet?.trim()) return;
         result = await quickCapture(snippet.trim(), "prompt");

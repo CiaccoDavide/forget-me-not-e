@@ -309,3 +309,9 @@ html[data-form-factor="phone"] .sidebar .sidebar-presets {
 html[data-form-factor="phone"] .sidebar .sidebar-preset-empty {
   display: none;
 }
+
+/* Toasts sit above the bottom nav and gesture area on phones (#193). */
+html[data-form-factor="phone"] .app-toast,
+html[data-form-factor="phone"] .app-toast-stack {
+  bottom: calc(var(--mobile-nav-height) + var(--safe-bottom) + 0.75rem);
+}
