@@ -78,7 +78,9 @@ impl Capabilities {
             global_shortcut: false,
             background_agent: false,
             sidecars: false,
-            // On-device AI engines: ADR-0013 — stay off until #147 / #148.
+            // On-device AI: ADR-0013 (benchmarked in #146). Engines work in-process on
+            // phones; each flag turns on when #147 (dictation, readAloud) or #148
+            // (assist; needle stays false) wires its engine into the app.
             assist: false,
             dictation: false,
             read_aloud: false,

@@ -2,6 +2,7 @@
 
 ### Added
 
+- Developer: `scripts/android-ai-bench.sh` benchmarks llama.cpp and sherpa-onnx in-process on connected Android phones; results and phone tiers recorded in ADR-0013. (#146)
 - Search shows a "Similar meaning" section under the exact matches when the semantic index is on: notes about the same thing, even with different wording. Only plain-language queries are used; `#tag`, `is:` and other filters stay exact-only. (#184)
 - Related notes also lists notes with similar content (labelled "similar") when the semantic index is on, even without shared links or tags. Uses the stored index only, so no model has to load. (#183)
 - Semantic index (opt-in, Settings → AI → Assist): Assist can find notes by meaning, not just matching words. Uses an on-device Qwen3 Embedding model (downloaded only when you click Download) in a second llama-server that unloads after 3 idle minutes. The index lives in `.forgetmenote/embeddings/`, is never synced, re-embeds only edited notes, and never includes frontmatter, code or `tmn-lock` blocks. Turning it off deletes the index. (#110)

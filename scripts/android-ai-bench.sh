@@ -12,6 +12,9 @@
 #   scripts/android-ai-bench.sh --quick      # smallest models only
 #   scripts/android-ai-bench.sh --size-only  # APK size impact, no phone needed
 #   scripts/android-ai-bench.sh --keep       # leave models on the phone
+#   scripts/android-ai-bench.sh --only llm   # just llama.cpp (or: --only asr)
+#   scripts/android-ai-bench.sh --report-only  # rebuild today's .md from the .jsonl
+#   scripts/android-ai-bench.sh --llm Qwen3.5-4B-Q4_K_M.gguf  # one catalog GGUF only
 #
 # Phone setup: Developer options → USB debugging on, unlock, accept the RSA
 # prompt, keep it unplugged from power if you want battery-realistic numbers.
@@ -31,13 +34,16 @@ OUT_DIR="$ROOT/docs/benchmarks"
 JSONL="$OUT_DIR/android-ai-$DATE.jsonl"
 MD="$OUT_DIR/android-ai-$DATE.md"
 
-SERIAL="" QUICK=0 SIZE_ONLY=0 KEEP=0
+SERIAL="" QUICK=0 SIZE_ONLY=0 KEEP=0 ONLY="" REPORT_ONLY=0 LLM_ONE=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --serial) SERIAL="$2"; shift 2 ;;
     --quick) QUICK=1; shift ;;
     --size-only) SIZE_ONLY=1; shift ;;
     --keep) KEEP=1; shift ;;
+    --only) ONLY="$2"; shift 2 ;;
+    --report-only) REPORT_ONLY=1; shift ;;
+    --llm) LLM_ONE="$2"; ONLY=llm; shift 2 ;;
     -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
@@ -86,7 +92,38 @@ size_report() {
   } | tee "$OUT_DIR/.size.md"
 }
 
+report() {
+python3 - "$JSONL" "$OUT_DIR/.size.md" "$MD" <<'PY'
+import json, sys
+rows = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]
+size = open(sys.argv[2]).read()
+out = ["# Android on-device AI benchmark (#146)", "",
+       "Engines linked in-process (no sidecars), 4 threads, CPU only, run via `adb shell` by `scripts/android-ai-bench.sh`.", ""]
+out += ["## Assist — llama.cpp", "",
+        "| Device | SoC | RAM | Model | Load | Prompt tok/s | TTFT | Gen tok/s | Peak RSS | Battery °C |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+for r in rows:
+    if r.get("engine") == "llama.cpp":
+        out.append(f"| {r['device']} | {r['soc']} | {r['ram_gb']} GB | {r['model']} | {r['load_ms']/1000:.1f} s | {r['prompt_tok_s']} | {r['ttft_ms']/1000:.2f} s ({r['prompt_tokens']} tok) | {r['gen_tok_s']} | {r['peak_rss_mb']} MB | {r['battery_c'][0]}→{r['battery_c'][1]} |")
+out += ["", "## Dictation — sherpa-onnx Whisper (int8)", "",
+        "| Device | SoC | Model | Load | Audio | Decode | RTF | Peak RSS | Text |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+for r in rows:
+    if r.get("engine") == "sherpa-onnx":
+        out.append(f"| {r['device']} | {r['soc']} | whisper-{str(r['model']).removeprefix('w-')} | {r['load_ms']/1000:.1f} s | {r['audio_s']} s | {r['decode_ms']/1000:.2f} s | {r['rtf']} | {r['peak_rss_mb']} MB | {r['text'][:60]} |")
+errors = [r for r in rows if "error" in r]
+if errors:
+    out += ["", "## Errors", ""] + [f"- {r.get('device')}: {r['error']}" for r in errors]
+out += ["", "## APK size impact (arm64-v8a)", "", size.strip(), ""]
+open(sys.argv[3], "w").write("\n".join(out))
+print("\n".join(out))
+PY
+  echo
+  echo "Wrote $MD and $JSONL"
+}
+
 mkdir -p "$OUT_DIR" "$CACHE"
+if [[ $REPORT_ONLY -eq 1 ]]; then report; exit 0; fi
 size_report
 [[ $SIZE_ONLY -eq 1 ]] && exit 0
 
@@ -125,11 +162,14 @@ fetch_whisper() {
 LLMS=("Qwen3.5-0.8B-Q4_K_M.gguf" "Qwen3.5-2B-Q4_K_M.gguf" "Qwen3.5-4B-Q4_K_M.gguf")
 WHISPERS=(tiny base small)
 if [[ $QUICK -eq 1 ]]; then LLMS=("Qwen3.5-0.8B-Q4_K_M.gguf"); WHISPERS=(tiny); fi
+if [[ -n "$LLM_ONE" ]]; then LLMS=("$LLM_ONE"); fi
+if [[ "$ONLY" == llm ]]; then WHISPERS=(); fi
+if [[ "$ONLY" == asr ]]; then LLMS=(); fi
 
 echo "== Models (cache: $CACHE)"
 LLM_PATHS=() WHISPER_DIRS=()
-for id in "${LLMS[@]}"; do LLM_PATHS+=("$(fetch_gguf "$id" | tail -1)"); done
-for s in "${WHISPERS[@]}"; do WHISPER_DIRS+=("$(fetch_whisper "$s")"); done
+for id in ${LLMS[@]+"${LLMS[@]}"}; do LLM_PATHS+=("$(fetch_gguf "$id" | tail -1)"); done
+for s in ${WHISPERS[@]+"${WHISPERS[@]}"}; do WHISPER_DIRS+=("$(fetch_whisper "$s")"); done
 
 echo "== Build bench (llama.cpp + sherpa-onnx)"
 build all full
@@ -145,7 +185,6 @@ if [[ ${#DEVICES[@]} -eq 0 ]]; then
   exit 1
 fi
 
-: > "$JSONL.tmp"
 for dev in "${DEVICES[@]}"; do
   A=("$ADB" -s "$dev")
   model="$("${A[@]}" shell getprop ro.product.model | tr -d '\r')"
@@ -171,26 +210,30 @@ for dev in "${DEVICES[@]}"; do
     line="$("${A[@]}" shell "cd $REMOTE && LD_LIBRARY_PATH=$REMOTE ./fmn-ai-bench $*" | tr -d '\r' | tail -1)"
     temp_after="$("${A[@]}" shell dumpsys battery | awk -F': ' '/temperature/ {print $2/10; exit}' | tr -d '\r')"
     python3 -c 'import json,sys; r=json.loads(sys.argv[1]); r.update(json.loads(sys.argv[2])); r["battery_c"]=[sys.argv[3], sys.argv[4]]; print(json.dumps(r, ensure_ascii=False))' \
-      "$line" "$info" "$temp_before" "$temp_after" | tee -a "$JSONL.tmp"
+      "$line" "$info" "$temp_before" "$temp_after" | tee -a "$JSONL"
   }
 
-  for p in "${LLM_PATHS[@]}"; do
+  for p in ${LLM_PATHS[@]+"${LLM_PATHS[@]}"}; do
     f="$(basename "$p")"
     need_mb=$(( $(fsize "$p") / 1048576 ))
-    free_mb="$("${A[@]}" shell "df -m /data/local/tmp | tail -1" | awk '{print $4}')"
-    if [[ "$f" == Qwen3.5-4B* && "$ram_gb" -lt 8 ]]; then echo "   skip $f: needs ≥ 8 GB RAM"; continue; fi
+    # toybox df has no -m; -k works everywhere.
+    free_mb="$("${A[@]}" shell "df -k /data/local/tmp | tail -1" | awk '{print int($4 / 1024)}')"
+    # 8 GB phones report ~7.3–7.6 GB of MemTotal.
+    if [[ "$f" == Qwen3.5-4B* && "$ram_kb" -lt 7000000 ]]; then echo "   skip $f: needs an 8 GB phone"; continue; fi
     if [[ "${free_mb:-0}" -lt $((need_mb + 500)) ]]; then echo "   skip $f: not enough free storage"; continue; fi
     echo "   llm $f"
-    "${A[@]}" push -q "$p" "$REMOTE/$f"
+    if ! "${A[@]}" push -q "$p" "$REMOTE/$f"; then echo "   push failed: $f (USB dropped?)" >&2; continue; fi
     run llm "$REMOTE/$f" --tokens 128 --threads 4 || true
     [[ $KEEP -eq 1 ]] || "${A[@]}" shell rm -f "$REMOTE/$f"
   done
 
-  for d in "${WHISPER_DIRS[@]}"; do
+  for d in ${WHISPER_DIRS[@]+"${WHISPER_DIRS[@]}"}; do
     s="$(basename "$d" | sed 's/sherpa-onnx-whisper-//')"
     echo "   asr whisper-$s"
     "${A[@]}" shell "mkdir -p $REMOTE/w-$s"
-    "${A[@]}" push -q "$d/$s-encoder.int8.onnx" "$d/$s-decoder.int8.onnx" "$d/$s-tokens.txt" "$d/test_wavs/0.wav" "$REMOTE/w-$s/"
+    if ! "${A[@]}" push -q "$d/$s-encoder.int8.onnx" "$d/$s-decoder.int8.onnx" "$d/$s-tokens.txt" "$d/test_wavs/0.wav" "$REMOTE/w-$s/"; then
+      echo "   push failed: whisper-$s (USB dropped?)" >&2; continue
+    fi
     run asr "$REMOTE/w-$s/$s-encoder.int8.onnx" "$REMOTE/w-$s/$s-decoder.int8.onnx" \
       "$REMOTE/w-$s/$s-tokens.txt" "$REMOTE/w-$s/0.wav" --threads 4 --lang en || true
     [[ $KEEP -eq 1 ]] || "${A[@]}" shell rm -rf "$REMOTE/w-$s"
@@ -199,33 +242,5 @@ for dev in "${DEVICES[@]}"; do
   "${A[@]}" shell svc power stayon false >/dev/null 2>&1 || true
   [[ $KEEP -eq 1 ]] || "${A[@]}" shell rm -rf "$REMOTE"
 done
-mv "$JSONL.tmp" "$JSONL"
+report
 
-# ---------------------------------------------------------------- report
-python3 - "$JSONL" "$OUT_DIR/.size.md" "$MD" <<'PY'
-import json, sys
-rows = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]
-size = open(sys.argv[2]).read()
-out = ["# Android on-device AI benchmark (#146)", "",
-       "Engines linked in-process (no sidecars), 4 threads, CPU only, run via `adb shell` by `scripts/android-ai-bench.sh`.", ""]
-out += ["## Assist — llama.cpp", "",
-        "| Device | SoC | RAM | Model | Load | Prompt tok/s | TTFT | Gen tok/s | Peak RSS | Battery °C |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
-for r in rows:
-    if r.get("engine") == "llama.cpp":
-        out.append(f"| {r['device']} | {r['soc']} | {r['ram_gb']} GB | {r['model']} | {r['load_ms']/1000:.1f} s | {r['prompt_tok_s']} | {r['ttft_ms']/1000:.2f} s ({r['prompt_tokens']} tok) | {r['gen_tok_s']} | {r['peak_rss_mb']} MB | {r['battery_c'][0]}→{r['battery_c'][1]} |")
-out += ["", "## Dictation — sherpa-onnx Whisper (int8)", "",
-        "| Device | SoC | Model | Load | Audio | Decode | RTF | Peak RSS | Text |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
-for r in rows:
-    if r.get("engine") == "sherpa-onnx":
-        out.append(f"| {r['device']} | {r['soc']} | {r['model']} | {r['load_ms']/1000:.1f} s | {r['audio_s']} s | {r['decode_ms']/1000:.2f} s | {r['rtf']} | {r['peak_rss_mb']} MB | {r['text'][:60]} |")
-errors = [r for r in rows if "error" in r]
-if errors:
-    out += ["", "## Errors", ""] + [f"- {r.get('device')}: {r['error']}" for r in errors]
-out += ["", "## APK size impact (arm64-v8a)", "", size.strip(), ""]
-open(sys.argv[3], "w").write("\n".join(out))
-print("\n".join(out))
-PY
-echo
-echo "Wrote $MD and $JSONL"
