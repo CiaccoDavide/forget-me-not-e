@@ -383,8 +383,13 @@ pub fn hf_list_ggufs(input: String) -> Result<HfListing, String> {
 }
 
 /// Download every part of `model`, register it and make it Assist's model.
-#[tauri::command(async)]
-pub fn hf_download_gguf(app: tauri::AppHandle, model: HfModelFile) -> Result<String, String> {
+/// Downloads run off the async runtime (#209).
+#[tauri::command]
+pub async fn hf_download_gguf(app: tauri::AppHandle, model: HfModelFile) -> Result<String, String> {
+    crate::download::off_runtime(move || hf_download_gguf_blocking(app, model)).await
+}
+
+fn hf_download_gguf_blocking(app: tauri::AppHandle, model: HfModelFile) -> Result<String, String> {
     use tauri::Emitter;
     if parse_repo(&model.repo).as_deref() != Some(model.repo.as_str()) {
         return Err("Invalid repository".into());

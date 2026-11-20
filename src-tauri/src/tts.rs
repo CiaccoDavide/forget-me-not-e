@@ -451,8 +451,13 @@ pub fn tts_status(app: AppHandle) -> Result<TtsStatus, String> {
     })
 }
 
-#[tauri::command(async)]
-pub fn tts_voice_download(app: AppHandle, id: String) -> Result<TtsVoiceStatus, String> {
+/// Downloads run off the async runtime (#209).
+#[tauri::command]
+pub async fn tts_voice_download(app: AppHandle, id: String) -> Result<TtsVoiceStatus, String> {
+    crate::download::off_runtime(move || tts_voice_download_blocking(app, id)).await
+}
+
+fn tts_voice_download_blocking(app: AppHandle, id: String) -> Result<TtsVoiceStatus, String> {
     crate::crash::catch_panic(std::panic::AssertUnwindSafe(|| {
         let voice = find_voice(&id).ok_or_else(|| format!("Unknown voice: {id}"))?;
         let dir = voice_dir(&voice.id)?;

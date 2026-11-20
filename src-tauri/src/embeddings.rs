@@ -679,12 +679,20 @@ pub fn semantic_index_status(
 }
 
 /// Download the embedding model (only on an explicit user action).
-#[tauri::command(async)]
-pub fn semantic_index_download(
+#[tauri::command]
+pub async fn semantic_index_download(
     app: AppHandle,
     state: State<'_, AppState>,
 ) -> Result<SemanticIndexStatus, String> {
     let vault = require_vault(&state)?;
+    // Downloads run off the async runtime (#209).
+    crate::download::off_runtime(move || semantic_index_download_blocking(app, vault)).await
+}
+
+fn semantic_index_download_blocking(
+    app: AppHandle,
+    vault: PathBuf,
+) -> Result<SemanticIndexStatus, String> {
     crate::crash::catch_panic(std::panic::AssertUnwindSafe(|| {
         if !model_ready() {
             let m = model();

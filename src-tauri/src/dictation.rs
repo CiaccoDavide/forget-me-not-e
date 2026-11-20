@@ -258,8 +258,13 @@ pub fn whisper_status(app: tauri::AppHandle) -> Result<WhisperStatus, String> {
     })
 }
 
-#[tauri::command(async)]
-pub fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, String> {
+/// Downloads run off the async runtime (#209).
+#[tauri::command]
+pub async fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, String> {
+    crate::download::off_runtime(move || ensure_whisper_model_blocking(app)).await
+}
+
+fn ensure_whisper_model_blocking(app: tauri::AppHandle) -> Result<WhisperStatus, String> {
     #[cfg(target_os = "android")]
     {
         ensure_sherpa_model(&app)?;

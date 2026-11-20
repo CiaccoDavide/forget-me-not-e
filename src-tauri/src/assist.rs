@@ -909,11 +909,15 @@ pub fn assist_status(app: tauri::AppHandle) -> Result<AssistStatus, String> {
     })
 }
 
-#[tauri::command(async)]
-pub fn ensure_assist_cactus(app: tauri::AppHandle) -> Result<AssistStatus, String> {
-    crate::crash::catch_panic(std::panic::AssertUnwindSafe(|| {
-        ensure_assist_cactus_inner(app)
-    }))
+/// Downloads run off the async runtime (#209).
+#[tauri::command]
+pub async fn ensure_assist_cactus(app: tauri::AppHandle) -> Result<AssistStatus, String> {
+    crate::download::off_runtime(move || {
+        crate::crash::catch_panic(std::panic::AssertUnwindSafe(|| {
+            ensure_assist_cactus_inner(app)
+        }))
+    })
+    .await
 }
 
 fn ensure_assist_cactus_inner(app: tauri::AppHandle) -> Result<AssistStatus, String> {
@@ -956,11 +960,15 @@ fn ensure_assist_cactus_inner(app: tauri::AppHandle) -> Result<AssistStatus, Str
     assist_status(app)
 }
 
-#[tauri::command(async)]
-pub fn ensure_assist_llama(app: tauri::AppHandle) -> Result<AssistStatus, String> {
-    crate::crash::catch_panic(std::panic::AssertUnwindSafe(|| {
-        ensure_assist_llama_inner(app)
-    }))
+/// Downloads run off the async runtime (#209).
+#[tauri::command]
+pub async fn ensure_assist_llama(app: tauri::AppHandle) -> Result<AssistStatus, String> {
+    crate::download::off_runtime(move || {
+        crate::crash::catch_panic(std::panic::AssertUnwindSafe(|| {
+            ensure_assist_llama_inner(app)
+        }))
+    })
+    .await
 }
 
 fn ensure_assist_llama_inner(app: tauri::AppHandle) -> Result<AssistStatus, String> {

@@ -120,6 +120,17 @@ fn hash_existing(path: &Path, hasher: &mut Sha256) -> Result<u64, String> {
 }
 
 /// Download `spec` with resume + verification. `progress` is throttled (~4/s).
+/// Run blocking download / extract work on the blocking pool (#209).
+/// Async commands run on a Tokio worker, where a `reqwest::blocking`
+/// client panics when dropped ("Cannot drop a runtime…").
+pub async fn off_runtime<T: Send + 'static>(
+    work: impl FnOnce() -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
+    tauri::async_runtime::spawn_blocking(work)
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 pub fn download(
     spec: &DownloadSpec,
     cancel: &AtomicBool,
@@ -381,6 +392,27 @@ mod tests {
         download(&spec, &AtomicBool::new(false), |_| {}).unwrap();
         assert_eq!(fs::read(&dest).unwrap(), data);
         assert!(!partial_path(&dest).exists());
+    }
+
+    /// #209: commands run inside an async runtime; calling `download`
+    /// there directly panics ("Cannot drop a runtime…"). `off_runtime` works.
+    #[test]
+    fn downloads_from_inside_an_async_runtime() {
+        let data = body(10_000);
+        let (url, _) = serve(data.clone(), true);
+        let dest = tmp().join("r.gguf");
+        let spec = DownloadSpec {
+            url,
+            dest: dest.clone(),
+            sha256: Some(sha(&data)),
+            size: None,
+            bearer: None,
+        };
+        tauri::async_runtime::block_on(off_runtime(move || {
+            download(&spec, &AtomicBool::new(false), |_| {}).map(|_| ())
+        }))
+        .unwrap();
+        assert_eq!(fs::read(&dest).unwrap(), data);
     }
 
     #[test]

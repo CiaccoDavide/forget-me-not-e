@@ -16,6 +16,7 @@
 
 ### Fixed
 
+- Downloading a Read aloud voice, Dictation model, Assist model, Hugging Face GGUF or the semantic index model no longer fails with "Cannot drop a runtime in a context where blocking is not allowed" (#209)
 - Android: every section header follows one phone pattern: titles never collapse, actions wrap to a second row when needed, header buttons and bottom-nav tabs are 44 px touch targets, and keyboard-shortcut tips are hidden on phones (#207)
 - Android: the Notes list no longer scrolls sideways by a few pixels on phones (#206)
 - Android: bottom-nav tabs show a short label under each icon (New, Notes, Brief, Calendar, Focus, More, or whichever modes you pin), sized to fit a 360 px phone in every language (#205)
