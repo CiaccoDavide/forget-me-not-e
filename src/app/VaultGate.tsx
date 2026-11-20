@@ -167,8 +167,9 @@ export function VaultGate({ onOpened }: Props) {
                   title={v.path}
                   onClick={() => run(() => openManagedVault(v.name))}
                 >
+                  {/* Managed vaults live in app storage; the internal path
+                      means nothing to the user (#188). */}
                   <span className="recent-vault-name">{v.name}</span>
-                  <span className="recent-vault-path muted mono">{v.path}</span>
                 </button>
                 <IconBtn
                   icon={X}
