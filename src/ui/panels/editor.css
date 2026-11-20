@@ -529,6 +529,10 @@
   overflow: hidden;
 }
 
+/* @uiw/react-codemirror wraps .cm-editor in a `.cm-theme-*` div; without a
+   height there, 100% resolves to auto, the editor grows to the note's full
+   height and .editor-source clips it — so the source pane can't scroll. */
+.editor-source > [class^="cm-theme"],
 .editor-source .cm-editor,
 .editor-source .cm-scroller {
   height: 100%;
