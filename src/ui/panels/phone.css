@@ -283,3 +283,29 @@ html[data-form-factor="phone"] .sidebar {
 html[data-form-factor="phone"] .phone-main > .editor-pane {
   background: var(--ambient-fill);
 }
+
+/* Phone Notes list (#192): the tree fills the pane and is the only scroller.
+   The views list duplicates the bottom nav / More, so it's hidden here; with
+   it stacked in the same scrolling column the tree was squeezed into a 64 px
+   nested scroller whose rows painted outside it (ghosts, covered rows). */
+html[data-form-factor="phone"] .sidebar .sidebar-mode-nav {
+  display: none;
+}
+
+html[data-form-factor="phone"] .sidebar .note-list {
+  overflow: hidden;
+}
+
+html[data-form-factor="phone"] .sidebar .sidebar-vault {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+html[data-form-factor="phone"] .sidebar .sidebar-presets {
+  flex: none;
+}
+
+/* Empty Saved searches / Perspectives shrink to their header on phones. */
+html[data-form-factor="phone"] .sidebar .sidebar-preset-empty {
+  display: none;
+}
