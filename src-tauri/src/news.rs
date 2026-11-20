@@ -261,9 +261,7 @@ pub fn sniff_image_ext(bytes: &[u8]) -> Option<&'static str> {
     if bytes.len() >= 3 && bytes[0] == 0xff && bytes[1] == 0xd8 && bytes[2] == 0xff {
         return Some("jpg");
     }
-    if bytes.len() >= 8
-        && bytes[..8] == [0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a]
-    {
+    if bytes.len() >= 8 && bytes[..8] == [0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a] {
         return Some("png");
     }
     if bytes.len() >= 6 && (bytes.starts_with(b"GIF87a") || bytes.starts_with(b"GIF89a")) {
@@ -611,22 +609,20 @@ fn attach_thumb_paths(
             let results = &results;
             let done = &done;
             let vault_buf = &vault_buf;
-            scope.spawn(move || {
-                loop {
-                    let url = {
-                        let mut q = queue.lock().unwrap_or_else(|e| e.into_inner());
-                        q.pop_front()
-                    };
-                    let Some(url) = url else { break };
-                    let outcome = download_thumb(client, vault_buf, &url, max_bytes);
-                    {
-                        let mut map = results.lock().unwrap_or_else(|e| e.into_inner());
-                        map.insert(url, outcome);
-                    }
-                    let n = done.fetch_add(1, Ordering::SeqCst) + 1;
-                    if let Some(app) = app {
-                        emit_thumb_progress(app, n, total);
-                    }
+            scope.spawn(move || loop {
+                let url = {
+                    let mut q = queue.lock().unwrap_or_else(|e| e.into_inner());
+                    q.pop_front()
+                };
+                let Some(url) = url else { break };
+                let outcome = download_thumb(client, vault_buf, &url, max_bytes);
+                {
+                    let mut map = results.lock().unwrap_or_else(|e| e.into_inner());
+                    map.insert(url, outcome);
+                }
+                let n = done.fetch_add(1, Ordering::SeqCst) + 1;
+                if let Some(app) = app {
+                    emit_thumb_progress(app, n, total);
                 }
             });
         }
@@ -836,13 +832,7 @@ fn collect_items(vault: &Path) -> Vec<NewsItem> {
 pub fn items(vault: &Path) -> Vec<NewsItem> {
     let cfg = load_config(vault);
     let mut out = collect_items(vault);
-    attach_thumb_paths(
-        vault,
-        &mut out,
-        false,
-        thumb_fetch_max_bytes(&cfg),
-        None,
-    );
+    attach_thumb_paths(vault, &mut out, false, thumb_fetch_max_bytes(&cfg), None);
     out
 }
 
@@ -1240,8 +1230,7 @@ mod tests {
 
     #[test]
     fn first_http_img_src_handles_entities() {
-        let html =
-            r#"<figure><img alt="" src="https://cdn.ex.com/a.jpg?q=1&#038;w=2" /></figure>"#;
+        let html = r#"<figure><img alt="" src="https://cdn.ex.com/a.jpg?q=1&#038;w=2" /></figure>"#;
         assert_eq!(
             first_http_img_src(html).as_deref(),
             Some("https://cdn.ex.com/a.jpg?q=1&w=2")
@@ -1287,7 +1276,10 @@ mod tests {
     fn prepare_thumb_bytes_downscales_large_png() {
         // Noisy 1600×1200 with fast/no-filter PNG → over the store cap.
         let img = image::RgbImage::from_fn(1600, 1200, |x, y| {
-            let v = (x.wrapping_mul(1103515245).wrapping_add(y.wrapping_mul(12345)) % 256) as u8;
+            let v = (x
+                .wrapping_mul(1103515245)
+                .wrapping_add(y.wrapping_mul(12345))
+                % 256) as u8;
             image::Rgb([v, v.wrapping_add(37), v.wrapping_add(91)])
         });
         let mut png = Vec::new();

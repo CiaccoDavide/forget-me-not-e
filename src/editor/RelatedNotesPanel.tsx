@@ -34,7 +34,9 @@ export function RelatedNotesPanel({ related, onOpen }: Props) {
                         ? t("notes.relatedWiki")
                         : r === "backlink"
                           ? t("notes.relatedBacklink")
-                          : t("notes.relatedTag"),
+                          : r === "similar"
+                            ? t("notes.relatedSimilar")
+                            : t("notes.relatedTag"),
                     )
                     .join(" · ")}
                 </span>

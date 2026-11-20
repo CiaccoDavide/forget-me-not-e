@@ -156,6 +156,7 @@ pub fn run() {
             embeddings::semantic_index_sync,
             embeddings::semantic_index_cancel,
             embeddings::semantic_index_query,
+            embeddings::semantic_index_similar_notes,
             embeddings::semantic_index_clear,
             embeddings::semantic_index_delete_model,
             hf::hf_list_ggufs,

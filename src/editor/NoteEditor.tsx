@@ -73,7 +73,8 @@ import {
   type UnlinkedHit,
 } from "../meta/unlinkedMentions";
 import { bodiesFromCorpus } from "../meta/transclusion";
-import { relatedNotesFor } from "../meta/relatedNotes";
+import { relatedNotesFor, type SimilarNote } from "../meta/relatedNotes";
+import { semanticIndexSimilarNotes } from "../assist/semanticIndex";
 import { parsePdfLink } from "../pdf/parsePdfLink";
 import { PdfPane } from "../pdf/PdfPane";
 import {
@@ -374,9 +375,23 @@ export function NoteEditor({
       }),
     [notePath, corpus, unlinkedMinLength],
   );
+  // Similar content from the opt-in semantic index (#183); [] when off.
+  const [similarNotes, setSimilarNotes] = useState<SimilarNote[]>([]);
+  useEffect(() => {
+    let live = true;
+    setSimilarNotes([]);
+    void semanticIndexSimilarNotes(notePath)
+      .then((s) => {
+        if (live) setSimilarNotes(s);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [notePath]);
   const related = useMemo(
-    () => relatedNotesFor(notePath, indexedNotes, 8),
-    [notePath, indexedNotes],
+    () => relatedNotesFor(notePath, indexedNotes, 8, similarNotes),
+    [notePath, indexedNotes, similarNotes],
   );
 
   const jumpToHeading = useCallback((line: number) => {

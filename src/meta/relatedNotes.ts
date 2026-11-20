@@ -5,37 +5,49 @@ export type RelatedNote = {
   path: string;
   name: string;
   score: number;
-  reasons: ("wiki" | "backlink" | "tag")[];
+  reasons: RelatedReason[];
 };
+
+export type RelatedReason = "wiki" | "backlink" | "tag" | "similar";
+
+/** Note-level similarity from the opt-in semantic index (#183); cosine 0–1. */
+export type SimilarNote = { path: string; score: number };
+
+/** A perfect semantic match weighs 2: less than a direct wiki link (3). */
+const SIMILAR_WEIGHT = 2;
 
 function normPath(path: string): string {
   return path.replace(/\\/g, "/").toLowerCase();
 }
 
-/** Rank nearby notes by wiki links, backlinks, and shared tags (no embeddings). */
+/**
+ * Rank nearby notes by wiki links, backlinks and shared tags, plus notes with
+ * similar content when the semantic index supplies `similar` (#183).
+ */
 export function relatedNotesFor(
   notePath: string,
   notes: IndexedNote[],
   limit = 8,
+  similar: SimilarNote[] = [],
 ): RelatedNote[] {
   const self = notes.find((n) => normPath(n.path) === normPath(notePath));
   if (!self) return [];
 
   const scores = new Map<
     string,
-    { note: IndexedNote; score: number; reasons: Set<"wiki" | "backlink" | "tag"> }
+    { note: IndexedNote; score: number; reasons: Set<RelatedReason> }
   >();
 
   const bump = (
     note: IndexedNote,
     amount: number,
-    reason: "wiki" | "backlink" | "tag",
+    reason: RelatedReason,
   ) => {
     if (normPath(note.path) === normPath(notePath)) return;
     const cur = scores.get(note.path) ?? {
       note,
       score: 0,
-      reasons: new Set<"wiki" | "backlink" | "tag">(),
+      reasons: new Set<RelatedReason>(),
     };
     cur.score += amount;
     cur.reasons.add(reason);
@@ -62,6 +74,11 @@ export function relatedNotesFor(
       }
       if (shared > 0) bump(note, shared, "tag");
     }
+  }
+
+  for (const hit of similar) {
+    const target = byPath.get(normPath(hit.path));
+    if (target && hit.score > 0) bump(target, SIMILAR_WEIGHT * hit.score, "similar");
   }
 
   return [...scores.values()]

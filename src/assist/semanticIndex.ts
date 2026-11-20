@@ -1,6 +1,7 @@
 /** Opt-in semantic vault index (#110, ADR-0014). Rust: `src-tauri/src/embeddings.rs`. */
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import type { SimilarNote } from "../meta/relatedNotes";
 import type { SemanticHit } from "./vaultContext";
 
 export type SemanticIndexStatus = {
@@ -47,6 +48,17 @@ export function semanticIndexQuery(
     query,
     limit: opts?.limit ?? null,
     excludePath: opts?.excludePath ?? null,
+  });
+}
+
+/** Notes with similar content, for Related notes (#183). [] when off. */
+export function semanticIndexSimilarNotes(
+  path: string,
+  limit?: number,
+): Promise<SimilarNote[]> {
+  return invoke<SimilarNote[]>("semantic_index_similar_notes", {
+    path,
+    limit: limit ?? null,
   });
 }
 

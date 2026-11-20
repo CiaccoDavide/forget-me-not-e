@@ -1501,6 +1501,7 @@
     "relatedWiki": "wiki",
     "relatedBacklink": "反向链接",
     "relatedTag": "标签",
+    "relatedSimilar": "相似",
     "vaultRoot": "库根目录",
     "treeLabel": "笔记",
     "open": "打开",

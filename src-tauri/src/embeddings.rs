@@ -413,6 +413,58 @@ impl Index {
     }
 }
 
+#[derive(Debug, Clone, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct SimilarNote {
+    pub path: String,
+    pub score: f32,
+}
+
+/// Below this cosine, notes are not shown as "similar" (#183).
+const SIMILAR_MIN_SCORE: f32 = 0.5;
+
+impl Index {
+    /// Notes most similar to `path`, from stored vectors only (no model
+    /// call): per other note, the best cosine over all chunk pairs.
+    pub fn similar_notes(&self, path: &str, k: usize, min_score: f32) -> Vec<SimilarNote> {
+        let d = self.dims;
+        let own: Vec<&[f32]> = self
+            .chunks
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| c.path == path)
+            .map(|(i, _)| &self.vectors[i * d..(i + 1) * d])
+            .collect();
+        if own.is_empty() {
+            return Vec::new();
+        }
+        let mut best: BTreeMap<&str, f32> = BTreeMap::new();
+        for (i, c) in self.chunks.iter().enumerate() {
+            if c.path == path {
+                continue;
+            }
+            let v = &self.vectors[i * d..(i + 1) * d];
+            let s = own
+                .iter()
+                .map(|o| o.iter().zip(v).map(|(a, b)| a * b).sum::<f32>())
+                .fold(f32::MIN, f32::max);
+            let e = best.entry(c.path.as_str()).or_insert(f32::MIN);
+            *e = e.max(s);
+        }
+        let mut out: Vec<SimilarNote> = best
+            .into_iter()
+            .filter(|(_, s)| *s >= min_score)
+            .map(|(p, score)| SimilarNote {
+                path: p.to_string(),
+                score,
+            })
+            .collect();
+        out.sort_by(|a, b| b.score.total_cmp(&a.score));
+        out.truncate(k);
+        out
+    }
+}
+
 // ------------------------------------------------------------------- sync
 
 pub trait Embedder {
@@ -752,6 +804,30 @@ pub fn semantic_index_query(
     }))
 }
 
+/// Notes with content similar to `path` (Related notes, #183). Empty when
+/// the feature is off or the note isn't indexed yet.
+#[tauri::command]
+pub fn semantic_index_similar_notes(
+    state: State<'_, AppState>,
+    path: String,
+    limit: Option<usize>,
+) -> Result<Vec<SimilarNote>, String> {
+    let vault = require_vault(&state)?;
+    if !enabled(&vault) {
+        return Ok(Vec::new());
+    }
+    let mut cache = CACHE.lock();
+    if cache.as_ref().is_none_or(|(p, _)| p != &vault) {
+        *cache = Some((vault.clone(), Index::load(&index_dir(&vault), &model().id)));
+    }
+    let index = &cache.as_ref().expect("cache loaded").1;
+    Ok(index.similar_notes(
+        &path.replace('\\', "/"),
+        limit.unwrap_or(5).min(20),
+        SIMILAR_MIN_SCORE,
+    ))
+}
+
 /// Lines `start..=end` (capped) of a note as it is now on disk.
 fn read_lines(path: &Path, start: usize, end: usize) -> String {
     let Ok(content) = std::fs::read_to_string(path) else {
@@ -950,6 +1026,28 @@ mod tests {
         let other = Index::load(&dir, "model-b");
         assert!(other.notes.is_empty() && other.chunks.is_empty(), "rebuild");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn similar_notes_rank_by_best_chunk_and_respect_threshold() {
+        let mut idx = Index::empty("m");
+        let n = notes(&[
+            ("Dogs.md", "# A\ndog\n\n# B\ngarden"),
+            ("Puppy.md", "puppy"),
+            ("Garden.md", "garden"),
+            ("Tax.md", "tax invoice"),
+        ]);
+        sync(&mut idx, &n, &stub());
+        let sim = idx.similar_notes("Dogs.md", 5, 0.5);
+        let paths: Vec<&str> = sim.iter().map(|s| s.path.as_str()).collect();
+        assert!(
+            paths.contains(&"Puppy.md") && paths.contains(&"Garden.md"),
+            "{sim:?}"
+        );
+        assert!(!paths.contains(&"Tax.md"), "below threshold");
+        assert!(!paths.contains(&"Dogs.md"), "never itself");
+        assert!(idx.similar_notes("Unknown.md", 5, 0.0).is_empty());
+        assert_eq!(idx.similar_notes("Dogs.md", 1, 0.0).len(), 1);
     }
 
     #[test]

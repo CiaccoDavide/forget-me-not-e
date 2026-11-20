@@ -1501,6 +1501,7 @@
     "relatedWiki": "wiki",
     "relatedBacklink": "link zwrotny",
     "relatedTag": "tag",
+    "relatedSimilar": "podobna",
     "vaultRoot": "Katalog główny sejfu",
     "treeLabel": "Notatki",
     "open": "Otwórz",

@@ -845,6 +845,7 @@
     "relatedWiki": "wiki",
     "relatedBacklink": "backlink",
     "relatedTag": "tag",
+    "relatedSimilar": "similar",
     "vaultRoot": "Vault root",
     "treeLabel": "Notes",
     "open": "Open",
