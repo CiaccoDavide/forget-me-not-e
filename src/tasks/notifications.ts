@@ -9,6 +9,33 @@ import { t } from "../i18n";
 import { dueUrgency } from "./parse";
 import { scanVaultTasks, upcomingIncomplete } from "./scan";
 import type { TaskItem } from "./types";
+import { createNotificationPermission } from "./notificationPermission";
+
+/** Per-device flag: the in-context prompt was shown once (#202). */
+const ASKED_KEY = "fmn.notificationPermissionAsked";
+let askedThisSession = false;
+
+/** Ask once, in context; background work only checks (#202). */
+export const notificationPermission = createNotificationPermission({
+  isGranted: isPermissionGranted,
+  request: requestPermission,
+  wasAsked: () => {
+    if (askedThisSession) return true;
+    try {
+      return localStorage.getItem(ASKED_KEY) === "1";
+    } catch {
+      return false;
+    }
+  },
+  markAsked: () => {
+    askedThisSession = true;
+    try {
+      localStorage.setItem(ASKED_KEY, "1");
+    } catch {
+      /* storage unavailable: the session flag still holds */
+    }
+  },
+});
 
 const notified = new Set<string>();
 const alarmNotified = new Set<string>();
@@ -59,19 +86,22 @@ export function isQuietHours(
   return cur >= s || cur < e;
 }
 
-export async function ensureNotificationPermission(): Promise<boolean> {
-  let granted = await isPermissionGranted();
-  if (!granted) {
-    const permission = await requestPermission();
-    granted = permission === "granted";
-  }
-  return granted;
+/**
+ * In-context request (setting a reminder, an alarm, starting Focus):
+ * shows the system dialog at most once per device. Pass `explicit` for
+ * the Settings button, where the user asked for it.
+ */
+export function ensureNotificationPermission(
+  opts: { explicit?: boolean } = {},
+): Promise<boolean> {
+  return notificationPermission.request(opts);
 }
 
 export async function checkAndNotifyAlarms(): Promise<void> {
   if (isQuietHours()) return;
 
-  const granted = await ensureNotificationPermission();
+  // Background check: never prompts (#202).
+  const granted = await notificationPermission.has();
   if (!granted) return;
 
   let due;
@@ -111,7 +141,8 @@ export async function checkAndNotifyTasks(): Promise<void> {
 
   if (isQuietHours()) return;
 
-  const granted = await ensureNotificationPermission();
+  // Background poll: never prompts (#202).
+  const granted = await notificationPermission.has();
   if (!granted) return;
 
   await checkAndNotifyAlarms();

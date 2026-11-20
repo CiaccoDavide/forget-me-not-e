@@ -8,6 +8,7 @@ import {
   type Alarm,
 } from "../alarms/api";
 import { IconBtn } from "../ui/IconBtn";
+import { ensureNotificationPermission } from "../tasks/notifications";
 
 type Props = {
   onStatus: (msg: string) => void;
@@ -67,6 +68,8 @@ export function AlarmsSection({ onStatus }: Props) {
                 return;
               }
               const at = `${alarmDate} ${alarmTime}`;
+              // In context: this alarm will notify (#202).
+              void ensureNotificationPermission();
               void upsertAlarm({ at, label: alarmLabel.trim() })
                 .then(() => {
                   setAlarmLabel("");

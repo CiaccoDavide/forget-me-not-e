@@ -153,7 +153,7 @@ export function SystemTab() {
                 type="button"
                 className="btn"
                 onClick={() => {
-                  void ensureNotificationPermission().then((ok: any) => {
+                  void ensureNotificationPermission({ explicit: true }).then((ok: any) => {
                     setNotifGranted(ok);
                     setOkMsg(
                       ok

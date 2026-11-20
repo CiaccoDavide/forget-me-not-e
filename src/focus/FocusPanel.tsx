@@ -13,6 +13,7 @@ import {
 } from "../app/config";
 import {
   ensureNotificationPermission,
+  notificationPermission,
   isQuietHours,
 } from "../tasks/notifications";
 import { IconBtn } from "../ui/IconBtn";
@@ -311,7 +312,8 @@ export function FocusPanel({
         setStatus(t("notifications.phaseCompleteQuiet"));
         return;
       }
-      const ok = await ensureNotificationPermission();
+      // The phase just ended on its own: check, don't prompt (#202).
+      const ok = await notificationPermission.has();
       if (!ok) {
         setStatus(t("notifications.phaseCompleteBlocked"));
         return;
@@ -750,6 +752,8 @@ export function FocusPanel({
   const onStart = () => {
     if (!selected) return;
     setStatus(null);
+    // In context: the timer will notify when it ends (#202).
+    void ensureNotificationPermission();
     maybeStartChime();
     const now = Date.now();
     mapSelected((tm) => {

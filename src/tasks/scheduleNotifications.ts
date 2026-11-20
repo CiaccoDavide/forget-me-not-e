@@ -6,8 +6,6 @@ import {
   cancel,
   createChannel,
   Importance,
-  isPermissionGranted,
-  requestPermission,
   Schedule,
   sendNotification,
   Visibility,
@@ -17,7 +15,7 @@ import { parseEvents } from "../events/parse";
 import { t } from "../i18n";
 import { hasCapability } from "../app/platform";
 import { localVault } from "../vault/api";
-import { isQuietHours } from "./notifications";
+import { isQuietHours, notificationPermission } from "./notifications";
 import {
   notificationIdFor,
   planAlarmNotifications,
@@ -26,13 +24,9 @@ import {
 } from "./schedulePlan";
 import { scanVaultTasks, upcomingIncomplete } from "./scan";
 
-async function ensurePermission(): Promise<boolean> {
-  let granted = await isPermissionGranted();
-  if (!granted) {
-    const permission = await requestPermission();
-    granted = permission === "granted";
-  }
-  return granted;
+/** Scheduling runs in the background: check only, never prompt (#202). */
+function ensurePermission(): Promise<boolean> {
+  return notificationPermission.has();
 }
 
 export const NOTIFICATION_CHANNELS = [

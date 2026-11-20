@@ -120,6 +120,7 @@ import {
   type RecurrenceRule,
   type TaskItem,
 } from "../tasks/types";
+import { ensureNotificationPermission } from "../tasks/notifications";
 import { IconBtn } from "../ui/IconBtn";
 import { ToolbarMenu, type ToolbarMenuItem } from "../ui/ToolbarMenu";
 import { useDialog } from "../ui/useDialog";
@@ -558,6 +559,8 @@ export function NoteEditor({
 
   const applyDueFromPicker = useCallback(
     (datePart: string) => {
+      // In context: a due date can notify (#202).
+      void ensureNotificationPermission();
       const timePart = dueTimeRef.current?.value?.trim() || null;
       const view = viewRef.current;
       const lineText = view
@@ -593,6 +596,7 @@ export function NoteEditor({
   }, []);
 
   const applyEventFromPicker = useCallback((datePart: string) => {
+    void ensureNotificationPermission(); // in context (#202)
     const view = viewRef.current;
     if (!view) return;
     const timePart = eventTimeRef.current?.value?.trim() || null;
