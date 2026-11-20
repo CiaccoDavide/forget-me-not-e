@@ -3,9 +3,12 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import { getAppConfig } from "./app/config";
 import { initI18n } from "./i18n";
+import { startAndroidInsets } from "./app/androidBridge";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
 
 async function boot() {
+  // Real system-bar insets from MainActivity (#189); no-op elsewhere.
+  startAndroidInsets();
   let locale = "en";
   try {
     const cfg = await getAppConfig();

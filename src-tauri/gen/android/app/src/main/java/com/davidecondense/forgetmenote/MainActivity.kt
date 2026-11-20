@@ -3,13 +3,59 @@ package com.davidecondense.forgetmenote
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : TauriActivity() {
+  /** Latest system-bar insets in CSS px, as JSON for the page (#189). */
+  @Volatile private var insetsJson = "{\"top\":0,\"right\":0,\"bottom\":0,\"left\":0}"
+
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
     handleShareIntent(intent)
+  }
+
+  /**
+   * The WebView reports env(safe-area-inset-*) as 0 although the app draws
+   * edge-to-edge, so measure the real insets here and hand them to the page
+   * (`src/app/androidBridge.ts`), plus let it pick bar icon colours (#189).
+   */
+  override fun onWebViewCreate(webView: WebView) {
+    super.onWebViewCreate(webView)
+    webView.addJavascriptInterface(SystemBarsBridge(), "FmnAndroid")
+    ViewCompat.setOnApplyWindowInsetsListener(webView) { _, insets ->
+      val bars = insets.getInsets(
+        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+      )
+      val d = resources.displayMetrics.density
+      val json = "{\"top\":${bars.top / d},\"right\":${bars.right / d}," +
+        "\"bottom\":${bars.bottom / d},\"left\":${bars.left / d}}"
+      if (json != insetsJson) {
+        insetsJson = json
+        webView.evaluateJavascript("window.__fmnInsets && window.__fmnInsets($json)", null)
+      }
+      insets // don't consume: the WebView still handles the keyboard
+    }
+    ViewCompat.requestApplyInsets(webView)
+  }
+
+  private inner class SystemBarsBridge {
+    @JavascriptInterface
+    fun getInsets(): String = insetsJson
+
+    @JavascriptInterface
+    fun setDarkSystemBars(dark: Boolean) {
+      runOnUiThread {
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        controller.isAppearanceLightStatusBars = !dark
+        controller.isAppearanceLightNavigationBars = !dark
+      }
+    }
   }
 
   override fun onNewIntent(intent: Intent) {

@@ -12,6 +12,9 @@
   justify-items: center;
   overflow-y: auto;
   padding: 1.5rem;
+  /* Edge-to-edge on Android: keep the card clear of the system bars (#189). */
+  padding-top: max(1.5rem, var(--safe-top));
+  padding-bottom: max(1.5rem, var(--safe-bottom));
 }
 
 .vault-gate-card {

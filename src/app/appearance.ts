@@ -1,4 +1,5 @@
 /** Appearance: theme presets, fonts, accent override. */
+import { setAndroidSystemBars } from "./androidBridge";
 
 export const APP_THEMES = [
   "dark",
@@ -411,6 +412,7 @@ export function applyAppearance(opts: AppearanceOpts) {
 
   persistAppearanceBoot(theme);
   el.style.colorScheme = themeMode(theme);
+  setAndroidSystemBars(themeMode(theme)); // #189
   el.style.backgroundColor = themeBootBg(theme);
   if (document.body) {
     document.body.style.backgroundColor = themeBootBg(theme);
