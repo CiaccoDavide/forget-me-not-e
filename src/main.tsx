@@ -9,6 +9,10 @@ import { ErrorBoundary } from "./ui/ErrorBoundary";
 async function boot() {
   // Real system-bar insets from MainActivity (#189); no-op elsewhere.
   startAndroidInsets();
+  // Read aloud media session: audio focus, notification, screen-off (#185).
+  if (window.FmnAndroid) {
+    void import("./tts/androidMedia").then((m) => m.startAndroidMediaSession());
+  }
   let locale = "en";
   try {
     const cfg = await getAppConfig();

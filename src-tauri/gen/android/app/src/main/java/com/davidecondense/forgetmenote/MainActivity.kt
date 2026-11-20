@@ -14,6 +14,9 @@ class MainActivity : TauriActivity() {
   /** Latest system-bar insets in CSS px, as JSON for the page (#189). */
   @Volatile private var insetsJson = "{\"top\":0,\"right\":0,\"bottom\":0,\"left\":0}"
 
+  /** Read aloud audio focus / noisy receiver / media service (#185). */
+  private val readAloud by lazy { ReadAloudController(this) }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
@@ -28,6 +31,11 @@ class MainActivity : TauriActivity() {
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
     webView.addJavascriptInterface(SystemBarsBridge(), "FmnAndroid")
+    ReadAloudMedia.sink = { cmd ->
+      runOnUiThread {
+        webView.evaluateJavascript("window.__fmnMedia && window.__fmnMedia('$cmd')", null)
+      }
+    }
     ViewCompat.setOnApplyWindowInsetsListener(webView) { _, insets ->
       val bars = insets.getInsets(
         WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
@@ -56,6 +64,27 @@ class MainActivity : TauriActivity() {
         controller.isAppearanceLightNavigationBars = !dark
       }
     }
+
+    @JavascriptInterface
+    fun mediaStart(labelsJson: String) {
+      runOnUiThread { readAloud.start(labelsJson) }
+    }
+
+    @JavascriptInterface
+    fun mediaState(playing: Boolean) {
+      runOnUiThread { readAloud.setPlaying(playing) }
+    }
+
+    @JavascriptInterface
+    fun mediaStop() {
+      runOnUiThread { readAloud.stop() }
+    }
+  }
+
+  override fun onDestroy() {
+    readAloud.stop()
+    ReadAloudMedia.sink = null
+    super.onDestroy()
   }
 
   override fun onNewIntent(intent: Intent) {
