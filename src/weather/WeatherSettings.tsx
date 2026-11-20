@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getAppConfig } from "../app/config";
+import { useFormFactor } from "../app/platform";
 import {
   prefsFromAppConfig,
   setWeatherMapEnabled,
@@ -31,6 +32,7 @@ function samePlace(a: WeatherSavedPlace, lat: number, lon: number): boolean {
 
 export function WeatherSettings({ onOk, onError }: Props) {
   const { t } = useTranslation();
+  const phone = useFormFactor() === "phone";
   const [prefs, setPrefs] = useState<WeatherPrefs>({
     enabled: false,
     placeLabel: null,
@@ -236,6 +238,60 @@ export function WeatherSettings({ onOk, onError }: Props) {
       .finally(() => setBusy(false));
   };
 
+  const coordsBody = (
+    <>
+      <p className="tmn-help muted">{t("weather.coordsHelp")}</p>
+      <div className="tmn-form-row settings-row-wrap">
+        <input
+          className="field settings-flex-1"
+          value={coordLat}
+          inputMode="decimal"
+          placeholder={t("weather.coordsLatPlaceholder")}
+          aria-label={t("weather.coordsLatPlaceholder")}
+          onChange={(e) => {
+            setCoordLat(e.target.value);
+            setCoordError(null);
+          }}
+        />
+        <input
+          className="field settings-flex-1"
+          value={coordLon}
+          inputMode="decimal"
+          placeholder={t("weather.coordsLonPlaceholder")}
+          aria-label={t("weather.coordsLonPlaceholder")}
+          onChange={(e) => {
+            setCoordLon(e.target.value);
+            setCoordError(null);
+          }}
+        />
+      </div>
+      <div className="tmn-form-row settings-row-wrap settings-mt">
+        <input
+          className="field settings-flex-1"
+          value={coordLabel}
+          placeholder={t("weather.coordsLabelPlaceholder")}
+          aria-label={t("weather.coordsLabelPlaceholder")}
+          onChange={(e) => setCoordLabel(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              addByCoords();
+            }
+          }}
+        />
+        <button
+          type="button"
+          className="btn"
+          disabled={busy || !coordLat.trim() || !coordLon.trim()}
+          onClick={addByCoords}
+        >
+          {t("weather.coordsAdd")}
+        </button>
+      </div>
+      {coordError ? <p className="tmn-error">{coordError}</p> : null}
+    </>
+  );
+
   return (
     <>
       <div className="tmn-section-title">{t("weather.settingsTitle")}</div>
@@ -341,56 +397,18 @@ export function WeatherSettings({ onOk, onError }: Props) {
           ))}
         </ul>
       ) : null}
-      <div className="tmn-section-title settings-mt-xl">{t("weather.coordsTitle")}</div>
-      <p className="tmn-help muted">{t("weather.coordsHelp")}</p>
-      <div className="tmn-form-row settings-row-wrap">
-        <input
-          className="field settings-flex-1"
-          value={coordLat}
-          inputMode="decimal"
-          placeholder={t("weather.coordsLatPlaceholder")}
-          aria-label={t("weather.coordsLatPlaceholder")}
-          onChange={(e) => {
-            setCoordLat(e.target.value);
-            setCoordError(null);
-          }}
-        />
-        <input
-          className="field settings-flex-1"
-          value={coordLon}
-          inputMode="decimal"
-          placeholder={t("weather.coordsLonPlaceholder")}
-          aria-label={t("weather.coordsLonPlaceholder")}
-          onChange={(e) => {
-            setCoordLon(e.target.value);
-            setCoordError(null);
-          }}
-        />
-      </div>
-      <div className="tmn-form-row settings-row-wrap settings-mt">
-        <input
-          className="field settings-flex-1"
-          value={coordLabel}
-          placeholder={t("weather.coordsLabelPlaceholder")}
-          aria-label={t("weather.coordsLabelPlaceholder")}
-          onChange={(e) => setCoordLabel(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              addByCoords();
-            }
-          }}
-        />
-        <button
-          type="button"
-          className="btn"
-          disabled={busy || !coordLat.trim() || !coordLon.trim()}
-          onClick={addByCoords}
-        >
-          {t("weather.coordsAdd")}
-        </button>
-      </div>
-      {coordError ? <p className="tmn-error">{coordError}</p> : null}
+      {/* Phone (#201): coordinates are an advanced path, folded away. */}
+      {phone ? (
+        <details className="details-block settings-mt-xl">
+          <summary>{t("weather.coordsTitle")}</summary>
+          <div className="details-block-body">{coordsBody}</div>
+        </details>
+      ) : (
+        <>
+          <div className="tmn-section-title settings-mt-xl">{t("weather.coordsTitle")}</div>
+          {coordsBody}
+        </>
+      )}
       <div className="tmn-section-title settings-mt-xl">{t("weather.units")}</div>
       <p className="tmn-help muted">{t("weather.unitsHelp")}</p>
       <div className="tmn-form-row settings-row-wrap">

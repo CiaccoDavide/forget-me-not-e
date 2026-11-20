@@ -93,3 +93,26 @@
   gap: 0.2rem;
   margin-top: 0.15rem;
 }
+
+/* Phone (#201): title + count on one row; search and actions below. */
+html[data-form-factor="phone"] .media-library > .editor-toolbar {
+  height: auto;
+  flex-wrap: wrap;
+  row-gap: 0.35rem;
+  padding-block: 0.4rem;
+}
+html[data-form-factor="phone"] .media-library > .editor-toolbar > .editor-toolbar-left {
+  flex: 1 1 100%;
+  gap: 0.5rem;
+}
+html[data-form-factor="phone"] .media-library > .editor-toolbar > .editor-toolbar-right {
+  flex: 1 1 100%;
+}
+html[data-form-factor="phone"] .media-library .media-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+html[data-form-factor="phone"] .media-library .editor-toolbar-left .muted {
+  white-space: nowrap;
+}

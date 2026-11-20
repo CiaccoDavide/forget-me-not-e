@@ -260,6 +260,7 @@
     "connectionSetup": "接続の設定",
     "oauthClientId": "OAuth Client ID",
     "oauthHelp": "Device Flow 対応の GitHub OAuth アプリ。Git が PATH に必要です。",
+    "oauthHelpMobile": "GitHub OAuth アプリ（Device Flow）でサインインします。同期はアプリ内で行われ、ほかに何もインストールする必要はありません。",
     "oauthClientIdAria": "GitHub OAuth Client ID",
     "account": "アカウント",
     "signOut": "サインアウト",
@@ -310,6 +311,7 @@
     "conflictGuidanceUsePanel": "Use the Conflict timeline above to pick Ours/Theirs per file, then Continue rebase.",
     "conflictRevealPrompt": "Open the vault folder in Finder / Explorer for a terminal escape hatch?",
     "conflictEscapeHelp": "Escape hatch: in a terminal inside the vault, run git add … then git rebase --continue, or git rebase --abort. Then Sync again.",
+    "conflictEscapeHelpMobile": "ここで競合を解決できない場合は、Git のあるコンピューターで解決してから、もう一度同期してください。",
     "conflictOpenTimeline": "Sync conflict — open the Conflict timeline on Sync."
   },
   "settings": {
@@ -1478,7 +1480,7 @@
     "invalid": "Invalid flashcard fence",
     "invalidHint": "Use Front, a --- line, then Back.",
     "dueCount": "{{due}} due · {{total}} cards in vault",
-    "noneInVault": "No tmn-card fences in the vault yet. Insert → Flashcard…",
+    "noneInVault": "フラッシュカードはまだありません。ノートで 挿入 → フラッシュカード を選ぶと追加できます。",
     "caughtUp": "Caught up — nothing due right now.",
     "reveal": "答えを表示",
     "openNote": "Open note",

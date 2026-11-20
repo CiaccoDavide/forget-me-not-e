@@ -260,6 +260,7 @@
     "connectionSetup": "연결 설정",
     "oauthClientId": "OAuth Client ID",
     "oauthHelp": "Device Flow GitHub OAuth 앱. PATH에 Git 필요.",
+    "oauthHelpMobile": "GitHub OAuth 앱(Device Flow)으로 로그인하세요. 동기화는 앱 안에서 이루어지며 따로 설치할 것은 없습니다.",
     "oauthClientIdAria": "GitHub OAuth Client ID",
     "account": "계정",
     "signOut": "로그아웃",
@@ -310,6 +311,7 @@
     "conflictGuidanceUsePanel": "Use the Conflict timeline above to pick Ours/Theirs per file, then Continue rebase.",
     "conflictRevealPrompt": "Open the vault folder in Finder / Explorer for a terminal escape hatch?",
     "conflictEscapeHelp": "Escape hatch: in a terminal inside the vault, run git add … then git rebase --continue, or git rebase --abort. Then Sync again.",
+    "conflictEscapeHelpMobile": "여기서 충돌을 해결할 수 없으면 Git이 있는 컴퓨터에서 마무리한 뒤 다시 동기화하세요.",
     "conflictOpenTimeline": "Sync conflict — open the Conflict timeline on Sync."
   },
   "settings": {
@@ -1478,7 +1480,7 @@
     "invalid": "Invalid flashcard fence",
     "invalidHint": "Use Front, a --- line, then Back.",
     "dueCount": "{{due}} due · {{total}} cards in vault",
-    "noneInVault": "No tmn-card fences in the vault yet. Insert → Flashcard…",
+    "noneInVault": "아직 플래시카드가 없습니다. 노트에서 삽입 → 플래시카드을(를) 선택해 추가하세요.",
     "caughtUp": "Caught up — nothing due right now.",
     "reveal": "정답 보기",
     "openNote": "Open note",

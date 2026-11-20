@@ -260,6 +260,7 @@
     "connectionSetup": "Configurazione connessione",
     "oauthClientId": "OAuth Client ID",
     "oauthHelp": "App OAuth GitHub con Device Flow. Git nel PATH richiesto.",
+    "oauthHelpMobile": "Accedi con un'app OAuth di GitHub (Device Flow). La sincronizzazione avviene nell'app: non serve installare altro.",
     "oauthClientIdAria": "GitHub OAuth Client ID",
     "account": "Account",
     "signOut": "Esci",
@@ -310,6 +311,7 @@
     "conflictGuidanceUsePanel": "Usa la timeline conflitti sopra per scegliere Ours/Theirs, poi Continua rebase.",
     "conflictRevealPrompt": "Open the vault folder in Finder / Explorer for a terminal escape hatch?",
     "conflictEscapeHelp": "Via di fuga: nel terminale della vault, git add … poi git rebase --continue, oppure git rebase --abort. Poi Sync di nuovo.",
+    "conflictEscapeHelpMobile": "Se un conflitto non si risolve qui, completalo su un computer con Git, poi sincronizza di nuovo.",
     "conflictOpenTimeline": "Conflitto di sync — apri la timeline conflitti in Sync."
   },
   "settings": {
@@ -1478,7 +1480,7 @@
     "invalid": "Blocco flashcard non valido",
     "invalidHint": "Usa Fronte, una riga ---, poi Retro.",
     "dueCount": "{{due}} in scadenza · {{total}} carte nel vault",
-    "noneInVault": "Nessun blocco tmn-card nel vault. Inserisci → Flashcard…",
+    "noneInVault": "Ancora nessuna flashcard. In una nota, scegli Inserisci → Flashcard per aggiungerne una.",
     "caughtUp": "In pari — nulla in scadenza.",
     "reveal": "Mostra risposta",
     "openNote": "Apri nota",

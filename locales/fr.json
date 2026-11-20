@@ -260,6 +260,7 @@
     "connectionSetup": "Configuration de connexion",
     "oauthClientId": "OAuth Client ID",
     "oauthHelp": "App OAuth GitHub avec Device Flow. Git dans le PATH requis.",
+    "oauthHelpMobile": "Connectez-vous avec une application OAuth GitHub (Device Flow). La synchronisation se fait dans l’app : rien d’autre à installer.",
     "oauthClientIdAria": "GitHub OAuth Client ID",
     "account": "Compte",
     "signOut": "Se déconnecter",
@@ -310,6 +311,7 @@
     "conflictGuidanceUsePanel": "Use the Conflict timeline above to pick Ours/Theirs per file, then Continue rebase.",
     "conflictRevealPrompt": "Open the vault folder in Finder / Explorer for a terminal escape hatch?",
     "conflictEscapeHelp": "Escape hatch: in a terminal inside the vault, run git add … then git rebase --continue, or git rebase --abort. Then Sync again.",
+    "conflictEscapeHelpMobile": "Si un conflit ne peut pas être résolu ici, terminez-le sur un ordinateur avec Git, puis synchronisez à nouveau.",
     "conflictOpenTimeline": "Sync conflict — open the Conflict timeline on Sync."
   },
   "settings": {
@@ -1478,7 +1480,7 @@
     "invalid": "Invalid flashcard fence",
     "invalidHint": "Use Front, a --- line, then Back.",
     "dueCount": "{{due}} due · {{total}} cards in vault",
-    "noneInVault": "No tmn-card fences in the vault yet. Insert → Flashcard…",
+    "noneInVault": "Aucune flashcard pour l’instant. Dans une note, choisissez Insérer → Flashcard pour en ajouter une.",
     "caughtUp": "Caught up — nothing due right now.",
     "reveal": "Afficher la réponse",
     "openNote": "Open note",

@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { revealLabel, revealPath } from "../app/reveal";
+import { currentPlatform } from "../app/platform";
 import { IconBtn } from "../ui/IconBtn";
 import { useDialog } from "../ui/useDialog";
 import { getVaultPath } from "../vault/api";
@@ -52,6 +53,8 @@ export function SyncPanel({
   openConflictSession = false,
 }: Props) {
   const { t } = useTranslation();
+  // Android syncs with in-process LibGit (ADR-0012): no PATH, no terminal.
+  const mobileGit = currentPlatform() === "android" || currentPlatform() === "ios";
   const { confirm, dialog } = useDialog();
   const [status, setStatus] = useState<GitHubStatus | null>(null);
   const [clientIdDraft, setClientIdDraft] = useState("");
@@ -410,7 +413,9 @@ export function SyncPanel({
           <div className="details-block-body">
             <section>
               <div className="tmn-section-title">{t("sync.oauthClientId")}</div>
-              <p className="sync-help muted">{t("sync.oauthHelp")}</p>
+              <p className="sync-help muted">
+                {t(mobileGit ? "sync.oauthHelpMobile" : "sync.oauthHelp")}
+              </p>
               <div className="sync-row">
                 <input
                   className="field"
@@ -543,7 +548,7 @@ export function SyncPanel({
         </details>
 
         <p className="sync-help muted tmn-mt-4">
-          {t("sync.conflictEscapeHelp")}
+          {t(mobileGit ? "sync.conflictEscapeHelpMobile" : "sync.conflictEscapeHelp")}
         </p>
 
         {okMsg && <div className="sync-ok">{okMsg}</div>}
