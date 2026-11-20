@@ -1,4 +1,7 @@
 //! On-device dictation via whisper.cpp sidecar (no cloud STT).
+//!
+//! On Android the same commands run sherpa-onnx Whisper in-process instead
+//! (`crate::sherpa_android`, ADR-0013 / #147); the UI doesn't branch.
 
 use crate::github::app_data_dir;
 use parking_lot::Mutex;
@@ -219,6 +222,27 @@ fn resolve_sidecar(app: &tauri::AppHandle) -> Result<PathBuf, String> {
 pub fn whisper_status(app: tauri::AppHandle) -> Result<WhisperStatus, String> {
     let language = stt_language();
     let size = stt_size();
+    #[cfg(target_os = "android")]
+    {
+        let _ = &app;
+        let models = models_dir()?;
+        let size = crate::sherpa_android::whisper_size(&size).to_string();
+        let present = crate::sherpa_android::whisper_installed(&models, &size);
+        return Ok(WhisperStatus {
+            ready: present,
+            model_path: present.then(|| {
+                crate::sherpa_android::whisper_dir(&models, &size)
+                    .to_string_lossy()
+                    .to_string()
+            }),
+            sidecar_present: true, // engine is linked in
+            model_present: present,
+            model_name: format!("sherpa-onnx-whisper-{size} (int8)"),
+            language,
+            size,
+        });
+    }
+    #[allow(unreachable_code)]
     let (model_name, _, _, min_bytes, max_bytes) = model_spec(&language, &size);
     let path = model_path_for(&language, &size)?;
     let model_present = model_ready(&path, min_bytes, max_bytes);
@@ -236,6 +260,12 @@ pub fn whisper_status(app: tauri::AppHandle) -> Result<WhisperStatus, String> {
 
 #[tauri::command(async)]
 pub fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, String> {
+    #[cfg(target_os = "android")]
+    {
+        ensure_sherpa_model(&app)?;
+        return whisper_status(app);
+    }
+    #[allow(unreachable_code)]
     let _ = resolve_sidecar(&app)?;
     let language = stt_language();
     let size = stt_size();
@@ -293,6 +323,66 @@ pub fn ensure_whisper_model(app: tauri::AppHandle) -> Result<WhisperStatus, Stri
     whisper_status(app)
 }
 
+/// Android: download the three sherpa Whisper files for the configured size.
+#[cfg(target_os = "android")]
+fn ensure_sherpa_model(app: &tauri::AppHandle) -> Result<(), String> {
+    let models = models_dir()?;
+    let size = crate::sherpa_android::whisper_size(&stt_size()).to_string();
+    if crate::sherpa_android::whisper_installed(&models, &size) {
+        return Ok(());
+    }
+    let dir = crate::sherpa_android::whisper_dir(&models, &size);
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let files = crate::sherpa_android::whisper_files(&size);
+    let total: u64 = files.iter().map(|f| f.size).sum();
+    let name = format!("sherpa-onnx-whisper-{size}");
+    let _ = app.emit(
+        "whisper-model-progress",
+        crate::i18n::t_vars("dictation.downloadingModel", &[("name", &name)]),
+    );
+    let mut before = 0u64;
+    for f in &files {
+        let dest = dir.join(&f.name);
+        if fs::metadata(&dest)
+            .map(|m| m.len() == f.size)
+            .unwrap_or(false)
+        {
+            before += f.size;
+            continue;
+        }
+        let spec = crate::download::DownloadSpec {
+            url: f.url.clone(),
+            dest,
+            sha256: f.sha256.map(str::to_string),
+            size: Some(f.size),
+            bearer: None,
+        };
+        let cancel = crate::download::register("whisper-model");
+        let result = crate::download::download(&spec, &cancel, |p| {
+            let done_mb = format!("{:.0}", (before + p.done) as f64 / 1_048_576.0);
+            let total_mb = format!("{:.0}", total as f64 / 1_048_576.0);
+            let _ = app.emit(
+                "whisper-model-progress",
+                crate::i18n::t_vars(
+                    "dictation.downloadingProgress",
+                    &[("done", &done_mb), ("total", &total_mb)],
+                ),
+            );
+        });
+        crate::download::unregister("whisper-model");
+        result?;
+        before += f.size;
+    }
+    if !crate::sherpa_android::whisper_installed(&models, &size) {
+        return Err("Downloaded dictation model is incomplete".into());
+    }
+    let _ = app.emit(
+        "whisper-model-progress",
+        crate::i18n::t("dictation.modelReady"),
+    );
+    Ok(())
+}
+
 fn unique_tmp_wav() -> Result<PathBuf, String> {
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -308,6 +398,17 @@ fn run_whisper(
     timestamps: bool,
     cancel: Option<Arc<AtomicBool>>,
 ) -> Result<String, String> {
+    #[cfg(target_os = "android")]
+    {
+        let _ = (app, model, timestamps, cancel);
+        return crate::sherpa_android::transcribe_wav(
+            &models_dir()?,
+            &stt_size(),
+            &stt_language(),
+            wav,
+        );
+    }
+    #[allow(unreachable_code)]
     let bin = resolve_sidecar(app)?;
     let language = stt_language();
     let size = stt_size();
@@ -374,6 +475,17 @@ fn clean_transcript(raw: &str) -> String {
 }
 
 fn prepare_model(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+    #[cfg(target_os = "android")]
+    {
+        let _ = app;
+        let models = models_dir()?;
+        let size = stt_size();
+        if !crate::sherpa_android::whisper_installed(&models, &size) {
+            return Err(crate::i18n::t("dictation.modelNotInstalled"));
+        }
+        return Ok(crate::sherpa_android::whisper_dir(&models, &size));
+    }
+    #[allow(unreachable_code)]
     let _ = resolve_sidecar(app)?;
     let language = stt_language();
     let size = stt_size();
@@ -386,6 +498,13 @@ fn prepare_model(app: &tauri::AppHandle) -> Result<PathBuf, String> {
 }
 
 fn is_whisper_audio_ext(path: &Path) -> bool {
+    // Android has no decoder for compressed audio yet: WAV only.
+    if cfg!(target_os = "android") {
+        return path
+            .extension()
+            .and_then(|e| e.to_str())
+            .is_some_and(|e| e.eq_ignore_ascii_case("wav"));
+    }
     path.extension()
         .and_then(|e| e.to_str())
         .map(|e| {
@@ -829,6 +948,11 @@ pub fn transcribe_media_timed(
         .lock()
         .clone()
         .ok_or_else(|| "No vault open".to_string())?;
+    if cfg!(target_os = "android") {
+        // Timestamped meeting transcripts need segment timestamps from the
+        // in-process engine; not wired yet (#147 scope: dictation + read aloud).
+        return Err("Timed transcription isn't available on Android yet".into());
+    }
     crate::crash::catch_panic(std::panic::AssertUnwindSafe(|| {
         let model = prepare_model(&app)?;
         let cleaned = relative.trim_start_matches("./").replace('\\', "/");

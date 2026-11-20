@@ -39,6 +39,12 @@ android {
             }
         }
     }
+    packaging {
+        // sherpa-onnx's build script copies its JNI and C++ wrappers too; the
+        // app only calls the C API from Rust (#147), so leave them out (-5.6 MB).
+        jniLibs.excludes.add("**/libsherpa-onnx-jni.so")
+        jniLibs.excludes.add("**/libsherpa-onnx-cxx-api.so")
+    }
     buildTypes {
         getByName("debug") {
             manifestPlaceholders["usesCleartextTraffic"] = "true"

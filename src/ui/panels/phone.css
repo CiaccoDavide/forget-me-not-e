@@ -186,6 +186,31 @@ html[data-form-factor="phone"] .mobile-format-bar {
   opacity: 0.35;
 }
 
+/* Dictation mic (#147): hold to talk; no long-press callout / text selection. */
+.mobile-format-bar-mic {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.mobile-format-bar-btn--recording {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-format-bar-btn--recording {
+    animation: mobile-mic-pulse 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes mobile-mic-pulse {
+  50% {
+    opacity: 0.7;
+  }
+}
+
 .mobile-format-bar-text {
   font-family: var(--font-mono);
   font-size: 0.85rem;

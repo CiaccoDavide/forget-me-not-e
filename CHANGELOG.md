@@ -2,6 +2,7 @@
 
 ### Added
 
+- Android: Dictation and Read aloud now work on the phone, fully on-device (sherpa-onnx runs inside the app; no system speech services). The phone format bar has a mic: hold to talk, or tap to start and tap again to stop. Dictation models (Whisper tiny / base / small) and voices download only when you ask. Timed meeting transcripts and compressed audio files aren't supported on Android yet. (#147)
 - Developer: `scripts/android-ai-bench.sh` benchmarks llama.cpp and sherpa-onnx in-process on connected Android phones; results and phone tiers recorded in ADR-0013. (#146)
 - Search shows a "Similar meaning" section under the exact matches when the semantic index is on: notes about the same thing, even with different wording. Only plain-language queries are used; `#tag`, `is:` and other filters stay exact-only. (#184)
 - Related notes also lists notes with similar content (labelled "similar") when the semantic index is on, even without shared links or tags. Uses the stored index only, so no model has to load. (#183)

@@ -78,12 +78,11 @@ impl Capabilities {
             global_shortcut: false,
             background_agent: false,
             sidecars: false,
-            // On-device AI: ADR-0013 (benchmarked in #146). Engines work in-process on
-            // phones; each flag turns on when #147 (dictation, readAloud) or #148
-            // (assist; needle stays false) wires its engine into the app.
+            // On-device AI: ADR-0013. Dictation + Read aloud run sherpa-onnx
+            // in-process (#147); Assist waits for #148; needle stays false.
             assist: false,
-            dictation: false,
-            read_aloud: false,
+            dictation: true,
+            read_aloud: true,
             needle: false,
             // In-process LibGit (ADR-0012 / #142).
             git_sync: true,

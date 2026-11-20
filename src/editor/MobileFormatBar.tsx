@@ -14,10 +14,13 @@ import {
   Keyboard,
   Link2,
   List,
+  Mic,
   Redo2,
   Undo2,
 } from "lucide-react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { initialPtt, pttCancel, pttPress, pttRelease, type PttResult } from "./pushToTalk";
 
 export type MobileFormatBarProps = {
   disabled?: boolean;
@@ -36,6 +39,13 @@ export type MobileFormatBarProps = {
   onEvent: () => void;
   onSlash: () => void;
   onHideKeyboard: () => void;
+  /** On-device dictation (#147): hold to talk, or tap to start / stop. */
+  dictation?: {
+    recording: boolean;
+    busy: boolean;
+    onStart: () => void;
+    onStop: () => void;
+  };
 };
 
 type Item = {
@@ -63,8 +73,15 @@ export function MobileFormatBar({
   onEvent,
   onSlash,
   onHideKeyboard,
+  dictation,
 }: MobileFormatBarProps) {
   const { t } = useTranslation();
+  const ptt = useRef(initialPtt);
+  const apply = (r: PttResult) => {
+    ptt.current = r.state;
+    if (r.action === "start") dictation?.onStart();
+    if (r.action === "stop") dictation?.onStop();
+  };
 
   const items: Item[] = [
     { id: "undo", labelKey: "editor.undo", icon: Undo2, run: onUndo },
@@ -123,6 +140,40 @@ export function MobileFormatBar({
       aria-label={t("editor.mobileFormatBar")}
     >
       <div className="mobile-format-bar-scroll">
+        {dictation && (
+          <button
+            type="button"
+            className={`mobile-format-bar-btn mobile-format-bar-mic${
+              dictation.recording ? " mobile-format-bar-btn--recording" : ""
+            }`}
+            title={t(dictation.recording ? "dictation.stopDictate" : "dictation.dictate")}
+            aria-label={t(dictation.recording ? "dictation.stopDictate" : "dictation.dictate")}
+            aria-pressed={dictation.recording}
+            disabled={disabled || (dictation.busy && !dictation.recording)}
+            onContextMenu={(e) => e.preventDefault()}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              e.currentTarget.setPointerCapture?.(e.pointerId);
+              apply(
+                pttPress(ptt.current, e.timeStamp, {
+                  busy: dictation.busy,
+                  recording: dictation.recording,
+                }),
+              );
+            }}
+            onPointerUp={(e) => apply(pttRelease(ptt.current, e.timeStamp))}
+            onPointerCancel={() => apply(pttCancel(ptt.current))}
+            onKeyDown={(e) => {
+              // Keyboard / switch access: Enter or Space toggles.
+              if (e.key !== "Enter" && e.key !== " ") return;
+              e.preventDefault();
+              if (dictation.recording) dictation.onStop();
+              else if (!dictation.busy) dictation.onStart();
+            }}
+          >
+            <Mic size={18} strokeWidth={1.75} aria-hidden />
+          </button>
+        )}
         {items.map((item) => {
           const Icon = item.icon;
           return (

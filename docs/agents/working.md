@@ -117,6 +117,8 @@ Scheduled notifications (#143): mobile `scheduledNotifications` + no `background
 
 Capture (#144): `tauri-plugin-deep-link` on Android (`forgetmenote` scheme); disk queue `{app_data_dir}/capture-queue.jsonl`; `shareTarget` gates phone Quick capture; `ACTION_SEND` / `SEND_MULTIPLE` intent filters + MainActivity → deep-link enqueue; launcher shortcuts; mic/camera permissions in the manifest.
 
+On-device speech (#147 / ADR-0013): `src-tauri/src/sherpa_android.rs` runs sherpa-onnx in-process behind the desktop command names (`whisper_*`, `transcribe_dictation`, `tts_*`), so TS doesn't branch. The `sherpa-onnx` build script copies its `.so` files into `gen/android/app/src/main/jniLibs/` (gitignored; Gradle excludes the unused JNI/C++ wrappers). Phone format bar mic: hold to talk, tap to toggle (`src/editor/pushToTalk.ts`). Re-benchmark engines with `scripts/android-ai-bench.sh`.
+
 External files (#145): `userfiles` allow-list stores path **or** content URI tokens; mobile save/open dialogs enabled (folder picker still off). Vault zip export/import; ICS/OPML via Save picker; mobile backups default to app-private `Backups/`.
 
 On-device AI (ADR-0013 / #146): Android keeps `assist` / `dictation` / `readAloud` / `needle` false until in-process engines land. Direction: sherpa-onnx for TTS+STT (#147), llama.cpp in-process for Assist (#148), Needle optional with palette fallback. No OS speech fallback (ADR-0008).

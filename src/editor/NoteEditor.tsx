@@ -668,6 +668,7 @@ export function NoteEditor({
 
   const formFactor = useFormFactor();
   const physicalKeyboard = useCapability("physicalKeyboard");
+  const dictationAvailable = useCapability("dictation");
   const showMobileFormatBar =
     formFactor === "phone" && !physicalKeyboard && mode === "edit" && !zen;
 
@@ -2737,6 +2738,16 @@ export function NoteEditor({
           }}
           onSlash={() => insertSnippet("/")}
           onHideKeyboard={() => viewRef.current?.contentDOM.blur()}
+          dictation={
+            dictationAvailable
+              ? {
+                  recording: dictateRecording,
+                  busy: dictateBusy,
+                  onStart: startOnDeviceDictate,
+                  onStop: () => void stopOnDeviceDictate(),
+                }
+              : undefined
+          }
         />
       ) : null}
       {onOpenShortcuts && (

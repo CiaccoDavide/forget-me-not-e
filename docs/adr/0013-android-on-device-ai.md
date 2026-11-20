@@ -57,8 +57,8 @@ Findings:
 
 | Feature | Ship in Android v1? | Engine choice | Capability until ready |
 | --- | --- | --- | --- |
-| **Read aloud** | **Yes** (#147) | **sherpa-onnx** in-process (same voice catalog as ADR-0008; Piper voices are lighter than Whisper base) | `readAloud: false` until #147 lands |
-| **Dictation** | **Yes** (#147) | **sherpa-onnx** Whisper int8 in-process. Default **base** (RTF ≈ 0.2); **tiny** for low RAM or live partials; **small** optional | `dictation: false` until #147 lands |
+| **Read aloud** | **Yes** (#147, shipped) | **sherpa-onnx** in-process (same voice catalog as ADR-0008); archives unpacked in Rust | `readAloud: true` |
+| **Dictation** | **Yes** (#147, shipped) | **sherpa-onnx** Whisper int8 in-process (tiny / base / small from the `csukuangfj/sherpa-onnx-whisper-*` mirrors, sha256-checked). Default **base**; WAV-only media transcription; timed meeting transcripts not yet | `dictation: true` |
 | **Assist** | **Yes, phone tier** (#148) | **llama.cpp** in-process via `llama-cpp-2`, no HTTP server. See **Phone tier** | `assist: false` until #148 lands |
 | **Command overlay (Needle)** | **Later / adapted** (#148) | Try **libcactus** Android build; **v1 fallback** = command palette only (`needle: false`) | `needle: false` |
 

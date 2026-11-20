@@ -1,4 +1,6 @@
 //! Offline Read aloud engine: sherpa-onnx sidecar + downloadable Voices (#85).
+//! On Android the same commands synthesize in-process (`crate::sherpa_android`,
+//! ADR-0013 / #147).
 //!
 //! Never calls OS speech APIs. Synthesis writes a WAV under the app cache;
 //! the UI reads bytes via `tts_read_wav` (WKWebView `asset:` / `fetch` is
@@ -346,6 +348,11 @@ fn unregister_request(id: &str) {
 }
 
 fn extract_archive(archive: &Path, dest_dir: &Path) -> Result<(), String> {
+    #[cfg(target_os = "android")]
+    {
+        return crate::sherpa_android::extract_tar_bz2(archive, dest_dir);
+    }
+    #[allow(unreachable_code)]
     fs::create_dir_all(dest_dir).map_err(|e| e.to_string())?;
     let status = Command::new("tar")
         .arg("-xjf")
@@ -435,7 +442,8 @@ pub fn tts_status(app: AppHandle) -> Result<TtsStatus, String> {
         });
     }
     Ok(TtsStatus {
-        sidecar_present: sidecar.is_some(),
+        // Android links the engine in-process.
+        sidecar_present: sidecar.is_some() || cfg!(target_os = "android"),
         sidecar_path: sidecar.map(|p| p.to_string_lossy().into_owned()),
         voices: list,
         default_voice_by_lang,
@@ -599,9 +607,6 @@ pub fn tts_synthesize(
         if !voice_installed(&voice) {
             return Err(format!("Voice not installed: {}", voice.id));
         }
-        let sidecar = find_sidecar(&app).ok_or_else(|| {
-            "sherpa-onnx-offline-tts sidecar missing — run npm run fetch-tts".to_string()
-        })?;
         let speaker = request.speaker.unwrap_or(0);
         let speed = request.speed.unwrap_or(1.0).clamp(0.5, 2.0);
         let key = cache_key(&voice.id, speaker, speed, text);
@@ -620,6 +625,40 @@ pub fn tts_synthesize(
         let dir = voice_dir(&voice.id)?;
         let out_wav = cache_dir()?.join(format!("{request_id}.wav"));
         let spoken = prepare_text(&voice, text);
+        #[cfg(target_os = "android")]
+        {
+            let _ = app.emit(
+                "tts-progress",
+                format!("Synthesizing with {}…", voice.label),
+            );
+            let lexicon = shared_lexicon_path().ok();
+            let result = crate::sherpa_android::synthesize(
+                &voice,
+                &dir,
+                lexicon.as_deref(),
+                speaker,
+                speed,
+                &spoken,
+                &out_wav,
+                cancel.clone(),
+            );
+            unregister_request(&request_id);
+            if let Err(e) = result {
+                let _ = fs::remove_file(&out_wav);
+                return Err(e);
+            }
+            CACHE.lock().insert(key, out_wav.clone());
+            return Ok(TtsSynthesizeResult {
+                path: out_wav.to_string_lossy().into_owned(),
+                sample_rate: voice.sample_rate,
+                cached: false,
+                request_id,
+            });
+        }
+        #[allow(unreachable_code)]
+        let sidecar = find_sidecar(&app).ok_or_else(|| {
+            "sherpa-onnx-offline-tts sidecar missing — run npm run fetch-tts".to_string()
+        })?;
         let args = build_synth_args(&voice, &dir, &out_wav, speaker, speed, &spoken)?;
         let mut cmd = Command::new(&sidecar);
         cmd.args(&args);

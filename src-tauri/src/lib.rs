@@ -26,6 +26,8 @@ mod proc;
 mod profile;
 mod quit;
 mod reminders;
+#[cfg(any(test, target_os = "android"))]
+mod sherpa_android;
 mod state;
 mod sync;
 mod tray;

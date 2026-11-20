@@ -49,6 +49,19 @@ tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
 notify = "7"
 arboard = { version = "3", default-features = false }
 
+# In-process speech engines on Android (ADR-0013 / #147): sherpa-onnx (prebuilt
+# Android libs, copied into gen/android jniLibs by its build script) replaces
+# the desktop whisper-cli / sherpa-onnx-offline-tts sidecars. Voice archives are
+# unpacked in Rust because there is no `tar` to spawn.
+[target.'cfg(target_os = "android")'.dependencies]
+sherpa-onnx = { version = "=2.0.2", default-features = false, features = ["shared"] }
+tar = "0.4"
+bzip2 = "0.6"
+
+[dev-dependencies]
+tar = "0.4"
+bzip2 = "0.6"
+
 [profile.release]
 codegen-units = 1
 lto = true
