@@ -16,6 +16,7 @@
 
 ### Fixed
 
+- Android: every section header follows one phone pattern: titles never collapse, actions wrap to a second row when needed, header buttons and bottom-nav tabs are 44 px touch targets, and keyboard-shortcut tips are hidden on phones (#207)
 - Android: the Notes list no longer scrolls sideways by a few pixels on phones (#206)
 - Android: bottom-nav tabs show a short label under each icon (New, Notes, Brief, Calendar, Focus, More, or whichever modes you pin), sized to fit a 360 px phone in every language (#205)
 - Android: the welcome screen no longer says "Open a folder" or calls vault zips "coming soon"; the vault name has a stacked label and a themed input, and disabled buttons stay readable (#204)

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ShortcutKeys } from "../ui/ShortcutKeys";
 import { getShortcutTips } from "./shortcuts";
+import { useCapability } from "./platform";
 
 const INTERVAL_MS = 6000;
 
@@ -15,6 +16,8 @@ export function ShortcutTip({ onOpenHelp, className }: Props) {
   const tips = getShortcutTips(t);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  // No keyboard (phones): shortcut tips are noise (#207).
+  const physicalKeyboard = useCapability("physicalKeyboard");
 
   useEffect(() => {
     setIndex(0);
@@ -32,7 +35,7 @@ export function ShortcutTip({ onOpenHelp, className }: Props) {
     return () => window.clearInterval(id);
   }, [tips.length, paused]);
 
-  if (tips.length === 0) return null;
+  if (!physicalKeyboard || tips.length === 0) return null;
   const tip = tips[index % tips.length];
 
   return (

@@ -421,3 +421,55 @@ html[data-form-factor="phone"] .sidebar .upcoming-toggle {
 html[data-form-factor="phone"] .sidebar .sidebar-presets:has(.sidebar-preset-empty) {
   display: none;
 }
+
+/* ------------------------------------------------------------------
+   Shared phone pane rules (#207). Every mode's header is an
+   .editor-toolbar with -left (title, counts) and -right (actions):
+   - the actions wrap to a second row when they don't fit beside a
+     7rem title area, so titles never collapse;
+   - header buttons are 44 px touch targets;
+   - form-row and grid children may shrink (min-width: 0).
+   Panes with a dense title row (Calendar, Library) force two rows in
+   their own CSS. Verified by scripts/android-ui-audit.sh.
+   ------------------------------------------------------------------ */
+html[data-form-factor="phone"] .editor-pane > .editor-toolbar {
+  height: auto;
+  min-height: 2.75rem;
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+  padding-block: 0.15rem;
+}
+html[data-form-factor="phone"] .editor-pane > .editor-toolbar > .editor-toolbar-left {
+  flex: 1 1 7rem;
+  min-width: 7rem;
+}
+html[data-form-factor="phone"] .editor-pane > .editor-toolbar > .editor-toolbar-right {
+  margin-inline-start: auto;
+}
+html[data-form-factor="phone"] .editor-toolbar .btn {
+  min-height: 44px;
+}
+html[data-form-factor="phone"] .editor-toolbar .btn-icon,
+html[data-form-factor="phone"] .editor-toolbar .toolbar-menu-trigger {
+  min-width: 44px;
+}
+html[data-form-factor="phone"] .mobile-bottom-nav-btn {
+  min-height: 44px;
+}
+html[data-form-factor="phone"] .editor-toolbar .segmented button {
+  min-width: 40px;
+  min-height: 44px;
+}
+/* Save status: the dot is enough on a phone; the text stays for screen readers. */
+html[data-form-factor="phone"] .editor-toolbar .save-status-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+html[data-form-factor="phone"] .editor-pane .tmn-form-row > *,
+html[data-form-factor="phone"] .editor-pane .tmn-grid > * {
+  min-width: 0;
+}

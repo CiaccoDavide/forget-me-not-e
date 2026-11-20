@@ -10,6 +10,9 @@
  *   FAIL  page-level horizontal scroll
  *   FAIL  elements reaching past the viewport edge
  *   FAIL  horizontal scrollers that aren't on the allowlist below
+ *   FAIL  a pane title truncated to a stub under 48 px (warn when merely truncated)
+ *   FAIL  header / bottom-nav buttons smaller than 44 px (40 px wide in
+ *         segmented controls) — shared phone rules, #207
  *   warn  clipped `overflow: hidden` boxes (content cut without ellipsis)
  *
  * Writes report.md, report.json and one PNG per step to --out.
@@ -137,6 +140,30 @@ function auditPage(allowed) {
       }
     } else if (/(hidden|clip)/.test(cs.overflowX) && cs.textOverflow !== "ellipsis") {
       if (!inAllowed) warns.push({ kind: "clipped", el: label(el), over, text: text(el) });
+    }
+  }
+  // Pane titles must stay readable (#207).
+  for (const title of document.querySelectorAll(".editor-pane > .editor-toolbar .editor-title")) {
+    const r = title.getBoundingClientRect();
+    if (!r.height || title.closest("[hidden]") || getComputedStyle(title).display === "none") continue;
+    if (!title.offsetParent) continue;
+    const cut = title.scrollWidth - title.clientWidth;
+    if (cut <= 1) continue; // fits, however short
+    const entry = { el: label(title), over: cut, text: text(title) };
+    // Squeezed to a stub (Calendar's title once showed as "C…").
+    if (r.width < 48) fails.push({ kind: "title-collapsed", ...entry });
+    else warns.push({ kind: "title-truncated", ...entry });
+  }
+  // Touch targets in pane headers and the bottom nav (#207). Breadcrumb
+  // links are part of the title text and exempt.
+  for (const b of document.querySelectorAll(
+    ".editor-pane > .editor-toolbar button, .mobile-bottom-nav button",
+  )) {
+    if (!b.offsetParent || b.closest(".editor-breadcrumb, .menu-popover")) continue;
+    const r = b.getBoundingClientRect();
+    const minW = b.closest(".segmented") ? 40 : 44;
+    if (r.height < 43.5 || r.width < minW - 0.5) {
+      fails.push({ kind: "small-target", el: label(b), over: Math.round(Math.max(44 - r.height, minW - r.width)), text: text(b) });
     }
   }
   return { vw, fails: fails.slice(0, 20), warns: warns.slice(0, 20) };
