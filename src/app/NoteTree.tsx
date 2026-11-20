@@ -32,6 +32,7 @@ import {
   selectAllVisibleNotes,
   selectNoteRange,
   selectOnlyNote,
+  selectionAfterOpen,
   toggleNotePath,
   type TreeSelection,
   EMPTY_TREE_SELECTION,
@@ -411,7 +412,7 @@ function NoteTreeImpl({
       setSelection((prev) => selectNoteRange(rows, prev, path));
       return;
     }
-    setSelection(selectOnlyNote(path));
+    setSelection(selectionAfterOpen(path, { touch: formFactor === "phone" }));
     onSelectFolder(
       path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : null,
     );

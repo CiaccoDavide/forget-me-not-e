@@ -75,6 +75,18 @@ export function selectOnlyNote(path: string | null): TreeSelection {
   return { paths: new Set([path]), anchor: path };
 }
 
+/**
+ * Selection after opening a note with a plain click/tap. On touch phones a
+ * tap only opens; selecting is a long-press (#191), otherwise the bulk
+ * "1 selected" bar appears on every tap.
+ */
+export function selectionAfterOpen(
+  path: string,
+  opts: { touch: boolean },
+): TreeSelection {
+  return opts.touch ? EMPTY_TREE_SELECTION : selectOnlyNote(path);
+}
+
 /** ⌘/Ctrl-A: all currently visible notes. */
 export function selectAllVisibleNotes(
   rows: readonly TreeKeyRow[],

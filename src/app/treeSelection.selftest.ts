@@ -11,6 +11,7 @@ import {
   selectAllVisibleNotes,
   selectNoteRange,
   selectOnlyNote,
+  selectionAfterOpen,
   toggleNotePath,
   visibleNotePaths,
   type TreeSelection,
@@ -75,5 +76,10 @@ assert(
   decodeNoteDragPaths("", "solo.md").join(",") === "solo.md",
   "legacy single drag",
 );
+
+// Plain tap on a phone opens without selecting (#191); desktop selects.
+assert(selectionAfterOpen("a.md", { touch: false }).paths.has("a.md"), "desktop click selects");
+assert(selectionAfterOpen("a.md", { touch: true }).paths.size === 0, "phone tap opens only");
+assert(selectionAfterOpen("a.md", { touch: true }).anchor === null, "no anchor on phone tap");
 
 console.log("treeSelection.selftest: ok");

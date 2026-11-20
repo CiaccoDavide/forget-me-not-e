@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- Android: tapping a note in the list just opens it; it no longer also selects it and shows the "1 selected" bulk bar. Long-press still selects and opens the note actions. (#191)
 - Android: the status bar is readable again (light icons on dark themes, dark on light), and the bottom bar no longer sits under the gesture handle. The app now uses the phone's real system-bar and camera-cutout sizes, including after rotation. (#189)
 - Android: the welcome screen no longer slides off the right edge once a vault exists, and a tall welcome card scrolls from its top. Vaults on this device no longer show their internal storage path. (#188)
 - Editor: the source pane (with line numbers) scrolls again in Edit and Split view. It used to grow to the note's full height and cut off everything below the fold.
