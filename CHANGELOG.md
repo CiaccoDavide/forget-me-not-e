@@ -2,6 +2,7 @@
 
 ### Added
 
+- Android: model downloads ask first on mobile data, naming the model and its size ("Download models on Wi-Fi only" in Settings → AI, on by default). Pickers follow the phone's RAM: the 2B Assist model needs 6 GB and Whisper small needs 4 GB (#186)
 - Android: Read aloud behaves like a media app. It pauses for calls, other audio apps and unplugged headphones (and waits for you to resume), keeps reading with the screen off, and can be paused or stopped from its notification, the lock screen or headset buttons (#185)
 - Developer: `npm run audit:android-ui` checks every phone screen on an emulator (dark, light and RTL) for content past the screen edge and sideways scrolling, and saves a report with screenshots (#206)
 - Android: Assist works on the phone, fully on-device (llama.cpp runs inside the app). Phones get small models (Qwen3.5 0.8B by default, 2B offered) and a shorter prompt so the first word arrives in seconds. Leaving the app stops the reply and frees the model's memory; come back and tap Retry. Without a Needle runtime, the Command overlay shortcuts open the command palette. (#148)

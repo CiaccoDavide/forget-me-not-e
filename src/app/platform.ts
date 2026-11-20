@@ -173,6 +173,11 @@ export function currentPlatform(): string {
   return document.documentElement.dataset.os ?? "unknown";
 }
 
+/** Android / iOS: on-device storage, metered data, phone RAM tiers. */
+export function isMobilePlatform(os = currentPlatform()): boolean {
+  return os === "android" || os === "ios";
+}
+
 /** Hint for OS voice typing / dictation (local IME — not in-app STT). */
 export function osDictationHint(os = currentPlatform()): string {
   switch (os) {

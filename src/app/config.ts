@@ -157,6 +157,8 @@ export type AppConfig = {
   editorSpellcheck: boolean;
   /** Hover preview of wiki link targets (#107). */
   wikiPeekEnabled: boolean;
+  /** Phones: ask before model downloads on mobile data (#186). */
+  modelsWifiOnly: boolean;
   githubReleasesRepo: string | null;
   briefShowOnOpen: boolean;
   briefDismissedDay: string | null;
@@ -231,6 +233,7 @@ export async function getAppConfig(): Promise<AppConfig> {
     lastSeenVersion?: string | null;
     editorSpellcheck?: boolean;
     wikiPeekEnabled?: boolean;
+    modelsWifiOnly?: boolean;
     githubReleasesRepo?: string | null;
     briefShowOnOpen?: boolean;
     briefDismissedDay?: string | null;
@@ -327,6 +330,7 @@ export async function getAppConfig(): Promise<AppConfig> {
       : null,
     editorSpellcheck: raw.editorSpellcheck !== false,
     wikiPeekEnabled: raw.wikiPeekEnabled !== false,
+    modelsWifiOnly: raw.modelsWifiOnly !== false,
     githubReleasesRepo: raw.githubReleasesRepo?.trim()
       ? raw.githubReleasesRepo.trim()
       : null,
@@ -556,6 +560,10 @@ export async function setCustomCssPath(path: string | null): Promise<void> {
 
 export async function setLastSeenVersion(version: string): Promise<void> {
   await invoke("set_last_seen_version", { version });
+}
+
+export async function setModelsWifiOnly(enabled: boolean): Promise<void> {
+  await invoke("set_models_wifi_only", { enabled });
 }
 
 export async function setWikiPeekEnabled(enabled: boolean): Promise<void> {

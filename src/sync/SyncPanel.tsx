@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { revealLabel, revealPath } from "../app/reveal";
-import { currentPlatform } from "../app/platform";
+import { isMobilePlatform } from "../app/platform";
 import { IconBtn } from "../ui/IconBtn";
 import { useDialog } from "../ui/useDialog";
 import { getVaultPath } from "../vault/api";
@@ -54,7 +54,7 @@ export function SyncPanel({
 }: Props) {
   const { t } = useTranslation();
   // Android syncs with in-process LibGit (ADR-0012): no PATH, no terminal.
-  const mobileGit = currentPlatform() === "android" || currentPlatform() === "ios";
+  const mobileGit = isMobilePlatform();
   const { confirm, dialog } = useDialog();
   const [status, setStatus] = useState<GitHubStatus | null>(null);
   const [clientIdDraft, setClientIdDraft] = useState("");

@@ -46,7 +46,16 @@ export function ttsStatus(): Promise<TtsStatus> {
   return invoke<TtsStatus>("tts_status");
 }
 
-export function ttsVoiceDownload(id: string): Promise<TtsVoiceStatus> {
+export async function ttsVoiceDownload(id: string): Promise<TtsVoiceStatus> {
+  // Phones on mobile data ask before the download (#186).
+  const voice = (await ttsStatus().catch(() => null))?.voices.find((v) => v.id === id);
+  if (!voice?.installed) {
+    const [{ guardModelDownload }, { t }] = await Promise.all([
+      import("../app/downloadGuard"),
+      import("../i18n"),
+    ]);
+    await guardModelDownload(t("downloads.voice", { name: voice?.label ?? id }), voice?.sizeBytes);
+  }
   return invoke<TtsVoiceStatus>("tts_voice_download", { id });
 }
 

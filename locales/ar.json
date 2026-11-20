@@ -657,7 +657,9 @@
     "themeGraphite": "غرافيت",
     "themeCopper": "نحاسي",
     "themeMoss": "طحلب",
-    "themeInk": "حبر"
+    "themeInk": "حبر",
+    "modelsWifiOnly": "تنزيل النماذج عبر Wi-Fi فقط",
+    "modelsWifiOnlyHelp": "حجم الأصوات ونماذج الإملاء وAssist بين 60 ميغابايت و1.5 غيغابايت. عند استخدام بيانات الجوّال يسأل التطبيق قبل التنزيل."
   },
   "vault": {
     "openFolder": "فتح مجلد vault",
@@ -3066,5 +3068,16 @@
     "cancel": "إلغاء",
     "deleteModel": "حذف النموذج",
     "deleteModelConfirm": "حذف نموذج الفهرس الدلالي ({{size}})؟ يمكنك تنزيله مرة أخرى لاحقًا."
+  },
+  "downloads": {
+    "meteredTitle": "أنت تستخدم بيانات الجوّال",
+    "meteredConfirm": "هل تريد تنزيل {{what}}{{size}} الآن؟ قد يستهلك ذلك باقة بياناتك. أوقف «تنزيل النماذج عبر Wi-Fi فقط» في الإعدادات ← الذكاء الاصطناعي لتخطي هذا السؤال.",
+    "downloadAnyway": "نزّل الآن",
+    "waitForWifi": "انتظر Wi-Fi",
+    "waitingForWifi": "تم تأجيل التنزيل: اتصل بشبكة Wi-Fi أو اختر «نزّل الآن».",
+    "dictationModel": "نموذج الإملاء ({{name}})",
+    "voice": "الصوت {{name}}",
+    "assistModel": "نموذج Assist ‏{{name}}",
+    "semanticModel": "نموذج الفهرس الدلالي {{name}}"
   }
 }

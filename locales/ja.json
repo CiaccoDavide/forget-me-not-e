@@ -657,7 +657,9 @@
     "themeGraphite": "グラファイト",
     "themeCopper": "カッパー",
     "themeMoss": "モス",
-    "themeInk": "インク"
+    "themeInk": "インク",
+    "modelsWifiOnly": "モデルは Wi-Fi でのみダウンロード",
+    "modelsWifiOnlyHelp": "音声、音声入力、Assist のモデルは 60 MB〜1.5 GB あります。モバイルデータ通信中はダウンロード前に確認します。"
   },
   "vault": {
     "openFolder": "vault フォルダを開く",
@@ -3066,5 +3068,16 @@
     "cancel": "キャンセル",
     "deleteModel": "モデルを削除",
     "deleteModelConfirm": "セマンティックインデックスのモデル（{{size}}）を削除しますか？後で再ダウンロードできます。"
+  },
+  "downloads": {
+    "meteredTitle": "モバイルデータ通信中です",
+    "meteredConfirm": "{{what}}{{size}}を今すぐダウンロードしますか？データ通信量を消費する場合があります。この確認を省くには、設定 → AI の「モデルは Wi-Fi でのみダウンロード」をオフにしてください。",
+    "downloadAnyway": "今すぐダウンロード",
+    "waitForWifi": "Wi-Fi を待つ",
+    "waitingForWifi": "ダウンロードを延期しました。Wi-Fi に接続するか、「今すぐダウンロード」を選んでください。",
+    "dictationModel": "音声入力モデル（{{name}}）",
+    "voice": "音声 {{name}}",
+    "assistModel": "Assist モデル {{name}}",
+    "semanticModel": "セマンティックインデックスのモデル {{name}}"
   }
 }

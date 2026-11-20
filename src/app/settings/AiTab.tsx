@@ -9,6 +9,9 @@ import { ReadAloudSettings } from "../../tts/ReadAloudSettings";
 import { ProgressBar } from "../../ui/ProgressBar";
 import { STT_LANGUAGES, STT_WHISPER_SIZES } from "../config";
 import { useSettingsCtx } from "./SettingsCtx";
+import { ModelDownloadsSetting } from "./ModelDownloadsSetting";
+import { whisperSizesFor } from "../downloadGuard";
+import { isMobilePlatform } from "../platform";
 
 export function AiTab() {
     const {
@@ -32,6 +35,7 @@ export function AiTab() {
             {t("settings.aiTabIntro")}
           </p>
         )}
+        {!searching && <ModelDownloadsSetting />}
 
         {show("assist") && (
         <section className="tmn-card settings-ai-section" data-settings-section="assist">
@@ -640,7 +644,11 @@ export function AiTab() {
             {t("settings.dictationModelSize")}
           </p>
           <div className="tmn-form-row settings-row-wrap">
-            {STT_WHISPER_SIZES.map((value) => (
+            {/* Phones: small needs 4 GB of RAM (#186, ADR-0013). */}
+            {whisperSizesFor(STT_WHISPER_SIZES, {
+              mobile: isMobilePlatform(),
+              ramGb: hardware?.ramGb ?? null,
+            }).map((value) => (
               <button
                 key={value}
                 type="button"

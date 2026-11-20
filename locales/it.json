@@ -657,7 +657,9 @@
     "themeGraphite": "Grafite",
     "themeCopper": "Rame",
     "themeMoss": "Muschio",
-    "themeInk": "Inchiostro"
+    "themeInk": "Inchiostro",
+    "modelsWifiOnly": "Scarica i modelli solo in Wi-Fi",
+    "modelsWifiOnlyHelp": "Voci, modelli di dettatura e di Assist pesano da 60 MB a 1,5 GB. Con i dati mobili l'app chiede prima di scaricarli."
   },
   "vault": {
     "openFolder": "Apri cartella vault",
@@ -3066,5 +3068,16 @@
     "cancel": "Annulla",
     "deleteModel": "Elimina modello",
     "deleteModelConfirm": "Eliminare il modello dell'indice semantico ({{size}})? Potrai scaricarlo di nuovo in seguito."
+  },
+  "downloads": {
+    "meteredTitle": "Stai usando i dati mobili",
+    "meteredConfirm": "Scaricare {{what}}{{size}} adesso? Potrebbe consumare il tuo traffico dati. Disattiva \"Scarica i modelli solo in Wi-Fi\" in Impostazioni → IA per non vedere più questa domanda.",
+    "downloadAnyway": "Scarica ora",
+    "waitForWifi": "Aspetta il Wi-Fi",
+    "waitingForWifi": "Download rimandato: collegati al Wi-Fi oppure scegli Scarica ora.",
+    "dictationModel": "il modello di dettatura ({{name}})",
+    "voice": "la voce {{name}}",
+    "assistModel": "il modello di Assist {{name}}",
+    "semanticModel": "il modello dell'indice semantico {{name}}"
   }
 }

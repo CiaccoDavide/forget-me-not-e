@@ -82,7 +82,20 @@ export function ensureAssistCactus(): Promise<AssistStatus> {
   return invoke<AssistStatus>("ensure_assist_cactus");
 }
 
-export function ensureAssistLlama(): Promise<AssistStatus> {
+export async function ensureAssistLlama(): Promise<AssistStatus> {
+  // Phones on mobile data ask before the model download (#186).
+  const status = await assistStatus().catch(() => null);
+  if (status && !status.llamaModelPath) {
+    const entry = (await assistCatalog().catch(() => [])).find((e) => e.id === status.llamaModel);
+    const [{ guardModelDownload }, { t }] = await Promise.all([
+      import("../app/downloadGuard"),
+      import("../i18n"),
+    ]);
+    await guardModelDownload(
+      t("downloads.assistModel", { name: entry?.label ?? status.llamaModel }),
+      entry?.sizeBytes,
+    );
+  }
   return invoke<AssistStatus>("ensure_assist_llama");
 }
 
@@ -190,7 +203,15 @@ export function hfListGgufs(input: string): Promise<HfListing> {
   return invoke<HfListing>("hf_list_ggufs", { input });
 }
 /** Download all parts (verified), register the model; resolves to its id. */
-export function hfDownloadGguf(model: HfModelFile): Promise<string> {
+export async function hfDownloadGguf(model: HfModelFile): Promise<string> {
+  const [{ guardModelDownload }, { t }] = await Promise.all([
+    import("../app/downloadGuard"),
+    import("../i18n"),
+  ]);
+  await guardModelDownload(
+    t("downloads.assistModel", { name: `${model.repo} · ${model.quant}` }),
+    model.sizeBytes,
+  );
   return invoke<string>("hf_download_gguf", { model });
 }
 export function assistInstalledModels(): Promise<InstalledModel[]> {

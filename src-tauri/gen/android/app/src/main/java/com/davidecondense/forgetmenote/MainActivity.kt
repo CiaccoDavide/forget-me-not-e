@@ -1,6 +1,8 @@
 package com.davidecondense.forgetmenote
 
+import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Bundle
 import android.webkit.JavascriptInterface
@@ -63,6 +65,13 @@ class MainActivity : TauriActivity() {
         controller.isAppearanceLightStatusBars = !dark
         controller.isAppearanceLightNavigationBars = !dark
       }
+    }
+
+    /** Mobile data / metered hotspot: model downloads ask first (#186). */
+    @JavascriptInterface
+    fun isMeteredNetwork(): Boolean {
+      val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+      return cm.isActiveNetworkMetered
     }
 
     @JavascriptInterface

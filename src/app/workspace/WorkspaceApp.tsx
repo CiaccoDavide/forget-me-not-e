@@ -43,6 +43,7 @@ import {
 import { WorkspaceCtxProvider } from "./WorkspaceCtx";
 import { markOnboardingCommandsUsed } from "../onboarding/OnboardingHost";
 import { effectiveEditorViewMode } from "../editorViewMode";
+import { setDownloadConfirm } from "../downloadGuard";
 import { MainModePanel } from "./MainModePanel";
 import {
   prefsFromAppConfig,
@@ -338,6 +339,8 @@ export function Workspace({
 }: Props) {
   const { t } = useTranslation();
   const { prompt, confirm, confirmWithCheck, dialog } = useDialog();
+  // Model downloads on mobile data ask through the themed dialog (#186).
+  useEffect(() => setDownloadConfirm(confirm), [confirm]);
   useVaultBackupScheduler(Boolean(vaultPath));
   const [notes, setNotes] = useState<NoteEntry[]>([]);
   const [folders, setFolders] = useState<string[]>([]);

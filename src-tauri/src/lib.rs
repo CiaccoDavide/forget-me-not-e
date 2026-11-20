@@ -271,6 +271,7 @@ pub fn run() {
             config_commands::set_last_seen_version,
             config_commands::set_editor_spellcheck,
             config_commands::set_wiki_peek_enabled,
+            config_commands::set_models_wifi_only,
             config_commands::set_github_releases_repo,
             config_commands::set_brief_prefs,
             config_commands::set_pinned_modes,

@@ -23,6 +23,17 @@ pub fn in_phone_tier(size_bytes: Option<u64>) -> bool {
     size_bytes.is_some_and(|b| b > 0 && b <= PHONE_MAX_MODEL_BYTES)
 }
 
+/// Largest model offered below 6 GB of RAM (Qwen3.5 0.8B and similar).
+pub const PHONE_SMALL_MODEL_BYTES: u64 = 800_000_000;
+
+/// ADR-0013: 0.8B everywhere; 2B only on phones with at least 6 GB (#186).
+pub fn phone_model_allowed(size_bytes: Option<u64>, ram_gb: Option<u32>) -> bool {
+    if !in_phone_tier(size_bytes) {
+        return false;
+    }
+    size_bytes.is_some_and(|b| b <= PHONE_SMALL_MODEL_BYTES) || ram_gb.is_some_and(|g| g >= 6)
+}
+
 /// Which messages to keep so the prompt fits the phone budget: the pinned
 /// head (system prompt) and the newest message always stay, older turns go
 /// first. Returns (kept indices, whether anything was dropped).
@@ -238,6 +249,21 @@ mod engine {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn two_b_needs_a_six_gb_phone() {
+        let small = Some(532_517_120); // 0.8B
+        let two_b = Some(1_300_000_000);
+        assert!(phone_model_allowed(small, Some(3)), "0.8B everywhere");
+        assert!(phone_model_allowed(small, None), "0.8B with unknown RAM");
+        assert!(!phone_model_allowed(two_b, Some(4)), "2B hidden on 4 GB");
+        assert!(phone_model_allowed(two_b, Some(6)), "2B on 6 GB");
+        assert!(!phone_model_allowed(two_b, None), "2B needs known RAM");
+        assert!(
+            !phone_model_allowed(Some(2_700_000_000), Some(12)),
+            "4B never"
+        );
+    }
 
     #[test]
     fn phone_tier_offers_only_small_models() {

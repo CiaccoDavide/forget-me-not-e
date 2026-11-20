@@ -657,7 +657,9 @@
     "themeGraphite": "Grafiet",
     "themeCopper": "Koper",
     "themeMoss": "Mos",
-    "themeInk": "Inkt"
+    "themeInk": "Inkt",
+    "modelsWifiOnly": "Modellen alleen via wifi downloaden",
+    "modelsWifiOnlyHelp": "Stemmen, dicteer- en Assist-modellen zijn 60 MB tot 1,5 GB. Op mobiele data vraagt de app eerst."
   },
   "vault": {
     "openFolder": "Vault-map openen",
@@ -3066,5 +3068,16 @@
     "cancel": "Annuleren",
     "deleteModel": "Model verwijderen",
     "deleteModelConfirm": "Het model van de semantische index verwijderen ({{size}})? Je kunt het later opnieuw downloaden."
+  },
+  "downloads": {
+    "meteredTitle": "Je gebruikt mobiele data",
+    "meteredConfirm": "{{what}}{{size}} nu downloaden? Dat kan je databundel gebruiken. Zet ‘Modellen alleen via wifi downloaden’ uit in Instellingen → AI om deze vraag over te slaan.",
+    "downloadAnyway": "Nu downloaden",
+    "waitForWifi": "Wachten op wifi",
+    "waitingForWifi": "Download uitgesteld: maak verbinding met wifi of kies Nu downloaden.",
+    "dictationModel": "het dicteermodel ({{name}})",
+    "voice": "de stem {{name}}",
+    "assistModel": "het Assist-model {{name}}",
+    "semanticModel": "het model voor de semantische index {{name}}"
   }
 }

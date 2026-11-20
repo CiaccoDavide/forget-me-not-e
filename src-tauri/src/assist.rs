@@ -46,17 +46,19 @@ fn assist_catalog_entries() -> Vec<AssistCatalogEntry> {
     let mut out = assist_catalog_all();
     // Android: llama.cpp in-process only, small models (ADR-0013 phone tier, #148).
     if cfg!(target_os = "android") {
-        out.retain(|e| e.backend == "llama" && phone_tier(e.size_bytes));
+        let ram_gb = crate::model_catalog::hardware().ram_gb;
+        out.retain(|e| e.backend == "llama" && phone_tier(e.size_bytes, ram_gb));
     }
     out
 }
 
+/// 2B needs a 6 GB phone (ADR-0013, #186).
 #[cfg(target_os = "android")]
-fn phone_tier(size: Option<u64>) -> bool {
-    crate::assist_phone::in_phone_tier(size)
+fn phone_tier(size: Option<u64>, ram_gb: Option<u32>) -> bool {
+    crate::assist_phone::phone_model_allowed(size, ram_gb)
 }
 #[cfg(not(target_os = "android"))]
-fn phone_tier(_size: Option<u64>) -> bool {
+fn phone_tier(_size: Option<u64>, _ram_gb: Option<u32>) -> bool {
     true
 }
 

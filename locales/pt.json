@@ -657,7 +657,9 @@
     "themeGraphite": "Grafite",
     "themeCopper": "Cobre",
     "themeMoss": "Musgo",
-    "themeInk": "Tinta"
+    "themeInk": "Tinta",
+    "modelsWifiOnly": "Transferir modelos só por Wi-Fi",
+    "modelsWifiOnlyHelp": "As vozes e os modelos de ditado e do Assist têm de 60 MB a 1,5 GB. Com dados móveis, a app pergunta antes de os transferir."
   },
   "vault": {
     "openFolder": "Abrir pasta do vault",
@@ -3066,5 +3068,16 @@
     "cancel": "Cancelar",
     "deleteModel": "Excluir modelo",
     "deleteModelConfirm": "Excluir o modelo do índice semântico ({{size}})? Você pode baixá-lo de novo depois."
+  },
+  "downloads": {
+    "meteredTitle": "Está a usar dados móveis",
+    "meteredConfirm": "Transferir {{what}}{{size}} agora? Pode gastar o seu plano de dados. Desative \"Transferir modelos só por Wi-Fi\" em Definições → IA para não ver esta pergunta.",
+    "downloadAnyway": "Transferir agora",
+    "waitForWifi": "Esperar pelo Wi-Fi",
+    "waitingForWifi": "Transferência adiada: ligue-se a uma rede Wi-Fi ou escolha Transferir agora.",
+    "dictationModel": "o modelo de ditado ({{name}})",
+    "voice": "a voz {{name}}",
+    "assistModel": "o modelo do Assist {{name}}",
+    "semanticModel": "o modelo do índice semântico {{name}}"
   }
 }

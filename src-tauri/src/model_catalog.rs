@@ -79,7 +79,8 @@ pub fn system_ram_bytes() -> Option<u64> {
         };
         (rc == 0 && value > 0).then_some(value)
     }
-    #[cfg(target_os = "linux")]
+    // Android is its own target_os, with the same /proc/meminfo (#186).
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     {
         let info = std::fs::read_to_string("/proc/meminfo").ok()?;
         let kb: u64 = info
@@ -91,7 +92,7 @@ pub fn system_ram_bytes() -> Option<u64> {
             .ok()?;
         Some(kb * 1024)
     }
-    #[cfg(not(any(target_os = "macos", target_os = "linux")))]
+    #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "android")))]
     {
         None
     }
@@ -100,6 +101,19 @@ pub fn system_ram_bytes() -> Option<u64> {
 pub fn ram_gb(bytes: u64) -> u32 {
     // Round to the marketed size (32 GB machines report ~34.4e9 bytes).
     ((bytes as f64) / (1u64 << 30) as f64).round() as u32
+}
+
+/// Phones reserve memory for the GPU / modem, so MemTotal sits well below
+/// the marketed size (a 6 GB phone reports ~5.4 GiB): round up to the next
+/// common phone size (#186).
+pub fn phone_ram_gb(bytes: u64) -> u32 {
+    const SIZES: [u32; 9] = [2, 3, 4, 6, 8, 12, 16, 18, 24];
+    let gib = bytes as f64 / (1u64 << 30) as f64;
+    SIZES
+        .iter()
+        .copied()
+        .find(|&s| gib <= s as f64)
+        .unwrap_or_else(|| gib.round() as u32)
 }
 
 /// Model to suggest for a machine with `ram_gb` of memory.
@@ -128,7 +142,11 @@ pub struct Hardware {
 
 pub fn hardware() -> Hardware {
     let ram = system_ram_bytes();
-    let gb = ram.map(ram_gb);
+    let gb = ram.map(if cfg!(target_os = "android") {
+        phone_ram_gb
+    } else {
+        ram_gb
+    });
     Hardware {
         ram_bytes: ram,
         ram_gb: gb,
@@ -153,6 +171,17 @@ pub fn assist_hardware() -> Hardware {
 mod tests {
     use super::*;
     use std::collections::HashSet;
+
+    #[test]
+    fn phone_ram_rounds_up_to_the_marketed_size() {
+        let gib = |g: f64| (g * (1u64 << 30) as f64) as u64;
+        assert_eq!(phone_ram_gb(gib(3.6)), 4, "4 GB phone reports ~3.6 GiB");
+        assert_eq!(phone_ram_gb(gib(5.4)), 6, "6 GB phone");
+        assert_eq!(phone_ram_gb(gib(7.3)), 8, "8 GB phone (Pixel 7)");
+        assert_eq!(phone_ram_gb(gib(11.2)), 12);
+        assert_eq!(phone_ram_gb(gib(1.8)), 2);
+        assert_eq!(phone_ram_gb(gib(40.0)), 40, "beyond the table: rounded GiB");
+    }
 
     #[test]
     fn catalog_is_complete_and_consistent() {

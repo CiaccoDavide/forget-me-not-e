@@ -657,7 +657,9 @@
     "themeGraphite": "Graphite",
     "themeCopper": "Copper",
     "themeMoss": "Moss",
-    "themeInk": "Ink"
+    "themeInk": "Ink",
+    "modelsWifiOnly": "Download models on Wi-Fi only",
+    "modelsWifiOnlyHelp": "Voices, Dictation and Assist models are 60 MB to 1.5 GB. On mobile data the app asks before downloading one."
   },
   "pdf": {
     "toggle": "Toggle PDF pane",
@@ -3066,5 +3068,16 @@
     "cancel": "Cancel",
     "deleteModel": "Delete model",
     "deleteModelConfirm": "Delete the semantic index model ({{size}})? You can download it again later."
+  },
+  "downloads": {
+    "meteredTitle": "You're on mobile data",
+    "meteredConfirm": "Download {{what}}{{size}} now? It may use your data allowance. Turn off \"Download models on Wi-Fi only\" in Settings → AI to skip this question.",
+    "downloadAnyway": "Download now",
+    "waitForWifi": "Wait for Wi-Fi",
+    "waitingForWifi": "Download postponed: connect to Wi-Fi, or choose Download now.",
+    "dictationModel": "the Dictation model ({{name}})",
+    "voice": "the voice {{name}}",
+    "assistModel": "the Assist model {{name}}",
+    "semanticModel": "the semantic index model {{name}}"
   }
 }

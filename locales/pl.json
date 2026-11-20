@@ -657,7 +657,9 @@
     "themeGraphite": "Grafit",
     "themeCopper": "Miedź",
     "themeMoss": "Mech",
-    "themeInk": "Atrament"
+    "themeInk": "Atrament",
+    "modelsWifiOnly": "Pobieraj modele tylko przez Wi-Fi",
+    "modelsWifiOnlyHelp": "Głosy oraz modele dyktowania i Assist mają od 60 MB do 1,5 GB. Przy danych komórkowych aplikacja najpierw pyta."
   },
   "vault": {
     "openFolder": "Otwórz folder vault",
@@ -3066,5 +3068,16 @@
     "cancel": "Anuluj",
     "deleteModel": "Usuń model",
     "deleteModelConfirm": "Usunąć model indeksu semantycznego ({{size}})? Możesz pobrać go ponownie później."
+  },
+  "downloads": {
+    "meteredTitle": "Używasz danych komórkowych",
+    "meteredConfirm": "Pobrać {{what}}{{size}} teraz? Może to zużyć Twój pakiet danych. Wyłącz „Pobieraj modele tylko przez Wi-Fi” w Ustawienia → SI, aby pominąć to pytanie.",
+    "downloadAnyway": "Pobierz teraz",
+    "waitForWifi": "Poczekaj na Wi-Fi",
+    "waitingForWifi": "Pobieranie odłożone: połącz się z Wi-Fi albo wybierz Pobierz teraz.",
+    "dictationModel": "model dyktowania ({{name}})",
+    "voice": "głos {{name}}",
+    "assistModel": "model Assist {{name}}",
+    "semanticModel": "model indeksu semantycznego {{name}}"
   }
 }

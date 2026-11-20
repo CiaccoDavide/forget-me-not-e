@@ -657,7 +657,9 @@
     "themeGraphite": "石墨",
     "themeCopper": "铜色",
     "themeMoss": "苔藓",
-    "themeInk": "墨色"
+    "themeInk": "墨色",
+    "modelsWifiOnly": "仅在 Wi-Fi 下下载模型",
+    "modelsWifiOnlyHelp": "语音、听写和 Assist 模型大小为 60 MB 至 1.5 GB。使用移动数据时，下载前会先询问。"
   },
   "vault": {
     "openFolder": "打开 vault 文件夹",
@@ -3066,5 +3068,16 @@
     "cancel": "取消",
     "deleteModel": "删除模型",
     "deleteModelConfirm": "删除语义索引模型（{{size}}）？之后可以重新下载。"
+  },
+  "downloads": {
+    "meteredTitle": "正在使用移动数据",
+    "meteredConfirm": "现在下载{{what}}{{size}}吗？这可能会消耗你的流量。在 设置 → AI 中关闭“仅在 Wi-Fi 下下载模型”即可不再询问。",
+    "downloadAnyway": "立即下载",
+    "waitForWifi": "等待 Wi-Fi",
+    "waitingForWifi": "已推迟下载：请连接 Wi-Fi，或选择“立即下载”。",
+    "dictationModel": "听写模型（{{name}}）",
+    "voice": "语音 {{name}}",
+    "assistModel": "Assist 模型 {{name}}",
+    "semanticModel": "语义索引模型 {{name}}"
   }
 }

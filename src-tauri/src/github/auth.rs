@@ -90,6 +90,8 @@ pub struct AppConfig {
     pub editor_spellcheck: Option<bool>,
     /// Hover preview of wiki link targets in the preview (default true, #107).
     pub wiki_peek_enabled: Option<bool>,
+    /// Phones: ask before model downloads on mobile data (default true, #186).
+    pub models_wifi_only: Option<bool>,
     /// Optional `owner/repo` for GitHub Releases update checks.
     pub github_releases_repo: Option<String>,
     /// Show Morning brief when opening a vault (default true).
@@ -308,6 +310,7 @@ pub struct AppConfigView {
     pub last_seen_version: Option<String>,
     pub editor_spellcheck: bool,
     pub wiki_peek_enabled: bool,
+    pub models_wifi_only: bool,
     pub github_releases_repo: Option<String>,
     pub brief_show_on_open: bool,
     pub brief_dismissed_day: Option<String>,
@@ -574,6 +577,7 @@ pub fn get_app_config_view() -> Result<AppConfigView, String> {
             .map(|s| s.to_string()),
         editor_spellcheck: config.editor_spellcheck.unwrap_or(true),
         wiki_peek_enabled: config.wiki_peek_enabled.unwrap_or(true),
+        models_wifi_only: config.models_wifi_only.unwrap_or(true),
         github_releases_repo: config
             .github_releases_repo
             .as_deref()
@@ -837,6 +841,12 @@ pub fn set_editor_spellcheck(enabled: bool) -> Result<(), String> {
 pub fn set_wiki_peek_enabled(enabled: bool) -> Result<(), String> {
     let mut config = load_config()?;
     config.wiki_peek_enabled = Some(enabled);
+    save_config(&config)
+}
+
+pub fn set_models_wifi_only(enabled: bool) -> Result<(), String> {
+    let mut config = load_config()?;
+    config.models_wifi_only = Some(enabled);
     save_config(&config)
 }
 

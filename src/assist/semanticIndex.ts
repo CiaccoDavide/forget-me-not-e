@@ -26,7 +26,19 @@ export function semanticIndexStatus(): Promise<SemanticIndexStatus> {
 }
 
 /** Download the embedding model. Only call on an explicit user action. */
-export function semanticIndexDownload(): Promise<SemanticIndexStatus> {
+export async function semanticIndexDownload(): Promise<SemanticIndexStatus> {
+  // Phones on mobile data ask before the download (#186).
+  const status = await semanticIndexStatus().catch(() => null);
+  if (!status?.modelReady) {
+    const [{ guardModelDownload }, { t }] = await Promise.all([
+      import("../app/downloadGuard"),
+      import("../i18n"),
+    ]);
+    await guardModelDownload(
+      t("downloads.semanticModel", { name: status?.modelLabel ?? "" }),
+      status?.sizeBytes,
+    );
+  }
   return invoke<SemanticIndexStatus>("semantic_index_download");
 }
 

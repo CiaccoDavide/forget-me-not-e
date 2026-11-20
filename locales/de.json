@@ -657,7 +657,9 @@
     "themeGraphite": "Graphit",
     "themeCopper": "Kupfer",
     "themeMoss": "Moos",
-    "themeInk": "Tinte"
+    "themeInk": "Tinte",
+    "modelsWifiOnly": "Modelle nur über WLAN laden",
+    "modelsWifiOnlyHelp": "Stimmen, Diktier- und Assist-Modelle sind 60 MB bis 1,5 GB groß. Über mobile Daten fragt die App vor dem Download."
   },
   "vault": {
     "openFolder": "Vault-Ordner öffnen",
@@ -3066,5 +3068,16 @@
     "cancel": "Abbrechen",
     "deleteModel": "Modell löschen",
     "deleteModelConfirm": "Das Modell des semantischen Index löschen ({{size}})? Du kannst es später erneut herunterladen."
+  },
+  "downloads": {
+    "meteredTitle": "Du nutzt mobile Daten",
+    "meteredConfirm": "{{what}}{{size}} jetzt herunterladen? Das kann dein Datenvolumen verbrauchen. Schalte „Modelle nur über WLAN laden“ unter Einstellungen → KI aus, um diese Frage zu überspringen.",
+    "downloadAnyway": "Jetzt laden",
+    "waitForWifi": "Auf WLAN warten",
+    "waitingForWifi": "Download verschoben: Verbinde dich mit einem WLAN oder wähle „Jetzt laden“.",
+    "dictationModel": "das Diktiermodell ({{name}})",
+    "voice": "die Stimme {{name}}",
+    "assistModel": "das Assist-Modell {{name}}",
+    "semanticModel": "das Modell für den semantischen Index {{name}}"
   }
 }
