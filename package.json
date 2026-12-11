@@ -24,7 +24,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node scripts/run-selftests.mjs",
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
-    "fetch-tts": "bash scripts/fetch-tts-sidecar.sh"
+    "fetch-tts": "bash scripts/fetch-tts-sidecar.sh",
+    "showcase": "node scripts/showcase/record.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

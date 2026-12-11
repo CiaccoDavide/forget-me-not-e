@@ -28,6 +28,10 @@ Per issue, follow the `issue-loop` skill (`.claude/skills/issue-loop/SKILL.md`):
 
 Per release (only when asked): bump the **same** version in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock` (`name = "forget-me-note"`); rename `[Unreleased]` to `## [X.Y.Z] — <date>`; tick shipped DESIDERATA items. See ADR-0006.
 
+## README showcase GIF
+
+`npm run showcase` regenerates [`docs/images/showcase.gif`](../images/showcase.gif). It runs the real UI in headless Chrome against a fake Tauri backend and an in-memory demo vault ([`scripts/showcase/mock.ts`](../../scripts/showcase/mock.ts)), so no real vault is touched; [`record.mjs`](../../scripts/showcase/record.mjs) scripts the tour (cursor, typing, mode switches), grabs frames over CDP and encodes with ffmpeg. Needs Google Chrome (override with `CHROME=`) and ffmpeg. A new screen in the tour may need extra commands in the mock: unknown ones log `[showcase] unmocked <cmd>` in the console and return `null`.
+
 ## Layout primitives (#128)
 
 - Spacing tokens: `--space-1` … `--space-6` in [`src/ui/tokens.css`](../../src/ui/tokens.css).

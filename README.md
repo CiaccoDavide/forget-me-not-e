@@ -22,6 +22,10 @@
   <a href="./DESIDERATA.md">Desiderata</a>
 </p>
 
+<p align="center">
+  <img src="docs/images/showcase.gif" alt="Forget me not(e): writing a note with a due date, the calendar, a running pomodoro, and the news reader" width="880" />
+</p>
+
 ---
 
 ## At a glance
